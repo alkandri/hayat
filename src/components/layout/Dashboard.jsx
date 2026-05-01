@@ -1,0 +1,327 @@
+import React, { useState, useEffect } from 'react';
+import { useFinanceData } from '../../context/FinanceContext';
+import { useLanguage } from '../../context/LanguageContext';
+import { formatCurrency, formatPct, formatNum } from '../../utils/financeMath';
+
+export default function Dashboard() {
+  const { financialData } = useFinanceData();
+  const { lang, t } = useLanguage();
+  const isEn = lang === 'en';
+
+  const settings = financialData?.settings || {};
+  const currentAge = settings.age || 30;
+  const currency = settings.currencySymbol || '';
+  const [showPopup, setShowPopup] = useState(true);
+  
+  // Income Statement logic
+  const dInc = financialData?.incomeStatement?.income || {};
+  const dExp = financialData?.incomeStatement?.expenses || {};
+  const mIncome = Object.values(dInc).reduce((a, b) => a + (Number(b)||0), 0);
+  const mExpenses = Object.values(dExp).reduce((a, b) => a + (Number(b)||0), 0);
+  const mSavings = mIncome - mExpenses;
+  const savRate = mIncome > 0 ? (mSavings / mIncome) * 100 : null;
+
+  // Specific expenses
+  const houseExp = (dExp.rent||0) + (dExp.mortgage||0) + (dExp.utilities||0) + (dExp.homeIns||0) + (dExp.propTax||0) + (dExp.homeMaint||0);
+  const debtExp = (dExp.carPmt||0) + (dExp.otherLoans||0) + (dExp.studentLoans||0) + (dExp.ccInterest||0) + (dExp.otherDebt||0);
+  const houseRatio = mIncome > 0 ? (houseExp / mIncome) * 100 : null;
+  const debtRatio = mIncome > 0 ? (debtExp / mIncome) * 100 : null;
+
+  // Balance Sheet logic
+  const bs = financialData?.balanceSheet || {};
+  const assets = bs.assets || {};
+  const liab = bs.liabilities || {};
+  const totalAssets = Object.values(assets).reduce((a, b) => a + (Number(b)||0), 0);
+  const totalLiab = Object.values(liab).reduce((a, b) => a + (Number(b)||0), 0);
+  const netWorth = totalAssets - totalLiab;
+  const solvency = totalAssets > 0 ? (netWorth / totalAssets) * 100 : null;
+  const dte = netWorth > 0 ? (totalLiab / netWorth) * 100 : null;
+  const liquid = (assets.checking||0) + (assets.savings||0) + (assets.cash||0);
+  const efMonths = mExpenses > 0 ? liquid / mExpenses : null;
+
+  // FI logic
+  const fiNum = mExpenses > 0 ? mExpenses * 12 * 25 : null;
+  const fiPct = fiNum && netWorth > 0 ? Math.min(100, (netWorth / fiNum) * 100) : null;
+
+  // Compile Health Score
+  const components = [];
+  if (savRate !== null) components.push({ pts: savRate >= 30 ? 25 : savRate >= 20 ? 20 : savRate >= 10 ? 12 : savRate >= 0 ? 6 : 0, max: 25 });
+  if (solvency !== null) components.push({ pts: solvency >= 60 ? 20 : solvency >= 50 ? 16 : solvency >= 30 ? 10 : solvency >= 0 ? 4 : 0, max: 20 });
+  if (efMonths !== null) components.push({ pts: efMonths >= 6 ? 20 : efMonths >= 3 ? 14 : efMonths >= 1 ? 8 : 2, max: 20 });
+  if (houseRatio !== null) components.push({ pts: houseRatio <= 20 ? 15 : houseRatio <= 28 ? 11 : houseRatio <= 35 ? 6 : 2, max: 15 });
+  if (debtRatio !== null) components.push({ pts: debtRatio <= 15 ? 10 : debtRatio <= 36 ? 7 : debtRatio <= 50 ? 3 : 1, max: 10 });
+  if (fiPct !== null) components.push({ pts: fiPct >= 50 ? 10 : fiPct >= 25 ? 7 : fiPct >= 10 ? 4 : 1, max: 10 });
+
+  let score = null;
+  if (components.length >= 2) {
+    const earned = components.reduce((a, c) => a + c.pts, 0);
+    const max = components.reduce((a, c) => a + c.max, 0);
+    score = Math.round((earned / max) * 100);
+  }
+
+  // Speedometer UI logic
+  const [speedVal, setSpeedVal] = useState(0);
+  useEffect(() => {
+    if (score !== null) {
+      setTimeout(() => setSpeedVal(Math.max(0, Math.min(100, score))), 200);
+    }
+  }, [score]);
+
+  const scoreColor = speedVal >= 80 ? 'var(--accent-save)' : speedVal >= 60 ? 'var(--accent-protect)' : speedVal >= 40 ? 'var(--accent-make)' : 'var(--danger)';
+  const needleAngle = -100 + ((speedVal / 100) * 200);
+
+  const getGrade = (s) => {
+    if (s >= 90) return { title: '🏆 Outstanding', arTitle: '🏆 امتياز', desc: isEn ? 'Elite saver. Your financial health is exceptional.' : 'وضع مالي فائق القوة والمثالية! استمر.' };
+    if (s >= 75) return { title: '🌟 Excellent', arTitle: '🌟 ممتاز', desc: isEn ? 'Strong fundamentals. You are on track.' : 'أساسات صلبة جداً، أنت في المسار الصحيح للثروة.' };
+    if (s >= 60) return { title: '👍 Good', arTitle: '👍 جيد', desc: isEn ? 'Solid progress. Focus on improving your weakest ratio.' : 'وضعك سليم، لكن حاول التركيز على نقاط ضعفك.' };
+    if (s >= 45) return { title: '📈 Fair', arTitle: '📈 مقبول', desc: isEn ? 'Review your savings rate and emergency fund.' : 'هناك اختلالات واضحة، يجب تحسين معدل الادخار.' };
+    if (s >= 30) return { title: '⚠️ Needs Work', arTitle: '⚠️ يحتاج تدخلاً', desc: isEn ? 'Key ratios below target. Prioritize debt reduction.' : 'مؤشرات خطرة. ركز فوراً على سداد الديون.' };
+    return { title: '🔴 Critical', arTitle: '🔴 خطر غرق', desc: isEn ? 'Immediate action needed. Start saving now.' : 'أنت في منطقة الخطر. ابدأ بتكوين صندوق طوارئ فوراً.' };
+  };
+  const grade = getGrade(speedVal);
+  
+  const RatioCard = ({ title, val, target, isBad = false, isNeutral = false }) => {
+    const vTxt = formatPct(val);
+    return (
+      <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: '1rem', textAlign: 'center' }}>
+        <div style={{ fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)', fontWeight: 'bold', marginBottom: '0.5rem', lineHeight: 1.4 }}>{title}</div>
+        <div style={{ fontSize: '1.25rem', fontWeight: 800, color: isNeutral ? 'var(--text-muted)' : isBad ? 'var(--danger)' : 'var(--text-primary)' }}>{vTxt}</div>
+        <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)', marginTop: '0.25rem', fontFamily: 'var(--font-mono)' }}>{target}</div>
+      </div>
+    );
+  };
+
+  // Generate Insights
+  const insights = [];
+  if (efMonths !== null && efMonths < 3) insights.push({ icon: '🚨', title: isEn ? 'Low Emergency Fund' : 'صندوق الطوارئ فارغ', msg: isEn ? 'You have less than 3 months of expenses saved.' : 'تمتلك أقل من تغطية 3 أشهر من السيولة للطوارئ.' });
+  if (savRate !== null && savRate < 10) insights.push({ icon: '⚠️', title: isEn ? 'Low Savings Rate' : 'معدل ادخار ضعيف', msg: isEn ? 'You are saving less than 10%. Try reducing lifestyle costs.' : 'أنت تدخر أقل من الحد الموصى به (10%). قلص النفقات.' });
+  if (houseRatio !== null && houseRatio > 35) insights.push({ icon: '🏠', title: isEn ? 'House Poor' : 'تضخم تكاليف السكن', msg: isEn ? 'Housing consumes >35% of income. Hard to build wealth.' : 'تكاليف سكنك تبتلع أكثر من 35% من دخلك. هذا يقتل الثروة.' });
+  if (debtRatio !== null && debtRatio > 36) insights.push({ icon: '💳', title: isEn ? 'High Debt Load' : 'عبء الالتزامات', msg: isEn ? 'Debt payments >36% of income. Focus on avalanche payoff.' : 'أقساطك تتجاوز 36% من الدخل. ركز على التخلص من الالتزامات.' });
+  if (insights.length === 0 && score > 75) insights.push({ icon: '📈', title: isEn ? 'Exceptional Track' : 'متجه للحرية المالية', msg: isEn ? 'You are doing amazing. Stay the course.' : 'أرقامك مذهلة ولا توجد مشاكل ظاهرة. استمر!' });
+
+  // Top Expenses Array
+  const rawTopExp = [
+    { name: isEn ? 'Housing & Utils' : 'السكن والمرافق', v: houseExp },
+    { name: isEn ? 'Debt & Auto' : 'أقساط والتزامات وسيارة', v: debtExp },
+    { name: isEn ? 'Food & Dining' : 'الطعام والمطاعم', v: (dExp.groceries||0) + (dExp.dining||0) + (dExp.coffee||0) },
+    { name: isEn ? 'Taxes' : 'الضرائب والاستقطاعات', v: (dExp.fedTax||0) + (dExp.stateTax||0) + (dExp.ssTax||0) }
+  ].filter(i => i.v > 0).sort((a,b) => b.v - a.v);
+
+  return (
+    <div className="animate-fade-in-up dashboard-container" style={{ width: '100%', maxWidth: '1000px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '1.5rem', paddingBottom: '3rem', position: 'relative' }}>
+      
+      {mIncome === 0 && showPopup && (
+        <div style={{
+          position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, zIndex: 9999,
+          background: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center',
+          backdropFilter: 'blur(5px)'
+        }}>
+          <div className="glass-panel animate-fade-in-up" style={{ padding: '3rem', textAlign: 'center', maxWidth: '500px', width: '90%', position: 'relative' }}>
+            <button onClick={() => setShowPopup(false)} style={{ position: 'absolute', top: '15px', right: isEn ? '15px' : 'auto', left: isEn ? 'auto' : '15px', background: 'transparent', border: 'none', color: 'var(--text-muted)', fontSize: '1.5rem', cursor: 'pointer' }}>×</button>
+            <div style={{ fontSize: '4rem', marginBottom: '1rem' }}>🔒</div>
+            <h2 style={{ color: 'var(--accent-gold)', marginBottom: '1rem' }}>{isEn ? 'Data Required' : 'البيانات غير مكتملة'}</h2>
+            <p style={{ color: 'var(--text-secondary)', marginBottom: '2rem', lineHeight: 1.6 }}>
+              {isEn ? 'You must complete your financial data to unlock dashboard insights.' : 'يرجى إكمال بيانات قائمة الدخل والمصروفات لكي تظهر البيانات والتحليلات في هذه الشاشة.'}
+            </p>
+            <button className="btn btn-primary" onClick={() => {
+              setShowPopup(false);
+              window.dispatchEvent(new CustomEvent('navigate', { detail: 2 }));
+            }} style={{ width: '100%' }}>
+              {isEn ? 'Go to Income Statement' : 'الذهاب لقائمة الدخل'}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* PRINT CSS INJECTION */}
+      <style>{`
+        @media print {
+          body { background: white !important; color: black !important; }
+          .dashboard-container { max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
+          .glass-panel { background: white !important; border: 1px solid #ddd !important; box-shadow: none !important; break-inside: avoid; }
+          .no-print { display: none !important; }
+          .print-header { display: block !important; text-align: center; margin-bottom: 2rem; border-bottom: 2px solid #000; padding-bottom: 1rem; }
+          * { color: black !important; font-family: sans-serif !important; }
+        }
+        .print-header { display: none; }
+      `}</style>
+      
+      {/* HEADER SECTION (Print + UI) */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
+        <div>
+           <div className="print-header">
+             <h1 style={{ fontSize: '2rem', fontWeight: 'bold' }}>{isEn ? 'Personal Financial Report' : 'التقرير المالي الشخصي'}</h1>
+             <p>{new Date().toLocaleDateString()}</p>
+           </div>
+           <h2 className="no-print" style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', fontWeight: 'bold' }}>🧠 {isEn ? 'Command Center' : 'مركز القيادة (الداشبورد)'}</h2>
+           <p className="no-print" style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>{isEn ? 'Your financial brain. Everything connects here.' : 'عقلك المالي، حيث تصب جميع الأرقام من كل الأقسام.'}</p>
+        </div>
+        <button className="no-print" onClick={() => window.print()} style={{ background: 'var(--accent-make)', color: '#0a0b0f', border: 'none', padding: '0.75rem 1.5rem', borderRadius: 'var(--radius)', fontWeight: 'bold', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.5rem', boxShadow: '0 4px 14px rgba(246,173,85,0.4)', transition: '0.2s' }}>
+          🖨️ {isEn ? 'Export PDF' : 'تصدير التقرير (PDF)'}
+        </button>
+      </div>
+
+      {/* SURPLUS PREDICTION CARD (AI FEATURE) */}
+      {mSavings > 0 && (
+        <div className="glass-panel animate-fade-in-up" style={{ padding: '1.5rem', marginBottom: '0.5rem', background: 'linear-gradient(135deg, rgba(52,211,153,0.1), rgba(16,185,129,0.02))', border: '1px solid var(--save)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', flexDirection: isEn ? 'row-reverse' : 'row' }}>
+           <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexDirection: isEn ? 'row-reverse' : 'row' }}>
+             <div style={{ fontSize: '2.5rem', flexShrink: 0 }}>🤖</div>
+             <div style={{ textAlign: isEn ? 'left' : 'right' }}>
+               <h3 style={{ color: 'var(--text-primary)', marginBottom: '0.25rem', fontSize: '1.1rem' }}>{isEn ? 'AI Predictive Surplus' : 'التنبؤ الذكي للفوائض (AI)'}</h3>
+               <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', margin: 0, lineHeight: 1.5 }}>
+                 {isEn ? `You're on track to have a surplus of ` : `بناءً على سلوكك وحساباتك، نتوقع فائضاً بقيمة `}
+                 <strong style={{ color: 'var(--save)', fontSize: '1.1rem' }}>{formatCurrency(mSavings, currency)}</strong>
+                 {isEn ? ` this month. Route it to investments?` : ` نهاية هذا الشهر. هل تود تحويله استباقياً للاستثمار؟`}
+               </p>
+             </div>
+           </div>
+           
+           <button 
+             className="btn btn-primary" 
+             style={{ whiteSpace: 'nowrap', padding: '0.75rem 1.5rem', fontSize: '1rem', background: 'linear-gradient(135deg, var(--save), #059669)', color: '#fff', border: 'none' }}
+             onClick={() => {
+                alert(isEn ? 'Surplus successfully routed to your investment portfolio! 🚀' : 'تم أتمتة تحويل الفائض بنجاح إلى محفظتك الاستثمارية! 🚀');
+             }}
+           >
+             {isEn ? 'Route to Portfolio ✨' : 'تحويل للمحفظة فوراً ✨'}
+           </button>
+        </div>
+      )}
+
+      {/* HERO ROW */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 320px) minmax(0, 1fr)', gap: '1.5rem' }}>
+        
+        {/* Speedometer */}
+        <div className="glass-panel" style={{ padding: '2rem 1.5rem', textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
+          <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '4px', background: 'linear-gradient(90deg, var(--danger), var(--make), var(--save), var(--dash))' }}></div>
+          <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-muted)', fontWeight: 'bold', marginBottom: '1rem' }}>{isEn ? 'Financial Health Score' : 'مؤشر الصحة المالية'}</div>
+          
+          <svg viewBox="0 0 280 160" style={{ width: '100%', maxWidth: '280px', margin: '0 auto', display: 'block' }}>
+            <path d="M 30 140 A 110 110 0 0 1 80 37" fill="none" stroke="var(--bg-hover)" strokeWidth="18" strokeLinecap="round"/>
+            <path d="M 80 37 A 110 110 0 0 1 140 20" fill="none" stroke="var(--bg-hover)" strokeWidth="18" strokeLinecap="round"/>
+            <path d="M 140 20 A 110 110 0 0 1 200 37" fill="none" stroke="var(--bg-hover)" strokeWidth="18" strokeLinecap="round"/>
+            <path d="M 200 37 A 110 110 0 0 1 250 140" fill="none" stroke="var(--bg-hover)" strokeWidth="18" strokeLinecap="round"/>
+            
+            <path d="M 30 140 A 110 110 0 0 1 80 37" fill="none" stroke="var(--danger)" strokeWidth="14" strokeLinecap="round" strokeDasharray={`${Math.max(0, Math.min(25, speedVal))/25 * 118} 1000`} style={{ transition: 'stroke-dasharray 1s ease' }} />
+            <path d="M 80 37 A 110 110 0 0 1 140 20" fill="none" stroke="var(--make)" strokeWidth="14" strokeLinecap="round" strokeDasharray={`${Math.max(0, Math.min(25, speedVal-25))/25 * 93} 1000`} style={{ transition: 'stroke-dasharray 1s ease 0.2s' }} />
+            <path d="M 140 20 A 110 110 0 0 1 200 37" fill="none" stroke="var(--protect)" strokeWidth="14" strokeLinecap="round" strokeDasharray={`${Math.max(0, Math.min(25, speedVal-50))/25 * 93} 1000`} style={{ transition: 'stroke-dasharray 1s ease 0.4s' }} />
+            <path d="M 200 37 A 110 110 0 0 1 250 140" fill="none" stroke="var(--save)" strokeWidth="14" strokeLinecap="round" strokeDasharray={`${Math.max(0, Math.min(25, speedVal-75))/25 * 118} 1000`} style={{ transition: 'stroke-dasharray 1s ease 0.6s' }} />
+
+            <line x1="140" y1="140" x2="140" y2="40" stroke="#fff" strokeWidth="4" strokeLinecap="round" style={{ transition: 'transform 1.4s cubic-bezier(0.34, 1.56, 0.64, 1)', transformOrigin: '140px 140px', transform: `rotate(${needleAngle}deg)` }} />
+            <circle cx="140" cy="140" r="8" fill="var(--bg-card)" stroke="#fff" strokeWidth="2"/>
+            
+            <text x="12" y="145" fontFamily="var(--font-mono)" fontSize="12" fontWeight="bold" fill="var(--text-secondary)" textAnchor="middle">0</text>
+            <text x="50" y="45" fontFamily="var(--font-mono)" fontSize="12" fontWeight="bold" fill="var(--text-secondary)" textAnchor="middle">25</text>
+            <text x="140" y="12" fontFamily="var(--font-mono)" fontSize="12" fontWeight="bold" fill="var(--text-secondary)" textAnchor="middle">50</text>
+            <text x="230" y="45" fontFamily="var(--font-mono)" fontSize="12" fontWeight="bold" fill="var(--text-secondary)" textAnchor="middle">75</text>
+            <text x="268" y="145" fontFamily="var(--font-mono)" fontSize="12" fontWeight="bold" fill="var(--text-secondary)" textAnchor="middle">100</text>
+          </svg>
+
+          <div style={{ fontFamily: 'var(--font-display)', fontSize: '3.5rem', fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1, marginTop: '-0.5rem' }}>{score !== null ? formatNum(speedVal) : '—'}</div>
+          <div style={{ fontSize: '1rem', fontWeight: 'bold', color: scoreColor, marginTop: '0.25rem' }}>{score !== null ? (isEn ? grade.title : grade.arTitle) : (isEn ? 'No Data Yet' : 'لا توجد بيانات')}</div>
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '0.5rem', lineHeight: 1.5 }}>
+            {score !== null ? grade.desc : (isEn ? 'Complete the Income Statement and Balance Sheet to generate your score.' : 'يرجى إكمال قائمة الدخل والميزانية لصدور مؤشر صحتك.')}
+          </div>
+        </div>
+
+        {/* Net Worth Hero */}
+        <div className="glass-panel" style={{ padding: '2rem', display: 'flex', flexDirection: 'column', position: 'relative', overflow: 'hidden' }}>
+          <div style={{ position: 'absolute', top: 0, right: 0, width: '250px', height: '250px', background: 'radial-gradient(circle at top right, rgba(183,148,244,0.1), transparent 70%)', pointerEvents: 'none' }}></div>
+          
+          <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-muted)', fontWeight: 'bold', marginBottom: '0.5rem' }}>{isEn ? 'Your Net Worth — (Assets Minus Liabilities)' : 'صافي الثروة — (الأصول ناقصاً الالتزامات)'}</div>
+          <div style={{ fontFamily: 'var(--font-display)', fontSize: '3rem', fontWeight: 800, color: netWorth >= 0 ? 'var(--save)' : 'var(--danger)', lineHeight: 1 }}>{formatCurrency(netWorth, currency)}</div>
+          
+          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap', marginTop: '1.5rem', flex: 1 }}>
+            <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '0.75rem 1rem', textAlign: 'center', minWidth: '100px' }}>
+              <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>{isEn ? 'Total Assets' : 'إجمالي الأصول'}</div>
+              <div style={{ fontSize: '1.25rem', fontWeight: 'bold', color: 'var(--protect)' }}>{formatCurrency(totalAssets, currency)}</div>
+            </div>
+            <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.5rem', color: 'var(--text-muted)' }}>−</div>
+            <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '0.75rem 1rem', textAlign: 'center', minWidth: '100px' }}>
+              <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>{isEn ? 'Total Liabilities' : 'إجمالي الالتزامات'}</div>
+              <div style={{ fontSize: '1.25rem', fontWeight: 'bold', color: 'var(--danger)' }}>{formatCurrency(totalLiab, currency)}</div>
+            </div>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.75rem', marginTop: '1.5rem', borderTop: '1px solid var(--border)', paddingTop: '1.5rem' }}>
+            <div>
+              <div style={{ fontSize: '0.65rem', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '0.2rem' }}>{isEn ? 'Solvency' : 'الملاءة'}</div>
+              <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.2rem', fontWeight: 'bold', color: 'var(--text-primary)' }}>{formatPct(solvency)}</div>
+            </div>
+            <div>
+              <div style={{ fontSize: '0.65rem', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '0.2rem' }}>{isEn ? 'Debt/Equity' : 'الدين للملكية'}</div>
+              <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.2rem', fontWeight: 'bold', color: 'var(--text-primary)' }}>{formatPct(dte)}</div>
+            </div>
+            <div>
+              <div style={{ fontSize: '0.65rem', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '0.2rem' }}>{isEn ? 'Emergency' : 'الطوارئ'}</div>
+              <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.2rem', fontWeight: 'bold', color: 'var(--text-primary)' }}>{formatNum(efMonths, 1)} {isEn ? 'mo' : 'أشهر'}</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      {/* Ratios Row */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '1rem' }}>
+        <RatioCard title={isEn ? "Savings Rate" : "نسبة الادخار"} val={savRate} target={isEn ? "Target 20%+" : "المستهدف 20%+"} />
+        <RatioCard title={isEn ? "Housing Ratio" : "عبء السكن"} val={houseRatio} target={isEn ? "Target <28%" : "المستهدف <28%"} isBad={houseRatio > 28} />
+        <RatioCard title={isEn ? "Debt / Income" : "عبء الالتزامات"} val={debtRatio} target={isEn ? "Target <36%" : "المستهدف <36%"} isBad={debtRatio > 36} />
+        <RatioCard title={isEn ? "FI Progress" : "الاستقلال المالي"} val={fiPct} target={isEn ? "Target 100%" : "المستهدف 100%"} isNeutral={true} />
+        <RatioCard title={isEn ? "Retire Horizon" : "سنوات التقاعد"} val={null} target={isEn ? `${formatNum(Math.max(0, 60 - currentAge))} Years` : `${formatNum(Math.max(0, 60 - currentAge))} سنة`} isNeutral={true} />
+      </div>
+
+      {/* Analytics Matrix */}
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
+        
+        {/* Insights */}
+        <div className="glass-panel" style={{ padding: '1.5rem' }}>
+          <h3 style={{ fontSize: '1rem', color: 'var(--text-primary)', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <span>📋</span> {isEn ? 'Financial Insights & Action Items' : 'تحليلات ذكية وتنبيهات'}
+          </h3>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+            {score === null ? (
+              <div style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>{isEn ? 'Awaiting data insertion...' : 'بانتظار إدخال بياناتك لتحليل الموقف'}</div>
+            ) : (
+              insights.map((ins, i) => (
+                <div key={i} style={{ display: 'flex', gap: '0.75rem', paddingBottom: '1rem', borderBottom: i < insights.length-1 ? '1px solid rgba(255,255,255,0.03)' : 'none' }}>
+                  <div style={{ background: 'rgba(255,255,255,0.05)', width: '32px', height: '32px', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.2rem', flexShrink: 0 }}>{ins.icon}</div>
+                  <div>
+                    <div style={{ fontSize: '0.85rem', fontWeight: 'bold', color: 'var(--text-primary)' }}>{ins.title}</div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '0.2rem' }}>{ins.msg}</div>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+
+        {/* Top Expense Chart */}
+        <div className="glass-panel" style={{ padding: '1.5rem' }}>
+          <h3 style={{ fontSize: '1rem', color: 'var(--text-primary)', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <span>💸</span> {isEn ? 'Top Expense Categories' : 'رسم بياني لأكبر المصروفات'}
+          </h3>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.2rem' }}>
+            {rawTopExp.length === 0 ? (
+               <div style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>{isEn ? 'No expenses recorded.' : 'لم يتم رصد مصاريف بعد.'}</div>
+            ) : (
+              rawTopExp.map((te, i) => {
+                const w = Math.min(100, (te.v / mExpenses) * 100);
+                return (
+                  <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', width: '120px', flexShrink: 0, textAlign: isEn ? 'left' : 'right' }}>{te.name}</div>
+                    <div style={{ flex: 1, height: '8px', background: 'var(--bg-input)', borderRadius: '4px', overflow: 'hidden' }}>
+                      <div style={{ height: '100%', width: `${w}%`, background: 'var(--danger)', transition: 'width 1s ease' }}></div>
+                    </div>
+                    <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', width: '35px', textAlign: 'right' }}>{formatPct(w, 0)}</div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  );
+}

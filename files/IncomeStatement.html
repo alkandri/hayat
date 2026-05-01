@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-en="Personal Finance OS — Income Statement" data-ar="نظام التخطيط المالي — قائمة الدخل">Personal Finance OS — Income Statement — Income Statement</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&family=Cairo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-base: #0a0b0f;
+    --bg-surface: #111318;
+    --bg-card: #161820;
+    --bg-hover: #1e2028;
+    --bg-input: #1a1c24;
+    --border: rgba(255,255,255,0.07);
+    --border-focus: rgba(62,207,142,0.5);
+    --text-primary: #f0f2f7;
+    --text-secondary: #8a90a2;
+    --text-muted: #555b70;
+    --accent-save: #3ecf8e;
+    --accent-save-dim: rgba(62,207,142,0.10);
+    --accent-protect: #63b3ed;
+    --accent-protect-dim: rgba(99,179,237,0.10);
+    --accent-make: #f6ad55;
+    --accent-make-dim: rgba(246,173,85,0.10);
+    --accent-dash: #b794f4;
+    --accent-dash-dim: rgba(183,148,244,0.10);
+    --danger: #fc8181;
+    --sidebar-w: 260px;
+    --radius: 10px;
+    --radius-sm: 6px;
+    --transition: 0.18s ease;
+    --font-display: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--bg-base);
+    color: var(--text-primary);
+    min-height: 100vh;
+    display: flex;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* ─── SIDEBAR ─── */
+  #sidebar {
+    width: var(--sidebar-w);
+    min-height: 100vh;
+    background: var(--bg-surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    z-index: 100;
+    overflow-y: auto;
+  }
+  .sidebar-logo { padding: 24px 20px 20px; border-bottom: 1px solid var(--border); }
+  .sidebar-logo h1 { font-family: var(--font-display); font-size: 16px; font-weight: 700; letter-spacing: 0.02em; }
+  .sidebar-logo p { font-size: 11px; color: var(--text-muted); margin-top: 3px; letter-spacing: 0.05em; text-transform: uppercase; font-weight: 500; }
+  .sidebar-user { padding: 14px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
+  .user-avatar { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, var(--accent-dash), var(--accent-protect)); display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-size: 13px; font-weight: 700; color: #fff; flex-shrink: 0; }
+  .user-info p { font-size: 13px; font-weight: 500; }
+  .user-info span { font-size: 11px; color: var(--text-muted); }
+  .sidebar-nav { flex: 1; padding: 16px 12px; }
+  .nav-section-label { font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); padding: 0 8px; margin-bottom: 6px; margin-top: 16px; }
+  .nav-section-label:first-child { margin-top: 0; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: var(--radius-sm); cursor: pointer; transition: background var(--transition), color var(--transition); color: var(--text-secondary); font-size: 13.5px; border: none; background: none; width: 100%; text-align: left; position: relative; }
+  .nav-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+  .nav-item.active { background: var(--bg-card); color: var(--text-primary); }
+  .nav-item.active::before { content: ''; position: absolute; left: 0; top: 6px; bottom: 6px; width: 3px; border-radius: 0 2px 2px 0; background: var(--accent-save); }
+  .nav-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .nav-dot.save { background: var(--accent-save); }
+  .nav-dot.protect { background: var(--accent-protect); }
+  .nav-dot.make { background: var(--accent-make); }
+  .nav-dot.dash { background: var(--accent-dash); }
+  .nav-dot.neutral { background: var(--text-muted); }
+  .sidebar-footer { padding: 14px 20px; border-top: 1px solid var(--border); font-size: 11px; color: var(--text-muted); }
+  .sidebar-footer span { font-family: var(--font-mono); color: var(--accent-save); }
+
+  /* ─── MAIN ─── */
+  #main { margin-left: var(--sidebar-w); flex: 1; min-height: 100vh; display: flex; flex-direction: column; }
+  .topbar { padding: 18px 32px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; background: var(--bg-surface); position: sticky; top: 0; z-index: 50; }
+  .topbar-left h2 { font-family: var(--font-display); font-size: 18px; font-weight: 700; }
+  .topbar-left p { font-size: 12px; color: var(--text-muted); margin-top: 1px; }
+  .topbar-right { display: flex; align-items: center; gap: 12px; }
+  .currency-badge { font-family: var(--font-mono); font-size: 12px; padding: 5px 12px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px; color: var(--accent-save); }
+  .save-indicator { font-size: 11px; color: var(--text-muted); display: flex; align-items: center; gap: 5px; }
+  .save-indicator .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent-save); animation: pulse 2s ease infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+  .page-content { flex: 1; padding: 32px; max-width: 1100px; }
+
+  /* ─── SUMMARY STRIP ─── */
+  .summary-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+  .strip-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color var(--transition);
+  }
+  .strip-card::after { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; }
+  .strip-card.income::after { background: var(--accent-save); }
+  .strip-card.expenses::after { background: var(--danger); }
+  .strip-card.savings::after { background: var(--accent-protect); }
+  .strip-card.rate::after { background: var(--accent-make); }
+  .strip-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); font-weight: 500; margin-bottom: 8px; }
+  .strip-value { font-family: var(--font-display); font-size: 22px; font-weight: 800; color: var(--text-primary); }
+  .strip-sub { font-size: 11px; color: var(--text-secondary); margin-top: 4px; }
+  .strip-value.positive { color: var(--accent-save); }
+  .strip-value.negative { color: var(--danger); }
+  .strip-value.neutral { color: var(--accent-protect); }
+
+  /* ─── SECTION HEADERS ─── */
+  .section-block { margin-bottom: 24px; }
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius) var(--radius) 0 0;
+    cursor: pointer;
+    user-select: none;
+    transition: background var(--transition);
+  }
+  .section-header:hover { background: var(--bg-hover); }
+  .section-header.income-header { border-left: 3px solid var(--accent-save); }
+  .section-header.expense-header { border-left: 3px solid var(--danger); }
+  .section-title { font-family: var(--font-display); font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+  .section-badge { font-size: 11px; font-family: var(--font-mono); padding: 3px 10px; border-radius: 20px; font-weight: 500; }
+  .badge-save { background: var(--accent-save-dim); color: var(--accent-save); border: 1px solid rgba(62,207,142,0.3); }
+  .badge-expense { background: rgba(252,129,129,0.1); color: var(--danger); border: 1px solid rgba(252,129,129,0.3); }
+  .section-total { font-family: var(--font-mono); font-size: 14px; font-weight: 500; }
+  .chevron { font-size: 12px; color: var(--text-muted); transition: transform 0.2s ease; }
+  .chevron.open { transform: rotate(180deg); }
+
+  /* ─── TABLE ─── */
+  .section-table {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 var(--radius) var(--radius);
+    overflow: hidden;
+  }
+  .category-group { border-bottom: 1px solid var(--border); }
+  .category-group:last-child { border-bottom: none; }
+  .category-label {
+    padding: 8px 18px;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    font-weight: 600;
+    background: rgba(255,255,255,0.02);
+    border-bottom: 1px solid var(--border);
+  }
+  .income-row {
+    display: grid;
+    grid-template-columns: 1fr 160px 90px;
+    align-items: center;
+    padding: 8px 18px;
+    gap: 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+    transition: background var(--transition);
+  }
+  .income-row:last-child { border-bottom: none; }
+  .income-row:hover { background: var(--bg-hover); }
+  .income-row.subtotal-row {
+    background: rgba(62,207,142,0.04);
+    border-top: 1px solid rgba(62,207,142,0.15);
+    border-bottom: 1px solid rgba(62,207,142,0.15);
+  }
+  .income-row.subtotal-row.expense { background: rgba(252,129,129,0.04); border-color: rgba(252,129,129,0.15); }
+  .row-label { font-size: 13px; color: var(--text-secondary); }
+  .row-label.subtotal { font-weight: 600; color: var(--text-primary); font-size: 13px; }
+  .row-label .tax-star { color: var(--accent-make); font-size: 10px; }
+  .row-input {
+    width: 100%;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    padding: 6px 10px;
+    outline: none;
+    transition: border-color var(--transition);
+    text-align: right;
+  }
+  .row-input:focus { border-color: var(--border-focus); background: rgba(62,207,142,0.04); }
+  .row-input[readonly] { background: transparent; border-color: transparent; color: var(--accent-save); font-weight: 500; cursor: default; }
+  .row-input.expense-input:focus { border-color: rgba(252,129,129,0.5); background: rgba(252,129,129,0.04); }
+  .row-input.subtotal-val { color: var(--accent-save); font-weight: 600; font-size: 13px; }
+  .row-input.subtotal-val.expense { color: var(--danger); }
+  .row-pct {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-muted);
+    text-align: right;
+    padding-right: 4px;
+  }
+  .row-pct.highlighted { color: var(--accent-save); }
+
+  /* add-row button */
+  .add-row-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 18px;
+    font-size: 12px;
+    color: var(--text-muted);
+    cursor: pointer;
+    background: none;
+    border: none;
+    width: 100%;
+    text-align: left;
+    transition: color var(--transition);
+    border-top: 1px dashed rgba(255,255,255,0.06);
+  }
+  .add-row-btn:hover { color: var(--accent-save); }
+
+  /* ─── GRAND TOTAL ─── */
+  .grand-total-block {
+    background: var(--bg-card);
+    border: 1px solid rgba(62,207,142,0.25);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-bottom: 24px;
+  }
+  .gt-item { text-align: center; }
+  .gt-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin-bottom: 6px; font-weight: 500; }
+  .gt-value { font-family: var(--font-display); font-size: 28px; font-weight: 800; }
+  .gt-sub { font-size: 11px; color: var(--text-secondary); margin-top: 4px; }
+  .gt-divider { width: 1px; background: var(--border); }
+
+  /* savings rate gauge */
+  .rate-gauge {
+    margin-top: 28px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 24px;
+  }
+  .gauge-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .gauge-title { font-family: var(--font-display); font-size: 14px; font-weight: 700; }
+  .gauge-pct { font-family: var(--font-display); font-size: 32px; font-weight: 800; }
+  .gauge-bar { height: 12px; background: var(--bg-input); border-radius: 6px; overflow: hidden; margin-bottom: 12px; }
+  .gauge-fill { height: 100%; border-radius: 6px; transition: width 0.6s cubic-bezier(0.34,1.56,0.64,1); }
+  .gauge-zones { display: flex; justify-content: space-between; font-size: 10px; color: var(--text-muted); font-family: var(--font-mono); }
+  .gauge-message { font-size: 12px; color: var(--text-secondary); margin-top: 10px; padding: 10px 14px; background: rgba(255,255,255,0.03); border-radius: var(--radius-sm); border-left: 3px solid; }
+
+  /* buffett quote */
+  .buffett-quote {
+    background: linear-gradient(135deg, rgba(62,207,142,0.06), rgba(99,179,237,0.04));
+    border: 1px solid rgba(62,207,142,0.15);
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    margin-bottom: 24px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+  .quote-icon { font-size: 28px; flex-shrink: 0; margin-top: -2px; opacity: 0.7; }
+  .quote-text { font-size: 13px; color: var(--text-secondary); font-style: italic; line-height: 1.6; }
+  .quote-attr { font-size: 11px; color: var(--text-muted); margin-top: 4px; font-family: var(--font-mono); }
+
+  /* action bar */
+  .action-bar { display: flex; gap: 12px; align-items: center; margin-bottom: 32px; }
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 11px 24px; background: var(--accent-save); color: #0a0b0f;
+    border: none; border-radius: var(--radius-sm); font-family: var(--font-display);
+    font-size: 13px; font-weight: 700; cursor: pointer; transition: all var(--transition);
+  }
+  .btn-primary:hover { background: #51d99e; transform: translateY(-1px); }
+  .btn-secondary {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 11px 20px; background: transparent; color: var(--text-secondary);
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    font-family: var(--font-body); font-size: 13px; font-weight: 500; cursor: pointer; transition: all var(--transition);
+  }
+  .btn-secondary:hover { border-color: rgba(255,255,255,0.2); color: var(--text-primary); background: var(--bg-hover); }
+
+  /* toast */
+  #toast {
+    position: fixed; bottom: 24px; right: 24px;
+    background: var(--bg-card); border: 1px solid var(--accent-save);
+    border-radius: var(--radius); padding: 14px 20px; font-size: 13px;
+    color: var(--text-primary); display: flex; align-items: center; gap: 10px;
+    opacity: 0; transform: translateY(12px); transition: all 0.25s ease;
+    z-index: 999; pointer-events: none;
+  }
+  #toast.show { opacity: 1; transform: translateY(0); }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .page-content { animation: fadeIn 0.22s ease; }
+
+/* ── RTL / BILINGUAL SUPPORT ── */
+.rtl{font-family:"Cairo",var(--font-body)!important;}
+.rtl #sidebar{right:0;left:auto;border-right:none;border-left:1px solid var(--border);}
+.rtl #main{margin-left:0;margin-right:var(--sidebar-w);}
+.rtl .nav-item,.rtl .ni{flex-direction:row-reverse;text-align:right;}
+.rtl .nav-item.active::before,.rtl .ni.active::before{left:auto;right:0;border-radius:2px 0 0 2px;}
+.rtl .topbar,.rtl .topbar-right,.rtl .result-row,.rtl .nw-eq,.rtl .nw-equation,.rtl .module-row,.rtl .ss,.rtl .summary-strip,.rtl .ratios-row,.rtl .form-grid,.rtl .form-grid-3,.rtl .compare-grid,.rtl .e9g,.rtl .quick-links,.rtl .roadmap-steps,.rtl .ef-months-input,.rtl .action-row,.rtl .abar,.rtl .btn-row,.rtl .quote-ticker,.rtl .qbanner{flex-direction:row-reverse;}
+.rtl .topbar{flex-wrap:wrap;}
+.rtl .income-row,.rtl .bsr,.rtl .stat-card,.rtl .fg,.rtl .cc-row,.rtl .analysis-grid,.rtl .insight-row,.rtl .expense-bar-row,.rtl .efgrid,.rtl .ef-grid{direction:rtl;}
+.rtl .row-input,.rtl .bsi{text-align:left;}
+.rtl .row-pct,.rtl .bpct{text-align:left;}
+.rtl .ebr-label,.rtl .brl,.rtl .fl,.rtl .mod-ml,.rtl .sc-label,.rtl .strip-label{text-align:right;}
+.rtl .ebr-val,.rtl .ebr-pct{text-align:left;}
+.rtl .section-header,.rtl .bs-panel-header,.rtl .bsph,.rtl .mod-header,.rtl .gauge-header,.rtl .ef-header{flex-direction:row-reverse;}
+.rtl .section-header.income-header{border-left:3px solid var(--accent-save);border-right:none;}
+.rtl .section-header.expense-header{border-left:3px solid var(--danger);border-right:none;}
+.rtl .bsph.ah{border-left:3px solid var(--accent-protect);border-right:none;}
+.rtl .bsph.lh{border-left:3px solid var(--danger);border-right:none;}
+.rtl .sdiv{flex-direction:row-reverse;}
+.rtl .roadmap-steps::before{background:linear-gradient(270deg,var(--save),var(--protect),var(--make),var(--dash));}
+.rtl thead tr,.rtl tbody tr{direction:rtl;}
+.rtl thead th:first-child,.rtl tbody td:first-child{text-align:right;}
+.rtl .add-row-btn,.rtl .arb{flex-direction:row-reverse;}
+.rtl .tab-bar{direction:rtl;}
+.rtl .hero-row{direction:rtl;}
+.rtl .nw-hero-card{direction:rtl;}
+.rtl .fi-bar-labels,.rtl .fi-card{direction:rtl;flex-direction:row-reverse;}
+.rtl .ret-grid,.rtl .efgrid,.rtl .bs-grid,.rtl .bsg{direction:rtl;}
+.rtl .gauge-zones{direction:ltr;}
+#langToggle{display:inline-flex;align-items:center;gap:6px;padding:5px 14px;background:transparent;border:1px solid var(--border);border-radius:20px;font-family:var(--font-body);font-size:12px;font-weight:500;cursor:pointer;transition:all .18s ease;color:var(--text-secondary);}
+#langToggle:hover{border-color:rgba(255,255,255,.2);color:var(--text-primary);background:rgba(255,255,255,.05);}
+
+</style>
+</head>
+<body>
+
+<!-- ─── SIDEBAR ─── -->
+<aside id="sidebar">
+  <div class="sidebar-logo">
+    <h1>Finance OS</h1>
+    <p>Save · Protect · Make</p>
+  </div>
+  <div class="sidebar-user">
+    <div class="user-avatar" id="userAvatar">MD</div>
+    <div class="user-info">
+      <p id="sidebarName">Mohammed Dawood</p>
+      <span id="sidebarCountry">Kuwait · dinars</span>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Overview</div>
+    <button class="nav-item" onclick="goTo('dashboard')">
+      <div class="nav-dot dash"></div>Dashboard
+    </button>
+    <div class="nav-section-label">💰 Save Money</div>
+    <button class="nav-item" onclick="goTo('tvm')">
+      <div class="nav-dot save"></div>Time Value of Money
+    </button>
+    <button class="nav-item active">
+      <div class="nav-dot save"></div>Income Statement
+    </button>
+    <button class="nav-item" onclick="goTo('budget')">
+      <div class="nav-dot save"></div>Budget Planning
+    </button>
+    <div class="nav-section-label">🛡️ Protect Money</div>
+    <button class="nav-item" onclick="goTo('balance')">
+      <div class="nav-dot protect"></div>Balance Sheet
+    </button>
+    <button class="nav-item" onclick="goTo('emergency')">
+      <div class="nav-dot protect"></div>Emergency Fund
+    </button>
+    <div class="nav-section-label">📈 Make Money</div>
+    <button class="nav-item" onclick="goTo('compound')">
+      <div class="nav-dot make"></div>Compound Interest
+    </button>
+    <button class="nav-item" onclick="goTo('mortgage')">
+      <div class="nav-dot make"></div>Mortgage Calculator
+    </button>
+    <div class="nav-section-label">System</div>
+    <button class="nav-item" onclick="goTo('settings')">
+      <div class="nav-dot neutral"></div>Settings
+    </button>
+  </nav>
+  <div class="sidebar-footer">
+    Step 2 of 5 · <span>INCOME STATEMENT</span>
+  </div>
+</aside>
+
+<!-- ─── MAIN ─── -->
+<main id="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <h2>Income Statement</h2>
+      <p>Exercise #2 & #3 · Save Money · Money In vs. Money Out</p>
+    </div>
+    <div class="topbar-right">
+      <div class="currency-badge" id="currencyBadge">KWD dinars</div>
+      <button id="langToggle" onclick="toggleLang()" title="Switch language / تغيير اللغة">عربي</button>
+      <div class="save-indicator"><div class="dot"></div><span data-i18n="auto_saved">Auto-saved</span></div>
+    </div>
+  </div>
+
+  <div class="page-content">
+
+    <!-- Buffett Quote -->
+    <div class="buffett-quote">
+      <div class="quote-icon">💬</div>
+      <div>
+        <div class="quote-text">"Don't save what is left after spending. Instead, spend what is left after saving."</div>
+        <div class="quote-attr">— Warren Buffett</div>
+      </div>
+    </div>
+
+    <!-- Summary Strip -->
+    <div class="summary-strip">
+      <div class="strip-card income">
+        <div class="strip-label">Monthly Income (Pre-Tax)</div>
+        <div class="strip-value positive" id="totalIncome">0</div>
+        <div class="strip-sub" id="totalIncomeSub">All sources</div>
+      </div>
+      <div class="strip-card expenses">
+        <div class="strip-label">Monthly Expenses</div>
+        <div class="strip-value negative" id="totalExpenses">0</div>
+        <div class="strip-sub" id="totalExpSub">All categories</div>
+      </div>
+      <div class="strip-card savings">
+        <div class="strip-label">Monthly Savings</div>
+        <div class="strip-value neutral" id="totalSavings">0</div>
+        <div class="strip-sub" id="savingsSub">Income − Expenses</div>
+      </div>
+      <div class="strip-card rate">
+        <div class="strip-label">Savings Rate</div>
+        <div class="strip-value" id="savingsRateBig">—</div>
+        <div class="strip-sub" id="rateSub">% of pre-tax income</div>
+      </div>
+    </div>
+
+    <!-- ══════════════════ MONEY IN ══════════════════ -->
+    <div class="section-block">
+      <div class="section-header income-header" onclick="toggleSection('income-table', this)">
+        <div class="section-title">
+          💰 Money In — Pre-Tax Income
+          <span class="section-badge badge-save">Exercise #2</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div class="section-total" id="incomeHeaderTotal" style="color:var(--accent-save);">0</div>
+          <div class="chevron open">▼</div>
+        </div>
+      </div>
+
+      <div class="section-table" id="income-table">
+
+        <!-- Job Income -->
+        <div class="category-group">
+          <div class="category-label">Income from Your Job</div>
+
+          <div class="income-row">
+            <div class="row-label">Monthly Salary (Before Taxes & Deductions)</div>
+            <input class="row-input" type="number" min="0" step="50" id="salary" placeholder="0" value="3000">
+            <div class="row-pct" id="pct_salary">—</div>
+          </div>
+          <div class="income-row">
+            <div class="row-label">Monthly Commissions / Bonuses (Before Tax)</div>
+            <input class="row-input" type="number" min="0" step="10" id="commissions" placeholder="0" value="50">
+            <div class="row-pct" id="pct_commissions">—</div>
+          </div>
+          <div class="income-row" id="job_extra_1">
+            <div class="row-label">Other Monthly Income from Job</div>
+            <input class="row-input" type="number" min="0" step="10" id="job_other1" placeholder="0">
+            <div class="row-pct" id="pct_job_other1">—</div>
+          </div>
+          <div class="income-row" id="job_extra_2" style="display:none;">
+            <div class="row-label">Other Monthly Income from Job</div>
+            <input class="row-input" type="number" min="0" step="10" id="job_other2" placeholder="0">
+            <div class="row-pct" id="pct_job_other2">—</div>
+          </div>
+          <button class="add-row-btn" onclick="showRow('job_extra_2')">+ Add job income line</button>
+          <div class="income-row subtotal-row">
+            <div class="row-label subtotal">Total Monthly Income from Job</div>
+            <input class="row-input subtotal-val" id="subtotal_job" readonly value="0">
+            <div class="row-pct highlighted" id="pct_subtotal_job">—</div>
+          </div>
+        </div>
+
+        <!-- Other Income -->
+        <div class="category-group">
+          <div class="category-label">Income from Other Sources (Before Tax)</div>
+
+          <div class="income-row">
+            <div class="row-label">Dividend Income</div>
+            <input class="row-input" type="number" min="0" step="10" id="dividends" placeholder="0" value="100">
+            <div class="row-pct" id="pct_dividends">—</div>
+          </div>
+          <div class="income-row">
+            <div class="row-label">Interest Income / Investment Income</div>
+            <input class="row-input" type="number" min="0" step="10" id="interest_income" placeholder="0">
+            <div class="row-pct" id="pct_interest_income">—</div>
+          </div>
+          <div class="income-row">
+            <div class="row-label">Rental Income (Airbnb, room rental, etc.)</div>
+            <input class="row-input" type="number" min="0" step="10" id="rental_income" placeholder="0">
+            <div class="row-pct" id="pct_rental_income">—</div>
+          </div>
+          <div class="income-row">
+            <div class="row-label">Freelance / Side Business Income</div>
+            <input class="row-input" type="number" min="0" step="10" id="freelance" placeholder="0">
+            <div class="row-pct" id="pct_freelance">—</div>
+          </div>
+          <div class="income-row" id="other_inc_1">
+            <div class="row-label">Other Income Source</div>
+            <input class="row-input" type="number" min="0" step="10" id="other_income1" placeholder="0">
+            <div class="row-pct" id="pct_other_income1">—</div>
+          </div>
+          <div class="income-row" id="other_inc_2" style="display:none;">
+            <div class="row-label">Other Income Source</div>
+            <input class="row-input" type="number" min="0" step="10" id="other_income2" placeholder="0">
+            <div class="row-pct" id="pct_other_income2">—</div>
+          </div>
+          <button class="add-row-btn" onclick="showRow('other_inc_2')">+ Add income source</button>
+          <div class="income-row subtotal-row">
+            <div class="row-label subtotal">Total from Other Sources</div>
+            <input class="row-input subtotal-val" id="subtotal_other_income" readonly value="0">
+            <div class="row-pct highlighted" id="pct_subtotal_other">—</div>
+          </div>
+        </div>
+
+        <!-- Grand Income Total -->
+        <div class="category-group">
+          <div class="income-row subtotal-row" style="background:rgba(62,207,142,0.08);">
+            <div class="row-label subtotal" style="font-size:14px;">Total Monthly Pre-Tax Income</div>
+            <input class="row-input subtotal-val" id="grand_income" readonly value="0" style="font-size:15px;">
+            <div class="row-pct highlighted">100%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════ MONEY OUT ══════════════════ -->
+    <div class="section-block">
+      <div class="section-header expense-header" onclick="toggleSection('expense-table', this)">
+        <div class="section-title">
+          💸 Money Out — Monthly Expenses
+          <span class="section-badge badge-expense">Exercise #3</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div class="section-total" id="expenseHeaderTotal" style="color:var(--danger);">0</div>
+          <div class="chevron open">▼</div>
+        </div>
+      </div>
+
+      <div class="section-table" id="expense-table">
+
+        <!-- Taxes -->
+        <div class="category-group">
+          <div class="category-label">All Taxes</div>
+          <div class="income-row">
+            <div class="row-label">Federal Income Tax</div>
+            <input class="row-input expense-input" type="number" min="0" step="10" id="fed_tax" placeholder="0">
+            <div class="row-pct" id="pct_fed_tax">—</div>
+          </div>
+          <div class="income-row">
+            <div class="row-label">State / Provincial Income Tax</div>
+            <input class="row-input expense-input" type="number" min="0" step="10" id="state_tax" placeholder="0">
+            <div class="row-pct" id="pct_state_tax">—</div>
+          </div>
+          <div class="income-row">
+            <div class="row-label">Social Security / PASI Tax</div>
+            <input class="row-input expense-input" type="number" min="0" step="10" id="ss_tax" placeholder="0">
+            <div class="row-pct" id="pct_ss_tax">—</div>
+          </div>
+          <div class="income-row">
+            <div class="row-label">Health Care Tax</div>
+            <input class="row-input expense-input" type="number" min="0" step="10" id="hc_tax" placeholder="0">
+            <div class="row-pct" id="pct_hc_tax">—</div>
+          </div>
+          <div class="income-row">
+            <div class="row-label">Other Tax</div>
+            <input class="row-input expense-input" type="number" min="0" step="10" id="other_tax" placeholder="0">
+            <div class="row-pct" id="pct_other_tax">—</div>
+          </div>
+          <div class="income-row subtotal-row expense">
+            <div class="row-label subtotal">Total Taxes</div>
+            <input class="row-input subtotal-val expense" id="subtotal_taxes" readonly value="0">
+            <div class="row-pct" id="pct_subtotal_taxes" style="color:var(--danger)">—</div>
+          </div>
+        </div>
+
+        <!-- Car & Transport -->
+        <div class="category-group">
+          <div class="category-label">Car & Transportation</div>
+          <div class="income-row"><div class="row-label">Car Insurance</div><input class="row-input expense-input" type="number" min="0" id="car_insurance" placeholder="0"><div class="row-pct" id="pct_car_insurance">—</div></div>
+          <div class="income-row"><div class="row-label">Car Maintenance</div><input class="row-input expense-input" type="number" min="0" id="car_maint" placeholder="0"><div class="row-pct" id="pct_car_maint">—</div></div>
+          <div class="income-row"><div class="row-label">Car Payment / Loan</div><input class="row-input expense-input" type="number" min="0" id="car_payment" placeholder="0"><div class="row-pct" id="pct_car_payment">—</div></div>
+          <div class="income-row"><div class="row-label">Gas / Petrol</div><input class="row-input expense-input" type="number" min="0" id="gas" placeholder="0"><div class="row-pct" id="pct_gas">—</div></div>
+          <div class="income-row"><div class="row-label">Parking</div><input class="row-input expense-input" type="number" min="0" id="parking" placeholder="0"><div class="row-pct" id="pct_parking">—</div></div>
+          <div class="income-row"><div class="row-label">Public Transportation</div><input class="row-input expense-input" type="number" min="0" id="public_transport" placeholder="0"><div class="row-pct" id="pct_public_transport">—</div></div>
+          <div class="income-row" id="trans_extra" style="display:none;"><div class="row-label">Other Transportation</div><input class="row-input expense-input" type="number" min="0" id="transport_other" placeholder="0"><div class="row-pct" id="pct_transport_other">—</div></div>
+          <button class="add-row-btn" onclick="showRow('trans_extra')">+ Add transportation line</button>
+          <div class="income-row subtotal-row expense"><div class="row-label subtotal">Total Transportation</div><input class="row-input subtotal-val expense" id="subtotal_transport" readonly value="0"><div class="row-pct" id="pct_subtotal_transport" style="color:var(--danger)">—</div></div>
+        </div>
+
+        <!-- Child Care -->
+        <div class="category-group">
+          <div class="category-label">Child & Child Care</div>
+          <div class="income-row"><div class="row-label">Allowance</div><input class="row-input expense-input" type="number" min="0" id="allowance" placeholder="0"><div class="row-pct" id="pct_allowance">—</div></div>
+          <div class="income-row"><div class="row-label">Baby Supplies</div><input class="row-input expense-input" type="number" min="0" id="baby_supplies" placeholder="0"><div class="row-pct" id="pct_baby_supplies">—</div></div>
+          <div class="income-row"><div class="row-label">Babysitting / Daycare <span class="tax-star">*</span></div><input class="row-input expense-input" type="number" min="0" id="daycare" placeholder="0"><div class="row-pct" id="pct_daycare">—</div></div>
+          <div class="income-row"><div class="row-label">Child Activities</div><input class="row-input expense-input" type="number" min="0" id="child_activities" placeholder="0"><div class="row-pct" id="pct_child_activities">—</div></div>
+          <div class="income-row"><div class="row-label">Child Support</div><input class="row-input expense-input" type="number" min="0" id="child_support" placeholder="0"><div class="row-pct" id="pct_child_support">—</div></div>
+          <div class="income-row"><div class="row-label">Gifts and Toys for Children</div><input class="row-input expense-input" type="number" min="0" id="gifts_kids" placeholder="0"><div class="row-pct" id="pct_gifts_kids">—</div></div>
+          <div class="income-row subtotal-row expense"><div class="row-label subtotal">Total Child Care</div><input class="row-input subtotal-val expense" id="subtotal_child" readonly value="0"><div class="row-pct" id="pct_subtotal_child" style="color:var(--danger)">—</div></div>
+        </div>
+
+        <!-- Communications -->
+        <div class="category-group">
+          <div class="category-label">Communications & Technology</div>
+          <div class="income-row"><div class="row-label">Mobile Phone</div><input class="row-input expense-input" type="number" min="0" id="mobile" placeholder="0"><div class="row-pct" id="pct_mobile">—</div></div>
+          <div class="income-row"><div class="row-label">Home Phone</div><input class="row-input expense-input" type="number" min="0" id="home_phone" placeholder="0"><div class="row-pct" id="pct_home_phone">—</div></div>
+          <div class="income-row"><div class="row-label">Internet</div><input class="row-input expense-input" type="number" min="0" id="internet" placeholder="0"><div class="row-pct" id="pct_internet">—</div></div>
+          <div class="income-row"><div class="row-label">Computer / Software Expenses</div><input class="row-input expense-input" type="number" min="0" id="computer" placeholder="0"><div class="row-pct" id="pct_computer">—</div></div>
+          <div class="income-row" id="comm_extra" style="display:none;"><div class="row-label">Other Communications</div><input class="row-input expense-input" type="number" min="0" id="comm_other" placeholder="0"><div class="row-pct" id="pct_comm_other">—</div></div>
+          <button class="add-row-btn" onclick="showRow('comm_extra')">+ Add communications line</button>
+          <div class="income-row subtotal-row expense"><div class="row-label subtotal">Total Communications</div><input class="row-input subtotal-val expense" id="subtotal_comms" readonly value="0"><div class="row-pct" id="pct_subtotal_comms" style="color:var(--danger)">—</div></div>
+        </div>
+
+        <!-- Debt -->
+        <div class="category-group">
+          <div class="category-label">Debt Payments (Non-Mortgage)</div>
+          <div class="income-row"><div class="row-label">Monthly Debt Payments on Other Loans <span class="tax-star">*</span></div><input class="row-input expense-input" type="number" min="0" id="other_loans" placeholder="0"><div class="row-pct" id="pct_other_loans">—</div></div>
+          <div class="income-row"><div class="row-label">Monthly Student Loan Payments <span class="tax-star">*</span></div><input class="row-input expense-input" type="number" min="0" id="student_loans" placeholder="0"><div class="row-pct" id="pct_student_loans">—</div></div>
+          <div class="income-row"><div class="row-label">Monthly Credit Card Interest Payments</div><input class="row-input expense-input" type="number" min="0" id="cc_interest" placeholder="0"><div class="row-pct" id="pct_cc_interest">—</div></div>
+          <div class="income-row"><div class="row-label">Other Monthly Debt / Interest Expenses <span class="tax-star">*</span></div><input class="row-input expense-input" type="number" min="0" id="other_debt" placeholder="0"><div class="row-pct" id="pct_other_debt">—</div></div>
+          <div class="income-row subtotal-row expense"><div class="row-label subtotal">Total Debt Payments</div><input class="row-input subtotal-val expense" id="subtotal_debt" readonly value="0"><div class="row-pct" id="pct_subtotal_debt" style="color:var(--danger)">—</div></div>
+        </div>
+
+        <!-- Education -->
+        <div class="category-group">
+          <div class="category-label">Education</div>
+          <div class="income-row"><div class="row-label">Books & Supplies</div><input class="row-input expense-input" type="number" min="0" id="books_edu" placeholder="0"><div class="row-pct" id="pct_books_edu">—</div></div>
+          <div class="income-row"><div class="row-label">Tuition / Courses</div><input class="row-input expense-input" type="number" min="0" id="tuition" placeholder="0"><div class="row-pct" id="pct_tuition">—</div></div>
+          <div class="income-row"><div class="row-label">Other Education Expenses</div><input class="row-input expense-input" type="number" min="0" id="other_edu" placeholder="0"><div class="row-pct" id="pct_other_edu">—</div></div>
+          <div class="income-row subtotal-row expense"><div class="row-label subtotal">Total Education</div><input class="row-input subtotal-val expense" id="subtotal_edu" readonly value="0"><div class="row-pct" id="pct_subtotal_edu" style="color:var(--danger)">—</div></div>
+        </div>
+
+        <!-- Entertainment -->
+        <div class="category-group">
+          <div class="category-label">Entertainment & Hobbies</div>
+          <div class="income-row"><div class="row-label">Movies / Concerts / Events</div><input class="row-input expense-input" type="number" min="0" id="movies" placeholder="0"><div class="row-pct" id="pct_movies">—</div></div>
+          <div class="income-row"><div class="row-label">Hobbies / Sports / Music</div><input class="row-input expense-input" type="number" min="0" id="hobbies" placeholder="0"><div class="row-pct" id="pct_hobbies">—</div></div>
+          <div class="income-row"><div class="row-label">Streaming Subscriptions (Netflix, etc.)</div><input class="row-input expense-input" type="number" min="0" id="streaming" placeholder="0"><div class="row-pct" id="pct_streaming">—</div></div>
+          <div class="income-row"><div class="row-label">Magazines / Newspapers</div><input class="row-input expense-input" type="number" min="0" id="magazines" placeholder="0"><div class="row-pct" id="pct_magazines">—</div></div>
+          <div class="income-row subtotal-row expense"><div class="row-label subtotal">Total Entertainment</div><input class="row-input subtotal-val expense" id="subtotal_entertain" readonly value="0"><div class="row-pct" id="pct_subtotal_entertain" style="color:var(--danger)">—</div></div>
+        </div>
+
+        <!-- Food & Drink -->
+        <div class="category-group">
+          <div class="category-label">Food & Drinks</div>
+          <div class="income-row"><div class="row-label">Groceries</div><input class="row-input expense-input" type="number" min="0" id="groceries" placeholder="0"><div class="row-pct" id="pct_groceries">—</div></div>
+          <div class="income-row"><div class="row-label">Dining Out / Restaurants</div><input class="row-input expense-input" type="number" min="0" id="dining" placeholder="0"><div class="row-pct" id="pct_dining">—</div></div>
+          <div class="income-row"><div class="row-label">Coffee / Tea / Drinks</div><input class="row-input expense-input" type="number" min="0" id="coffee" placeholder="0"><div class="row-pct" id="pct_coffee">—</div></div>
+          <div class="income-row"><div class="row-label">Other Food & Drink</div><input class="row-input expense-input" type="number" min="0" id="other_food" placeholder="0"><div class="row-pct" id="pct_other_food">—</div></div>
+          <div class="income-row subtotal-row expense"><div class="row-label subtotal">Total Food & Drinks</div><input class="row-input subtotal-val expense" id="subtotal_food" readonly value="0"><div class="row-pct" id="pct_subtotal_food" style="color:var(--danger)">—</div></div>
+        </div>
+
+        <!-- Fees -->
+        <div class="category-group">
+          <div class="category-label">Fees & Bank Charges</div>
+          <div class="income-row"><div class="row-label">ATM / Bank Machine Fees</div><input class="row-input expense-input" type="number" min="0" id="atm_fees" placeholder="0"><div class="row-pct" id="pct_atm_fees">—</div></div>
+          <div class="income-row"><div class="row-label">Late Payment Fees</div><input class="row-input expense-input" type="number" min="0" id="late_fees" placeholder="0"><div class="row-pct" id="pct_late_fees">—</div></div>
+          <div class="income-row"><div class="row-label">Financial Advisor Fee</div><input class="row-input expense-input" type="number" min="0" id="advisor_fee" placeholder="0"><div class="row-pct" id="pct_advisor_fee">—</div></div>
+          <div class="income-row"><div class="row-label">Other Bank / Service Fees</div><input class="row-input expense-input" type="number" min="0" id="other_fees" placeholder="0"><div class="row-pct" id="pct_other_fees">—</div></div>
+          <div class="income-row subtotal-row expense"><div class="row-label subtotal">Total Fees</div><input class="row-input subtotal-val expense" id="subtotal_fees" readonly value="0"><div class="row-pct" id="pct_subtotal_fees" style="color:var(--danger)">—</div></div>
+        </div>
+
+        <!-- Gifts & Donations -->
+        <div class="category-group">
+          <div class="category-label">Gifts & Donations</div>
+          <div class="income-row"><div class="row-label">Donations / Charity <span class="tax-star">*</span></div><input class="row-input expense-input" type="number" min="0" id="donations" placeholder="0"><div class="row-pct" id="pct_donations">—</div></div>
+          <div class="income-row"><div class="row-label">Gifts (excluding children's gifts)</div><input class="row-input expense-input" type="number" min="0" id="gifts" placeholder="0"><div class="row-pct" id="pct_gifts">—</div></div>
+          <div class="income-row subtotal-row expense"><div class="row-label subtotal">Total Gifts & Donations</div><input class="row-input subtotal-val expense" id="subtotal_gifts" readonly value="0"><div class="row-pct" id="pct_subtotal_gifts" style="color:var(--danger)">—</div></div>
+        </div>
+
+        <!-- Health -->
+        <div class="category-group">
+          <div class="category-label">Health, Fitness & Life Insurance</div>
+          <div class="income-row"><div class="row-label">Health Insurance <span class="tax-star">*</span></div><input class="row-input expense-input" type="number" min="0" id="health_ins" placeholder="0"><div class="row-pct" id="pct_health_ins">—</div></div>
+          <div class="income-row"><div class="row-label">Dental Insurance <span class="tax-star">*</span></div><input class="row-input expense-input" type="number" min="0" id="dental_ins" placeholder="0"><div class="row-pct" id="pct_dental_ins">—</div></div>
+          <div class="income-row"><div class="row-label">Doctor / Medical Fees <span class="tax-star">*</span></div><input class="row-input expense-input" type="number" min="0" id="doctor" placeholder="0"><div class="row-pct" id="pct_doctor">—</div></div>
+          <div class="income-row"><div class="row-label">Pharmacy / Medications</div><input class="row-input expense-input" type="number" min="0" id="pharmacy" placeholder="0"><div class="row-pct" id="pct_pharmacy">—</div></div>
+          <div class="income-row"><div class="row-label">Gym / Fitness Classes</div><input class="row-input expense-input" type="number" min="0" id="gym" placeholder="0"><div class="row-pct" id="pct_gym">—</div></div>
+          <div class="income-row"><div class="row-label">Life Insurance</div><input class="row-input expense-input" type="number" min="0" id="life_ins" placeholder="0"><div class="row-pct" id="pct_life_ins">—</div></div>
+          <div class="income-row subtotal-row expense"><div class="row-label subtotal">Total Health & Insurance</div><input class="row-input subtotal-val expense" id="subtotal_health" readonly value="0"><div class="row-pct" id="pct_subtotal_health" style="color:var(--danger)">—</div></div>
+        </div>
+
+        <!-- Housing -->
+        <div class="category-group">
+          <div class="category-label">Housing — ideal: below 28% of pre-tax income</div>
+          <div class="income-row"><div class="row-label">Rent</div><input class="row-input expense-input" type="number" min="0" id="rent" placeholder="0"><div class="row-pct" id="pct_rent">—</div></div>
+          <div class="income-row"><div class="row-label">Mortgage Monthly Payment <span class="tax-star">*</span></div><input class="row-input expense-input" type="number" min="0" id="mortgage" placeholder="0"><div class="row-pct" id="pct_mortgage">—</div></div>
+          <div class="income-row"><div class="row-label">Gas & Electricity</div><input class="row-input expense-input" type="number" min="0" id="utilities" placeholder="0"><div class="row-pct" id="pct_utilities">—</div></div>
+          <div class="income-row"><div class="row-label">Water Utility</div><input class="row-input expense-input" type="number" min="0" id="water" placeholder="0"><div class="row-pct" id="pct_water">—</div></div>
+          <div class="income-row"><div class="row-label">Cable / TV</div><input class="row-input expense-input" type="number" min="0" id="cable" placeholder="0"><div class="row-pct" id="pct_cable">—</div></div>
+          <div class="income-row"><div class="row-label">Home Insurance</div><input class="row-input expense-input" type="number" min="0" id="home_ins" placeholder="0"><div class="row-pct" id="pct_home_ins">—</div></div>
+          <div class="income-row"><div class="row-label">Property Tax <span class="tax-star">*</span></div><input class="row-input expense-input" type="number" min="0" id="prop_tax" placeholder="0"><div class="row-pct" id="pct_prop_tax">—</div></div>
+          <div class="income-row"><div class="row-label">Home Maintenance / Repairs <span class="tax-star">*</span></div><input class="row-input expense-input" type="number" min="0" id="home_maint" placeholder="0"><div class="row-pct" id="pct_home_maint">—</div></div>
+          <div class="income-row"><div class="row-label">Furniture / Home Improvement</div><input class="row-input expense-input" type="number" min="0" id="furniture" placeholder="0"><div class="row-pct" id="pct_furniture">—</div></div>
+          <div class="income-row subtotal-row expense"><div class="row-label subtotal">Total Housing</div><input class="row-input subtotal-val expense" id="subtotal_housing" readonly value="0"><div class="row-pct" id="pct_subtotal_housing" style="color:var(--danger)">—</div></div>
+        </div>
+
+        <!-- Personal Care -->
+        <div class="category-group">
+          <div class="category-label">Personal Care</div>
+          <div class="income-row"><div class="row-label">Haircut / Grooming</div><input class="row-input expense-input" type="number" min="0" id="haircut" placeholder="0"><div class="row-pct" id="pct_haircut">—</div></div>
+          <div class="income-row"><div class="row-label">Laundry / Dry Cleaning</div><input class="row-input expense-input" type="number" min="0" id="laundry" placeholder="0"><div class="row-pct" id="pct_laundry">—</div></div>
+          <div class="income-row"><div class="row-label">Spa / Massage</div><input class="row-input expense-input" type="number" min="0" id="spa" placeholder="0"><div class="row-pct" id="pct_spa">—</div></div>
+          <div class="income-row subtotal-row expense"><div class="row-label subtotal">Total Personal Care</div><input class="row-input subtotal-val expense" id="subtotal_personal" readonly value="0"><div class="row-pct" id="pct_subtotal_personal" style="color:var(--danger)">—</div></div>
+        </div>
+
+        <!-- Pets -->
+        <div class="category-group">
+          <div class="category-label">Pets</div>
+          <div class="income-row"><div class="row-label">Pet Food</div><input class="row-input expense-input" type="number" min="0" id="pet_food" placeholder="0"><div class="row-pct" id="pct_pet_food">—</div></div>
+          <div class="income-row"><div class="row-label">Pet Grooming / Vet</div><input class="row-input expense-input" type="number" min="0" id="pet_vet" placeholder="0"><div class="row-pct" id="pct_pet_vet">—</div></div>
+          <div class="income-row subtotal-row expense"><div class="row-label subtotal">Total Pets</div><input class="row-input subtotal-val expense" id="subtotal_pets" readonly value="0"><div class="row-pct" id="pct_subtotal_pets" style="color:var(--danger)">—</div></div>
+        </div>
+
+        <!-- Shopping -->
+        <div class="category-group">
+          <div class="category-label">Shopping & Clothing</div>
+          <div class="income-row"><div class="row-label">Clothing / Accessories</div><input class="row-input expense-input" type="number" min="0" id="clothing" placeholder="0"><div class="row-pct" id="pct_clothing">—</div></div>
+          <div class="income-row"><div class="row-label">Electronics / Gadgets</div><input class="row-input expense-input" type="number" min="0" id="electronics" placeholder="0"><div class="row-pct" id="pct_electronics">—</div></div>
+          <div class="income-row"><div class="row-label">Apps, Software & Subscriptions</div><input class="row-input expense-input" type="number" min="0" id="apps" placeholder="0"><div class="row-pct" id="pct_apps">—</div></div>
+          <div class="income-row"><div class="row-label">Sporting Goods</div><input class="row-input expense-input" type="number" min="0" id="sporting" placeholder="0"><div class="row-pct" id="pct_sporting">—</div></div>
+          <div class="income-row subtotal-row expense"><div class="row-label subtotal">Total Shopping</div><input class="row-input subtotal-val expense" id="subtotal_shopping" readonly value="0"><div class="row-pct" id="pct_subtotal_shopping" style="color:var(--danger)">—</div></div>
+        </div>
+
+        <!-- Vacation -->
+        <div class="category-group">
+          <div class="category-label">Vacation & Travel (Monthly Average)</div>
+          <div class="income-row"><div class="row-label">Hotels / Accommodation</div><input class="row-input expense-input" type="number" min="0" id="hotel" placeholder="0"><div class="row-pct" id="pct_hotel">—</div></div>
+          <div class="income-row"><div class="row-label">Flights / Transportation</div><input class="row-input expense-input" type="number" min="0" id="flights" placeholder="0"><div class="row-pct" id="pct_flights">—</div></div>
+          <div class="income-row"><div class="row-label">Activities / Tours / Tickets</div><input class="row-input expense-input" type="number" min="0" id="travel_activities" placeholder="0"><div class="row-pct" id="pct_travel_activities">—</div></div>
+          <div class="income-row subtotal-row expense"><div class="row-label subtotal">Total Travel</div><input class="row-input subtotal-val expense" id="subtotal_travel" readonly value="0"><div class="row-pct" id="pct_subtotal_travel" style="color:var(--danger)">—</div></div>
+        </div>
+
+        <!-- Other -->
+        <div class="category-group">
+          <div class="category-label">Other Expenses</div>
+          <div class="income-row"><div class="row-label">Other Monthly Expense 1</div><input class="row-input expense-input" type="number" min="0" id="other_exp1" placeholder="0"><div class="row-pct" id="pct_other_exp1">—</div></div>
+          <div class="income-row"><div class="row-label">Other Monthly Expense 2</div><input class="row-input expense-input" type="number" min="0" id="other_exp2" placeholder="0"><div class="row-pct" id="pct_other_exp2">—</div></div>
+          <div class="income-row subtotal-row expense"><div class="row-label subtotal">Total Other</div><input class="row-input subtotal-val expense" id="subtotal_other_exp" readonly value="0"><div class="row-pct" id="pct_subtotal_other_exp" style="color:var(--danger)">—</div></div>
+        </div>
+
+        <!-- Grand Expense Total -->
+        <div class="category-group">
+          <div class="income-row subtotal-row expense" style="background:rgba(252,129,129,0.07);">
+            <div class="row-label subtotal" style="font-size:14px;">Total Monthly Expenses</div>
+            <input class="row-input subtotal-val expense" id="grand_expenses" readonly value="0" style="font-size:15px;">
+            <div class="row-pct" id="pct_grand_expenses" style="color:var(--danger); font-size:13px;">—</div>
+          </div>
+        </div>
+
+        <div style="padding: 10px 18px; font-size: 11px; color: var(--text-muted);">
+          <span style="color:var(--accent-make);">*</span> = Potentially tax deductible expense — keep all receipts
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── Grand Summary ─── -->
+    <div class="grand-total-block">
+      <div class="gt-item">
+        <div class="gt-label">Monthly Pre-Tax Income</div>
+        <div class="gt-value" id="gt_income" style="color:var(--accent-save);">0</div>
+        <div class="gt-sub" id="gt_income_sub">Enter income above</div>
+      </div>
+      <div class="gt-item">
+        <div class="gt-label">Monthly Expenses</div>
+        <div class="gt-value" id="gt_expenses" style="color:var(--danger);">0</div>
+        <div class="gt-sub" id="gt_exp_sub">Enter expenses above</div>
+      </div>
+      <div class="gt-item">
+        <div class="gt-label">Monthly Net Savings</div>
+        <div class="gt-value" id="gt_savings">0</div>
+        <div class="gt-sub" id="gt_sav_sub">Income minus expenses</div>
+      </div>
+    </div>
+
+    <!-- Savings Rate Gauge -->
+    <div class="rate-gauge">
+      <div class="gauge-header">
+        <div>
+          <div class="gauge-title">Your Savings Rate</div>
+          <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">Target: 10–20% minimum · Elite: 50%+</div>
+        </div>
+        <div class="gauge-pct" id="gaugeRatePct" style="color:var(--text-muted);">—</div>
+      </div>
+      <div class="gauge-bar">
+        <div class="gauge-fill" id="gaugeFill" style="width:0%; background:var(--text-muted);"></div>
+      </div>
+      <div class="gauge-zones">
+        <span>0%</span><span>10%</span><span>20%</span><span>30%</span><span>50%</span><span>70%</span><span>100%</span>
+      </div>
+      <div class="gauge-message" id="gaugeMessage" style="border-color:var(--text-muted);">Enter your income and expenses above to see your savings rate.</div>
+    </div>
+
+    <!-- Key Ratios -->
+    <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius); padding:20px 24px; margin-bottom:24px;">
+      <div style="font-family:var(--font-display); font-size:14px; font-weight:700; margin-bottom:16px;">Exercise #4 · Key Ratios Analysis</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+        <div style="padding:14px; background:rgba(255,255,255,0.03); border-radius:var(--radius-sm); border:1px solid var(--border);">
+          <div style="font-size:11px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:8px;">Housing Expense Ratio</div>
+          <div style="font-family:var(--font-display); font-size:22px; font-weight:700;" id="housingRatio">—</div>
+          <div style="font-size:11px; color:var(--text-secondary); margin-top:4px;" id="housingRatioMsg">Ideal: below 28% of pre-tax income</div>
+        </div>
+        <div style="padding:14px; background:rgba(255,255,255,0.03); border-radius:var(--radius-sm); border:1px solid var(--border);">
+          <div style="font-size:11px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:8px;">Debt-to-Income Ratio</div>
+          <div style="font-family:var(--font-display); font-size:22px; font-weight:700;" id="debtRatio">—</div>
+          <div style="font-size:11px; color:var(--text-secondary); margin-top:4px;" id="debtRatioMsg">Ideal: below 36% of pre-tax income</div>
+        </div>
+      </div>
+      <div style="margin-top:12px; font-size:12px; color:var(--text-secondary); padding:10px 14px; background:rgba(255,255,255,0.02); border-radius:var(--radius-sm);" id="largestExpenseMsg">
+        Enter expenses to see your analysis here.
+      </div>
+    </div>
+
+    <!-- Action Bar -->
+    <div class="action-bar">
+      <button class="btn-primary" onclick="saveAll()">✓ Save <span data-i18n="nav_income">Income Statement</span></button>
+      <button class="btn-secondary" onclick="clearAll()">Reset All Values</button>
+      <span id="lastSaved" style="font-size:11px; color:var(--text-muted); margin-left:4px;"></span>
+    </div>
+  </div>
+</main>
+
+<div id="toast"><span style="color:var(--accent-save)">✓</span> <span id="toastMsg"></span></div>
+
+<script>
+// ─── STATE KEY (shared with Step 1) ───────────────
+const STATE_KEY = 'finance_os_v1';
+
+function loadState() {
+  try {
+    return JSON.parse(localStorage.getItem(STATE_KEY)) || {};
+  } catch(e) { return {}; }
+}
+function saveState(patch) {
+  const s = loadState();
+  const merged = deepMerge(s, patch);
+  localStorage.setItem(STATE_KEY, JSON.stringify(merged));
+}
+function deepMerge(target, source) {
+  const t = Object.assign({}, target);
+  for (const k of Object.keys(source)) {
+    if (source[k] && typeof source[k] === 'object' && !Array.isArray(source[k])) {
+      t[k] = deepMerge(t[k] || {}, source[k]);
+    } else { t[k] = source[k]; }
+  }
+  return t;
+}
+
+// ─── ALL FIELD IDs for serialisation ──────────────
+const INCOME_FIELDS = [
+  'salary','commissions','job_other1','job_other2',
+  'dividends','interest_income','rental_income','freelance','other_income1','other_income2'
+];
+const EXPENSE_FIELDS = [
+  'fed_tax','state_tax','ss_tax','hc_tax','other_tax',
+  'car_insurance','car_maint','car_payment','gas','parking','public_transport','transport_other',
+  'allowance','baby_supplies','daycare','child_activities','child_support','gifts_kids',
+  'mobile','home_phone','internet','computer','comm_other',
+  'other_loans','student_loans','cc_interest','other_debt',
+  'books_edu','tuition','other_edu',
+  'movies','hobbies','streaming','magazines',
+  'groceries','dining','coffee','other_food',
+  'atm_fees','late_fees','advisor_fee','other_fees',
+  'donations','gifts',
+  'health_ins','dental_ins','doctor','pharmacy','gym','life_ins',
+  'rent','mortgage','utilities','water','cable','home_ins','prop_tax','home_maint','furniture',
+  'haircut','laundry','spa',
+  'pet_food','pet_vet',
+  'clothing','electronics','apps','sporting',
+  'hotel','flights','travel_activities',
+  'other_exp1','other_exp2'
+];
+
+// Subtotal groups: [subtotalId, [...fieldIds]]
+const INCOME_GROUPS = [
+  ['subtotal_job', ['salary','commissions','job_other1','job_other2']],
+  ['subtotal_other_income', ['dividends','interest_income','rental_income','freelance','other_income1','other_income2']],
+];
+const EXPENSE_GROUPS = [
+  ['subtotal_taxes', ['fed_tax','state_tax','ss_tax','hc_tax','other_tax']],
+  ['subtotal_transport', ['car_insurance','car_maint','car_payment','gas','parking','public_transport','transport_other']],
+  ['subtotal_child', ['allowance','baby_supplies','daycare','child_activities','child_support','gifts_kids']],
+  ['subtotal_comms', ['mobile','home_phone','internet','computer','comm_other']],
+  ['subtotal_debt', ['other_loans','student_loans','cc_interest','other_debt']],
+  ['subtotal_edu', ['books_edu','tuition','other_edu']],
+  ['subtotal_entertain', ['movies','hobbies','streaming','magazines']],
+  ['subtotal_food', ['groceries','dining','coffee','other_food']],
+  ['subtotal_fees', ['atm_fees','late_fees','advisor_fee','other_fees']],
+  ['subtotal_gifts', ['donations','gifts']],
+  ['subtotal_health', ['health_ins','dental_ins','doctor','pharmacy','gym','life_ins']],
+  ['subtotal_housing', ['rent','mortgage','utilities','water','cable','home_ins','prop_tax','home_maint','furniture']],
+  ['subtotal_personal', ['haircut','laundry','spa']],
+  ['subtotal_pets', ['pet_food','pet_vet']],
+  ['subtotal_shopping', ['clothing','electronics','apps','sporting']],
+  ['subtotal_travel', ['hotel','flights','travel_activities']],
+  ['subtotal_other_exp', ['other_exp1','other_exp2']],
+];
+
+function v(id) { return parseFloat(document.getElementById(id)?.value) || 0; }
+function fmt(n) {
+  const state = loadState();
+  const cur = state.profile?.currency || 'dinars';
+  if (n >= 1000000) return (n/1000000).toFixed(1) + 'M ' + cur;
+  if (n >= 1000) return Math.round(n).toLocaleString() + ' ' + cur;
+  return Math.round(n) + ' ' + cur;
+}
+function pct(val, total) {
+  if (!total) return '—';
+  return (val / total * 100).toFixed(1) + '%';
+}
+
+function recalc() {
+  const state = loadState();
+  const cur = state.profile?.currency || 'dinars';
+
+  // Income subtotals
+  let totalJob = 0, totalOtherInc = 0;
+  for (const [sub, fields] of INCOME_GROUPS) {
+    const sum = fields.reduce((a, id) => a + v(id), 0);
+    if (sub === 'subtotal_job') totalJob = sum;
+    if (sub === 'subtotal_other_income') totalOtherInc = sum;
+    const el = document.getElementById(sub);
+    if (el) el.value = Math.round(sum);
+  }
+  const totalIncome = totalJob + totalOtherInc;
+  const gi = document.getElementById('grand_income');
+  if (gi) gi.value = Math.round(totalIncome);
+
+  // Update income % labels
+  for (const [sub, fields] of INCOME_GROUPS) {
+    for (const id of fields) {
+      const pctEl = document.getElementById('pct_' + id);
+      if (pctEl) pctEl.textContent = pct(v(id), totalIncome);
+    }
+    const pctSub = document.getElementById('pct_' + sub.replace('subtotal_', 'subtotal_'));
+    if (pctSub) pctSub.textContent = pct(v(sub), totalIncome);
+  }
+  document.getElementById('pct_subtotal_job').textContent = pct(totalJob, totalIncome);
+  document.getElementById('pct_subtotal_other').textContent = pct(totalOtherInc, totalIncome);
+
+  // Expense subtotals
+  let totalExpenses = 0;
+  for (const [sub, fields] of EXPENSE_GROUPS) {
+    const sum = fields.reduce((a, id) => a + v(id), 0);
+    totalExpenses += sum;
+    const el = document.getElementById(sub);
+    if (el) el.value = Math.round(sum);
+    const pctEl = document.getElementById('pct_' + sub);
+    if (pctEl) pctEl.textContent = pct(sum, totalIncome);
+    // field % labels
+    for (const id of fields) {
+      const fp = document.getElementById('pct_' + id);
+      if (fp) fp.textContent = pct(v(id), totalIncome);
+    }
+  }
+  const ge = document.getElementById('grand_expenses');
+  if (ge) ge.value = Math.round(totalExpenses);
+  const pgep = document.getElementById('pct_grand_expenses');
+  if (pgep) pgep.textContent = pct(totalExpenses, totalIncome);
+
+  const savings = totalIncome - totalExpenses;
+  const savingsRate = totalIncome > 0 ? (savings / totalIncome * 100) : 0;
+
+  // ── Summary strip
+  document.getElementById('totalIncome').textContent = fmt(totalIncome);
+  document.getElementById('totalIncomeSub').textContent = totalIncome > 0 ? `${cur} per month` : 'Enter income above';
+  document.getElementById('totalExpenses').textContent = fmt(totalExpenses);
+  document.getElementById('totalExpSub').textContent = totalExpenses > 0 ? `${cur} per month` : 'Enter expenses above';
+  document.getElementById('totalSavings').textContent = fmt(savings);
+  document.getElementById('savingsSub').textContent = savings >= 0 ? 'Great — you are saving!' : '⚠ Spending more than earned';
+  const srBig = document.getElementById('savingsRateBig');
+  srBig.textContent = totalIncome > 0 ? savingsRate.toFixed(1) + '%' : '—';
+  srBig.style.color = savingsRate >= 20 ? 'var(--accent-save)' : savingsRate >= 10 ? 'var(--accent-make)' : 'var(--danger)';
+  document.getElementById('rateSub').textContent = savingsRate >= 0 ? `${(100 - savingsRate).toFixed(1)}% going to expenses` : 'needs attention';
+
+  // header totals
+  document.getElementById('incomeHeaderTotal').textContent = fmt(totalIncome);
+  document.getElementById('expenseHeaderTotal').textContent = fmt(totalExpenses);
+
+  // grand total block
+  document.getElementById('gt_income').textContent = fmt(totalIncome);
+  document.getElementById('gt_income_sub').textContent = totalIncome > 0 ? `${cur}/month` : 'Enter above';
+  document.getElementById('gt_expenses').textContent = fmt(totalExpenses);
+  document.getElementById('gt_exp_sub').textContent = totalExpenses > 0 ? `${cur}/month` : 'Enter above';
+  const gtSav = document.getElementById('gt_savings');
+  gtSav.textContent = fmt(Math.abs(savings));
+  gtSav.style.color = savings >= 0 ? 'var(--accent-save)' : 'var(--danger)';
+  document.getElementById('gt_sav_sub').textContent = savings >= 0 ? 'Surplus — invest this!' : 'Deficit — needs urgent review';
+
+  // gauge
+  const gaugePct = Math.min(100, Math.max(0, savingsRate));
+  document.getElementById('gaugeRatePct').textContent = totalIncome > 0 ? savingsRate.toFixed(1) + '%' : '—';
+  document.getElementById('gaugeRatePct').style.color = savingsRate >= 20 ? 'var(--accent-save)' : savingsRate >= 10 ? 'var(--accent-make)' : totalIncome > 0 ? 'var(--danger)' : 'var(--text-muted)';
+  const fill = document.getElementById('gaugeFill');
+  fill.style.width = gaugePct + '%';
+  let fillColor, msg, borderColor;
+  if (!totalIncome) {
+    fillColor = 'var(--text-muted)'; msg = 'Enter your income and expenses above to calculate your savings rate.'; borderColor = 'var(--text-muted)';
+  } else if (savingsRate >= 50) {
+    fillColor = 'var(--accent-save)'; msg = `🏆 Elite saver! At ${savingsRate.toFixed(1)}% you are saving ${fmt(savings)}/month. At 9.5% annual return, this grows to ${fmt(savings * 12 * 25)} in 25 years!`; borderColor = 'var(--accent-save)';
+  } else if (savingsRate >= 20) {
+    fillColor = 'var(--accent-save)'; msg = `✅ Great job! ${savingsRate.toFixed(1)}% savings rate. Warren Buffett says: "Don't save what is left after spending — spend what is left after saving." Keep it up!`; borderColor = 'var(--accent-save)';
+  } else if (savingsRate >= 10) {
+    fillColor = 'var(--accent-make)'; msg = `📈 Good start at ${savingsRate.toFixed(1)}%. Target 20%+ by cutting one or two expense categories. Review your biggest spending category first.`; borderColor = 'var(--accent-make)';
+  } else if (savingsRate >= 0) {
+    fillColor = 'var(--danger)'; msg = `⚠ ${savingsRate.toFixed(1)}% savings rate is below the 10% minimum target. Review your housing (28% rule) and debt (36% rule) ratios below. Small changes compound enormously over time!`; borderColor = 'var(--danger)';
+  } else {
+    fillColor = 'var(--danger)'; msg = `🔴 Spending ${fmt(Math.abs(savings))} MORE than you earn per month. This is urgent — focus on eliminating the biggest expense categories first.`; borderColor = 'var(--danger)';
+  }
+  fill.style.background = fillColor;
+  document.getElementById('gaugeMessage').textContent = msg;
+  document.getElementById('gaugeMessage').style.borderColor = borderColor;
+
+  // Key ratios
+  const housingAmt = v('subtotal_housing');
+  const debtAmt = v('subtotal_debt');
+  const hRatio = totalIncome > 0 ? housingAmt / totalIncome * 100 : 0;
+  const dRatio = totalIncome > 0 ? debtAmt / totalIncome * 100 : 0;
+
+  const hr = document.getElementById('housingRatio');
+  hr.textContent = totalIncome > 0 ? hRatio.toFixed(1) + '%' : '—';
+  hr.style.color = hRatio <= 28 ? 'var(--accent-save)' : hRatio <= 35 ? 'var(--accent-make)' : 'var(--danger)';
+  document.getElementById('housingRatioMsg').textContent = hRatio > 28 ? '⚠ Above 28% — consider reducing housing costs' : '✅ Within 28% target';
+
+  const dr = document.getElementById('debtRatio');
+  dr.textContent = totalIncome > 0 ? dRatio.toFixed(1) + '%' : '—';
+  dr.style.color = dRatio <= 36 ? 'var(--accent-save)' : 'var(--danger)';
+  document.getElementById('debtRatioMsg').textContent = dRatio > 36 ? '⚠ Above 36% — prioritise paying off debt' : '✅ Within 36% target';
+
+  // Largest expense category
+  if (totalExpenses > 0) {
+    const cats = EXPENSE_GROUPS.map(([sub]) => ({ name: sub.replace('subtotal_',''), val: v(sub) }))
+      .filter(c => c.val > 0)
+      .sort((a, b) => b.val - a.val);
+    if (cats[0]) {
+      document.getElementById('largestExpenseMsg').textContent =
+        `Your largest expense category is ${cats[0].name.replace(/_/g,' ')} at ${fmt(cats[0].val)}/month (${pct(cats[0].val, totalIncome)} of pre-tax income). ${cats[0].name === 'housing' && hRatio > 28 ? '⚠ This exceeds the 28% housing guideline.' : ''}`;
+    }
+  }
+
+  // Persist to state
+  autoSave(totalIncome, totalExpenses, savings, savingsRate);
+}
+
+// ─── AUTO-SAVE ─────────────────────────────────────
+let autoSaveTimer;
+function autoSave(totalIncome, totalExpenses, savings, rate) {
+  clearTimeout(autoSaveTimer);
+  autoSaveTimer = setTimeout(() => {
+    const incomeData = {};
+    const expenseData = {};
+    INCOME_FIELDS.forEach(id => { incomeData[id] = v(id); });
+    EXPENSE_FIELDS.forEach(id => { expenseData[id] = v(id); });
+    // Also save computed subtotals so Dashboard can read them directly
+    const subtotalIds = ['subtotal_taxes','subtotal_transport','subtotal_child','subtotal_comms',
+      'subtotal_debt','subtotal_edu','subtotal_entertain','subtotal_food','subtotal_fees',
+      'subtotal_gifts','subtotal_health','subtotal_housing','subtotal_personal','subtotal_pets',
+      'subtotal_shopping','subtotal_travel','subtotal_other_exp'];
+    const subtotalData = {};
+    subtotalIds.forEach(id => { subtotalData[id] = parseFloat(document.getElementById(id)?.value) || 0; });
+    saveState({
+      income: { ...incomeData, totalMonthly: totalIncome || v('grand_income') },
+      expenses: { ...expenseData, ...subtotalData, totalMonthly: totalExpenses || v('grand_expenses') },
+      derived: { savings, savingsRate: rate }
+    });
+  }, 600);
+}
+
+function saveAll() {
+  recalc();
+  showToast('Income Statement saved! Savings rate updated on Dashboard.');
+  document.getElementById('lastSaved').textContent = `Saved ${new Date().toLocaleTimeString()}`;
+}
+
+function clearAll() {
+  if (!confirm('Clear all income and expense values?')) return;
+  [...INCOME_FIELDS, ...EXPENSE_FIELDS].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  recalc();
+  showToast('All values cleared.');
+}
+
+// ─── SECTION TOGGLE ────────────────────────────────
+function toggleSection(tableId, header) {
+  const table = document.getElementById(tableId);
+  const chevron = header.querySelector('.chevron');
+  if (table.style.display === 'none') {
+    table.style.display = 'block';
+    chevron.classList.add('open');
+  } else {
+    table.style.display = 'none';
+    chevron.classList.remove('open');
+  }
+}
+
+function showRow(id) {
+  const el = document.getElementById(id);
+  if (el) { el.style.display = 'grid'; }
+}
+
+// ─── TOAST ─────────────────────────────────────────
+let toastT;
+function showToast(msg) {
+  clearTimeout(toastT);
+  document.getElementById('toastMsg').textContent = msg;
+  document.getElementById('toast').classList.add('show');
+  toastT = setTimeout(() => document.getElementById('toast').classList.remove('show'), 3500);
+}
+
+// ─── NAV ───────────────────────────────────────────
+function goTo(section) {
+  const map = {
+    dashboard: 'Dashboard.html',
+    settings: 'PersonalFinanceOS.html',
+    balance: 'BalanceSheet.html',
+    income: 'IncomeStatement.html',
+    tvm: 'MakeMoney.html',
+    budget: 'PersonalFinanceOS.html',
+    emergency: 'BalanceSheet.html',
+    compound: 'MakeMoney.html',
+    mortgage: 'MakeMoney.html',
+  };
+  if (map[section]) window.location.href = map[section];
+}
+
+// ─── LOAD STATE INTO FORM ──────────────────────────
+function loadFormFromState() {
+  const state = loadState();
+
+  // Sidebar
+  const p = state.profile || {};
+  const name = p.firstName || 'User';
+  const initials = name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+  document.getElementById('userAvatar').textContent = initials || 'U';
+  document.getElementById('sidebarName').textContent = name;
+  document.getElementById('sidebarCountry').textContent = `${p.country || 'Kuwait'} · ${p.currency || 'dinars'}`;
+  const sym = p.currencySymbol || 'KWD';
+  const cur = p.currency || 'dinars';
+  document.getElementById('currencyBadge').textContent = `${sym} ${cur}`;
+
+  // Income fields
+  const inc = state.income || {};
+  INCOME_FIELDS.forEach(id => {
+    const el = document.getElementById(id);
+    if (el && inc[id] !== undefined && inc[id] !== null && inc[id] !== 0) {
+      el.value = inc[id];
+    }
+  });
+
+  // Expense fields — pre-populate from profile tax settings if available
+  const exp = state.expenses || {};
+  EXPENSE_FIELDS.forEach(id => {
+    const el = document.getElementById(id);
+    if (el && exp[id] !== undefined && exp[id] !== null && exp[id] !== 0) {
+      el.value = exp[id];
+    }
+  });
+
+  // Pull tax rates from profile if not yet in expenses
+  if (!exp.fed_tax && p.fedTax) {
+    const incTotal = INCOME_FIELDS.slice(0,2).reduce((a, id) => a + (inc[id]||0), 0);
+    // leave as is — user will fill manually
+  }
+
+  recalc();
+}
+
+// ─── EVENT LISTENERS ───────────────────────────────
+function attachListeners() {
+  const allFields = [...INCOME_FIELDS, ...EXPENSE_FIELDS];
+  allFields.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('input', recalc);
+  });
+}
+
+// ─── INIT ───────────────────────────────────────────
+loadFormFromState();
+attachListeners();
+recalc();
+
+// ── i18n / BILINGUAL ────────────────────────────────
+// ── SHARED i18n ENGINE ──────────────────────────────────────
+const I18N = {
+  en: {
+    // Nav
+    nav_dashboard: 'Dashboard', nav_save: 'Save Money', nav_protect: 'Protect Money',
+    nav_make: 'Make Money', nav_settings: 'Settings', nav_income: 'Income Statement',
+    nav_balance: 'Balance Sheet', nav_tvm: 'Time Value of Money', nav_compound: 'Compound Interest',
+    nav_mortgage: 'Mortgage Calculator', nav_budget: 'Budget Planning', nav_emergency: 'Emergency Fund',
+    // Common
+    currency_label: 'Currency', country_label: 'Country', age_label: 'Age',
+    save_btn: 'Save', reset_btn: 'Reset', auto_saved: 'Auto-saved',
+    // Settings
+    settings_title: 'Settings', settings_subtitle: 'Configure your personal finance profile',
+    profile_title: 'Your Financial Profile',
+    field_name: 'First name or nickname', field_charity: 'Favourite charity',
+    field_country: 'Country you live in', field_currency: 'Currency',
+    field_fx: 'FX rate (units of your currency per 1 USD)',
+    field_age: 'Current age', field_retire: 'Target retirement age',
+    field_return: 'Expected annual investment return (%)',
+    field_risk: 'How do you feel about investment risk?',
+    risk_conservative: 'Conservative', risk_moderate: 'Moderate', risk_aggressive: 'Aggressive',
+    field_monthly_exp: 'Estimated monthly expenses (for FI number)',
+    field_life_ins: 'Life insurance payout amount (optional)',
+    fi_title: 'Financial Independence Number',
+    fi_desc: 'Annual expenses × 25 (4% safe withdrawal rule)',
+    save_profile: 'Save Profile & Continue',
+    // Income Statement
+    is_title: 'Income Statement',
+    is_sub: 'Exercise #2 & #3 · Save Money · Money In vs. Money Out',
+    money_in: 'Money In — Pre-Tax Income',
+    money_out: 'Money Out — Monthly Expenses',
+    total_income: 'Total Monthly Pre-Tax Income',
+    total_expenses: 'Total Monthly Expenses',
+    savings_rate: 'Savings Rate',
+    monthly_savings: 'Monthly Savings',
+    housing_ratio: 'Housing Expense Ratio',
+    debt_ratio: 'Debt-to-Income Ratio',
+    // Balance Sheet
+    bs_title: 'Balance Sheet & Net Worth',
+    bs_sub: 'Exercises #7, #8, #9 · Protect Money · What You Own vs. What You Owe',
+    assets: 'What You Own (Assets)',
+    liabilities: 'What You Owe (Liabilities)',
+    net_worth: 'Net Worth',
+    solvency: 'Solvency Ratio',
+    dte: 'Debt-to-Equity',
+    dta: 'Debt-to-Assets',
+    ef_title: 'Emergency Fund',
+    // Dashboard
+    dash_title: 'Financial Dashboard',
+    health_score: 'Financial Health Score',
+    fi_progress: 'Financial Independence Progress',
+    // Make Money
+    mm_title: 'Make Money — Invest & Grow',
+    tvm_tab: '⏰ Time Value of Money',
+    ci_tab: '📈 Compound Interest',
+    fees_tab: '⚠️ Fee Damage',
+    mort_tab: '🏠 Mortgage',
+    ret_tab: '🎯 Retirement Needs',
+    // Shared
+    target: 'Target', ideal: 'Ideal', excellent: 'Excellent',
+    good: 'Good', warning: 'Warning', critical: 'Critical',
+    complete: 'Complete', add_line: '+ Add line',
+    lang_toggle: 'عربي',
+  },
+  ar: {
+    // Nav
+    nav_dashboard: 'لوحة التحكم', nav_save: 'توفير المال', nav_protect: 'حماية المال',
+    nav_make: 'تنمية المال', nav_settings: 'الإعدادات', nav_income: 'قائمة الدخل',
+    nav_balance: 'الميزانية العمومية', nav_tvm: 'القيمة الزمنية للنقود', nav_compound: 'الفائدة المركبة',
+    nav_mortgage: 'حاسبة الرهن العقاري', nav_budget: 'تخطيط الميزانية', nav_emergency: 'صندوق الطوارئ',
+    // Common
+    currency_label: 'العملة', country_label: 'البلد', age_label: 'العمر',
+    save_btn: 'حفظ', reset_btn: 'إعادة تعيين', auto_saved: 'تم الحفظ تلقائياً',
+    // Settings
+    settings_title: 'الإعدادات', settings_subtitle: 'إعداد ملفك الشخصي المالي',
+    profile_title: 'ملفك المالي الشخصي',
+    field_name: 'الاسم الأول أو اللقب', field_charity: 'جمعيتك الخيرية المفضلة',
+    field_country: 'البلد الذي تقيم فيه', field_currency: 'العملة',
+    field_fx: 'سعر الصرف (وحدات عملتك مقابل 1 دولار أمريكي)',
+    field_age: 'العمر الحالي', field_retire: 'سن التقاعد المستهدف',
+    field_return: 'معدل العائد الاستثماري السنوي المتوقع (%)',
+    field_risk: 'ما مدى تقبلك لمخاطر الاستثمار؟',
+    risk_conservative: 'محافظ', risk_moderate: 'معتدل', risk_aggressive: 'جريء',
+    field_monthly_exp: 'المصروفات الشهرية المقدرة (لحساب رقم الاستقلال المالي)',
+    field_life_ins: 'مبلغ تغطية التأمين على الحياة (اختياري)',
+    fi_title: 'رقم الاستقلال المالي',
+    fi_desc: 'النفقات السنوية × 25 (قاعدة السحب الآمن 4%)',
+    save_profile: 'حفظ الملف الشخصي والمتابعة',
+    // Income Statement
+    is_title: 'قائمة الدخل',
+    is_sub: 'تمرين #2 و#3 · توفير المال · الدخل مقابل المصروفات',
+    money_in: 'الأموال الواردة — الدخل قبل الضريبة',
+    money_out: 'الأموال الصادرة — المصروفات الشهرية',
+    total_income: 'إجمالي الدخل الشهري قبل الضريبة',
+    total_expenses: 'إجمالي المصروفات الشهرية',
+    savings_rate: 'معدل الادخار',
+    monthly_savings: 'الادخار الشهري',
+    housing_ratio: 'نسبة مصروفات السكن',
+    debt_ratio: 'نسبة الديون إلى الدخل',
+    // Balance Sheet
+    bs_title: 'الميزانية العمومية وصافي الثروة',
+    bs_sub: 'تمارين #7، #8، #9 · حماية المال · ما تملكه مقابل ما تدين به',
+    assets: 'ما تملكه (الأصول)',
+    liabilities: 'ما تدين به (الالتزامات)',
+    net_worth: 'صافي الثروة',
+    solvency: 'نسبة الملاءة المالية',
+    dte: 'نسبة الدين إلى حقوق الملكية',
+    dta: 'نسبة الدين إلى الأصول',
+    ef_title: 'صندوق الطوارئ',
+    // Dashboard
+    dash_title: 'لوحة المعلومات المالية',
+    health_score: 'درجة الصحة المالية',
+    fi_progress: 'تقدم الاستقلال المالي',
+    // Make Money
+    mm_title: 'تنمية المال — استثمر واستمر في النمو',
+    tvm_tab: '⏰ القيمة الزمنية للنقود',
+    ci_tab: '📈 الفائدة المركبة',
+    fees_tab: '⚠️ أضرار الرسوم',
+    mort_tab: '🏠 الرهن العقاري',
+    ret_tab: '🎯 احتياجات التقاعد',
+    // Shared
+    target: 'الهدف', ideal: 'مثالي', excellent: 'ممتاز',
+    good: 'جيد', warning: 'تحذير', critical: 'حرج',
+    complete: 'مكتمل', add_line: '+ إضافة سطر',
+    lang_toggle: 'English',
+  }
+};
+
+let currentLang = localStorage.getItem('pfos_lang') || 'en';
+
+function setLang(lang) {
+  currentLang = lang;
+  localStorage.setItem('pfos_lang', lang);
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.body.classList.toggle('rtl', lang === 'ar');
+  // Update all data-i18n elements
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    const attr = el.getAttribute('data-i18n-attr') || 'textContent';
+    const val = I18N[lang][key];
+    if (val !== undefined) {
+      if (attr === 'placeholder') el.placeholder = val;
+      else if (attr === 'title') el.title = val;
+      else el.textContent = val;
+    }
+  });
+  // Update lang toggle button
+  const toggleBtn = document.getElementById('langToggle');
+  if (toggleBtn) toggleBtn.textContent = I18N[lang].lang_toggle;
+}
+
+function t(key) {
+  return I18N[currentLang][key] || I18N['en'][key] || key;
+}
+
+function initLang() {
+  setLang(currentLang);
+}
+
+function toggleLang(){setLang(currentLang==='en'?'ar':'en');}
+(function(){const l=localStorage.getItem('pfos_lang')||'en';document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';document.body&&document.body.classList.toggle('rtl',l==='ar');})();
+
+initLang();
+</script>
+
+// Apply RTL immediately on DOM ready
+document.addEventListener('DOMContentLoaded', function() {
+  const lang = localStorage.getItem('pfos_lang') || 'en';
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.body.classList.toggle('rtl', lang === 'ar');
+  initLang();
+});
+
+</body>
+</html>

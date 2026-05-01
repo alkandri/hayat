@@ -1,0 +1,148 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * { box-sizing: border-box; }
+  html, body, #root {
+    height: 100%;
+    background: #0a0c10;
+    color: #e8edf5;
+    font-family: 'IBM Plex Sans', sans-serif;
+  }
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #2a3550; border-radius: 2px; }
+}
+
+@layer components {
+  .card {
+    @apply bg-card border border-border rounded-lg overflow-hidden;
+  }
+  .card-header {
+    @apply px-4 py-2.5 border-b border-border flex items-center justify-between;
+    background: rgba(255,255,255,0.02);
+  }
+  .card-title {
+    @apply font-mono text-[10px] uppercase tracking-widest text-text-secondary flex items-center gap-1.5;
+  }
+  .card-title::before {
+    content: '';
+    @apply inline-block w-0.5 h-3 rounded-sm bg-accent-blue;
+  }
+
+  .badge {
+    @apply font-mono text-[9px] font-semibold px-2 py-0.5 rounded-sm uppercase tracking-wide inline-block border;
+  }
+  .badge-buy {
+    @apply badge text-accent-green border-accent-green/40 bg-accent-green/10;
+  }
+  .badge-sell {
+    @apply badge text-accent-red border-accent-red/40 bg-accent-red/10;
+  }
+  .badge-neutral {
+    @apply badge text-accent-amber border-accent-amber/40 bg-accent-amber/10;
+  }
+
+  .status-pill {
+    @apply font-mono text-[9px] px-2 py-0.5 rounded-full uppercase tracking-wide border;
+  }
+  .status-live {
+    @apply status-pill text-accent-green border-accent-green bg-accent-green/8;
+  }
+  .status-loading {
+    @apply status-pill text-accent-amber border-accent-amber bg-accent-amber/8;
+  }
+
+  .metric-item {
+    @apply bg-panel border border-border rounded-md p-2.5;
+  }
+  .metric-label {
+    @apply font-mono text-[9px] text-text-muted uppercase tracking-wide mb-1.5;
+  }
+  .metric-value {
+    @apply font-mono text-sm font-medium;
+  }
+
+  .nav-item {
+    @apply flex items-center gap-2 px-3.5 py-2 cursor-pointer transition-colors duration-100
+           border-l-2 border-transparent text-xs text-text-secondary hover:bg-hover hover:text-text-primary;
+  }
+  .nav-item.active {
+    @apply bg-hover border-l-accent-blue text-text-primary;
+  }
+
+  .data-table {
+    @apply w-full border-collapse;
+  }
+  .data-table th {
+    @apply font-mono text-[9px] text-text-muted uppercase tracking-wide px-3 py-2
+           border-b border-border text-left;
+    background: rgba(255,255,255,0.01);
+  }
+  .data-table td {
+    @apply px-3 py-2 text-xs border-b border-border/50;
+  }
+  .data-table tr:last-child td { @apply border-b-0; }
+  .data-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+  .progress-bar {
+    @apply h-0.5 rounded-full bg-border overflow-hidden;
+  }
+  .progress-fill {
+    @apply h-full rounded-full transition-all duration-700;
+  }
+
+  .btn {
+    @apply font-mono text-[10px] px-2.5 py-1.5 rounded border border-border-bright
+           bg-transparent text-text-secondary cursor-pointer transition-all duration-150
+           hover:border-accent-blue hover:text-text-primary;
+  }
+  .btn-primary {
+    @apply btn bg-accent-blue text-white border-accent-blue hover:bg-accent-blue-bright;
+  }
+  .btn-active {
+    @apply btn bg-accent-blue/15 border-accent-blue text-accent-blue-bright;
+  }
+}
+
+/* Animated gauge stroke */
+.gauge-arc {
+  transition: stroke-dasharray 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Spinner */
+@keyframes spin { to { transform: rotate(360deg); } }
+.spinner {
+  width: 28px; height: 28px;
+  border: 2px solid #1e2535;
+  border-top-color: #2d7dd2;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+/* AI cursor blink */
+@keyframes blink { 50% { opacity: 0; } }
+.ai-cursor {
+  display: inline-block;
+  width: 7px; height: 13px;
+  background: #2d7dd2;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  animation: blink 1s step-end infinite;
+}
+
+/* Number counter animation */
+@keyframes countUp {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.count-animate { animation: countUp 0.4s ease-out; }
+
+/* Recharts overrides for dark theme */
+.recharts-cartesian-grid-horizontal line,
+.recharts-cartesian-grid-vertical line {
+  stroke: #1e2535 !important;
+}
+.recharts-tooltip-wrapper { outline: none; }

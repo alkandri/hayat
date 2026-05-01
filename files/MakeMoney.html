@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-en="Personal Finance OS — Make Money" data-ar="نظام التخطيط المالي — تنمية المال">Personal Finance OS — Make Money — Make Money</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&family=Cairo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg-base:#0a0b0f;--bg-surface:#111318;--bg-card:#161820;--bg-hover:#1e2028;--bg-input:#1a1c24;
+  --border:rgba(255,255,255,0.07);--border-focus:rgba(246,173,85,0.5);
+  --text-primary:#f0f2f7;--text-secondary:#8a90a2;--text-muted:#555b70;
+  --accent-save:#3ecf8e;--accent-protect:#63b3ed;--accent-make:#f6ad55;--accent-dash:#b794f4;
+  --accent-make-dim:rgba(246,173,85,0.10);--accent-save-dim:rgba(62,207,142,0.10);
+  --danger:#fc8181;--sidebar-w:260px;--radius:10px;--radius-sm:6px;--transition:0.18s ease;
+  --font-display:'Syne',sans-serif;--font-body:'DM Sans',sans-serif;--font-mono:'DM Mono',monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font-body);background:var(--bg-base);color:var(--text-primary);min-height:100vh;display:flex;font-size:14px;line-height:1.6;}
+
+/* ── SIDEBAR ── */
+#sidebar{width:var(--sidebar-w);min-height:100vh;background:var(--bg-surface);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;overflow-y:auto;}
+.sl-logo{padding:24px 20px 20px;border-bottom:1px solid var(--border);}
+.sl-logo h1{font-family:var(--font-display);font-size:16px;font-weight:700;}
+.sl-logo p{font-size:11px;color:var(--text-muted);margin-top:3px;letter-spacing:.05em;text-transform:uppercase;font-weight:500;}
+.sl-user{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+.sl-av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--accent-dash),var(--accent-protect));display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:13px;font-weight:700;color:#fff;flex-shrink:0;}
+.sl-ui p{font-size:13px;font-weight:500;}.sl-ui span{font-size:11px;color:var(--text-muted);}
+.sl-nav{flex:1;padding:16px 12px;}
+.nsl{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted);padding:0 8px;margin-bottom:6px;margin-top:16px;}
+.nsl:first-child{margin-top:0;}
+.ni{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:var(--radius-sm);cursor:pointer;transition:background var(--transition),color var(--transition);color:var(--text-secondary);font-size:13.5px;border:none;background:none;width:100%;text-align:left;position:relative;}
+.ni:hover{background:var(--bg-hover);color:var(--text-primary);}
+.ni.active{background:var(--bg-card);color:var(--text-primary);}
+.ni.active::before{content:'';position:absolute;left:0;top:6px;bottom:6px;width:3px;border-radius:0 2px 2px 0;background:var(--accent-make);}
+.nd{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.nd.s{background:var(--accent-save);}.nd.p{background:var(--accent-protect);}.nd.m{background:var(--accent-make);}.nd.d{background:var(--accent-dash);}.nd.n{background:var(--text-muted);}
+.sl-foot{padding:14px 20px;border-top:1px solid var(--border);font-size:11px;color:var(--text-muted);}
+.sl-foot span{font-family:var(--font-mono);color:var(--accent-make);}
+
+/* ── MAIN ── */
+#main{margin-left:var(--sidebar-w);flex:1;min-height:100vh;display:flex;flex-direction:column;}
+.topbar{padding:18px 32px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--bg-surface);position:sticky;top:0;z-index:50;}
+.topbar-left h2{font-family:var(--font-display);font-size:18px;font-weight:700;}
+.topbar-left p{font-size:12px;color:var(--text-muted);margin-top:1px;}
+.topbar-right{display:flex;align-items:center;gap:12px;}
+.cbadge{font-family:var(--font-mono);font-size:12px;padding:5px 12px;background:var(--bg-card);border:1px solid var(--border);border-radius:20px;color:var(--accent-make);}
+.save-ind{font-size:11px;color:var(--text-muted);display:flex;align-items:center;gap:5px;}
+.save-ind .dot{width:6px;height:6px;border-radius:50%;background:var(--accent-make);animation:pulse 2s ease infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+.pc{flex:1;padding:32px;max-width:1100px;animation:fadeIn .22s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── SECTION TABS ── */
+.tab-bar{display:flex;gap:4px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:5px;margin-bottom:28px;flex-wrap:wrap;}
+.tab-btn{flex:1;min-width:120px;padding:9px 14px;border-radius:var(--radius-sm);border:none;background:transparent;color:var(--text-secondary);font-family:var(--font-body);font-size:12.5px;font-weight:500;cursor:pointer;transition:all var(--transition);white-space:nowrap;text-align:center;}
+.tab-btn:hover{color:var(--text-primary);background:var(--bg-hover);}
+.tab-btn.active{background:var(--accent-make);color:#0a0b0f;font-weight:700;}
+
+/* ── SECTION PANELS ── */
+.panel{display:none;}.panel.active{display:block;}
+
+/* ── SHARED CARD ── */
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:24px;margin-bottom:20px;}
+.card-title{font-family:var(--font-display);font-size:15px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:10px;}
+.card-sub{font-size:12px;color:var(--text-muted);margin-bottom:20px;line-height:1.55;}
+.card-accent{border-left:3px solid var(--accent-make);}
+.card-accent-save{border-left:3px solid var(--accent-save);}
+.card-accent-protect{border-left:3px solid var(--accent-protect);}
+
+/* ── FORM GRID ── */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.form-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+.fg{display:flex;flex-direction:column;gap:5px;}
+.fg label{font-size:12px;font-weight:500;color:var(--text-secondary);}
+.fg input,.fg select{background:var(--bg-input);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text-primary);font-family:var(--font-mono);font-size:13px;padding:8px 12px;outline:none;transition:border-color var(--transition);}
+.fg input:focus,.fg select:focus{border-color:var(--border-focus);}
+.fg select option{background:#1a1c24;}
+.fg .hint{font-size:11px;color:var(--text-muted);}
+
+/* ── RESULT BOX ── */
+.result-box{background:linear-gradient(135deg,rgba(246,173,85,.08),rgba(62,207,142,.05));border:1px solid rgba(246,173,85,.25);border-radius:var(--radius);padding:20px 24px;margin-top:18px;}
+.result-label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);margin-bottom:6px;font-weight:500;}
+.result-value{font-family:var(--font-display);font-size:32px;font-weight:800;color:var(--accent-make);}
+.result-sub{font-size:12px;color:var(--text-secondary);margin-top:6px;line-height:1.5;}
+.result-row{display:flex;gap:32px;flex-wrap:wrap;margin-top:6px;}
+.result-item{text-align:center;}
+.result-item .rl{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);margin-bottom:4px;}
+.result-item .rv{font-family:var(--font-display);font-size:18px;font-weight:700;}
+
+/* ── GROWTH CHART ── */
+.growth-chart{margin-top:18px;background:var(--bg-input);border-radius:var(--radius);padding:18px 16px 12px;position:relative;overflow:hidden;}
+.chart-bars{display:flex;align-items:flex-end;gap:3px;height:120px;width:100%;}
+.bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;}
+.bar{width:100%;border-radius:3px 3px 0 0;transition:height .5s cubic-bezier(.34,1.56,.64,1);min-height:3px;}
+.bar-yr{font-size:9px;color:var(--text-muted);font-family:var(--font-mono);}
+.chart-legend{display:flex;gap:16px;margin-top:10px;flex-wrap:wrap;}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-muted);}
+.legend-dot{width:10px;height:10px;border-radius:2px;flex-shrink:0;}
+
+/* ── SLIDER ── */
+.slider-group{display:flex;flex-direction:column;gap:5px;}
+.slider-group label{font-size:12px;font-weight:500;color:var(--text-secondary);display:flex;justify-content:space-between;}
+.slider-group label span{font-family:var(--font-mono);color:var(--accent-make);font-size:13px;}
+input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:4px;border-radius:2px;background:var(--bg-input);border:1px solid var(--border);outline:none;cursor:pointer;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;border-radius:50%;background:var(--accent-make);border:2px solid var(--bg-base);cursor:pointer;transition:transform var(--transition);}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.15);}
+
+/* ── MORTGAGE TABLE ── */
+.amort-controls{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap;}
+.amort-table-wrap{max-height:320px;overflow-y:auto;border-radius:var(--radius-sm);border:1px solid var(--border);}
+table{width:100%;border-collapse:collapse;font-size:12.5px;}
+thead th{padding:9px 12px;background:var(--bg-surface);color:var(--text-muted);font-size:10px;text-transform:uppercase;letter-spacing:.08em;font-weight:600;text-align:right;position:sticky;top:0;z-index:2;}
+thead th:first-child{text-align:left;}
+tbody tr:nth-child(even){background:rgba(255,255,255,.02);}
+tbody tr:hover{background:var(--bg-hover);}
+tbody td{padding:8px 12px;color:var(--text-secondary);text-align:right;font-family:var(--font-mono);font-size:12px;}
+tbody td:first-child{text-align:left;color:var(--text-primary);}
+tbody td.pos{color:var(--accent-save);}tbody td.neg{color:var(--danger);}
+tbody td.highlight{color:var(--accent-make);}
+
+/* ── COMPARISON CARD ── */
+.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px;}
+.compare-card{border-radius:var(--radius);padding:18px;border:1px solid;}
+.compare-card.fixed{border-color:rgba(62,207,142,.3);background:rgba(62,207,142,.05);}
+.compare-card.variable{border-color:rgba(252,129,129,.3);background:rgba(252,129,129,.05);}
+.cc-title{font-family:var(--font-display);font-size:13px;font-weight:700;margin-bottom:12px;}
+.cc-row{display:flex;justify-content:space-between;font-size:12px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.04);}
+.cc-row:last-child{border-bottom:none;}
+.cc-row .label{color:var(--text-secondary);}
+.cc-row .value{font-family:var(--font-mono);font-weight:500;}
+
+/* ── FEE DAMAGE ── */
+.fee-impact{background:rgba(252,129,129,.06);border:1px solid rgba(252,129,129,.2);border-radius:var(--radius);padding:18px 22px;margin-top:16px;}
+.fee-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.04);}
+.fee-row:last-child{border-bottom:none;}
+.fee-row .fl{font-size:13px;color:var(--text-secondary);}
+.fee-row .fv{font-family:var(--font-display);font-size:18px;font-weight:700;}
+
+/* ── RULE OF 72 ── */
+.rule72{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px;}
+.r72-card{background:var(--bg-input);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;text-align:center;}
+.r72-rate{font-size:11px;color:var(--text-muted);margin-bottom:4px;font-family:var(--font-mono);}
+.r72-yrs{font-family:var(--font-display);font-size:20px;font-weight:800;color:var(--accent-make);}
+.r72-lbl{font-size:10px;color:var(--text-muted);margin-top:2px;}
+
+/* ── RETIREMENT TRACKER ── */
+.ret-hero{background:linear-gradient(135deg,rgba(183,148,244,.08),rgba(99,179,237,.06));border:1px solid rgba(183,148,244,.2);border-radius:var(--radius);padding:20px 24px;margin-bottom:18px;}
+.ret-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+.ret-item{text-align:center;}
+.ret-item .rl{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);margin-bottom:6px;font-weight:500;}
+.ret-item .rv{font-family:var(--font-display);font-size:22px;font-weight:800;}
+
+/* ── PROGRESS BAR ── */
+.pbar{height:8px;background:var(--bg-input);border-radius:4px;overflow:hidden;margin:10px 0 4px;}
+.pbar-fill{height:100%;border-radius:4px;transition:width .6s cubic-bezier(.34,1.56,.64,1);}
+
+/* ── QUOTE BANNER ── */
+.qbanner{background:var(--accent-make-dim);border:1px solid rgba(246,173,85,.2);border-radius:var(--radius);padding:14px 18px;margin-bottom:22px;display:flex;gap:12px;align-items:flex-start;}
+.qbanner .qi{font-size:22px;flex-shrink:0;opacity:.8;}
+.qbanner .qt{font-size:13px;color:var(--text-secondary);font-style:italic;line-height:1.6;}
+.qbanner .qa{font-size:11px;color:var(--text-muted);margin-top:3px;font-family:var(--font-mono);}
+
+/* ── DIVIDER ── */
+.sdiv{display:flex;align-items:center;gap:14px;margin:24px 0 18px;}
+.sdiv-line{flex:1;height:1px;background:var(--border);}
+.sdiv-lbl{font-family:var(--font-display);font-size:12px;font-weight:700;color:var(--text-secondary);white-space:nowrap;}
+
+/* ── BUTTONS ── */
+.btn-calc{display:inline-flex;align-items:center;gap:8px;padding:10px 22px;background:var(--accent-make);color:#0a0b0f;border:none;border-radius:var(--radius-sm);font-family:var(--font-display);font-size:13px;font-weight:700;cursor:pointer;transition:all var(--transition);}
+.btn-calc:hover{background:#f8be74;transform:translateY(-1px);}
+.btn-sec{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;background:transparent;color:var(--text-secondary);border:1px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:13px;font-weight:500;cursor:pointer;transition:all var(--transition);}
+.btn-sec:hover{border-color:rgba(255,255,255,.2);color:var(--text-primary);background:var(--bg-hover);}
+.btn-row{display:flex;gap:10px;align-items:center;margin-top:18px;flex-wrap:wrap;}
+
+/* toast */
+#toast{position:fixed;bottom:24px;right:24px;background:var(--bg-card);border:1px solid var(--accent-make);border-radius:var(--radius);padding:14px 20px;font-size:13px;color:var(--text-primary);display:flex;align-items:center;gap:10px;opacity:0;transform:translateY(12px);transition:all .25s ease;z-index:999;pointer-events:none;}
+#toast.show{opacity:1;transform:translateY(0);}
+::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+
+/* ── RTL / BILINGUAL SUPPORT ── */
+.rtl{font-family:"Cairo",var(--font-body)!important;}
+.rtl #sidebar{right:0;left:auto;border-right:none;border-left:1px solid var(--border);}
+.rtl #main{margin-left:0;margin-right:var(--sidebar-w);}
+.rtl .nav-item,.rtl .ni{flex-direction:row-reverse;text-align:right;}
+.rtl .nav-item.active::before,.rtl .ni.active::before{left:auto;right:0;border-radius:2px 0 0 2px;}
+.rtl .topbar,.rtl .topbar-right,.rtl .result-row,.rtl .nw-eq,.rtl .nw-equation,.rtl .module-row,.rtl .ss,.rtl .summary-strip,.rtl .ratios-row,.rtl .form-grid,.rtl .form-grid-3,.rtl .compare-grid,.rtl .e9g,.rtl .quick-links,.rtl .roadmap-steps,.rtl .ef-months-input,.rtl .action-row,.rtl .abar,.rtl .btn-row,.rtl .quote-ticker,.rtl .qbanner{flex-direction:row-reverse;}
+.rtl .topbar{flex-wrap:wrap;}
+.rtl .income-row,.rtl .bsr,.rtl .stat-card,.rtl .fg,.rtl .cc-row,.rtl .analysis-grid,.rtl .insight-row,.rtl .expense-bar-row,.rtl .efgrid,.rtl .ef-grid{direction:rtl;}
+.rtl .row-input,.rtl .bsi{text-align:left;}
+.rtl .row-pct,.rtl .bpct{text-align:left;}
+.rtl .ebr-label,.rtl .brl,.rtl .fl,.rtl .mod-ml,.rtl .sc-label,.rtl .strip-label{text-align:right;}
+.rtl .ebr-val,.rtl .ebr-pct{text-align:left;}
+.rtl .section-header,.rtl .bs-panel-header,.rtl .bsph,.rtl .mod-header,.rtl .gauge-header,.rtl .ef-header{flex-direction:row-reverse;}
+.rtl .section-header.income-header{border-left:3px solid var(--accent-save);border-right:none;}
+.rtl .section-header.expense-header{border-left:3px solid var(--danger);border-right:none;}
+.rtl .bsph.ah{border-left:3px solid var(--accent-protect);border-right:none;}
+.rtl .bsph.lh{border-left:3px solid var(--danger);border-right:none;}
+.rtl .sdiv{flex-direction:row-reverse;}
+.rtl .roadmap-steps::before{background:linear-gradient(270deg,var(--save),var(--protect),var(--make),var(--dash));}
+.rtl thead tr,.rtl tbody tr{direction:rtl;}
+.rtl thead th:first-child,.rtl tbody td:first-child{text-align:right;}
+.rtl .add-row-btn,.rtl .arb{flex-direction:row-reverse;}
+.rtl .tab-bar{direction:rtl;}
+.rtl .hero-row{direction:rtl;}
+.rtl .nw-hero-card{direction:rtl;}
+.rtl .fi-bar-labels,.rtl .fi-card{direction:rtl;flex-direction:row-reverse;}
+.rtl .ret-grid,.rtl .efgrid,.rtl .bs-grid,.rtl .bsg{direction:rtl;}
+.rtl .gauge-zones{direction:ltr;}
+#langToggle{display:inline-flex;align-items:center;gap:6px;padding:5px 14px;background:transparent;border:1px solid var(--border);border-radius:20px;font-family:var(--font-body);font-size:12px;font-weight:500;cursor:pointer;transition:all .18s ease;color:var(--text-secondary);}
+#langToggle:hover{border-color:rgba(255,255,255,.2);color:var(--text-primary);background:rgba(255,255,255,.05);}
+
+</style>
+</head>
+<body>
+
+<!-- ── SIDEBAR ── -->
+<aside id="sidebar">
+  <div class="sl-logo"><h1>Finance OS</h1><p>Save · Protect · Make</p></div>
+  <div class="sl-user">
+    <div class="sl-av" id="ua">MD</div>
+    <div class="sl-ui"><p id="sn">Mohammed Dawood</p><span id="sc">Kuwait · dinars</span></div>
+  </div>
+  <nav class="sl-nav">
+    <div class="nsl">Overview</div>
+    <button class="ni" onclick="goTo('dashboard')"><div class="nd d"></div><span data-i18n="nav_dashboard">Dashboard</span></button>
+    <div class="nsl">💰 Save Money</div>
+    <button class="ni" onclick="goTo('tvm')"><div class="nd s"></div><span data-i18n="nav_tvm">Time Value of Money</span></button>
+    <button class="ni" onclick="goTo('income')"><div class="nd s"></div><span data-i18n="nav_income">Income Statement</span></button>
+    <button class="ni" onclick="goTo('budget')"><div class="nd s"></div><span data-i18n="nav_budget">Budget Planning</span></button>
+    <div class="nsl">🛡️ Protect Money</div>
+    <button class="ni" onclick="goTo('balance')"><div class="nd p"></div><span data-i18n="nav_balance">Balance Sheet</span></button>
+    <button class="ni" onclick="goTo('emergency')"><div class="nd p"></div><span data-i18n="nav_emergency">Emergency Fund</span></button>
+    <div class="nsl">📈 Make Money</div>
+    <button class="ni active"><div class="nd m"></div><span data-i18n="nav_compound">Compound Interest</span></button>
+    <button class="ni" onclick="switchTab('mortgage')"><div class="nd m"></div><span data-i18n="nav_mortgage">Mortgage Calculator</span></button>
+    <div class="nsl">System</div>
+    <button class="ni" onclick="goTo('settings')"><div class="nd n"></div><span data-i18n="nav_settings">Settings</span></button>
+  </nav>
+  <div class="sl-foot">Step 4 of 5 · <span>MAKE MONEY</span></div>
+</aside>
+
+<!-- ── MAIN ── -->
+<main id="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <h2>Make Money — Invest &amp; Grow</h2>
+      <p>Exercises #1 · #10 · #17 · #22 · Make Money Module</p>
+    </div>
+    <div class="topbar-right">
+      <div class="cbadge" id="cb">KWD dinars</div>
+      <button id="langToggle" onclick="toggleLang()" title="Switch language / تغيير اللغة">عربي</button>
+      <div class="save-ind"><div class="dot"></div><span data-i18n="auto_saved">Auto-saved</span></div>
+    </div>
+  </div>
+
+  <div class="pc">
+
+    <!-- TAB BAR -->
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="switchTab('tvm')" id="tab-tvm">⏰ <span data-i18n="nav_tvm">Time Value of Money</span></button>
+      <button class="tab-btn" onclick="switchTab('compound')" id="tab-compound">📈 <span data-i18n="nav_compound">Compound Interest</span></button>
+      <button class="tab-btn" onclick="switchTab('fees')" id="tab-fees">⚠️ Fee Damage</button>
+      <button class="tab-btn" onclick="switchTab('mortgage')" id="tab-mortgage">🏠 Mortgage</button>
+      <button class="tab-btn" onclick="switchTab('retirement')" id="tab-retirement">🎯 Retirement Needs</button>
+    </div>
+
+    <!-- ══════════ TVM PANEL ══════════ -->
+    <div class="panel active" id="panel-tvm">
+
+      <div class="qbanner">
+        <div class="qi">💬</div>
+        <div>
+          <div class="qt">"Small daily savings can lead to a fortune later in life. It all adds up. The earlier you start, the better — but it's never too late."</div>
+          <div class="qa">— Course Principle · Exercise #1 · Time Value of Money</div>
+        </div>
+      </div>
+
+      <!-- Ex1 Example 1: Coffee/Tea savings -->
+      <div class="card card-accent">
+        <div class="card-title">☕ Example 1 of 6 — Daily Habit Savings (Coffee / Tea / Cigarettes)</div>
+        <div class="card-sub">How much will you save by eliminating one daily expense and investing it instead? Play with the numbers — the results will blow you away.</div>
+        <div class="form-grid">
+          <div class="fg"><label>Cost of daily habit (per day)</label><input type="number" id="t1_daily" value="2" min="0" step="0.5" oninput="calcTVM1()"></div>
+          <div class="fg"><label>Annual interest rate (%)</label><input type="number" id="t1_rate" value="9.5" min="0" max="30" step="0.5" oninput="calcTVM1()"></div>
+          <div class="slider-group">
+            <label>Number of years <span id="t1_yrs_lbl">40</span></label>
+            <input type="range" id="t1_years" min="1" max="60" value="40" oninput="document.getElementById('t1_yrs_lbl').textContent=this.value;calcTVM1()">
+          </div>
+          <div class="fg"><label>For one person or a couple?</label>
+            <select id="t1_couple" oninput="calcTVM1()">
+              <option value="1">One person</option>
+              <option value="2">A couple (×2)</option>
+            </select>
+          </div>
+        </div>
+        <div class="result-box" id="r1">
+          <div class="result-label">Future Value of Your Daily Savings</div>
+          <div class="result-value" id="t1_result">—</div>
+          <div class="result-sub" id="t1_msg">Enter a daily amount above to see the power of compound interest.</div>
+          <div class="result-row" style="margin-top:14px;">
+            <div class="result-item"><div class="rl">Monthly Savings</div><div class="rv" id="t1_monthly">—</div></div>
+            <div class="result-item"><div class="rl">Total Invested</div><div class="rv" id="t1_invested">—</div></div>
+            <div class="result-item"><div class="rl">Interest Earned</div><div class="rv" id="t1_interest" style="color:var(--accent-save)">—</div></div>
+          </div>
+        </div>
+        <div class="growth-chart"><div class="chart-bars" id="t1_chart"></div><div class="chart-legend"><div class="legend-item"><div class="legend-dot" style="background:var(--accent-make)"></div>Future value</div><div class="legend-item"><div class="legend-dot" style="background:var(--accent-protect)"></div>Amount invested</div></div></div>
+      </div>
+
+      <!-- Ex1 Example 2: Opportunity cost of a purchase -->
+      <div class="card card-accent">
+        <div class="card-title">🚗 Example 2 of 6 — Opportunity Cost of a Purchase</div>
+        <div class="card-sub">What is that expensive purchase REALLY costing you? Enter the price of any item and see what it would be worth if you invested it instead. The land cruiser example from the course: 32,000 dinars → worth 58,497 dinars in 7 years at 9% return.</div>
+        <div class="form-grid">
+          <div class="fg"><label>Item name (optional)</label><input type="text" id="t2_item" value="land cruiser" placeholder="e.g. car, phone, bag" style="font-family:var(--font-body);"></div>
+          <div class="fg"><label>Cost of the item</label><input type="number" id="t2_cost" value="32000" min="0" step="100" oninput="calcTVM2()"></div>
+          <div class="slider-group">
+            <label>Years you would hold the investment <span id="t2_yrs_lbl">7</span></label>
+            <input type="range" id="t2_years" min="1" max="50" value="7" oninput="document.getElementById('t2_yrs_lbl').textContent=this.value;calcTVM2()">
+          </div>
+          <div class="fg"><label>Annual interest rate (%)</label><input type="number" id="t2_rate" value="9" min="0" max="30" step="0.5" oninput="calcTVM2()"></div>
+        </div>
+        <div class="result-box" id="r2">
+          <div class="result-label">Future Value if You Invested Instead</div>
+          <div class="result-value" id="t2_result">—</div>
+          <div class="result-sub" id="t2_msg"></div>
+        </div>
+      </div>
+
+      <!-- Ex1 Example 3: Rule of 72 -->
+      <div class="card card-accent">
+        <div class="card-title">✕ Example 3 of 6 — Rule of 72 · How Long to Double Your Money?</div>
+        <div class="card-sub">The Rule of 72: divide 72 by your interest rate to find how many years it takes for your money to double. It's that simple.</div>
+        <div class="form-grid-3" style="max-width:480px;">
+          <div class="fg"><label>Your interest rate (%)</label><input type="number" id="t3_rate" value="9.5" min="0.1" max="50" step="0.5" oninput="calcTVM3()"></div>
+          <div class="fg"><label>Years to double</label><input type="number" id="t3_result" readonly style="color:var(--accent-make);font-weight:600;background:transparent;border-color:transparent;cursor:default;"></div>
+          <div class="fg"><label>Starting amount</label><input type="number" id="t3_amount" value="10000" min="100" step="100" oninput="calcTVM3()"></div>
+        </div>
+        <div class="rule72" id="rule72_grid"></div>
+      </div>
+
+      <!-- Ex1 Example 4: How much to save daily to reach $1M -->
+      <div class="card card-accent">
+        <div class="card-title">🎯 Example 4 of 6 — How Much to Save Daily to Reach Your Goal?</div>
+        <div class="card-sub">Work backwards: enter your target amount and see exactly how much you need to save per day and per month. From the course: reach 1,000,000 dinars in 35 years at 4% return = saving 3.65 dinars/day.</div>
+        <div class="form-grid">
+          <div class="fg"><label>Target amount (your goal)</label><input type="number" id="t4_target" value="1000000" min="1000" step="1000" oninput="calcTVM4()"></div>
+          <div class="fg"><label>Annual interest rate (%)</label><input type="number" id="t4_rate" value="9.5" min="0" max="30" step="0.5" oninput="calcTVM4()"></div>
+          <div class="slider-group">
+            <label>Years to reach goal <span id="t4_yrs_lbl">35</span></label>
+            <input type="range" id="t4_years" min="1" max="60" value="35" oninput="document.getElementById('t4_yrs_lbl').textContent=this.value;calcTVM4()">
+          </div>
+          <div></div>
+        </div>
+        <div class="result-box">
+          <div class="result-row">
+            <div class="result-item"><div class="rl">Save per Day</div><div class="rv" id="t4_daily" style="color:var(--accent-make)">—</div></div>
+            <div class="result-item"><div class="rl">Save per Month</div><div class="rv" id="t4_monthly" style="color:var(--accent-save)">—</div></div>
+            <div class="result-item"><div class="rl">Total Invested</div><div class="rv" id="t4_invested">—</div></div>
+            <div class="result-item"><div class="rl">Interest Earned</div><div class="rv" id="t4_interest" style="color:var(--accent-save)">—</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ex1 Example 5: Save for charity / big goal -->
+      <div class="card card-accent">
+        <div class="card-title">🌍 Example 5 of 6 — Save for Your Charity or Dream Goal</div>
+        <div class="card-sub">From the course: save monthly at 15% interest for 60 years to donate 1 billion to your favourite charity. How much would you need per month? Personalised with your charity name from Settings.</div>
+        <div class="form-grid">
+          <div class="fg"><label>Target amount</label><input type="number" id="t5_target" value="1000000000" min="1000" step="1000" oninput="calcTVM5()"></div>
+          <div class="fg"><label>Annual interest rate (%)</label><input type="number" id="t5_rate" value="15" min="0" max="30" step="0.5" oninput="calcTVM5()"></div>
+          <div class="slider-group">
+            <label>Number of years <span id="t5_yrs_lbl">60</span></label>
+            <input type="range" id="t5_years" min="1" max="80" value="60" oninput="document.getElementById('t5_yrs_lbl').textContent=this.value;calcTVM5()">
+          </div>
+          <div class="fg"><label>Charity or Goal Name</label><input type="text" id="t5_charity" placeholder="e.g. Direct-aid" style="font-family:var(--font-body);color:var(--accent-save);"></div>
+        </div>
+        <div class="result-box">
+          <div class="result-label" id="t5_label">Monthly savings needed</div>
+          <div class="result-value" id="t5_monthly">—</div>
+          <div class="result-sub" id="t5_msg"></div>
+        </div>
+      </div>
+
+      <!-- Ex1 Example 6: Rent vs Buy -->
+      <div class="card card-accent">
+        <div class="card-title">🏠 Example 6 of 6 — The True Cost of Renting</div>
+        <div class="card-sub">From the course: $600/month rent for 50 years at 8% return = $4.7 million you're giving away. See what YOUR rent payments are really worth. Buy your home when you can.</div>
+        <div class="form-grid">
+          <div class="fg"><label>Monthly rent payment</label><input type="number" id="t6_rent" value="600" min="0" step="50" oninput="calcTVM6()"></div>
+          <div class="fg"><label>Annual investment return (%)</label><input type="number" id="t6_rate" value="8" min="0" max="30" step="0.5" oninput="calcTVM6()"></div>
+          <div class="slider-group">
+            <label>Years of renting <span id="t6_yrs_lbl">30</span></label>
+            <input type="range" id="t6_years" min="1" max="60" value="30" oninput="document.getElementById('t6_yrs_lbl').textContent=this.value;calcTVM6()">
+          </div>
+          <div></div>
+        </div>
+        <div class="result-box">
+          <div class="result-label">Total future value of all your rent payments</div>
+          <div class="result-value" id="t6_result">—</div>
+          <div class="result-sub" id="t6_msg"></div>
+          <div class="result-row" style="margin-top:12px;">
+            <div class="result-item"><div class="rl">Total Rent Paid</div><div class="rv" id="t6_paid">—</div></div>
+            <div class="result-item"><div class="rl">Opportunity Cost</div><div class="rv" id="t6_opp" style="color:var(--danger)">—</div></div>
+          </div>
+        </div>
+      </div>
+    </div><!-- /panel-tvm -->
+
+    <!-- ══════════ COMPOUND INTEREST PANEL ══════════ -->
+    <div class="panel" id="panel-compound">
+      <div class="qbanner">
+        <div class="qi">💬</div>
+        <div>
+          <div class="qt">"Compound interest is the eighth wonder of the world. He who understands it, earns it; he who doesn't, pays it."</div>
+          <div class="qa">— Albert Einstein (attributed) · Exercise #17 &amp; #18 context</div>
+        </div>
+      </div>
+
+      <div class="card card-accent">
+        <div class="card-title">📈 Compound Interest Calculator</div>
+        <div class="card-sub">Pre-filled from your Settings (age, retirement age, return rate) and Income Statement (monthly savings). Adjust any field to explore scenarios.</div>
+        <div class="form-grid">
+          <div class="fg"><label>Starting principal (current savings)</label><input type="number" id="ci_principal" value="0" min="0" step="100" oninput="calcCI()"></div>
+          <div class="fg"><label>Monthly contribution</label><input type="number" id="ci_monthly" value="0" min="0" step="50" oninput="calcCI()"></div>
+          <div class="fg"><label>Annual interest rate (%)</label><input type="number" id="ci_rate" value="9.5" min="0" max="30" step="0.5" oninput="calcCI()"></div>
+          <div class="slider-group">
+            <label>Investment horizon (years) <span id="ci_yrs_lbl">30</span></label>
+            <input type="range" id="ci_years" min="1" max="60" value="30" oninput="document.getElementById('ci_yrs_lbl').textContent=this.value;calcCI()">
+          </div>
+          <div class="fg"><label>Compounding frequency</label>
+            <select id="ci_freq" oninput="calcCI()">
+              <option value="12">Monthly</option>
+              <option value="4">Quarterly</option>
+              <option value="1">Annually</option>
+            </select>
+          </div>
+          <div class="fg"><label>Tax sheltered? (retirement account)</label>
+            <select id="ci_tax" oninput="calcCI()">
+              <option value="0">Yes — Tax-free growth (401K / RRSP)</option>
+              <option value="0.25">No — Taxable (estimate 25% tax on gains)</option>
+              <option value="0.35">No — High tax bracket (35% on gains)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="result-box">
+          <div class="result-label">Portfolio Value at End of Period</div>
+          <div class="result-value" id="ci_final">—</div>
+          <div class="result-sub" id="ci_msg"></div>
+          <div class="result-row" style="margin-top:14px;">
+            <div class="result-item"><div class="rl">Total Invested</div><div class="rv" id="ci_invested">—</div></div>
+            <div class="result-item"><div class="rl">Interest Earned</div><div class="rv" id="ci_interest" style="color:var(--accent-save)">—</div></div>
+            <div class="result-item"><div class="rl">After-Tax Value</div><div class="rv" id="ci_aftertax" style="color:var(--accent-protect)">—</div></div>
+            <div class="result-item"><div class="rl">Years to Double</div><div class="rv" id="ci_double" style="color:var(--accent-make)">—</div></div>
+          </div>
+        </div>
+        <div class="growth-chart"><div class="chart-bars" id="ci_chart"></div><div class="chart-legend"><div class="legend-item"><div class="legend-dot" style="background:var(--accent-make)"></div>Total portfolio</div><div class="legend-item"><div class="legend-dot" style="background:var(--accent-protect)"></div>Amount invested</div><div class="legend-item"><div class="legend-dot" style="background:var(--accent-save)"></div>Interest earned</div></div></div>
+      </div>
+
+      <!-- FI Number tracker -->
+      <div class="card card-accent-save">
+        <div class="card-title">🏁 Financial Independence (FI) Number Tracker</div>
+        <div class="card-sub">Your FI Number = Annual Expenses × 25 (based on the 4% safe withdrawal rule). How close are you? Based on your Balance Sheet net worth and Income Statement expenses.</div>
+        <div id="fi_tracker_content">
+          <div class="result-row">
+            <div class="result-item"><div class="rl">Your FI Number</div><div class="rv" id="fi_number" style="color:var(--accent-make)">—</div></div>
+            <div class="result-item"><div class="rl">Current Net Worth</div><div class="rv" id="fi_nw" style="color:var(--accent-protect)">—</div></div>
+            <div class="result-item"><div class="rl">FI Progress</div><div class="rv" id="fi_pct" style="color:var(--accent-save)">—</div></div>
+            <div class="result-item"><div class="rl">Monthly Savings Rate</div><div class="rv" id="fi_savings_rate">—</div></div>
+          </div>
+          <div class="pbar"><div class="pbar-fill" id="fi_bar" style="width:0%;background:var(--accent-save);"></div></div>
+          <div style="font-size:12px;color:var(--text-secondary);margin-top:6px;" id="fi_msg">Complete Steps 2 &amp; 3 to unlock your FI progress tracker.</div>
+        </div>
+      </div>
+    </div><!-- /panel-compound -->
+
+    <!-- ══════════ FEE DAMAGE PANEL ══════════ -->
+    <div class="panel" id="panel-fees">
+      <div class="qbanner">
+        <div class="qi">⚠️</div>
+        <div>
+          <div class="qt">"A 3% fee can cost you over $1.6 million over 50 years on $300/month savings. 95% of mutual funds cannot beat index funds — yet they charge up to 5% more in fees. This is why I only recommend ETFs."</div>
+          <div class="qa">— Course · Exercise #17 · Avoid Damaging Fees</div>
+        </div>
+      </div>
+
+      <div class="card card-accent">
+        <div class="card-title">💸 Exercise #17 — Fee Impact Calculator</div>
+        <div class="card-sub">See exactly how much a high-fee mutual fund costs you vs a low-fee ETF like Vanguard. The numbers are staggering. This is the single most important reason to use index ETFs.</div>
+        <div class="form-grid">
+          <div class="fg"><label>Monthly investment amount</label><input type="number" id="fee_monthly" value="300" min="0" step="50" oninput="calcFees()"></div>
+          <div class="fg"><label>Gross annual return (before fees) %</label><input type="number" id="fee_return" value="9.5" min="0" max="30" step="0.5" oninput="calcFees()"></div>
+          <div class="fg"><label>Mutual fund annual fee %</label><input type="number" id="fee_mf" value="2.5" min="0" max="10" step="0.1" oninput="calcFees()"></div>
+          <div class="fg"><label>ETF annual fee % (e.g. Vanguard = 0.04%)</label><input type="number" id="fee_etf" value="0.09" min="0" max="5" step="0.01" oninput="calcFees()"></div>
+          <div class="slider-group">
+            <label>Investment horizon (years) <span id="fee_yrs_lbl">30</span></label>
+            <input type="range" id="fee_years" min="1" max="60" value="30" oninput="document.getElementById('fee_yrs_lbl').textContent=this.value;calcFees()">
+          </div>
+          <div></div>
+        </div>
+
+        <div class="fee-impact">
+          <div class="fee-row"><div class="fl">ETF Portfolio Value (low fee)</div><div class="fv" id="f_etf_val" style="color:var(--accent-save)">—</div></div>
+          <div class="fee-row"><div class="fl">Mutual Fund Portfolio Value (high fee)</div><div class="fv" id="f_mf_val" style="color:var(--danger)">—</div></div>
+          <div class="fee-row" style="margin-top:8px;padding-top:12px;border-top:1px solid rgba(252,129,129,.2);">
+            <div class="fl" style="font-weight:600;color:var(--text-primary);font-size:14px;">💸 Amount Destroyed by High Fees</div>
+            <div class="fv" id="f_lost" style="color:var(--danger);font-size:24px;">—</div>
+          </div>
+          <div class="fee-row"><div class="fl">Fee drag (% of potential wealth lost)</div><div class="fv" id="f_pct_lost" style="color:var(--danger)">—</div></div>
+          <div style="font-size:12px;color:var(--text-secondary);margin-top:12px;padding:10px 14px;background:rgba(255,255,255,.03);border-radius:var(--radius-sm);" id="f_msg"></div>
+        </div>
+
+        <div class="growth-chart" style="margin-top:16px;">
+          <div class="chart-bars" id="fee_chart"></div>
+          <div class="chart-legend">
+            <div class="legend-item"><div class="legend-dot" style="background:var(--accent-save)"></div>ETF (low fee)</div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--danger)"></div>Mutual fund (high fee)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-accent-save">
+        <div class="card-title">✅ Low-Fee ETF Reference Guide</div>
+        <div class="card-sub">The best ETF companies and their typical expense ratios (as discussed in the course). Always check current rates at their websites.</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:4px;">
+          <div style="padding:14px;background:rgba(62,207,142,.06);border:1px solid rgba(62,207,142,.2);border-radius:var(--radius-sm);">
+            <div style="font-family:var(--font-display);font-size:13px;font-weight:700;color:var(--accent-save);margin-bottom:4px;">Vanguard</div>
+            <div style="font-family:var(--font-mono);font-size:20px;font-weight:700;">0.04%</div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:3px;">S&P 500 index (VTI)</div>
+          </div>
+          <div style="padding:14px;background:rgba(99,179,237,.06);border:1px solid rgba(99,179,237,.2);border-radius:var(--radius-sm);">
+            <div style="font-family:var(--font-display);font-size:13px;font-weight:700;color:var(--accent-protect);margin-bottom:4px;">iShares (BlackRock)</div>
+            <div style="font-family:var(--font-mono);font-size:20px;font-weight:700;">0.03%</div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:3px;">Core S&P 500 (IVV)</div>
+          </div>
+          <div style="padding:14px;background:rgba(246,173,85,.06);border:1px solid rgba(246,173,85,.2);border-radius:var(--radius-sm);">
+            <div style="font-family:var(--font-display);font-size:13px;font-weight:700;color:var(--accent-make);margin-bottom:4px;">Schwab ETFs</div>
+            <div style="font-family:var(--font-mono);font-size:20px;font-weight:700;">0.03%</div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:3px;">US broad market (SCHB)</div>
+          </div>
+          <div style="padding:14px;background:rgba(183,148,244,.06);border:1px solid rgba(183,148,244,.2);border-radius:var(--radius-sm);">
+            <div style="font-family:var(--font-display);font-size:13px;font-weight:700;color:var(--accent-dash);margin-bottom:4px;">Average ETF</div>
+            <div style="font-family:var(--font-mono);font-size:20px;font-weight:700;">0.28%</div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:3px;">Blended average across all ETFs</div>
+          </div>
+          <div style="padding:14px;background:rgba(252,129,129,.06);border:1px solid rgba(252,129,129,.2);border-radius:var(--radius-sm);">
+            <div style="font-family:var(--font-display);font-size:13px;font-weight:700;color:var(--danger);margin-bottom:4px;">Average Mutual Fund</div>
+            <div style="font-family:var(--font-mono);font-size:20px;font-weight:700;">1–3%+</div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:3px;">Plus hidden soft-dollar fees</div>
+          </div>
+          <div style="padding:14px;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:var(--radius-sm);">
+            <div style="font-family:var(--font-display);font-size:13px;font-weight:700;color:var(--text-primary);margin-bottom:4px;">Rule</div>
+            <div style="font-family:var(--font-mono);font-size:15px;font-weight:700;color:var(--accent-make);">≤ 0.5%</div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:3px;">Maximum fee you should ever pay</div>
+          </div>
+        </div>
+      </div>
+    </div><!-- /panel-fees -->
+
+    <!-- ══════════ MORTGAGE PANEL ══════════ -->
+    <div class="panel" id="panel-mortgage">
+      <div class="qbanner">
+        <div class="qi">🏠</div>
+        <div>
+          <div class="qt">"The best investment you might ever make is your house. Never let your mortgage exceed 2× your annual pre-tax income. Always choose a fixed rate over a variable rate."</div>
+          <div class="qa">— Course · Exercise #22 · Mortgage Calculator</div>
+        </div>
+      </div>
+
+      <div class="card card-accent">
+        <div class="card-title">🏠 Exercise #22 — Mortgage Calculator</div>
+        <div class="card-sub">Calculate monthly payments, total interest paid, and compare fixed vs variable rates. See the full amortization schedule below.</div>
+        <div class="form-grid">
+          <div class="fg"><label>Home purchase price</label><input type="number" id="m_price" value="400000" min="0" step="1000" oninput="calcMortgage()"></div>
+          <div class="fg"><label>Down payment</label><input type="number" id="m_down" value="100000" min="0" step="1000" oninput="calcMortgage()"></div>
+          <div class="fg"><label>Annual interest rate — Fixed (%)</label><input type="number" id="m_rate" value="5" min="0" max="20" step="0.1" oninput="calcMortgage()"></div>
+          <div class="fg"><label>Loan term (years)</label>
+            <select id="m_term" oninput="calcMortgage()">
+              <option value="30">30 years (recommended)</option>
+              <option value="25">25 years</option>
+              <option value="20">20 years</option>
+              <option value="15">15 years</option>
+              <option value="10">10 years</option>
+            </select>
+          </div>
+          <div class="fg"><label>Annual interest rate — Variable / ARM (%)</label><input type="number" id="m_var_rate" value="8" min="0" max="20" step="0.1" oninput="calcMortgage()"><div class="hint">Enter worst-case scenario for comparison</div></div>
+          <div class="fg"><label>Annual household income (for 2× rule check)</label><input type="number" id="m_income" value="0" min="0" step="1000" oninput="calcMortgage()"><div class="hint">Mortgage should never exceed 2× annual income</div></div>
+        </div>
+
+        <!-- Results -->
+        <div class="compare-grid">
+          <div class="compare-card fixed">
+            <div class="cc-title" style="color:var(--accent-save)">✅ Fixed Rate Mortgage</div>
+            <div class="cc-row"><div class="label">Loan amount</div><div class="value" id="m_loan">—</div></div>
+            <div class="cc-row"><div class="label">Monthly payment</div><div class="value" id="m_monthly_fixed" style="color:var(--accent-save)">—</div></div>
+            <div class="cc-row"><div class="label">Total paid over term</div><div class="value" id="m_total_fixed">—</div></div>
+            <div class="cc-row"><div class="label">Total interest paid</div><div class="value" id="m_interest_fixed" style="color:var(--danger)">—</div></div>
+            <div class="cc-row"><div class="label">Interest % of total</div><div class="value" id="m_int_pct_fixed">—</div></div>
+          </div>
+          <div class="compare-card variable">
+            <div class="cc-title" style="color:var(--danger)">⚠️ Variable / ARM Rate (Worst Case)</div>
+            <div class="cc-row"><div class="label">Loan amount</div><div class="value" id="m_loan_v">—</div></div>
+            <div class="cc-row"><div class="label">Monthly payment</div><div class="value" id="m_monthly_var" style="color:var(--danger)">—</div></div>
+            <div class="cc-row"><div class="label">Total paid over term</div><div class="value" id="m_total_var">—</div></div>
+            <div class="cc-row"><div class="label">Total interest paid</div><div class="value" id="m_interest_var" style="color:var(--danger)">—</div></div>
+            <div class="cc-row"><div class="label">Extra cost vs fixed</div><div class="value" id="m_var_extra" style="color:var(--danger)">—</div></div>
+          </div>
+        </div>
+
+        <!-- 2× rule check -->
+        <div style="margin-top:14px;padding:12px 16px;border-radius:var(--radius-sm);border:1px solid;font-size:13px;" id="two_x_rule" style="border-color:var(--text-muted);">
+          Enter your annual household income to check the 2× mortgage rule.
+        </div>
+
+        <!-- Amortization Schedule -->
+        <div class="sdiv"><div class="sdiv-line"></div><div class="sdiv-lbl">Full Amortization Schedule</div><div class="sdiv-line"></div></div>
+        <div class="amort-controls">
+          <span style="font-size:12px;color:var(--text-muted);">View:</span>
+          <button class="btn-sec" style="padding:6px 14px;font-size:12px;" onclick="setAmortView('monthly')">Monthly</button>
+          <button class="btn-sec" style="padding:6px 14px;font-size:12px;" onclick="setAmortView('yearly')">Yearly Summary</button>
+          <span style="font-size:11px;color:var(--text-muted);" id="amort_info"></span>
+        </div>
+        <div class="amort-table-wrap">
+          <table>
+            <thead><tr>
+              <th style="text-align:left;">Period</th>
+              <th>Payment</th>
+              <th>Principal</th>
+              <th>Interest</th>
+              <th>Balance</th>
+              <th>Equity %</th>
+            </tr></thead>
+            <tbody id="amort_body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div><!-- /panel-mortgage -->
+
+    <!-- ══════════ RETIREMENT PANEL ══════════ -->
+    <div class="panel" id="panel-retirement">
+      <div class="qbanner">
+        <div class="qi">🎯</div>
+        <div>
+          <div class="qt">"You need about 75% of your current annual expenses to retire comfortably. Use the 300× monthly multiplier: if you need $3,000/month, you need $900,000 saved. The older you at retirement, the better you will thank your younger self."</div>
+          <div class="qa">— Course · Exercise #10 · Retirement Needs Calculator</div>
+        </div>
+      </div>
+
+      <!-- Profile summary -->
+      <div class="ret-hero">
+        <div class="ret-grid">
+          <div class="ret-item"><div class="rl">Current Age</div><div class="rv" id="ret_cur_age" style="color:var(--accent-protect)">—</div></div>
+          <div class="ret-item"><div class="rl">Retirement Age</div><div class="rv" id="ret_ret_age" style="color:var(--accent-make)">—</div></div>
+          <div class="ret-item"><div class="rl">Years to Retire</div><div class="rv" id="ret_years_left" style="color:var(--accent-save)">—</div></div>
+        </div>
+      </div>
+
+      <div class="card card-accent">
+        <div class="card-title">🎯 Exercise #10 — How Much Do You Need to Retire?</div>
+        <div class="card-sub">Pre-filled from your Settings profile and Income Statement. Uses the 300× monthly multiplier and accounts for inflation and taxes on retirement withdrawals.</div>
+        <div class="form-grid">
+          <div class="fg"><label>Monthly expenses needed in retirement</label><input type="number" id="r_monthly_exp" value="0" min="0" step="100" oninput="calcRetirement()"><div class="hint">Rule of thumb: 75% of your current monthly expenses</div></div>
+          <div class="fg"><label>Annual investment return rate (%)</label><input type="number" id="r_return" value="9.5" min="0" max="30" step="0.5" oninput="calcRetirement()"></div>
+          <div class="fg"><label>Years until you retire</label><input type="number" id="r_years" value="30" min="1" max="60" step="1" oninput="calcRetirement()"></div>
+          <div class="fg"><label>Estimated tax rate on withdrawals (%)</label><input type="number" id="r_tax" value="25" min="0" max="60" step="1" oninput="calcRetirement()"><div class="hint">Be conservative — taxes may be higher when you retire</div></div>
+          <div class="fg"><label>Current retirement savings (balance)</label><input type="number" id="r_current_savings" value="0" min="0" step="1000" oninput="calcRetirement()"></div>
+          <div class="fg"><label>Inflation rate assumption (%)</label><input type="number" id="r_inflation" value="3" min="0" max="15" step="0.5" oninput="calcRetirement()"></div>
+        </div>
+
+        <div class="result-box">
+          <div class="result-label">Retirement Nest Egg Needed (300× Monthly Multiplier)</div>
+          <div class="result-value" id="r_nest_egg">—</div>
+          <div class="result-sub" id="r_nest_msg"></div>
+          <div class="result-row" style="margin-top:14px;">
+            <div class="result-item"><div class="rl">Monthly Savings Needed</div><div class="rv" id="r_monthly_needed" style="color:var(--accent-make)">—</div></div>
+            <div class="result-item"><div class="rl">Daily Savings Needed</div><div class="rv" id="r_daily_needed" style="color:var(--accent-save)">—</div></div>
+            <div class="result-item"><div class="rl">Already Saved</div><div class="rv" id="r_already" style="color:var(--accent-protect)">—</div></div>
+            <div class="result-item"><div class="rl">Still Need to Reach</div><div class="rv" id="r_still_need">—</div></div>
+          </div>
+        </div>
+
+        <!-- Progress to nest egg -->
+        <div style="margin-top:16px;">
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted);margin-bottom:6px;">
+            <span>Progress toward retirement nest egg</span>
+            <span id="r_progress_pct" style="font-family:var(--font-mono);color:var(--accent-save)">—</span>
+          </div>
+          <div class="pbar" style="height:12px;">
+            <div class="pbar-fill" id="r_progress_bar" style="width:0%;background:var(--accent-save);"></div>
+          </div>
+          <div style="font-size:12px;color:var(--text-secondary);margin-top:8px;" id="r_progress_msg"></div>
+        </div>
+
+        <div class="growth-chart" style="margin-top:18px;">
+          <div class="chart-bars" id="r_chart"></div>
+          <div class="chart-legend">
+            <div class="legend-item"><div class="legend-dot" style="background:var(--accent-make)"></div>Projected savings</div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--accent-dash)"></div>Required nest egg</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Diversification rule -->
+      <div class="card card-accent-protect">
+        <div class="card-title">📊 Portfolio Allocation — 110 Minus Your Age Rule</div>
+        <div class="card-sub">From the course: take 110 minus your current age. That is the % to keep in higher-risk investments (stocks, ETFs). The rest goes in lower-risk (bonds, government securities).</div>
+        <div id="alloc_display" style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:4px;">
+          <div style="padding:18px;background:var(--accent-make-dim);border:1px solid rgba(246,173,85,.2);border-radius:var(--radius-sm);">
+            <div style="font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);margin-bottom:8px;">Higher Risk (Stocks / ETFs)</div>
+            <div style="font-family:var(--font-display);font-size:32px;font-weight:800;color:var(--accent-make);" id="alloc_risky">—</div>
+            <div style="font-size:12px;color:var(--text-secondary);margin-top:4px;" id="alloc_risky_sub">Based on your age from Settings</div>
+          </div>
+          <div style="padding:18px;background:var(--accent-protect-dim);border:1px solid rgba(99,179,237,.2);border-radius:var(--radius-sm);">
+            <div style="font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);margin-bottom:8px;">Lower Risk (Bonds / Government)</div>
+            <div style="font-family:var(--font-display);font-size:32px;font-weight:800;color:var(--accent-protect);" id="alloc_safe">—</div>
+            <div style="font-size:12px;color:var(--text-secondary);margin-top:4px;" id="alloc_safe_sub">Rebalance every 3 years</div>
+          </div>
+        </div>
+      </div>
+    </div><!-- /panel-retirement -->
+
+  </div><!-- /pc -->
+</main>
+
+<div id="toast"><span style="color:var(--accent-make)">✓</span> <span id="toastMsg"></span></div>
+
+<script>
+// ── STATE ─────────────────────────────────────────
+const SK='finance_os_v1';
+function ls(){try{return JSON.parse(localStorage.getItem(SK))||{};}catch(e){return{};}}
+function ss(p){const s=ls();localStorage.setItem(SK,JSON.stringify(dm(s,p)));}
+function dm(t,src){const r=Object.assign({},t);for(const k of Object.keys(src)){if(src[k]&&typeof src[k]==='object'&&!Array.isArray(src[k]))r[k]=dm(r[k]||{},src[k]);else r[k]=src[k];}return r;}
+
+function el(id){return document.getElementById(id);}
+function v(id){return parseFloat(el(id)?.value)||0;}
+function sv(id,val){const e=el(id);if(e)e.value=val;}
+function st(id,txt,col){const e=el(id);if(!e)return;e.textContent=txt;if(col)e.style.color=col;}
+
+let _cur='dinars',_curSym='KWD';
+
+function fmt(n){
+  const abs=Math.abs(n),px=n<0?'-':'';
+  if(abs>=1000000000)return px+(abs/1000000000).toFixed(2)+'B '+_cur;
+  if(abs>=1000000)return px+(abs/1000000).toFixed(2)+'M '+_cur;
+  if(abs>=1000)return px+Math.round(abs).toLocaleString()+' '+_cur;
+  return px+Math.round(abs)+' '+_cur;
+}
+function fmtD(n){return n.toFixed(2)+' '+_cur+'/day';}
+
+// FV of monthly payments: FV = PMT * [((1+r)^n - 1)/r]
+function fvAnnuity(pmt,rAnnual,years,freq){
+  const r=rAnnual/100/freq,n=years*freq;
+  if(r===0)return pmt*n;
+  return pmt*(Math.pow(1+r,n)-1)/r;
+}
+// FV of lump sum
+function fvLump(pv,rAnnual,years){
+  return pv*Math.pow(1+rAnnual/100,years);
+}
+// PMT to reach FV
+function pmtForFV(fv,rAnnual,years,freq){
+  const r=rAnnual/100/freq,n=years*freq;
+  if(r===0)return fv/n;
+  return fv*r/(Math.pow(1+r,n)-1);
+}
+// Mortgage payment
+function mortgagePayment(loan,rAnnual,years){
+  const r=rAnnual/100/12,n=years*12;
+  if(r===0)return loan/n;
+  return loan*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1);
+}
+
+// ── CHART RENDERER ───────────────────────────────
+function drawChart(containerId,data,maxVal){
+  const c=el(containerId);if(!c)return;
+  c.innerHTML='';
+  const mx=maxVal||Math.max(...data.map(d=>d.total||d.value||0),1);
+  data.forEach(d=>{
+    const wrap=document.createElement('div');wrap.className='bar-wrap';
+    if(d.invested!==undefined){
+      const b2=document.createElement('div');b2.className='bar';
+      b2.style.cssText=`height:${(d.invested/mx)*100}%;background:var(--accent-protect);opacity:.7;`;
+      wrap.appendChild(b2);
+    }
+    if(d.interest!==undefined){
+      const b3=document.createElement('div');b3.className='bar';
+      b3.style.cssText=`height:${(d.interest/mx)*100}%;background:var(--accent-save);opacity:.8;`;
+      wrap.insertBefore(b3,wrap.firstChild);
+    }
+    const b=document.createElement('div');b.className='bar';
+    const val=d.total||d.value||0;
+    b.style.cssText=`height:${(val/mx)*100}%;background:${d.color||'var(--accent-make)'};`;
+    wrap.insertBefore(b,wrap.firstChild);
+    const yr=document.createElement('div');yr.className='bar-yr';yr.textContent=d.label||'';
+    wrap.appendChild(yr);
+    c.appendChild(wrap);
+  });
+}
+function drawFeeChart(containerId,etfData,mfData){
+  const c=el(containerId);if(!c)return;c.innerHTML='';
+  const mx=Math.max(...etfData.map(d=>d),1);
+  etfData.forEach((etf,i)=>{
+    const wrap=document.createElement('div');wrap.className='bar-wrap';
+    const bMF=document.createElement('div');bMF.className='bar';
+    bMF.style.cssText=`height:${(mfData[i]/mx)*95}%;background:var(--danger);opacity:.7;`;
+    const bETF=document.createElement('div');bETF.className='bar';
+    bETF.style.cssText=`height:${(etf/mx)*95}%;background:var(--accent-save);`;
+    wrap.appendChild(bMF);wrap.insertBefore(bETF,wrap.firstChild);
+    const yr=document.createElement('div');yr.className='bar-yr';yr.textContent=(i+1)*Math.ceil(v('fee_years')/10)+'y';
+    wrap.appendChild(yr);
+    c.appendChild(wrap);
+  });
+}
+
+// ── TVM CALCULATORS ──────────────────────────────
+function calcTVM1(){
+  const daily=v('t1_daily'),rate=v('t1_rate'),years=v('t1_years')||40,couple=v('t1_couple')||1;
+  const monthly=daily*30*couple;
+  const fv=fvAnnuity(monthly,rate,years,12);
+  const invested=monthly*12*years;
+  const interest=fv-invested;
+  st('t1_result',fmt(fv),'var(--accent-make)');
+  st('t1_monthly',fmt(monthly));
+  st('t1_invested',fmt(invested));
+  st('t1_interest',fmt(interest),'var(--accent-save)');
+  el('t1_msg').textContent=`By saving ${fmt(monthly)}/month for ${years} years at ${rate}% annual return, you accumulate ${fmt(fv)}. You only invested ${fmt(invested)} — compound interest earned you an extra ${fmt(interest)}.`;
+  // chart
+  const pts=[];const step=Math.max(1,Math.floor(years/10));
+  for(let y=step;y<=years;y+=step){const fvy=fvAnnuity(monthly,rate,y,12);const inv=monthly*12*y;pts.push({total:fvy,invested:inv,interest:fvy-inv,label:y+'y'});}
+  drawChart('t1_chart',pts);
+}
+function calcTVM2(){
+  const cost=v('t2_cost'),rate=v('t2_rate'),years=v('t2_years')||7;
+  const fv=fvLump(cost,rate,years);
+  st('t2_result',fmt(fv),'var(--accent-make)');
+  const item=el('t2_item')?.value||'item';
+  el('t2_msg').textContent=`Although the ${item} costs ${fmt(cost)} today, by investing that money at ${rate}% annual return for ${years} years, it would be worth ${fmt(fv)}. That's ${fmt(fv-cost)} more than the purchase price — this is the opportunity cost of the purchase.`;
+}
+function calcTVM3(){
+  const rate=v('t3_rate')||9.5,amt=v('t3_amount')||10000;
+  const yrs=72/rate;
+  sv('t3_result',yrs.toFixed(1));
+  // rule of 72 grid for multiple rates
+  const rates=[2,4,6,8,10,12,15,20];
+  let html='';
+  rates.forEach(r=>{
+    const y=(72/r).toFixed(1);
+    const isSelected=Math.abs(r-rate)<1;
+    html+=`<div class="r72-card" style="${isSelected?'border-color:var(--accent-make);background:var(--accent-make-dim);':''}">
+      <div class="r72-rate">${r}% rate</div>
+      <div class="r72-yrs" style="${isSelected?'color:var(--accent-save);':''}">${y}</div>
+      <div class="r72-lbl">years to double</div>
+      <div style="font-size:9px;color:var(--text-muted);margin-top:2px;font-family:var(--font-mono);">${fmt(amt)} → ${fmt(amt*2)}</div>
+    </div>`;
+  });
+  el('rule72_grid').innerHTML=html;
+}
+function calcTVM4(){
+  const target=v('t4_target'),rate=v('t4_rate'),years=v('t4_years')||35;
+  const monthly=pmtForFV(target,rate,years,12);
+  const daily=monthly/30;
+  const invested=monthly*12*years;
+  const interest=target-invested;
+  st('t4_daily',fmtD(daily),'var(--accent-make)');
+  st('t4_monthly',fmt(monthly),'var(--accent-save)');
+  st('t4_invested',fmt(invested));
+  st('t4_interest',fmt(Math.max(0,interest)),'var(--accent-save)');
+}
+function calcTVM5(){
+  const target=v('t5_target'),rate=v('t5_rate'),years=v('t5_years')||60;
+  const monthly=pmtForFV(target,rate,years,12);
+  const charity=el('t5_charity')?.value||'your favourite charity';
+  st('t5_monthly',fmt(monthly),'var(--accent-make)');
+  st('t5_label',`Monthly savings to donate ${fmt(target)} to ${charity}`);
+  el('t5_msg').textContent=`To reach ${fmt(target)} in ${years} years at ${rate}% annual return, you need to save ${fmt(monthly)}/month (${fmtD(monthly/30)}). The earlier you start, the lower this amount.`;
+}
+function calcTVM6(){
+  const rent=v('t6_rent'),rate=v('t6_rate'),years=v('t6_years')||30;
+  const fv=fvAnnuity(rent,rate,years,12);
+  const paid=rent*12*years;
+  const opp=fv-paid;
+  st('t6_result',fmt(fv),'var(--accent-make)');
+  st('t6_paid',fmt(paid));
+  st('t6_opp',fmt(opp),'var(--danger)');
+  el('t6_msg').textContent=`${fmt(rent)}/month in rent for ${years} years = ${fmt(paid)} total paid. But if you had invested that money instead at ${rate}% annual return, it would be worth ${fmt(fv)}. Buy your home when you can.`;
+}
+
+// ── COMPOUND INTEREST ────────────────────────────
+function calcCI(){
+  const principal=v('ci_principal'),monthly=v('ci_monthly');
+  const rate=v('ci_rate'),years=v('ci_years')||30;
+  const freq=v('ci_freq')||12;
+  const taxRate=v('ci_tax')||0;
+  // FV of lump sum + FV of annuity
+  const fvLs=fvLump(principal,rate,years);
+  const fvAn=fvAnnuity(monthly,rate,years,freq);
+  const total=fvLs+fvAn;
+  const totalInvested=principal+monthly*12*years;
+  const interest=total-totalInvested;
+  const afterTax=totalInvested+interest*(1-taxRate);
+  const double=72/rate;
+  st('ci_final',fmt(total),'var(--accent-make)');
+  st('ci_invested',fmt(totalInvested));
+  st('ci_interest',fmt(interest),'var(--accent-save)');
+  st('ci_aftertax',fmt(afterTax),'var(--accent-protect)');
+  st('ci_double',double.toFixed(1)+' yrs','var(--accent-make)');
+  const state=ls();const cur=_cur;
+  el('ci_msg').textContent=`Starting with ${fmt(principal)}, adding ${fmt(monthly)}/month for ${years} years at ${rate}%. Total invested: ${fmt(totalInvested)}. Compound interest earns you an extra ${fmt(interest)}.`;
+  const pts=[];const step=Math.max(1,Math.floor(years/10));
+  for(let y=step;y<=years;y+=step){
+    const fvt=fvLump(principal,rate,y)+fvAnnuity(monthly,rate,y,freq);
+    const inv=principal+monthly*12*y;
+    pts.push({total:fvt,invested:inv,interest:fvt-inv,label:y+'y'});
+  }
+  drawChart('ci_chart',pts);
+  // FI tracker
+  const exp=state.expenses||{};
+  const mExp=exp.totalMonthly||0;
+  const fiNum=mExp*12*25;
+  const nw=(state.derived?.netWorth)||0;
+  const savRate=(state.derived?.savingsRate)||0;
+  const inc=state.income||{};
+  const mInc=inc.totalMonthly||0;
+  st('fi_number',fiNum>0?fmt(fiNum):'—','var(--accent-make)');
+  st('fi_nw',nw>0?fmt(nw):'—','var(--accent-protect)');
+  const fiPct=fiNum>0?Math.min(100,nw/fiNum*100):0;
+  st('fi_pct',fiNum>0?fiPct.toFixed(1)+'%':'—','var(--accent-save)');
+  st('fi_savings_rate',savRate>0?savRate.toFixed(1)+'%':'—');
+  el('fi_bar').style.width=fiPct+'%';
+  el('fi_bar').style.background=fiPct>=100?'var(--accent-save)':fiPct>=50?'var(--accent-make)':'var(--accent-protect)';
+  el('fi_msg').textContent=fiNum>0?`Your FI Number is ${fmt(fiNum)} (monthly expenses × 12 × 25). Current net worth: ${fmt(nw)} = ${fiPct.toFixed(1)}% of the way there. ${fiPct>=100?'🎉 You have reached Financial Independence!':fiPct>=50?'Great progress — over halfway to FI.':'Keep saving — every dinars invested grows with compound interest.'}`:'Complete Steps 2 & 3 to unlock your FI progress tracker.';
+  ss({compound:{principal:v('ci_principal'),monthly:v('ci_monthly'),rate:v('ci_rate'),years:v('ci_years')}});
+}
+
+// ── FEE DAMAGE ───────────────────────────────────
+function calcFees(){
+  const monthly=v('fee_monthly'),ret=v('fee_return');
+  const mfFee=v('fee_mf'),etfFee=v('fee_etf'),years=v('fee_years')||30;
+  const etfRate=ret-etfFee,mfRate=ret-mfFee;
+  const etfFV=fvAnnuity(monthly,etfRate,years,12);
+  const mfFV=fvAnnuity(monthly,mfRate,years,12);
+  const lost=etfFV-mfFV;
+  const pctLost=etfFV>0?lost/etfFV*100:0;
+  st('f_etf_val',fmt(etfFV),'var(--accent-save)');
+  st('f_mf_val',fmt(mfFV),'var(--danger)');
+  st('f_lost',fmt(lost),'var(--danger)');
+  st('f_pct_lost',pctLost.toFixed(1)+'% of wealth lost to fees','var(--danger)');
+  el('f_msg').textContent=`A ${mfFee}% mutual fund fee vs a ${etfFee}% ETF fee destroys ${fmt(lost)} of your wealth over ${years} years. That's ${pctLost.toFixed(1)}% of what you could have had. Never pay more than 0.5% in fees.`;
+  // chart - 10 data points
+  const etfPts=[],mfPts=[];
+  const step=Math.max(1,Math.floor(years/10));
+  for(let y=step;y<=years;y+=step){
+    etfPts.push(fvAnnuity(monthly,etfRate,y,12));
+    mfPts.push(fvAnnuity(monthly,mfRate,y,12));
+  }
+  drawFeeChart('fee_chart',etfPts,mfPts);
+}
+
+// ── MORTGAGE ─────────────────────────────────────
+let amortData=[];let amortView='monthly';
+function calcMortgage(){
+  const price=v('m_price'),down=v('m_down');
+  const loan=price-down;
+  const rFixed=v('m_rate'),rVar=v('m_var_rate');
+  const term=parseInt(el('m_term')?.value)||30;
+  const income=v('m_income');
+  if(loan<=0){st('m_loan','—');return;}
+  const pmtF=mortgagePayment(loan,rFixed,term);
+  const pmtV=mortgagePayment(loan,rVar,term);
+  const totalF=pmtF*term*12,totalV=pmtV*term*12;
+  const intF=totalF-loan,intV=totalV-loan;
+  st('m_loan',fmt(loan));st('m_loan_v',fmt(loan));
+  st('m_monthly_fixed',fmt(pmtF),'var(--accent-save)');
+  st('m_total_fixed',fmt(totalF));
+  st('m_interest_fixed',fmt(intF),'var(--danger)');
+  st('m_int_pct_fixed',(intF/totalF*100).toFixed(1)+'%');
+  st('m_monthly_var',fmt(pmtV),'var(--danger)');
+  st('m_total_var',fmt(totalV));
+  st('m_interest_var',fmt(intV),'var(--danger)');
+  st('m_var_extra',fmt(totalV-totalF),'var(--danger)');
+  // 2× rule
+  const twoxEl=el('two_x_rule');
+  if(income>0){
+    const ok=loan<=income*2;
+    twoxEl.textContent=ok?`✅ 2× Rule: Your mortgage (${fmt(loan)}) is ${(loan/income).toFixed(2)}× your income (${fmt(income)}). Within the 2× recommended maximum.`:`⚠ 2× Rule: Your mortgage (${fmt(loan)}) is ${(loan/income).toFixed(2)}× your income (${fmt(income)}). Exceeds the 2× maximum. Consider a larger down payment or a less expensive home.`;
+    twoxEl.style.borderColor=ok?'var(--accent-save)':'var(--danger)';
+    twoxEl.style.color=ok?'var(--accent-save)':'var(--danger)';
+  } else{twoxEl.textContent='Enter your annual household income above to check the 2× mortgage rule (mortgage should never exceed 2× annual income).';twoxEl.style.borderColor='var(--text-muted)';twoxEl.style.color='var(--text-secondary)';}
+  // amortization
+  amortData=buildAmort(loan,rFixed,term);
+  renderAmort();
+  el('amort_info').textContent=`${term*12} monthly payments · ${fmt(pmtF)}/month`;
+  ss({mortgage:{price,down,rate:rFixed,term,varRate:rVar}});
+}
+
+function buildAmort(loan,rAnnual,years){
+  const r=rAnnual/100/12,n=years*12;
+  const pmt=mortgagePayment(loan,rAnnual,years);
+  const rows=[];let bal=loan;
+  for(let i=1;i<=n;i++){
+    const intPmt=bal*r,princPmt=pmt-intPmt;
+    bal=Math.max(0,bal-princPmt);
+    rows.push({period:i,payment:pmt,principal:princPmt,interest:intPmt,balance:bal,equity:(loan-bal)/loan*100});
+  }
+  return rows;
+}
+
+function setAmortView(view){amortView=view;renderAmort();}
+function renderAmort(){
+  const body=el('amort_body');if(!body||!amortData.length)return;
+  let rows=amortData;
+  if(amortView==='yearly'){
+    const yrs={};
+    amortData.forEach(r=>{const y=Math.ceil(r.period/12);if(!yrs[y])yrs[y]={year:y,payment:0,principal:0,interest:0,balance:r.balance,equity:r.equity};yrs[y].payment+=r.payment;yrs[y].principal+=r.principal;yrs[y].interest+=r.interest;yrs[y].balance=r.balance;yrs[y].equity=r.equity;});
+    rows=Object.values(yrs);
+  }
+  body.innerHTML=rows.map((r,i)=>{
+    const isYearly=amortView==='yearly';
+    const lbl=isYearly?`Year ${r.year}`:`Month ${r.period}`;
+    const eqColor=r.equity>50?'var(--accent-save)':r.equity>25?'var(--accent-make)':'var(--text-secondary)';
+    return`<tr>
+      <td>${lbl}</td>
+      <td>${fmt(r.payment)}</td>
+      <td class="pos">${fmt(r.principal)}</td>
+      <td class="neg">${fmt(r.interest)}</td>
+      <td class="highlight">${fmt(r.balance)}</td>
+      <td style="color:${eqColor};font-weight:500;">${r.equity.toFixed(1)}%</td>
+    </tr>`;
+  }).join('');
+}
+
+// ── RETIREMENT ───────────────────────────────────
+function calcRetirement(){
+  const state=ls();
+  const mExp=v('r_monthly_exp');
+  const ret=v('r_return')||9.5,years=v('r_years')||30;
+  const tax=v('r_tax')||25,curSav=v('r_current_savings')||0;
+  const inflation=v('r_inflation')||3;
+  // Adjust for inflation
+  const adjMonthly=mExp*Math.pow(1+inflation/100,years);
+  const nestEgg=adjMonthly*300; // 300× monthly multiplier
+  // Account for current savings growing
+  const curSavFV=fvLump(curSav,ret,years);
+  const remaining=Math.max(0,nestEgg-curSavFV);
+  const monthly=pmtForFV(remaining,ret,years,12);
+  const daily=monthly/30;
+  const progress=nestEgg>0?Math.min(100,curSavFV/nestEgg*100):0;
+  st('r_nest_egg',fmt(nestEgg),'var(--accent-make)');
+  el('r_nest_msg').textContent=`You need ${fmt(mExp*0.75)}/month in retirement (75% of current ${fmt(mExp)}/month). Adjusted for ${inflation}% inflation over ${years} years: ${fmt(adjMonthly)}/month. Using the 300× multiplier = ${fmt(nestEgg)} nest egg needed.`;
+  st('r_monthly_needed',fmt(monthly),'var(--accent-make)');
+  st('r_daily_needed',fmtD(daily),'var(--accent-save)');
+  st('r_already',fmt(curSavFV),'var(--accent-protect)');
+  st('r_still_need',fmt(remaining));
+  st('r_progress_pct',progress.toFixed(1)+'%','var(--accent-save)');
+  el('r_progress_bar').style.width=progress+'%';
+  el('r_progress_bar').style.background=progress>=100?'var(--accent-save)':progress>=50?'var(--accent-make)':'var(--accent-protect)';
+  el('r_progress_msg').textContent=progress>=100?`✅ You have already accumulated enough! Your ${fmt(curSav)} in savings, grown at ${ret}%, will cover your ${fmt(nestEgg)} nest egg.`:progress>=50?`📈 Good progress! Current savings will grow to ${fmt(curSavFV)} — ${progress.toFixed(1)}% of your ${fmt(nestEgg)} target. Save ${fmt(monthly)}/month more.`:`You need to save ${fmt(monthly)}/month (${fmtD(daily)}) to reach your retirement goal. Set up automatic deductions from every paycheck now.`;
+  // chart
+  const pts=[];const step=Math.max(1,Math.floor(years/10));
+  for(let y=step;y<=years;y+=step){
+    const proj=fvLump(curSav,ret,y)+fvAnnuity(monthly,ret,y,12);
+    pts.push({total:proj,invested:nestEgg,label:y+'y',color:proj>=nestEgg?'var(--accent-save)':'var(--accent-make)'});
+  }
+  drawChart('r_chart',pts,nestEgg*1.2);
+  // alloc
+  const age=state.profile?.age||40;
+  const riskyPct=Math.max(0,110-age);
+  const safePct=100-riskyPct;
+  st('alloc_risky',riskyPct+'%','var(--accent-make)');
+  st('alloc_safe',safePct+'%','var(--accent-protect)');
+  el('alloc_risky_sub').textContent=`110 − ${age} = ${riskyPct}% in stocks/ETFs`;
+  el('alloc_safe_sub').textContent=`${safePct}% in bonds/government securities`;
+  ss({retirement:{monthlyExp:mExp,returnRate:ret,years,taxRate:tax,currentSavings:curSav,inflation}});
+}
+
+// ── TAB SWITCHING ────────────────────────────────
+function switchTab(name){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  const panel=el('panel-'+name);if(panel)panel.classList.add('active');
+  const tab=el('tab-'+name);if(tab)tab.classList.add('active');
+  // recalc on switch
+  if(name==='compound')calcCI();
+  if(name==='fees')calcFees();
+  if(name==='mortgage')calcMortgage();
+  if(name==='retirement')calcRetirement();
+}
+
+// ── NAV ──────────────────────────────────────────
+function goTo(s){
+  const m={dashboard:'Dashboard.html',settings:'PersonalFinanceOS.html',income:'IncomeStatement.html',balance:'BalanceSheet.html',tvm:'MakeMoney.html',budget:'PersonalFinanceOS.html',emergency:'BalanceSheet.html',compound:'MakeMoney.html',mortgage:'MakeMoney.html'};
+  if(m[s])window.location.href=m[s];
+}
+
+let tTimer;
+function showToast(msg){clearTimeout(tTimer);el('toastMsg').innerHTML=msg;el('toast').classList.add('show');tTimer=setTimeout(()=>el('toast').classList.remove('show'),3500);}
+
+// ── INIT ─────────────────────────────────────────
+function init(){
+  const state=ls();const p=state.profile||{};
+  _cur=p.currency||'dinars';_curSym=p.currencySymbol||'KWD';
+  // Sidebar
+  const name=p.firstName||'User';
+  const initials=name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+  el('ua').textContent=initials||'U';el('sn').textContent=name;
+  el('sc').textContent=`${p.country||'Kuwait'} · ${_cur}`;
+  el('cb').textContent=`${_curSym} ${_cur}`;
+  // Pre-fill from state
+  const inc=state.income||{},exp=state.expenses||{};
+  const mSavings=Math.max(0,(inc.totalMonthly||0)-(exp.totalMonthly||0));
+  const mExp=exp.totalMonthly||0;
+  const retAge=p.retirementAge||70,curAge=p.age||40;
+  const yearsToRetire=Math.max(1,retAge-curAge);
+  const retRate=p.investReturn||9.5;
+  // CI defaults from state
+  if(mSavings>0)sv('ci_monthly',Math.round(mSavings));
+  sv('ci_rate',retRate);
+  sv('ci_years',yearsToRetire);
+  el('ci_yrs_lbl').textContent=yearsToRetire;
+  sv('ci_principal',(state.assets?.totalValue||0)-(state.liabilities?.totalValue||0)||0);
+  // Retirement defaults
+  const retiredExp=Math.round(mExp*0.75);
+  sv('r_monthly_exp',retiredExp>0?retiredExp:'');
+  sv('r_return',retRate);
+  sv('r_years',yearsToRetire);
+  sv('r_current_savings',state.assets?.ret_acct||0);
+  // Retirement header
+  st('ret_cur_age',curAge,'var(--accent-protect)');
+  st('ret_ret_age',retAge,'var(--accent-make)');
+  st('ret_years_left',yearsToRetire,'var(--accent-save)');
+  // TVM - charity
+  const charity=p.charity||'your favourite charity';
+  sv('t5_charity',charity);
+  // Mortgage - load saved
+  const mort=state.mortgage||{};
+  if(mort.price)sv('m_price',mort.price);
+  if(mort.down)sv('m_down',mort.down);
+  if(mort.rate)sv('m_rate',mort.rate);
+  if(mort.varRate)sv('m_var_rate',mort.varRate);
+  if(mort.term){const sel=el('m_term');if(sel){[...sel.options].forEach(o=>{if(parseInt(o.value)===mort.term)o.selected=true;});}}
+  // Fee defaults from monthly savings
+  if(mSavings>0)sv('fee_monthly',Math.round(mSavings));
+  // Run all calculations
+  calcTVM1();calcTVM2();calcTVM3();calcTVM4();calcTVM5();calcTVM6();
+  calcCI();calcFees();calcMortgage();calcRetirement();
+}
+
+init();
+
+// ── i18n / BILINGUAL ────────────────────────────────
+// ── SHARED i18n ENGINE ──────────────────────────────────────
+const I18N = {
+  en: {
+    // Nav
+    nav_dashboard: 'Dashboard', nav_save: 'Save Money', nav_protect: 'Protect Money',
+    nav_make: 'Make Money', nav_settings: 'Settings', nav_income: 'Income Statement',
+    nav_balance: 'Balance Sheet', nav_tvm: 'Time Value of Money', nav_compound: 'Compound Interest',
+    nav_mortgage: 'Mortgage Calculator', nav_budget: 'Budget Planning', nav_emergency: 'Emergency Fund',
+    // Common
+    currency_label: 'Currency', country_label: 'Country', age_label: 'Age',
+    save_btn: 'Save', reset_btn: 'Reset', auto_saved: 'Auto-saved',
+    // Settings
+    settings_title: 'Settings', settings_subtitle: 'Configure your personal finance profile',
+    profile_title: 'Your Financial Profile',
+    field_name: 'First name or nickname', field_charity: 'Favourite charity',
+    field_country: 'Country you live in', field_currency: 'Currency',
+    field_fx: 'FX rate (units of your currency per 1 USD)',
+    field_age: 'Current age', field_retire: 'Target retirement age',
+    field_return: 'Expected annual investment return (%)',
+    field_risk: 'How do you feel about investment risk?',
+    risk_conservative: 'Conservative', risk_moderate: 'Moderate', risk_aggressive: 'Aggressive',
+    field_monthly_exp: 'Estimated monthly expenses (for FI number)',
+    field_life_ins: 'Life insurance payout amount (optional)',
+    fi_title: 'Financial Independence Number',
+    fi_desc: 'Annual expenses × 25 (4% safe withdrawal rule)',
+    save_profile: 'Save Profile & Continue',
+    // Income Statement
+    is_title: 'Income Statement',
+    is_sub: 'Exercise #2 & #3 · Save Money · Money In vs. Money Out',
+    money_in: 'Money In — Pre-Tax Income',
+    money_out: 'Money Out — Monthly Expenses',
+    total_income: 'Total Monthly Pre-Tax Income',
+    total_expenses: 'Total Monthly Expenses',
+    savings_rate: 'Savings Rate',
+    monthly_savings: 'Monthly Savings',
+    housing_ratio: 'Housing Expense Ratio',
+    debt_ratio: 'Debt-to-Income Ratio',
+    // Balance Sheet
+    bs_title: 'Balance Sheet & Net Worth',
+    bs_sub: 'Exercises #7, #8, #9 · Protect Money · What You Own vs. What You Owe',
+    assets: 'What You Own (Assets)',
+    liabilities: 'What You Owe (Liabilities)',
+    net_worth: 'Net Worth',
+    solvency: 'Solvency Ratio',
+    dte: 'Debt-to-Equity',
+    dta: 'Debt-to-Assets',
+    ef_title: 'Emergency Fund',
+    // Dashboard
+    dash_title: 'Financial Dashboard',
+    health_score: 'Financial Health Score',
+    fi_progress: 'Financial Independence Progress',
+    // Make Money
+    mm_title: 'Make Money — Invest & Grow',
+    tvm_tab: '⏰ Time Value of Money',
+    ci_tab: '📈 Compound Interest',
+    fees_tab: '⚠️ Fee Damage',
+    mort_tab: '🏠 Mortgage',
+    ret_tab: '🎯 Retirement Needs',
+    // Shared
+    target: 'Target', ideal: 'Ideal', excellent: 'Excellent',
+    good: 'Good', warning: 'Warning', critical: 'Critical',
+    complete: 'Complete', add_line: '+ Add line',
+    lang_toggle: 'عربي',
+  },
+  ar: {
+    // Nav
+    nav_dashboard: 'لوحة التحكم', nav_save: 'توفير المال', nav_protect: 'حماية المال',
+    nav_make: 'تنمية المال', nav_settings: 'الإعدادات', nav_income: 'قائمة الدخل',
+    nav_balance: 'الميزانية العمومية', nav_tvm: 'القيمة الزمنية للنقود', nav_compound: 'الفائدة المركبة',
+    nav_mortgage: 'حاسبة الرهن العقاري', nav_budget: 'تخطيط الميزانية', nav_emergency: 'صندوق الطوارئ',
+    // Common
+    currency_label: 'العملة', country_label: 'البلد', age_label: 'العمر',
+    save_btn: 'حفظ', reset_btn: 'إعادة تعيين', auto_saved: 'تم الحفظ تلقائياً',
+    // Settings
+    settings_title: 'الإعدادات', settings_subtitle: 'إعداد ملفك الشخصي المالي',
+    profile_title: 'ملفك المالي الشخصي',
+    field_name: 'الاسم الأول أو اللقب', field_charity: 'جمعيتك الخيرية المفضلة',
+    field_country: 'البلد الذي تقيم فيه', field_currency: 'العملة',
+    field_fx: 'سعر الصرف (وحدات عملتك مقابل 1 دولار أمريكي)',
+    field_age: 'العمر الحالي', field_retire: 'سن التقاعد المستهدف',
+    field_return: 'معدل العائد الاستثماري السنوي المتوقع (%)',
+    field_risk: 'ما مدى تقبلك لمخاطر الاستثمار؟',
+    risk_conservative: 'محافظ', risk_moderate: 'معتدل', risk_aggressive: 'جريء',
+    field_monthly_exp: 'المصروفات الشهرية المقدرة (لحساب رقم الاستقلال المالي)',
+    field_life_ins: 'مبلغ تغطية التأمين على الحياة (اختياري)',
+    fi_title: 'رقم الاستقلال المالي',
+    fi_desc: 'النفقات السنوية × 25 (قاعدة السحب الآمن 4%)',
+    save_profile: 'حفظ الملف الشخصي والمتابعة',
+    // Income Statement
+    is_title: 'قائمة الدخل',
+    is_sub: 'تمرين #2 و#3 · توفير المال · الدخل مقابل المصروفات',
+    money_in: 'الأموال الواردة — الدخل قبل الضريبة',
+    money_out: 'الأموال الصادرة — المصروفات الشهرية',
+    total_income: 'إجمالي الدخل الشهري قبل الضريبة',
+    total_expenses: 'إجمالي المصروفات الشهرية',
+    savings_rate: 'معدل الادخار',
+    monthly_savings: 'الادخار الشهري',
+    housing_ratio: 'نسبة مصروفات السكن',
+    debt_ratio: 'نسبة الديون إلى الدخل',
+    // Balance Sheet
+    bs_title: 'الميزانية العمومية وصافي الثروة',
+    bs_sub: 'تمارين #7، #8، #9 · حماية المال · ما تملكه مقابل ما تدين به',
+    assets: 'ما تملكه (الأصول)',
+    liabilities: 'ما تدين به (الالتزامات)',
+    net_worth: 'صافي الثروة',
+    solvency: 'نسبة الملاءة المالية',
+    dte: 'نسبة الدين إلى حقوق الملكية',
+    dta: 'نسبة الدين إلى الأصول',
+    ef_title: 'صندوق الطوارئ',
+    // Dashboard
+    dash_title: 'لوحة المعلومات المالية',
+    health_score: 'درجة الصحة المالية',
+    fi_progress: 'تقدم الاستقلال المالي',
+    // Make Money
+    mm_title: 'تنمية المال — استثمر واستمر في النمو',
+    tvm_tab: '⏰ القيمة الزمنية للنقود',
+    ci_tab: '📈 الفائدة المركبة',
+    fees_tab: '⚠️ أضرار الرسوم',
+    mort_tab: '🏠 الرهن العقاري',
+    ret_tab: '🎯 احتياجات التقاعد',
+    // Shared
+    target: 'الهدف', ideal: 'مثالي', excellent: 'ممتاز',
+    good: 'جيد', warning: 'تحذير', critical: 'حرج',
+    complete: 'مكتمل', add_line: '+ إضافة سطر',
+    lang_toggle: 'English',
+  }
+};
+
+let currentLang = localStorage.getItem('pfos_lang') || 'en';
+
+function setLang(lang) {
+  currentLang = lang;
+  localStorage.setItem('pfos_lang', lang);
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.body.classList.toggle('rtl', lang === 'ar');
+  // Update all data-i18n elements
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    const attr = el.getAttribute('data-i18n-attr') || 'textContent';
+    const val = I18N[lang][key];
+    if (val !== undefined) {
+      if (attr === 'placeholder') el.placeholder = val;
+      else if (attr === 'title') el.title = val;
+      else el.textContent = val;
+    }
+  });
+  // Update lang toggle button
+  const toggleBtn = document.getElementById('langToggle');
+  if (toggleBtn) toggleBtn.textContent = I18N[lang].lang_toggle;
+}
+
+function t(key) {
+  return I18N[currentLang][key] || I18N['en'][key] || key;
+}
+
+function initLang() {
+  setLang(currentLang);
+}
+
+function toggleLang(){setLang(currentLang==='en'?'ar':'en');}
+(function(){const l=localStorage.getItem('pfos_lang')||'en';document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';document.body&&document.body.classList.toggle('rtl',l==='ar');})();
+
+initLang();
+</script>
+
+// Apply RTL immediately on DOM ready
+document.addEventListener('DOMContentLoaded', function() {
+  const lang = localStorage.getItem('pfos_lang') || 'en';
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.body.classList.toggle('rtl', lang === 'ar');
+  initLang();
+});
+
+</body>
+</html>

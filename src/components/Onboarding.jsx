@@ -1,0 +1,218 @@
+import { useState, useEffect } from 'react';
+import { useLanguage } from '../context/LanguageContext';
+import { useTheme } from '../context/ThemeContext';
+
+export default function Onboarding({ onComplete, onDemoSelect }) {
+  const { lang, toggleLanguage } = useLanguage();
+  const { theme, toggleTheme, setTheme } = useTheme();
+  const isEn = lang === 'en';
+  
+  // Force light mode on mount
+  useEffect(() => {
+    if (setTheme) setTheme('light');
+  }, [setTheme]);
+  
+  const [step, setStep] = useState(0);
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [error, setError] = useState('');
+
+  const slides = [
+    {
+      title: isEn ? "Your Finances, Made Effortless" : "أموالك، بجهد أقل بكثير",
+      desc: isEn ? "Track your income, budget smartly, and master your cashflow with just a few clicks. Money management without the stress." : "تتبع درجات دخلك، وتحكم بميزانيتك بطريقة ذكية وسلسة دون أي تعقيد. الإدارة المالية كما يجب أن تكون.",
+      icon: "💸",
+      bgColor: "#A7F3D0",
+      accent: "#059669"
+    },
+    {
+      title: isEn ? "Manage Defenses. Simplify Life." : "إدارة حكيمة. حياة أبسط.",
+      desc: isEn ? "Uncover your net worth, destroy high-interest debt, and establish a bulletproof emergency fund. Your financial shield." : "اكتشف القيمة الحقيقية لصافي ثروتك، تخلص من ديونك المزعجة، وابنِ درعك المالي الحصين للطوارئ.",
+      icon: "🛡️",
+      bgColor: "#FDE68A",
+      accent: "#D97706"
+    },
+    {
+      title: isEn ? "Spend Smart. Invest Easy." : "أنفق بذكاء. استثمر بأمان.",
+      desc: isEn ? "Calculate compound interest, target financial independence, and invest like the top 1%. Your ultimate wealth hub." : "استخدم حاسبات التقاعد الذكية، استفد من الفائدة المركبة، واستهدف استقلالك المالي بعيداً عن الرسوم المدمرة.",
+      icon: "📈",
+      bgColor: "#BAE6FD",
+      accent: "#0284C7"
+    }
+  ];
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const nameRegex = /^[a-zA-Z\u0600-\u06FF\s]+$/;
+    
+    if (!name.trim()) {
+      setError(isEn ? 'Please enter your full name to continue.' : 'يرجى إدخال اسمك الأول والأخير للمتابعة.');
+      return;
+    }
+    if (!nameRegex.test(name.trim())) {
+      setError(isEn ? 'Name can only contain letters and spaces.' : 'الاسم يجب أن يحتوي على أحرف فقط ولا يُسمح بالرموز أو الأرقام.');
+      return;
+    }
+    if (!email.trim() || !email.includes('@')) {
+      setError(isEn ? 'Please enter a valid email address.' : 'يرجى إدخال بريد إلكتروني صحيح.');
+      return;
+    }
+    if (name.trim().length < 2) {
+      setError(isEn ? 'Name is too short.' : 'الاسم قصير جداً.');
+      return;
+    }
+    setError('');
+    onComplete({ name: name.trim(), email: email.trim() });
+  };
+
+  if (step === 0) {
+    return (
+      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem', flexDirection: 'column' }}>
+        <div style={{ position: 'absolute', top: '1.5rem', right: '1.5rem', display: 'flex', gap: '0.5rem', zIndex: 10 }}>
+          <button onClick={toggleTheme} style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border)', padding: '0.4rem 0.8rem', borderRadius: '20px', cursor: 'pointer', color: 'var(--text-primary)', fontSize: '1rem' }}>
+            {theme === 'dark' ? '☀️' : '🌙'}
+          </button>
+          <button onClick={toggleLanguage} style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border)', padding: '0.4rem 1rem', borderRadius: '20px', cursor: 'pointer', color: 'var(--text-primary)', fontSize: '0.85rem' }}>
+               {isEn ? 'عربي' : 'English'}
+          </button>
+        </div>
+        <div className="glass-panel animate-fade-in-up" style={{ padding: '2rem', maxWidth: '600px', width: '100%', textAlign: 'center', background: 'var(--bg-card)' }}>
+          <div style={{ marginBottom: '1.5rem', display: 'flex', justifyContent: 'center' }}>
+            <div style={{ 
+              width: '80px', height: '80px', 
+              background: 'linear-gradient(135deg, var(--accent-save), #059669)', 
+              borderRadius: '24px', 
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              boxShadow: '0 8px 20px rgba(52, 211, 153, 0.25)',
+              transform: 'rotate(-5deg)'
+            }}>
+               <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                 <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+               </svg>
+            </div>
+          </div>
+          
+          <div style={{ marginBottom: '1.5rem' }}>
+            <h1 style={{ marginBottom: '0.5rem', color: 'var(--accent-green)', fontSize: '2rem' }}>{isEn ? 'Welcome Aboard' : 'مرحباً بك'}</h1>
+            <p style={{ color: 'var(--text-secondary)' }}>
+               {isEn ? "Your interactive guide to saving, protecting, and investing your money wisely." : "دليلك التفاعلي لتعلم كيفية التوفير، حماية ثروتك، واستثمار أموالك بذكاء."}
+            </p>
+          </div>
+
+          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+            <div style={{ textAlign: isEn ? 'left' : 'right' }}>
+              <label htmlFor="firstName" style={{ display: 'block', marginBottom: '0.4rem', fontWeight: '500', color: 'var(--text-primary)', fontSize: '0.9rem' }}>
+                {isEn ? "First and Last Name" : "الاسم الأول والأخير"}
+              </label>
+              <input
+                id="firstName"
+                type="text"
+                className="input-field"
+                placeholder={isEn ? "e.g., Ahmed Ali" : "مثال: أحمد علي"}
+                value={name}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  if(error) setError('');
+                }}
+                dir={isEn ? 'ltr' : 'rtl'}
+                autoComplete="name"
+                style={{ width: '100%', fontSize: '0.95rem', padding: '0.8rem 1rem' }}
+                autoFocus
+              />
+            </div>
+
+            <div style={{ textAlign: isEn ? 'left' : 'right' }}>
+              <label htmlFor="email" style={{ display: 'block', marginBottom: '0.4rem', fontWeight: '500', color: 'var(--text-primary)', fontSize: '0.9rem' }}>
+                {isEn ? "Email Address" : "البريد الإلكتروني للتسجيل"}
+              </label>
+              <input
+                id="email"
+                type="email"
+                className="input-field"
+                placeholder="example@email.com"
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if(error) setError('');
+                }}
+                dir="ltr"
+                autoComplete="email"
+                style={{ width: '100%', fontSize: '0.95rem', padding: '0.8rem 1rem' }}
+              />
+              {error && <p style={{ color: 'var(--accent-red)', fontSize: '0.875rem', marginTop: '0.5rem' }}>{error}</p>}
+            </div>
+
+            <button type="submit" className="btn btn-primary" style={{ marginTop: '0.5rem', width: '100%', padding: '0.85rem', fontSize: '1.05rem', background: '#0f172a', color: '#fff' }}>
+              {isEn ? "Let's Begin" : "لنبدأ بالتسجيل وحفظ بياناتي"}
+            </button>
+            <button type="button" onClick={onDemoSelect} className="btn btn-secondary" style={{ marginTop: '0.5rem', width: '100%', padding: '0.85rem', color: 'var(--accent-make)', borderColor: 'var(--accent-make)' }}>
+              🔮 {isEn ? "View Interactive Demo" : "تصفح نسخة تجريبية (Demo) مليئة بالأرقام"}
+            </button>
+          </form>
+        </div>
+      </div>
+    );
+  }
+
+  const currentSlide = slides[step === 0 ? 0 : step - 1];
+
+  return (
+    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}>
+      <style>{`
+        @keyframes floatUpDown {
+          0%, 100% { transform: translateY(0px) rotate(0deg); }
+          50% { transform: translateY(-15px) rotate(3deg); }
+        }
+        .splash-icon {
+          font-size: 8rem;
+          filter: drop-shadow(0 20px 30px rgba(0,0,0,0.15));
+          animation: floatUpDown 4s ease-in-out infinite;
+        }
+      `}</style>
+
+      <div style={{ position: 'absolute', top: '1.5rem', right: '1.5rem', display: 'flex', gap: '0.5rem', zIndex: 10 }}>
+        <button onClick={toggleTheme} style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border)', padding: '0.4rem 0.8rem', borderRadius: '20px', cursor: 'pointer', color: 'var(--text-primary)', fontSize: '1rem' }}>
+          {theme === 'dark' ? '☀️' : '🌙'}
+        </button>
+        <button onClick={toggleLanguage} style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border)', padding: '0.4rem 1rem', borderRadius: '20px', cursor: 'pointer', color: 'var(--text-primary)', fontSize: '0.85rem' }}>
+           {isEn ? 'عربي' : 'English'}
+        </button>
+      </div>
+
+      <div className="animate-fade-in-up" key={step} style={{ background: currentSlide.bgColor, width: '100%', maxWidth: '420px', height: '680px', borderRadius: '32px', overflow: 'hidden', display: 'flex', flexDirection: 'column', position: 'relative', boxShadow: '0 20px 40px rgba(0,0,0,0.2)', border: '1px solid rgba(255,255,255,0.1)' }}>
+           
+           <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative' }}>
+               <div className="splash-icon">
+                  {currentSlide.icon}
+               </div>
+               
+               <div style={{ position: 'absolute', top: '1.5rem', left: '1.5rem', fontWeight: 'bold', fontSize: '1.2rem', color: currentSlide.accent, display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>
+                  Finance OS
+               </div>
+           </div>
+
+           <div style={{ background: 'var(--bg-panel)', height: '42%', borderTopLeftRadius: '32px', borderTopRightRadius: '32px', padding: '2.5rem 2rem 2rem 2rem', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', borderTop: '1px solid rgba(255,255,255,0.05)' }}>
+                
+                <div style={{ textAlign: 'center' }}>
+                    <h2 style={{ fontSize: '1.35rem', fontWeight: '800', color: 'var(--text-primary)', marginBottom: '1rem', lineHeight: 1.3 }}>{currentSlide.title}</h2>
+                    <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>{currentSlide.desc}</p>
+                </div>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', alignItems: 'center' }}>
+                    <div style={{ display: 'flex', gap: '8px' }}>
+                        {[0, 1, 2].map(idx => (
+                            <div key={idx} style={{ width: step === idx ? '24px' : '8px', height: '8px', borderRadius: '4px', background: step === idx ? currentSlide.accent : 'var(--border)', transition: 'all 0.3s ease' }} />
+                        ))}
+                    </div>
+
+                    <button onClick={() => { if (step === 3) setStep(0); else setStep(step + 1); }} style={{ width: '100%', background: currentSlide.accent, color: '#fff', padding: '1.1rem', borderRadius: '16px', fontWeight: 'bold', fontSize: '1rem', cursor: 'pointer', border: 'none', transition: 'all 0.2s', boxShadow: `0 8px 20px ${currentSlide.accent}40` }}>
+                        {isEn ? (step === 3 ? 'Back to Registration' : 'Continue') : (step === 3 ? 'العودة للتسجيل' : 'المتابعة')}
+                    </button>
+                </div>
+
+           </div>
+      </div>
+    </div>
+  );
+}

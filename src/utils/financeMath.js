@@ -1,0 +1,82 @@
+/**
+ * Future Value of an Annuity (regular monthly payments)
+ * FV = PMT * [((1+r)^n - 1)/r]
+ */
+export function fvAnnuity(pmt, rAnnual, years, freq = 12) {
+  const r = rAnnual / 100 / freq;
+  const n = years * freq;
+  if (r === 0) return pmt * n;
+  return pmt * (Math.pow(1 + r, n) - 1) / r;
+}
+
+/**
+ * Future Value of a Lump Sum
+ * FV = PV * (1 + r)^n
+ */
+export function fvLump(pv, rAnnual, years) {
+  return pv * Math.pow(1 + rAnnual / 100, years);
+}
+
+/**
+ * Payment required to reach a Future Value
+ */
+export function pmtForFV(fv, rAnnual, years, freq = 12) {
+  const r = rAnnual / 100 / freq;
+  const n = years * freq;
+  if (r === 0) return fv / n;
+  return fv * r / (Math.pow(1 + r, n) - 1);
+}
+
+/**
+ * Mortgage Monthly Payment calculation
+ */
+export function mortgagePayment(loan, rAnnual, years) {
+  const r = rAnnual / 100 / 12;
+  const n = years * 12;
+  if (r === 0) return loan / n;
+  return loan * r * Math.pow(1 + r, n) / (Math.pow(1 + r, n) - 1);
+}
+
+let appLang = 'ar';
+
+export function setFinanceLang(lang) {
+  appLang = lang;
+}
+
+export function formatNum(n, decimals = 0) {
+  if (n === null || n === undefined || !isFinite(n)) return '—';
+  return new Intl.NumberFormat('en-US', { numberingSystem: 'latn', style: 'decimal', maximumFractionDigits: decimals }).format(n);
+}
+
+export function formatPct(n, decimals = 1) {
+  if (n === null || n === undefined || !isFinite(n)) return '—';
+  const pctSym = '%';
+  return `${new Intl.NumberFormat('en-US', { numberingSystem: 'latn', style: 'decimal', maximumFractionDigits: decimals }).format(n)}${pctSym}`;
+}
+
+export function formatCurrency(n, curSymbol = '') {
+  if (n === null || n === undefined || !isFinite(n)) n = 0;
+  const isAr = appLang === 'ar';
+  
+  const abs = Math.abs(n);
+  const formatter = new Intl.NumberFormat('en-US', { numberingSystem: 'latn', style: 'decimal', maximumFractionDigits: 2 });
+  const noDecFormatter = new Intl.NumberFormat('en-US', { numberingSystem: 'latn', style: 'decimal', maximumFractionDigits: 0 });
+  
+  let formattedValue;
+  let suffix = '';
+
+  if (abs >= 1000000000) {
+    formattedValue = formatter.format(abs / 1000000000);
+    suffix = isAr ? ' مليار' : 'B';
+  } else if (abs >= 1000000) {
+    formattedValue = formatter.format(abs / 1000000);
+    suffix = isAr ? ' مليون' : 'M';
+  } else {
+    // For normal numbers limit decimals
+    formattedValue = noDecFormatter.format(abs);
+  }
+
+  const minus = n < 0 ? '-' : '';
+  const finalSymbol = curSymbol ? ` ${curSymbol}` : '';
+  return `${minus}${formattedValue}${suffix}${finalSymbol}`.trim();
+}

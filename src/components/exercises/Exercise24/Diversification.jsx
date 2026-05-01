@@ -1,0 +1,150 @@
+import { useState, useEffect } from 'react';
+import { useFinanceData } from '../../../context/FinanceContext';
+
+const DIVERSIFICATION_RULES = [
+  { id: 'r1', text: 'لا أمتلك أكثر من 5% من محفظتي في سهم شركة واحدة، لتجنب خطر إفلاس السهم.' },
+  { id: 'r2', text: 'لا أمتلك أكثر من 15% إلى 20% في قطاع واحد (مثال: قطاع التكنولوجيا أو البنوك).' },
+  { id: 'r3', text: 'أمتلك صناديق سندات (Bonds) بنسبة كافية تحمي محفظتي عند انهيار سوق الأسهم.' },
+  { id: 'r4', text: 'لدي تنوع دولي وجغرافي ولا أضع كامل استثماري في دولة أو اقتصاد واحد.' },
+  { id: 'r5', text: 'خصصت جزءاً للحماية من التضخم (Commodities أو REITs).' },
+  { id: 'r6', text: 'أموالي المستثمرة هي أموال فائضة ولن أحتاج لبيعها خلال الـ 3 إلى 5 سنوات القادمة.' },
+  { id: 'r7', text: 'أمتلك مزيجاً صحياً بين "أسهم القيمة" المستقرة و"أسهم النمو" السريعة.' },
+  { id: 'r8', text: 'حجم الكاش (النقد) لدي كافٍ لاقتناص الفرص عند انهيار الأسواق (لا أستثمر 100% دوماً).' },
+  { id: 'r9', text: 'أراجع أوزان محفظتي (Rebalancing) مرة سنوياً على الأقل لإعادتها للنسب المستهدفة.' },
+  { id: 'r10', text: 'أسعى للاستثمار في الصناديق المتداولة (ETFs) ذات الرسوم الإدارية المنخفضة وأتجنب الصناديق المشتركة باهظة التكاليف.' },
+];
+
+export default function Diversification() {
+  const { financialData, updateExerciseData } = useFinanceData();
+  const initialData = financialData?.diversificationRadar || {
+    allocations: { stocks: 60, bonds: 20, reits: 10, commodities: 5, cash: 5 },
+    rules: { r1: false, r2: false, r3: false, r4: false, r5: false, r6: false, r7: false, r8: false, r9: false, r10: false }
+  };
+
+  const [allocations, setAllocations] = useState(initialData.allocations);
+  const [rules, setRules] = useState(initialData.rules);
+
+  useEffect(() => {
+    updateExerciseData('diversificationRadar', { allocations, rules });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [allocations, rules]);
+
+  const handleAllocationChange = (type, value) => {
+    setAllocations(prev => ({ ...prev, [type]: Number(value) }));
+  };
+
+  const handleRuleToggle = (id) => {
+    setRules(prev => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  const totalAllocation = Object.values(allocations).reduce((a, b) => a + b, 0);
+  const isAllocationValid = totalAllocation === 100;
+  
+  const checkedRulesCount = Object.values(rules).filter(Boolean).length;
+  const scorePercentage = (checkedRulesCount / 10) * 100;
+  
+  let scoreColor = 'var(--accent-red)';
+  let scoreBadge = 'مخاطرة عالية جداً 🔴';
+  if (scorePercentage >= 80) {
+    scoreColor = 'var(--accent-green)';
+    scoreBadge = 'محفظة حصينة 🟢';
+  } else if (scorePercentage >= 50) {
+    scoreColor = 'var(--accent-gold)';
+    scoreBadge = 'تنويع مقبول 🟡';
+  }
+
+  return (
+    <div className="center-content" style={{ paddingBottom: '4rem' }}>
+      <div className="animate-fade-in-up" style={{ width: '100%', maxWidth: '1000px', textAlign: 'right' }}>
+        
+        <header style={{ marginBottom: '3rem', textAlign: 'center' }}>
+           <h2 style={{ fontSize: '2.5rem', color: 'var(--accent-primary)' }}>⚖️ رادار التنويع وإدارة المخاطر</h2>
+           <p style={{ color: 'var(--text-secondary)', marginTop: '0.5rem', fontSize: '1.1rem', maxWidth: '800px', margin: 'auto' }}>
+            مهما كانت مهاراتك في اختيار الأصول ممتازة، إذا اختلّت نسب التنويع ستفقد ثروتك. 
+            ضع توزيع محفظتك النموذجي هنا واجتز اختبار "القواعد الذهبية العشرة" لتحصل على رخصة المحفظة الحصينة.
+           </p>
+        </header>
+
+        {/* ALLOCATION PLANNER */}
+        <div className="glass-panel" style={{ padding: '2rem', marginBottom: '3rem' }}>
+           <h3 style={{ margin: 0, marginBottom: '1.5rem', color: 'var(--accent-gold)', display: 'flex', justifyContent: 'space-between' }}>
+             توزيع المحفظة النموذجي (Target Allocation)
+             <span style={{ color: isAllocationValid ? 'var(--accent-green)' : 'var(--accent-red)' }}>
+               {totalAllocation}% {isAllocationValid ? '✔' : '⚠ يجب أن يكون المجموع 100%'}
+             </span>
+           </h3>
+
+           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '1rem' }}>
+             {[
+               { id: 'stocks', label: 'الأسهم (Stocks)', color: 'var(--accent-blue)' },
+               { id: 'bonds', label: 'السندات (Bonds)', color: 'var(--accent-primary)' },
+               { id: 'reits', label: 'عقارات (REITs)', color: 'var(--accent-green)' },
+               { id: 'commodities', label: 'السلع (Commodities)', color: 'var(--accent-orange)' },
+               { id: 'cash', label: 'كاش (Cash)', color: 'var(--text-secondary)' },
+             ].map(item => (
+                <div key={item.id} style={{ background: 'var(--bg-secondary)', padding: '1rem', borderRadius: '8px', borderRight: `4px solid ${item.color}` }}>
+                  <label style={{ display: 'block', color: 'var(--text-primary)', fontSize: '0.9rem', marginBottom: '0.5rem' }}>{item.label}</label>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                    <input 
+                      type="number" min="0" 
+                      className="input-field" 
+                      value={allocations[item.id]} 
+                      onChange={e => handleAllocationChange(item.id, e.target.value)}
+                      style={{ padding: '0.5rem', fontSize: '1.1rem', width: '100%', textAlign: 'center' }}
+                    />
+                    <span style={{ color: 'var(--text-secondary)' }}>%</span>
+                  </div>
+                </div>
+             ))}
+           </div>
+        </div>
+
+        {/* 10 GOLDEN RULES RADAR */}
+        <div style={{ display: 'flex', gap: '2rem', flexWrap: 'wrap' }}>
+           <div className="glass-panel" style={{ flex: '1 1 500px', padding: '2rem' }}>
+              <h3 style={{ margin: 0, marginBottom: '1.5rem', color: 'var(--accent-primary)' }}>الوصايا العشر لإدارة المخاطر</h3>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                 {DIVERSIFICATION_RULES.map((rule, idx) => (
+                    <label key={rule.id} style={{ display: 'flex', alignItems: 'flex-start', gap: '1rem', cursor: 'pointer', padding: '0.8rem', background: rules[rule.id] ? 'rgba(16, 185, 129, 0.1)' : 'var(--bg-secondary)', border: rules[rule.id] ? '1px solid var(--accent-green)' : '1px solid transparent', borderRadius: '8px', transition: 'all 0.2s' }}>
+                       <input 
+                         type="checkbox" 
+                         checked={rules[rule.id]}
+                         onChange={() => handleRuleToggle(rule.id)}
+                         style={{ marginTop: '0.3rem', transform: 'scale(1.2)', accentColor: 'var(--accent-green)' }}
+                       />
+                       <div style={{ flex: 1, color: rules[rule.id] ? 'var(--text-primary)' : 'var(--text-secondary)', fontSize: '0.95rem', lineHeight: '1.5' }}>
+                         <strong>القاعدة {idx + 1}: </strong> {rule.text}
+                       </div>
+                    </label>
+                 ))}
+              </div>
+           </div>
+
+           {/* SCORING HEALTH DASHBOARD */}
+           <div style={{ flex: '1 1 300px', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              <div className="glass-panel" style={{ padding: '2rem', textAlign: 'center', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
+                 <h4 style={{ color: 'var(--text-secondary)', marginBottom: '1rem' }}>علامة أمان المحفظة</h4>
+                 <div style={{ 
+                   width: '150px', height: '150px', borderRadius: '50%', 
+                   border: `10px solid ${scoreColor}`, display: 'flex', 
+                   justifyContent: 'center', alignItems: 'center', 
+                   fontSize: '3rem', fontWeight: 'bold', color: scoreColor,
+                   marginBottom: '1rem',
+                   boxShadow: `0 0 20px ${scoreColor}40`
+                 }}>
+                    {scorePercentage}%
+                 </div>
+                 <div style={{ fontSize: '1.3rem', fontWeight: 'bold', color: 'var(--text-primary)' }}>
+                   {scoreBadge}
+                 </div>
+                 <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginTop: '1rem', maxWidth: '250px' }}>
+                   تأكد من الالتزام بكافة القواعد قبل البدء بشراء أي أصل مالي للحفاظ على ثروتك.
+                 </p>
+              </div>
+           </div>
+        </div>
+
+      </div>
+    </div>
+  );
+}

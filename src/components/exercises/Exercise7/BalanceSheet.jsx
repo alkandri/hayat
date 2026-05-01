@@ -1,0 +1,494 @@
+import React, { useState, useEffect } from 'react';
+import { useFinanceData } from '../../../context/FinanceContext';
+import { useLanguage } from '../../../context/LanguageContext';
+import { formatCurrency } from '../../../utils/financeMath';
+
+const Row = ({ label, name, val, onChange, isLiab, pctBase, isEn }) => {
+  const v = Number(val) || 0;
+  const pct = pctBase > 0 ? ((v / pctBase) * 100).toFixed(1) : '—';
+  return (
+    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 120px 80px', gap: '8px', alignItems: 'center', padding: '8px 16px', borderBottom: '1px solid rgba(255,255,255,0.03)' }}>
+      <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{label}</div>
+      <input 
+        type="number" min="0" name={name} value={v === 0 ? '' : v} onChange={onChange}
+        style={{ width: '100%', background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '6px 10px', color: 'var(--text-primary)', textAlign: isEn ? 'left' : 'right', outline: 'none' }}
+        placeholder="0"
+      />
+      <div style={{ fontSize: '0.75rem', color: isLiab ? 'var(--danger)' : 'var(--text-muted)', textAlign: isEn ? 'right' : 'left', fontFamily: 'var(--font-mono)' }}>{pct !== '—' ? `${pct}%` : '—'}</div>
+    </div>
+  );
+};
+
+const CustomRow = ({ itm, val, onValChange, onLabelChange, onRemove, isLiab, pctBase, isEn }) => {
+  const v = Number(val) || 0;
+  const pct = pctBase > 0 ? ((v / pctBase) * 100).toFixed(1) : '—';
+  return (
+    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 120px 60px 30px', gap: '8px', alignItems: 'center', padding: '8px 16px', borderBottom: '1px solid rgba(255,255,255,0.03)' }}>
+      <input type="text" value={itm.label} onChange={(e) => onLabelChange(itm.id, e.target.value)} style={{ width: '100%', background: 'transparent', border: 'none', borderBottom: '1px dashed var(--border)', color: 'var(--text-secondary)', outline: 'none', fontSize: '0.85rem', padding: '4px' }} placeholder={isEn ? "Label" : "الوصف"} />
+      <input type="number" min="0" value={v === 0 ? '' : v} onChange={(e) => onValChange(e, itm.id)} style={{ width: '100%', background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '6px 10px', color: 'var(--text-primary)', textAlign: isEn ? 'left' : 'right', outline: 'none' }} placeholder="0" />
+      <div style={{ fontSize: '0.75rem', color: isLiab ? 'var(--danger)' : 'var(--text-muted)', textAlign: isEn ? 'right' : 'left', fontFamily: 'var(--font-mono)' }}>{pct !== '—' ? `${pct}%` : '—'}</div>
+      <button onClick={() => onRemove(itm.id)} style={{ background: 'transparent', border: 'none', color: 'var(--danger)', cursor: 'pointer', fontSize: '1.2rem', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>×</button>
+    </div>
+  );
+};
+
+const Subtotal = ({ label, val, isLiab, targetBar = false, pctBase, isEn }) => {
+  const pct = pctBase > 0 ? ((val / pctBase) * 100).toFixed(1) : '—';
+  return (
+    <div style={{ display: 'grid', gridTemplateColumns: '1fr 120px 80px', gap: '8px', alignItems: 'center', padding: '10px 16px', background: isLiab ? 'rgba(252,129,129,0.05)' : 'rgba(99,179,237,0.05)', borderTop: `1px solid ${isLiab ? 'rgba(252,129,129,0.15)' : 'rgba(99,179,237,0.15)'}`, borderBottom: `1px solid ${isLiab ? 'rgba(252,129,129,0.15)' : 'rgba(99,179,237,0.15)'}` }}>
+      <div style={{ fontSize: '0.85rem', color: 'var(--text-primary)', fontWeight: 'bold' }}>{label}</div>
+      <div style={{ fontSize: '0.9rem', fontWeight: 'bold', color: isLiab ? 'var(--danger)' : 'var(--text-primary)', textAlign: isEn ? 'left' : 'right', fontFamily: 'var(--font-mono)' }}>{formatCurrency(val, '')}</div>
+      <div style={{ fontSize: '0.75rem', fontWeight: 'bold', color: isLiab ? 'var(--danger)' : 'var(--accent-protect)', textAlign: isEn ? 'right' : 'left', fontFamily: 'var(--font-mono)' }}>{pct !== '—' ? `${pct}%` : '—'}</div>
+    </div>
+  );
+};
+
+const GroupHeader = ({ title }) => (
+  <div style={{ padding: '8px 16px', fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)', fontWeight: 'bold', background: 'rgba(255,255,255,0.02)', borderBottom: '1px solid var(--border)' }}>
+    {title}
+  </div>
+);
+
+const AnimatedCounter = ({ value, formatCurrencyFn, currency, isDanger }) => {
+  const [displayValue, setDisplayValue] = useState(value);
+
+  useEffect(() => {
+    let start = displayValue;
+    const end = value;
+    if (start === end) return;
+    let startTime = null;
+    const duration = 1000;
+
+    const animate = (currTime) => {
+      if (!startTime) startTime = currTime;
+      const elapsed = currTime - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      const ease = 1 - Math.pow(1 - progress, 4); // easeOutQuart
+      const current = start + (end - start) * ease;
+      setDisplayValue(current);
+      if (progress < 1) {
+        requestAnimationFrame(animate);
+      } else {
+        setDisplayValue(end);
+      }
+    };
+    requestAnimationFrame(animate);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [value]);
+
+  return (
+    <div style={{ fontFamily: 'var(--font-display)', fontSize: '3rem', fontWeight: 800, color: isDanger ? 'var(--danger)' : 'var(--accent-save)', lineHeight: 1 }}>
+      {formatCurrencyFn(displayValue, currency)}
+    </div>
+  );
+};
+
+export default function BalanceSheet() {
+  const { financialData, updateExerciseData } = useFinanceData();
+  const { lang } = useLanguage();
+  const isEn = lang === 'en';
+
+  const settings = financialData?.settings || {};
+  const currency = settings.currencySymbol || '';
+
+  const bs = financialData?.balanceSheet || {};
+  const [aArgs, setAArgs] = useState(bs.assets || {});
+  const [lArgs, setLArgs] = useState(bs.liabilities || {});
+  const [lifeIns, setLifeIns] = useState(bs.life_ins_payout || settings.lifeInsurance || 0);
+  const [efTgt, setEfTgt] = useState(bs.efTarget || 6);
+
+  // Dynamic Custom Rows
+  const [customAssets, setCustomAssets] = useState(bs.customAssets || []); 
+  const [customLiabs, setCustomLiabs] = useState(bs.customLiabs || []);
+
+  useEffect(() => {
+    updateExerciseData('balanceSheet', {
+      assets: aArgs, liabilities: lArgs, life_ins_payout: lifeIns, efTarget: efTgt, customAssets, customLiabs
+    });
+    
+    // Auto-update total sums for Dashboard use
+    const tA = Object.values(aArgs).reduce((s, v) => s + (Number(v)||0), 0);
+    const tL = Object.values(lArgs).reduce((s, v) => s + (Number(v)||0), 0);
+    updateExerciseData('exercise7', { totalAssets: tA, totalLiabilities: tL });
+    
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [aArgs, lArgs, lifeIns, efTgt, customAssets, customLiabs]);
+
+  const hA = (e) => setAArgs({ ...aArgs, [e.target.name]: Number(e.target.value) });
+  const hL = (e) => setLArgs({ ...lArgs, [e.target.name]: Number(e.target.value) });
+
+  const hCustomA = (e, id) => setAArgs({ ...aArgs, [id]: Number(e.target.value) });
+  const hCustomL = (e, id) => setLArgs({ ...lArgs, [id]: Number(e.target.value) });
+
+  const addCustomAsset = () => setCustomAssets([...customAssets, { id: `ca_${Date.now()}`, label: '' }]);
+  const addCustomLiab = () => setCustomLiabs([...customLiabs, { id: `cl_${Date.now()}`, label: '' }]);
+
+  const handleCustomLabelA = (id, newLabel) => setCustomAssets(customAssets.map(c => c.id === id ? { ...c, label: newLabel } : c));
+  const handleCustomLabelL = (id, newLabel) => setCustomLiabs(customLiabs.map(c => c.id === id ? { ...c, label: newLabel } : c));
+
+  const removeCustomA = (id) => {
+    setCustomAssets(customAssets.filter(c => c.id !== id));
+    const newA = { ...aArgs }; delete newA[id]; setAArgs(newA);
+  };
+  const removeCustomL = (id) => {
+    setCustomLiabs(customLiabs.filter(c => c.id !== id));
+    const newL = { ...lArgs }; delete newL[id]; setLArgs(newL);
+  };
+
+  // FLUTTER_COMMENT: TOTAL_CALCULATION_LOGIC
+  // "كل سطر جديد يتم إضافته عبر زر (+) يجب أن يتم تضمين قيمته برمجياً في متغير الـ TotalAssets أو TotalLiabilities لضمان صحة رقم الـ Net Worth النهائي."
+  // Totals
+  const tA = Object.values(aArgs).reduce((s, v) => s + (Number(v)||0), 0);
+  const tL = Object.values(lArgs).reduce((s, v) => s + (Number(v)||0), 0);
+  const nw = tA - tL;
+
+  // Subtotals
+  const liq = (aArgs.checking||0) + (aArgs.savings||0) + (aArgs.money_market||0) + (aArgs.cash||0);
+  const inv = (aArgs.ret_acct||0) + (aArgs.inv_acct||0) + (aArgs.edu_sav||0);
+  const re = (aArgs.home_val||0) + (aArgs.rental_prop||0);
+  
+  // Custom sums
+  const customSumA = customAssets.reduce((s, c) => s + (Number(aArgs[c.id])||0), 0);
+  const customSumL = customLiabs.reduce((s, c) => s + (Number(lArgs[c.id])||0), 0);
+
+  const pp = (aArgs.car_val||0) + (aArgs.collectibles||0) + (aArgs.owed_to_you||0) + customSumA;
+
+  const morg = (lArgs.mortg_bal||0) + (lArgs.heloc||0);
+  const carD = (lArgs.car_loan||0);
+  const ccD = (lArgs.cc1||0) + (lArgs.cc2||0) + (lArgs.cc3||0);
+  const othD = (lArgs.pers_loan||0) + (lArgs.fam_loans||0) + (lArgs.tax_owed||0) + customSumL;
+
+  // Ratios
+  const solv = tA > 0 ? (nw / tA) * 100 : null;
+  const dte = nw > 0 ? (tL / nw) * 100 : null;
+  const dta = tA > 0 ? (tL / tA) * 100 : null;
+
+  // Income Statement data
+  const expSt = financialData?.incomeStatement?.expenses || {};
+  const mExp = Object.values(expSt).reduce((s, v) => s + (Number(v)||0), 0) || (financialData?.exercise3?.totalExpenses) || 0;
+  const taxSum = (expSt.fedTax||0) + (expSt.stateTax||0) + (expSt.ssTax||0) + (expSt.hcTax||0) + (expSt.otherTax||0);
+  const annExpNoTax = (mExp - taxSum) * 12;
+
+  const ljR = (nw > 0 && annExpNoTax > 0) ? nw / annExpNoTax : null;
+  const liR = (annExpNoTax > 0) ? (lifeIns + Math.max(0,nw)) / annExpNoTax : null;
+  const moCov = mExp > 0 ? liq / mExp : 0;
+  const neededEf = Math.max(0, mExp * efTgt - liq);
+
+  const currentYear = new Date().getFullYear();
+
+  return (
+    <div className="animate-fade-in-up" style={{ width: '100%', maxWidth: '1000px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '2rem', paddingBottom: '3rem' }}>
+      
+      {/* HERO EQUATION */}
+      <div className="glass-panel" style={{ padding: '2rem 2.5rem', display: 'flex', flexWrap: 'wrap', gap: '2rem', alignItems: 'center', justifyContent: 'space-between', position: 'relative', overflow: 'hidden' }}>
+        <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '3px', background: 'linear-gradient(90deg, var(--accent-protect), var(--accent-dash))' }}></div>
+        <div>
+          <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-muted)', fontWeight: 'bold', marginBottom: '1rem' }}>
+            {isEn ? `Your Balance Sheet Equation (${currentYear})` : `معادلة الميزانية العمومية الخاصة بك لعام ${currentYear}`}
+          </div>
+          
+          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
+            <div style={{ textAlign: 'center' }}>
+              <div style={{ fontSize: '0.65rem', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '0.25rem' }}>{isEn ? 'Total Assets' : 'إجمالي الأصول'}</div>
+              <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--accent-protect)' }}>{formatCurrency(tA, '')}</div>
+            </div>
+            <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.5rem', color: 'var(--text-muted)', marginTop: '0.8rem' }}>−</div>
+            <div style={{ textAlign: 'center' }}>
+              <div style={{ fontSize: '0.65rem', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '0.25rem' }}>{isEn ? 'Total Liabilities' : 'إجمالي الالتزامات'}</div>
+              <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--danger)' }}>{formatCurrency(tL, '')}</div>
+            </div>
+            <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.5rem', color: 'var(--text-muted)', marginTop: '0.8rem' }}>=</div>
+            <div style={{ textAlign: 'center' }}>
+              <div style={{ fontSize: '0.65rem', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '0.25rem' }}>{isEn ? 'Net Worth' : 'صافي الثروة'}</div>
+              <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.8rem', fontWeight: 'bold', color: nw >= 0 ? 'var(--accent-save)' : 'var(--danger)' }}>{formatCurrency(nw, '')}</div>
+            </div>
+          </div>
+          
+          <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '1rem', fontStyle: 'italic' }}>
+            {isEn ? '"Buy land — they\'re not making it anymore." Your assets grow. Your liabilities shrink.' : '"اشترِ الأصول لتنمو، وقلص الالتزامات للمركز القوي."'}
+          </div>
+        </div>
+        
+        <div style={{ textAlign: isEn ? 'right' : 'left', minWidth: '200px' }}>
+          <div style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-muted)', marginBottom: '0.5rem' }}>{isEn ? 'Net Worth' : 'الرقم الإجمالي للثروة'}</div>
+          <AnimatedCounter value={nw} formatCurrencyFn={formatCurrency} currency={currency} isDanger={nw < 0} />
+          <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginTop: '0.5rem' }}>{isEn ? 'Enter assets & liabilities below' : 'أدخل أصولك والتزاماتك بالأسفل للتحديث'}</div>
+        </div>
+      </div>
+
+      {/* INPUT COLUMNS */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(350px, 1fr))', gap: '1.5rem' }}>
+        
+        {/* ASSETS */}
+        <div className="glass-panel" style={{ overflow: 'hidden' }}>
+          <div style={{ padding: '1rem 1.25rem', borderBottom: '1px solid var(--border)', borderRight: isEn ? 'none' : '3px solid var(--accent-protect)', borderLeft: isEn ? '3px solid var(--accent-protect)' : 'none', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ fontFamily: 'var(--font-display)', fontSize: '1rem', fontWeight: 'bold' }}>📦 {isEn ? 'What You Own (Assets)' : 'ما تملكه (الأصول والممتلكات)'}</div>
+            <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 'bold', color: 'var(--accent-protect)' }}>{formatCurrency(tA, '')}</div>
+          </div>
+
+          {tA > 0 && (
+            <div className="animate-fade-in-up" style={{ padding: '1.5rem', display: 'flex', alignItems: 'center', gap: '1.5rem', background: 'rgba(255,255,255,0.01)', borderBottom: '1px solid var(--border)' }}>
+              <div style={{ width: '100px', height: '100px', flexShrink: 0, borderRadius: '50%', background: `conic-gradient(var(--accent-green) 0% ${(liq/tA)*100}%, var(--accent-save) ${(liq/tA)*100}% ${((liq+inv)/tA)*100}%, var(--accent-make) ${((liq+inv)/tA)*100}% ${((liq+inv+re)/tA)*100}%, var(--text-muted) ${((liq+inv+re)/tA)*100}% 100%)`, boxShadow: '0 4px 10px rgba(0,0,0,0.3)', border: '4px solid var(--bg-card)' }}></div>
+              <div style={{ flex: 1, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem', fontSize: '0.75rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><div style={{ width:'10px', height:'10px', borderRadius:'2px', background:'var(--accent-green)' }}></div> {isEn?'Liquid':'السيولة'} ({((liq/tA)*100).toFixed(0)}%)</div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><div style={{ width:'10px', height:'10px', borderRadius:'2px', background:'var(--accent-save)' }}></div> {isEn?'Invests':'الاستثمارات'} ({((inv/tA)*100).toFixed(0)}%)</div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><div style={{ width:'10px', height:'10px', borderRadius:'2px', background:'var(--accent-make)' }}></div> {isEn?'Real Est.':'العقار'} ({((re/tA)*100).toFixed(0)}%)</div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><div style={{ width:'10px', height:'10px', borderRadius:'2px', background:'var(--text-muted)' }}></div> {isEn?'Others':'ممتلكات أخرى'} ({((pp/tA)*100).toFixed(0)}%)</div>
+              </div>
+            </div>
+          )}
+
+          <GroupHeader title={isEn ? "Liquid Assets — Cash & Bank" : "السيولة"} />
+          <Row isEn={isEn} label={isEn ? 'Checking Account' : 'الحساب الجاري'} name="checking" val={aArgs.checking} onChange={hA} pctBase={tA} />
+          <Row isEn={isEn} label={isEn ? 'Savings Account' : 'حساب التوفير / الودائع'} name="savings" val={aArgs.savings} onChange={hA} pctBase={tA} />
+          <Row isEn={isEn} label={isEn ? 'Cash on Hand' : 'كاش نقدي'} name="cash" val={aArgs.cash} onChange={hA} pctBase={tA} />
+          <Subtotal isEn={isEn} formatCurrency={formatCurrency} label={isEn ? "Total Liquid" : "إجمالي السيولة النقدية"} val={liq} pctBase={tA} />
+
+          <GroupHeader title={isEn ? "Investments" : "الاستثمارات وصناديق التقاعد"} />
+          <Row isEn={isEn} label={isEn ? 'Retirement Account' : 'حساب المؤسسة العامة للتأمينات'} name="ret_acct" val={aArgs.ret_acct} onChange={hA} pctBase={tA} />
+          <Row isEn={isEn} label={isEn ? 'Stocks & Brokerage' : 'الأسهم والأوراق المالية'} name="inv_acct" val={aArgs.inv_acct} onChange={hA} pctBase={tA} />
+          <Row isEn={isEn} label={isEn ? 'Education Savings' : 'صناديق ادخار الأبناء / الجامعة'} name="edu_sav" val={aArgs.edu_sav} onChange={hA} pctBase={tA} />
+          <Subtotal isEn={isEn} formatCurrency={formatCurrency} label={isEn ? "Total Investments" : "إجمالي الاستثمارات"} val={inv} pctBase={tA} />
+
+          <GroupHeader title={isEn ? "Real Estate" : "العقار (حسب فرصة بيعه الآن)"} />
+          <Row isEn={isEn} label={isEn ? 'Primary Home' : 'منزل العمر / السكن الخاص'} name="home_val" val={aArgs.home_val} onChange={hA} pctBase={tA} />
+          <Row isEn={isEn} label={isEn ? 'Rental Property' : 'عقار استثماري / تجاري'} name="rental_prop" val={aArgs.rental_prop} onChange={hA} pctBase={tA} />
+          <Subtotal isEn={isEn} formatCurrency={formatCurrency} label={isEn ? "Total Real Estate" : "إجمالي الأصول العقارية"} val={re} pctBase={tA} />
+
+          <GroupHeader title={isEn ? "Personal Property & Others" : "الممتلكات العينية وأخرى"} />
+          <Row isEn={isEn} label={isEn ? 'Car(s) Resale Value' : 'قيمة السيارات السوقية حالياً'} name="car_val" val={aArgs.car_val} onChange={hA} pctBase={tA} />
+          <Row isEn={isEn} label={isEn ? 'Collectibles / Gold' : 'مقتنيات ذهبية ومجوهرات'} name="collectibles" val={aArgs.collectibles} onChange={hA} pctBase={tA} />
+          <Row isEn={isEn} label={isEn ? 'Money Owed to You' : 'أموالك وديونك لدى الناس'} name="owed_to_you" val={aArgs.owed_to_you} onChange={hA} pctBase={tA} />
+          
+          {customAssets.map(itm => (
+            <CustomRow key={itm.id} itm={itm} val={aArgs[itm.id]} onValChange={hCustomA} onLabelChange={handleCustomLabelA} onRemove={removeCustomA} pctBase={tA} isEn={isEn} />
+          ))}
+          {/* FLUTTER_COMMENT: ADD_ASSET_ITEM (+)
+              "يجب إضافة زر TextButton.icon يحمل علامة (+) تحت كل قسم من الأصول (مثل: ممتلكات عينية أخرى). عند الضغط عليه، يضاف سطر يحتوي على TextField للاسم و TextField للقيمة."
+          */}
+          <div style={{ padding: '0.5rem', textAlign: 'center' }}>
+            <button onClick={addCustomAsset} className="btn-secondary" style={{ width: '100%', padding: '0.5rem', borderRadius: '8px', fontSize: '0.85rem' }}>
+              + {isEn ? 'Add Asset' : 'إضافة أصل جديد'}
+            </button>
+          </div>
+
+          <Subtotal isEn={isEn} formatCurrency={formatCurrency} label={isEn ? "Total Personal & Other" : "إجمالي الممتلكات"} val={pp} pctBase={tA} />
+
+          <div style={{ padding: '1rem', background: 'rgba(99,179,237,0.08)', display: 'flex', justifyContent: 'space-between', fontWeight: 'bold' }}>
+            <span style={{ color: 'var(--text-primary)' }}>{isEn ? 'TOTAL ASSETS' : 'إجمالي الأصول الخالصة'}</span>
+            <span style={{ color: 'var(--accent-protect)', fontSize: '1.1rem' }}>{formatCurrency(tA, currency)}</span>
+          </div>
+        </div>
+
+        {/* LIABILITIES */}
+        <div className="glass-panel" style={{ overflow: 'hidden' }}>
+          <div style={{ padding: '1rem 1.25rem', borderBottom: '1px solid var(--border)', borderRight: isEn ? 'none' : '3px solid var(--danger)', borderLeft: isEn ? '3px solid var(--danger)' : 'none', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ fontFamily: 'var(--font-display)', fontSize: '1rem', fontWeight: 'bold' }}>💳 {isEn ? 'What You Owe (Liabilities)' : 'ما تدين به (الالتزامات)'}</div>
+            <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 'bold', color: 'var(--danger)' }}>{formatCurrency(tL, '')}</div>
+          </div>
+
+          <GroupHeader title={isEn ? "Mortgage & Housing" : "القروض العقارية"} />
+          <Row isEn={isEn} isLiab label={isEn ? 'Outstanding Mortgage' : 'قسط البيت الإسكاني / الرهن العقاري'} name="mortg_bal" val={lArgs.mortg_bal} onChange={hL} pctBase={tL} />
+          <Subtotal isEn={isEn} formatCurrency={formatCurrency} isLiab label={isEn ? "Total Mortgage" : "إجمالي الدين العقاري"} val={morg} pctBase={tL} />
+
+          <GroupHeader title={isEn ? "Vehicle Loans" : "قروض ومرابحات السيارات"} />
+          <Row isEn={isEn} isLiab label={isEn ? 'Car Loan Balance' : 'إجمالي المتبقي من سيارتك'} name="car_loan" val={lArgs.car_loan} onChange={hL} pctBase={tL} />
+          <Subtotal isEn={isEn} formatCurrency={formatCurrency} isLiab label={isEn ? "Total Vehicle Debt" : "إجمالي التزامات السيارات"} val={carD} pctBase={tL} />
+
+          <GroupHeader title={isEn ? "Credit Cards" : "البطاقات المفتوحة والفيزا"} />
+          <Row isEn={isEn} isLiab label={isEn ? 'Credit Card 1' : 'بطاقة الائتمان 1'} name="cc1" val={lArgs.cc1} onChange={hL} pctBase={tL} />
+          <Row isEn={isEn} isLiab label={isEn ? 'Credit Card 2' : 'بطاقة الائتمان 2'} name="cc2" val={lArgs.cc2} onChange={hL} pctBase={tL} />
+          <Subtotal isEn={isEn} formatCurrency={formatCurrency} isLiab label={isEn ? "Total Credit Cards" : "إجمالي التزامات البطاقات"} val={ccD} pctBase={tL} />
+
+          <GroupHeader title={isEn ? "Other Loans" : "ديون استهلاكية وعائلية عامة"} />
+          <Row isEn={isEn} isLiab label={isEn ? 'Student / Personal Loans' : 'ديون شخصية وأقساط لشركات'} name="pers_loan" val={lArgs.pers_loan} onChange={hL} pctBase={tL} />
+          <Row isEn={isEn} isLiab label={isEn ? 'Owed to Family' : 'سلف من الأهل والأصدقاء'} name="fam_loans" val={lArgs.fam_loans} onChange={hL} pctBase={tL} />
+          
+          {customLiabs.map(itm => (
+            <CustomRow key={itm.id} isLiab itm={itm} val={lArgs[itm.id]} onValChange={hCustomL} onLabelChange={handleCustomLabelL} onRemove={removeCustomL} pctBase={tL} isEn={isEn} />
+          ))}
+          {/* FLUTTER_COMMENT: ADD_LIABILITY_ITEM (+)
+              "أضف زر (+) تحت قسم 'ديون استهلاكية وعائلية عامة'. هذا يسمح للمستخدم بإضافة ديون شخصية أو أقساط متفرقة لم تكن مذكورة في القائمة الأساسية."
+          */}
+          <div style={{ padding: '0.5rem', textAlign: 'center' }}>
+            <button onClick={addCustomLiab} className="btn-secondary" style={{ width: '100%', padding: '0.5rem', borderRadius: '8px', fontSize: '0.85rem' }}>
+              + {isEn ? 'Add Liability' : 'إضافة التزام جديد'}
+            </button>
+          </div>
+
+          <Subtotal isEn={isEn} formatCurrency={formatCurrency} isLiab label={isEn ? "Total Other Debt" : "إجمالي الالتزامات الأخرى"} val={othD} pctBase={tL} />
+
+          <div style={{ padding: '1rem', background: 'rgba(252,129,129,0.08)', display: 'flex', justifyContent: 'space-between', fontWeight: 'bold' }}>
+            <span style={{ color: 'var(--text-primary)' }}>{isEn ? 'TOTAL LIABILITIES' : 'إجمالي الالتزامات الكلي'}</span>
+            <span style={{ color: 'var(--danger)', fontSize: '1.1rem' }}>{formatCurrency(tL, currency)}</span>
+          </div>
+
+          <div style={{ padding: '1rem', background: 'rgba(183,148,244,0.06)', display: 'flex', justifyContent: 'space-between', fontWeight: 'bold', borderTop: '2px solid rgba(183,148,244,0.3)' }}>
+            <span style={{ color: 'var(--accent-dash)', fontSize: '0.85rem' }}>{isEn ? 'NET WORTH (Assets - Liab)' : 'صافي الثروة المنتجة'}</span>
+            <span style={{ color: 'var(--accent-dash)' }}>{formatCurrency(nw, currency)}</span>
+          </div>
+        </div>
+
+      </div>
+
+      {/* RATIOS & ANALYTICS */}
+      <h3 style={{ fontSize: '1.2rem', marginTop: '1rem' }}>⚖️ {isEn ? 'Financial Ratios Breakdown' : 'تحليل وتفكيك المركز المالي'}</h3>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem' }}>
+        
+        <div className="glass-panel" style={{ padding: '1.25rem' }}>
+          <div className="tooltip-container" style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)', fontWeight: 'bold', marginBottom: '0.5rem' }}>
+            {isEn ? 'Solvency Ratio 💡' : 'نسبة الملاءة 💡'}
+            <div className="tooltip-text">
+              {isEn ? 'Indicates if you could comfortably pay off all liabilities using your current assets if required today.' : 'تقيس مدى قدرتك على تسديد كافة التزاماتك فوراً باستخدام أصولك لو اضطررت للبيع اليوم.'}
+            </div>
+          </div>
+          <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.75rem', fontWeight: 800 }}>{solv !== null ? `${solv.toFixed(1)}%` : '—'}</div>
+          <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{isEn ? 'Net Worth ÷ Assets' : 'الثروة الصافية تقسيم الأصول'}</div>
+          <div style={{ height: '6px', background: 'var(--bg-input)', borderRadius: '3px', margin: '0.75rem 0' }}><div style={{ height: '100%', width: solv ? `${Math.min(100, solv)}%` : 0, background: 'var(--accent-save)', borderRadius: '3px', transition: '0.5s' }}></div></div>
+          <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{isEn ? 'Target: >50%' : 'المستهدف: > 50%'}</div>
+        </div>
+
+        <div className="glass-panel" style={{ padding: '1.25rem' }}>
+          <div className="tooltip-container" style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)', fontWeight: 'bold', marginBottom: '0.5rem' }}>
+            {isEn ? 'Debt-to-Equity 💡' : 'الدين للملكية 💡'}
+            <div className="tooltip-text">
+              {isEn ? 'Measures how much debt you are using to finance your assets relative to the actual value you own.' : 'تقيس حجم الديون التي تساند ثروتك. النسبة المنخفضة تعني أنك تبني ثروتك بجهدك وليس بالاقتراض الرأسمالي.'}
+            </div>
+          </div>
+          <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.75rem', fontWeight: 800 }}>{dte !== null ? `${dte.toFixed(1)}%` : '—'}</div>
+          <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{isEn ? 'Liabilities ÷ Net Worth' : 'الالتزامات تقسيم الثروة'}</div>
+          <div style={{ height: '6px', background: 'var(--bg-input)', borderRadius: '3px', margin: '0.75rem 0' }}><div style={{ height: '100%', width: dte ? `${Math.min(100, dte/2)}%` : 0, background: 'var(--accent-make)', borderRadius: '3px', transition: '0.5s' }}></div></div>
+          <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{isEn ? 'Lower is better' : 'الأقل أفضل لمنع الانهيار'}</div>
+        </div>
+
+        <div className="glass-panel" style={{ padding: '1.25rem' }}>
+          <div className="tooltip-container" style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)', fontWeight: 'bold', marginBottom: '0.5rem' }}>
+            {isEn ? 'Debt-to-Assets 💡' : 'الديون للأصول 💡'}
+            <div className="tooltip-text">
+              {isEn ? 'Shows the percentage of your total assets that are financed by debt. Over 50% means the bank practically owns most of your stuff.' : 'توضح نسبة ممتلكاتك الممولة بالديون! التدني عن 50% مؤشر ممتاز، وتجاوزه يعني أن الدائنين شركاء في ملكيتك.'}
+            </div>
+          </div>
+          <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.75rem', fontWeight: 800 }}>{dta !== null ? `${dta.toFixed(1)}%` : '—'}</div>
+          <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{isEn ? 'Liabilities ÷ Assets' : 'الديون للمنصرف الكلي'}</div>
+          <div style={{ height: '6px', background: 'var(--bg-input)', borderRadius: '3px', margin: '0.75rem 0' }}><div style={{ height: '100%', width: dta ? `${Math.min(100, dta)}%` : 0, background: 'var(--danger)', borderRadius: '3px', transition: '0.5s' }}></div></div>
+          <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{isEn ? 'Target: <50%' : 'المستهدف: أقل من 50%'}</div>
+        </div>
+
+        <div className="glass-panel" style={{ padding: '1.25rem', border: '1px solid rgba(16, 185, 129, 0.3)', background: 'rgba(16, 185, 129, 0.05)' }}>
+          <div className="tooltip-container" style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)', fontWeight: 'bold', marginBottom: '0.5rem' }}>
+            {isEn ? 'Interest Savings (Est) 💡' : 'الفوائد البنكية المهدرة 💡'}
+            <div className="tooltip-text">
+              {isEn ? 'Paying off consumer debt now saves you roughly this amount from interest payments.' : 'لو تخلصت من الديون الاستهلاكية اليوم (بطاقات، قروض سيارات، قروض شخصية)، ستحافظ على هذه القيمة من الضياع لصالح البنوك كفوائد.'}
+            </div>
+          </div>
+          {/* FLUTTER_COMMENT: INTERACTIVE_INTEREST_WASTED
+              "تم تحديث هذه المعادلة لتركز على الديون الاستهلاكية فقط (Consumer Debt) وعدم حساب قروض السكن، لتكون تفاعلية ومحفزة أكثر عند تسديد ديون البطاقات."
+          */}
+          <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.5rem', fontWeight: 800, color: 'var(--accent-save)' }}>{formatCurrency(((carD + ccD + othD) * 0.05 * 5), currency)}</div>
+          <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', marginTop: '0.5rem', lineHeight: 1.4 }}>{isEn ? 'Est. savings on consumer debt (5% avg. over 5 years)' : 'ستوفر هذا المبلغ لو سددت اليوم (مقدر لديونك الاستهلاكية على 5 سنوات بفائدة 5%)'}</div>
+        </div>
+
+      </div>
+
+      {/* ASSET ALLOCATION PIECHART */}
+      <div className="glass-panel" style={{ padding: '2rem', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '3rem', justifyContent: 'center' }}>
+        <div style={{ textAlign: isEn ? 'left' : 'right', minWidth: '250px' }}>
+          <h3 style={{ fontSize: '1.2rem', marginBottom: '0.5rem', color: 'var(--text-primary)' }}>📊 {isEn ? 'Asset Allocation' : 'توزيع الأصول'}</h3>
+          <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '1.5rem' }}>{isEn ? 'See how your wealth is distributed across different asset classes.' : 'تعرف على نسبة تركز ثروتك في كل فئة من فئات الأصول.'}</p>
+          
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><span style={{ width: '12px', height: '12px', borderRadius: '50%', background: '#63b3ed' }}></span><span style={{ fontSize: '0.85rem' }}>{isEn ? 'Liquid Assets' : 'السيولة'}</span></div>
+              <strong style={{ fontSize: '0.85rem' }}>{tA > 0 ? ((liq/tA)*100).toFixed(1) : 0}%</strong>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><span style={{ width: '12px', height: '12px', borderRadius: '50%', background: '#48bb78' }}></span><span style={{ fontSize: '0.85rem' }}>{isEn ? 'Investments' : 'الاستثمارات'}</span></div>
+              <strong style={{ fontSize: '0.85rem' }}>{tA > 0 ? ((inv/tA)*100).toFixed(1) : 0}%</strong>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><span style={{ width: '12px', height: '12px', borderRadius: '50%', background: '#ed8936' }}></span><span style={{ fontSize: '0.85rem' }}>{isEn ? 'Real Estate' : 'العقار'}</span></div>
+              <strong style={{ fontSize: '0.85rem' }}>{tA > 0 ? ((re/tA)*100).toFixed(1) : 0}%</strong>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><span style={{ width: '12px', height: '12px', borderRadius: '50%', background: '#9f7aea' }}></span><span style={{ fontSize: '0.85rem' }}>{isEn ? 'Personal Property' : 'ممتلكات عينية'}</span></div>
+              <strong style={{ fontSize: '0.85rem' }}>{tA > 0 ? ((pp/tA)*100).toFixed(1) : 0}%</strong>
+            </div>
+          </div>
+        </div>
+
+        <div style={{ 
+          width: '200px', height: '200px', borderRadius: '50%', 
+          background: tA > 0 ? `conic-gradient(
+            #63b3ed 0% ${(liq/tA)*100}%, 
+            #48bb78 ${(liq/tA)*100}% ${((liq+inv)/tA)*100}%, 
+            #ed8936 ${((liq+inv)/tA)*100}% ${((liq+inv+re)/tA)*100}%, 
+            #9f7aea ${((liq+inv+re)/tA)*100}% 100%
+          )` : 'rgba(255,255,255,0.05)',
+          boxShadow: '0 10px 25px -5px rgba(0,0,0,0.3), inset 0 0 20px rgba(0,0,0,0.5)',
+          border: '4px solid var(--bg-primary)'
+        }}></div>
+      </div>
+
+      {/* EMERGENCY FUND TRACKER */}
+      <div className="glass-panel" style={{ padding: '2rem' }}>
+        <h3 style={{ fontSize: '1.2rem', marginBottom: '1rem', color: 'var(--text-primary)' }}>🚨 {isEn ? 'Emergency Fund & Catastrophe Shield' : 'درع الطوارئ والعجز الكامل وفقدان الوظيفة'}</h3>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: '1.5rem', marginBottom: '2rem' }}>
+          
+          <div style={{ background: 'rgba(255,255,255,0.03)', padding: '1.25rem', borderRadius: 'var(--radius)' }}>
+            <div style={{ fontSize: '0.85rem', fontWeight: 'bold', marginBottom: '0.5rem', color: 'var(--text-primary)' }}>{isEn ? 'Lost Job Coverage' : 'سنوات النجاة (وفقد الوظيفة)'}</div>
+            <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--text-primary)' }}>{ljR !== null ? `${ljR.toFixed(1)}x Years` : '—'}</div>
+            <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{isEn ? 'Net Worth ÷ Annual Expenses' : 'صافي الثروة مقسوم على مصاريفك السنوية التي سحبناها للتو'}</div>
+          </div>
+          
+          <div style={{ background: 'rgba(255,255,255,0.03)', padding: '1.25rem', borderRadius: 'var(--radius)' }}>
+            <div style={{ fontSize: '0.85rem', fontWeight: 'bold', marginBottom: '0.5rem', color: 'var(--text-primary)' }}>{isEn ? 'Catastrophe Coverage' : 'غطاء أمان الأسرة (Life Ins)'}</div>
+            <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--text-primary)' }}>{liR !== null ? `${liR.toFixed(1)}x Years` : '—'}</div>
+            <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: '0.25rem' }}>
+                <input type="number" min="0" placeholder="Enter Payout" value={lifeIns === 0 ? '' : lifeIns} onChange={e => {
+                  const val = Number(e.target.value);
+                  if (val < 0) { alert(isEn ? 'Negative values are not allowed.' : 'لا يمكن وضع قيمة سالبة.'); return; }
+                  setLifeIns(val);
+                }} style={{ background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '4px 8px', color: 'var(--text-primary)', width: '120px' }} />
+                <span>{isEn ? 'Target: 10x' : 'الهدف فوق الـ 10 سنوات'}</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '0.5rem' }}>
+            <div>
+              <div style={{ fontSize: '0.85rem', fontWeight: 'bold', color: 'var(--text-primary)' }}>{isEn ? 'Emergency Fund Liquidity' : 'مخزون الطوارئ النقدي'}</div>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{isEn ? 'Liquid Assets ÷ Monthly Expenses' : 'هذا المؤشر يخبرك كم شهر يمكنك الصمود نقداً'}</div>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{isEn ? 'Target' : 'الهدف'}:</span>
+              <input type="number" min="0" value={efTgt === 0 ? '' : efTgt} onChange={e => {
+                const val = Number(e.target.value);
+                if (val < 0) { alert(isEn ? 'Negative values are not allowed.' : 'لا يمكن وضع قيمة سالبة.'); return; }
+                setEfTgt(val);
+              }} style={{ background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', color: 'var(--text-primary)', width: '60px', padding: '4px', textAlign: 'center' }} />
+              <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{isEn ? 'mo' : 'أشهر'}</span>
+            </div>
+          </div>
+
+          <div style={{ height: '12px', background: 'var(--bg-input)', borderRadius: '6px', overflow: 'hidden' }}>
+            <div style={{ height: '100%', width: `${Math.min(100, (moCov / efTgt) * 100)}%`, background: moCov >= efTgt ? 'var(--accent-save)' : moCov >= efTgt/2 ? 'var(--accent-make)' : 'var(--danger)', transition: '1s' }}></div>
+          </div>
+          
+          <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '0.5rem', fontSize: '0.8rem' }}>
+            <div style={{ fontFamily: 'var(--font-mono)', color: 'var(--text-primary)' }}>{moCov.toFixed(1)} {isEn ? 'Months saved' : 'أشهر محفوظة'}</div>
+            <div style={{ color: neededEf > 0 ? 'var(--danger)' : 'var(--accent-save)', fontWeight: 'bold' }}>
+              {neededEf > 0 ? `${formatCurrency(neededEf, currency)} ${isEn ? 'needed' : 'متبقي للهدف'}` : (isEn ? 'Target Achieved ✅' : 'اكتمل الدرع ✅')}
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  );
+}
