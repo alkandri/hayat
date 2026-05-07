@@ -134,7 +134,7 @@ export default function DocOrganizer() {
                 <label style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{isEn ? 'Add Tracking Year' : 'إضافة سنة التتبع'}</label>
                 <div style={{ display: 'flex', gap: '0.5rem' }}>
                   <input type="number" min="0" className="input-field" placeholder={isEn ? "e.g. 2025" : "مثال: 2025"} value={newYear} onChange={e => setNewYear(e.target.value)} style={{ padding: '0.5rem' }} />
-                  <button onClick={handleAddYear} className="btn-secondary" style={{ padding: '0.5rem 1rem' }}>+</button>
+                  <button aria-label={isEn ? 'Add' : 'إضافة'} onClick={handleAddYear} className="btn-secondary" style={{ padding: '0.5rem 1rem' }}>+</button>
                 </div>
               </div>
 
@@ -142,7 +142,7 @@ export default function DocOrganizer() {
                 <label style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{isEn ? 'Add Custom Category' : 'اضافة فئة مستندات جديدة'}</label>
                 <div style={{ display: 'flex', gap: '0.5rem' }}>
                   <input type="text" className="input-field" placeholder={isEn ? "e.g. Lease Contracts" : "عقود إيجار..."} value={newCategory} onChange={e => setNewCategory(e.target.value)} style={{ padding: '0.5rem' }} />
-                  <button onClick={handleAddCategory} className="btn-secondary" style={{ padding: '0.5rem 1rem' }}>+</button>
+                  <button aria-label={isEn ? 'Add' : 'إضافة'} onClick={handleAddCategory} className="btn-secondary" style={{ padding: '0.5rem 1rem' }}>+</button>
                 </div>
               </div>
 

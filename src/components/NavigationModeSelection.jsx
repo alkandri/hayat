@@ -15,7 +15,7 @@ export default function NavigationModeSelection({ onModeSelect }) {
         
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2rem', textAlign: isEn ? 'left' : 'right' }}>
           {/* Sidebar Mode Option */}
-          <div 
+          <div tabIndex={0} role="button" 
             onClick={() => onModeSelect('sidebar')}
             className="glass-panel hover-card"
             style={{ 
@@ -33,7 +33,7 @@ export default function NavigationModeSelection({ onModeSelect }) {
           </div>
 
           {/* Wizard Mode Option */}
-          <div 
+          <div tabIndex={0} role="button" 
             onClick={() => onModeSelect('wizard')}
             className="glass-panel hover-card"
             style={{ 

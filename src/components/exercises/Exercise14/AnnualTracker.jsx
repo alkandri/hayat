@@ -1,14 +1,47 @@
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useFinanceData } from '../../../context/FinanceContext';
 import { useLanguage } from '../../../context/LanguageContext';
 import { formatCurrency } from '../../../utils/financeMath';
 
 const MONTHS = [
-  { id: 1, name: 'يناير', en: 'January' }, { id: 2, name: 'فبراير', en: 'February' }, { id: 3, name: 'مارس', en: 'March' },
-  { id: 4, name: 'أبريل', en: 'April' }, { id: 5, name: 'مايو', en: 'May' }, { id: 6, name: 'يونيو', en: 'June' },
-  { id: 7, name: 'يوليو', en: 'July' }, { id: 8, name: 'أغسطس', en: 'August' }, { id: 9, name: 'سبتمبر', en: 'September' },
-  { id: 10, name: 'أكتوبر', en: 'October' }, { id: 11, name: 'نوفمبر', en: 'November' }, { id: 12, name: 'ديسمبر', en: 'December' }
+  { id: 1, name: 'يناير', en: 'Jan' }, { id: 2, name: 'فبراير', en: 'Feb' }, { id: 3, name: 'مارس', en: 'Mar' },
+  { id: 4, name: 'أبريل', en: 'Apr' }, { id: 5, name: 'مايو', en: 'May' }, { id: 6, name: 'يونيو', en: 'Jun' },
+  { id: 7, name: 'يوليو', en: 'Jul' }, { id: 8, name: 'أغسطس', en: 'Aug' }, { id: 9, name: 'سبتمبر', en: 'Sep' },
+  { id: 10, name: 'أكتوبر', en: 'Oct' }, { id: 11, name: 'نوفمبر', en: 'Nov' }, { id: 12, name: 'ديسمبر', en: 'Dec' }
 ];
+
+const CATEGORIES = [
+  { id: 'incJob', isIncome: true, name: 'Job Income', ar: 'الدخل الوظيفي', fields: ['salary', 'commissions', 'jobOther1', 'jobOther2'], customKey: 'incJob' },
+  { id: 'incOther', isIncome: true, name: 'Other Income', ar: 'دخل إضافي', fields: ['dividends', 'interest', 'rental', 'freelance', 'other1', 'other2'], customKey: 'incOther' },
+  { id: 'expTaxes', isIncome: false, name: 'Taxes', ar: 'الاستقطاعات', fields: ['fedTax', 'stateTax', 'ssTax', 'hcTax', 'otherTax'], customKey: 'expTaxes' },
+  { id: 'expHousing', isIncome: false, name: 'Housing', ar: 'السكن', fields: ['rent', 'mortgage', 'utilities', 'water', 'cable', 'homeIns', 'propTax', 'homeMaint', 'furniture'], customKey: 'expHousing' },
+  { id: 'expCar', isIncome: false, name: 'Transport', ar: 'المواصلات', fields: ['carPmt', 'carIns', 'carMaint', 'gas', 'parking', 'transit', 'transportOther'], customKey: 'expCar' },
+  { id: 'expFood', isIncome: false, name: 'Food', ar: 'الطعام', fields: ['groceries', 'dining', 'coffee', 'otherFood'], customKey: 'expFood' },
+  { id: 'expDebt', isIncome: false, name: 'Debt', ar: 'الديون', fields: ['otherLoans', 'studentLoans', 'ccInterest', 'otherDebt'], customKey: 'expDebt' },
+  { id: 'expOther', isIncome: false, name: 'Other', ar: 'أخرى', fields: ['daycare', 'mobile', 'hobbies', 'clothing', 'pharmacy', 'otherExp1', 'otherExp2', 'booksEdu', 'tuition', 'otherEdu', 'movies', 'streaming', 'magazines', 'atmFees', 'lateFees', 'advisorFee', 'otherFees', 'donations', 'gifts', 'healthIns', 'dentalIns', 'doctor', 'gym', 'lifeIns', 'haircut', 'laundry', 'spa', 'petFood', 'petVet', 'electronics', 'apps', 'sporting', 'hotel', 'flights', 'travelActivities'], customKey: 'expOther' }
+];
+
+const EN_FIELD_NAMES = {
+  salary: 'Salary', commissions: 'Commissions', jobOther1: 'Other Job 1', jobOther2: 'Other Job 2',
+  dividends: 'Dividends', interest: 'Interest', rental: 'Rental', freelance: 'Freelance', other1: 'Other 1', other2: 'Other 2',
+  fedTax: 'Federal Tax', stateTax: 'State Tax', ssTax: 'Social Security', hcTax: 'Health Care Tax', otherTax: 'Other Tax',
+  rent: 'Rent', mortgage: 'Mortgage', utilities: 'Utilities', water: 'Water', cable: 'Cable', homeIns: 'Home Insurance', propTax: 'Property Tax', homeMaint: 'Home Maintenance', furniture: 'Furniture',
+  carPmt: 'Car Payment', carIns: 'Car Insurance', carMaint: 'Car Maintenance', gas: 'Gas', parking: 'Parking', transit: 'Transit', transportOther: 'Other Transport',
+  groceries: 'Groceries', dining: 'Dining', coffee: 'Coffee', otherFood: 'Other Food',
+  otherLoans: 'Other Loans', studentLoans: 'Student Loans', ccInterest: 'Credit Card Interest', otherDebt: 'Other Debt',
+  daycare: 'Daycare', mobile: 'Mobile', hobbies: 'Hobbies', clothing: 'Clothing', pharmacy: 'Pharmacy', otherExp1: 'Other 1', otherExp2: 'Other 2', booksEdu: 'Books/Edu', tuition: 'Tuition', otherEdu: 'Other Edu', movies: 'Movies', streaming: 'Streaming', magazines: 'Magazines', atmFees: 'ATM Fees', lateFees: 'Late Fees', advisorFee: 'Advisor Fee', otherFees: 'Other Fees', donations: 'Donations', gifts: 'Gifts', healthIns: 'Health Insurance', dentalIns: 'Dental Insurance', doctor: 'Doctor', gym: 'Gym', lifeIns: 'Life Insurance', haircut: 'Haircut', laundry: 'Laundry', spa: 'Spa', petFood: 'Pet Food', petVet: 'Pet Vet', electronics: 'Electronics', apps: 'Apps', sporting: 'Sporting', hotel: 'Hotel', flights: 'Flights', travelActivities: 'Travel Activities'
+};
+
+const AR_FIELD_NAMES = {
+  salary: 'الراتب', commissions: 'عمولات', jobOther1: 'دخل وظيفي 1', jobOther2: 'دخل وظيفي 2',
+  dividends: 'أرباح موزعة', interest: 'فوائد', rental: 'إيجارات', freelance: 'عمل حر', other1: 'أخرى 1', other2: 'أخرى 2',
+  fedTax: 'ضريبة دخل', stateTax: 'ضريبة دولة', ssTax: 'تأمينات', hcTax: 'رعاية صحية', otherTax: 'ضرائب أخرى',
+  rent: 'إيجار السكن', mortgage: 'قسط عقاري', utilities: 'فواتير (كهرباء)', water: 'ماء', cable: 'إنترنت وتلفاز', homeIns: 'تأمين السكن', propTax: 'ضريبة عقار', homeMaint: 'صيانة', furniture: 'أثاث',
+  carPmt: 'قسط سيارة', carIns: 'تأمين سيارة', carMaint: 'صيانة سيارة', gas: 'وقود', parking: 'مواقف', transit: 'مواصلات عامة', transportOther: 'مواصلات أخرى',
+  groceries: 'مقاضي الجمعية', dining: 'مطاعم', coffee: 'قهوة', otherFood: 'طعام آخر',
+  otherLoans: 'قروض أخرى', studentLoans: 'قروض دراسية', ccInterest: 'فوائد بطاقات', otherDebt: 'ديون أخرى',
+  daycare: 'حضانة', mobile: 'هاتف', hobbies: 'هوايات', clothing: 'ملابس', pharmacy: 'صيدلية', otherExp1: 'أخرى 1', otherExp2: 'أخرى 2', booksEdu: 'كتب', tuition: 'رسوم دراسية', otherEdu: 'تعليم آخر', movies: 'سينما', streaming: 'اشتراكات', magazines: 'مجلات', atmFees: 'رسوم صراف', lateFees: 'غرامات', advisorFee: 'رسوم مستشار', otherFees: 'رسوم أخرى', donations: 'تبرعات', gifts: 'هدايا', healthIns: 'تأمين صحي', dentalIns: 'تأمين أسنان', doctor: 'طبيب', gym: 'نادي رياضي', lifeIns: 'تأمين حياة', haircut: 'حلاقة/صالون', laundry: 'مصبغة', spa: 'عناية شخصية', petFood: 'طعام حيوانات', petVet: 'بيطري', electronics: 'إلكترونيات', apps: 'تطبيقات', sporting: 'رياضة', hotel: 'فنادق', flights: 'طيران', travelActivities: 'أنشطة سفر'
+};
 
 export default function AnnualTracker() {
   const { lang } = useLanguage();
@@ -16,117 +49,94 @@ export default function AnnualTracker() {
   const { financialData, updateExerciseData } = useFinanceData();
   const settings = financialData?.settings || {};
 
-  // Compute Baseline Budget (From Ex 2 and 3)
-  const budgetObj = financialData?.budget?.current || {};
   const incomeStatement = financialData?.incomeStatement || {};
-  
-  // Use target/improved values if available, otherwise fallback to old budgetObj
-  let expectedIncome = incomeStatement.targetTotalIncome || (budgetObj.salary || 0) + (budgetObj.bonus || 0) + (budgetObj.otherIncome || 0);
-  let expectedExpense = incomeStatement.targetTotalExpenses || (budgetObj.rent || 0) + (budgetObj.utilities || 0) + (budgetObj.food || 0) + (budgetObj.entertainment || 0) + (budgetObj.debt || 0);
-  
-  // Fallback to settings if budget not done
-  if (expectedIncome === 0 && settings.monthlyIncome > 0) expectedIncome = settings.monthlyIncome;
-  if (expectedExpense === 0 && settings.monthlyExpenses > 0) expectedExpense = settings.monthlyExpenses;
+  const targetIncome = incomeStatement.improvedIncome || {};
+  const targetExpenses = incomeStatement.improvedExpenses || {};
+  const customTarget = incomeStatement.custom || {};
 
-  const initialData = financialData?.annualTracker || { months: {} };
-  const [state, setState] = useState(initialData);
-  const [activeMonth, setActiveMonth] = useState(new Date().getMonth() + 1);
-  const [showCustomExpDialog, setShowCustomExpDialog] = useState(false);
-  const [customExpName, setCustomExpName] = useState('');
-  const [customExpAmount, setCustomExpAmount] = useState('');
+  const targets = {};
+  Object.keys(targetIncome).forEach(k => targets[k] = Number(targetIncome[k]) || 0);
+  Object.keys(targetExpenses).forEach(k => targets[k] = Number(targetExpenses[k]) || 0);
+
+  const [state, setState] = useState(financialData?.annualTracker || { months: {} });
+  const [expandedCats, setExpandedCats] = useState({});
 
   useEffect(() => {
     updateExerciseData('annualTracker', state);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state]);
 
-  const handleActualChange = (monthId, field, value) => {
-    setState(prev => ({
-      ...prev,
-      months: {
-        ...prev.months,
-        [monthId]: {
-          ...(prev.months[monthId] || { actualIncome: expectedIncome, actualExpense: expectedExpense }),
-          [field]: Number(value)
-        }
-      }
-    }));
+  const toggleCat = (catId) => {
+    setExpandedCats(prev => ({ ...prev, [catId]: !prev[catId] }));
   };
 
-  const handleAddCustomExp = () => {
-    if (!customExpName || !customExpAmount) return;
+  const handleActualChange = (monthId, fieldKey, value) => {
     setState(prev => {
-      const d = prev.months[activeMonth] || { actualIncome: expectedIncome, actualExpense: expectedExpense, customExpenses: [] };
-      const arr = d.customExpenses || [];
-      return {
-        ...prev,
-        months: {
-          ...prev.months,
-          [activeMonth]: {
-            ...d,
-            customExpenses: [...arr, { id: Date.now(), name: customExpName, amount: Number(customExpAmount) }]
-          }
-        }
-      }
-    });
-    setCustomExpName('');
-    setCustomExpAmount('');
-    setShowCustomExpDialog(false);
-  };
-
-  const handleRemoveCustomExp = (monthId, id) => {
-    setState(prev => {
-      const d = prev.months[monthId];
-      if (!d) return prev;
+      const monthData = prev.months[monthId] || {};
       return {
         ...prev,
         months: {
           ...prev.months,
           [monthId]: {
-            ...d,
-            customExpenses: (d.customExpenses || []).filter(e => e.id !== id)
+            ...monthData,
+            [fieldKey]: Number(value)
           }
         }
-      }
+      };
     });
   };
 
-  const getMonthData = (mId) => {
-    const d = state.months[mId] || { actualIncome: expectedIncome, actualExpense: expectedExpense, customExpenses: [] };
-    const customSum = (d.customExpenses || []).reduce((sum, item) => sum + Number(item.amount), 0);
-    return {
-      ...d,
-      customExpenses: d.customExpenses || [],
-      totalActualExpense: Number(d.actualExpense) + customSum
-    };
+  const getTargetSum = (cat) => {
+    let sum = cat.fields.reduce((acc, f) => acc + (targets[f] || 0), 0);
+    const customs = customTarget[cat.customKey] || [];
+    sum += customs.reduce((acc, c) => acc + (Number(c.impValue) || 0), 0);
+    return sum;
   };
 
-  // Variance Logic
-  // Formula: Saved/Extra (Positive means surplus/saved, Negative means deficit/overspent)
-  const calcNetVariance = (mId) => {
-     const d = getMonthData(mId);
-     const expenseSaved = expectedExpense - d.totalActualExpense;
-     const incomeExtra = d.actualIncome - expectedIncome;
-     return expenseSaved + incomeExtra; 
+  const getActualDetailsSum = (cat, monthId) => {
+    const monthData = state.months[monthId] || {};
+    let sum = cat.fields.reduce((acc, f) => acc + (monthData[f] || 0), 0);
+    const customs = customTarget[cat.customKey] || [];
+    sum += customs.reduce((acc, c) => acc + (monthData[`custom_${c.id}`] || 0), 0);
+    return sum;
   };
 
-  const currentMonthData = getMonthData(activeMonth);
-  const currentNetVar = calcNetVariance(activeMonth);
+  const getActualSum = (cat, monthId) => {
+    const monthData = state.months[monthId] || {};
+    const detailsSum = getActualDetailsSum(cat, monthId);
+    const mainSum = monthData[`__main_${cat.id}`] || 0;
+    return detailsSum > 0 ? (mainSum + detailsSum) : mainSum;
+  };
 
+  const isMonthLogged = (monthId) => {
+    return state.months[monthId] && Object.values(state.months[monthId]).some(v => v > 0);
+  };
+
+  let totalVarIncome = 0;
+  let totalVarExpense = 0;
+  let loggedMonthsCount = 0;
+
+  MONTHS.forEach(m => {
+    if (isMonthLogged(m.id)) {
+      loggedMonthsCount++;
+      CATEGORIES.forEach(cat => {
+        const target = getTargetSum(cat);
+        const actual = getActualSum(cat, m.id);
+        if (cat.isIncome) {
+           totalVarIncome += (actual - target); 
+        } else {
+           totalVarExpense += (target - actual); 
+        }
+      });
+    }
+  });
+
+  const ytdVariance = totalVarIncome + totalVarExpense;
   const currentYear = new Date().getFullYear();
 
-  // Aggregation of total year variance (only for edited months)
-  const totalVariance = MONTHS.reduce((sum, m) => {
-    if (state.months[m.id] !== undefined) {
-      return sum + calcNetVariance(m.id);
-    }
-    return sum;
-  }, 0);
-
-  const editedMonthsCount = Object.keys(state.months).length;
-
-  return (<><div className="center-content">
-      <div className="animate-fade-in-up" style={{ width: '100%', maxWidth: '1100px', textAlign: isEn ? 'left' : 'right' }}>
+  return (
+    <div className="center-content">
+      <div className="animate-fade-in-up" style={{ width: '100%', maxWidth: '1400px', textAlign: isEn ? 'left' : 'right', paddingBottom: '4rem' }}>
         
         <header style={{ marginBottom: '3rem', textAlign: 'center' }}>
           <h2 style={{ fontSize: '2.5rem', color: 'var(--accent-dash)' }}>
@@ -134,191 +144,230 @@ export default function AnnualTracker() {
           </h2>
           <p style={{ color: 'var(--text-secondary)', marginTop: '0.5rem', fontSize: '1.1rem', maxWidth: '800px', margin: '1rem auto' }}>
             {isEn 
-              ? 'We pulled your planned budget. Enter your actual income and expenses each month to see if you stuck to the plan!'
-              : 'نظام التتبع الشهري لسير خطتك. سحبنا ميزانيتك المخططة مسبقاً، أدخل ما حدث "بالفعل" كل شهر لنقيس مقدار التزامك!'
+              ? 'Enter your actual numbers each month. Use the [+] button to break down specific categories, or input totals directly.'
+              : 'أدخل أرقامك الفعلية لكل شهر. اضغط على زر [+] لفتح التفاصيل أو أدخل الإجمالي مباشرة في البند الرئيسي.'
             }
           </p>
         </header>
 
-        {/* TOP METRICS - The Budget Anchor */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr)', gap: '1.5rem', marginBottom: '2rem' }}>
-          <div style={{ background: 'var(--bg-secondary)', padding: '1.5rem', borderRadius: '12px', border: '1px solid var(--accent-green)', textAlign: 'center' }}>
-            <div style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>{isEn ? 'Expected Monthly Income' : 'المدخول الشهري المتوقع'}</div>
-            <div style={{ fontSize: '1.8rem', color: 'var(--accent-green)', fontWeight: 'bold' }}>{formatCurrency(expectedIncome, settings.currencySymbol)}</div>
-          </div>
-          <div style={{ background: 'var(--bg-secondary)', padding: '1.5rem', borderRadius: '12px', border: '1px solid var(--accent-red)', textAlign: 'center' }}>
-            <div style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>{isEn ? 'Expected Monthly Expense' : 'المصروف الشهري المتوقع'}</div>
-            <div style={{ fontSize: '1.8rem', color: 'var(--accent-red)', fontWeight: 'bold' }}>{formatCurrency(expectedExpense, settings.currencySymbol)}</div>
-          </div>
+        {/* TOP METRICS */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '1.5rem', marginBottom: '2rem' }}>
           <div style={{ background: 'var(--bg-secondary)', padding: '1.5rem', borderRadius: '12px', border: '1px solid var(--accent-dash)', textAlign: 'center', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-            <div style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>{isEn ? 'Year-To-Date Variance' : 'محصلة الالتزام للعام بأكمله'}</div>
-            <div style={{ fontSize: '2rem', color: totalVariance >= 0 ? 'var(--accent-save)' : 'var(--danger)', fontWeight: 'bold' }}>
-              {totalVariance > 0 ? '+' : ''}{formatCurrency(totalVariance, settings.currencySymbol)}
+            <div style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>{isEn ? 'Year-To-Date Variance' : 'محصلة الالتزام للعام بأكمله (Variance)'}</div>
+            <div style={{ fontSize: '2rem', color: ytdVariance >= 0 ? 'var(--accent-save)' : 'var(--danger)', fontWeight: 'bold' }}>
+              {ytdVariance > 0 ? '+' : ''}{formatCurrency(ytdVariance, settings.currencySymbol)}
             </div>
-            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{editedMonthsCount} {isEn ? 'Months Logged' : 'أشهر مسجلة'}</div>
+            <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+              {loggedMonthsCount} {isEn ? 'Months Logged' : 'أشهر مسجلة'} 
+              {ytdVariance >= 0 
+                ? (isEn ? ' (You are saving more than planned!)' : ' (أنت توفر أكثر مما خططت له!)')
+                : (isEn ? ' (You are overspending!)' : ' (لديك عجز في الميزانية!)')}
+            </div>
           </div>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: isEn ? '1fr minmax(350px, 1.5fr)' : 'minmax(350px, 1.5fr) 1fr', gap: '2rem' }}>
-          
-          {/* LEFT: MONTH DETAILS EDITOR */}
-          <div style={{ background: 'var(--bg-secondary)', padding: '2rem', borderRadius: '16px', border: '1px solid var(--glass-border)', display: 'flex', flexDirection: 'column' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem', flexDirection: isEn ? 'row-reverse' : 'row' }}>
-              <div style={{ padding: '0.5rem 1rem', background: 'var(--glass-bg)', borderRadius: '8px', fontSize: '0.9rem', color: 'var(--accent-dash)' }}>
-                {isEn ? 'Track Performance' : 'تتبع أداء الشهر'}
-              </div>
-              <h3 style={{ fontSize: '1.5rem', color: 'var(--text-primary)', margin: 0 }}>
-                {isEn ? `${MONTHS.find(m => m.id === activeMonth)?.en} Data` : `بيانات شهر ${MONTHS.find(m => m.id === activeMonth)?.name}`}
-              </h3>
-            </div>
-
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem', marginBottom: '3rem' }}>
-              <div>
-                <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--accent-green)' }}>{isEn ? 'Income Logged' : 'ما تم جنيه'}</label>
-                <input 
-                  type="number" min="0" 
-                  className="input-field" 
-                  style={{ border: '1px solid rgba(16, 185, 129, 0.3)', textAlign: isEn ? 'left' : 'right' }}
-                  value={currentMonthData.actualIncome === 0 ? '' : currentMonthData.actualIncome} 
-                  onChange={(e) => handleActualChange(activeMonth, 'actualIncome', e.target.value)} 
-                />
-              </div>
-              
-              <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-                  <label style={{ color: 'var(--accent-red)', margin: 0 }}>{isEn ? 'Expense Logged' : 'ما تم صرفه'}</label>
-                  <button onClick={() => setShowCustomExpDialog(true)} style={{ background: 'rgba(239, 68, 68, 0.1)', border: '1px solid rgba(239, 68, 68, 0.3)', borderRadius: '50%', width: '24px', height: '24px', color: 'var(--danger)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', fontSize: '1rem', lineHeight: 1 }} title={isEn ? "Add Emergency Item" : "إضافة بند طارئ"}>+</button>
-                </div>
-                <input 
-                  type="number" min="0" 
-                  className="input-field" 
-                  style={{ border: '1px solid rgba(239, 68, 68, 0.3)', textAlign: isEn ? 'left' : 'right', marginBottom: currentMonthData.customExpenses.length > 0 ? '0.5rem' : '0' }}
-                  value={currentMonthData.actualExpense === 0 ? '' : currentMonthData.actualExpense} 
-                  onChange={(e) => handleActualChange(activeMonth, 'actualExpense', e.target.value)} 
-                />
+        {/* SPREADSHEET WRAPPER */}
+        <div className="glass-panel" style={{ 
+          overflowX: 'auto',
+          padding: '1px'
+        }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '1300px' }}>
+            <thead>
+              <tr>
+                <th style={{ position: 'sticky', left: 0, zIndex: 10, background: 'var(--bg-secondary)', borderBottom: '2px solid var(--border)', borderRight: '2px solid var(--border)', padding: '1rem', width: '220px', textAlign: isEn ? 'left' : 'right' }}>
+                  {isEn ? 'Category' : 'التصنيف البند'}
+                </th>
+                {MONTHS.map(m => (
+                  <th key={m.id} colSpan={2} style={{ borderBottom: '2px solid var(--border)', borderRight: '1px solid var(--border)', padding: '0.5rem', textAlign: 'center', background: 'rgba(255,255,255,0.02)' }}>
+                    {isEn ? m.en : m.name}
+                  </th>
+                ))}
+              </tr>
+              <tr>
+                <th style={{ position: 'sticky', left: 0, zIndex: 10, background: 'var(--bg-secondary)', borderBottom: '1px solid var(--border)', borderRight: '2px solid var(--border)' }}></th>
+                {MONTHS.map(m => (
+                  <td key={`sub-${m.id}`} colSpan={2} style={{ padding: 0, borderBottom: '1px solid var(--border)', borderRight: '1px solid var(--border)' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr' }}>
+                      <div style={{ padding: '0.5rem', textAlign: 'center', fontSize: '0.8rem', color: 'var(--text-muted)', borderRight: isEn ? '1px solid var(--border)' : 'none', borderLeft: isEn ? 'none' : '1px solid var(--border)' }}>
+                        {isEn ? 'Target' : 'المخطط'}
+                      </div>
+                      <div style={{ padding: '0.5rem', textAlign: 'center', fontSize: '0.8rem', color: 'var(--accent-dash)' }}>
+                        {isEn ? 'Actual' : 'الفعلي'}
+                      </div>
+                    </div>
+                  </td>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {CATEGORIES.map(cat => {
+                const isExpanded = expandedCats[cat.id];
+                const customItems = customTarget[cat.customKey] || [];
                 
-                {/* Custom Expenses List */}
-                {currentMonthData.customExpenses.length > 0 && (
-                  <div style={{ background: 'rgba(239, 68, 68, 0.05)', borderRadius: '8px', padding: '0.5rem', marginTop: '0.5rem', border: '1px dashed rgba(239, 68, 68, 0.2)' }}>
-                    <div style={{ fontSize: '0.8rem', color: 'var(--danger)', marginBottom: '0.5rem', fontWeight: 'bold' }}>{isEn ? 'Emergency/Extra Items:' : 'بنود طارئة إضافية:'}</div>
-                    {currentMonthData.customExpenses.map(exp => (
-                      <div key={exp.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.85rem', color: 'var(--text-primary)', marginBottom: '4px' }}>
-                        <span>{exp.name}</span>
-                        <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-                          <span style={{ fontFamily: 'var(--font-mono)' }}>{formatCurrency(exp.amount, '')}</span>
-                          <button onClick={() => handleRemoveCustomExp(activeMonth, exp.id)} style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: '1rem' }}>×</button>
+                return (
+                  <React.Fragment key={cat.id}>
+                    {/* MAIN CATEGORY ROW */}
+                    <tr style={{ background: cat.isIncome ? 'rgba(16, 185, 129, 0.03)' : 'rgba(239, 68, 68, 0.03)', borderBottom: '1px solid var(--border)' }}>
+                      <td style={{ position: 'sticky', left: 0, zIndex: 10, background: cat.isIncome ? 'var(--bg-secondary)' : 'var(--bg-secondary)', borderRight: '2px solid var(--border)', padding: '0.8rem 1rem', fontWeight: 'bold' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                          <button onClick={() => toggleCat(cat.id)} style={{ background: 'var(--glass-bg)', border: '1px solid var(--border)', borderRadius: '4px', width: '28px', height: '28px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: 'var(--text-primary)', fontSize: '1.2rem' }}>
+                            {isExpanded ? '-' : '+'}
+                          </button>
+                          <span style={{ color: cat.isIncome ? 'var(--accent-green)' : 'var(--accent-red)' }}>{isEn ? cat.name : cat.ar}</span>
+                        </div>
+                      </td>
+                      {MONTHS.map(m => {
+                        const target = getTargetSum(cat);
+                        const actual = getActualSum(cat, m.id);
+                        const detailsSum = getActualDetailsSum(cat, m.id);
+                        const hasDetails = detailsSum > 0;
+                        const mainValue = state.months[m.id]?.[`__main_${cat.id}`] || '';
+                        
+                        return (
+                          <td key={`${cat.id}-${m.id}`} colSpan={2} style={{ padding: 0, borderRight: '1px solid var(--border)' }}>
+                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', height: '100%' }}>
+                              <div style={{ padding: '0.8rem 0.5rem', textAlign: 'center', fontSize: '0.95rem', color: 'var(--text-secondary)', borderRight: isEn ? '1px dashed var(--border)' : 'none', borderLeft: isEn ? 'none' : '1px dashed var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                {formatCurrency(target, '')}
+                              </div>
+                              <div style={{ padding: '0.4rem', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                {hasDetails ? (
+                                   <div style={{ width: '100%', padding: '0.4rem', background: cat.isIncome ? 'rgba(16, 185, 129, 0.15)' : 'rgba(239, 68, 68, 0.15)', borderRadius: '4px', textAlign: 'center', color: 'var(--text-primary)', fontSize: '0.95rem', fontWeight: 'bold' }}>
+                                     {formatCurrency(actual, '')}
+                                   </div>
+                                ) : (
+                                   <input 
+                                     type="number" min="0"
+                                     placeholder={actual === 0 ? '0' : ''}
+                                     value={mainValue}
+                                     onChange={(e) => handleActualChange(m.id, `__main_${cat.id}`, e.target.value)}
+                                     style={{ 
+                                       width: '100%', padding: '0.4rem', 
+                                       background: actual > 0 ? (cat.isIncome ? 'rgba(16, 185, 129, 0.15)' : 'rgba(239, 68, 68, 0.15)') : 'rgba(255,255,255,0.03)', 
+                                       border: `1px solid ${actual > 0 ? (cat.isIncome ? 'rgba(16, 185, 129, 0.4)' : 'rgba(239, 68, 68, 0.4)') : 'var(--border)'}`, 
+                                       borderRadius: '4px', textAlign: 'center', color: 'var(--text-primary)', outline: 'none', fontSize: '0.95rem'
+                                     }} 
+                                   />
+                                )}
+                              </div>
+                            </div>
+                          </td>
+                        );
+                      })}
+                    </tr>
+
+                    {/* DETAILED ROWS */}
+                    {isExpanded && cat.fields.map(field => {
+                      const target = targets[field] || 0;
+                      return (
+                        <tr key={field} style={{ borderBottom: '1px dashed rgba(255,255,255,0.05)', background: 'rgba(0,0,0,0.1)' }}>
+                          <td style={{ position: 'sticky', left: 0, zIndex: 10, background: 'var(--bg-card)', borderRight: '2px solid var(--border)', padding: '0.6rem 1rem', paddingLeft: isEn ? '3rem' : '1rem', paddingRight: isEn ? '1rem' : '3rem', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+                            ↳ {isEn ? EN_FIELD_NAMES[field] || field : AR_FIELD_NAMES[field] || field}
+                          </td>
+                          {MONTHS.map(m => {
+                             const actual = state.months[m.id]?.[field] || 0;
+                             return (
+                               <td key={`${field}-${m.id}`} colSpan={2} style={{ padding: 0, borderRight: '1px solid var(--border)' }}>
+                                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', height: '100%' }}>
+                                    <div style={{ padding: '0.5rem', textAlign: 'center', fontSize: '0.8rem', color: 'var(--text-muted)', borderRight: isEn ? '1px dashed rgba(255,255,255,0.05)' : 'none', borderLeft: isEn ? 'none' : '1px dashed rgba(255,255,255,0.05)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                      {target > 0 ? formatCurrency(target, '') : '-'}
+                                    </div>
+                                    <div style={{ padding: '0.3rem', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                      <input 
+                                        type="number" min="0"
+                                        placeholder="0"
+                                        value={actual === 0 ? '' : actual}
+                                        onChange={(e) => handleActualChange(m.id, field, e.target.value)}
+                                        style={{ width: '100%', padding: '0.3rem', background: 'transparent', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '4px', textAlign: 'center', color: 'var(--text-primary)', fontSize: '0.85rem' }} 
+                                      />
+                                    </div>
+                                 </div>
+                               </td>
+                             )
+                          })}
+                        </tr>
+                      );
+                    })}
+
+                    {/* CUSTOM DETAILS */}
+                    {isExpanded && customItems.map(cItem => {
+                      const fieldKey = `custom_${cItem.id}`;
+                      const target = Number(cItem.impValue) || 0;
+                      return (
+                        <tr key={fieldKey} style={{ borderBottom: '1px dashed rgba(255,255,255,0.05)', background: 'rgba(0,0,0,0.1)' }}>
+                          <td style={{ position: 'sticky', left: 0, zIndex: 10, background: 'var(--bg-card)', borderRight: '2px solid var(--border)', padding: '0.6rem 1rem', paddingLeft: isEn ? '3rem' : '1rem', paddingRight: isEn ? '1rem' : '3rem', fontSize: '0.85rem', color: 'var(--accent-dash)' }}>
+                            ✨ {cItem.label || (isEn ? 'Custom Item' : 'بند مخصص')}
+                          </td>
+                          {MONTHS.map(m => {
+                             const actual = state.months[m.id]?.[fieldKey] || 0;
+                             return (
+                               <td key={`${fieldKey}-${m.id}`} colSpan={2} style={{ padding: 0, borderRight: '1px solid var(--border)' }}>
+                                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', height: '100%' }}>
+                                    <div style={{ padding: '0.5rem', textAlign: 'center', fontSize: '0.8rem', color: 'var(--text-muted)', borderRight: isEn ? '1px dashed rgba(255,255,255,0.05)' : 'none', borderLeft: isEn ? 'none' : '1px dashed rgba(255,255,255,0.05)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                      {target > 0 ? formatCurrency(target, '') : '-'}
+                                    </div>
+                                    <div style={{ padding: '0.3rem', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                      <input 
+                                        type="number" min="0"
+                                        placeholder="0"
+                                        value={actual === 0 ? '' : actual}
+                                        onChange={(e) => handleActualChange(m.id, fieldKey, e.target.value)}
+                                        style={{ width: '100%', padding: '0.3rem', background: 'transparent', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '4px', textAlign: 'center', color: 'var(--text-primary)', fontSize: '0.85rem' }} 
+                                      />
+                                    </div>
+                                 </div>
+                               </td>
+                             )
+                          })}
+                        </tr>
+                      )
+                    })}
+                  </React.Fragment>
+                );
+              })}
+            </tbody>
+            {/* FOOTER TOTALS */}
+            <tfoot>
+              <tr style={{ background: 'var(--bg-secondary)', borderTop: '2px solid var(--border)' }}>
+                <td style={{ position: 'sticky', left: 0, zIndex: 10, background: 'var(--bg-secondary)', borderRight: '2px solid var(--border)', padding: '1rem', fontWeight: 'bold', color: 'var(--text-primary)' }}>
+                  {isEn ? 'Net Savings / Month' : 'صافي الادخار / الشهر'}
+                </td>
+                {MONTHS.map(m => {
+                  let mTargetIncome = 0; let mTargetExpense = 0;
+                  let mActualIncome = 0; let mActualExpense = 0;
+                  
+                  CATEGORIES.forEach(cat => {
+                    if (cat.isIncome) {
+                      mTargetIncome += getTargetSum(cat);
+                      mActualIncome += getActualSum(cat, m.id);
+                    } else {
+                      mTargetExpense += getTargetSum(cat);
+                      mActualExpense += getActualSum(cat, m.id);
+                    }
+                  });
+
+                  const mTargetNet = mTargetIncome - mTargetExpense;
+                  const mActualNet = isMonthLogged(m.id) ? (mActualIncome - mActualExpense) : 0;
+                  const isLogged = isMonthLogged(m.id);
+
+                  return (
+                    <td key={`total-${m.id}`} colSpan={2} style={{ padding: 0, borderRight: '1px solid var(--border)' }}>
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', height: '100%' }}>
+                        <div style={{ padding: '1rem 0.5rem', textAlign: 'center', fontSize: '0.95rem', color: mTargetNet >= 0 ? 'var(--accent-save)' : 'var(--danger)', fontWeight: 'bold', borderRight: isEn ? '1px solid var(--border)' : 'none', borderLeft: isEn ? 'none' : '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                          {formatCurrency(mTargetNet, '')}
+                        </div>
+                        <div style={{ padding: '1rem 0.5rem', textAlign: 'center', fontSize: '1rem', color: isLogged ? (mActualNet >= 0 ? 'var(--accent-save)' : 'var(--danger)') : 'var(--text-muted)', fontWeight: 'bold', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                          {isLogged ? formatCurrency(mActualNet, '') : '-'}
                         </div>
                       </div>
-                    ))}
-                    <div style={{ borderTop: '1px solid rgba(239, 68, 68, 0.2)', paddingTop: '4px', marginTop: '4px', display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', fontWeight: 'bold', color: 'var(--danger)' }}>
-                      <span>{isEn ? 'Total Expenses:' : 'الإجمالي الكلي:'}</span>
-                      <span>{formatCurrency(currentMonthData.totalActualExpense, '')}</span>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            <div style={{ textAlign: 'center', background: currentNetVar >= 0 ? 'rgba(16, 185, 129, 0.1)' : 'rgba(239, 68, 68, 0.1)', padding: '2rem', borderRadius: '12px', border: `1px solid ${currentNetVar >= 0 ? 'var(--accent-green)' : 'var(--danger)'}` }}>
-               <h4 style={{ margin: 0, marginBottom: '0.5rem', fontSize: '1.2rem', color: currentNetVar >= 0 ? 'var(--accent-green)' : 'var(--danger)' }}>
-                 {isEn ? 'Net Monthly Variance' : 'المحصلة النهائية لانحراف الميزانية (Variance)'}
-               </h4>
-               <div style={{ fontSize: '3rem', fontWeight: 'bold', color: currentNetVar >= 0 ? 'var(--text-primary)' : 'var(--danger)' }}>
-                  {currentNetVar > 0 ? '+' : ''}{formatCurrency(currentNetVar, settings.currencySymbol)}
-               </div>
-               <p style={{ marginTop: '0.5rem', color: 'var(--text-secondary)' }}>
-                 {currentNetVar >= 0 
-                   ? (isEn ? 'Excellent! 🎉 You saved money or earned more than expected.' : 'عمل ممتاز! 🎉 أنت تدخر وتقوم بتحسين خطتك (فائض).') 
-                   : (isEn ? 'Warning ⚠️ You spent more than expected! Review this month.' : 'تحذير ⚠️ أنت تصرف أكثر مما خططت له (عجز)! راجع مصروفات هذا الشهر.')}
-               </p>
-            </div>
-            
-          </div>
-
-          {/* RIGHT: MONTHS NAVIGATION GRID */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.5rem', alignContent: 'start' }}>
-            {MONTHS.map(m => {
-               const varScore = calcNetVariance(m.id);
-               const isEdited = state.months[m.id] !== undefined;
-               return (
-                 <button 
-                  key={m.id}
-                  onClick={() => setActiveMonth(m.id)}
-                  style={{
-                    background: activeMonth === m.id ? 'var(--accent-dash)' : 'var(--glass-bg)',
-                    border: `1px solid ${isEdited ? (varScore >= 0 ? 'var(--accent-green)' : 'var(--danger)') : 'var(--border)'}`,
-                    borderRadius: '8px',
-                    padding: '1rem 0.5rem',
-                    color: activeMonth === m.id ? '#fff' : 'var(--text-primary)',
-                    cursor: 'pointer',
-                    transition: 'all 0.2s',
-                    position: 'relative',
-                    overflow: 'hidden'
-                  }}
-                 >
-                    <div style={{ fontSize: '1rem', fontWeight: 'bold' }}>{isEn ? m.en : m.name}</div>
-                    {isEdited && (
-                      <div style={{ fontSize: '0.75rem', marginTop: '0.3rem', color: varScore >= 0 ? (activeMonth===m.id?'#fff':'var(--accent-green)') : (activeMonth===m.id?'#fff':'var(--danger)') }}>
-                        {varScore > 0 ? '+' : ''}{formatCurrency(varScore, '')}
-                      </div>
-                    )}
-                    {!isEdited && (
-                       <div style={{ fontSize: '0.75rem', marginTop: '0.3rem', color: 'var(--text-secondary)' }}>--</div>
-                    )}
-                 </button>
-               )
-            })}
-          </div>
-
+                    </td>
+                  )
+                })}
+              </tr>
+            </tfoot>
+          </table>
         </div>
-        </div>
+
       </div>
-
-      {/* Emergency Expense Dialog */}
-      {showCustomExpDialog && (
-        <div style={{
-          position: 'fixed', top: 0, left: 0, width: '100%', height: '100%',
-          background: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999
-        }}>
-          <div className="glass-panel animate-fade-in-up" style={{ padding: '2rem', maxWidth: '400px', width: '90%', textAlign: isEn ? 'left' : 'right' }}>
-            <h3 style={{ marginBottom: '1rem', color: 'var(--danger)' }}>
-              {isEn ? 'Add Emergency Expense' : 'إضافة بند طارئ جديد'}
-            </h3>
-            
-            <div style={{ marginBottom: '1rem' }}>
-              <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>{isEn ? 'Expense Name (e.g. Car Fix)' : 'اسم البند (مثل: تصليح سيارة)'}</label>
-              <input 
-                type="text" 
-                className="input-field" 
-                value={customExpName} 
-                onChange={(e) => setCustomExpName(e.target.value)} 
-                placeholder={isEn ? 'Name...' : 'الاسم...'}
-              />
-            </div>
-            
-            <div style={{ marginBottom: '2rem' }}>
-              <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>{isEn ? 'Amount' : 'المبلغ'}</label>
-              <input 
-                type="number" min="0" 
-                className="input-field" 
-                value={customExpAmount} 
-                onChange={(e) => setCustomExpAmount(e.target.value)} 
-                placeholder="0"
-              />
-            </div>
-
-            <div style={{ display: 'flex', gap: '1rem', justifyContent: 'flex-end' }}>
-              <button onClick={() => setShowCustomExpDialog(false)} className="btn btn-secondary">
-                {isEn ? 'Cancel' : 'إلغاء'}
-              </button>
-              <button onClick={handleAddCustomExp} className="btn btn-primary" style={{ background: 'var(--danger)', borderColor: 'var(--danger)' }} disabled={!customExpName || !customExpAmount}>
-                {isEn ? 'Add Expense' : 'إضافة المصروف'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-    </>
+    </div>
   );
 }
-

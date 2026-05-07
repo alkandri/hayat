@@ -1,5 +1,6 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useEffect } from 'react';
 import { setFinanceLang } from '../utils/financeMath';
+import { useLocalStorage } from '../hooks/useLocalStorage';
 
 const LanguageContext = createContext();
 
@@ -91,12 +92,9 @@ const translations = {
 };
 
 export const LanguageProvider = ({ children }) => {
-  const [lang, setLang] = useState(() => {
-    return localStorage.getItem('finance_app_lang') || 'ar';
-  });
+  const [lang, setLang] = useLocalStorage('finance_app_lang', 'ar');
 
   useEffect(() => {
-    localStorage.setItem('finance_app_lang', lang);
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
     document.documentElement.lang = lang;
     setFinanceLang(lang);

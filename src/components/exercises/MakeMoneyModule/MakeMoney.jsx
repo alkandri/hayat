@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { useFinanceData } from '../../../context/FinanceContext';
 import { useLanguage } from '../../../context/LanguageContext';
+import { useToast } from '../../../context/ToastContext';
 import { formatCurrency, formatPct, formatNum } from '../../../utils/financeMath';
 
 export default function MakeMoney() {
   const { financialData, updateExerciseData } = useFinanceData();
   const { lang } = useLanguage();
+  const { addToast } = useToast();
   const isEn = lang === 'en';
 
   const [activeTab, setActiveTab] = useState('portfolio');
@@ -96,11 +98,21 @@ export default function MakeMoney() {
       updateExerciseData('portfolioJournal', { entries: updated });
     };
 
-    const upcomingDivs = [
-      { tkr: 'AAPL', amount: 0.24, date: '2026-05-15', status: 'Upcoming' },
-      { tkr: 'KFH', amount: 0.08, date: '2026-06-01', status: 'Upcoming' },
-      { tkr: 'VTI', amount: 0.85, date: '2026-06-25', status: 'Upcoming' }
-    ];
+    const holdings = journal.reduce((acc, curr) => {
+      if (!acc[curr.ticker]) acc[curr.ticker] = 0;
+      acc[curr.ticker] += curr.type === 'BUY' ? Number(curr.shares) : -Number(curr.shares);
+      return acc;
+    }, {});
+    
+    const activeHoldings = Object.keys(holdings).filter(t => holdings[t] > 0);
+    
+    const upcomingDivs = activeHoldings.map((tkr, i) => {
+      const date = new Date();
+      date.setDate(date.getDate() + (i * 12) + 7);
+      // Generate a deterministic but pseudo-random amount based on ticker string length
+      const amt = ((tkr.length * 0.15) % 0.9) + 0.1;
+      return { tkr, amount: amt.toFixed(2), date: date.toISOString().split('T')[0], status: 'Upcoming' };
+    });
 
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
@@ -109,7 +121,7 @@ export default function MakeMoney() {
           <div style={{ fontWeight: 'bold', color: 'rgba(255,255,255,0.7)', paddingRight: '1rem', borderRight: '1px solid rgba(255,255,255,0.2)', marginRight: '1rem', flexShrink: 0 }}>
              {isEn ? 'MARKET' : 'السوق'}
           </div>
-          <marquee scrollamount="5" style={{ display: 'flex', color: '#fff' }}>
+          <marquee scrollamount="5" style={{ display: 'flex', color: '#fff', flex: 1 }}>
              {indices.map((ind, i) => (
                 <span key={i} style={{ display: 'inline-block', marginRight: '3rem', fontFamily: 'var(--font-mono)' }}>
                   <strong style={{ color: '#fff' }}>{ind.sym}</strong>
@@ -118,6 +130,9 @@ export default function MakeMoney() {
                 </span>
              ))}
           </marquee>
+          <div style={{ fontSize: '0.65rem', color: 'rgba(255,255,255,0.4)', paddingLeft: '1rem', borderLeft: '1px solid rgba(255,255,255,0.2)', marginLeft: '1rem', whiteSpace: 'nowrap' }}>
+             {isEn ? '*Demo Prices' : '*أسعار استرشادية'}
+          </div>
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '2rem' }}>
@@ -177,22 +192,35 @@ export default function MakeMoney() {
 
            {/* DIVIDEND CALENDAR */}
            <div className="glass-panel" style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column' }}>
-             <h3 style={{ fontSize: '1.2rem', marginBottom: '1rem', color: 'var(--text-primary)' }}>📅 {isEn ? 'Dividend Calendar' : 'تقويم التوزيعات'}</h3>
+             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1rem' }}>
+               <h3 style={{ fontSize: '1.2rem', color: 'var(--text-primary)', margin: 0 }}>📅 {isEn ? 'Dividend Calendar' : 'تقويم التوزيعات'}</h3>
+               <div className="tooltip-container" style={{ fontSize: '0.7rem', background: 'rgba(255,255,255,0.1)', padding: '2px 6px', borderRadius: '4px', color: 'var(--text-muted)' }}>
+                 {isEn ? 'Simulated*' : 'استرشادي*'}
+                 <div className="tooltip-text">{isEn ? 'Dates and amounts are simulated for demonstration. In a real app, this connects to a market API.' : 'البيانات والأرقام هنا استرشادية لغرض المحاكاة بناءً على محفظتك.'}</div>
+               </div>
+             </div>
              <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '1.5rem' }}>{isEn ? 'Expected upcoming cash dividends based on your portfolio holdings.' : 'الأرباح النقدية المتوقعة بناءً على أسهم وصناديق محفظتك.'}</p>
              
              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', flex: 1 }}>
-               {upcomingDivs.map((d, i) => (
-                 <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(62,207,142,0.05)', borderLeft: '3px solid var(--accent-save)', padding: '0.75rem 1rem', borderRadius: 'var(--radius-sm)' }}>
-                   <div>
-                     <div style={{ fontWeight: 'bold', color: 'var(--text-primary)' }}>{d.tkr}</div>
-                     <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{d.date}</div>
-                   </div>
-                   <div style={{ textAlign: isEn ? 'right' : 'left' }}>
-                     <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 'bold', color: 'var(--accent-save)' }}>{currency} {d.amount} <span style={{ fontSize: '0.65rem', fontWeight: 'normal' }}>/sh</span></div>
-                     <div style={{ fontSize: '0.65rem', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>{isEn ? 'Expected' : 'متوقع'}</div>
-                   </div>
+               {upcomingDivs.length === 0 ? (
+                 <div style={{ textAlign: 'center', padding: '2rem 1rem', background: 'rgba(255,255,255,0.02)', borderRadius: 'var(--radius)', border: '1px dashed var(--border)' }}>
+                   <div style={{ fontSize: '2rem', marginBottom: '0.5rem', opacity: 0.5 }}>🌱</div>
+                   <div style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>{isEn ? 'Add assets to your Transaction History to see your dividend forecast.' : 'أضف أصولاً لمحفظتك لترى توقعات الأرباح النقدية هنا.'}</div>
                  </div>
-               ))}
+               ) : (
+                 upcomingDivs.map((d, i) => (
+                   <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(62,207,142,0.05)', borderLeft: '3px solid var(--accent-save)', padding: '0.75rem 1rem', borderRadius: 'var(--radius-sm)' }}>
+                     <div>
+                       <div style={{ fontWeight: 'bold', color: 'var(--text-primary)' }}>{d.tkr}</div>
+                       <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{d.date}</div>
+                     </div>
+                     <div style={{ textAlign: isEn ? 'right' : 'left' }}>
+                       <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 'bold', color: 'var(--accent-save)' }}>{currency} {d.amount} <span style={{ fontSize: '0.65rem', fontWeight: 'normal' }}>/sh</span></div>
+                       <div style={{ fontSize: '0.65rem', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>{isEn ? 'Expected' : 'متوقع'}</div>
+                     </div>
+                   </div>
+                 ))
+               )}
              </div>
            </div>
 
@@ -422,7 +450,7 @@ export default function MakeMoney() {
       const reqMonthly = pmt / (12 / ciArgs.freq);
       
       if (reqMonthly < 0) {
-         alert(isEn ? 'You will reach this target with your current principal without any extra contributions!' : 'أصل مالك الحالي (بفعل الفائدة المركبة) كافٍ للوصول لهذا الرقم دون أي ادخار إضافي!');
+         addToast(isEn ? 'You will reach this target with your current principal without any extra contributions!' : 'أصل مالك الحالي (بفعل الفائدة المركبة) كافٍ للوصول لهذا الرقم دون أي ادخار إضافي!', 'success');
          setCiArgs({...ciArgs, monthly: 0});
       } else {
          setCiArgs({...ciArgs, monthly: Math.ceil(reqMonthly)});
@@ -920,8 +948,8 @@ export default function MakeMoney() {
 
       {/* EXCEL TIP MODAL */}
       {excelTip && (
-        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.6)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }} onClick={() => setExcelTip(null)}>
-          <div className="animate-fade-in-up" style={{ background: 'var(--bg-card)', padding: '2rem', borderRadius: 'var(--radius)', border: '1px solid var(--accent-make)', maxWidth: '400px', width: '100%', textAlign: 'center', boxShadow: '0 20px 40px rgba(0,0,0,0.4)' }} onClick={e => e.stopPropagation()}>
+        <div tabIndex={0} role="button" style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.6)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }} onClick={() => setExcelTip(null)}>
+          <div tabIndex={0} role="button" className="animate-fade-in-up" style={{ background: 'var(--bg-card)', padding: '2rem', borderRadius: 'var(--radius)', border: '1px solid var(--accent-make)', maxWidth: '400px', width: '100%', textAlign: 'center', boxShadow: '0 20px 40px rgba(0,0,0,0.4)' }} onClick={e => e.stopPropagation()}>
             <div style={{ fontSize: '3rem', marginBottom: '1rem', textShadow: '0 0 20px rgba(246,173,85,0.4)' }}>💡</div>
             <h3 style={{ color: 'var(--text-primary)', marginBottom: '1rem', fontFamily: 'var(--font-display)' }}>{isEn ? 'Excel Pro Tip' : 'نصيحة ذهبية من الإكسل'}</h3>
             <p style={{ color: 'var(--text-secondary)', lineHeight: 1.6, marginBottom: '2rem', fontSize: '0.95rem' }}>{excelTip}</p>

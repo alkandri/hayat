@@ -1,19 +1,32 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import Onboarding from './components/Onboarding';
 import MainLayout from './components/layout/MainLayout';
-import { useFinanceData, EMPTY_DATA, DEMO_DATA } from './context/FinanceContext';
+import { useFinanceData, EMPTY_DATA, DEMO_DATA, getDemoData } from './context/FinanceContext';
 import { useLanguage } from './context/LanguageContext';
 import { useTheme } from './context/ThemeContext';
+import { useAuth } from './context/AuthContext';
+import { useToast } from './context/ToastContext';
 import './index.css';
 
 function App() {
-  const [userName, setUserName] = useLocalStorage('finance_app_userName', '');
-  const [navMode, setNavMode] = useLocalStorage('finance_app_navMode', null);
+  const { currentUser, logout, register, login } = useAuth();
+  const userName = currentUser?.name || '';
+  const [navMode, setNavMode] = useLocalStorage(currentUser ? `finance_app_navMode_${currentUser.name}` : 'finance_app_navMode', null);
+  const navigate = useNavigate();
+  const location = useLocation();
   const [showConfirm, setShowConfirm] = useState(false);
+  
+  // Scroll to top on route changes for better UX
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [location.pathname]);
   const { financialData, updateExerciseData } = useFinanceData();
   const { lang, toggleLanguage } = useLanguage();
   const { theme, toggleTheme } = useTheme();
+  const { addToast } = useToast();
+  const isEn = lang === 'en';
   
   const handleStartJourney = () => {
     setShowConfirm(true);
@@ -21,29 +34,39 @@ function App() {
 
   const confirmStartJourney = () => {
     window.localStorage.clear();
-    window.location.href = '/';
+    window.location.reload();
   };
 
   const handleStartDemo = () => {
-    window.localStorage.setItem('finance_app_data', JSON.stringify(DEMO_DATA));
-    window.localStorage.setItem('finance_app_userName', JSON.stringify('مستخدم تجريبي'));
+    const demoData = getDemoData(lang);
+    const demoName = lang === 'en' ? 'Hamad (Demo)' : 'حمد (تجريبي)';
+    window.localStorage.setItem('finance_app_data_guest', JSON.stringify(demoData));
+    window.localStorage.setItem('finance_app_userName', JSON.stringify(demoName));
     window.localStorage.setItem('finance_app_navMode', JSON.stringify('sidebar'));
     window.location.reload();
   };
 
-  const handleRegistration = ({ name, email }) => {
-    setUserName(name);
-    setNavMode('sidebar'); // Auto skip navigation selection
-    // Update the base settings with the registration data
-    updateExerciseData('settings', { 
-        ...financialData?.settings, 
-        firstName: name, 
-        email: email 
-    });
-    // Dispatch an event to navigate to Settings
-    setTimeout(() => {
-      window.dispatchEvent(new CustomEvent('navigate', { detail: 102 }));
-    }, 100);
+  const handleRegistration = ({ name, email, isNew }) => {
+    if (isNew) {
+      try {
+        register({ name, email });
+        setNavMode('sidebar'); // Auto skip navigation selection
+        // Update the base settings with the registration data
+        updateExerciseData('settings', { 
+            ...financialData?.settings, 
+            firstName: name, 
+            email: email 
+        });
+        // Dispatch an event to navigate to Settings
+        setTimeout(() => {
+          navigate('/settings');
+        }, 100);
+      } catch (e) {
+        addToast(e.message, 'error');
+      }
+    } else {
+      login(name);
+    }
   };
 
   const renderContent = () => {
@@ -65,23 +88,26 @@ function App() {
           flexDirection: lang === 'en' ? 'row-reverse' : 'row'
         }}>
           <h2 style={{ fontSize: '1.25rem', color: 'var(--accent-green)' }}>
-            {lang === 'en' ? `Welcome, ${userName}` : `أهلاً، ${userName}`}
+            {lang === 'en' ? `Welcome, ${userName === 'حمد (تجريبي)' || userName === 'مستخدم تجريبي' || userName === 'Demo User' || userName === 'Hamad (Demo)' ? 'Hamad (Demo)' : userName}` : `أهلاً، ${userName === 'Hamad (Demo)' || userName === 'مستخدم تجريبي' || userName === 'Demo User' || userName === 'حمد (تجريبي)' ? 'حمد (تجريبي)' : userName}`}
           </h2>
           <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-            <button onClick={() => window.dispatchEvent(new CustomEvent('open-settings'))} className="btn btn-secondary" style={{ padding: '0.4rem', fontSize: '1.2rem', borderRadius: '50%', width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center' }} title={lang === 'en' ? "Settings" : "الإعدادات"}>
+            <button aria-label={lang === 'en' ? "Settings" : "الإعدادات"} onClick={() => navigate('/settings')} className="btn btn-secondary" style={{ padding: '0.4rem', fontSize: '1.2rem', borderRadius: '50%', width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center' }} title={lang === 'en' ? "Settings" : "الإعدادات"}>
               ⚙️
             </button>
-            <button onClick={toggleTheme} className="btn btn-secondary" style={{ padding: '0.4rem 1rem', fontSize: '1rem', border: '1px solid var(--border)' }}>
+            <button aria-label={lang === 'en' ? "Toggle Theme" : "تبديل المظهر"} onClick={toggleTheme} className="btn btn-secondary" style={{ padding: '0.4rem 1rem', fontSize: '1rem', border: '1px solid var(--border)' }}>
               {theme === 'dark' ? '☀️' : '🌙'}
             </button>
-            <button onClick={toggleLanguage} className="btn btn-secondary" style={{ padding: '0.4rem 1rem', fontSize: '0.85rem' }}>
+            <button aria-label={lang === 'en' ? "Change Language" : "تغيير اللغة"} onClick={toggleLanguage} className="btn btn-secondary" style={{ padding: '0.4rem 1rem', fontSize: '0.85rem' }}>
               {lang === 'ar' ? 'English 🌐' : 'العربية 🌐'}
             </button>
-            {(userName === 'مستخدم تجريبي' || userName === 'Demo User') && (
+            {(userName === 'مستخدم تجريبي' || userName === 'Demo User' || userName === 'حمد (تجريبي)' || userName === 'Hamad (Demo)') && (
               <button onClick={handleStartJourney} className="btn btn-primary" style={{ padding: '0.4rem 1rem', fontSize: '0.85rem', background: 'var(--accent-gold)', borderColor: 'var(--accent-gold)' }}>
                  {lang === 'en' ? '🚀 Start My Journey' : '🚀 بدء رحلتي الحقيقية'}
               </button>
             )}
+            <button onClick={logout} className="btn btn-secondary" style={{ padding: '0.4rem 1rem', fontSize: '0.85rem', color: 'var(--accent-red)', borderColor: 'var(--accent-red)' }} title={lang === 'en' ? "Logout" : "تسجيل الخروج"}>
+              {lang === 'en' ? 'Logout' : 'خروج'}
+            </button>
           </div>
         </header>
       )}

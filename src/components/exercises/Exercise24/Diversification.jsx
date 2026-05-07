@@ -1,21 +1,12 @@
 import { useState, useEffect } from 'react';
 import { useFinanceData } from '../../../context/FinanceContext';
-
-const DIVERSIFICATION_RULES = [
-  { id: 'r1', text: 'لا أمتلك أكثر من 5% من محفظتي في سهم شركة واحدة، لتجنب خطر إفلاس السهم.' },
-  { id: 'r2', text: 'لا أمتلك أكثر من 15% إلى 20% في قطاع واحد (مثال: قطاع التكنولوجيا أو البنوك).' },
-  { id: 'r3', text: 'أمتلك صناديق سندات (Bonds) بنسبة كافية تحمي محفظتي عند انهيار سوق الأسهم.' },
-  { id: 'r4', text: 'لدي تنوع دولي وجغرافي ولا أضع كامل استثماري في دولة أو اقتصاد واحد.' },
-  { id: 'r5', text: 'خصصت جزءاً للحماية من التضخم (Commodities أو REITs).' },
-  { id: 'r6', text: 'أموالي المستثمرة هي أموال فائضة ولن أحتاج لبيعها خلال الـ 3 إلى 5 سنوات القادمة.' },
-  { id: 'r7', text: 'أمتلك مزيجاً صحياً بين "أسهم القيمة" المستقرة و"أسهم النمو" السريعة.' },
-  { id: 'r8', text: 'حجم الكاش (النقد) لدي كافٍ لاقتناص الفرص عند انهيار الأسواق (لا أستثمر 100% دوماً).' },
-  { id: 'r9', text: 'أراجع أوزان محفظتي (Rebalancing) مرة سنوياً على الأقل لإعادتها للنسب المستهدفة.' },
-  { id: 'r10', text: 'أسعى للاستثمار في الصناديق المتداولة (ETFs) ذات الرسوم الإدارية المنخفضة وأتجنب الصناديق المشتركة باهظة التكاليف.' },
-];
+import { useLanguage } from '../../../context/LanguageContext';
 
 export default function Diversification() {
   const { financialData, updateExerciseData } = useFinanceData();
+  const { lang } = useLanguage();
+  const isEn = lang === 'en';
+
   const initialData = financialData?.diversificationRadar || {
     allocations: { stocks: 60, bonds: 20, reits: 10, commodities: 5, cash: 5 },
     rules: { r1: false, r2: false, r3: false, r4: false, r5: false, r6: false, r7: false, r8: false, r9: false, r10: false }
@@ -44,45 +35,61 @@ export default function Diversification() {
   const scorePercentage = (checkedRulesCount / 10) * 100;
   
   let scoreColor = 'var(--accent-red)';
-  let scoreBadge = 'مخاطرة عالية جداً 🔴';
+  let scoreBadge = isEn ? 'Very High Risk 🔴' : 'مخاطرة عالية جداً 🔴';
   if (scorePercentage >= 80) {
     scoreColor = 'var(--accent-green)';
-    scoreBadge = 'محفظة حصينة 🟢';
+    scoreBadge = isEn ? 'Bulletproof Portfolio 🟢' : 'محفظة حصينة 🟢';
   } else if (scorePercentage >= 50) {
     scoreColor = 'var(--accent-gold)';
-    scoreBadge = 'تنويع مقبول 🟡';
+    scoreBadge = isEn ? 'Acceptable Diversification 🟡' : 'تنويع مقبول 🟡';
   }
 
+  const diversificationRules = [
+    { id: 'r1', text: isEn ? 'I hold no more than 5% in any single stock to avoid bankruptcy ruin.' : 'لا أمتلك أكثر من 5% من محفظتي في سهم شركة واحدة، لتجنب خطر إفلاس السهم.' },
+    { id: 'r2', text: isEn ? 'I hold no more than 15-20% in any single sector (e.g., Tech or Banking).' : 'لا أمتلك أكثر من 15% إلى 20% في قطاع واحد (مثال: قطاع التكنولوجيا أو البنوك).' },
+    { id: 'r3', text: isEn ? 'I hold enough bonds to protect my portfolio during stock market crashes.' : 'أمتلك صناديق سندات (Bonds) بنسبة كافية تحمي محفظتي عند انهيار سوق الأسهم.' },
+    { id: 'r4', text: isEn ? 'I have international exposure and don’t bet everything on one country’s economy.' : 'لدي تنوع دولي وجغرافي ولا أضع كامل استثماري في دولة أو اقتصاد واحد.' },
+    { id: 'r5', text: isEn ? 'I allocated a portion to inflation hedges (Commodities or REITs).' : 'خصصت جزءاً للحماية من التضخم (Commodities أو REITs).' },
+    { id: 'r6', text: isEn ? 'My invested capital is surplus money I won’t need in the next 3-5 years.' : 'أموالي المستثمرة هي أموال فائضة ولن أحتاج لبيعها خلال الـ 3 إلى 5 سنوات القادمة.' },
+    { id: 'r7', text: isEn ? 'I maintain a healthy mix of stable Value stocks and rapid Growth stocks.' : 'أمتلك مزيجاً صحياً بين "أسهم القيمة" المستقرة و"أسهم النمو" السريعة.' },
+    { id: 'r8', text: isEn ? 'I hold sufficient cash reserves to seize opportunities during crashes.' : 'حجم الكاش (النقد) لدي كافٍ لاقتناص الفرص عند انهيار الأسواق (لا أستثمر 100% دوماً).' },
+    { id: 'r9', text: isEn ? 'I rebalance my portfolio at least once a year to restore target weights.' : 'أراجع أوزان محفظتي (Rebalancing) مرة سنوياً على الأقل لإعادتها للنسب المستهدفة.' },
+    { id: 'r10', text: isEn ? 'I invest in low-cost ETFs and avoid expensive mutual funds.' : 'أسعى للاستثمار في الصناديق المتداولة (ETFs) ذات الرسوم الإدارية المنخفضة وأتجنب الصناديق المشتركة باهظة التكاليف.' },
+  ];
+
   return (
-    <div className="center-content" style={{ paddingBottom: '4rem' }}>
-      <div className="animate-fade-in-up" style={{ width: '100%', maxWidth: '1000px', textAlign: 'right' }}>
+    <div className="center-content" style={{ paddingBottom: '4rem', direction: isEn ? 'ltr' : 'rtl' }}>
+      <div className="animate-fade-in-up" style={{ width: '100%', maxWidth: '1000px', textAlign: isEn ? 'left' : 'right' }}>
         
         <header style={{ marginBottom: '3rem', textAlign: 'center' }}>
-           <h2 style={{ fontSize: '2.5rem', color: 'var(--accent-primary)' }}>⚖️ رادار التنويع وإدارة المخاطر</h2>
+           <h2 style={{ fontSize: '2.5rem', color: 'var(--accent-primary)' }}>
+             {isEn ? '⚖️ Diversification & Risk Radar' : '⚖️ رادار التنويع وإدارة المخاطر'}
+           </h2>
            <p style={{ color: 'var(--text-secondary)', marginTop: '0.5rem', fontSize: '1.1rem', maxWidth: '800px', margin: 'auto' }}>
-            مهما كانت مهاراتك في اختيار الأصول ممتازة، إذا اختلّت نسب التنويع ستفقد ثروتك. 
-            ضع توزيع محفظتك النموذجي هنا واجتز اختبار "القواعد الذهبية العشرة" لتحصل على رخصة المحفظة الحصينة.
+             {isEn 
+               ? 'No matter how great your stock picks are, terrible diversification will wipe you out. Enter your target allocation and pass the "10 Golden Rules" test for a bulletproof portfolio license.' 
+               : 'مهما كانت مهاراتك في اختيار الأصول ممتازة، إذا اختلّت نسب التنويع ستفقد ثروتك. ضع توزيع محفظتك النموذجي هنا واجتز اختبار "القواعد الذهبية العشرة" لتحصل على رخصة المحفظة الحصينة.'}
            </p>
         </header>
 
         {/* ALLOCATION PLANNER */}
         <div className="glass-panel" style={{ padding: '2rem', marginBottom: '3rem' }}>
            <h3 style={{ margin: 0, marginBottom: '1.5rem', color: 'var(--accent-gold)', display: 'flex', justifyContent: 'space-between' }}>
-             توزيع المحفظة النموذجي (Target Allocation)
+             {isEn ? 'Target Allocation Plan' : 'توزيع المحفظة النموذجي (Target Allocation)'}
              <span style={{ color: isAllocationValid ? 'var(--accent-green)' : 'var(--accent-red)' }}>
-               {totalAllocation}% {isAllocationValid ? '✔' : '⚠ يجب أن يكون المجموع 100%'}
+               {totalAllocation}% {isAllocationValid ? '✔' : (isEn ? '⚠ Must equal 100%' : '⚠ يجب أن يكون المجموع 100%')}
              </span>
            </h3>
 
            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '1rem' }}>
              {[
-               { id: 'stocks', label: 'الأسهم (Stocks)', color: 'var(--accent-blue)' },
-               { id: 'bonds', label: 'السندات (Bonds)', color: 'var(--accent-primary)' },
-               { id: 'reits', label: 'عقارات (REITs)', color: 'var(--accent-green)' },
-               { id: 'commodities', label: 'السلع (Commodities)', color: 'var(--accent-orange)' },
-               { id: 'cash', label: 'كاش (Cash)', color: 'var(--text-secondary)' },
+               { id: 'stocks', label: isEn ? 'Stocks' : 'الأسهم (Stocks)', color: 'var(--accent-blue)' },
+               { id: 'bonds', label: isEn ? 'Bonds' : 'السندات (Bonds)', color: 'var(--accent-primary)' },
+               { id: 'reits', label: isEn ? 'REITs' : 'عقارات (REITs)', color: 'var(--accent-green)' },
+               { id: 'commodities', label: isEn ? 'Commodities' : 'السلع (Commodities)', color: 'var(--accent-orange)' },
+               { id: 'cash', label: isEn ? 'Cash' : 'كاش (Cash)', color: 'var(--text-secondary)' },
              ].map(item => (
-                <div key={item.id} style={{ background: 'var(--bg-secondary)', padding: '1rem', borderRadius: '8px', borderRight: `4px solid ${item.color}` }}>
+                <div key={item.id} style={{ background: 'var(--bg-secondary)', padding: '1rem', borderRadius: '8px', borderLeft: isEn ? `4px solid ${item.color}` : 'none', borderRight: isEn ? 'none' : `4px solid ${item.color}` }}>
                   <label style={{ display: 'block', color: 'var(--text-primary)', fontSize: '0.9rem', marginBottom: '0.5rem' }}>{item.label}</label>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                     <input 
@@ -100,11 +107,13 @@ export default function Diversification() {
         </div>
 
         {/* 10 GOLDEN RULES RADAR */}
-        <div style={{ display: 'flex', gap: '2rem', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: '2rem', flexWrap: 'wrap', flexDirection: isEn ? 'row' : 'row' }}>
            <div className="glass-panel" style={{ flex: '1 1 500px', padding: '2rem' }}>
-              <h3 style={{ margin: 0, marginBottom: '1.5rem', color: 'var(--accent-primary)' }}>الوصايا العشر لإدارة المخاطر</h3>
+              <h3 style={{ margin: 0, marginBottom: '1.5rem', color: 'var(--accent-primary)' }}>
+                {isEn ? '10 Commandments of Risk Management' : 'الوصايا العشر لإدارة المخاطر'}
+              </h3>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                 {DIVERSIFICATION_RULES.map((rule, idx) => (
+                 {diversificationRules.map((rule, idx) => (
                     <label key={rule.id} style={{ display: 'flex', alignItems: 'flex-start', gap: '1rem', cursor: 'pointer', padding: '0.8rem', background: rules[rule.id] ? 'rgba(16, 185, 129, 0.1)' : 'var(--bg-secondary)', border: rules[rule.id] ? '1px solid var(--accent-green)' : '1px solid transparent', borderRadius: '8px', transition: 'all 0.2s' }}>
                        <input 
                          type="checkbox" 
@@ -113,7 +122,7 @@ export default function Diversification() {
                          style={{ marginTop: '0.3rem', transform: 'scale(1.2)', accentColor: 'var(--accent-green)' }}
                        />
                        <div style={{ flex: 1, color: rules[rule.id] ? 'var(--text-primary)' : 'var(--text-secondary)', fontSize: '0.95rem', lineHeight: '1.5' }}>
-                         <strong>القاعدة {idx + 1}: </strong> {rule.text}
+                         <strong>{isEn ? `Rule ${idx + 1}:` : `القاعدة ${idx + 1}:`} </strong> {rule.text}
                        </div>
                     </label>
                  ))}
@@ -123,7 +132,9 @@ export default function Diversification() {
            {/* SCORING HEALTH DASHBOARD */}
            <div style={{ flex: '1 1 300px', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
               <div className="glass-panel" style={{ padding: '2rem', textAlign: 'center', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
-                 <h4 style={{ color: 'var(--text-secondary)', marginBottom: '1rem' }}>علامة أمان المحفظة</h4>
+                 <h4 style={{ color: 'var(--text-secondary)', marginBottom: '1rem' }}>
+                   {isEn ? 'Portfolio Safety Score' : 'علامة أمان المحفظة'}
+                 </h4>
                  <div style={{ 
                    width: '150px', height: '150px', borderRadius: '50%', 
                    border: `10px solid ${scoreColor}`, display: 'flex', 
@@ -138,7 +149,9 @@ export default function Diversification() {
                    {scoreBadge}
                  </div>
                  <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginTop: '1rem', maxWidth: '250px' }}>
-                   تأكد من الالتزام بكافة القواعد قبل البدء بشراء أي أصل مالي للحفاظ على ثروتك.
+                   {isEn 
+                     ? 'Ensure you follow all rules before purchasing any asset to preserve your wealth.' 
+                     : 'تأكد من الالتزام بكافة القواعد قبل البدء بشراء أي أصل مالي للحفاظ على ثروتك.'}
                  </p>
               </div>
            </div>

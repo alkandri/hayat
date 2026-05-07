@@ -181,7 +181,7 @@ export default function PortfolioJournal() {
 
                      {/* Live Price Block */}
                      <div style={{ flex: '1 1 120px', background: 'rgba(0,0,0,0.2)', padding: '0.8rem', borderRadius: '12px', textAlign: 'center' }}>
-                        <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '0.2rem' }}>{isEn ? 'Live Price' : 'السعر المباشر'} <span style={{ color: 'var(--danger)', animation: 'pulse 2s infinite' }}>●</span></div>
+                        <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '0.2rem' }}>{isEn ? 'Current Price' : 'السعر الحالي'}</div>
                         <div style={{ fontFamily: 'var(--font-mono)', fontSize: '1.2rem', fontWeight: 'bold', transition: 'color 0.5s ease' }}>{formatCurrency(stock.currentPrice)}</div>
                      </div>
 
@@ -239,7 +239,7 @@ export default function PortfolioJournal() {
                         <input className="input-field" value={watch.ticker} onChange={e => handleChange('watchlist', watch.id, 'ticker', e.target.value.toUpperCase())} placeholder="TICKER" style={{ width: '120px', textTransform: 'uppercase', fontSize: '1.2rem', fontWeight: 'bold', padding: '0.5rem', background: 'transparent', border: 'none', borderBottom: '1px solid var(--border)', textAlign: isEn ? 'left' : 'right' }} />
                         
                         <div style={{ textAlign: 'center', background: 'rgba(0,0,0,0.3)', padding: '0.5rem 1rem', borderRadius: '12px' }}>
-                           <div style={{ fontSize: '0.65rem', color: 'var(--text-secondary)' }}>{isEn ? 'Live Price' : 'السعر المباشر'} <span style={{ color: 'var(--danger)', fontSize: '0.5rem', animation: 'pulse 2s infinite' }}>●</span></div>
+                           <div style={{ fontSize: '0.65rem', color: 'var(--text-secondary)' }}>{isEn ? 'Current Price' : 'السعر الحالي'}</div>
                            <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 'bold', fontSize: '1.1rem' }}>{formatCurrency(watch.currentPrice)}</div>
                         </div>
                      </div>

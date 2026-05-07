@@ -2,14 +2,6 @@ import { useState, useEffect } from 'react';
 import { useFinanceData } from '../../../context/FinanceContext';
 import { useLanguage } from '../../../context/LanguageContext';
 
-const METRICS = [
-  { key: 'divYield', label: 'العائد الموزع (%)', desc: 'يمثّل التوزيعات النقدية مقارنة بسعر السهم. يعبر عن الدخل الإضافي المستمر للسهم (مهم جداً في مدرسة القيمة).' },
-  { key: 'pb', label: 'مكرر القيمة الدفترية (P/B)', desc: 'السعر السوقي مقسوماً على القيمة المحاسبية (الدفترية). إذا كان أقل من 1 فهذا يعني أن السهم رخيص ومقوم بأقل من قيمته الحقيقية.' },
-  { key: 'peTrail', label: 'مكرر الأرباح التاريخي (Trailing P/E)', desc: 'السعر مقسوماً على أرباح السهم لآخر 12 شهراً. كم سنة تحتاج الشركة لترد للمستثمر أمواله من أرباحها؟ (الأقل أرخص).' },
-  { key: 'peFwd', label: 'مكرر الأرباح المستقبلي (Forward P/E)', desc: 'توقعات المكرر للـ 12 شهراً القادمة بناءً على توقعات المحللين لنمو الأرباح.' },
-  { key: 'growth', label: 'نسبة النمو المتوقعة (%)', desc: 'معدل النمو السنوي المتوقع لإيرادات وأرباح الشركة. المقياس الذهبي لمدرسة النمو هو شركات تنمو بأرقام مضاعفة.' }
-];
-
 const STOCK_DATABASE = {
   // Global Tech / Growth
   'AAPL': { name: 'Apple Inc.', divYield: 0.5, pb: 45.2, peTrail: 28.5, peFwd: 26.1, growth: 8.5 },
@@ -93,8 +85,6 @@ export default function StockValuations() {
         ...prev,
         [type]: prev[type].map(stock => {
            if (stock.id === id) {
-             // Only auto-fill if the user hasn't heavily customized it (optional logic),
-             // or just forcefully fill it to be helpful. 
              return { ...stock, ticker: ticker, ...STOCK_DATABASE[ticker] };
            }
            return stock;
@@ -120,30 +110,42 @@ export default function StockValuations() {
     }));
   };
 
-  // Calculate Average for a specific metric array
   const calcAvg = (stocks, key) => {
     const valid = stocks.map(s => Number(s[key])).filter(v => !isNaN(v) && v > 0);
     return valid.length ? (valid.reduce((a, b) => a + b, 0) / valid.length).toFixed(2) : '0.00';
   };
 
+  const metricsList = [
+    { key: 'divYield', label: isEn ? 'Dividend Yield (%)' : 'العائد الموزع (%)', desc: isEn ? 'Cash dividends relative to stock price. Represents continuous income (crucial in Value investing).' : 'يمثّل التوزيعات النقدية مقارنة بسعر السهم. يعبر عن الدخل الإضافي المستمر للسهم (مهم جداً في مدرسة القيمة).' },
+    { key: 'pb', label: isEn ? 'Price-to-Book (P/B)' : 'مكرر القيمة الدفترية (P/B)', desc: isEn ? 'Market price divided by book value. Under 1 often means undervalued.' : 'السعر السوقي مقسوماً على القيمة المحاسبية (الدفترية). إذا كان أقل من 1 فهذا يعني أن السهم رخيص ومقوم بأقل من قيمته الحقيقية.' },
+    { key: 'peTrail', label: isEn ? 'Trailing P/E' : 'مكرر الأرباح التاريخي (Trailing P/E)', desc: isEn ? 'Price divided by earnings over the last 12 months. Lower is generally cheaper.' : 'السعر مقسوماً على أرباح السهم لآخر 12 شهراً. كم سنة تحتاج الشركة لترد للمستثمر أمواله من أرباحها؟ (الأقل أرخص).' },
+    { key: 'peFwd', label: isEn ? 'Forward P/E' : 'مكرر الأرباح المستقبلي (Forward P/E)', desc: isEn ? 'Expected P/E based on analyst earnings forecasts for next 12 months.' : 'توقعات المكرر للـ 12 شهراً القادمة بناءً على توقعات المحللين لنمو الأرباح.' },
+    { key: 'growth', label: isEn ? 'Expected Growth (%)' : 'نسبة النمو المتوقعة (%)', desc: isEn ? 'Expected annual earnings growth rate. The gold standard metric for Growth investing.' : 'معدل النمو السنوي المتوقع لإيرادات وأرباح الشركة. المقياس الذهبي لمدرسة النمو هو شركات تنمو بأرقام مضاعفة.' }
+  ];
+
   return (
-    <div className="center-content" style={{ paddingBottom: '4rem' }}>
-      <div className="animate-fade-in-up" style={{ width: '100%', maxWidth: '1200px', textAlign: 'right' }}>
+    <div className="center-content" style={{ paddingBottom: '4rem', direction: isEn ? 'ltr' : 'rtl' }}>
+      <div className="animate-fade-in-up" style={{ width: '100%', maxWidth: '1200px', textAlign: isEn ? 'left' : 'right' }}>
         
         <header style={{ marginBottom: '3rem', textAlign: 'center' }}>
-           <h2 style={{ fontSize: '2.5rem', color: 'var(--accent-gold)' }}>⚖️ تقييم الأسهم (القيمة مقابل النمو)</h2>
+           <h2 style={{ fontSize: '2.5rem', color: 'var(--accent-gold)' }}>
+             {isEn ? '⚖️ Stock Valuation (Value vs Growth)' : '⚖️ تقييم الأسهم (القيمة مقابل النمو)'}
+           </h2>
            <p style={{ color: 'var(--text-secondary)', marginTop: '0.5rem', fontSize: '1.1rem', maxWidth: '800px', margin: 'auto' }}>
-            هل تفضل أسلوب "وارن بافيت" العقلاني أم أسلوب "ويليام أونيل" المغامر؟ 
-            ادخل 3 أسهم قيمة و 3 أسهم نمو لتشاهد الفرق الشاسع في الأرقام والمكررات بين المدرستين.
+             {isEn 
+               ? 'Do you prefer Warren Buffett\'s rational approach or William O\'Neil\'s adventurous style? Enter 3 value stocks and 3 growth stocks to see the stark difference in metrics between the two schools.' 
+               : 'هل تفضل أسلوب "وارن بافيت" العقلاني أم أسلوب "ويليام أونيل" المغامر؟ ادخل 3 أسهم قيمة و 3 أسهم نمو لتشاهد الفرق الشاسع في الأرقام والمكررات بين المدرستين.'}
            </p>
         </header>
 
         {/* AVERAGES DASHBOARD - THE VS BATTLE */}
         <div className="glass-panel" style={{ padding: '2rem', marginBottom: '3rem' }}>
-           <h3 style={{ textAlign: 'center', marginBottom: '2rem', color: 'var(--text-primary)' }}>📊 مقارنة متوسطات المدارس الاستثمارية</h3>
+           <h3 style={{ textAlign: 'center', marginBottom: '2rem', color: 'var(--text-primary)' }}>
+             {isEn ? '📊 Investment Schools Averages Comparison' : '📊 مقارنة متوسطات المدارس الاستثمارية'}
+           </h3>
            
            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '1.5rem', width: '100%' }}>
-              {METRICS.map(m => {
+              {metricsList.map(m => {
                  const avgValue = calcAvg(state.valueStocks, m.key);
                  const avgGrowth = calcAvg(state.growthStocks, m.key);
                  
@@ -178,35 +180,39 @@ export default function StockValuations() {
            
            {/* VALUE STOCKS */}
            <div>
-              <div style={{ paddingBottom: '0.5rem', marginBottom: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
-                 <div>
-                   <h3 style={{ margin: 0, color: 'var(--accent-green)', display: 'inline-block', borderBottom: '3px solid var(--accent-green)', paddingBottom: '0.25rem' }}>🛡️ مدرسة القيمة (Value Investing)</h3>
-                   <p style={{ margin: 0, marginTop: '0.5rem', color: 'var(--text-secondary)', fontSize: '0.9rem' }}>أسهم رخيصة، مكررات منخفضة، وتوزيعات أرباح ثابتة.</p>
+              <div style={{ paddingBottom: '0.5rem', marginBottom: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexDirection: isEn ? 'row' : 'row' }}>
+                 <div style={{ textAlign: isEn ? 'left' : 'right' }}>
+                   <h3 style={{ margin: 0, color: 'var(--accent-green)', display: 'inline-block', borderBottom: '3px solid var(--accent-green)', paddingBottom: '0.25rem' }}>
+                     {isEn ? '🛡️ Value Investing' : '🛡️ مدرسة القيمة (Value Investing)'}
+                   </h3>
+                   <p style={{ margin: 0, marginTop: '0.5rem', color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
+                     {isEn ? 'Cheap stocks, low multiples, steady dividends.' : 'أسهم رخيصة، مكررات منخفضة، وتوزيعات أرباح ثابتة.'}
+                   </p>
                  </div>
                  <button className="btn" onClick={() => handleAddStock('valueStocks')} style={{ background: 'rgba(16, 185, 129, 0.1)', color: 'var(--accent-green)', border: '1px solid var(--accent-green)', padding: '0.4rem 1rem', borderRadius: '8px', fontSize: '0.85rem' }}>
-                    + إضافة سهم
+                    {isEn ? '+ Add Stock' : '+ إضافة سهم'}
                  </button>
               </div>
               
               <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
                  {state.valueStocks.map((stock, i) => (
-                    <div key={stock.id} className="glass-panel hover-glow" style={{ padding: '1.5rem', borderLeft: '4px solid var(--accent-orange)', position: 'relative' }}>
+                    <div key={stock.id} className="glass-panel hover-glow" style={{ padding: '1.5rem', borderLeft: isEn ? 'none' : '4px solid var(--accent-orange)', borderRight: isEn ? '4px solid var(--accent-orange)' : 'none', position: 'relative' }}>
                        {state.valueStocks.length > 1 && (
-                         <button onClick={() => handleRemoveStock('valueStocks', stock.id)} style={{ position: 'absolute', top: '10px', left: '10px', background: 'transparent', border: 'none', color: 'var(--accent-red)', cursor: 'pointer', fontSize: '1.2rem' }}>×</button>
+                         <button onClick={() => handleRemoveStock('valueStocks', stock.id)} style={{ position: 'absolute', top: '10px', left: isEn ? 'auto' : '10px', right: isEn ? '10px' : 'auto', background: 'transparent', border: 'none', color: 'var(--accent-red)', cursor: 'pointer', fontSize: '1.2rem' }}>×</button>
                        )}
                        <div style={{ display: 'flex', gap: '1rem', marginBottom: '1rem' }}>
-                          <input className="input-field" placeholder="الرمز (AAPL)" value={stock.ticker} onChange={e => handleChange('valueStocks', stock.id, 'ticker', e.target.value)} onBlur={e => handleFetchData('valueStocks', stock.id, e.target.value)} style={{ flex: 1, textTransform: 'uppercase' }} />
-                          <input className="input-field" placeholder="اسم الشركة" value={stock.name} onChange={e => handleChange('valueStocks', stock.id, 'name', e.target.value)} style={{ flex: 2 }} />
+                          <input className="input-field" placeholder={isEn ? "Ticker (AAPL)" : "الرمز (AAPL)"} value={stock.ticker} onChange={e => handleChange('valueStocks', stock.id, 'ticker', e.target.value)} onBlur={e => handleFetchData('valueStocks', stock.id, e.target.value)} style={{ flex: 1, textTransform: 'uppercase' }} />
+                          <input className="input-field" placeholder={isEn ? "Company Name" : "اسم الشركة"} value={stock.name} onChange={e => handleChange('valueStocks', stock.id, 'name', e.target.value)} style={{ flex: 2 }} />
                        </div>
                        
                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-                         {METRICS.map(m => (
+                         {metricsList.map(m => (
                            <label key={m.key} style={{ display: 'flex', flexDirection: 'column', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
                               <span className="tooltip-container" style={{ alignSelf: 'flex-start', marginBottom: '0.3rem' }}>
                                 {m.label}
                               <span className="tooltip-text">{m.desc}</span>
                               </span>
-                              <input type="number" min="0" className="input-field" style={{ padding: '0.5rem' }} value={stock[m.key] === 0 ? '' : stock[m.key]} onChange={e => handleChange('valueStocks', stock.id, m.key, e.target.value)} />
+                              <input type="number" min="0" className="input-field" style={{ padding: '0.5rem', textAlign: isEn ? 'left' : 'right' }} value={stock[m.key] === 0 ? '' : stock[m.key]} onChange={e => handleChange('valueStocks', stock.id, m.key, e.target.value)} />
                            </label>
                          ))}
                        </div>
@@ -217,35 +223,39 @@ export default function StockValuations() {
 
            {/* GROWTH STOCKS */}
            <div>
-              <div style={{ paddingBottom: '0.5rem', marginBottom: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
-                 <div>
-                   <h3 style={{ margin: 0, color: 'var(--accent-blue)', display: 'inline-block', borderBottom: '3px solid var(--accent-blue)', paddingBottom: '0.25rem' }}>🚀 مدرسة النمو (Growth Investing)</h3>
-                   <p style={{ margin: 0, marginTop: '0.5rem', color: 'var(--text-secondary)', fontSize: '0.9rem' }}>شركات تنمو بقوة، مكررات عالية جداً، ومخاطرة أعلى.</p>
+              <div style={{ paddingBottom: '0.5rem', marginBottom: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexDirection: isEn ? 'row' : 'row' }}>
+                 <div style={{ textAlign: isEn ? 'left' : 'right' }}>
+                   <h3 style={{ margin: 0, color: 'var(--accent-blue)', display: 'inline-block', borderBottom: '3px solid var(--accent-blue)', paddingBottom: '0.25rem' }}>
+                     {isEn ? '🚀 Growth Investing' : '🚀 مدرسة النمو (Growth Investing)'}
+                   </h3>
+                   <p style={{ margin: 0, marginTop: '0.5rem', color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
+                     {isEn ? 'High growth, extreme multiples, higher risk.' : 'شركات تنمو بقوة، مكررات عالية جداً، ومخاطرة أعلى.'}
+                   </p>
                  </div>
                  <button className="btn" onClick={() => handleAddStock('growthStocks')} style={{ background: 'rgba(99, 179, 237, 0.1)', color: 'var(--accent-blue)', border: '1px solid var(--accent-blue)', padding: '0.4rem 1rem', borderRadius: '8px', fontSize: '0.85rem' }}>
-                    + إضافة سهم
+                    {isEn ? '+ Add Stock' : '+ إضافة سهم'}
                  </button>
               </div>
               
               <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
                  {state.growthStocks.map((stock, i) => (
-                    <div key={stock.id} className="glass-panel hover-glow" style={{ padding: '1.5rem', borderLeft: '4px solid var(--accent-blue)', position: 'relative' }}>
+                    <div key={stock.id} className="glass-panel hover-glow" style={{ padding: '1.5rem', borderLeft: isEn ? 'none' : '4px solid var(--accent-blue)', borderRight: isEn ? '4px solid var(--accent-blue)' : 'none', position: 'relative' }}>
                        {state.growthStocks.length > 1 && (
-                         <button onClick={() => handleRemoveStock('growthStocks', stock.id)} style={{ position: 'absolute', top: '10px', left: '10px', background: 'transparent', border: 'none', color: 'var(--accent-red)', cursor: 'pointer', fontSize: '1.2rem' }}>×</button>
+                         <button onClick={() => handleRemoveStock('growthStocks', stock.id)} style={{ position: 'absolute', top: '10px', left: isEn ? 'auto' : '10px', right: isEn ? '10px' : 'auto', background: 'transparent', border: 'none', color: 'var(--accent-red)', cursor: 'pointer', fontSize: '1.2rem' }}>×</button>
                        )}
                        <div style={{ display: 'flex', gap: '1rem', marginBottom: '1rem' }}>
-                          <input className="input-field" placeholder="الرمز (TSLA)" value={stock.ticker} onChange={e => handleChange('growthStocks', stock.id, 'ticker', e.target.value)} onBlur={e => handleFetchData('growthStocks', stock.id, e.target.value)} style={{ flex: 1, textTransform: 'uppercase' }} />
-                          <input className="input-field" placeholder="اسم الشركة" value={stock.name} onChange={e => handleChange('growthStocks', stock.id, 'name', e.target.value)} style={{ flex: 2 }} />
+                          <input className="input-field" placeholder={isEn ? "Ticker (TSLA)" : "الرمز (TSLA)"} value={stock.ticker} onChange={e => handleChange('growthStocks', stock.id, 'ticker', e.target.value)} onBlur={e => handleFetchData('growthStocks', stock.id, e.target.value)} style={{ flex: 1, textTransform: 'uppercase' }} />
+                          <input className="input-field" placeholder={isEn ? "Company Name" : "اسم الشركة"} value={stock.name} onChange={e => handleChange('growthStocks', stock.id, 'name', e.target.value)} style={{ flex: 2 }} />
                        </div>
                        
                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-                         {METRICS.map(m => (
+                         {metricsList.map(m => (
                            <label key={m.key} style={{ display: 'flex', flexDirection: 'column', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
                               <span className="tooltip-container" style={{ alignSelf: 'flex-start', marginBottom: '0.3rem' }}>
                                 {m.label}
                               <span className="tooltip-text">{m.desc}</span>
                               </span>
-                              <input type="number" min="0" className="input-field" style={{ padding: '0.5rem' }} value={stock[m.key] === 0 ? '' : stock[m.key]} onChange={e => handleChange('growthStocks', stock.id, m.key, e.target.value)} />
+                              <input type="number" min="0" className="input-field" style={{ padding: '0.5rem', textAlign: isEn ? 'left' : 'right' }} value={stock[m.key] === 0 ? '' : stock[m.key]} onChange={e => handleChange('growthStocks', stock.id, m.key, e.target.value)} />
                            </label>
                          ))}
                        </div>

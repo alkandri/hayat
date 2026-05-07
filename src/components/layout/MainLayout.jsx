@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Routes, Route, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import Exercise1 from '../exercises/MakeMoneyModule/MakeMoney';
 import IncomeStatement from '../exercises/Exercise2_3/IncomeStatement';
 import Ex4Analytics from '../exercises/Exercise4/Ex4Analytics';
@@ -28,67 +29,85 @@ import { useFinanceData } from '../../context/FinanceContext';
 import Tutorial from '../Tutorial';
 
 export default function MainLayout({ navMode, userName }) {
-  const [currentExercise, setCurrentExercise] = useState(0); // 0 corresponds to dashboard
   const { t, lang } = useLanguage();
   const { financialData } = useFinanceData();
   const isEn = lang === 'en';
+  const navigate = useNavigate();
+  const location = useLocation();
 
-  useEffect(() => {
-    if (!financialData?.settings?.isProfileComplete) {
-       setCurrentExercise(102); // Settings
-    }
-    
-    // Listen for top bar settings toggle and generic navigation
-    const handleOpenSettings = () => setCurrentExercise(102);
-    const handleNavigate = (e) => setCurrentExercise(e.detail);
-    
-    window.addEventListener('open-settings', handleOpenSettings);
-    window.addEventListener('navigate', handleNavigate);
-    
-    return () => {
-      window.removeEventListener('open-settings', handleOpenSettings);
-      window.removeEventListener('navigate', handleNavigate);
-    };
-  }, [financialData?.settings?.isProfileComplete]);
+  // Removed forced redirect to allow free navigation
 
   const core = [
-    { id: 0, title: t('exTitles.dash'), component: <Dashboard /> }
+    { id: 0, path: '/', title: t('exTitles.dash'), component: <Dashboard /> }
   ];
 
   const exercises = [
-    { id: 1, title: t('exTitles.e1'), component: <Exercise1 /> },
-    { id: 2, title: t('exTitles.e2'), component: <IncomeStatement /> },
-    { id: 5, title: t('exTitles.e5'), component: <Ex4Analytics /> },
-    { id: 6, title: t('exTitles.e6'), component: <Meeting /> },
-    { id: 7, title: t('exTitles.e7'), component: <ChecklistVault /> },
-    { id: 8, title: t('exTitles.e8'), component: <BalanceSheet /> },
-    { id: 11, title: t('exTitles.e11'), component: <EducationPlanner /> },
-    { id: 12, title: t('exTitles.e12'), component: <TaxAndDreams /> },
-    { id: 13, title: t('exTitles.e13'), component: <DocOrganizer /> },
-    { id: 14, title: t('exTitles.e14'), component: <AnnualTracker /> },
-    { id: 15, title: t('exTitles.e15'), component: <BankComparison /> },
-    { id: 16, title: t('exTitles.e16'), component: <ProtectionAudit /> },
-    { id: 18, title: t('exTitles.e18'), component: <PortfolioJournal /> },
-    { id: 19, title: t('exTitles.e19'), component: <StockValuations /> },
-    { id: 20, title: t('exTitles.e20'), component: <BondsDiscovery /> },
-    { id: 21, title: t('exTitles.e21'), component: <CommoditiesDiscovery /> },
-    { id: 23, title: t('exTitles.e23'), component: <ReitsDiscovery /> },
-    { id: 24, title: t('exTitles.e24'), component: <Diversification /> },
-    { id: 25, title: t('exTitles.e25'), component: <MakeChecklist userName={userName} /> },
+    { id: 1, path: '/make-money', title: t('exTitles.e1'), component: <Exercise1 /> },
+    { id: 2, path: '/income-statement', title: t('exTitles.e2'), component: <IncomeStatement /> },
+    { id: 5, path: '/analytics', title: t('exTitles.e5'), component: <Ex4Analytics /> },
+    { id: 6, path: '/meeting', title: t('exTitles.e6'), component: <Meeting /> },
+    { id: 7, path: '/checklist-vault', title: t('exTitles.e7'), component: <ChecklistVault /> },
+    { id: 8, path: '/balance-sheet', title: t('exTitles.e8'), component: <BalanceSheet /> },
+    { id: 11, path: '/education-planner', title: t('exTitles.e11'), component: <EducationPlanner /> },
+    { id: 12, path: '/tax-dreams', title: t('exTitles.e12'), component: <TaxAndDreams /> },
+    { id: 13, path: '/doc-organizer', title: t('exTitles.e13'), component: <DocOrganizer /> },
+    { id: 14, path: '/annual-tracker', title: t('exTitles.e14'), component: <AnnualTracker /> },
+    { id: 15, path: '/bank-comparison', title: t('exTitles.e15'), component: <BankComparison /> },
+    { id: 16, path: '/protection-audit', title: t('exTitles.e16'), component: <ProtectionAudit /> },
+    { id: 18, path: '/portfolio-journal', title: t('exTitles.e18'), component: <PortfolioJournal /> },
+    { id: 19, path: '/stock-valuations', title: t('exTitles.e19'), component: <StockValuations /> },
+    { id: 20, path: '/bonds-discovery', title: t('exTitles.e20'), component: <BondsDiscovery /> },
+    { id: 21, path: '/commodities', title: t('exTitles.e21'), component: <CommoditiesDiscovery /> },
+    { id: 23, path: '/reits', title: t('exTitles.e23'), component: <ReitsDiscovery /> },
+    { id: 24, path: '/diversification', title: t('exTitles.e24'), component: <Diversification /> },
+    { id: 25, path: '/make-checklist', title: t('exTitles.e25'), component: <MakeChecklist userName={userName} /> },
   ];
 
   const topTools = [
-    { id: 300, title: isEn ? 'AI Lab' : 'المحاكي', component: <WhatIfSimulator /> },
-    { id: 200, title: t('exTitles.tutorial'), component: <Tutorial /> },
-    { id: 102, title: t('exTitles.settings'), component: <SettingsProfile /> },
+    { id: 300, path: '/what-if', title: isEn ? 'AI Lab' : 'المحاكي', component: <WhatIfSimulator /> },
+    { id: 200, path: '/tutorial', title: t('exTitles.tutorial'), component: <Tutorial /> },
+    { id: 102, path: '/settings', title: t('exTitles.settings'), component: <SettingsProfile /> },
   ];
 
   const bonusTools = [
-    { id: 101, title: t('exTitles.bonus2'), component: <TickerHelp /> }
+    { id: 101, path: '/ticker-help', title: t('exTitles.bonus2'), component: <TickerHelp /> }
   ];
 
   const allPages = [...core, ...exercises, ...bonusTools, ...topTools];
-  const currentObj = allPages.find(e => e.id === currentExercise) || core[0];
+
+  // Helper for rendering NavLink with less boilerplate
+  const renderSidebarLink = (path, title, emoji, activeColor, activeBg, isSmall = false) => (
+    <NavLink
+      to={path}
+      className={({ isActive }) => `sidebar-nav-item ${isActive ? 'active' : ''}`}
+      aria-current={({ isActive }) => isActive ? 'page' : undefined}
+      style={({ isActive }) => ({
+        display: 'flex', alignItems: 'center', gap: '0.75rem', width: '100%',
+        padding: '0.5rem 1rem', marginBottom: '0.3rem', border: '1px solid transparent', borderRadius: '12px',
+        background: isActive ? activeBg : 'transparent',
+        color: isActive ? activeColor : 'var(--text-secondary)',
+        cursor: 'pointer', textAlign: isEn ? 'left' : 'right', transition: 'all 0.2s ease', flexDirection: 'row',
+        textDecoration: 'none'
+      })}
+    >
+      {({ isActive }) => (
+        <>
+          <div style={{
+            background: isSmall ? 'transparent' : (isActive ? activeColor : 'var(--bg-secondary)'),
+            color: isSmall ? (isActive ? activeColor : 'var(--text-secondary)') : (isActive && activeColor === 'var(--accent-save)' ? '#000' : '#fff'),
+            width: isSmall ? 'auto' : '28px', height: isSmall ? 'auto' : '28px', borderRadius: '8px',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: isSmall ? '0.6rem' : '0.8rem',
+            fontWeight: 'bold', flexShrink: 0
+          }}>
+            {emoji}
+          </div>
+          <span style={{ fontSize: isSmall ? '0.9rem' : '0.95rem', fontWeight: isActive ? 'bold' : 'normal', flex: 1, textAlign: isEn ? 'left' : 'right' }}>
+            {title}
+          </span>
+        </>
+      )}
+    </NavLink>
+  );
 
   if (navMode === 'admin' || navMode === 'sidebar') {
     return (
@@ -101,162 +120,78 @@ export default function MainLayout({ navMode, userName }) {
               {isEn ? 'Overview' : 'نظرة عامة'}
             </div>
             
-            <button
-                onClick={() => setCurrentExercise(0)}
-                className={`sidebar-nav-item ${currentExercise === 0 ? 'active' : ''}`}
-                style={{
-                  display: 'flex', alignItems: 'center', gap: '0.75rem', width: '100%',
-                  padding: '0.875rem 1rem', marginBottom: '0.5rem', border: '1px solid transparent', borderRadius: '12px',
-                  background: currentExercise === 0 ? 'rgba(183, 148, 244, 0.1)' : 'transparent',
-                  color: currentExercise === 0 ? 'var(--accent-dash)' : 'var(--text-secondary)',
-                  cursor: 'pointer', textAlign: isEn ? 'left' : 'right', transition: 'all 0.2s ease', flexDirection: 'row'
-                }}
-            >
-                <div style={{ background: currentExercise === 0 ? 'var(--accent-dash)' : 'var(--bg-secondary)', color: '#fff', width: '28px', height: '28px', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.8rem', fontWeight: 'bold', flexShrink: 0 }}>📊</div>
-                <span style={{ fontSize: '0.95rem', fontWeight: currentExercise === 0 ? 'bold' : 'normal', flex: 1, textAlign: isEn ? 'left' : 'right' }}>{t('exTitles.dash')}</span>
-            </button>
-
-            <button
-                onClick={() => setCurrentExercise(300)}
-                className={`sidebar-nav-item ${currentExercise === 300 ? 'active' : ''}`}
-                style={{
-                  display: 'flex', alignItems: 'center', gap: '0.75rem', width: '100%',
-                  padding: '0.875rem 1rem', marginBottom: '0.5rem', border: '1px solid transparent', borderRadius: '12px',
-                  background: currentExercise === 300 ? 'rgba(56, 189, 248, 0.1)' : 'transparent',
-                  color: currentExercise === 300 ? 'var(--accent-blue)' : 'var(--text-secondary)',
-                  cursor: 'pointer', textAlign: isEn ? 'left' : 'right', transition: 'all 0.2s ease', flexDirection: 'row'
-                }}
-            >
-                <div style={{ background: currentExercise === 300 ? 'var(--accent-blue)' : 'var(--bg-secondary)', color: '#fff', width: '28px', height: '28px', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.8rem', fontWeight: 'bold', flexShrink: 0 }}>🔮</div>
-                <span style={{ fontSize: '0.95rem', fontWeight: currentExercise === 300 ? 'bold' : 'normal', flex: 1, textAlign: isEn ? 'left' : 'right' }}>{isEn ? 'AI What-If Lab' : 'مختبر القرارات (AI)'}</span>
-            </button>
-
-            <button
-                onClick={() => setCurrentExercise(200)}
-                className={`sidebar-nav-item ${currentExercise === 200 ? 'active' : ''}`}
-                style={{
-                  display: 'flex', alignItems: 'center', gap: '0.75rem', width: '100%',
-                  padding: '0.875rem 1rem', marginBottom: '0.5rem', border: '1px solid transparent', borderRadius: '12px',
-                  background: currentExercise === 200 ? 'rgba(62, 207, 142, 0.1)' : 'transparent',
-                  color: currentExercise === 200 ? 'var(--accent-save)' : 'var(--text-secondary)',
-                  cursor: 'pointer', textAlign: isEn ? 'left' : 'right', transition: 'all 0.2s ease', flexDirection: 'row'
-                }}
-            >
-                <div style={{ background: currentExercise === 200 ? 'var(--accent-save)' : 'var(--bg-secondary)', color: currentExercise === 200 ? '#000' : '#fff', width: '28px', height: '28px', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.8rem', fontWeight: 'bold', flexShrink: 0 }}>📘</div>
-                <span style={{ fontSize: '0.95rem', fontWeight: currentExercise === 200 ? 'bold' : 'normal', flex: 1, textAlign: isEn ? 'left' : 'right' }}>{t('exTitles.tutorial')}</span>
-            </button>
-
-
+            {renderSidebarLink('/', t('exTitles.dash'), '📊', 'var(--accent-dash)', 'rgba(183, 148, 244, 0.1)')}
+            {renderSidebarLink('/what-if', isEn ? 'AI What-If Lab' : 'مختبر القرارات (AI)', '🔮', 'var(--accent-blue)', 'rgba(56, 189, 248, 0.1)')}
+            {renderSidebarLink('/tutorial', t('exTitles.tutorial'), '📘', 'var(--accent-save)', 'rgba(62, 207, 142, 0.1)')}
 
             <div style={{ marginTop: '2rem', marginBottom: '1rem', color: 'var(--accent-save)', fontSize: '0.85rem', fontWeight: 'bold', textAlign: isEn ? 'left' : 'right' }}>
               💰 {isEn ? 'Save Money' : 'وفر المال (Save)'}
             </div>
-            {exercises.filter(ex => [2, 5, 14].includes(ex.id)).map(ex => (
-              <button key={ex.id} onClick={() => setCurrentExercise(ex.id)} className={`sidebar-nav-item ${currentExercise === ex.id ? 'active' : ''}`} style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', width: '100%', padding: '0.6rem 1rem', marginBottom: '0.3rem', border: '1px solid transparent', borderRadius: '12px', background: currentExercise === ex.id ? 'rgba(62, 207, 142, 0.1)' : 'transparent', color: currentExercise === ex.id ? 'var(--accent-save)' : 'var(--text-secondary)', cursor: 'pointer', textAlign: isEn ? 'left' : 'right', transition: 'all 0.2s ease', flexDirection: 'row' }}>
-                <div style={{ color: currentExercise === ex.id ? 'var(--accent-save)' : 'var(--text-secondary)', fontSize: '0.6rem', flexShrink: 0 }}>🔹</div>
-                <span style={{ fontSize: '0.9rem', fontWeight: currentExercise === ex.id ? 'bold' : 'normal', flex: 1, textAlign: isEn ? 'left' : 'right' }}>{ex.title}</span>
-              </button>
-            ))}
+            {exercises.filter(ex => [2, 5, 14].includes(ex.id)).map(ex => 
+              <div key={ex.id}>{renderSidebarLink(ex.path, ex.title, '🔹', 'var(--accent-save)', 'rgba(62, 207, 142, 0.1)', true)}</div>
+            )}
 
             <div style={{ marginTop: '2rem', marginBottom: '1rem', color: 'var(--accent-protect)', fontSize: '0.85rem', fontWeight: 'bold', textAlign: isEn ? 'left' : 'right' }}>
               🛡️ {isEn ? 'Protect Money' : 'احمِ المال (Protect)'}
             </div>
-            {exercises.filter(ex => [8, 16, 13, 15].includes(ex.id)).map(ex => (
-              <button key={ex.id} onClick={() => setCurrentExercise(ex.id)} className={`sidebar-nav-item ${currentExercise === ex.id ? 'active' : ''}`} style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', width: '100%', padding: '0.6rem 1rem', marginBottom: '0.3rem', border: '1px solid transparent', borderRadius: '12px', background: currentExercise === ex.id ? 'rgba(99, 179, 237, 0.1)' : 'transparent', color: currentExercise === ex.id ? 'var(--accent-protect)' : 'var(--text-secondary)', cursor: 'pointer', textAlign: isEn ? 'left' : 'right', transition: 'all 0.2s ease', flexDirection: 'row' }}>
-                <div style={{ color: currentExercise === ex.id ? 'var(--accent-protect)' : 'var(--text-secondary)', fontSize: '0.6rem', flexShrink: 0 }}>🔹</div>
-                <span style={{ fontSize: '0.9rem', fontWeight: currentExercise === ex.id ? 'bold' : 'normal', flex: 1, textAlign: isEn ? 'left' : 'right' }}>{ex.title}</span>
-              </button>
-            ))}
+            {exercises.filter(ex => [8, 16, 13, 15].includes(ex.id)).map(ex => 
+              <div key={ex.id}>{renderSidebarLink(ex.path, ex.title, '🔹', 'var(--accent-protect)', 'rgba(99, 179, 237, 0.1)', true)}</div>
+            )}
 
             <div style={{ marginTop: '2rem', marginBottom: '1rem', color: 'var(--accent-make)', fontSize: '0.85rem', fontWeight: 'bold', textAlign: isEn ? 'left' : 'right' }}>
               📈 {isEn ? 'Make Money' : 'تنمية الأموال'}
             </div>
-            {exercises.filter(ex => [1, 18, 19, 20, 21, 23, 24].includes(ex.id)).map(ex => (
-              <button key={ex.id} onClick={() => setCurrentExercise(ex.id)} className={`sidebar-nav-item ${currentExercise === ex.id ? 'active' : ''}`} style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', width: '100%', padding: '0.6rem 1rem', marginBottom: '0.3rem', border: '1px solid transparent', borderRadius: '12px', background: currentExercise === ex.id ? 'rgba(246, 173, 85, 0.1)' : 'transparent', color: currentExercise === ex.id ? 'var(--accent-make)' : 'var(--text-secondary)', cursor: 'pointer', textAlign: isEn ? 'left' : 'right', transition: 'all 0.2s ease', flexDirection: 'row' }}>
-                <div style={{ color: currentExercise === ex.id ? 'var(--accent-make)' : 'var(--text-secondary)', fontSize: '0.6rem', flexShrink: 0 }}>🔹</div>
-                <span style={{ fontSize: '0.9rem', fontWeight: currentExercise === ex.id ? 'bold' : 'normal', flex: 1, textAlign: isEn ? 'left' : 'right' }}>{ex.title}</span>
-              </button>
-            ))}
+            {exercises.filter(ex => [1, 18, 19, 20, 21, 23, 24].includes(ex.id)).map(ex => 
+              <div key={ex.id}>{renderSidebarLink(ex.path, ex.title, '🔹', 'var(--accent-make)', 'rgba(246, 173, 85, 0.1)', true)}</div>
+            )}
 
             <div style={{ marginTop: '2rem', marginBottom: '1rem', color: 'var(--text-primary)', fontSize: '0.85rem', fontWeight: 'bold', textAlign: isEn ? 'left' : 'right' }}>
               🎯 {isEn ? 'Future & Links' : 'الطموحات والروابط'}
             </div>
-            {exercises.filter(ex => [11, 12, 6, 7, 25].includes(ex.id)).map(ex => (
-              <button key={ex.id} onClick={() => setCurrentExercise(ex.id)} className={`sidebar-nav-item ${currentExercise === ex.id ? 'active' : ''}`} style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', width: '100%', padding: '0.6rem 1rem', marginBottom: '0.3rem', border: '1px solid transparent', borderRadius: '12px', background: currentExercise === ex.id ? 'rgba(255, 255, 255, 0.1)' : 'transparent', color: currentExercise === ex.id ? 'var(--text-primary)' : 'var(--text-secondary)', cursor: 'pointer', textAlign: isEn ? 'left' : 'right', transition: 'all 0.2s ease', flexDirection: 'row' }}>
-                <div style={{ color: currentExercise === ex.id ? 'var(--text-primary)' : 'var(--text-secondary)', fontSize: '0.6rem', flexShrink: 0 }}>🔹</div>
-                <span style={{ fontSize: '0.9rem', fontWeight: currentExercise === ex.id ? 'bold' : 'normal', flex: 1, textAlign: isEn ? 'left' : 'right' }}>{ex.title}</span>
-              </button>
-            ))}
+            {exercises.filter(ex => [11, 12, 6, 7, 25].includes(ex.id)).map(ex => 
+              <div key={ex.id}>{renderSidebarLink(ex.path, ex.title, '🔹', 'var(--text-primary)', 'rgba(255, 255, 255, 0.1)', true)}</div>
+            )}
 
             <div style={{ marginTop: '2rem', marginBottom: '1rem', color: 'var(--accent-gold)', fontSize: '0.85rem', fontWeight: 'bold', textAlign: isEn ? 'left' : 'right' }}>
               {t('bonusNav')}
             </div>
-            {bonusTools.map((bt) => (
-              <button
-                key={bt.id}
-                onClick={() => setCurrentExercise(bt.id)}
-                className={`sidebar-nav-item ${currentExercise === bt.id ? 'active' : ''}`}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.75rem',
-                  width: '100%',
-                  padding: '0.875rem 1rem',
-                  marginBottom: '0.5rem',
-                  border: '1px solid transparent',
-                  borderRadius: '12px',
-                  background: currentExercise === bt.id ? 'rgba(59, 130, 246, 0.1)' : 'transparent',
-                  color: currentExercise === bt.id ? 'var(--accent-green)' : 'var(--text-secondary)',
-                  cursor: 'pointer',
-                  textAlign: isEn ? 'left' : 'right',
-                  transition: 'all 0.2s ease',
-                  flexDirection: 'row'
-                }}
-              >
-                <div style={{ 
-                  background: currentExercise === bt.id ? 'var(--accent-gold)' : 'var(--bg-secondary)',
-                  color: currentExercise === bt.id ? '#ffffff' : 'var(--text-secondary)',
-                  width: '28px', height: '28px',
-                  borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  fontSize: '0.8rem', fontWeight: 'bold', flexShrink: 0
-                }}>
-                  ✨
-                </div>
-                <span style={{ fontSize: '0.95rem', fontWeight: currentExercise === bt.id ? 'bold' : 'normal', flex: 1, textAlign: isEn ? 'left' : 'right' }}>
-                  {bt.title}
-                </span>
-              </button>
-            ))}
+            {bonusTools.map((bt) => 
+               <div key={bt.id}>{renderSidebarLink(bt.path, bt.title, '✨', 'var(--accent-gold)', 'rgba(59, 130, 246, 0.1)')}</div>
+            )}
 
           </div>
         </aside>
         
         <main className="glass-panel custom-scroll main-content" style={{ flex: 1, padding: '2rem', overflowY: 'auto' }}>
-          {currentObj?.component}
+          <Routes>
+            {allPages.map(page => (
+               <Route key={page.path} path={page.path} element={page.component} />
+            ))}
+          </Routes>
         </main>
 
         {/* MOBILE BOTTOM TAB BAR */}
         <div className="mobile-tab-bar" style={{ direction: isEn ? 'ltr' : 'rtl' }}>
-           <button onClick={() => setCurrentExercise(0)} style={{ background: 'transparent', border: 'none', color: currentExercise === 0 ? 'var(--accent-dash)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
+           <NavLink to="/" style={({ isActive }) => ({ background: 'transparent', border: 'none', color: isActive ? 'var(--accent-dash)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', textDecoration: 'none' })}>
               <span style={{ fontSize: '1.5rem' }}>📊</span>
-              <span style={{ fontSize: '0.65rem', fontWeight: currentExercise === 0 ? 'bold' : 'normal' }}>{isEn ? 'Dash' : 'الرئيسية'}</span>
-           </button>
-           <button onClick={() => setCurrentExercise(5)} style={{ background: 'transparent', border: 'none', color: currentExercise === 5 ? 'var(--accent-save)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
+              <span style={{ fontSize: '0.65rem', fontWeight: location.pathname === '/' ? 'bold' : 'normal' }}>{isEn ? 'Dash' : 'الرئيسية'}</span>
+           </NavLink>
+           <NavLink to="/analytics" style={({ isActive }) => ({ background: 'transparent', border: 'none', color: isActive ? 'var(--accent-save)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', textDecoration: 'none' })}>
               <span style={{ fontSize: '1.5rem' }}>💰</span>
-              <span style={{ fontSize: '0.65rem', fontWeight: currentExercise === 5 ? 'bold' : 'normal' }}>{isEn ? 'Save' : 'توفير'}</span>
-           </button>
-           <button onClick={() => setCurrentExercise(16)} style={{ background: 'transparent', border: 'none', color: currentExercise === 16 ? 'var(--accent-protect)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
+              <span style={{ fontSize: '0.65rem', fontWeight: location.pathname === '/analytics' ? 'bold' : 'normal' }}>{isEn ? 'Save' : 'توفير'}</span>
+           </NavLink>
+           <NavLink to="/protection-audit" style={({ isActive }) => ({ background: 'transparent', border: 'none', color: isActive ? 'var(--accent-protect)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', textDecoration: 'none' })}>
               <span style={{ fontSize: '1.5rem' }}>🛡️</span>
-              <span style={{ fontSize: '0.65rem', fontWeight: currentExercise === 16 ? 'bold' : 'normal' }}>{isEn ? 'Protect' : 'حماية'}</span>
-           </button>
-           <button onClick={() => setCurrentExercise(18)} style={{ background: 'transparent', border: 'none', color: currentExercise === 18 ? 'var(--accent-make)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
+              <span style={{ fontSize: '0.65rem', fontWeight: location.pathname === '/protection-audit' ? 'bold' : 'normal' }}>{isEn ? 'Protect' : 'حماية'}</span>
+           </NavLink>
+           <NavLink to="/portfolio-journal" style={({ isActive }) => ({ background: 'transparent', border: 'none', color: isActive ? 'var(--accent-make)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', textDecoration: 'none' })}>
               <span style={{ fontSize: '1.5rem' }}>📈</span>
-              <span style={{ fontSize: '0.65rem', fontWeight: currentExercise === 18 ? 'bold' : 'normal' }}>{isEn ? 'Invest' : 'استثمار'}</span>
-           </button>
-           <button onClick={() => setCurrentExercise(102)} style={{ background: 'transparent', border: 'none', color: currentExercise === 102 ? 'var(--text-primary)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
+              <span style={{ fontSize: '0.65rem', fontWeight: location.pathname === '/portfolio-journal' ? 'bold' : 'normal' }}>{isEn ? 'Invest' : 'استثمار'}</span>
+           </NavLink>
+           <NavLink to="/settings" style={({ isActive }) => ({ background: 'transparent', border: 'none', color: isActive ? 'var(--text-primary)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', textDecoration: 'none' })}>
               <span style={{ fontSize: '1.5rem' }}>⚙️</span>
-              <span style={{ fontSize: '0.65rem', fontWeight: currentExercise === 102 ? 'bold' : 'normal' }}>{isEn ? 'Settings' : 'إعدادات'}</span>
-           </button>
+              <span style={{ fontSize: '0.65rem', fontWeight: location.pathname === '/settings' ? 'bold' : 'normal' }}>{isEn ? 'Settings' : 'إعدادات'}</span>
+           </NavLink>
         </div>
 
       </div>
@@ -264,32 +199,46 @@ export default function MainLayout({ navMode, userName }) {
   }
 
   // Wizard Mode
+  const currentIndex = exercises.findIndex(ex => ex.path === location.pathname);
+  
   return (
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: '80vh' }}>
       
       <div style={{ flex: 1 }}>
-        {currentObj?.component}
+        <Routes>
+          {allPages.map(page => (
+             <Route key={page.path} path={page.path} element={page.component} />
+          ))}
+        </Routes>
       </div>
 
       <div className="glass-panel" style={{ marginTop: '2rem', padding: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexDirection: isEn ? 'row-reverse' : 'row' }}>
         <button 
           className="btn btn-primary"
-          onClick={() => setCurrentExercise(prev => prev + 1)}
-          disabled={currentExercise >= exercises.length && currentExercise < 100}
-          style={{ opacity: (currentExercise >= exercises.length && currentExercise < 100) ? 0.5 : 1 }}
+          onClick={() => {
+            if (currentIndex >= 0 && currentIndex < exercises.length - 1) {
+              navigate(exercises[currentIndex + 1].path);
+            }
+          }}
+          disabled={currentIndex === -1 || currentIndex >= exercises.length - 1}
+          style={{ opacity: (currentIndex === -1 || currentIndex >= exercises.length - 1) ? 0.5 : 1 }}
         >
           {isEn ? `Next ➡️` : `التالي ⬅️`}
         </button>
         
         <div style={{ color: 'var(--text-secondary)' }}>
-          {isEn ? `Module ${currentExercise}` : `تمرين ${currentExercise}`}
+          {currentIndex !== -1 ? (isEn ? `Module ${currentIndex + 1}` : `تمرين ${currentIndex + 1}`) : ''}
         </div>
 
         <button 
           className="btn btn-secondary"
-          onClick={() => setCurrentExercise(prev => prev - 1)}
-          disabled={currentExercise <= 0}
-          style={{ opacity: currentExercise <= 0 ? 0.5 : 1 }}
+          onClick={() => {
+            if (currentIndex > 0) {
+              navigate(exercises[currentIndex - 1].path);
+            }
+          }}
+          disabled={currentIndex <= 0}
+          style={{ opacity: currentIndex <= 0 ? 0.5 : 1 }}
         >
           {isEn ? `⬅️ Previous` : `➡️ السابق`}
         </button>

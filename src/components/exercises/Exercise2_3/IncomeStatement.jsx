@@ -62,7 +62,7 @@ const GroupHeader = ({ title, onAdd, isEn }) => (
   <div style={{ padding: '10px 16px', fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-secondary)', fontWeight: 'bold', background: 'var(--glass-bg)', borderBottom: '1px solid var(--border)', borderTop: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
     <span>{title}</span>
     {onAdd && (
-      <button onClick={onAdd} title={isEn ? 'Add row' : 'إضافة بند'} style={{ background: 'rgba(99,179,237,0.15)', border: '1px solid rgba(99,179,237,0.4)', borderRadius: '50%', width: '24px', height: '24px', cursor: 'pointer', color: 'var(--accent-protect)', fontSize: '1rem', lineHeight: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', flexShrink: 0 }}>+</button>
+      <button aria-label={isEn ? 'Add row' : 'إضافة بند'} onClick={onAdd} title={isEn ? 'Add row' : 'إضافة بند'} style={{ background: 'rgba(99,179,237,0.15)', border: '1px solid rgba(99,179,237,0.4)', borderRadius: '50%', width: '24px', height: '24px', cursor: 'pointer', color: 'var(--accent-protect)', fontSize: '1rem', lineHeight: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', flexShrink: 0 }}>+</button>
     )}
   </div>
 );
@@ -89,8 +89,8 @@ const CustomRow = ({ item, onLabel, onNote, onValue, onImpValue, onRemove, total
 
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(80px, 1fr) minmax(100px, 1.2fr) 90px 45px 24px 90px 45px 28px', gap: '6px', alignItems: 'center', padding: '10px 16px', borderBottom: '1px solid var(--border)', background: 'rgba(99,179,237,0.03)' }}>
-      <input value={item.label} onChange={e => onLabel(e.target.value)} placeholder={isEn ? 'Name…' : 'اسم البند…'} style={{ background: 'transparent', border: 'none', borderBottom: '1px dashed var(--border)', color: 'var(--text-primary)', fontSize: '0.9rem', outline: 'none', padding: '2px 4px', textAlign: isEn ? 'left' : 'right', width: '100%' }} />
-      <input value={item.note || ''} onChange={e => onNote && onNote(e.target.value)} placeholder={isEn ? 'Why reduce this? Note...' : 'سبب تقليل المصروف؟ أو ملاحظة...'} style={{ background: 'transparent', border: 'none', borderBottom: '1px dashed rgba(255,255,255,0.1)', color: 'var(--text-secondary)', fontSize: '0.8rem', outline: 'none', padding: '2px 4px', textAlign: isEn ? 'left' : 'right', width: '100%' }} />
+      <input aria-label={isEn ? "Custom Category Name" : "اسم البند المخصص"} value={item.label} onChange={e => onLabel(e.target.value)} placeholder={isEn ? 'Name…' : 'اسم البند…'} style={{ background: 'transparent', border: 'none', borderBottom: '1px dashed var(--border)', color: 'var(--text-primary)', fontSize: '0.9rem', outline: 'none', padding: '2px 4px', textAlign: isEn ? 'left' : 'right', width: '100%' }} />
+      <input aria-label={isEn ? "Why reduce this? Note" : "سبب تقليل المصروف؟ أو ملاحظة"} title={isEn ? "Why reduce this? Note" : "سبب تقليل المصروف؟ أو ملاحظة"} value={item.note || ''} onChange={e => onNote && onNote(e.target.value)} placeholder={isEn ? 'Why reduce this? Note...' : 'سبب تقليل المصروف؟ أو ملاحظة...'} style={{ background: 'transparent', border: 'none', borderBottom: '1px dashed rgba(255,255,255,0.1)', color: 'var(--text-secondary)', fontSize: '0.8rem', outline: 'none', padding: '2px 4px', textAlign: isEn ? 'left' : 'right', width: '100%' }} />
       
       <input type="number" min="0" value={v === 0 ? '' : v} onChange={e => onValue(Number(e.target.value))} placeholder="0" style={{ width: '100%', background: 'rgba(236,201,75,0.1)', border: '1px solid rgba(236,201,75,0.4)', borderRadius: 'var(--radius-sm)', padding: '6px', color: 'var(--text-primary)', textAlign: isEn ? 'left' : 'right', outline: 'none' }} />
       <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textAlign: isEn ? 'right' : 'left', fontFamily: 'var(--font-mono)' }}>{pct !== '—' ? `${pct}%` : '—'}</div>
@@ -102,7 +102,7 @@ const CustomRow = ({ item, onLabel, onNote, onValue, onImpValue, onRemove, total
       <input type="number" min="0" value={iv === 0 ? '' : iv} onChange={e => onImpValue(Number(e.target.value))} placeholder="0" style={{ width: '100%', background: 'rgba(66,153,225,0.1)', border: '1px solid rgba(66,153,225,0.4)', borderRadius: 'var(--radius-sm)', padding: '6px', color: 'var(--text-primary)', textAlign: isEn ? 'left' : 'right', outline: 'none' }} />
       <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textAlign: isEn ? 'right' : 'left', fontFamily: 'var(--font-mono)' }}>{impPct !== '—' ? `${impPct}%` : '—'}</div>
       
-      <button onClick={onRemove} style={{ background: 'rgba(252,129,129,0.1)', border: '1px solid rgba(252,129,129,0.3)', borderRadius: '6px', cursor: 'pointer', color: 'var(--danger)', fontSize: '0.8rem', padding: '4px' }}>✕</button>
+      <button aria-label={isEn ? 'Close' : 'إغلاق'} onClick={onRemove} style={{ background: 'rgba(252,129,129,0.1)', border: '1px solid rgba(252,129,129,0.3)', borderRadius: '6px', cursor: 'pointer', color: 'var(--danger)', fontSize: '0.8rem', padding: '4px' }}>✕</button>
     </div>
   );
 };
@@ -188,12 +188,14 @@ export default function IncomeStatement() {
   const otherIncTotal = (incArgs.dividends||0) + (incArgs.interest||0) + (incArgs.rental||0) + (incArgs.freelance||0) + (incArgs.other1||0) + cSum('incOther');
   const totalIncome  = jobTotal + otherIncTotal;
 
+  const trueTotalExp = Object.values(expArgs).reduce((s, v) => s + (Number(v)||0), 0) + ['expTaxes','expHousing','expCar','expFood','expOther'].reduce((s,k) => s + cSum(k), 0);
+
   const taxTotal     = (expArgs.fedTax||0) + (expArgs.stateTax||0) + (expArgs.ssTax||0) + (expArgs.hcTax||0) + (expArgs.otherTax||0) + cSum('expTaxes');
   const housingTotal = (expArgs.rent||0) + (expArgs.mortgage||0) + (expArgs.utilities||0) + (expArgs.water||0) + (expArgs.cable||0) + (expArgs.homeIns||0) + (expArgs.propTax||0) + (expArgs.homeMaint||0) + (expArgs.furniture||0) + cSum('expHousing');
   const carTotal     = (expArgs.carIns||0) + (expArgs.carMaint||0) + (expArgs.carPmt||0) + (expArgs.gas||0) + (expArgs.parking||0) + (expArgs.transit||0) + (expArgs.transportOther||0) + cSum('expCar');
   const foodTotal    = (expArgs.groceries||0) + (expArgs.dining||0) + (expArgs.coffee||0) + (expArgs.otherFood||0) + cSum('expFood');
-  const otherExpTotal= (expArgs.otherLoans||0) + (expArgs.daycare||0) + (expArgs.mobile||0) + (expArgs.hobbies||0) + (expArgs.clothing||0) + (expArgs.pharmacy||0) + (expArgs.otherExp1||0) + cSum('expOther');
-  const totalExpenses = taxTotal + housingTotal + carTotal + foodTotal + otherExpTotal;
+  const otherExpTotal = trueTotalExp - taxTotal - housingTotal - carTotal - foodTotal;
+  const totalExpenses = trueTotalExp;
   const totalSavings = totalIncome - totalExpenses;
   const savingsRate  = totalIncome > 0 ? (totalSavings / totalIncome) * 100 : 0;
   
@@ -207,12 +209,14 @@ export default function IncomeStatement() {
   const impOtherIncTotal = (impIncArgs.dividends||0) + (impIncArgs.interest||0) + (impIncArgs.rental||0) + (impIncArgs.freelance||0) + (impIncArgs.other1||0) + cImpSum('incOther');
   const impTotalIncome  = impJobTotal + impOtherIncTotal;
 
+  const trueImpTotalExp = Object.values(impExpArgs).reduce((s, v) => s + (Number(v)||0), 0) + ['expTaxes','expHousing','expCar','expFood','expOther'].reduce((s,k) => s + cImpSum(k), 0);
+
   const impTaxTotal     = (impExpArgs.fedTax||0) + (impExpArgs.stateTax||0) + (impExpArgs.ssTax||0) + (impExpArgs.hcTax||0) + (impExpArgs.otherTax||0) + cImpSum('expTaxes');
   const impHousingTotal = (impExpArgs.rent||0) + (impExpArgs.mortgage||0) + (impExpArgs.utilities||0) + (impExpArgs.water||0) + (impExpArgs.cable||0) + (impExpArgs.homeIns||0) + (impExpArgs.propTax||0) + (impExpArgs.homeMaint||0) + (impExpArgs.furniture||0) + cImpSum('expHousing');
   const impCarTotal     = (impExpArgs.carIns||0) + (impExpArgs.carMaint||0) + (impExpArgs.carPmt||0) + (impExpArgs.gas||0) + (impExpArgs.parking||0) + (impExpArgs.transit||0) + (impExpArgs.transportOther||0) + cImpSum('expCar');
   const impFoodTotal    = (impExpArgs.groceries||0) + (impExpArgs.dining||0) + (impExpArgs.coffee||0) + (impExpArgs.otherFood||0) + cImpSum('expFood');
-  const impOtherExpTotal= (impExpArgs.otherLoans||0) + (impExpArgs.daycare||0) + (impExpArgs.mobile||0) + (impExpArgs.hobbies||0) + (impExpArgs.clothing||0) + (impExpArgs.pharmacy||0) + (impExpArgs.otherExp1||0) + cImpSum('expOther');
-  const impTotalExpenses = impTaxTotal + impHousingTotal + impCarTotal + impFoodTotal + impOtherExpTotal;
+  const impOtherExpTotal = trueImpTotalExp - impTaxTotal - impHousingTotal - impCarTotal - impFoodTotal;
+  const impTotalExpenses = trueImpTotalExp;
   const impTotalSavings = impTotalIncome - impTotalExpenses;
   const impSavingsRate  = impTotalIncome > 0 ? (impTotalSavings / impTotalIncome) * 100 : 0;
 
@@ -312,7 +316,7 @@ export default function IncomeStatement() {
 
       {/* MONEY IN */}
       <div>
-        <div onClick={() => setOpenInc(!openInc)} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1rem 1.25rem', background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: openInc ? 'var(--radius) var(--radius) 0 0' : 'var(--radius)', borderRight: isEn ? 'none' : '3px solid var(--accent-save)', borderLeft: isEn ? '3px solid var(--accent-save)' : 'none', cursor: 'pointer' }}>
+        <div tabIndex={0} role="button" onClick={() => setOpenInc(!openInc)} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1rem 1.25rem', background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: openInc ? 'var(--radius) var(--radius) 0 0' : 'var(--radius)', borderRight: isEn ? 'none' : '3px solid var(--accent-save)', borderLeft: isEn ? '3px solid var(--accent-save)' : 'none', cursor: 'pointer' }}>
           <div style={{ fontWeight: 'bold', display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
             <span>💰</span> <span style={{ fontSize: '1.2rem' }}>{isEn ? 'Money In — Pre-Tax Income' : 'المال الداخل — قائمة الدخل الشاملة'}</span>
           </div>
@@ -354,7 +358,7 @@ export default function IncomeStatement() {
 
       {/* MONEY OUT */}
       <div>
-        <div onClick={() => setOpenExp(!openExp)} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1rem 1.25rem', background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: openExp ? 'var(--radius) var(--radius) 0 0' : 'var(--radius)', borderRight: isEn ? 'none' : '3px solid var(--danger)', borderLeft: isEn ? '3px solid var(--danger)' : 'none', cursor: 'pointer' }}>
+        <div tabIndex={0} role="button" onClick={() => setOpenExp(!openExp)} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1rem 1.25rem', background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: openExp ? 'var(--radius) var(--radius) 0 0' : 'var(--radius)', borderRight: isEn ? 'none' : '3px solid var(--danger)', borderLeft: isEn ? '3px solid var(--danger)' : 'none', cursor: 'pointer' }}>
           <div style={{ fontWeight: 'bold', display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
             <span>💸</span> <span style={{ fontSize: '1.2rem' }}>{isEn ? 'Money Out — Monthly Expenses' : 'المال الخارج — قائمة المصروفات الشاملة'}</span>
           </div>
@@ -400,7 +404,10 @@ export default function IncomeStatement() {
             <Row {...rowProps} isExp label={isEn ? "Telecom" : "هواتف واشتراكات إنترنت"} name="mobile" val={expArgs.mobile} impVal={impExpArgs.mobile} onChange={hExp} onImpChange={hImpExp} />
             <Row {...rowProps} isExp label={isEn ? "Entertainment" : "ترفيه وسينما واشتراكات"} name="hobbies" val={expArgs.hobbies} impVal={impExpArgs.hobbies} onChange={hExp} onImpChange={hImpExp} />
             <Row {...rowProps} isExp label={isEn ? "Shopping" : "التسوق والملابس والتجميل"} name="clothing" val={expArgs.clothing} impVal={impExpArgs.clothing} onChange={hExp} onImpChange={hImpExp} />
-            <Row {...rowProps} isExp label={isEn ? "Health" : "مكملات صحية ومصاريف"} name="pharmacy" val={expArgs.pharmacy} impVal={impExpArgs.pharmacy} onChange={hExp} onImpChange={hImpExp} />
+            <Row {...rowProps} isExp label={isEn ? "Health & Medical" : "تأمين صحي / أدوية"} name="healthIns" val={expArgs.healthIns} impVal={impExpArgs.healthIns} onChange={hExp} onImpChange={hImpExp} />
+            <Row {...rowProps} isExp label={isEn ? "Gym & Fitness" : "النادي الصحي"} name="gym" val={expArgs.gym} impVal={impExpArgs.gym} onChange={hExp} onImpChange={hImpExp} />
+            <Row {...rowProps} isExp label={isEn ? "Internet" : "الإنترنت"} name="internet" val={expArgs.internet} impVal={impExpArgs.internet} onChange={hExp} onImpChange={hImpExp} />
+            <Row {...rowProps} isExp label={isEn ? "Streaming / Subscriptions" : "اشتراكات وتطبيقات (نتفليكس)"} name="streaming" val={expArgs.streaming} impVal={impExpArgs.streaming} onChange={hExp} onImpChange={hImpExp} />
             <Row {...rowProps} isExp label={isEn ? "Other Costs" : "مصروفات متفرقة"} name="otherExp1" val={expArgs.otherExp1} impVal={impExpArgs.otherExp1} onChange={hExp} onImpChange={hImpExp} />
             {custom.expOther.map(i => <CustomRow key={i.id} item={i} {...rowProps} isExp onLabel={v => updCustom('expOther', i.id, 'label', v)} onNote={v => updCustom('expOther', i.id, 'note', v)} onValue={v => updCustom('expOther', i.id, 'value', v)} onImpValue={v => updCustom('expOther', i.id, 'impValue', v)} onRemove={() => delCustom('expOther', i.id)} />)}
             <Subtotal {...rowProps} formatCurrency={formatCurrency} isExp label={isEn ? "Total Other" : "إجمالي المتنوعات"} val={otherExpTotal} impVal={impOtherExpTotal} />

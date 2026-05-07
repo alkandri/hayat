@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useFinanceData } from '../../../context/FinanceContext';
 import { useLanguage } from '../../../context/LanguageContext';
+import { useToast } from '../../../context/ToastContext';
 import { formatCurrency } from '../../../utils/financeMath';
+import AnimatedCounter from '../../ui/AnimatedCounter';
 
 const Row = ({ label, name, val, onChange, isLiab, pctBase, isEn }) => {
   const v = Number(val) || 0;
@@ -49,66 +51,58 @@ const GroupHeader = ({ title }) => (
   </div>
 );
 
-const AnimatedCounter = ({ value, formatCurrencyFn, currency, isDanger }) => {
-  const [displayValue, setDisplayValue] = useState(value);
-
-  useEffect(() => {
-    let start = displayValue;
-    const end = value;
-    if (start === end) return;
-    let startTime = null;
-    const duration = 1000;
-
-    const animate = (currTime) => {
-      if (!startTime) startTime = currTime;
-      const elapsed = currTime - startTime;
-      const progress = Math.min(elapsed / duration, 1);
-      const ease = 1 - Math.pow(1 - progress, 4); // easeOutQuart
-      const current = start + (end - start) * ease;
-      setDisplayValue(current);
-      if (progress < 1) {
-        requestAnimationFrame(animate);
-      } else {
-        setDisplayValue(end);
-      }
-    };
-    requestAnimationFrame(animate);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value]);
-
-  return (
-    <div style={{ fontFamily: 'var(--font-display)', fontSize: '3rem', fontWeight: 800, color: isDanger ? 'var(--danger)' : 'var(--accent-save)', lineHeight: 1 }}>
-      {formatCurrencyFn(displayValue, currency)}
-    </div>
-  );
-};
 
 export default function BalanceSheet() {
   const { financialData, updateExerciseData } = useFinanceData();
   const { lang } = useLanguage();
+  const { addToast } = useToast();
   const isEn = lang === 'en';
 
   const settings = financialData?.settings || {};
   const currency = settings.currencySymbol || '';
 
   const bs = financialData?.balanceSheet || {};
-  const [aArgs, setAArgs] = useState(bs.assets || {});
-  const [lArgs, setLArgs] = useState(bs.liabilities || {});
+  const [aArgs, setAArgs] = useState(() => {
+    const args = { ...(bs.assets || {}) };
+    Object.keys(args).forEach(k => { if (k.startsWith('ca_')) delete args[k]; });
+    return args;
+  });
+  const [lArgs, setLArgs] = useState(() => {
+    const args = { ...(bs.liabilities || {}) };
+    Object.keys(args).forEach(k => { if (k.startsWith('cl_')) delete args[k]; });
+    return args;
+  });
   const [lifeIns, setLifeIns] = useState(bs.life_ins_payout || settings.lifeInsurance || 0);
   const [efTgt, setEfTgt] = useState(bs.efTarget || 6);
 
-  // Dynamic Custom Rows
-  const [customAssets, setCustomAssets] = useState(bs.customAssets || []); 
-  const [customLiabs, setCustomLiabs] = useState(bs.customLiabs || []);
+  // Dynamic Custom Rows with integrated amounts
+  const [customAssets, setCustomAssets] = useState(() => {
+    const raw = bs.customAssets || [];
+    return raw.map(c => {
+      if (c.amount === undefined && bs.assets?.[c.id] !== undefined) {
+        return { ...c, amount: Number(bs.assets[c.id]) };
+      }
+      return { ...c, amount: Number(c.amount) || 0 };
+    });
+  }); 
+
+  const [customLiabs, setCustomLiabs] = useState(() => {
+    const raw = bs.customLiabs || [];
+    return raw.map(c => {
+      if (c.amount === undefined && bs.liabilities?.[c.id] !== undefined) {
+        return { ...c, amount: Number(bs.liabilities[c.id]) };
+      }
+      return { ...c, amount: Number(c.amount) || 0 };
+    });
+  });
 
   useEffect(() => {
     updateExerciseData('balanceSheet', {
       assets: aArgs, liabilities: lArgs, life_ins_payout: lifeIns, efTarget: efTgt, customAssets, customLiabs
     });
     
-    // Auto-update total sums for Dashboard use
-    const tA = Object.values(aArgs).reduce((s, v) => s + (Number(v)||0), 0);
-    const tL = Object.values(lArgs).reduce((s, v) => s + (Number(v)||0), 0);
+    const tA = Object.values(aArgs).reduce((s, v) => s + (Number(v)||0), 0) + customAssets.reduce((s, c) => s + (Number(c.amount)||0), 0);
+    const tL = Object.values(lArgs).reduce((s, v) => s + (Number(v)||0), 0) + customLiabs.reduce((s, c) => s + (Number(c.amount)||0), 0);
     updateExerciseData('exercise7', { totalAssets: tA, totalLiabilities: tL });
     
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -117,39 +111,34 @@ export default function BalanceSheet() {
   const hA = (e) => setAArgs({ ...aArgs, [e.target.name]: Number(e.target.value) });
   const hL = (e) => setLArgs({ ...lArgs, [e.target.name]: Number(e.target.value) });
 
-  const hCustomA = (e, id) => setAArgs({ ...aArgs, [id]: Number(e.target.value) });
-  const hCustomL = (e, id) => setLArgs({ ...lArgs, [id]: Number(e.target.value) });
+  const hCustomA = (e, id) => setCustomAssets(customAssets.map(c => c.id === id ? { ...c, amount: Number(e.target.value) } : c));
+  const hCustomL = (e, id) => setCustomLiabs(customLiabs.map(c => c.id === id ? { ...c, amount: Number(e.target.value) } : c));
 
-  const addCustomAsset = () => setCustomAssets([...customAssets, { id: `ca_${Date.now()}`, label: '' }]);
-  const addCustomLiab = () => setCustomLiabs([...customLiabs, { id: `cl_${Date.now()}`, label: '' }]);
+  const addCustomAsset = () => setCustomAssets([...customAssets, { id: `ca_${Date.now()}`, label: '', amount: 0 }]);
+  const addCustomLiab = () => setCustomLiabs([...customLiabs, { id: `cl_${Date.now()}`, label: '', amount: 0 }]);
 
   const handleCustomLabelA = (id, newLabel) => setCustomAssets(customAssets.map(c => c.id === id ? { ...c, label: newLabel } : c));
   const handleCustomLabelL = (id, newLabel) => setCustomLiabs(customLiabs.map(c => c.id === id ? { ...c, label: newLabel } : c));
 
-  const removeCustomA = (id) => {
-    setCustomAssets(customAssets.filter(c => c.id !== id));
-    const newA = { ...aArgs }; delete newA[id]; setAArgs(newA);
-  };
-  const removeCustomL = (id) => {
-    setCustomLiabs(customLiabs.filter(c => c.id !== id));
-    const newL = { ...lArgs }; delete newL[id]; setLArgs(newL);
-  };
+  const removeCustomA = (id) => setCustomAssets(customAssets.filter(c => c.id !== id));
+  const removeCustomL = (id) => setCustomLiabs(customLiabs.filter(c => c.id !== id));
 
   // FLUTTER_COMMENT: TOTAL_CALCULATION_LOGIC
   // "كل سطر جديد يتم إضافته عبر زر (+) يجب أن يتم تضمين قيمته برمجياً في متغير الـ TotalAssets أو TotalLiabilities لضمان صحة رقم الـ Net Worth النهائي."
   // Totals
-  const tA = Object.values(aArgs).reduce((s, v) => s + (Number(v)||0), 0);
-  const tL = Object.values(lArgs).reduce((s, v) => s + (Number(v)||0), 0);
+  // Custom sums
+  const customSumA = customAssets.reduce((s, c) => s + (Number(c.amount)||0), 0);
+  const customSumL = customLiabs.reduce((s, c) => s + (Number(c.amount)||0), 0);
+
+  // Totals
+  const tA = Object.values(aArgs).reduce((s, v) => s + (Number(v)||0), 0) + customSumA;
+  const tL = Object.values(lArgs).reduce((s, v) => s + (Number(v)||0), 0) + customSumL;
   const nw = tA - tL;
 
   // Subtotals
   const liq = (aArgs.checking||0) + (aArgs.savings||0) + (aArgs.money_market||0) + (aArgs.cash||0);
   const inv = (aArgs.ret_acct||0) + (aArgs.inv_acct||0) + (aArgs.edu_sav||0);
   const re = (aArgs.home_val||0) + (aArgs.rental_prop||0);
-  
-  // Custom sums
-  const customSumA = customAssets.reduce((s, c) => s + (Number(aArgs[c.id])||0), 0);
-  const customSumL = customLiabs.reduce((s, c) => s + (Number(lArgs[c.id])||0), 0);
 
   const pp = (aArgs.car_val||0) + (aArgs.collectibles||0) + (aArgs.owed_to_you||0) + customSumA;
 
@@ -261,7 +250,7 @@ export default function BalanceSheet() {
           <Row isEn={isEn} label={isEn ? 'Money Owed to You' : 'أموالك وديونك لدى الناس'} name="owed_to_you" val={aArgs.owed_to_you} onChange={hA} pctBase={tA} />
           
           {customAssets.map(itm => (
-            <CustomRow key={itm.id} itm={itm} val={aArgs[itm.id]} onValChange={hCustomA} onLabelChange={handleCustomLabelA} onRemove={removeCustomA} pctBase={tA} isEn={isEn} />
+            <CustomRow key={itm.id} itm={itm} val={itm.amount} onValChange={hCustomA} onLabelChange={handleCustomLabelA} onRemove={removeCustomA} pctBase={tA} isEn={isEn} />
           ))}
           {/* FLUTTER_COMMENT: ADD_ASSET_ITEM (+)
               "يجب إضافة زر TextButton.icon يحمل علامة (+) تحت كل قسم من الأصول (مثل: ممتلكات عينية أخرى). عند الضغط عليه، يضاف سطر يحتوي على TextField للاسم و TextField للقيمة."
@@ -305,7 +294,7 @@ export default function BalanceSheet() {
           <Row isEn={isEn} isLiab label={isEn ? 'Owed to Family' : 'سلف من الأهل والأصدقاء'} name="fam_loans" val={lArgs.fam_loans} onChange={hL} pctBase={tL} />
           
           {customLiabs.map(itm => (
-            <CustomRow key={itm.id} isLiab itm={itm} val={lArgs[itm.id]} onValChange={hCustomL} onLabelChange={handleCustomLabelL} onRemove={removeCustomL} pctBase={tL} isEn={isEn} />
+            <CustomRow key={itm.id} isLiab itm={itm} val={itm.amount} onValChange={hCustomL} onLabelChange={handleCustomLabelL} onRemove={removeCustomL} pctBase={tL} isEn={isEn} />
           ))}
           {/* FLUTTER_COMMENT: ADD_LIABILITY_ITEM (+)
               "أضف زر (+) تحت قسم 'ديون استهلاكية وعائلية عامة'. هذا يسمح للمستخدم بإضافة ديون شخصية أو أقساط متفرقة لم تكن مذكورة في القائمة الأساسية."
@@ -430,6 +419,7 @@ export default function BalanceSheet() {
       </div>
 
       {/* EMERGENCY FUND TRACKER */}
+      <hr style={{ border: 'none', borderTop: '2px dashed var(--border)', margin: '2rem 0' }} />
       <div className="glass-panel" style={{ padding: '2rem' }}>
         <h3 style={{ fontSize: '1.2rem', marginBottom: '1rem', color: 'var(--text-primary)' }}>🚨 {isEn ? 'Emergency Fund & Catastrophe Shield' : 'درع الطوارئ والعجز الكامل وفقدان الوظيفة'}</h3>
 
@@ -448,7 +438,7 @@ export default function BalanceSheet() {
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: '0.25rem' }}>
                 <input type="number" min="0" placeholder="Enter Payout" value={lifeIns === 0 ? '' : lifeIns} onChange={e => {
                   const val = Number(e.target.value);
-                  if (val < 0) { alert(isEn ? 'Negative values are not allowed.' : 'لا يمكن وضع قيمة سالبة.'); return; }
+                  if (val < 0) { addToast(isEn ? 'Negative values are not allowed.' : 'لا يمكن وضع قيمة سالبة.', 'error'); return; }
                   setLifeIns(val);
                 }} style={{ background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '4px 8px', color: 'var(--text-primary)', width: '120px' }} />
                 <span>{isEn ? 'Target: 10x' : 'الهدف فوق الـ 10 سنوات'}</span>
@@ -468,7 +458,7 @@ export default function BalanceSheet() {
               <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{isEn ? 'Target' : 'الهدف'}:</span>
               <input type="number" min="0" value={efTgt === 0 ? '' : efTgt} onChange={e => {
                 const val = Number(e.target.value);
-                if (val < 0) { alert(isEn ? 'Negative values are not allowed.' : 'لا يمكن وضع قيمة سالبة.'); return; }
+                if (val < 0) { addToast(isEn ? 'Negative values are not allowed.' : 'لا يمكن وضع قيمة سالبة.', 'error'); return; }
                 setEfTgt(val);
               }} style={{ background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', color: 'var(--text-primary)', width: '60px', padding: '4px', textAlign: 'center' }} />
               <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{isEn ? 'mo' : 'أشهر'}</span>

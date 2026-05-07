@@ -1,17 +1,22 @@
 import React, { useState, useEffect } from 'react';
 import { useFinanceData } from '../../context/FinanceContext';
 import { useLanguage } from '../../context/LanguageContext';
+import { useToast } from '../../context/ToastContext';
 import { formatCurrency, formatPct, formatNum } from '../../utils/financeMath';
+import AnimatedCounter from '../ui/AnimatedCounter';
 
 export default function Dashboard() {
   const { financialData } = useFinanceData();
   const { lang, t } = useLanguage();
+  const { addToast } = useToast();
   const isEn = lang === 'en';
 
   const settings = financialData?.settings || {};
   const currentAge = settings.age || 30;
   const currency = settings.currencySymbol || '';
   const [showPopup, setShowPopup] = useState(true);
+  const [showUSD, setShowUSD] = useState(false);
+  const fxRate = settings.fxRate || 1;
   
   // Income Statement logic
   const dInc = financialData?.incomeStatement?.income || {};
@@ -22,7 +27,7 @@ export default function Dashboard() {
   const savRate = mIncome > 0 ? (mSavings / mIncome) * 100 : null;
 
   // Specific expenses
-  const houseExp = (dExp.rent||0) + (dExp.mortgage||0) + (dExp.utilities||0) + (dExp.homeIns||0) + (dExp.propTax||0) + (dExp.homeMaint||0);
+  const houseExp = (dExp.rent||0) + (dExp.mortgage||0) + (dExp.utilities||0) + (dExp.water||0) + (dExp.cable||0) + (dExp.homeIns||0) + (dExp.propTax||0) + (dExp.homeMaint||0);
   const debtExp = (dExp.carPmt||0) + (dExp.otherLoans||0) + (dExp.studentLoans||0) + (dExp.ccInterest||0) + (dExp.otherDebt||0);
   const houseRatio = mIncome > 0 ? (houseExp / mIncome) * 100 : null;
   const debtRatio = mIncome > 0 ? (debtExp / mIncome) * 100 : null;
@@ -42,6 +47,10 @@ export default function Dashboard() {
   // FI logic
   const fiNum = mExpenses > 0 ? mExpenses * 12 * 25 : null;
   const fiPct = fiNum && netWorth > 0 ? Math.min(100, (netWorth / fiNum) * 100) : null;
+
+  // Life Insurance logic
+  const lifeIns = bs.life_ins_payout || settings.lifeInsurance || 0;
+  const lifeInsRatio = mIncome > 0 ? (lifeIns / (mIncome * 12)) : null;
 
   // Compile Health Score
   const components = [];
@@ -80,10 +89,10 @@ export default function Dashboard() {
   };
   const grade = getGrade(speedVal);
   
-  const RatioCard = ({ title, val, target, isBad = false, isNeutral = false }) => {
-    const vTxt = formatPct(val);
+  const RatioCard = ({ title, val, target, isBad = false, isNeutral = false, customVal = null }) => {
+    const vTxt = customVal !== null ? customVal : formatPct(val);
     return (
-      <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: '1rem', textAlign: 'center' }}>
+      <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: '1rem', textAlign: 'center', height: '104px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
         <div style={{ fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)', fontWeight: 'bold', marginBottom: '0.5rem', lineHeight: 1.4 }}>{title}</div>
         <div style={{ fontSize: '1.25rem', fontWeight: 800, color: isNeutral ? 'var(--text-muted)' : isBad ? 'var(--danger)' : 'var(--text-primary)' }}>{vTxt}</div>
         <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)', marginTop: '0.25rem', fontFamily: 'var(--font-mono)' }}>{target}</div>
@@ -112,9 +121,9 @@ export default function Dashboard() {
       
       {mIncome === 0 && showPopup && (
         <div style={{
-          position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, zIndex: 9999,
+          position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 50,
           background: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center',
-          backdropFilter: 'blur(5px)'
+          backdropFilter: 'blur(5px)', borderRadius: 'var(--radius)'
         }}>
           <div className="glass-panel animate-fade-in-up" style={{ padding: '3rem', textAlign: 'center', maxWidth: '500px', width: '90%', position: 'relative' }}>
             <button onClick={() => setShowPopup(false)} style={{ position: 'absolute', top: '15px', right: isEn ? '15px' : 'auto', left: isEn ? 'auto' : '15px', background: 'transparent', border: 'none', color: 'var(--text-muted)', fontSize: '1.5rem', cursor: 'pointer' }}>×</button>
@@ -133,18 +142,7 @@ export default function Dashboard() {
         </div>
       )}
 
-      {/* PRINT CSS INJECTION */}
-      <style>{`
-        @media print {
-          body { background: white !important; color: black !important; }
-          .dashboard-container { max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
-          .glass-panel { background: white !important; border: 1px solid #ddd !important; box-shadow: none !important; break-inside: avoid; }
-          .no-print { display: none !important; }
-          .print-header { display: block !important; text-align: center; margin-bottom: 2rem; border-bottom: 2px solid #000; padding-bottom: 1rem; }
-          * { color: black !important; font-family: sans-serif !important; }
-        }
-        .print-header { display: none; }
-      `}</style>
+
       
       {/* HEADER SECTION (Print + UI) */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
@@ -156,7 +154,7 @@ export default function Dashboard() {
            <h2 className="no-print" style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', fontWeight: 'bold' }}>🧠 {isEn ? 'Command Center' : 'مركز القيادة (الداشبورد)'}</h2>
            <p className="no-print" style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>{isEn ? 'Your financial brain. Everything connects here.' : 'عقلك المالي، حيث تصب جميع الأرقام من كل الأقسام.'}</p>
         </div>
-        <button className="no-print" onClick={() => window.print()} style={{ background: 'var(--accent-make)', color: '#0a0b0f', border: 'none', padding: '0.75rem 1.5rem', borderRadius: 'var(--radius)', fontWeight: 'bold', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.5rem', boxShadow: '0 4px 14px rgba(246,173,85,0.4)', transition: '0.2s' }}>
+        <button className="no-print" onClick={() => window.print()} style={{ background: 'var(--accent-make)', color: '#0a0b0f', border: 'none', padding: '1rem 1.5rem', borderRadius: 'var(--radius)', fontWeight: 'bold', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.5rem', boxShadow: '0 4px 14px rgba(246,173,85,0.4)', transition: '0.2s' }}>
           🖨️ {isEn ? 'Export PDF' : 'تصدير التقرير (PDF)'}
         </button>
       </div>
@@ -167,7 +165,7 @@ export default function Dashboard() {
            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexDirection: isEn ? 'row-reverse' : 'row' }}>
              <div style={{ fontSize: '2.5rem', flexShrink: 0 }}>🤖</div>
              <div style={{ textAlign: isEn ? 'left' : 'right' }}>
-               <h3 style={{ color: 'var(--text-primary)', marginBottom: '0.25rem', fontSize: '1.1rem' }}>{isEn ? 'AI Predictive Surplus' : 'التنبؤ الذكي للفوائض (AI)'}</h3>
+               <h3 style={{ color: 'var(--text-primary)', marginBottom: '0.25rem', fontSize: '1.1rem' }}>{isEn ? 'Projected Monthly Surplus' : 'الفائض الشهري المتوقع'}</h3>
                <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', margin: 0, lineHeight: 1.5 }}>
                  {isEn ? `You're on track to have a surplus of ` : `بناءً على سلوكك وحساباتك، نتوقع فائضاً بقيمة `}
                  <strong style={{ color: 'var(--save)', fontSize: '1.1rem' }}>{formatCurrency(mSavings, currency)}</strong>
@@ -178,9 +176,9 @@ export default function Dashboard() {
            
            <button 
              className="btn btn-primary" 
-             style={{ whiteSpace: 'nowrap', padding: '0.75rem 1.5rem', fontSize: '1rem', background: 'linear-gradient(135deg, var(--save), #059669)', color: '#fff', border: 'none' }}
+             style={{ whiteSpace: 'nowrap', padding: '1rem 1.5rem', fontSize: '1rem', background: 'linear-gradient(135deg, var(--save), #059669)', color: '#fff', border: 'none' }}
              onClick={() => {
-                alert(isEn ? 'Surplus successfully routed to your investment portfolio! 🚀' : 'تم أتمتة تحويل الفائض بنجاح إلى محفظتك الاستثمارية! 🚀');
+                addToast(isEn ? 'Surplus successfully routed to your investment portfolio! 🚀' : 'تم أتمتة تحويل الفائض بنجاح إلى محفظتك الاستثمارية! 🚀', 'success');
              }}
            >
              {isEn ? 'Route to Portfolio ✨' : 'تحويل للمحفظة فوراً ✨'}
@@ -228,22 +226,33 @@ export default function Dashboard() {
         <div className="glass-panel" style={{ padding: '2rem', display: 'flex', flexDirection: 'column', position: 'relative', overflow: 'hidden' }}>
           <div style={{ position: 'absolute', top: 0, right: 0, width: '250px', height: '250px', background: 'radial-gradient(circle at top right, rgba(183,148,244,0.1), transparent 70%)', pointerEvents: 'none' }}></div>
           
-          <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-muted)', fontWeight: 'bold', marginBottom: '0.5rem' }}>{isEn ? 'Your Net Worth — (Assets Minus Liabilities)' : 'صافي الثروة — (الأصول ناقصاً الالتزامات)'}</div>
-          <div style={{ fontFamily: 'var(--font-display)', fontSize: '3rem', fontWeight: 800, color: netWorth >= 0 ? 'var(--save)' : 'var(--danger)', lineHeight: 1 }}>{formatCurrency(netWorth, currency)}</div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.5rem' }}>
+            <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-muted)', fontWeight: 'bold' }}>{isEn ? 'Your Net Worth — (Assets Minus Liabilities)' : 'صافي الثروة — (الأصول ناقصاً الالتزامات)'}</div>
+            <button className="no-print" onClick={() => setShowUSD(!showUSD)} style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border)', color: 'var(--text-muted)', borderRadius: '6px', padding: '4px 8px', fontSize: '0.7rem', cursor: 'pointer', transition: '0.2s' }}>
+              {showUSD ? currency : 'USD'} 🔄
+            </button>
+          </div>
+          <AnimatedCounter 
+            value={showUSD ? netWorth / fxRate : netWorth} 
+            formatCurrencyFn={formatCurrency} 
+            currency={showUSD ? 'USD' : currency} 
+            isDanger={netWorth < 0} 
+            style={{ fontSize: '3rem', color: netWorth >= 0 ? 'var(--save)' : 'var(--danger)' }}
+          />
           
           <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap', marginTop: '1.5rem', flex: 1 }}>
-            <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '0.75rem 1rem', textAlign: 'center', minWidth: '100px' }}>
+            <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '1rem', textAlign: 'center', minWidth: '100px' }}>
               <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>{isEn ? 'Total Assets' : 'إجمالي الأصول'}</div>
-              <div style={{ fontSize: '1.25rem', fontWeight: 'bold', color: 'var(--protect)' }}>{formatCurrency(totalAssets, currency)}</div>
+              <AnimatedCounter value={showUSD ? totalAssets / fxRate : totalAssets} formatCurrencyFn={formatCurrency} currency={showUSD ? 'USD' : currency} isDanger={false} style={{ fontSize: '1.25rem', color: 'var(--protect)' }} />
             </div>
             <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.5rem', color: 'var(--text-muted)' }}>−</div>
-            <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '0.75rem 1rem', textAlign: 'center', minWidth: '100px' }}>
+            <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '1rem', textAlign: 'center', minWidth: '100px' }}>
               <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>{isEn ? 'Total Liabilities' : 'إجمالي الالتزامات'}</div>
-              <div style={{ fontSize: '1.25rem', fontWeight: 'bold', color: 'var(--danger)' }}>{formatCurrency(totalLiab, currency)}</div>
+              <AnimatedCounter value={showUSD ? totalLiab / fxRate : totalLiab} formatCurrencyFn={formatCurrency} currency={showUSD ? 'USD' : currency} isDanger={true} style={{ fontSize: '1.25rem' }} />
             </div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.75rem', marginTop: '1.5rem', borderTop: '1px solid var(--border)', paddingTop: '1.5rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1rem', marginTop: '1.5rem', borderTop: '1px solid var(--border)', paddingTop: '1.5rem' }}>
             <div>
               <div style={{ fontSize: '0.65rem', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '0.2rem' }}>{isEn ? 'Solvency' : 'الملاءة'}</div>
               <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.2rem', fontWeight: 'bold', color: 'var(--text-primary)' }}>{formatPct(solvency)}</div>
@@ -262,10 +271,11 @@ export default function Dashboard() {
       </div>
 
       {/* Ratios Row */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '1rem' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '1rem' }}>
         <RatioCard title={isEn ? "Savings Rate" : "نسبة الادخار"} val={savRate} target={isEn ? "Target 20%+" : "المستهدف 20%+"} />
         <RatioCard title={isEn ? "Housing Ratio" : "عبء السكن"} val={houseRatio} target={isEn ? "Target <28%" : "المستهدف <28%"} isBad={houseRatio > 28} />
-        <RatioCard title={isEn ? "Debt / Income" : "عبء الالتزامات"} val={debtRatio} target={isEn ? "Target <36%" : "المستهدف <36%"} isBad={debtRatio > 36} />
+        <RatioCard title={isEn ? "Debt-to-Income (DTI)" : "نسبة الدين للدخل (DTI)"} val={debtRatio} target={isEn ? "Target <36%" : "المستهدف <36%"} isBad={debtRatio > 36} />
+        <RatioCard title={isEn ? "Life Ins. Cover" : "تغطية التأمين"} val={null} customVal={lifeInsRatio !== null ? `${formatNum(lifeInsRatio, 1)}×` : '—'} target={isEn ? "Target 10.0×" : "المستهدف 10.0×"} isNeutral={lifeInsRatio === null || lifeInsRatio >= 10} isBad={lifeInsRatio !== null && lifeInsRatio < 5} />
         <RatioCard title={isEn ? "FI Progress" : "الاستقلال المالي"} val={fiPct} target={isEn ? "Target 100%" : "المستهدف 100%"} isNeutral={true} />
         <RatioCard title={isEn ? "Retire Horizon" : "سنوات التقاعد"} val={null} target={isEn ? `${formatNum(Math.max(0, 60 - currentAge))} Years` : `${formatNum(Math.max(0, 60 - currentAge))} سنة`} isNeutral={true} />
       </div>
@@ -283,7 +293,7 @@ export default function Dashboard() {
               <div style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>{isEn ? 'Awaiting data insertion...' : 'بانتظار إدخال بياناتك لتحليل الموقف'}</div>
             ) : (
               insights.map((ins, i) => (
-                <div key={i} style={{ display: 'flex', gap: '0.75rem', paddingBottom: '1rem', borderBottom: i < insights.length-1 ? '1px solid rgba(255,255,255,0.03)' : 'none' }}>
+                <div key={i} style={{ display: 'flex', gap: '1rem', paddingBottom: '1rem', borderBottom: i < insights.length-1 ? '1px solid rgba(255,255,255,0.03)' : 'none' }}>
                   <div style={{ background: 'rgba(255,255,255,0.05)', width: '32px', height: '32px', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.2rem', flexShrink: 0 }}>{ins.icon}</div>
                   <div>
                     <div style={{ fontSize: '0.85rem', fontWeight: 'bold', color: 'var(--text-primary)' }}>{ins.title}</div>

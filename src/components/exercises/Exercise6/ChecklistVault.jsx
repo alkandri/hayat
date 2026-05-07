@@ -126,7 +126,7 @@ export default function ChecklistVault() {
         {/* LIST OF HABITS */}
         <header style={{ marginBottom: '2rem' }}>
           <h3 style={{ fontSize: '1.8rem', color: 'var(--text-primary)' }}>{isEn ? 'Smart Habits Vault' : 'قبو العادات الذكية (Smarts Vault)'}</h3>
-          <p style={{ color: 'var(--text-secondary)', marginTop: '0.5rem' }}>{isEn ? 'Activate the habits you find realistic to apply in your life now, and specify how much you will save from them.' : 'قم بتفعيل العادات التي تراها واقعية للتطبيق في حياتك الآن، وحدد كم دينار ستوفر منها لك.'}</p>
+          <p style={{ color: 'var(--text-secondary)', marginTop: '0.5rem' }}>{isEn ? 'Activate the habits you find realistic to apply in your life now, and specify how much you will save from them.' : `قم بتفعيل العادات التي تراها واقعية للتطبيق في حياتك الآن، وحدد كم ${settings?.currency || 'د.ك'} ستوفر منها لك.`}</p>
         </header>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
@@ -145,7 +145,7 @@ export default function ChecklistVault() {
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flex: 1 }}>
                   {/* Switch Toggle */}
-                  <div 
+                  <div tabIndex={0} role="button" 
                     onClick={() => handleToggle(habit.id)}
                     style={{ 
                       width: '50px', height: '26px', borderRadius: '26px', 

@@ -56,7 +56,7 @@
   --text-secondary: #475569;
   --text-muted: #94a3b8;
   
-  --accent-gold: #d97706;
+  --accent-gold: #92400e;
   --accent-teal: #0d9488;
   --accent-green: #059669;
   --accent-red: #dc2626;
@@ -64,7 +64,7 @@
   
   --accent-save: #059669;
   --accent-protect: #2563eb;
-  --accent-make: #d97706;
+  --accent-make: #92400e;
   --accent-dash: #7c3aed;
   
   --save: var(--accent-save);
@@ -89,6 +89,7 @@
 
 body {
   font-family: 'Inter', sans-serif;
+  font-variant-numeric: tabular-nums;
   background-color: var(--bg-primary);
   /* Themed ambient glow background */
   background-image: 
@@ -139,7 +140,7 @@ p {
 /* Beautiful Inputs */
 .input-field {
   width: 100%;
-  padding: 1rem 1.25rem;
+  padding: 1rem;
   background-color: var(--bg-input);
   border: 1px solid var(--border);
   border-radius: 12px;
@@ -168,6 +169,7 @@ input[type="number"]::-webkit-outer-spin-button {
 }
 input[type="number"] {
   -moz-appearance: textfield;
+  appearance: textfield;
 }
 
 /* --------------------------------- */
@@ -210,7 +212,7 @@ input[type="number"] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0.8rem 1.8rem;
+  padding: 1rem 1.5rem;
   border-radius: 12px;
   font-family: inherit;
   font-weight: 600;
@@ -409,4 +411,54 @@ input[type="number"] {
   .custom-scroll {
     overflow-x: hidden;
   }
+}
+
+/* ========================================================= */
+/* Print-Ready & PDF Export Styles                           */
+/* ========================================================= */
+@media print {
+  body { 
+    background: white !important; 
+    color: black !important; 
+  }
+  
+  /* Reset backgrounds and enforce high contrast */
+  .glass-panel { 
+    background: white !important; 
+    border: 1px solid #ddd !important; 
+    box-shadow: none !important; 
+    break-inside: avoid; 
+  }
+  
+  /* Hide UI elements not meant for paper */
+  .no-print { 
+    display: none !important; 
+  }
+  
+  /* Display print headers (date, title) */
+  .print-header { 
+    display: block !important; 
+    text-align: center; 
+    margin-bottom: 2rem; 
+    border-bottom: 2px solid #000; 
+    padding-bottom: 1rem; 
+  }
+  
+  /* Expand main containers to full width */
+  .dashboard-container,
+  .screen-container,
+  main { 
+    max-width: 100% !important; 
+    margin: 0 !important; 
+    padding: 0 !important; 
+  }
+  
+  * { 
+    color: black !important; 
+    font-family: sans-serif !important; 
+  }
+}
+
+.print-header { 
+  display: none; 
 }

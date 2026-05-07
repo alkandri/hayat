@@ -185,7 +185,7 @@ export default function BankComparison() {
               ))}
 
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '80px' }}>
-                <button onClick={addBank} style={{ background: 'var(--glass-bg)', border: '2px dashed var(--accent-blue)', color: 'var(--accent-blue)', borderRadius: '12px', width: '100%', height: '70%', cursor: 'pointer', fontSize: '2rem', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: '0.2s' }}>
+                <button aria-label={isEn ? 'Add' : 'إضافة'} onClick={addBank} style={{ background: 'var(--glass-bg)', border: '2px dashed var(--accent-blue)', color: 'var(--accent-blue)', borderRadius: '12px', width: '100%', height: '70%', cursor: 'pointer', fontSize: '2rem', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: '0.2s' }}>
                   +
                 </button>
               </div>

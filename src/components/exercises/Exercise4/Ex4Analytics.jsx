@@ -79,7 +79,7 @@ export default function Ex4Analytics() {
   const currentIncome = Object.values(dInc).reduce((a, b) => a + (Number(b)||0), 0) + cSum('incJob') + cSum('incOther');
   const currentExpenses = Object.values(dExp).reduce((a, b) => a + (Number(b)||0), 0) + ['expTaxes','expHousing','expCar','expFood','expOther'].reduce((s,k) => s + cSum(k), 0);
   
-  const houseExp = (dExp.rent||0) + (dExp.mortgage||0) + (dExp.utilities||0) + (dExp.homeIns||0) + (dExp.propTax||0) + (dExp.homeMaint||0) + cSum('expHousing');
+  const houseExp = (dExp.rent||0) + (dExp.mortgage||0) + (dExp.utilities||0) + (dExp.water||0) + (dExp.cable||0) + (dExp.homeIns||0) + (dExp.propTax||0) + (dExp.homeMaint||0) + cSum('expHousing');
   const debtExp = (dExp.carPmt||0) + (dExp.otherLoans||0) + (dExp.studentLoans||0) + (dExp.ccInterest||0) + (dExp.otherDebt||0);
   const foodExp = (dExp.groceries||0) + (dExp.dining||0) + (dExp.coffee||0) + (dExp.otherFood||0) + cSum('expFood');
   const carExp = (dExp.carIns||0) + (dExp.carMaint||0) + (dExp.gas||0) + (dExp.parking||0) + (dExp.transit||0) + (dExp.transportOther||0) + cSum('expCar');

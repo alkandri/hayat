@@ -6,13 +6,19 @@ export function ToastProvider({ children }) {
   const [toasts, setToasts] = useState([]);
 
   const addToast = useCallback((message, type = 'success') => {
-    const id = Date.now();
-    setToasts((prev) => [...prev, { id, message, type }]);
-    
-    // Auto-remove after 3 seconds
-    setTimeout(() => {
-      setToasts((prev) => prev.filter((toast) => toast.id !== id));
-    }, 3000);
+    setToasts((prev) => {
+      // Prevent exact duplicate messages from showing at the same time
+      if (prev.some(t => t.message === message)) return prev;
+      
+      const id = Date.now() + Math.random();
+      
+      // Auto-remove after 3 seconds
+      setTimeout(() => {
+        setToasts((current) => current.filter((toast) => toast.id !== id));
+      }, 3000);
+      
+      return [...prev, { id, message, type }];
+    });
   }, []);
 
   const removeToast = useCallback((id) => {

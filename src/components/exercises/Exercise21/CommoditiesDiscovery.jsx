@@ -1,26 +1,12 @@
 import { useState, useEffect } from 'react';
 import { useFinanceData } from '../../../context/FinanceContext';
-
-const COMMODITY_ETFS = [
-  { symbol: 'GLD', name: 'SPDR Gold Shares', desc: 'صندوق الاستثمار في الذهب.' },
-  { symbol: 'SLV', name: 'iShares Silver Trust', desc: 'صندوق الاستثمار في الفضة.' },
-  { symbol: 'USO', name: 'United States Oil Fund', desc: 'صندوق الاستثمار في النفط.' },
-  { symbol: 'RJI', name: 'ELEMENTS Rogers Intl Cmdty', desc: 'مؤشر سلع عالمي متنوع.' },
-  { symbol: 'JJC', name: 'iPath Bloomberg Copper', desc: 'صندوق الاستثمار في النحاس.' },
-  { symbol: 'GSG', name: 'iShares S&P GSCI Cmdty', desc: 'صندوق الاستثمار في العقود الآجلة للسلع.' }
-];
-
-const QUESTIONS = [
-  { id: 'q1', text: 'ابحث في Yahoo Finance: ما هو تاريخ التأسيس (Inception Date) لصندوق الذهب (GLD)؟', hint: 'تاريخ التأسيس يعطيك فكرة عن مدى عراقة وتاريخ الصندوق المالي. ابحث في قسم Profile.' },
-  { id: 'q2', text: 'ما هو حجم تداول الأسهم (Volume) الذي تم يوم 9 نوفمبر 2017 لصندوق الفضة (SLV)؟', hint: 'ابحث في Historical Data وقم بتغيير التواريخ لمعرفة حجم التداول.' },
-  { id: 'q3', text: 'ما هي نسبة الرسوم الإدارية (Expense Ratio) لصندوق النفط (USO)؟', hint: 'الرسوم من أهم محددات نجاح الاستثمار. يمكنك إيجادها في تبويب Summary أو Profile.' },
-  { id: 'q4', text: 'كم عدد العقود الآجلة (Futures Contracts) للسلع الموجودة في أداة (RJI)؟', hint: 'هذا الصندوق هو صندوق مؤشرات سلع متنوع بناه الشهير جيم روجرز.' },
-  { id: 'q5', text: 'ما هو العائد منذ بداية العام (Year to Date Return - YTD) لصندوق النحاس (JJC)؟', hint: 'العائد (YTD) هو مقياس قياسي مهم جداً. ستجده بسهولة في قسم Summary.' },
-  { id: 'q6', text: 'ما هو صافي قيمة الأصول (Net Asset Value - NAV) لصندوق (GSG)؟', hint: 'الـ NAV تعبر عن الحجم الحقيقي لأصول الصندوق. يمكنك إيجادها ضمن إحصاءات الصندوق.' }
-];
+import { useLanguage } from '../../../context/LanguageContext';
 
 export default function CommoditiesDiscovery() {
   const { financialData, updateExerciseData } = useFinanceData();
+  const { lang } = useLanguage();
+  const isEn = lang === 'en';
+
   const initialData = financialData?.commoditiesDiscovery?.answers || {
     q1: '', q2: '', q3: '', q4: '', q5: '', q6: ''
   };
@@ -36,24 +22,47 @@ export default function CommoditiesDiscovery() {
     setAnswers(prev => ({ ...prev, [qId]: value }));
   };
 
+  const commodityETFs = [
+    { symbol: 'GLD', name: 'SPDR Gold Shares', desc: isEn ? 'Gold Investment Fund.' : 'صندوق الاستثمار في الذهب.' },
+    { symbol: 'SLV', name: 'iShares Silver Trust', desc: isEn ? 'Silver Investment Fund.' : 'صندوق الاستثمار في الفضة.' },
+    { symbol: 'USO', name: 'United States Oil Fund', desc: isEn ? 'Oil Investment Fund.' : 'صندوق الاستثمار في النفط.' },
+    { symbol: 'RJI', name: 'ELEMENTS Rogers Intl Cmdty', desc: isEn ? 'Diversified Global Commodities Index.' : 'مؤشر سلع عالمي متنوع.' },
+    { symbol: 'JJC', name: 'iPath Bloomberg Copper', desc: isEn ? 'Copper Investment Fund.' : 'صندوق الاستثمار في النحاس.' },
+    { symbol: 'GSG', name: 'iShares S&P GSCI Cmdty', desc: isEn ? 'Commodities Futures Investment Fund.' : 'صندوق الاستثمار في العقود الآجلة للسلع.' }
+  ];
+
+  const questions = [
+    { id: 'q1', text: isEn ? 'Search Yahoo Finance: What is the Inception Date for the Gold Fund (GLD)?' : 'ابحث في Yahoo Finance: ما هو تاريخ التأسيس (Inception Date) لصندوق الذهب (GLD)؟', hint: isEn ? 'The inception date shows the fund’s history. Look in the Profile section.' : 'تاريخ التأسيس يعطيك فكرة عن مدى عراقة وتاريخ الصندوق المالي. ابحث في قسم Profile.' },
+    { id: 'q2', text: isEn ? 'What was the trading Volume on November 9, 2017 for the Silver Fund (SLV)?' : 'ما هو حجم تداول الأسهم (Volume) الذي تم يوم 9 نوفمبر 2017 لصندوق الفضة (SLV)؟', hint: isEn ? 'Look in Historical Data and adjust dates to find the volume.' : 'ابحث في Historical Data وقم بتغيير التواريخ لمعرفة حجم التداول.' },
+    { id: 'q3', text: isEn ? 'What is the Expense Ratio for the Oil Fund (USO)?' : 'ما هي نسبة الرسوم الإدارية (Expense Ratio) لصندوق النفط (USO)؟', hint: isEn ? 'Fees are critical. You can find this in the Summary or Profile tab.' : 'الرسوم من أهم محددات نجاح الاستثمار. يمكنك إيجادها في تبويب Summary أو Profile.' },
+    { id: 'q4', text: isEn ? 'How many Futures Contracts are in the RJI fund?' : 'كم عدد العقود الآجلة (Futures Contracts) للسلع الموجودة في أداة (RJI)؟', hint: isEn ? 'This is a diversified commodities index built by Jim Rogers.' : 'هذا الصندوق هو صندوق مؤشرات سلع متنوع بناه الشهير جيم روجرز.' },
+    { id: 'q5', text: isEn ? 'What is the Year to Date Return (YTD) for the Copper Fund (JJC)?' : 'ما هو العائد منذ بداية العام (Year to Date Return - YTD) لصندوق النحاس (JJC)؟', hint: isEn ? 'YTD return is a standard metric. You can easily find it in the Summary.' : 'العائد (YTD) هو مقياس قياسي مهم جداً. ستجده بسهولة في قسم Summary.' },
+    { id: 'q6', text: isEn ? 'What is the Net Asset Value (NAV) for the GSG fund?' : 'ما هو صافي قيمة الأصول (Net Asset Value - NAV) لصندوق (GSG)؟', hint: isEn ? 'NAV represents the true value of the fund’s assets. Find it in fund statistics.' : 'الـ NAV تعبر عن الحجم الحقيقي لأصول الصندوق. يمكنك إيجادها ضمن إحصاءات الصندوق.' }
+  ];
+
   return (
-    <div className="center-content" style={{ paddingBottom: '4rem' }}>
-      <div className="animate-fade-in-up" style={{ width: '100%', maxWidth: '1000px', textAlign: 'right' }}>
+    <div className="center-content" style={{ paddingBottom: '4rem', direction: isEn ? 'ltr' : 'rtl' }}>
+      <div className="animate-fade-in-up" style={{ width: '100%', maxWidth: '1000px', textAlign: isEn ? 'left' : 'right' }}>
         
         <header style={{ marginBottom: '3rem', textAlign: 'center' }}>
-           <h2 style={{ fontSize: '2.5rem', color: 'var(--accent-orange)' }}>🛢️ استكشاف السلع الأساسية (Commodities)</h2>
+           <h2 style={{ fontSize: '2.5rem', color: 'var(--accent-orange)' }}>
+             {isEn ? '🛢️ Exploring Commodities' : '🛢️ استكشاف السلع الأساسية (Commodities)'}
+           </h2>
            <p style={{ color: 'var(--text-secondary)', marginTop: '0.5rem', fontSize: '1.1rem', maxWidth: '800px', margin: 'auto' }}>
-            السلع الأساسية (مثل الذهب والنفط) هي ملاذك الآمن للتحوط ضد التضخم (Inflation Hedge). 
-            قم بهذا البحث الميداني للتعرف على أبرز الصناديق المتداولة للسلع وكيفية الحصول على بياناتها الحقيقية.
+             {isEn 
+               ? 'Commodities (like gold and oil) are your safe haven against inflation. Do this field research to learn about major commodity ETFs and how to pull their true data.' 
+               : 'السلع الأساسية (مثل الذهب والنفط) هي ملاذك الآمن للتحوط ضد التضخم (Inflation Hedge). قم بهذا البحث الميداني للتعرف على أبرز الصناديق المتداولة للسلع وكيفية الحصول على بياناتها الحقيقية.'}
            </p>
         </header>
 
         {/* COMMODITY ETFS CHEAT SHEET */}
         <div style={{ marginBottom: '3rem' }}>
-           <h3 style={{ color: 'var(--accent-gold)', marginBottom: '1rem' }}>أشهر صناديق السلع الأساسية (ETFs)</h3>
+           <h3 style={{ color: 'var(--accent-gold)', marginBottom: '1rem' }}>
+             {isEn ? 'Popular Commodity ETFs' : 'أشهر صناديق السلع الأساسية (ETFs)'}
+           </h3>
            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1rem' }}>
-             {COMMODITY_ETFS.map(bond => (
-               <div key={bond.symbol} className="glass-panel" style={{ padding: '1rem', borderLeft: '4px solid var(--accent-orange)', display: 'flex', alignItems: 'center', gap: '1rem' }}>
+             {commodityETFs.map(bond => (
+               <div key={bond.symbol} className="glass-panel" style={{ padding: '1rem', borderLeft: isEn ? 'none' : '4px solid var(--accent-orange)', borderRight: isEn ? '4px solid var(--accent-orange)' : 'none', display: 'flex', alignItems: 'center', gap: '1rem' }}>
                  <div style={{ background: 'var(--bg-primary)', padding: '0.5rem 1rem', borderRadius: '8px', fontWeight: 'bold', letterSpacing: '2px', color: 'var(--text-primary)' }}>
                    {bond.symbol}
                  </div>
@@ -68,15 +77,17 @@ export default function CommoditiesDiscovery() {
 
         {/* WORKBOOK QUESTIONNAIRE */}
         <div className="glass-panel" style={{ padding: '2rem' }}>
-           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem', borderBottom: '1px solid var(--glass-border)', paddingBottom: '1rem' }}>
-               <h3 style={{ margin: 0, color: 'var(--accent-blue)' }}>🔍 دفتر البحث الميداني (Yahoo Finance)</h3>
+           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem', borderBottom: '1px solid var(--glass-border)', paddingBottom: '1rem', flexDirection: isEn ? 'row' : 'row' }}>
+               <h3 style={{ margin: 0, color: 'var(--accent-blue)' }}>
+                 {isEn ? '🔍 Field Research Workbook (Yahoo Finance)' : '🔍 دفتر البحث الميداني (Yahoo Finance)'}
+               </h3>
                <a href="https://finance.yahoo.com/" target="_blank" rel="noreferrer" style={{ background: 'var(--accent-blue)', color: '#fff', padding: '0.5rem 1rem', borderRadius: '8px', textDecoration: 'none', fontSize: '0.9rem', fontWeight: 'bold' }}>
-                  افتح Yahoo Finance ↗
+                  {isEn ? 'Open Yahoo Finance ↗' : 'افتح Yahoo Finance ↗'}
                </a>
            </div>
 
            <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-             {QUESTIONS.map((q, i) => (
+             {questions.map((q, i) => (
                 <div key={q.id}>
                    <div style={{ display: 'flex', gap: '1rem', alignItems: 'flex-start' }}>
                       <div style={{ 
@@ -92,15 +103,15 @@ export default function CommoditiesDiscovery() {
                            {q.text}
                          </label>
                          <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                           <span style={{ color: 'var(--accent-gold)' }}>💡 تلميح:</span> {q.hint}
+                           <span style={{ color: 'var(--accent-gold)' }}>{isEn ? '💡 Hint:' : '💡 تلميح:'}</span> {q.hint}
                          </div>
                          <textarea 
                            className="input-field" 
                            rows="2" 
-                           placeholder="اكتب إجابتك هنا..."
+                           placeholder={isEn ? "Write your answer here..." : "اكتب إجابتك هنا..."}
                            value={answers[q.id]}
                            onChange={e => handleChange(q.id, e.target.value)}
-                           style={{ resize: 'vertical', borderLeft: '2px solid var(--accent-orange)' }}
+                           style={{ resize: 'vertical', borderLeft: isEn ? '2px solid var(--accent-orange)' : 'none', borderRight: isEn ? 'none' : '2px solid var(--accent-orange)' }}
                          />
                       </div>
                    </div>
@@ -110,7 +121,9 @@ export default function CommoditiesDiscovery() {
            
            <div style={{ marginTop: '3rem', padding: '1.5rem', background: 'rgba(245, 158, 11, 0.1)', borderRadius: '12px', border: '1px solid var(--accent-orange)', textAlign: 'center' }}>
              <p style={{ color: 'var(--text-primary)', margin: 0 }}>
-               عند الأزمات والتوترات الاقتصادية الكبرى، تكون السلع الأساسية الملاذ الأول للحفاظ على القوة الشرائية ورأس المال!
+               {isEn 
+                 ? 'During major economic crises and tensions, commodities become the primary safe haven to preserve purchasing power and capital!' 
+                 : 'عند الأزمات والتوترات الاقتصادية الكبرى، تكون السلع الأساسية الملاذ الأول للحفاظ على القوة الشرائية ورأس المال!'}
              </p>
            </div>
         </div>

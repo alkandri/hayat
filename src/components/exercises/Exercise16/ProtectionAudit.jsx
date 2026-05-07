@@ -2,27 +2,11 @@ import { useState, useEffect } from 'react';
 import { useFinanceData } from '../../../context/FinanceContext';
 import { useLanguage } from '../../../context/LanguageContext';
 
-const AUDIT_TASKS = [
-  { id: '1', title: 'المحاسب المالي', desc: 'هل وجدت محاسباً موثوقاً للعمل معه؟' },
-  { id: '2', title: 'رسوم البنوك', desc: 'هل أنت راضٍ عن هيكل الرسوم في بنكك الحالي وتخلصت من الرسوم الاستنزافية المستمرة؟' },
-  { id: '3', title: 'تأمين الودائع', desc: 'هل تفهم جيداً مقدار أموالك المؤمنة من قبل الحكومة في حساباتك؟' },
-  { id: '4', title: 'إعداد الميزانية', desc: 'هل قمت ببناء ميزانية شهرية واضحة لمراقبة التدفقات النقدية؟' },
-  { id: '5', title: 'مزايا الشركة', desc: 'هل اطلعت على جميع المزايا التي توفرها جهة عملك واستفدت منها بالكامل؟' },
-  { id: '6', title: 'البطاقات الائتمانية', desc: 'هل قمت بتقليص وتنظيف عدد بطاقاتك الائتمانية واكتفيت بما تحتاجه فقط بذكاء لمعدل تقييم جيد؟' },
-  { id: '7', title: 'التقييم الائتماني', desc: 'هل تعرف تقييمك الائتماني وتشعر بالرضا عن مستواك الحالي لضمان أفضل نسب قروض مستقبلية؟' },
-  { id: '8', title: 'مراجعة الأخطاء', desc: 'هل تقوم بمراجعة كشوفات حسابك شهرياً للتأكد من عدم وجود أخطاء في السحب أو الرسوم؟' },
-  { id: '9', title: 'حماية الهوية', desc: 'هل تتخذ إجراءات أمان كافية لحماية بياناتك من سرقة الهوية والاحتيال الإلكتروني؟' },
-  { id: '10', title: 'التغطية التأمينية', desc: 'هل تمتلك تأميناً كافياً (سيارة، حياة، صحي، وتأمين منازل إن لزم) لتفادي الانتكاسات الكارثية المفاجئة؟' },
-  { id: '11', title: 'حساب المركز المالي', desc: 'هل قمت بحساب صافي ثروتك (Net Worth) وعرفت أين تقف مالياً بدقة؟' },
-  { id: '12', title: 'نظام الأرشفة', desc: 'هل صممت نظاماً مرئياً وموثوقاً لأرشفة فواتيرك، إيصالاتك، ومستنداتك الضريبية؟' },
-  { id: '13', title: 'أهداف التقاعد', desc: 'هل تملك تصوراً ذهنياً ورقمياً تقريبياً عن المبلغ الذي تحتاجه للتقاعد بكرامة مالية؟' },
-  { id: '14', title: 'الوصية الشرعية والمواريث', desc: 'هل قمت بوضع أسس واضحة وموثقة للوصية والأمانات وحقوق الورثة كما يُوصي الشرع الحنيف وقوانين بلدك؟' }
-];
-
 export default function ProtectionAudit() {
   const { financialData, updateExerciseData } = useFinanceData();
   const { lang } = useLanguage();
   const isEn = lang === 'en';
+
   const initialData = financialData?.protectionAudit || { completedTasks: [] };
   
   const [state, setState] = useState(initialData);
@@ -43,8 +27,25 @@ export default function ProtectionAudit() {
     });
   };
 
-  const progress = (state.completedTasks.length / AUDIT_TASKS.length) * 36;
-  const isAllDone = state.completedTasks.length === AUDIT_TASKS.length;
+  const auditTasks = [
+    { id: '1', title: isEn ? 'Financial Accountant' : 'المحاسب المالي', desc: isEn ? 'Found a reliable accountant to work with?' : 'هل وجدت محاسباً موثوقاً للعمل معه؟' },
+    { id: '2', title: isEn ? 'Bank Fees' : 'رسوم البنوك', desc: isEn ? 'Are you satisfied with your bank\'s fee structure and eliminated drain fees?' : 'هل أنت راضٍ عن هيكل الرسوم في بنكك الحالي وتخلصت من الرسوم الاستنزافية المستمرة؟' },
+    { id: '3', title: isEn ? 'Deposit Insurance' : 'تأمين الودائع', desc: isEn ? 'Do you fully understand how much of your cash is government-insured?' : 'هل تفهم جيداً مقدار أموالك المؤمنة من قبل الحكومة في حساباتك؟' },
+    { id: '4', title: isEn ? 'Budgeting' : 'إعداد الميزانية', desc: isEn ? 'Have you built a clear monthly budget to monitor cash flows?' : 'هل قمت ببناء ميزانية شهرية واضحة لمراقبة التدفقات النقدية؟' },
+    { id: '5', title: isEn ? 'Company Benefits' : 'مزايا الشركة', desc: isEn ? 'Have you reviewed and fully utilized all your employer benefits?' : 'هل اطلعت على جميع المزايا التي توفرها جهة عملك واستفدت منها بالكامل؟' },
+    { id: '6', title: isEn ? 'Credit Cards' : 'البطاقات الائتمانية', desc: isEn ? 'Cleaned up your credit cards and kept only what you smartly need?' : 'هل قمت بتقليص وتنظيف عدد بطاقاتك الائتمانية واكتفيت بما تحتاجه فقط بذكاء لمعدل تقييم جيد؟' },
+    { id: '7', title: isEn ? 'Credit Score' : 'التقييم الائتماني', desc: isEn ? 'Do you know your credit score and feel satisfied with it for future loans?' : 'هل تعرف تقييمك الائتماني وتشعر بالرضا عن مستواك الحالي لضمان أفضل نسب قروض مستقبلية؟' },
+    { id: '8', title: isEn ? 'Error Checking' : 'مراجعة الأخطاء', desc: isEn ? 'Do you review your monthly statements to catch erroneous withdrawals or fees?' : 'هل تقوم بمراجعة كشوفات حسابك شهرياً للتأكد من عدم وجود أخطاء في السحب أو الرسوم؟' },
+    { id: '9', title: isEn ? 'Identity Protection' : 'حماية الهوية', desc: isEn ? 'Are you taking enough security measures against identity theft and fraud?' : 'هل تتخذ إجراءات أمان كافية لحماية بياناتك من سرقة الهوية والاحتيال الإلكتروني؟' },
+    { id: '10', title: isEn ? 'Insurance Coverage' : 'التغطية التأمينية', desc: isEn ? 'Do you have enough insurance (car, life, health) to avoid catastrophic ruin?' : 'هل تمتلك تأميناً كافياً (سيارة، حياة، صحي، وتأمين منازل إن لزم) لتفادي الانتكاسات الكارثية المفاجئة؟' },
+    { id: '11', title: isEn ? 'Net Worth Check' : 'حساب المركز المالي', desc: isEn ? 'Have you calculated your net worth and know exactly where you stand?' : 'هل قمت بحساب صافي ثروتك (Net Worth) وعرفت أين تقف مالياً بدقة؟' },
+    { id: '12', title: isEn ? 'Filing System' : 'نظام الأرشفة', desc: isEn ? 'Have you designed a reliable system for filing receipts and tax docs?' : 'هل صممت نظاماً مرئياً وموثوقاً لأرشفة فواتيرك، إيصالاتك، ومستنداتك الضريبية؟' },
+    { id: '13', title: isEn ? 'Retirement Goals' : 'أهداف التقاعد', desc: isEn ? 'Do you have a rough numerical target for how much you need to retire with dignity?' : 'هل تملك تصوراً ذهنياً ورقمياً تقريبياً عن المبلغ الذي تحتاجه للتقاعد بكرامة مالية؟' },
+    { id: '14', title: isEn ? 'Wills and Estates' : 'الوصية الشرعية والمواريث', desc: isEn ? 'Have you laid out clear, documented wills for your heirs according to your laws?' : 'هل قمت بوضع أسس واضحة وموثقة للوصية والأمانات وحقوق الورثة كما يُوصي الشرع الحنيف وقوانين بلدك؟' }
+  ];
+
+  const progress = (state.completedTasks.length / auditTasks.length) * 36;
+  const isAllDone = state.completedTasks.length === auditTasks.length;
 
   const [showConfetti, setShowConfetti] = useState(false);
 
@@ -57,7 +58,7 @@ export default function ProtectionAudit() {
   }, [isAllDone, state.completedTasks.length]);
 
   return (
-      <div className="center-content" style={{ position: 'relative', overflow: 'hidden', borderRadius: '16px' }}>
+      <div className="center-content" style={{ position: 'relative', overflow: 'hidden', borderRadius: '16px', direction: isEn ? 'ltr' : 'rtl' }}>
         {showConfetti && (
           <div className="animate-fade-in-up" style={{ position: 'absolute', top: '20px', left: 0, right: 0, margin: '0 auto', width: '90%', maxWidth: '500px', background: 'rgba(16, 185, 129, 0.95)', border: '1px solid var(--accent-green)', zIndex: 9999, display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1rem 1.5rem', borderRadius: '12px', boxShadow: '0 10px 30px rgba(0,0,0,0.3)', backdropFilter: 'blur(10px)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
@@ -78,17 +79,19 @@ export default function ProtectionAudit() {
         
         <header style={{ marginBottom: '2rem', textAlign: 'center' }}>
           <h2 style={{ fontSize: '2.5rem', color: isAllDone ? 'var(--accent-green)' : 'var(--accent-orange)' }}>
-            🛡️ تدقيق الدرع المالي الشامل
+            🛡️ {isEn ? 'Comprehensive Protection Audit' : 'تدقيق الدرع المالي الشامل'}
           </h2>
           <p style={{ color: 'var(--text-secondary)', marginTop: '0.5rem', fontSize: '1.1rem', maxWidth: '600px', margin: 'auto' }}>
-            لقد وصلنا إلى ختام وحدة (حماية الأموال). لن نتجاوز هذه المرحلة إلا إذا تأكدنا من بناء أساس صلب وجدار حماية لا ينكسر لثروتك. هل حصّنت حياتك المالية؟
+            {isEn 
+              ? 'We\'ve reached the end of the Protection module. We won\'t move past this unless your wealth has an unbreakable firewall. Is your financial life secured?' 
+              : 'لقد وصلنا إلى ختام وحدة (حماية الأموال). لن نتجاوز هذه المرحلة إلا إذا تأكدنا من بناء أساس صلب وجدار حماية لا ينكسر لثروتك. هل حصّنت حياتك المالية؟'}
           </p>
         </header>
 
         {/* PROGRESS BAR */}
         <div style={{ background: 'var(--bg-secondary)', padding: '1.5rem', borderRadius: '16px', border: `1px solid ${isAllDone ? 'var(--accent-green)' : 'var(--glass-border)'}`, marginBottom: '2rem', textAlign: 'center' }}>
            <h3 style={{ margin: 0, marginBottom: '1rem', color: 'var(--text-primary)', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '0.5rem' }}>
-              صلابة الدرع المالي {isAllDone && '🎉'}
+              {isEn ? 'Shield Durability' : 'صلابة الدرع المالي'} {isAllDone && '🎉'}
            </h3>
            <div style={{ width: '100%', height: '12px', background: 'var(--glass-bg)', borderRadius: '6px', overflow: 'hidden' }}>
               <div style={{ 
@@ -104,17 +107,18 @@ export default function ProtectionAudit() {
            
            {isAllDone && (
               <div className="animate-fade-in-up" style={{ marginTop: '1rem', padding: '1rem', background: 'rgba(16, 185, 129, 0.1)', borderRadius: '8px', color: 'var(--accent-green)' }}>
-                 <strong>عمل استثنائي! 🚀</strong> لقد أتقنت حماية مالك. أنت الآن مؤهل رسمياً للبدء في المرحلة الممتعة: فصل "صناعة الثروات".
+                 <strong>{isEn ? 'Exceptional Work! 🚀' : 'عمل استثنائي! 🚀'}</strong> 
+                 {isEn ? ' You have mastered your wealth protection. You are officially qualified to enter the fun part: Wealth Creation.' : ' لقد أتقنت حماية مالك. أنت الآن مؤهل رسمياً للبدء في المرحلة الممتعة: فصل "صناعة الثروات".'}
               </div>
            )}
         </div>
 
         {/* CHECKLIST */}
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(300px, 1fr)', gap: '1rem' }}>
-          {AUDIT_TASKS.map((task) => {
+          {auditTasks.map((task) => {
              const isDone = state.completedTasks.includes(task.id);
              return (
-               <div 
+               <div tabIndex={0} role="button" 
                  key={task.id}
                  onClick={() => toggleTask(task.id)}
                  style={{

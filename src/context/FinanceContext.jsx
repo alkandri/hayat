@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import { useLocalStorage } from '../hooks/useLocalStorage';
+import { useAuth } from './AuthContext';
 
 const FinanceContext = createContext(null);
 
@@ -53,11 +54,11 @@ export const EMPTY_DATA = {
     docOrganizer: { yearsLog: {} },
     annualTracker: { months: {} },
     bankComparison: [
-      { id: 1, name: 'بنك الكويت الوطني (NBK)', q1: '', q2: '', q3: '', q4: '', q5: '', q6: '', q7: '', q8: '', q9: '', q10: '', q11: '', q12: '' },
-      { id: 2, name: 'بيت التمويل الكويتي (KFH)', q1: '', q2: '', q3: '', q4: '', q5: '', q6: '', q7: '', q8: '', q9: '', q10: '', q11: '', q12: '' },
-      { id: 3, name: 'بنك برقان (Burgan)', q1: '', q2: '', q3: '', q4: '', q5: '', q6: '', q7: '', q8: '', q9: '', q10: '', q11: '', q12: '' },
-      { id: 4, name: 'بنك الخليج (Gulf Bank)', q1: '', q2: '', q3: '', q4: '', q5: '', q6: '', q7: '', q8: '', q9: '', q10: '', q11: '', q12: '' },
-      { id: 5, name: 'البنك التجاري (CBK)', q1: '', q2: '', q3: '', q4: '', q5: '', q6: '', q7: '', q8: '', q9: '', q10: '', q11: '', q12: '' }
+      { id: 1, name: 'NBK', q1: '', q2: '', q3: '', q4: '', q5: '', q6: '', q7: '', q8: '', q9: '', q10: '', q11: '', q12: '' },
+      { id: 2, name: 'KFH', q1: '', q2: '', q3: '', q4: '', q5: '', q6: '', q7: '', q8: '', q9: '', q10: '', q11: '', q12: '' },
+      { id: 3, name: 'Burgan', q1: '', q2: '', q3: '', q4: '', q5: '', q6: '', q7: '', q8: '', q9: '', q10: '', q11: '', q12: '' },
+      { id: 4, name: 'Gulf Bank', q1: '', q2: '', q3: '', q4: '', q5: '', q6: '', q7: '', q8: '', q9: '', q10: '', q11: '', q12: '' },
+      { id: 5, name: 'CBK', q1: '', q2: '', q3: '', q4: '', q5: '', q6: '', q7: '', q8: '', q9: '', q10: '', q11: '', q12: '' }
     ],
     protectionAudit: { completedTasks: [] },
     feeImpact: { monthlySavings: 300, years: 50, expectedReturn: 8, annualFee: 3 },
@@ -126,11 +127,11 @@ export const DEMO_DATA = {
     docOrganizer: { yearsLog: {} },
     annualTracker: { months: {} },
     bankComparison: [
-      { id: 1, name: 'بنك الكويت الوطني (NBK)', q1: '', q2: '', q3: '', q4: '', q5: '', q6: '', q7: '', q8: '', q9: '', q10: '', q11: '', q12: '' },
-      { id: 2, name: 'بيت التمويل الكويتي (KFH)', q1: '', q2: '', q3: '', q4: '', q5: '', q6: '', q7: '', q8: '', q9: '', q10: '', q11: '', q12: '' },
-      { id: 3, name: 'بنك برقان (Burgan)', q1: '', q2: '', q3: '', q4: '', q5: '', q6: '', q7: '', q8: '', q9: '', q10: '', q11: '', q12: '' },
-      { id: 4, name: 'بنك الخليج (Gulf Bank)', q1: '', q2: '', q3: '', q4: '', q5: '', q6: '', q7: '', q8: '', q9: '', q10: '', q11: '', q12: '' },
-      { id: 5, name: 'البنك التجاري (CBK)', q1: '', q2: '', q3: '', q4: '', q5: '', q6: '', q7: '', q8: '', q9: '', q10: '', q11: '', q12: '' }
+      { id: 1, name: 'NBK', q1: '', q2: '', q3: '', q4: '', q5: '', q6: '', q7: '', q8: '', q9: '', q10: '', q11: '', q12: '' },
+      { id: 2, name: 'KFH', q1: '', q2: '', q3: '', q4: '', q5: '', q6: '', q7: '', q8: '', q9: '', q10: '', q11: '', q12: '' },
+      { id: 3, name: 'Burgan', q1: '', q2: '', q3: '', q4: '', q5: '', q6: '', q7: '', q8: '', q9: '', q10: '', q11: '', q12: '' },
+      { id: 4, name: 'Gulf Bank', q1: '', q2: '', q3: '', q4: '', q5: '', q6: '', q7: '', q8: '', q9: '', q10: '', q11: '', q12: '' },
+      { id: 5, name: 'CBK', q1: '', q2: '', q3: '', q4: '', q5: '', q6: '', q7: '', q8: '', q9: '', q10: '', q11: '', q12: '' }
     ],
     protectionAudit: { completedTasks: [] },
     feeImpact: { monthlySavings: 300, years: 50, expectedReturn: 8, annualFee: 3 },
@@ -149,9 +150,60 @@ export const DEMO_DATA = {
     simulatorData: { assetCost: 30000, downPayment: 5000, interestRate: 5, years: 5, enabled: false }
 };
 
+export const getEmptyData = (lang) => {
+  const isEn = lang === 'en';
+  return {
+    ...EMPTY_DATA,
+    settings: {
+      ...EMPTY_DATA.settings,
+      currency: isEn ? 'KWD' : 'دينار'
+    },
+    bankComparison: [
+      { id: 1, name: isEn ? 'National Bank of Kuwait (NBK)' : 'بنك الكويت الوطني (NBK)', q1: '', q2: '', q3: '', q4: '', q5: '', q6: '', q7: '', q8: '', q9: '', q10: '', q11: '', q12: '' },
+      { id: 2, name: isEn ? 'Kuwait Finance House (KFH)' : 'بيت التمويل الكويتي (KFH)', q1: '', q2: '', q3: '', q4: '', q5: '', q6: '', q7: '', q8: '', q9: '', q10: '', q11: '', q12: '' },
+      { id: 3, name: isEn ? 'Burgan Bank' : 'بنك برقان (Burgan)', q1: '', q2: '', q3: '', q4: '', q5: '', q6: '', q7: '', q8: '', q9: '', q10: '', q11: '', q12: '' },
+      { id: 4, name: isEn ? 'Gulf Bank' : 'بنك الخليج (Gulf Bank)', q1: '', q2: '', q3: '', q4: '', q5: '', q6: '', q7: '', q8: '', q9: '', q10: '', q11: '', q12: '' },
+      { id: 5, name: isEn ? 'Commercial Bank (CBK)' : 'البنك التجاري (CBK)', q1: '', q2: '', q3: '', q4: '', q5: '', q6: '', q7: '', q8: '', q9: '', q10: '', q11: '', q12: '' }
+    ]
+  };
+};
+
+export const getDemoData = (lang) => {
+  const isEn = lang === 'en';
+  const name = isEn ? 'Demo User' : 'حمد (تجريبي)';
+  return {
+    ...DEMO_DATA,
+    settings: {
+      ...DEMO_DATA.settings,
+      firstName: name,
+      currency: isEn ? 'KWD' : 'دينار',
+      charity: isEn ? 'Direct Aid' : 'جمعية العون المباشر'
+    },
+    exercise1: { ...DEMO_DATA.exercise1, ex2_item: isEn ? 'Land Cruiser' : 'سيارة Land Cruiser' },
+    exercise2: { incomeSources: [{ id: 1, name: isEn ? 'Base Salary' : 'الراتب الأساسي', amount: 3200, category: 'W-2', notes: isEn ? 'Fixed monthly salary' : 'راتب شهري ثابت' }] },
+    exercise3: { expenses: [{id: 1, name: isEn ? 'Rent' : 'إيجار السكن', amount: 800, category: 'Housing', type: 'Fixed'}, {id: 2, name: isEn ? 'Car Loan' : 'أقساط السيارة', amount: 250, category: 'Debt', type: 'Fixed'}, {id: 3, name: isEn ? 'Groceries' : 'مقاضي الجمعية', amount: 200, category: 'Food', type: 'Variable'}], totalIncome: 3200, totalExpenses: 1250 },
+    mentorship: { mentorName: isEn ? 'Warren Buffett' : 'وارن بافيت', tips: [{ id: 1, tip: isEn ? 'Rule No. 1: Never lose money.' : 'القاعدة الأولى: لا تخسر المال أبداً', action: isEn ? 'Build emergency fund' : 'وضع صندوق طوارئ' }, { id: 2, tip: '', action: '' }, { id: 3, tip: '', action: '' }, { id: 4, tip: '', action: '' }, { id: 5, tip: '', action: '' }] },
+    bankComparison: getEmptyData(lang).bankComparison
+  };
+};
+
 export const FinanceProvider = ({ children }) => {
+  const { currentUser } = useAuth();
+  const initialLang = (() => {
+    if (typeof window === 'undefined') return 'en';
+    const val = window.localStorage.getItem('finance_app_lang');
+    if (!val) return 'en';
+    if (val === 'en' || val === 'ar') return val; // Handle legacy unquoted strings
+    try {
+      return JSON.parse(val);
+    } catch {
+      return 'en';
+    }
+  })();
+  const storageKey = currentUser ? `finance_app_data_${currentUser.name}` : 'finance_app_data_guest';
+
   // We use local storage to persist the user's financial inputs across sessions
-  const [financialData, setFinancialData] = useLocalStorage('finance_app_data', EMPTY_DATA);
+  const [financialData, setFinancialData] = useLocalStorage(storageKey, getEmptyData(initialLang));
 
   const updateExerciseData = (exerciseKey, data) => {
     setFinancialData((prev) => ({
@@ -164,7 +216,7 @@ export const FinanceProvider = ({ children }) => {
   };
 
   const clearFinancialData = () => {
-    setFinancialData(EMPTY_DATA);
+    setFinancialData(getEmptyData(initialLang));
   };
 
   const exportData = () => {

@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useFinanceData } from '../context/FinanceContext';
 import { useLanguage } from '../context/LanguageContext';
+import { useToast } from '../context/ToastContext';
 
 const COUNTRIES_CURRENCIES = [
   { country_en: 'Kuwait', country_ar: 'الكويت', currency: 'dinars', sym: 'KWD' },
@@ -18,6 +19,7 @@ const COUNTRIES_CURRENCIES = [
 export default function SettingsProfile() {
   const { financialData, updateExerciseData, exportData, importData } = useFinanceData();
   const { lang } = useLanguage();
+  const { addToast } = useToast();
   const isEn = lang === 'en';
   const [isFxLoading, setIsFxLoading] = useState(false);
 
@@ -81,8 +83,18 @@ export default function SettingsProfile() {
   }, [form.currencySymbol]);
 
   const handleSave = () => {
+    const mashRegex = /(.)\1{2,}/;
+    if (form.charity && (form.charity.trim().length < 3 || mashRegex.test(form.charity))) {
+      addToast(isEn ? "Charity name must be at least 3 letters and cannot contain repeating characters like 'hhh'." : "اسم الجمعية الخيرية يجب أن يتكون من 3 أحرف على الأقل ولا يمكن أن يحتوي على أحرف مكررة عشوائياً.", 'error');
+      return;
+    }
+    if (form.retirementAge <= form.age) {
+      addToast(isEn ? "Retirement age must be strictly greater than your current age." : "سن التقاعد المستهدف يجب أن يكون أكبر من عمرك الحالي.", 'error');
+      return;
+    }
+
     updateExerciseData('settings', { ...form, isProfileComplete: true });
-    alert(isEn ? 'Settings saved successfully' : 'تم حفظ الإعدادات بنجاح');
+    addToast(isEn ? 'Settings saved successfully' : 'تم حفظ الإعدادات بنجاح', 'success');
   };
 
   const handleExportData = () => {
@@ -97,9 +109,9 @@ export default function SettingsProfile() {
     fileReader.onload = evt => {
       const success = importData(evt.target.result);
       if (success) {
-        alert(isEn ? "Data restored successfully." : "تم استعادة البيانات بنجاح.");
+        addToast(isEn ? "Data restored successfully." : "تم استعادة البيانات بنجاح.", 'success');
       } else {
-        alert(isEn ? "Error parsing backup file." : "خطأ في قراءة ملف النسخة الاحتياطية.");
+        addToast(isEn ? "Error parsing backup file." : "خطأ في قراءة ملف النسخة الاحتياطية.", 'error');
       }
     };
   };
@@ -247,11 +259,19 @@ export default function SettingsProfile() {
                   <label className="form-label">{isEn ? 'Country' : 'البلد'}</label>
                   <select className="input-field" value={form.country} onChange={e => {
                       const selectedCtry = e.target.value;
-                      setSettings('country', selectedCtry);
                       const matched = COUNTRIES_CURRENCIES.find(c => c.country_en === selectedCtry || c.country_ar === selectedCtry);
-                      if (matched) {
+                      if (matched && matched.sym !== form.currencySymbol) {
+                        const proceed = window.confirm(
+                           isEn 
+                           ? "Changing your currency will NOT automatically convert your previously saved financial numbers across the dashboard. Proceed?" 
+                           : "تغيير العملة لن يقوم بتحويل أرقامك المالية السابقة في البرنامج تلقائياً. هل أنت متأكد من المتابعة؟"
+                        );
+                        if (!proceed) return;
+                        setSettings('country', selectedCtry);
                         setSettings('currencySymbol', matched.sym);
                         setSettings('currency', matched.currency);
+                      } else {
+                        setSettings('country', selectedCtry);
                       }
                   }}>
                     {COUNTRIES_CURRENCIES.map(c => (
@@ -336,7 +356,7 @@ export default function SettingsProfile() {
                <label className="form-label">{isEn ? 'Life insurance payout' : 'مبلغ تأمين الحياة (إن وجد)'}</label>
                <input className="input-field" type="number" min="0" step="1000" placeholder="50000" value={form.lifeInsurance === 0 ? 0 : form.lifeInsurance || ''} onChange={e => {
                  const val = Number(e.target.value);
-                 if (val < 0) { alert(isEn ? 'Negative values are not allowed.' : 'لا يمكن وضع قيمة سالبة.'); return; }
+                 if (val < 0) { addToast(isEn ? 'Negative values are not allowed.' : 'لا يمكن وضع قيمة سالبة.', 'error'); return; }
                  setSettings('lifeInsurance', val || 0);
                }} />
              </div>
@@ -353,7 +373,7 @@ export default function SettingsProfile() {
                {/* Toggle Switch */}
                <label style={{ display: 'flex', alignItems: 'center', cursor: 'pointer', gap: '0.6rem' }}>
                  <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{isEn ? 'Enable' : 'تفعيل'}</span>
-                 <div
+                 <div tabIndex={0} role="button"
                    onClick={() => setSettings('hasTaxes', !form.hasTaxes)}
                    style={{
                      width: '42px', height: '24px', borderRadius: '12px', position: 'relative', cursor: 'pointer',

@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { useTheme } from '../context/ThemeContext';
+import { useAuth } from '../context/AuthContext';
 
 export default function Onboarding({ onComplete, onDemoSelect }) {
   const { lang, toggleLanguage } = useLanguage();
   const { theme, toggleTheme, setTheme } = useTheme();
+  const { users } = useAuth();
   const isEn = lang === 'en';
   
   // Force light mode on mount
@@ -15,7 +17,8 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
   const [step, setStep] = useState(0);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [error, setError] = useState('');
+  const [errors, setErrors] = useState({ name: '', email: '' });
+  const [mode, setMode] = useState(users && users.length > 0 ? 'login' : 'register');
 
   const slides = [
     {
@@ -30,7 +33,7 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
       desc: isEn ? "Uncover your net worth, destroy high-interest debt, and establish a bulletproof emergency fund. Your financial shield." : "اكتشف القيمة الحقيقية لصافي ثروتك، تخلص من ديونك المزعجة، وابنِ درعك المالي الحصين للطوارئ.",
       icon: "🛡️",
       bgColor: "#FDE68A",
-      accent: "#D97706"
+      accent: "#B45309"
     },
     {
       title: isEn ? "Spend Smart. Invest Easy." : "أنفق بذكاء. استثمر بأمان.",
@@ -44,25 +47,33 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
   const handleSubmit = (e) => {
     e.preventDefault();
     const nameRegex = /^[a-zA-Z\u0600-\u06FF\s]+$/;
+    let newErrors = { name: '', email: '' };
+    let hasError = false;
     
     if (!name.trim()) {
-      setError(isEn ? 'Please enter your full name to continue.' : 'يرجى إدخال اسمك الأول والأخير للمتابعة.');
-      return;
+      newErrors.name = isEn ? 'Please enter your full name to continue.' : 'يرجى إدخال اسمك الأول والأخير للمتابعة.';
+      hasError = true;
+    } else if (!nameRegex.test(name.trim())) {
+      newErrors.name = isEn ? 'Name can only contain letters and spaces.' : 'الاسم يجب أن يحتوي على أحرف فقط ولا يُسمح بالرموز أو الأرقام.';
+      hasError = true;
+    } else if (name.trim().length < 2) {
+      newErrors.name = isEn ? 'Name is too short.' : 'الاسم قصير جداً.';
+      hasError = true;
     }
-    if (!nameRegex.test(name.trim())) {
-      setError(isEn ? 'Name can only contain letters and spaces.' : 'الاسم يجب أن يحتوي على أحرف فقط ولا يُسمح بالرموز أو الأرقام.');
-      return;
-    }
+
     if (!email.trim() || !email.includes('@')) {
-      setError(isEn ? 'Please enter a valid email address.' : 'يرجى إدخال بريد إلكتروني صحيح.');
-      return;
+      newErrors.email = isEn ? 'Please enter a valid email address.' : 'يرجى إدخال بريد إلكتروني صحيح.';
+      hasError = true;
     }
-    if (name.trim().length < 2) {
-      setError(isEn ? 'Name is too short.' : 'الاسم قصير جداً.');
-      return;
-    }
-    setError('');
-    onComplete({ name: name.trim(), email: email.trim() });
+    
+    setErrors(newErrors);
+    if (hasError) return;
+
+    onComplete({ name: name.trim(), email: email.trim(), isNew: true });
+  };
+
+  const handleLogin = (userName) => {
+    onComplete({ name: userName, email: '', isNew: false });
   };
 
   if (step === 0) {
@@ -93,62 +104,96 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
           </div>
           
           <div style={{ marginBottom: '1.5rem' }}>
-            <h1 style={{ marginBottom: '0.5rem', color: 'var(--accent-green)', fontSize: '2rem' }}>{isEn ? 'Welcome Aboard' : 'مرحباً بك'}</h1>
+            <h1 style={{ marginBottom: '0.5rem', color: 'var(--accent-green)', fontSize: '2rem' }}>
+               {isEn ? (mode === 'login' ? 'Welcome Back' : 'Welcome Aboard') : (mode === 'login' ? 'أهلاً بك مجدداً' : 'مرحباً بك')}
+            </h1>
             <p style={{ color: 'var(--text-secondary)' }}>
                {isEn ? "Your interactive guide to saving, protecting, and investing your money wisely." : "دليلك التفاعلي لتعلم كيفية التوفير، حماية ثروتك، واستثمار أموالك بذكاء."}
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            <div style={{ textAlign: isEn ? 'left' : 'right' }}>
-              <label htmlFor="firstName" style={{ display: 'block', marginBottom: '0.4rem', fontWeight: '500', color: 'var(--text-primary)', fontSize: '0.9rem' }}>
-                {isEn ? "First and Last Name" : "الاسم الأول والأخير"}
-              </label>
-              <input
-                id="firstName"
-                type="text"
-                className="input-field"
-                placeholder={isEn ? "e.g., Ahmed Ali" : "مثال: أحمد علي"}
-                value={name}
-                onChange={(e) => {
-                  setName(e.target.value);
-                  if(error) setError('');
-                }}
-                dir={isEn ? 'ltr' : 'rtl'}
-                autoComplete="name"
-                style={{ width: '100%', fontSize: '0.95rem', padding: '0.8rem 1rem' }}
-                autoFocus
-              />
+          {mode === 'login' ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              <div style={{ textAlign: isEn ? 'left' : 'right', marginBottom: '1rem' }}>
+                <p style={{ marginBottom: '0.5rem', fontWeight: '500', color: 'var(--text-primary)' }}>
+                  {isEn ? "Select your profile:" : "اختر ملفك الشخصي:"}
+                </p>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                  {users.map(u => (
+                    <button key={u.name} onClick={() => handleLogin(u.name)} className="btn btn-secondary" style={{ padding: '1rem', width: '100%', textAlign: 'center', fontSize: '1.1rem', background: 'var(--bg-panel)', borderColor: 'var(--border)' }}>
+                      👤 {u.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <button onClick={() => setMode('register')} className="btn btn-primary" style={{ padding: '0.85rem', width: '100%' }}>
+                {isEn ? "➕ Create New Profile" : "➕ إنشاء ملف شخصي جديد"}
+              </button>
             </div>
+          ) : (
+            <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              <div style={{ textAlign: isEn ? 'left' : 'right' }}>
+                <label htmlFor="firstName" style={{ display: 'block', marginBottom: '0.4rem', fontWeight: '500', color: 'var(--text-primary)', fontSize: '0.9rem' }}>
+                  {isEn ? "First and Last Name" : "الاسم الأول والأخير"}
+                </label>
+                <input
+                  id="firstName"
+                  type="text"
+                  className="input-field"
+                  placeholder={isEn ? "e.g., Ahmed Ali" : "مثال: أحمد علي"}
+                  value={name}
+                  onChange={(e) => {
+                    setName(e.target.value);
+                    if(errors.name) setErrors({...errors, name: ''});
+                  }}
+                  dir={isEn ? 'ltr' : 'rtl'}
+                  autoComplete="name"
+                  maxLength={50}
+                  style={{ width: '100%', fontSize: '0.95rem', padding: '0.8rem 1rem' }}
+                  autoFocus
+                />
+                {errors.name && <p style={{ color: 'var(--accent-red)', fontSize: '0.875rem', marginTop: '0.5rem' }}>{errors.name}</p>}
+              </div>
 
-            <div style={{ textAlign: isEn ? 'left' : 'right' }}>
-              <label htmlFor="email" style={{ display: 'block', marginBottom: '0.4rem', fontWeight: '500', color: 'var(--text-primary)', fontSize: '0.9rem' }}>
-                {isEn ? "Email Address" : "البريد الإلكتروني للتسجيل"}
-              </label>
-              <input
-                id="email"
-                type="email"
-                className="input-field"
-                placeholder="example@email.com"
-                value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value);
-                  if(error) setError('');
-                }}
-                dir="ltr"
-                autoComplete="email"
-                style={{ width: '100%', fontSize: '0.95rem', padding: '0.8rem 1rem' }}
-              />
-              {error && <p style={{ color: 'var(--accent-red)', fontSize: '0.875rem', marginTop: '0.5rem' }}>{error}</p>}
-            </div>
+              <div style={{ textAlign: isEn ? 'left' : 'right' }}>
+                <label htmlFor="email" style={{ display: 'block', marginBottom: '0.4rem', fontWeight: '500', color: 'var(--text-primary)', fontSize: '0.9rem' }}>
+                  {isEn ? "Email Address" : "البريد الإلكتروني للتسجيل"}
+                </label>
+                <input
+                  id="email"
+                  type="email"
+                  className="input-field"
+                  placeholder="example@email.com"
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    if(errors.email) setErrors({...errors, email: ''});
+                  }}
+                  dir="ltr"
+                  autoComplete="email"
+                  maxLength={50}
+                  style={{ width: '100%', fontSize: '0.95rem', padding: '0.8rem 1rem' }}
+                />
+                {errors.email && <p style={{ color: 'var(--accent-red)', fontSize: '0.875rem', marginTop: '0.5rem' }}>{errors.email}</p>}
+              </div>
 
-            <button type="submit" className="btn btn-primary" style={{ marginTop: '0.5rem', width: '100%', padding: '0.85rem', fontSize: '1.05rem', background: '#0f172a', color: '#fff' }}>
-              {isEn ? "Let's Begin" : "لنبدأ بالتسجيل وحفظ بياناتي"}
-            </button>
-            <button type="button" onClick={onDemoSelect} className="btn btn-secondary" style={{ marginTop: '0.5rem', width: '100%', padding: '0.85rem', color: 'var(--accent-make)', borderColor: 'var(--accent-make)' }}>
-              🔮 {isEn ? "View Interactive Demo" : "تصفح نسخة تجريبية (Demo) مليئة بالأرقام"}
-            </button>
-          </form>
+              <button type="submit" className="btn btn-primary" style={{ marginTop: '0.5rem', width: '100%', padding: '0.85rem', fontSize: '1.05rem', background: '#0f172a', color: '#fff' }}>
+                {isEn ? "Save my profile (in this browser)" : "حفظ ملفي الشخصي (في هذا المتصفح)"}
+              </button>
+              {users && users.length > 0 && (
+                <button type="button" onClick={() => setMode('login')} className="btn btn-secondary" style={{ marginTop: '0.5rem', width: '100%', padding: '0.85rem' }}>
+                  {isEn ? "Back to Login" : "العودة لتسجيل الدخول"}
+                </button>
+              )}
+              <button type="button" onClick={onDemoSelect} className="btn btn-secondary" style={{ marginTop: '0.5rem', width: '100%', padding: '0.85rem', color: 'var(--accent-make)', borderColor: 'var(--accent-make)' }}>
+                🔮 {isEn ? "View Interactive Demo" : "تصفح نسخة تجريبية (Demo) مليئة بالأرقام"}
+              </button>
+              
+              <p style={{ textAlign: 'center', fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: '0.5rem' }}>
+                {isEn ? "Your data stays in this browser only. Don't clear cookies, or your information will be lost." : "بياناتك تُحفظ في هذا المتصفح فقط. لا تقم بمسح الكوكيز لتجنب فقدان معلوماتك."}
+              </p>
+            </form>
+          )}
         </div>
       </div>
     );
