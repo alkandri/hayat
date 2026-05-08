@@ -100,6 +100,44 @@ export default function MakeMoney() {
 
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
+        
+        {/* ADD TRANSACTION */}
+        <div className="glass-panel" style={{ padding: '1.5rem', display: 'flex', flexWrap: 'wrap', gap: '1rem', alignItems: 'flex-end', background: 'var(--bg-secondary)' }}>
+          <div style={{ flex: '1 1 120px' }}>
+            <label style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{isEn ? 'Date' : 'التاريخ'}</label>
+            <input type="date" className="input-field" value={newTrade.date} onChange={e => setNewTrade({...newTrade, date: e.target.value})} style={{ width: '100%' }} />
+          </div>
+          <div style={{ flex: '1 1 120px' }}>
+            <label style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{isEn ? 'Ticker' : 'الرمز'}</label>
+            <input type="text" className="input-field" placeholder="AAPL" value={newTrade.ticker} onChange={e => setNewTrade({...newTrade, ticker: e.target.value.toUpperCase()})} style={{ width: '100%', textTransform: 'uppercase' }} />
+          </div>
+          <div style={{ flex: '1 1 100px' }}>
+            <label style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{isEn ? 'Action' : 'العملية'}</label>
+            <select className="input-field" value={newTrade.type} onChange={e => setNewTrade({...newTrade, type: e.target.value})} style={{ width: '100%' }}>
+              <option value="BUY">{isEn ? 'Buy' : 'شراء'}</option>
+              <option value="SELL">{isEn ? 'Sell' : 'بيع'}</option>
+            </select>
+          </div>
+          <div style={{ flex: '1 1 100px' }}>
+            <label style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{isEn ? 'Shares' : 'الأسهم'}</label>
+            <input type="number" min="0" className="input-field" placeholder="10" value={newTrade.shares} onChange={e => setNewTrade({...newTrade, shares: e.target.value})} style={{ width: '100%' }} />
+          </div>
+          <div style={{ flex: '1 1 100px' }}>
+            <label style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{isEn ? 'Price' : 'السعر'}</label>
+            <input type="number" min="0" className="input-field" placeholder="150" value={newTrade.price} onChange={e => setNewTrade({...newTrade, price: e.target.value})} style={{ width: '100%' }} />
+          </div>
+          <button onClick={handleAddTrade} className="btn btn-primary" style={{ padding: '0.6rem 2rem', fontWeight: 'bold' }}>{isEn ? 'Add' : 'إضافة'}</button>
+        </div>
+
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', marginTop: '1rem' }}>
+           {activeHoldings.map(t => (
+             <div key={t} style={{ background: 'var(--accent-make-dim)', color: 'var(--accent-make)', padding: '0.5rem 1rem', borderRadius: '50px', fontSize: '0.85rem', fontWeight: 'bold' }}>
+               {t}: {holdings[t]} {isEn ? 'shares' : 'سهم'}
+             </div>
+           ))}
+           {activeHoldings.length === 0 && <span style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>{isEn ? 'No active holdings.' : 'لا توجد أسهم حالية.'}</span>}
+        </div>
+
         <div style={{ padding: '1.5rem', marginTop: '1.5rem', borderTop: '1px solid var(--border)' }}>
           <h3 style={{ fontSize: '1.2rem', marginBottom: '1rem', color: 'var(--text-primary)' }}>💸 {isEn ? 'Transaction History' : 'سجل العمليات'}</h3>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
