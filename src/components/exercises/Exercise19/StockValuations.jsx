@@ -198,7 +198,7 @@ export default function StockValuations() {
                  {state.valueStocks.map((stock, i) => (
                     <div key={stock.id} className="glass-panel hover-glow" style={{ padding: '1.5rem', borderLeft: isEn ? 'none' : '4px solid var(--accent-orange)', borderRight: isEn ? '4px solid var(--accent-orange)' : 'none', position: 'relative' }}>
                        {state.valueStocks.length > 1 && (
-                         <button onClick={() => handleRemoveStock('valueStocks', stock.id)} style={{ position: 'absolute', top: '10px', left: isEn ? 'auto' : '10px', right: isEn ? '10px' : 'auto', background: 'transparent', border: 'none', color: 'var(--accent-red)', cursor: 'pointer', fontSize: '1.2rem' }}>×</button>
+                         <button aria-label={isEn ? "Remove stock" : "حذف السهم"} onClick={() => handleRemoveStock('valueStocks', stock.id)} style={{ position: 'absolute', top: '10px', left: isEn ? 'auto' : '10px', right: isEn ? '10px' : 'auto', background: 'transparent', border: 'none', color: 'var(--accent-red)', cursor: 'pointer', fontSize: '1.2rem' }}>×</button>
                        )}
                        <div style={{ display: 'flex', gap: '1rem', marginBottom: '1rem' }}>
                           <input className="input-field" placeholder={isEn ? "Ticker (AAPL)" : "الرمز (AAPL)"} value={stock.ticker} onChange={e => handleChange('valueStocks', stock.id, 'ticker', e.target.value)} onBlur={e => handleFetchData('valueStocks', stock.id, e.target.value)} style={{ flex: 1, textTransform: 'uppercase' }} />
@@ -241,7 +241,7 @@ export default function StockValuations() {
                  {state.growthStocks.map((stock, i) => (
                     <div key={stock.id} className="glass-panel hover-glow" style={{ padding: '1.5rem', borderLeft: isEn ? 'none' : '4px solid var(--accent-blue)', borderRight: isEn ? '4px solid var(--accent-blue)' : 'none', position: 'relative' }}>
                        {state.growthStocks.length > 1 && (
-                         <button onClick={() => handleRemoveStock('growthStocks', stock.id)} style={{ position: 'absolute', top: '10px', left: isEn ? 'auto' : '10px', right: isEn ? '10px' : 'auto', background: 'transparent', border: 'none', color: 'var(--accent-red)', cursor: 'pointer', fontSize: '1.2rem' }}>×</button>
+                         <button aria-label={isEn ? "Remove stock" : "حذف السهم"} onClick={() => handleRemoveStock('growthStocks', stock.id)} style={{ position: 'absolute', top: '10px', left: isEn ? 'auto' : '10px', right: isEn ? '10px' : 'auto', background: 'transparent', border: 'none', color: 'var(--accent-red)', cursor: 'pointer', fontSize: '1.2rem' }}>×</button>
                        )}
                        <div style={{ display: 'flex', gap: '1rem', marginBottom: '1rem' }}>
                           <input className="input-field" placeholder={isEn ? "Ticker (TSLA)" : "الرمز (TSLA)"} value={stock.ticker} onChange={e => handleChange('growthStocks', stock.id, 'ticker', e.target.value)} onBlur={e => handleFetchData('growthStocks', stock.id, e.target.value)} style={{ flex: 1, textTransform: 'uppercase' }} />

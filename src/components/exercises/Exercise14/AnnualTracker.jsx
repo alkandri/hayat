@@ -210,7 +210,7 @@ export default function AnnualTracker() {
                     <tr style={{ background: cat.isIncome ? 'rgba(16, 185, 129, 0.03)' : 'rgba(239, 68, 68, 0.03)', borderBottom: '1px solid var(--border)' }}>
                       <td style={{ position: 'sticky', left: 0, zIndex: 10, background: cat.isIncome ? 'var(--bg-secondary)' : 'var(--bg-secondary)', borderRight: '2px solid var(--border)', padding: '0.8rem 1rem', fontWeight: 'bold' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                          <button onClick={() => toggleCat(cat.id)} style={{ background: 'var(--glass-bg)', border: '1px solid var(--border)', borderRadius: '4px', width: '28px', height: '28px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: 'var(--text-primary)', fontSize: '1.2rem' }}>
+                          <button aria-label={isEn ? "Toggle category" : "توسيع/طي"} onClick={() => toggleCat(cat.id)} style={{ background: 'var(--glass-bg)', border: '1px solid var(--border)', borderRadius: '4px', width: '28px', height: '28px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: 'var(--text-primary)', fontSize: '1.2rem' }}>
                             {isExpanded ? '-' : '+'}
                           </button>
                           <span style={{ color: cat.isIncome ? 'var(--accent-green)' : 'var(--accent-red)' }}>{isEn ? cat.name : cat.ar}</span>

@@ -75,14 +75,6 @@ export default function MakeMoney() {
 
   // --- PORTFOLIO RENDER ---
   const renderPortfolio = () => {
-    const indices = [
-      { sym: 'S&P 500', price: '5,123.69', chg: '+1.18%' },
-      { sym: 'NASDAQ', price: '16,274.94', chg: '+1.51%' },
-      { sym: 'BOURSA KW', price: '7,341.22', chg: '+0.45%' },
-      { sym: 'GOLD', price: '2,156.40', chg: '-0.20%' },
-      { sym: 'BTC', price: '64,321.00', chg: '+3.10%' },
-      { sym: 'DOW JONES', price: '39,131.53', chg: '+0.23%' },
-    ];
 
     const handleAddTrade = () => {
       if (!newTrade.ticker || !newTrade.shares || !newTrade.price) return;
@@ -105,125 +97,27 @@ export default function MakeMoney() {
     }, {});
     
     const activeHoldings = Object.keys(holdings).filter(t => holdings[t] > 0);
-    
-    const upcomingDivs = activeHoldings.map((tkr, i) => {
-      const date = new Date();
-      date.setDate(date.getDate() + (i * 12) + 7);
-      // Generate a deterministic but pseudo-random amount based on ticker string length
-      const amt = ((tkr.length * 0.15) % 0.9) + 0.1;
-      return { tkr, amount: amt.toFixed(2), date: date.toISOString().split('T')[0], status: 'Upcoming' };
-    });
 
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-        {/* REAL_TIME_TICKER */}
-        <div style={{ width: '100%', overflow: 'hidden', background: '#0f172a', padding: '0.75rem', borderRadius: 'var(--radius)', border: '1px solid rgba(255,255,255,0.1)', display: 'flex', alignItems: 'center' }}>
-          <div style={{ fontWeight: 'bold', color: 'rgba(255,255,255,0.7)', paddingRight: '1rem', borderRight: '1px solid rgba(255,255,255,0.2)', marginRight: '1rem', flexShrink: 0 }}>
-             {isEn ? 'MARKET' : 'السوق'}
+        <div style={{ padding: '1.5rem', marginTop: '1.5rem', borderTop: '1px solid var(--border)' }}>
+          <h3 style={{ fontSize: '1.2rem', marginBottom: '1rem', color: 'var(--text-primary)' }}>💸 {isEn ? 'Transaction History' : 'سجل العمليات'}</h3>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+            {journal.length === 0 && <div style={{ textAlign: 'center', color: 'var(--text-muted)' }}>{isEn ? 'No transactions yet.' : 'لا توجد عمليات بعد.'}</div>}
+            {journal.map(j => (
+              <div key={j.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--bg-input)', padding: '1rem', borderRadius: 'var(--radius-sm)' }}>
+                <div>
+                  <span style={{ fontWeight: 'bold', color: j.type === 'BUY' ? 'var(--accent-make)' : 'var(--danger)', marginRight: '10px' }}>{j.type}</span>
+                  <span style={{ color: 'var(--text-primary)', fontWeight: 'bold' }}>{j.ticker}</span>
+                  <span style={{ color: 'var(--text-secondary)', fontSize: '0.8rem', marginLeft: '10px' }}>{j.shares} {isEn ? 'shares' : 'سهم'} @ {formatCurrency(j.price)}</span>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                  <span style={{ color: 'var(--text-muted)', fontSize: '0.8rem' }}>{j.date}</span>
+                  <button aria-label={isEn ? 'Remove trade' : 'إزالة'} onClick={() => removeTrade(j.id)} style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}>×</button>
+                </div>
+              </div>
+            ))}
           </div>
-          <marquee scrollamount="5" style={{ display: 'flex', color: '#fff', flex: 1 }}>
-             {indices.map((ind, i) => (
-                <span key={i} style={{ display: 'inline-block', marginRight: '3rem', fontFamily: 'var(--font-mono)' }}>
-                  <strong style={{ color: '#fff' }}>{ind.sym}</strong>
-                  <span style={{ margin: '0 0.5rem', color: 'rgba(255,255,255,0.9)' }}>{ind.price}</span>
-                  <span style={{ color: ind.chg.startsWith('+') ? '#4ade80' : '#f87171' }}>{ind.chg}</span>
-                </span>
-             ))}
-          </marquee>
-          <div style={{ fontSize: '0.65rem', color: 'rgba(255,255,255,0.4)', paddingLeft: '1rem', borderLeft: '1px solid rgba(255,255,255,0.2)', marginLeft: '1rem', whiteSpace: 'nowrap' }}>
-             {isEn ? '*Demo Prices' : '*أسعار استرشادية'}
-          </div>
-        </div>
-
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '2rem' }}>
-           {/* TRANSACTION HISTORY */}
-           <div className="glass-panel" style={{ padding: '1.5rem', overflowX: 'auto', gridColumn: '1 / -1' }}>
-             <h3 style={{ fontSize: '1.2rem', marginBottom: '1rem', color: 'var(--text-primary)' }}>📒 {isEn ? 'Transaction History' : 'سجل العمليات والمحفظة'}</h3>
-             
-             <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1.5rem', flexWrap: 'wrap' }}>
-                <input type="date" value={newTrade.date} onChange={e=>setNewTrade({...newTrade, date: e.target.value})} style={{ padding: '0.5rem', background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', color: 'var(--text-primary)', flex: 1, minWidth: '120px' }} />
-                <input type="text" placeholder={isEn ? "Ticker" : "الرمز"} value={newTrade.ticker} onChange={e=>setNewTrade({...newTrade, ticker: e.target.value.toUpperCase()})} style={{ padding: '0.5rem', background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', color: 'var(--text-primary)', flex: 1, textTransform: 'uppercase', minWidth: '80px' }} />
-                <select value={newTrade.type} onChange={e=>setNewTrade({...newTrade, type: e.target.value})} style={{ padding: '0.5rem', background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', color: 'var(--text-primary)', minWidth: '80px' }}>
-                   <option value="BUY">{isEn ? 'BUY' : 'شراء'}</option>
-                   <option value="SELL">{isEn ? 'SELL' : 'بيع'}</option>
-                </select>
-                <input type="number" min="0" placeholder={isEn ? "Shares" : "الكمية"} value={newTrade.shares} onChange={e=>setNewTrade({...newTrade, shares: e.target.value})} style={{ padding: '0.5rem', background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', color: 'var(--text-primary)', flex: 1, minWidth: '80px' }} />
-                <input type="number" min="0" placeholder={isEn ? "Price" : "السعر"} value={newTrade.price} onChange={e=>setNewTrade({...newTrade, price: e.target.value})} style={{ padding: '0.5rem', background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', color: 'var(--text-primary)', flex: 1, minWidth: '80px' }} />
-                <button onClick={handleAddTrade} className="btn-primary" style={{ padding: '0.5rem 1.5rem', borderRadius: 'var(--radius-sm)', fontWeight: 'bold' }}>{isEn ? 'Add' : 'إضافة'}</button>
-             </div>
-
-             <div style={{ overflowX: 'auto' }}>
-               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem' }}>
-                  <thead>
-                     <tr style={{ background: 'rgba(255,255,255,0.05)', textAlign: isEn ? 'left' : 'right', color: 'var(--text-secondary)' }}>
-                        <th style={{ padding: '0.75rem', borderBottom: '1px solid var(--border)' }}>{isEn ? 'Date' : 'التاريخ'}</th>
-                        <th style={{ padding: '0.75rem', borderBottom: '1px solid var(--border)' }}>{isEn ? 'Ticker' : 'الرمز'}</th>
-                        <th style={{ padding: '0.75rem', borderBottom: '1px solid var(--border)' }}>{isEn ? 'Type' : 'العملية'}</th>
-                        <th style={{ padding: '0.75rem', borderBottom: '1px solid var(--border)' }}>{isEn ? 'Shares' : 'الكمية'}</th>
-                        <th style={{ padding: '0.75rem', borderBottom: '1px solid var(--border)' }}>{isEn ? 'Price' : 'السعر'}</th>
-                        <th style={{ padding: '0.75rem', borderBottom: '1px solid var(--border)' }}>{isEn ? 'Total' : 'الإجمالي'}</th>
-                        <th style={{ padding: '0.75rem', borderBottom: '1px solid var(--border)' }}></th>
-                     </tr>
-                  </thead>
-                  <tbody>
-                     {journal.length === 0 && (
-                       <tr><td colSpan="7" style={{ textAlign: 'center', padding: '1rem', color: 'var(--text-muted)' }}>{isEn ? 'No transactions recorded yet.' : 'لا يوجد عمليات مسجلة حتى الآن.'}</td></tr>
-                     )}
-                     {journal.map(j => {
-                       const total = Number(j.shares) * Number(j.price);
-                       return (
-                         <tr key={j.id} style={{ borderBottom: '1px dashed rgba(255,255,255,0.05)' }}>
-                            <td style={{ padding: '0.75rem', color: 'var(--text-primary)' }}>{j.date}</td>
-                            <td style={{ padding: '0.75rem', fontWeight: 'bold', color: 'var(--accent-make)' }}>{j.ticker}</td>
-                            <td style={{ padding: '0.75rem', color: j.type === 'BUY' ? 'var(--accent-save)' : 'var(--danger)' }}>{j.type}</td>
-                            <td style={{ padding: '0.75rem' }}>{j.shares}</td>
-                            <td style={{ padding: '0.75rem', fontFamily: 'var(--font-mono)' }}>{formatCurrency(j.price, '')}</td>
-                            <td style={{ padding: '0.75rem', fontFamily: 'var(--font-mono)' }}>{formatCurrency(total, '')}</td>
-                            <td style={{ padding: '0.75rem', textAlign: 'center' }}>
-                              <button onClick={()=>removeTrade(j.id)} style={{ background: 'transparent', border: 'none', color: 'var(--danger)', cursor: 'pointer', fontSize: '1.2rem', padding: '0 0.5rem' }}>×</button>
-                            </td>
-                         </tr>
-                       )
-                     })}
-                  </tbody>
-               </table>
-             </div>
-           </div>
-
-           {/* DIVIDEND CALENDAR */}
-           <div className="glass-panel" style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column' }}>
-             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1rem' }}>
-               <h3 style={{ fontSize: '1.2rem', color: 'var(--text-primary)', margin: 0 }}>📅 {isEn ? 'Dividend Calendar' : 'تقويم التوزيعات'}</h3>
-               <div className="tooltip-container" style={{ fontSize: '0.7rem', background: 'rgba(255,255,255,0.1)', padding: '2px 6px', borderRadius: '4px', color: 'var(--text-muted)' }}>
-                 {isEn ? 'Simulated*' : 'استرشادي*'}
-                 <div className="tooltip-text">{isEn ? 'Dates and amounts are simulated for demonstration. In a real app, this connects to a market API.' : 'البيانات والأرقام هنا استرشادية لغرض المحاكاة بناءً على محفظتك.'}</div>
-               </div>
-             </div>
-             <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '1.5rem' }}>{isEn ? 'Expected upcoming cash dividends based on your portfolio holdings.' : 'الأرباح النقدية المتوقعة بناءً على أسهم وصناديق محفظتك.'}</p>
-             
-             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', flex: 1 }}>
-               {upcomingDivs.length === 0 ? (
-                 <div style={{ textAlign: 'center', padding: '2rem 1rem', background: 'rgba(255,255,255,0.02)', borderRadius: 'var(--radius)', border: '1px dashed var(--border)' }}>
-                   <div style={{ fontSize: '2rem', marginBottom: '0.5rem', opacity: 0.5 }}>🌱</div>
-                   <div style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>{isEn ? 'Add assets to your Transaction History to see your dividend forecast.' : 'أضف أصولاً لمحفظتك لترى توقعات الأرباح النقدية هنا.'}</div>
-                 </div>
-               ) : (
-                 upcomingDivs.map((d, i) => (
-                   <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(62,207,142,0.05)', borderLeft: '3px solid var(--accent-save)', padding: '0.75rem 1rem', borderRadius: 'var(--radius-sm)' }}>
-                     <div>
-                       <div style={{ fontWeight: 'bold', color: 'var(--text-primary)' }}>{d.tkr}</div>
-                       <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{d.date}</div>
-                     </div>
-                     <div style={{ textAlign: isEn ? 'right' : 'left' }}>
-                       <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 'bold', color: 'var(--accent-save)' }}>{currency} {d.amount} <span style={{ fontSize: '0.65rem', fontWeight: 'normal' }}>/sh</span></div>
-                       <div style={{ fontSize: '0.65rem', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>{isEn ? 'Expected' : 'متوقع'}</div>
-                     </div>
-                   </div>
-                 ))
-               )}
-             </div>
-           </div>
-
         </div>
       </div>
     );
@@ -528,7 +422,7 @@ export default function MakeMoney() {
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1.5rem' }}>
                 <h3 style={{ fontSize: '1.2rem', color: 'var(--text-primary)', margin: 0 }}>📈 {isEn ? 'Compound Interest Calculator' : 'حاسبة الفائدة المركبة الذكية'}</h3>
-                <button onClick={() => setExcelTip(isEn ? 'Starting 10 years earlier can save you half the savings effort later thanks to the superpower of compound interest.' : 'البدء مبكراً بـ 10 سنوات قد يوفر عليك نصف مجهود الادخار لاحقاً بفضل القوة الخارقة للفائدة المركبة والتراكم الأسي.')} style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: '1.2rem' }} title={isEn ? "Excel Tip" : "نصيحة الإكسل"}>💡</button>
+                <button onClick={() => setExcelTip(isEn ? 'Starting 10 years earlier can save you half the savings effort later thanks to the superpower of compound interest.' : 'البدء مبكراً بـ 10 سنوات قد يوفر عليك نصف مجهود الادخار لاحقاً بفضل القوة الخارقة للفائدة المركبة والتراكم الأسي.')} style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: '1.2rem' }} title={isEn ? "Excel Tip" : "نصيحة الإكسل"} aria-label={isEn ? "Show tip" : "عرض النصيحة"}>💡</button>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                 <div>
@@ -626,7 +520,7 @@ export default function MakeMoney() {
                    <div className="animate-fade-in-up" style={{ background: 'rgba(255,255,255,0.05)', border: '1px dashed var(--accent-save)', borderRadius: 'var(--radius)', padding: '1rem', marginTop: '1.5rem' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
                         <h4 style={{ color: 'var(--text-primary)', fontSize: '0.9rem' }}>⚖️ {isEn ? 'Scenario Comparison' : 'مقارنة السيناريوهات'}</h4>
-                        <button onClick={() => setScenarioA(null)} style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}>❌</button>
+                        <button aria-label="Close scenario" onClick={() => setScenarioA(null)} style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}>❌</button>
                       </div>
                       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
                          <div style={{ padding: '0.75rem', background: 'rgba(255,255,255,0.02)', borderRadius: '8px' }}>
@@ -747,7 +641,7 @@ export default function MakeMoney() {
       <div className="glass-panel" style={{ padding: '2rem', borderLeft: '3px solid var(--danger)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
           <h3 style={{ fontSize: '1.2rem', color: 'var(--text-primary)', margin: 0 }}>⚠️ {isEn ? 'The Graveyard of Fees (Mutual Funds vs ETFs)' : 'مقبرة الرسوم (صناديق الاستثمار المشتركة ضد ETF)'}</h3>
-          <button onClick={() => setExcelTip(isEn ? 'An extra 2% fee seems small today, but it will confiscate half your future wealth. Always invest in low-cost index funds (ETFs).' : 'رسوم 2% إضافية تبدو صغيرة اليوم، لكنها ستصادر نصف ثروتك المستقبلية. استثمر في صناديق المؤشرات المنخفضة التكلفة (ETFs).')} style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: '1.2rem' }} title={isEn ? "Excel Tip" : "نصيحة الإكسل"}>💡</button>
+          <button onClick={() => setExcelTip(isEn ? 'An extra 2% fee seems small today, but it will confiscate half your future wealth. Always invest in low-cost index funds (ETFs).' : 'رسوم 2% إضافية تبدو صغيرة اليوم، لكنها ستصادر نصف ثروتك المستقبلية. استثمر في صناديق المؤشرات المنخفضة التكلفة (ETFs).')} style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: '1.2rem' }} title={isEn ? "Excel Tip" : "نصيحة الإكسل"} aria-label={isEn ? "Show tip" : "عرض النصيحة"}>💡</button>
         </div>
         <div style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginBottom: '2rem', lineHeight: 1.5 }}>{isEn ? 'A simple 2.5% fee doesn\'t sound like much, but thanks to compound interest, it eats more than half your potential wealth. Look at the destruction below.' : 'رسوم 2.5% من مدير الثروات تبدو قليلة وظاهرها غير مؤذٍ، لكن لولا الفائدة المركبة التي ستجعلها تبتلع نصف ثروتك على المدى الطويل.'}</div>
 
@@ -796,7 +690,7 @@ export default function MakeMoney() {
       <div className="glass-panel" style={{ padding: '2rem', borderLeft: '3px solid var(--accent-make)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
           <h3 style={{ fontSize: '1.2rem', color: 'var(--text-primary)', margin: 0 }}>🏠 {isEn ? 'Mortgage Calculator' : 'حاسبة الرهن العقاري وتكلفة الديون'}</h3>
-          <button onClick={() => setExcelTip(isEn ? 'Never let the bank fool you with a low variable rate at first. Always stress-test the worst-case scenario and ensure your mortgage is under 30% of your income.' : 'لا تدع البنك يخدعك بالفائدة المتغيرة المنخفضة في البداية. احسب دائماً السيناريو الأسوأ وتأكد أن قسطك العقاري لا يتجاوز 30% من دخلك.')} style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: '1.2rem' }} title={isEn ? "Excel Tip" : "نصيحة الإكسل"}>💡</button>
+          <button onClick={() => setExcelTip(isEn ? 'Never let the bank fool you with a low variable rate at first. Always stress-test the worst-case scenario and ensure your mortgage is under 30% of your income.' : 'لا تدع البنك يخدعك بالفائدة المتغيرة المنخفضة في البداية. احسب دائماً السيناريو الأسوأ وتأكد أن قسطك العقاري لا يتجاوز 30% من دخلك.')} style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: '1.2rem' }} title={isEn ? "Excel Tip" : "نصيحة الإكسل"} aria-label={isEn ? "Show tip" : "عرض النصيحة"}>💡</button>
         </div>
         <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '2rem' }}>{isEn ? 'Never let your mortgage exceed 2× your pre-tax income. See exactly what the bank takes.' : 'قارن تكلفة الفائدة الحقيقية بين القرض الثابت والمتغير والمخاطر المخفية.'}</div>
         
@@ -847,7 +741,7 @@ export default function MakeMoney() {
         <div style={{ background: 'linear-gradient(135deg, rgba(183,148,244,0.08), rgba(99,179,237,0.06))', padding: '1.5rem', borderRadius: 'var(--radius)', border: '1px solid rgba(183,148,244,0.2)' }}>
            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
              <h3 style={{ fontSize: '1.2rem', color: 'var(--text-primary)', margin: 0 }}>🎯 {isEn ? 'Retirement Nest Egg Strategy' : 'استراتيجية التقاعد (Nest Egg)'}</h3>
-             <button onClick={() => setExcelTip(isEn ? 'The 300 Rule is just the beginning. Ensure your annual withdrawal rate does not exceed 4% to ensure your money never runs out.' : 'قاعدة الـ 300 هي مجرد بداية. تأكد من أن نسبة سحبك السنوي من ثروتك في التقاعد لا تتجاوز 4% لضمان عدم نفاذ المال أبداً (معيار السحب الآمن).')} style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: '1.2rem' }} title={isEn ? "Excel Tip" : "نصيحة الإكسل"}>💡</button>
+             <button onClick={() => setExcelTip(isEn ? 'The 300 Rule is just the beginning. Ensure your annual withdrawal rate does not exceed 4% to ensure your money never runs out.' : 'قاعدة الـ 300 هي مجرد بداية. تأكد من أن نسبة سحبك السنوي من ثروتك في التقاعد لا تتجاوز 4% لضمان عدم نفاذ المال أبداً (معيار السحب الآمن).')} style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: '1.2rem' }} title={isEn ? "Excel Tip" : "نصيحة الإكسل"} aria-label={isEn ? "Show tip" : "عرض النصيحة"}>💡</button>
            </div>
            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem', marginTop: '1.5rem' }}>
              

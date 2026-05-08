@@ -30,6 +30,16 @@ export const AuthProvider = ({ children }) => {
     const newUser = { name, email };
     setUsers([...users, newUser]);
     setCurrentUser(newUser);
+    
+    const guestDataStr = window.localStorage.getItem('finance_app_data_guest');
+    if (guestDataStr) {
+      try {
+        const guestData = JSON.parse(guestDataStr);
+        guestData.settings = { ...guestData.settings, firstName: name, email: email };
+        window.localStorage.setItem(`finance_app_data_${name}`, JSON.stringify(guestData));
+      } catch (e) { }
+    }
+    
     return newUser;
   };
 

@@ -27,8 +27,10 @@ export default function Dashboard() {
   const savRate = mIncome > 0 ? (mSavings / mIncome) * 100 : null;
 
   // Specific expenses
-  const houseExp = (dExp.rent||0) + (dExp.mortgage||0) + (dExp.utilities||0) + (dExp.water||0) + (dExp.cable||0) + (dExp.homeIns||0) + (dExp.propTax||0) + (dExp.homeMaint||0);
-  const debtExp = (dExp.carPmt||0) + (dExp.otherLoans||0) + (dExp.studentLoans||0) + (dExp.ccInterest||0) + (dExp.otherDebt||0);
+  const cSum = (sec) => (financialData?.incomeStatement?.custom?.[sec] || []).reduce((s, i) => s + (Number(i.value) || 0), 0);
+  
+  const houseExp = (dExp.rent||0) + (dExp.mortgage||0) + (dExp.utilities||0) + (dExp.water||0) + (dExp.cable||0) + (dExp.homeIns||0) + (dExp.propTax||0) + (dExp.homeMaint||0) + (dExp.furniture||0) + cSum('expHousing');
+  const debtExp = (dExp.carPmt||0) + (dExp.otherLoans||0) + (dExp.studentLoans||0) + (dExp.ccInterest||0) + (dExp.otherDebt||0) + cSum('expCar');
   const houseRatio = mIncome > 0 ? (houseExp / mIncome) * 100 : null;
   const debtRatio = mIncome > 0 ? (debtExp / mIncome) * 100 : null;
 
@@ -126,7 +128,7 @@ export default function Dashboard() {
           backdropFilter: 'blur(5px)', borderRadius: 'var(--radius)'
         }}>
           <div className="glass-panel animate-fade-in-up" style={{ padding: '3rem', textAlign: 'center', maxWidth: '500px', width: '90%', position: 'relative' }}>
-            <button onClick={() => setShowPopup(false)} style={{ position: 'absolute', top: '15px', right: isEn ? '15px' : 'auto', left: isEn ? 'auto' : '15px', background: 'transparent', border: 'none', color: 'var(--text-muted)', fontSize: '1.5rem', cursor: 'pointer' }}>×</button>
+            <button aria-label="Close popup" onClick={() => setShowPopup(false)} style={{ position: 'absolute', top: '15px', right: isEn ? '15px' : 'auto', left: isEn ? 'auto' : '15px', background: 'transparent', border: 'none', color: 'var(--text-muted)', fontSize: '1.5rem', cursor: 'pointer' }}>×</button>
             <div style={{ fontSize: '4rem', marginBottom: '1rem' }}>🔒</div>
             <h2 style={{ color: 'var(--accent-gold)', marginBottom: '1rem' }}>{isEn ? 'Data Required' : 'البيانات غير مكتملة'}</h2>
             <p style={{ color: 'var(--text-secondary)', marginBottom: '2rem', lineHeight: 1.6 }}>

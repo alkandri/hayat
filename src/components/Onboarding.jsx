@@ -46,7 +46,7 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    const nameRegex = /^[a-zA-Z\u0600-\u06FF\s]+$/;
+    const nameRegex = /^[\p{L}\s]+$/u;
     let newErrors = { name: '', email: '' };
     let hasError = false;
     
@@ -61,15 +61,16 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
       hasError = true;
     }
 
-    if (!email.trim() || !email.includes('@')) {
+    if (!email.trim() || !email.includes('@') || !email.includes('.')) {
       newErrors.email = isEn ? 'Please enter a valid email address.' : 'يرجى إدخال بريد إلكتروني صحيح.';
       hasError = true;
     }
     
     setErrors(newErrors);
-    if (hasError) return;
-
-    onComplete({ name: name.trim(), email: email.trim(), isNew: true });
+    
+    if (!hasError) {
+      onComplete({ name: name.trim(), email: email.trim(), isNew: true });
+    }
   };
 
   const handleLogin = (userName) => {
@@ -80,10 +81,10 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
     return (
       <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem', flexDirection: 'column' }}>
         <div style={{ position: 'absolute', top: '1.5rem', right: '1.5rem', display: 'flex', gap: '0.5rem', zIndex: 10 }}>
-          <button onClick={toggleTheme} style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border)', padding: '0.4rem 0.8rem', borderRadius: '20px', cursor: 'pointer', color: 'var(--text-primary)', fontSize: '1rem' }}>
+          <button aria-label={isEn ? "Toggle Theme" : "تبديل المظهر"} onClick={toggleTheme} style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border)', padding: '0.4rem 0.8rem', borderRadius: '20px', cursor: 'pointer', color: 'var(--text-primary)', fontSize: '1rem' }}>
             {theme === 'dark' ? '☀️' : '🌙'}
           </button>
-          <button onClick={toggleLanguage} style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border)', padding: '0.4rem 1rem', borderRadius: '20px', cursor: 'pointer', color: 'var(--text-primary)', fontSize: '0.85rem' }}>
+          <button aria-label={isEn ? "Toggle Language" : "تغيير اللغة"} onClick={toggleLanguage} style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border)', padding: '0.4rem 1rem', borderRadius: '20px', cursor: 'pointer', color: 'var(--text-primary)', fontSize: '0.85rem' }}>
                {isEn ? 'عربي' : 'English'}
           </button>
         </div>
@@ -131,7 +132,7 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
               </button>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+            <form onSubmit={handleSubmit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
               <div style={{ textAlign: isEn ? 'left' : 'right' }}>
                 <label htmlFor="firstName" style={{ display: 'block', marginBottom: '0.4rem', fontWeight: '500', color: 'var(--text-primary)', fontSize: '0.9rem' }}>
                   {isEn ? "First and Last Name" : "الاسم الأول والأخير"}
@@ -216,10 +217,10 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
       `}</style>
 
       <div style={{ position: 'absolute', top: '1.5rem', right: '1.5rem', display: 'flex', gap: '0.5rem', zIndex: 10 }}>
-        <button onClick={toggleTheme} style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border)', padding: '0.4rem 0.8rem', borderRadius: '20px', cursor: 'pointer', color: 'var(--text-primary)', fontSize: '1rem' }}>
+        <button aria-label={isEn ? "Toggle Theme" : "تبديل المظهر"} onClick={toggleTheme} style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border)', padding: '0.4rem 0.8rem', borderRadius: '20px', cursor: 'pointer', color: 'var(--text-primary)', fontSize: '1rem' }}>
           {theme === 'dark' ? '☀️' : '🌙'}
         </button>
-        <button onClick={toggleLanguage} style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border)', padding: '0.4rem 1rem', borderRadius: '20px', cursor: 'pointer', color: 'var(--text-primary)', fontSize: '0.85rem' }}>
+        <button aria-label={isEn ? "Toggle Language" : "تغيير اللغة"} onClick={toggleLanguage} style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border)', padding: '0.4rem 1rem', borderRadius: '20px', cursor: 'pointer', color: 'var(--text-primary)', fontSize: '0.85rem' }}>
            {isEn ? 'عربي' : 'English'}
         </button>
       </div>

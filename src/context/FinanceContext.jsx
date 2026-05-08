@@ -200,10 +200,12 @@ export const FinanceProvider = ({ children }) => {
       return 'en';
     }
   })();
+  const isDemoUser = currentUser && (currentUser.name === 'Hamad (Demo)' || currentUser.name === 'حمد (تجريبي)' || currentUser.name === 'Demo User');
+  const initialData = isDemoUser ? getDemoData(initialLang) : getEmptyData(initialLang);
   const storageKey = currentUser ? `finance_app_data_${currentUser.name}` : 'finance_app_data_guest';
 
   // We use local storage to persist the user's financial inputs across sessions
-  const [financialData, setFinancialData] = useLocalStorage(storageKey, getEmptyData(initialLang));
+  const [financialData, setFinancialData] = useLocalStorage(storageKey, initialData);
 
   const updateExerciseData = (exerciseKey, data) => {
     setFinancialData((prev) => ({

@@ -122,7 +122,7 @@ export default function BankComparison() {
                 <div key={bank.id} className="animate-fade-in-up" style={{ display: 'flex', flexDirection: 'column', width: '220px', flexShrink: 0, gap: '1rem' }}>
                   
                   <div style={{ height: '30px', display: 'flex', justifyContent: isEn ? 'flex-end' : 'flex-start', alignItems: 'flex-end' }}>
-                     <button onClick={() => removeBank(bank.id)} style={{ background: 'var(--danger)', color: 'white', border: 'none', borderRadius: '50%', width: '24px', height: '24px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1rem' }} title={isEn ? "Remove" : "حذف"}>×</button>
+                     <button aria-label="Remove bank" onClick={() => removeBank(bank.id)} style={{ background: 'var(--danger)', color: 'white', border: 'none', borderRadius: '50%', width: '24px', height: '24px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1rem' }} title={isEn ? "Remove" : "حذف"}>×</button>
                   </div>
 
                   <div style={{ height: '70px' }}>

@@ -28,6 +28,26 @@ import { useFinanceData } from '../../context/FinanceContext';
 
 import Tutorial from '../Tutorial';
 
+const NotFound = () => {
+  const { lang } = useLanguage();
+  const isEn = lang === 'en';
+  const navigate = useNavigate();
+  return (
+    <div className="center-content animate-fade-in-up" style={{ textAlign: 'center', padding: '6rem 2rem' }}>
+      <div style={{ fontSize: '4rem', marginBottom: '1rem' }}>🗺️</div>
+      <h2 style={{ fontSize: '2.5rem', color: 'var(--text-primary)', marginBottom: '1rem', fontFamily: 'var(--font-display)' }}>
+        {isEn ? '404 - Page Not Found' : '404 - الصفحة غير موجودة'}
+      </h2>
+      <p style={{ color: 'var(--text-secondary)', marginBottom: '2.5rem', fontSize: '1.1rem' }}>
+        {isEn ? 'The section you are looking for does not exist or has been moved.' : 'القسم الذي تبحث عنه غير موجود أو تم نقله.'}
+      </p>
+      <button onClick={() => navigate('/')} className="btn btn-primary" style={{ padding: '0.75rem 2rem', fontSize: '1rem' }}>
+        {isEn ? 'Return to Dashboard' : 'العودة لمركز القيادة'}
+      </button>
+    </div>
+  );
+};
+
 export default function MainLayout({ navMode, userName }) {
   const { t, lang } = useLanguage();
   const { financialData } = useFinanceData();
@@ -46,7 +66,7 @@ export default function MainLayout({ navMode, userName }) {
     { id: 2, path: '/income-statement', title: t('exTitles.e2'), component: <IncomeStatement /> },
     { id: 5, path: '/analytics', title: t('exTitles.e5'), component: <Ex4Analytics /> },
     { id: 6, path: '/meeting', title: t('exTitles.e6'), component: <Meeting /> },
-    { id: 7, path: '/checklist-vault', title: t('exTitles.e7'), component: <ChecklistVault /> },
+    { id: 7, path: '/smart-habits', title: t('exTitles.e7'), component: <ChecklistVault /> },
     { id: 8, path: '/balance-sheet', title: t('exTitles.e8'), component: <BalanceSheet /> },
     { id: 11, path: '/education-planner', title: t('exTitles.e11'), component: <EducationPlanner /> },
     { id: 12, path: '/tax-dreams', title: t('exTitles.e12'), component: <TaxAndDreams /> },
@@ -58,7 +78,7 @@ export default function MainLayout({ navMode, userName }) {
     { id: 19, path: '/stock-valuations', title: t('exTitles.e19'), component: <StockValuations /> },
     { id: 20, path: '/bonds-discovery', title: t('exTitles.e20'), component: <BondsDiscovery /> },
     { id: 21, path: '/commodities', title: t('exTitles.e21'), component: <CommoditiesDiscovery /> },
-    { id: 23, path: '/reits', title: t('exTitles.e23'), component: <ReitsDiscovery /> },
+    { id: 23, path: '/reits-discovery', title: t('exTitles.e23'), component: <ReitsDiscovery /> },
     { id: 24, path: '/diversification', title: t('exTitles.e24'), component: <Diversification /> },
     { id: 25, path: '/make-checklist', title: t('exTitles.e25'), component: <MakeChecklist userName={userName} /> },
   ];
@@ -167,6 +187,7 @@ export default function MainLayout({ navMode, userName }) {
             {allPages.map(page => (
                <Route key={page.path} path={page.path} element={page.component} />
             ))}
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </main>
 
@@ -209,6 +230,7 @@ export default function MainLayout({ navMode, userName }) {
           {allPages.map(page => (
              <Route key={page.path} path={page.path} element={page.component} />
           ))}
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </div>
 

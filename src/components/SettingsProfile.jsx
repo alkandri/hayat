@@ -83,10 +83,20 @@ export default function SettingsProfile() {
   }, [form.currencySymbol]);
 
   const handleSave = () => {
-    const mashRegex = /(.)\1{2,}/;
-    if (form.charity && (form.charity.trim().length < 3 || mashRegex.test(form.charity))) {
-      addToast(isEn ? "Charity name must be at least 3 letters and cannot contain repeating characters like 'hhh'." : "اسم الجمعية الخيرية يجب أن يتكون من 3 أحرف على الأقل ولا يمكن أن يحتوي على أحرف مكررة عشوائياً.", 'error');
-      return;
+    const mashRegex = /(.)\1{2,}/; // catches aaa, bbb
+    const letterSpaceRegex = /^[\p{L}\s]+$/u; // strict letters and spaces
+    const noGarbageRegex = /[bcdfghjklmnpqrstvwxyzBCDFGHJKLMNPQRSTVWXYZ]{5,}/; // English consonant mash
+    const isGarbageWords = form.charity?.trim().split(/\s+/).some(w => {
+      if (/^[\u0600-\u06FF]+$/.test(w)) return false; // Arabic words don't use english vowels
+      return w.length > 4 && !/[aeiouyAEIOUY]/.test(w);
+    });
+    
+    if (form.charity && form.charity.trim().length > 0) {
+      const c = form.charity.trim();
+      if (c.length < 3 || mashRegex.test(c) || !letterSpaceRegex.test(c) || noGarbageRegex.test(c) || isGarbageWords) {
+        addToast(isEn ? "Please enter a valid charity name (letters only, no random characters)." : "يرجى إدخال اسم جمعية صحيح (حروف فقط، بدون رموز أو أحرف عشوائية).", 'error');
+        return;
+      }
     }
     if (form.retirementAge <= form.age) {
       addToast(isEn ? "Retirement age must be strictly greater than your current age." : "سن التقاعد المستهدف يجب أن يكون أكبر من عمرك الحالي.", 'error');

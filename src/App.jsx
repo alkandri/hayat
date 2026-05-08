@@ -40,9 +40,22 @@ function App() {
   const handleStartDemo = () => {
     const demoData = getDemoData(lang);
     const demoName = lang === 'en' ? 'Hamad (Demo)' : 'حمد (تجريبي)';
-    window.localStorage.setItem('finance_app_data_guest', JSON.stringify(demoData));
-    window.localStorage.setItem('finance_app_userName', JSON.stringify(demoName));
-    window.localStorage.setItem('finance_app_navMode', JSON.stringify('sidebar'));
+    
+    const existingUsersStr = window.localStorage.getItem('finance_app_users_list');
+    let usersList = [];
+    try { usersList = existingUsersStr ? JSON.parse(existingUsersStr) : []; } catch(e) {}
+    if (!usersList.find(u => u.name === demoName)) {
+      usersList.push({ name: demoName, email: 'demo@financeos.com' });
+      window.localStorage.setItem('finance_app_users_list', JSON.stringify(usersList));
+    }
+    
+    window.localStorage.setItem('finance_app_current_user', JSON.stringify({ name: demoName, email: 'demo@financeos.com' }));
+    window.localStorage.setItem(`finance_app_data_${demoName}`, JSON.stringify(demoData));
+    window.localStorage.setItem(`finance_app_navMode_${demoName}`, JSON.stringify('sidebar'));
+    
+    window.localStorage.removeItem('finance_app_userName');
+    window.localStorage.removeItem('finance_app_data_guest');
+    
     window.location.reload();
   };
 
@@ -51,12 +64,6 @@ function App() {
       try {
         register({ name, email });
         setNavMode('sidebar'); // Auto skip navigation selection
-        // Update the base settings with the registration data
-        updateExerciseData('settings', { 
-            ...financialData?.settings, 
-            firstName: name, 
-            email: email 
-        });
         // Dispatch an event to navigate to Settings
         setTimeout(() => {
           navigate('/settings');

@@ -162,7 +162,7 @@ export default function PortfolioJournal() {
 
                 return (
                   <div key={stock.id} className="glass-panel" style={{ padding: '1.5rem', display: 'flex', alignItems: 'center', gap: '1.5rem', flexWrap: 'wrap', borderRight: isEn ? 'none' : `4px solid ${isProfit ? 'var(--accent-save)' : 'var(--danger)'}`, borderLeft: isEn ? `4px solid ${isProfit ? 'var(--accent-save)' : 'var(--danger)'}` : 'none', position: 'relative', transition: 'all 0.3s ease', flexDirection: isEn ? 'row' : 'row-reverse' }}>
-                     <button onClick={() => handleRemove('holdings', stock.id)} style={{ position: 'absolute', top: '10px', right: isEn ? '10px' : 'auto', left: isEn ? 'auto' : '10px', background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: '1.2rem' }}>✖</button>
+                     <button aria-label={isEn ? "Remove position" : "حذف"} onClick={() => handleRemove('holdings', stock.id)} style={{ position: 'absolute', top: '10px', right: isEn ? '10px' : 'auto', left: isEn ? 'auto' : '10px', background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: '1.2rem' }}>✖</button>
                      
                      <div style={{ flex: '1 1 150px' }}>
                         <label style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', marginBottom: '0.3rem', textAlign: isEn ? 'left' : 'right' }}>{isEn ? 'Ticker' : 'الرمز'}</label>
@@ -233,7 +233,7 @@ export default function PortfolioJournal() {
 
                 return (
                   <div key={watch.id} className="glass-panel" style={{ padding: '1.5rem', position: 'relative', borderTop: isHit ? '4px solid var(--accent-green)' : '1px solid var(--glass-border)' }}>
-                     <button onClick={() => handleRemove('watchlist', watch.id)} style={{ position: 'absolute', top: '10px', right: isEn ? '10px' : 'auto', left: isEn ? 'auto' : '10px', background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: '1.2rem' }}>✖</button>
+                     <button aria-label={isEn ? "Remove from watchlist" : "حذف من الرادار"} onClick={() => handleRemove('watchlist', watch.id)} style={{ position: 'absolute', top: '10px', right: isEn ? '10px' : 'auto', left: isEn ? 'auto' : '10px', background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: '1.2rem' }}>✖</button>
                      
                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', flexDirection: isEn ? 'row' : 'row-reverse' }}>
                         <input className="input-field" value={watch.ticker} onChange={e => handleChange('watchlist', watch.id, 'ticker', e.target.value.toUpperCase())} placeholder="TICKER" style={{ width: '120px', textTransform: 'uppercase', fontSize: '1.2rem', fontWeight: 'bold', padding: '0.5rem', background: 'transparent', border: 'none', borderBottom: '1px solid var(--border)', textAlign: isEn ? 'left' : 'right' }} />

@@ -195,6 +195,7 @@ export default function Ex4Analytics() {
           return (
             <div key={kpi.id} style={{ position: 'relative' }}>
               <button 
+                aria-label={isEn ? "Delete KPI" : "حذف المؤشر"}
                 onClick={() => handleDeleteKpi(kpi.id)} 
                 style={{ position: 'absolute', top: '15px', right: isEn ? '15px' : 'auto', left: isEn ? 'auto' : '15px', background: 'rgba(239, 68, 68, 0.1)', border: '1px solid rgba(239, 68, 68, 0.3)', color: 'var(--danger)', borderRadius: '50%', width: '24px', height: '24px', cursor: 'pointer', zIndex: 10, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                 title={isEn ? "Delete KPI" : "حذف المؤشر"}

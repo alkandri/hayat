@@ -29,7 +29,7 @@ const CustomRow = ({ itm, val, onValChange, onLabelChange, onRemove, isLiab, pct
       <input type="text" value={itm.label} onChange={(e) => onLabelChange(itm.id, e.target.value)} style={{ width: '100%', background: 'transparent', border: 'none', borderBottom: '1px dashed var(--border)', color: 'var(--text-secondary)', outline: 'none', fontSize: '0.85rem', padding: '4px' }} placeholder={isEn ? "Label" : "الوصف"} />
       <input type="number" min="0" value={v === 0 ? '' : v} onChange={(e) => onValChange(e, itm.id)} style={{ width: '100%', background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '6px 10px', color: 'var(--text-primary)', textAlign: isEn ? 'left' : 'right', outline: 'none' }} placeholder="0" />
       <div style={{ fontSize: '0.75rem', color: isLiab ? 'var(--danger)' : 'var(--text-muted)', textAlign: isEn ? 'right' : 'left', fontFamily: 'var(--font-mono)' }}>{pct !== '—' ? `${pct}%` : '—'}</div>
-      <button onClick={() => onRemove(itm.id)} style={{ background: 'transparent', border: 'none', color: 'var(--danger)', cursor: 'pointer', fontSize: '1.2rem', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>×</button>
+      <button aria-label="Remove item" onClick={() => onRemove(itm.id)} style={{ background: 'transparent', border: 'none', color: 'var(--danger)', cursor: 'pointer', fontSize: '1.2rem', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>×</button>
     </div>
   );
 };
@@ -427,21 +427,28 @@ export default function BalanceSheet() {
           
           <div style={{ background: 'rgba(255,255,255,0.03)', padding: '1.25rem', borderRadius: 'var(--radius)' }}>
             <div style={{ fontSize: '0.85rem', fontWeight: 'bold', marginBottom: '0.5rem', color: 'var(--text-primary)' }}>{isEn ? 'Lost Job Coverage' : 'سنوات النجاة (وفقد الوظيفة)'}</div>
-            <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--text-primary)' }}>{ljR !== null ? `${ljR.toFixed(1)}x Years` : '—'}</div>
-            <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{isEn ? 'Net Worth ÷ Annual Expenses' : 'صافي الثروة مقسوم على مصاريفك السنوية التي سحبناها للتو'}</div>
+            <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--text-primary)' }}>{ljR !== null ? `${ljR.toFixed(1)} Years` : '—'}</div>
+            <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
+              <span style={{ color: ljR >= 1 ? 'var(--accent-protect)' : 'var(--danger)', fontWeight: 'bold' }}>
+                {ljR !== null ? (ljR >= 1 ? '✅ ' : '⚠️ ') : ''}
+              </span>
+              {isEn ? 'Target: >1 Year' : 'المستهدف: أكثر من سنة'}
+            </div>
           </div>
           
-          <div style={{ background: 'rgba(255,255,255,0.03)', padding: '1.25rem', borderRadius: 'var(--radius)' }}>
-            <div style={{ fontSize: '0.85rem', fontWeight: 'bold', marginBottom: '0.5rem', color: 'var(--text-primary)' }}>{isEn ? 'Catastrophe Coverage' : 'غطاء أمان الأسرة (Life Ins)'}</div>
-            <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--text-primary)' }}>{liR !== null ? `${liR.toFixed(1)}x Years` : '—'}</div>
-            <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: '0.25rem' }}>
-                <input type="number" min="0" placeholder="Enter Payout" value={lifeIns === 0 ? '' : lifeIns} onChange={e => {
+          <div style={{ background: 'rgba(255,255,255,0.03)', padding: '1.25rem', borderRadius: 'var(--radius)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+            <div>
+              <div style={{ fontSize: '0.85rem', fontWeight: 'bold', marginBottom: '0.5rem', color: 'var(--text-primary)' }}>{isEn ? 'Catastrophe Coverage' : 'غطاء أمان الأسرة (Life Ins)'}</div>
+              <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--text-primary)', marginBottom: '0.5rem' }}>{liR !== null ? `${liR.toFixed(1)}x Years` : '—'}</div>
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+              <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{isEn ? 'Your Life Insurance Payout:' : 'مبلغ تأمين الحياة المتوقع لك:'}</label>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <input type="number" min="0" placeholder="0" value={lifeIns === 0 ? '' : lifeIns} onChange={e => {
                   const val = Number(e.target.value);
                   if (val < 0) { addToast(isEn ? 'Negative values are not allowed.' : 'لا يمكن وضع قيمة سالبة.', 'error'); return; }
                   setLifeIns(val);
-                }} style={{ background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '4px 8px', color: 'var(--text-primary)', width: '120px' }} />
-                <span>{isEn ? 'Target: 10x' : 'الهدف فوق الـ 10 سنوات'}</span>
+                }} style={{ padding: '0.5rem', width: '100%', borderRadius: 'var(--radius)', border: '1px solid var(--border)' }} />
               </div>
             </div>
           </div>

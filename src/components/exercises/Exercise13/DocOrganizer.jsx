@@ -180,7 +180,7 @@ export default function DocOrganizer() {
                    position: 'relative'
                  }}>
                    
-                   <button onClick={() => handleRemoveYear(year)} style={{ position: 'absolute', top: '15px', right: isEn ? '15px' : 'auto', left: isEn ? 'auto' : '15px', color: 'var(--danger)', background: 'transparent', border: 'none', cursor: 'pointer', fontSize: '1.2rem' }}>×</button>
+                   <button aria-label="Remove year" onClick={() => handleRemoveYear(year)} style={{ position: 'absolute', top: '15px', right: isEn ? '15px' : 'auto', left: isEn ? 'auto' : '15px', color: 'var(--danger)', background: 'transparent', border: 'none', cursor: 'pointer', fontSize: '1.2rem' }}>×</button>
 
                    <div style={{ padding: '1rem 1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: isComplete ? 'none' : '1px solid rgba(255,255,255,0.05)' }}>
                      <h3 style={{ margin: 0, fontSize: '1.5rem', color: isComplete ? 'var(--accent-green)' : 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
@@ -203,7 +203,7 @@ export default function DocOrganizer() {
                       {state.categories.map(cat => (
                         <div key={cat.id} style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', background: 'var(--bg-input)', padding: '0.75rem 1rem', borderRadius: '8px', flex: '1 1 300px' }}>
                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                             <button onClick={(e) => { e.preventDefault(); handleRemoveCategory(cat.id); }} style={{ color: 'var(--text-muted)', background: 'transparent', border: 'none', cursor: 'pointer', outline: 'none' }} title={isEn ? "Delete Category" : "حذف الفئة"}>✕</button>
+                             <button aria-label={isEn ? "Delete Category" : "حذف المجلد"} onClick={(e) => { e.preventDefault(); handleRemoveCategory(cat.id); }} style={{ color: 'var(--text-muted)', background: 'transparent', border: 'none', cursor: 'pointer', outline: 'none' }} title={isEn ? "Delete Category" : "حذف المجلد"}>❌</button>
                              <span style={{ fontSize: '0.9rem', color: yearData?.[cat.id] === 'archived' ? 'var(--accent-green)' : 'var(--text-primary)', flex: 1, fontWeight: 'bold' }}>{cat.label}</span>
                              
                              <select 
