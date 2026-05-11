@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useFinanceData } from '../../../context/FinanceContext';
 import { useLanguage } from '../../../context/LanguageContext';
-
+import { Trophy, Shield, PartyPopper, Rocket } from 'lucide-react';
 export default function ProtectionAudit() {
   const { financialData, updateExerciseData } = useFinanceData();
   const { lang } = useLanguage();
@@ -62,7 +62,7 @@ export default function ProtectionAudit() {
         {showConfetti && (
           <div className="animate-fade-in-up" style={{ position: 'absolute', top: '20px', left: 0, right: 0, margin: '0 auto', width: '90%', maxWidth: '500px', background: 'rgba(16, 185, 129, 0.95)', border: '1px solid var(--accent-green)', zIndex: 9999, display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1rem 1.5rem', borderRadius: '12px', boxShadow: '0 10px 30px rgba(0,0,0,0.3)', backdropFilter: 'blur(10px)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-              <div style={{ fontSize: '2rem' }}>🏆</div>
+              <div style={{ display: 'flex', alignItems: 'center' }}><Trophy size={32} color="var(--accent-green)" /></div>
               <div style={{ textAlign: isEn ? 'left' : 'right' }}>
                 <h4 style={{ margin: 0, color: 'white', fontSize: '1.2rem' }}>{isEn ? 'Protection Shield Complete!' : 'اكتمل الدرع المالي!'}</h4>
                 <p style={{ margin: 0, color: 'rgba(255,255,255,0.9)', fontSize: '0.9rem', marginTop: '0.2rem' }}>
@@ -79,7 +79,7 @@ export default function ProtectionAudit() {
         
         <header style={{ marginBottom: '2rem', textAlign: 'center' }}>
           <h2 style={{ fontSize: '2.5rem', color: isAllDone ? 'var(--accent-green)' : 'var(--accent-orange)' }}>
-            🛡️ {isEn ? 'Comprehensive Protection Audit' : 'تدقيق الدرع المالي الشامل'}
+            <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}><Shield size={36} /> {isEn ? 'Comprehensive Protection Audit' : 'تدقيق الدرع المالي الشامل'}</span>
           </h2>
           <p style={{ color: 'var(--text-secondary)', marginTop: '0.5rem', fontSize: '1.1rem', maxWidth: '600px', margin: 'auto' }}>
             {isEn 
@@ -91,7 +91,7 @@ export default function ProtectionAudit() {
         {/* PROGRESS BAR */}
         <div style={{ background: 'var(--bg-secondary)', padding: '1.5rem', borderRadius: '16px', border: `1px solid ${isAllDone ? 'var(--accent-green)' : 'var(--glass-border)'}`, marginBottom: '2rem', textAlign: 'center' }}>
            <h3 style={{ margin: 0, marginBottom: '1rem', color: 'var(--text-primary)', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '0.5rem' }}>
-              {isEn ? 'Shield Durability' : 'صلابة الدرع المالي'} {isAllDone && '🎉'}
+              {isEn ? 'Shield Durability' : 'صلابة الدرع المالي'} {isAllDone && <PartyPopper size={24} />}
            </h3>
            <div style={{ width: '100%', height: '12px', background: 'var(--glass-bg)', borderRadius: '6px', overflow: 'hidden' }}>
               <div style={{ 
@@ -107,7 +107,7 @@ export default function ProtectionAudit() {
            
            {isAllDone && (
               <div className="animate-fade-in-up" style={{ marginTop: '1rem', padding: '1rem', background: 'rgba(16, 185, 129, 0.1)', borderRadius: '8px', color: 'var(--accent-green)' }}>
-                 <strong>{isEn ? 'Exceptional Work! 🚀' : 'عمل استثنائي! 🚀'}</strong> 
+                 <strong>{isEn ? 'Exceptional Work!' : 'عمل استثنائي!'} <Rocket size={18} style={{ display: 'inline', verticalAlign: 'middle', marginLeft: '4px' }} /></strong> 
                  {isEn ? ' You have mastered your wealth protection. You are officially qualified to enter the fun part: Wealth Creation.' : ' لقد أتقنت حماية مالك. أنت الآن مؤهل رسمياً للبدء في المرحلة الممتعة: فصل "صناعة الثروات".'}
               </div>
            )}

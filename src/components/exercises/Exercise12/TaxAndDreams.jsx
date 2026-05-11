@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useFinanceData } from '../../../context/FinanceContext';
 import { useLanguage } from '../../../context/LanguageContext';
-
+import { Landmark, Plane } from 'lucide-react';
 export default function TaxAndDreams() {
   const { financialData, updateExerciseData } = useFinanceData();
   const { lang } = useLanguage();
@@ -66,8 +66,8 @@ export default function TaxAndDreams() {
         {/* PART 1: THE TAX MONSTER */}
         <div style={{ marginBottom: '5rem' }}>
           <header style={{ marginBottom: '3rem', textAlign: 'center' }}>
-            <h2 style={{ fontSize: '2.5rem', color: 'var(--accent-red)' }}>
-              {isEn ? '💸 The Wealth Tax Monster' : '💸 أثر الضرائب على الثروة'}
+            <h2 style={{ fontSize: '2.5rem', color: 'var(--accent-red)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '1rem' }}>
+              <Landmark size={36} /> {isEn ? 'The Wealth Tax Monster' : 'أثر الضرائب على الثروة'}
             </h2>
             <p style={{ color: 'var(--text-secondary)', marginTop: '0.5rem', fontSize: '1.1rem' }}>
               {isEn ? 'How the tax code devours your compound interest.' : 'كيف يقوم قانون الضرائب بالتهام أرباحك التراكمية؟'}
@@ -76,7 +76,7 @@ export default function TaxAndDreams() {
 
           {state.taxRate === 0 && (
             <div style={{ padding: '1rem', background: 'rgba(16, 185, 129, 0.1)', borderRadius: '8px', border: '1px solid var(--accent-green)', textAlign: 'center', marginBottom: '2rem', color: 'var(--accent-green)' }}>
-              <strong>{isEn ? 'Important Note (The Gulf Blessing): ' : 'ملاحظة هامة (نعمة كويتية 🇰🇼): '}</strong> 
+              <strong>{isEn ? 'Important Note (The Gulf Blessing): ' : 'ملاحظة هامة (نعمة كويتية): '}</strong> 
               {isEn 
                 ? 'In the Gulf there are usually no income taxes, a massive investing advantage. However, you pay actual taxes if you invest in foreign markets (like 30% withholding tax on US dividends). Try adding a tax rate to see how profits evaporate!' 
                 : 'في الكويت والعديد من دول الخليج لا توجد ضرائب على الدخل، وهذا يعطيك ميزة استثمارية هائلة. ولكن خذ في الاعتبار أنك ستدفع ضرائب فعلية إذا كنت تستثمر في الأسواق الأجنبية (مثل اقتطاع 30% من أرباح الأسهم الأمريكية لغير الأمريكيين). جرب وضع نسبة ضريبية لترى كيف تتبخر الأرباح!'}
@@ -153,8 +153,8 @@ export default function TaxAndDreams() {
         {/* PART 2: DREAM FUND REVERSE ENGINEERING */}
         <div style={{ paddingTop: '3rem', borderTop: '2px dashed var(--glass-border)' }}>
             <header style={{ marginBottom: '3rem', textAlign: 'center' }}>
-              <h2 style={{ fontSize: '2.5rem', color: 'var(--accent-gold)' }}>
-                {isEn ? '🛩️ The Big Dreams Fund (Private Jet)' : '🛩️ صندوق الأحلام الكبيرة (الطيارة الخاصة)'}
+              <h2 style={{ fontSize: '2.5rem', color: 'var(--accent-gold)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '1rem' }}>
+                <Plane size={36} /> {isEn ? 'The Big Dreams Fund (Private Jet)' : 'صندوق الأحلام الكبيرة (الطيارة الخاصة)'}
               </h2>
               <p style={{ color: 'var(--text-secondary)', marginTop: '0.5rem', fontSize: '1.1rem' }}>
                 {isEn 

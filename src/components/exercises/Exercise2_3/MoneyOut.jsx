@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useFinanceData } from '../../../context/FinanceContext';
-
+import { CreditCard, CircleDot, CheckCircle2, CircleDollarSign, AlertTriangle } from 'lucide-react';
 export default function MoneyOut() {
   const { financialData, updateExerciseData } = useFinanceData();
   const settings = financialData?.settings || {};
@@ -40,7 +40,9 @@ export default function MoneyOut() {
       <div className="glass-panel animate-fade-in-up" style={{ padding: '3rem', width: '100%', maxWidth: '1000px', textAlign: 'right' }}>
         
         <header style={{ borderBottom: '1px solid var(--glass-border)', paddingBottom: '1.5rem', marginBottom: '2rem' }}>
-          <h2 style={{ color: 'var(--accent-red)', fontSize: '2rem' }}>💳 المصروفات الأساسية (Money Out)</h2>
+          <h2 style={{ color: 'var(--accent-red)', fontSize: '2rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <CreditCard size={32} /> المصروفات الأساسية (Money Out)
+          </h2>
           <p style={{ color: 'var(--text-secondary)', marginTop: '0.5rem' }}>
             ما هي نفقاتك الشهرية؟ استعرض مصروفاتك الحالية، ثم حدد هدفاً ذكياً لتقليلها (أو تحجيمها) لتعظيم مدخراتك.
           </p>
@@ -50,7 +52,9 @@ export default function MoneyOut() {
           
           {/* CURRENT COLUMN */}
           <div style={{ background: 'rgba(0,0,0,0.02)', padding: '2rem', borderRadius: '16px', border: '1px solid var(--glass-border)' }}>
-            <h3 style={{ color: 'var(--text-primary)', marginBottom: '1.5rem', textAlign: 'center', fontSize: '1.5rem' }}>صرفك الحالي 🔴</h3>
+            <h3 style={{ color: 'var(--text-primary)', marginBottom: '1.5rem', textAlign: 'center', fontSize: '1.5rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}>
+              <CircleDot color="var(--accent-red)" size={24} /> صرفك الحالي
+            </h3>
             
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
               <div>
@@ -87,7 +91,9 @@ export default function MoneyOut() {
 
           {/* TARGET COLUMN */}
           <div style={{ background: 'rgba(16, 185, 129, 0.05)', padding: '2rem', borderRadius: '16px', border: '1px solid rgba(16, 185, 129, 0.2)' }}>
-            <h3 style={{ color: 'var(--accent-green)', marginBottom: '1.5rem', textAlign: 'center', fontSize: '1.5rem' }}>ميزانيتك المستهدفة 🟢</h3>
+            <h3 style={{ color: 'var(--accent-green)', marginBottom: '1.5rem', textAlign: 'center', fontSize: '1.5rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}>
+              <CheckCircle2 color="var(--accent-green)" size={24} /> ميزانيتك المستهدفة
+            </h3>
             
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
               <div>
@@ -120,13 +126,13 @@ export default function MoneyOut() {
                 <div style={{ fontSize: '2rem', fontWeight: 'bold', color: 'var(--accent-gold)' }}>{formatCurrency(targetTotal)}</div>
                 
                 {savingsTarget > 0 && (
-                  <div style={{ fontSize: '0.85rem', color: 'var(--accent-green)', marginTop: '0.5rem' }}>
-                    ستوفر شهرياً: {formatCurrency(savingsTarget)} 💰
+                  <div style={{ fontSize: '0.85rem', color: 'var(--accent-green)', marginTop: '0.5rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}>
+                    ستوفر شهرياً: {formatCurrency(savingsTarget)} <CircleDollarSign size={16} />
                   </div>
                 )}
                 {savingsTarget < 0 && (
-                  <div style={{ fontSize: '0.85rem', color: 'var(--accent-red)', marginTop: '0.5rem' }}>
-                    تحذير: مصروفاتك المستهدفة أعلى! ⚠️
+                  <div style={{ fontSize: '0.85rem', color: 'var(--accent-red)', marginTop: '0.5rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}>
+                    تحذير: مصروفاتك المستهدفة أعلى! <AlertTriangle size={16} />
                   </div>
                 )}
               </div>

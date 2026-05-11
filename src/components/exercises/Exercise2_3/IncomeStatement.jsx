@@ -1,8 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useFinanceData } from '../../../context/FinanceContext';
 import { useLanguage } from '../../../context/LanguageContext';
-
-const Row = ({ label, name, val, impVal, onChange, onImpChange, totalIncome, impTotalIncome, isEn, isExp }) => {
+import { ArrowRight, ArrowLeft, AlertTriangle, X, MessageCircle, Wallet, Banknote, Home, Car, Utensils, CreditCard, Smartphone, CheckCircle, Trash2, TrendingUp, TrendingDown, Star, Sparkles, PartyPopper, Check, Save } from 'lucide-react';const Row = ({ label, name, val, impVal, onChange, onImpChange, totalIncome, impTotalIncome, isEn, isExp }) => {
   const v = Number(val) || 0;
   const iv = Number(impVal) || 0;
   const pct = totalIncome > 0 ? ((v / totalIncome) * 100).toFixed(1) : '—';
@@ -20,7 +19,7 @@ const Row = ({ label, name, val, impVal, onChange, onImpChange, totalIncome, imp
       <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textAlign: isEn ? 'right' : 'left', fontFamily: 'var(--font-mono)' }}>{pct !== '—' ? `${pct}%` : '—'}</div>
       
       <div style={{ textAlign: 'center', color: arrowColor, transform: arrowScale, opacity: arrowOpacity, transition: 'all 0.3s ease' }}>
-        {isEn ? '➔' : '⬅'}
+        {isEn ? <ArrowRight size={14} /> : <ArrowLeft size={14} />}
       </div>
       
       <input type="number" min="0" name={name} value={iv === 0 ? '' : iv} onChange={onImpChange} style={{ width: '100%', background: 'rgba(66,153,225,0.1)', border: '1px solid rgba(66,153,225,0.4)', borderRadius: 'var(--radius-sm)', padding: '6px 10px', color: 'var(--text-primary)', textAlign: isEn ? 'left' : 'right', outline: 'none' }} placeholder="0" />
@@ -43,13 +42,13 @@ const Subtotal = ({ label, val, impVal, isExp = false, totalIncome, impTotalInco
 
   return (
     <div style={{ display: 'grid', gridTemplateColumns: '1fr 90px 45px 24px 90px 45px', gap: '8px', alignItems: 'center', padding: '10px 16px', background: isWarning ? 'rgba(252,129,129,0.15)' : (isExp ? 'rgba(252,129,129,0.05)' : 'rgba(62,207,142,0.05)'), borderTop: `1px solid ${isWarning ? 'var(--danger)' : (isExp ? 'rgba(252,129,129,0.2)' : 'rgba(62,207,142,0.2)')}` }}>
-      <div style={{ fontSize: '0.85rem', color: isWarning ? 'var(--danger)' : 'var(--text-primary)', fontWeight: 'bold' }}>{label} {isWarning && '⚠️'}</div>
+      <div style={{ fontSize: '0.85rem', color: isWarning ? 'var(--danger)' : 'var(--text-primary)', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '4px' }}>{label} {isWarning && <AlertTriangle size={14} />}</div>
       
       <div style={{ fontSize: '0.85rem', fontWeight: 'bold', color: isWarning ? 'var(--danger)' : (isExp ? 'var(--danger)' : 'var(--accent-save)'), textAlign: isEn ? 'left' : 'right', fontFamily: 'var(--font-mono)' }}>{formatCurrency(val, '')}</div>
       <div style={{ fontSize: '0.7rem', fontWeight: 'bold', color: isWarning ? 'var(--danger)' : (isExp ? 'var(--danger)' : 'var(--accent-save)'), textAlign: isEn ? 'right' : 'left', fontFamily: 'var(--font-mono)' }}>{pct !== '—' ? `${pct}%` : '—'}</div>
 
       <div style={{ textAlign: 'center', color: arrowColor, opacity: isImproved ? 1 : 0.3, transform: isImproved ? 'scale(1.2)' : 'scale(1)' }}>
-        {isEn ? '➔' : '⬅'}
+        {isEn ? <ArrowRight size={14} /> : <ArrowLeft size={14} />}
       </div>
 
       <div style={{ fontSize: '0.85rem', fontWeight: 'bold', color: isImpWarning ? 'var(--danger)' : (isExp ? 'var(--danger)' : 'var(--accent-protect)'), textAlign: isEn ? 'left' : 'right', fontFamily: 'var(--font-mono)' }}>{formatCurrency(impVal, '')}</div>
@@ -96,13 +95,13 @@ const CustomRow = ({ item, onLabel, onNote, onValue, onImpValue, onRemove, total
       <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textAlign: isEn ? 'right' : 'left', fontFamily: 'var(--font-mono)' }}>{pct !== '—' ? `${pct}%` : '—'}</div>
 
       <div style={{ textAlign: 'center', color: arrowColor, opacity: isImproved ? 1 : 0.3, transform: isImproved ? 'scale(1.2)' : 'scale(1)' }}>
-        {isEn ? '➔' : '⬅'}
+        {isEn ? <ArrowRight size={14} /> : <ArrowLeft size={14} />}
       </div>
 
       <input type="number" min="0" value={iv === 0 ? '' : iv} onChange={e => onImpValue(Number(e.target.value))} placeholder="0" style={{ width: '100%', background: 'rgba(66,153,225,0.1)', border: '1px solid rgba(66,153,225,0.4)', borderRadius: 'var(--radius-sm)', padding: '6px', color: 'var(--text-primary)', textAlign: isEn ? 'left' : 'right', outline: 'none' }} />
       <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textAlign: isEn ? 'right' : 'left', fontFamily: 'var(--font-mono)' }}>{impPct !== '—' ? `${impPct}%` : '—'}</div>
       
-      <button aria-label={isEn ? 'Close' : 'إغلاق'} onClick={onRemove} style={{ background: 'rgba(252,129,129,0.1)', border: '1px solid rgba(252,129,129,0.3)', borderRadius: '6px', cursor: 'pointer', color: 'var(--danger)', fontSize: '0.8rem', padding: '4px' }}>✕</button>
+      <button aria-label={isEn ? 'Close' : 'إغلاق'} onClick={onRemove} style={{ background: 'rgba(252,129,129,0.1)', border: '1px solid rgba(252,129,129,0.3)', borderRadius: '6px', cursor: 'pointer', color: 'var(--danger)', fontSize: '0.8rem', padding: '4px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><X size={14} /></button>
     </div>
   );
 };
@@ -131,7 +130,6 @@ export default function IncomeStatement() {
   const [custom, setCustom] = useState(dataEn.custom || emptyCustom);
   const [openInc, setOpenInc] = useState(true);
   const [openExp, setOpenExp] = useState(true);
-  const [showResults, setShowResults] = useState(false);
 
   // Auto-pull ssTax from Settings if not manually set
   useEffect(() => {
@@ -270,7 +268,7 @@ export default function IncomeStatement() {
       
       {/* Quote */}
       <div className="glass-panel" style={{ padding: '1.5rem', display: 'flex', gap: '1rem', background: 'rgba(62, 207, 142, 0.05)', borderColor: 'rgba(62, 207, 142, 0.2)' }}>
-        <div style={{ fontSize: '2rem' }}>💬</div>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}><MessageCircle size={32} color="var(--accent-save)" /></div>
         <div>
           <div style={{ fontStyle: 'italic', color: 'var(--text-secondary)', marginBottom: '0.5rem', lineHeight: 1.6 }}>
             {isEn ? '"Don\'t save what is left after spending. Instead, spend what is left after saving."' : '"لا تدخر ما يتبقى بعد الإنفاق، بل أنفق ما يتبقى بعد الادخار."'}
@@ -318,7 +316,7 @@ export default function IncomeStatement() {
       <div>
         <div tabIndex={0} role="button" onClick={() => setOpenInc(!openInc)} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1rem 1.25rem', background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: openInc ? 'var(--radius) var(--radius) 0 0' : 'var(--radius)', borderRight: isEn ? 'none' : '3px solid var(--accent-save)', borderLeft: isEn ? '3px solid var(--accent-save)' : 'none', cursor: 'pointer' }}>
           <div style={{ fontWeight: 'bold', display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-            <span>💰</span> <span style={{ fontSize: '1.2rem' }}>{isEn ? 'Money In — Pre-Tax Income' : 'المال الداخل — قائمة الدخل الشاملة'}</span>
+            <span style={{ display: 'flex', alignItems: 'center' }}><Wallet size={20} /></span> <span style={{ fontSize: '1.2rem' }}>{isEn ? 'Money In — Pre-Tax Income' : 'المال الداخل — قائمة الدخل الشاملة'}</span>
           </div>
           <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
             <span style={{ transform: openInc ? 'rotate(180deg)' : 'rotate(0)' }}>▼</span>
@@ -360,7 +358,7 @@ export default function IncomeStatement() {
       <div>
         <div tabIndex={0} role="button" onClick={() => setOpenExp(!openExp)} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1rem 1.25rem', background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: openExp ? 'var(--radius) var(--radius) 0 0' : 'var(--radius)', borderRight: isEn ? 'none' : '3px solid var(--danger)', borderLeft: isEn ? '3px solid var(--danger)' : 'none', cursor: 'pointer' }}>
           <div style={{ fontWeight: 'bold', display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-            <span>💸</span> <span style={{ fontSize: '1.2rem' }}>{isEn ? 'Money Out — Monthly Expenses' : 'المال الخارج — قائمة المصروفات الشاملة'}</span>
+            <span style={{ display: 'flex', alignItems: 'center' }}><Banknote size={20} /></span> <span style={{ fontSize: '1.2rem' }}>{isEn ? 'Money Out — Monthly Expenses' : 'المال الخارج — قائمة المصروفات الشاملة'}</span>
           </div>
           <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
             <span style={{ transform: openExp ? 'rotate(180deg)' : 'rotate(0)' }}>▼</span>
@@ -442,18 +440,18 @@ export default function IncomeStatement() {
         */}
         <div style={{ display: 'flex', justifyContent: 'center', gap: '2rem', flexWrap: 'wrap' }}>
           {[
-            { icon: '🏠', label: isEn ? 'Housing' : 'السكن', cur: totalIncome > 0 ? ((housingTotal - cSum('expHousing')) / totalIncome) * 100 : 0, imp: impTotalIncome > 0 ? ((impHousingTotal - cImpSum('expHousing')) / impTotalIncome) * 100 : 0 },
-            { icon: '🚘', label: isEn ? 'Transport' : 'السيارة', cur: totalIncome > 0 ? ((carTotal - cSum('expCar')) / totalIncome) * 100 : 0, imp: impTotalIncome > 0 ? ((impCarTotal - cImpSum('expCar')) / impTotalIncome) * 100 : 0 },
-            { icon: '🍔', label: isEn ? 'Food' : 'الطعام', cur: totalIncome > 0 ? ((foodTotal - cSum('expFood')) / totalIncome) * 100 : 0, imp: impTotalIncome > 0 ? ((impFoodTotal - cImpSum('expFood')) / impTotalIncome) * 100 : 0 },
-            { icon: '💳', label: isEn ? 'Debt' : 'الديون', cur: totalIncome > 0 ? (debtTotal / totalIncome) * 100 : 0, imp: impTotalIncome > 0 ? (impDebtTotal / impTotalIncome) * 100 : 0 },
-            { icon: '📱', label: isEn ? 'Other' : 'أخرى', cur: totalIncome > 0 ? ((otherExpTotal - cSum('expOther')) / totalIncome) * 100 : 0, imp: impTotalIncome > 0 ? ((impOtherExpTotal - cImpSum('expOther')) / impTotalIncome) * 100 : 0 },
-            ...custom.expHousing.map(i => ({ icon: '🏠✨', label: i.label || (isEn ? 'Extra' : 'إضافي'), cur: totalIncome > 0 ? ((Number(i.value)||0) / totalIncome) * 100 : 0, imp: impTotalIncome > 0 ? ((Number(i.impValue)||0) / impTotalIncome) * 100 : 0 })),
-            ...custom.expCar.map(i => ({ icon: '🚘✨', label: i.label || (isEn ? 'Extra' : 'إضافي'), cur: totalIncome > 0 ? ((Number(i.value)||0) / totalIncome) * 100 : 0, imp: impTotalIncome > 0 ? ((Number(i.impValue)||0) / impTotalIncome) * 100 : 0 })),
-            ...custom.expFood.map(i => ({ icon: '🍔✨', label: i.label || (isEn ? 'Extra' : 'إضافي'), cur: totalIncome > 0 ? ((Number(i.value)||0) / totalIncome) * 100 : 0, imp: impTotalIncome > 0 ? ((Number(i.impValue)||0) / impTotalIncome) * 100 : 0 })),
-            ...custom.expOther.map(i => ({ icon: '✨', label: i.label || (isEn ? 'Extra' : 'إضافي'), cur: totalIncome > 0 ? ((Number(i.value)||0) / totalIncome) * 100 : 0, imp: impTotalIncome > 0 ? ((Number(i.impValue)||0) / impTotalIncome) * 100 : 0 }))
+            { icon: <Home size={28} />, label: isEn ? 'Housing' : 'السكن', cur: totalIncome > 0 ? ((housingTotal - cSum('expHousing')) / totalIncome) * 100 : 0, imp: impTotalIncome > 0 ? ((impHousingTotal - cImpSum('expHousing')) / impTotalIncome) * 100 : 0 },
+            { icon: <Car size={28} />, label: isEn ? 'Transport' : 'السيارة', cur: totalIncome > 0 ? ((carTotal - cSum('expCar')) / totalIncome) * 100 : 0, imp: impTotalIncome > 0 ? ((impCarTotal - cImpSum('expCar')) / impTotalIncome) * 100 : 0 },
+            { icon: <Utensils size={28} />, label: isEn ? 'Food' : 'الطعام', cur: totalIncome > 0 ? ((foodTotal - cSum('expFood')) / totalIncome) * 100 : 0, imp: impTotalIncome > 0 ? ((impFoodTotal - cImpSum('expFood')) / impTotalIncome) * 100 : 0 },
+            { icon: <CreditCard size={28} />, label: isEn ? 'Debt' : 'الديون', cur: totalIncome > 0 ? (debtTotal / totalIncome) * 100 : 0, imp: impTotalIncome > 0 ? (impDebtTotal / impTotalIncome) * 100 : 0 },
+            { icon: <Smartphone size={28} />, label: isEn ? 'Other' : 'أخرى', cur: totalIncome > 0 ? ((otherExpTotal - cSum('expOther')) / totalIncome) * 100 : 0, imp: impTotalIncome > 0 ? ((impOtherExpTotal - cImpSum('expOther')) / impTotalIncome) * 100 : 0 },
+            ...custom.expHousing.map(i => ({ icon: <Home size={28} color="var(--accent-gold)" />, label: i.label || (isEn ? 'Extra' : 'إضافي'), cur: totalIncome > 0 ? ((Number(i.value)||0) / totalIncome) * 100 : 0, imp: impTotalIncome > 0 ? ((Number(i.impValue)||0) / impTotalIncome) * 100 : 0 })),
+            ...custom.expCar.map(i => ({ icon: <Car size={28} color="var(--accent-gold)" />, label: i.label || (isEn ? 'Extra' : 'إضافي'), cur: totalIncome > 0 ? ((Number(i.value)||0) / totalIncome) * 100 : 0, imp: impTotalIncome > 0 ? ((Number(i.impValue)||0) / impTotalIncome) * 100 : 0 })),
+            ...custom.expFood.map(i => ({ icon: <Utensils size={28} color="var(--accent-gold)" />, label: i.label || (isEn ? 'Extra' : 'إضافي'), cur: totalIncome > 0 ? ((Number(i.value)||0) / totalIncome) * 100 : 0, imp: impTotalIncome > 0 ? ((Number(i.impValue)||0) / impTotalIncome) * 100 : 0 })),
+            ...custom.expOther.map(i => ({ icon: <Sparkles size={28} color="var(--accent-gold)" />, label: i.label || (isEn ? 'Extra' : 'إضافي'), cur: totalIncome > 0 ? ((Number(i.value)||0) / totalIncome) * 100 : 0, imp: impTotalIncome > 0 ? ((Number(i.impValue)||0) / impTotalIncome) * 100 : 0 }))
           ].map((cat, idx) => (
             <div key={idx} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.5rem', width: '70px' }}>
-              <div style={{ fontSize: '1.8rem' }}>{cat.icon}</div>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '36px' }}>{cat.icon}</div>
               <div style={{ display: 'flex', gap: '4px', height: '120px', alignItems: 'flex-end', width: '100%', justifyContent: 'center', background: 'rgba(255,255,255,0.02)', borderRadius: '4px', padding: '0 4px' }}>
                  <div style={{ width: '20px', height: `${Math.min(100, cat.cur)}%`, background: 'var(--text-muted)', borderRadius: '4px 4px 0 0', position: 'relative', minHeight: '4px' }} title={isEn ? 'Current' : 'الحالي'}>
                     <span style={{ position: 'absolute', top: '-20px', left: '50%', transform: 'translateX(-50%)', fontSize: '0.7rem', color: 'var(--text-secondary)' }}>{cat.cur.toFixed(0)}%</span>
@@ -482,7 +480,7 @@ export default function IncomeStatement() {
       {monthlyDifference > 0 && (
         <div className="glass-panel" style={{ padding: '2rem', background: 'linear-gradient(135deg, rgba(62,207,142,0.1) 0%, rgba(62,207,142,0.2) 100%)', border: '1px solid rgba(62,207,142,0.4)', borderRadius: 'var(--radius-lg)', textAlign: 'center', boxShadow: '0 10px 25px -5px rgba(62,207,142,0.1)' }}>
           <h2 style={{ fontSize: '1.8rem', color: 'var(--accent-save)', marginBottom: '0.5rem' }}>
-            {isEn ? "Your Financial Win! 🎉" : "انتصارك المالي! 🎉"}
+            <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}>{isEn ? "Your Financial Win!" : "انتصارك المالي!"} <PartyPopper size={24} /></span>
           </h2>
           <p style={{ fontSize: '1.2rem', color: 'var(--text-primary)', marginBottom: '1rem', lineHeight: '1.5' }}>
             {isEn ? (
@@ -499,7 +497,7 @@ export default function IncomeStatement() {
 
       {/* Retirement Multiplier Tip */}
       <div className="glass-panel" style={{ marginTop: '-1rem', background: 'rgba(66,153,225,0.05)', padding: '1.5rem', borderRadius: 'var(--radius-lg)', border: '1px dashed rgba(66,153,225,0.4)', textAlign: 'center' }}>
-        <div style={{ fontSize: '1.2rem', marginBottom: '0.5rem' }}>💡 <strong>{isEn ? 'Future Value Tip' : 'تنبيه الهدف (عداد التغيير)'}</strong></div>
+        <div style={{ fontSize: '1.2rem', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}><Sparkles size={20} /> <strong>{isEn ? 'Future Value Tip' : 'تنبيه الهدف (عداد التغيير)'}</strong></div>
         <div style={{ fontSize: '1.05rem', color: 'var(--text-primary)', lineHeight: 1.6 }}>
           {isEn 
             ? <>Every <strong style={{ color: 'var(--accent-protect)' }}>1 {currency}</strong> you save in the blue column today will grow to roughly <strong style={{ color: 'var(--accent-protect)' }}>{retireMultiplier} {currency}</strong> by your retirement in {yearsToRetire} years!</> 
@@ -508,25 +506,13 @@ export default function IncomeStatement() {
       </div>
 
       {/* FINANCIAL HEALTH KPIs */}
-      {!showResults ? (
-        <div style={{ textAlign: 'center', marginTop: '3rem', marginBottom: '2rem', padding: '2rem', background: 'rgba(66,153,225,0.05)', borderRadius: '12px', border: '1px dashed var(--accent-protect)' }}>
-           <h3 style={{ marginBottom: '1.5rem', color: 'var(--text-primary)' }}>
-             {isEn ? 'Ready to check your answers?' : 'هل أنت جاهز لكشف الإجابة ورؤية نتائجك؟'}
-           </h3>
-           <p style={{ color: 'var(--text-secondary)', marginBottom: '1.5rem' }}>
-             {isEn ? 'We have auto-calculated your ratios behind the scenes.' : 'لقد قمنا بحساب مؤشراتك تلقائياً في الخلفية بناءً على أرقامك المدخلة.'}
-           </p>
-           <button className="btn btn-primary animate-pulse" onClick={() => setShowResults(true)} style={{ padding: '1rem 3rem', fontSize: '1.2rem', borderRadius: '50px', background: 'linear-gradient(135deg, var(--accent-protect) 0%, var(--accent-make) 100%)', border: 'none', color: '#fff', boxShadow: '0 8px 15px -5px rgba(66,153,225,0.4)' }}>
-             {isEn ? '🔍 Reveal Your Financial Results' : '🔍 كشف نتائجك المالية'}
-           </button>
-        </div>
-      ) : (
-      <div className="animate-fade-in-up" style={{ marginTop: '1rem' }}>
+      {(totalIncome > 0 || totalExpenses > 0) && (
+      <div className="animate-fade-in-up" style={{ marginTop: '3rem' }}>
         <h3 style={{ fontSize: '1.6rem', color: 'var(--text-primary)', marginBottom: '1.5rem', textAlign: 'center' }}>
-          ✨ {isEn ? 'Your Financial Results' : 'نتائجك المالية'} ✨
+          <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}><Sparkles size={16} /> {isEn ? 'Your Financial Results (Auto-Updating)' : 'نتائجك المالية (تتحدث تلقائياً)'} <Sparkles size={16} /></span>
         </h3>
         {/* FLUTTER_COMMENT: RATIO_INPUT_SYNC 
-            "الخانات البيضاء في الإكسل (Your Calculation) يجب أن تكون في الموقع حقولاً تُحسب تلقائياً (Auto-calculated) بمجرد ضغط المستخدم على زر 'تحديث' أو 'Update'، ولا تطلب من المستخدم حسابها يدوياً."
+            "الخانات البيضاء في الإكسل (Your Calculation) يجب أن تكون في الموقع حقولاً تُحسب تلقائياً (Auto-calculated) بمجرد إدخال الأرقام."
         */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem' }}>
           
@@ -596,7 +582,7 @@ export default function IncomeStatement() {
             
             {debtRatio > 15 && (
               <div style={{ marginTop: '1rem', padding: '0.75rem', background: 'rgba(252,129,129,0.1)', border: '1px dashed var(--danger)', borderRadius: '8px', display: 'flex', gap: '0.5rem', alignItems: 'flex-start' }}>
-                <span style={{ fontSize: '1.2rem' }}>⚠️</span>
+                <span style={{ display: 'flex', alignItems: 'center' }}><AlertTriangle size={20} /></span>
                 <span style={{ color: 'var(--danger)', fontSize: '0.85rem', fontWeight: 'bold', lineHeight: 1.4 }}>
                   {isEn ? 'High debt load! Consider paying off loans.' : 'تنبيه: عبء الديون مرتفع جداً! يرجى مراجعة التزاماتك لخفضها.'}
                 </span>
@@ -611,10 +597,10 @@ export default function IncomeStatement() {
       {/* Manual Save Footer */}
       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', marginTop: '1.5rem', gap: '1.5rem', flexWrap: 'wrap' }}>
          <div style={{ color: 'var(--accent-green)', fontSize: '0.9rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-           <span style={{ fontSize: '1.2rem' }}>✓</span> {isEn ? 'Changes auto-saved' : 'يتم حفظ بياناتك تلقائياً'}
+           <Check size={18} /> {isEn ? 'Changes auto-saved' : 'يتم حفظ بياناتك تلقائياً'}
          </div>
          <button className="btn btn-secondary" style={{ padding: '0.6rem 2rem', fontSize: '1rem', border: '1px solid var(--danger)', color: 'var(--danger)', background: 'transparent' }} onClick={handleClear}>
-           🗑️ {isEn ? 'Clear All' : 'مسح الأرقام'}
+           <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Trash2 size={16} /> {isEn ? 'Clear All' : 'مسح الأرقام'}</span>
          </button>
       </div>
 

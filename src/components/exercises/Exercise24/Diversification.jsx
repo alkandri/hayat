@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useFinanceData } from '../../../context/FinanceContext';
 import { useLanguage } from '../../../context/LanguageContext';
-
+import { Scale, CheckCircle2, AlertTriangle, CircleDot } from 'lucide-react';
 export default function Diversification() {
   const { financialData, updateExerciseData } = useFinanceData();
   const { lang } = useLanguage();
@@ -35,13 +35,13 @@ export default function Diversification() {
   const scorePercentage = (checkedRulesCount / 10) * 100;
   
   let scoreColor = 'var(--accent-red)';
-  let scoreBadge = isEn ? 'Very High Risk 🔴' : 'مخاطرة عالية جداً 🔴';
+  let scoreBadge = <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}>{isEn ? 'Very High Risk' : 'مخاطرة عالية جداً'} <CircleDot color="var(--accent-red)" size={20} /></span>;
   if (scorePercentage >= 80) {
     scoreColor = 'var(--accent-green)';
-    scoreBadge = isEn ? 'Bulletproof Portfolio 🟢' : 'محفظة حصينة 🟢';
+    scoreBadge = <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}>{isEn ? 'Bulletproof Portfolio' : 'محفظة حصينة'} <CheckCircle2 color="var(--accent-green)" size={20} /></span>;
   } else if (scorePercentage >= 50) {
     scoreColor = 'var(--accent-gold)';
-    scoreBadge = isEn ? 'Acceptable Diversification 🟡' : 'تنويع مقبول 🟡';
+    scoreBadge = <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}>{isEn ? 'Acceptable Diversification' : 'تنويع مقبول'} <CircleDot color="var(--accent-gold)" size={20} /></span>;
   }
 
   const diversificationRules = [
@@ -62,8 +62,8 @@ export default function Diversification() {
       <div className="animate-fade-in-up" style={{ width: '100%', maxWidth: '1000px', textAlign: isEn ? 'left' : 'right' }}>
         
         <header style={{ marginBottom: '3rem', textAlign: 'center' }}>
-           <h2 style={{ fontSize: '2.5rem', color: 'var(--accent-primary)' }}>
-             {isEn ? '⚖️ Diversification & Risk Radar' : '⚖️ رادار التنويع وإدارة المخاطر'}
+           <h2 style={{ fontSize: '2.5rem', color: 'var(--accent-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '1rem' }}>
+             <Scale size={36} /> {isEn ? 'Diversification & Risk Radar' : 'رادار التنويع وإدارة المخاطر'}
            </h2>
            <p style={{ color: 'var(--text-secondary)', marginTop: '0.5rem', fontSize: '1.1rem', maxWidth: '800px', margin: 'auto' }}>
              {isEn 
@@ -76,8 +76,8 @@ export default function Diversification() {
         <div className="glass-panel" style={{ padding: '2rem', marginBottom: '3rem' }}>
            <h3 style={{ margin: 0, marginBottom: '1.5rem', color: 'var(--accent-gold)', display: 'flex', justifyContent: 'space-between' }}>
              {isEn ? 'Target Allocation Plan' : 'توزيع المحفظة النموذجي (Target Allocation)'}
-             <span style={{ color: isAllocationValid ? 'var(--accent-green)' : 'var(--accent-red)' }}>
-               {totalAllocation}% {isAllocationValid ? '✔' : (isEn ? '⚠ Must equal 100%' : '⚠ يجب أن يكون المجموع 100%')}
+              <span style={{ color: isAllocationValid ? 'var(--accent-green)' : 'var(--accent-red)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+               {totalAllocation}% {isAllocationValid ? <CheckCircle2 size={20} /> : (isEn ? <><AlertTriangle size={20} /> Must equal 100%</> : <><AlertTriangle size={20} /> يجب أن يكون المجموع 100%</>)}
              </span>
            </h3>
 

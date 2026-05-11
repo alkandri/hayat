@@ -1,5 +1,5 @@
 import { useFinanceData } from '../../../context/FinanceContext';
-
+import { BarChart3, CircleDot, CheckCircle2, ScrollText } from 'lucide-react';
 export default function SummaryDashboard() {
   const { financialData } = useFinanceData();
   const settings = financialData?.settings || {};
@@ -35,7 +35,9 @@ export default function SummaryDashboard() {
       <div className="animate-fade-in-up" style={{ padding: '3rem', width: '100%', maxWidth: '1000px', textAlign: 'center' }}>
         
         <header style={{ marginBottom: '2rem' }}>
-          <h2 style={{ fontSize: '2.5rem', color: 'var(--accent-gold)' }}>📊 خلاصة قائمتك المالية</h2>
+          <h2 style={{ fontSize: '2.5rem', color: 'var(--accent-gold)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '1rem' }}>
+            <BarChart3 size={36} /> خلاصة قائمتك المالية
+          </h2>
           <p style={{ color: 'var(--text-secondary)', marginTop: '0.5rem', fontSize: '1.1rem' }}>
             الفرق بين وضعك الغفوي (الحالي) وإمكانياتك الحقيقية (المستهدفة).
           </p>
@@ -45,7 +47,9 @@ export default function SummaryDashboard() {
           
           {/* Card 1: Current */}
           <div style={{ background: 'var(--bg-secondary)', borderRadius: '16px', padding: '2rem', border: '1px solid var(--glass-border)', boxShadow: 'var(--glass-shadow)' }}>
-            <h3 style={{ fontSize: '1.2rem', color: 'var(--text-primary)', marginBottom: '1.5rem' }}>الواقع الحالي (ما يحدث فعلاً) 🔴</h3>
+            <h3 style={{ fontSize: '1.2rem', color: 'var(--text-primary)', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <CircleDot color="var(--accent-red)" size={20} /> الواقع الحالي (ما يحدث فعلاً)
+            </h3>
             
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1rem', borderBottom: '1px solid var(--glass-border)', paddingBottom: '0.5rem' }}>
               <span style={{ color: 'var(--text-secondary)' }}>إجمالي الدخل</span>
@@ -70,7 +74,9 @@ export default function SummaryDashboard() {
 
           {/* Card 2: Target */}
           <div style={{ background: 'var(--bg-secondary)', borderRadius: '16px', padding: '2rem', border: '2px solid var(--accent-green)', boxShadow: '0 8px 32px 0 rgba(16, 185, 129, 0.15)' }}>
-            <h3 style={{ fontSize: '1.2rem', color: 'var(--accent-green)', marginBottom: '1.5rem' }}>المستقبل (ما تحلم به) 🟢</h3>
+            <h3 style={{ fontSize: '1.2rem', color: 'var(--accent-green)', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <CheckCircle2 color="var(--accent-green)" size={20} /> المستقبل (ما تحلم به)
+            </h3>
             
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1rem', borderBottom: '1px solid var(--glass-border)', paddingBottom: '0.5rem' }}>
               <span style={{ color: 'var(--text-secondary)' }}>إجمالي الدخل المأمول</span>
@@ -98,8 +104,8 @@ export default function SummaryDashboard() {
         {/* Wisdom Board (Added from Exercise 5) */}
         {hasTips && (
           <div className="animate-fade-in-up" style={{ marginTop: '4rem', textAlign: 'right' }}>
-            <h3 style={{ fontSize: '1.5rem', color: 'var(--accent-gold)', marginBottom: '1.5rem', borderBottom: '1px solid var(--glass-border)', paddingBottom: '0.5rem' }}>
-              📜 لوحة الاستلهام (نصائح {mentorship.mentorName})
+            <h3 style={{ fontSize: '1.5rem', color: 'var(--accent-gold)', marginBottom: '1.5rem', borderBottom: '1px solid var(--glass-border)', paddingBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <ScrollText size={24} /> لوحة الاستلهام (نصائح {mentorship.mentorName})
             </h3>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '1.5rem' }}>
               {mentorship.tips.filter(t => t.tip.trim() !== '').map(t => (

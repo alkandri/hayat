@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useFinanceData } from '../../../context/FinanceContext';
 import { useLanguage } from '../../../context/LanguageContext';
-
+import { Folder, Settings, Package, CheckCircle2, X, Upload, Paperclip } from 'lucide-react';
 export default function DocOrganizer() {
   const { financialData, updateExerciseData } = useFinanceData();
   const { lang } = useLanguage();
@@ -116,7 +116,9 @@ export default function DocOrganizer() {
       <div className="animate-fade-in-up" style={{ width: '100%', maxWidth: '900px', textAlign: isEn ? 'left' : 'right' }}>
         
         <header style={{ marginBottom: '3rem', textAlign: 'center' }}>
-          <h2 style={{ fontSize: '2.5rem', color: 'var(--accent-blue)' }}>📁 {isEn ? 'Document & Tax Organizer' : 'خزانة المستندات المالية'}</h2>
+          <h2 style={{ fontSize: '2.5rem', color: 'var(--accent-blue)' }}>
+            <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '1rem' }}><Folder size={36} /> {isEn ? 'Document & Tax Organizer' : 'خزانة المستندات المالية'}</span>
+          </h2>
           <p style={{ color: 'var(--text-secondary)', marginTop: '0.5rem', fontSize: '1.1rem', maxWidth: '700px', margin: '1rem auto' }}>
             {isEn ? 'Track and close your financial books annually. Archive your receipts, bank statements, and tax returns into customized categories.' : 'نظام تتبع وإغلاق الدفاتر السنوية. يجب عليك أرشفة فواتيرك، كشوفاتك البنكية، وإقراراتك الضريبية/الزكوية لكل عام بشكل منظم لحماية مركزك المالي.'}
           </p>
@@ -128,7 +130,9 @@ export default function DocOrganizer() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', gridColumn: isEn ? '1 / 2' : '1 / 2' }}>
             
             <div style={{ background: 'var(--bg-secondary)', padding: '2rem', borderRadius: '16px', border: '1px solid var(--glass-border)' }}>
-              <h3 style={{ color: 'var(--text-primary)', marginBottom: '1rem', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '0.5rem' }}>{isEn ? 'System Configuration ⚙️' : 'إعدادات الخزانة ⚙️'}</h3>
+              <h3 style={{ color: 'var(--text-primary)', marginBottom: '1rem', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <Settings size={20} /> {isEn ? 'System Configuration' : 'إعدادات الخزانة'}
+              </h3>
               
               <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginBottom: '1.5rem' }}>
                 <label style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{isEn ? 'Add Tracking Year' : 'إضافة سنة التتبع'}</label>
@@ -149,7 +153,9 @@ export default function DocOrganizer() {
             </div>
 
             <div style={{ background: 'var(--bg-secondary)', padding: '2rem', borderRadius: '16px', border: '1px solid var(--glass-border)' }}>
-               <h3 style={{ color: 'var(--text-primary)', marginBottom: '1rem', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '0.5rem' }}>{isEn ? 'Archiving Tip 📦' : 'نصيحة للملفات 📦'}</h3>
+               <h3 style={{ color: 'var(--text-primary)', marginBottom: '1rem', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                 <Package size={20} /> {isEn ? 'Archiving Tip' : 'نصيحة للملفات'}
+               </h3>
                <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', lineHeight: '1.6' }}>
                   {isEn ? 'It is recommended to buy an Accordion File Organizer. Allocate a section for each category to facilitate review with your financial advisor or accountant at year-end.' : 'يُنصح بشراء حقيبة تنظيم مستندات (Accordion File Organizer). خصص قسماً لكل فئة (استثمار، راتب وفواتير) لتسهيل مراجعتها مع المحاسب في نهاية العام.'}
                </p>
@@ -184,7 +190,7 @@ export default function DocOrganizer() {
 
                    <div style={{ padding: '1rem 1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: isComplete ? 'none' : '1px solid rgba(255,255,255,0.05)' }}>
                      <h3 style={{ margin: 0, fontSize: '1.5rem', color: isComplete ? 'var(--accent-green)' : 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                       {year} {isComplete && '✅'}
+                       {year} {isComplete && <CheckCircle2 size={24} />}
                      </h3>
                      <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginRight: isEn ? '2rem' : 0, marginLeft: isEn ? 0 : '2rem' }}>
                         <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{progress.toFixed(0)}% {isEn ? 'Done' : 'إنجاز'}</span>
@@ -203,7 +209,7 @@ export default function DocOrganizer() {
                       {state.categories.map(cat => (
                         <div key={cat.id} style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', background: 'var(--bg-input)', padding: '0.75rem 1rem', borderRadius: '8px', flex: '1 1 300px' }}>
                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                             <button aria-label={isEn ? "Delete Category" : "حذف المجلد"} onClick={(e) => { e.preventDefault(); handleRemoveCategory(cat.id); }} style={{ color: 'var(--text-muted)', background: 'transparent', border: 'none', cursor: 'pointer', outline: 'none' }} title={isEn ? "Delete Category" : "حذف المجلد"}>❌</button>
+                             <button aria-label={isEn ? "Delete Category" : "حذف المجلد"} onClick={(e) => { e.preventDefault(); handleRemoveCategory(cat.id); }} style={{ color: 'var(--text-muted)', background: 'transparent', border: 'none', cursor: 'pointer', outline: 'none' }} title={isEn ? "Delete Category" : "حذف المجلد"}><X size={16} /></button>
                              <span style={{ fontSize: '0.9rem', color: yearData?.[cat.id] === 'archived' ? 'var(--accent-green)' : 'var(--text-primary)', flex: 1, fontWeight: 'bold' }}>{cat.label}</span>
                              
                              <select 
@@ -217,18 +223,18 @@ export default function DocOrganizer() {
                              >
                                <option value="missing" style={{color: 'black'}}>{isEn ? 'Missing' : 'لم يتم الرفع'}</option>
                                <option value="pending" style={{color: 'black'}}>{isEn ? 'Processing' : 'في الانتظار'}</option>
-                               <option value="archived" style={{color: 'black'}}>{isEn ? 'Archived ✅' : 'مؤرشف ومغلق'}</option>
+                               <option value="archived" style={{color: 'black'}}>{isEn ? 'Archived' : 'مؤرشف ومغلق'}</option>
                              </select>
                            </div>
 
                            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginLeft: isEn ? '1.5rem' : 0, marginRight: isEn ? 0 : '1.5rem', marginTop: '0.25rem' }}>
                              <label className="btn-secondary" style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '4px 12px', borderRadius: '8px', fontSize: '0.8rem' }}>
-                               📤 {isEn ? 'Upload File' : 'رفع ملف'}
+                               <Upload size={16} /> {isEn ? 'Upload File' : 'رفع ملف'}
                                <input type="file" style={{ display: 'none' }} onChange={(e) => handleFileUpload(year, cat.id, e)} />
                              </label>
                              {yearData?.[`${cat.id}_file`] && (
                                 <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '200px' }}>
-                                  📎 {yearData[`${cat.id}_file`]}
+                                  <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}><Paperclip size={12} /> {yearData[`${cat.id}_file`]}</span>
                                 </div>
                              )}
                            </div>

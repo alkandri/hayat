@@ -8,6 +8,7 @@ import { useLanguage } from './context/LanguageContext';
 import { useTheme } from './context/ThemeContext';
 import { useAuth } from './context/AuthContext';
 import { useToast } from './context/ToastContext';
+import { Sun, Moon, Settings, Eye, EyeOff, Globe, Rocket, Sunrise, Sunset, Coffee, MoonStar } from 'lucide-react';
 import './index.css';
 
 function App() {
@@ -22,7 +23,7 @@ function App() {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [location.pathname]);
-  const { financialData, updateExerciseData } = useFinanceData();
+  const { financialData, updateExerciseData, privacyMode, togglePrivacyMode } = useFinanceData();
   const { lang, toggleLanguage } = useLanguage();
   const { theme, toggleTheme } = useTheme();
   const { addToast } = useToast();
@@ -33,8 +34,23 @@ function App() {
   };
 
   const confirmStartJourney = () => {
-    window.localStorage.clear();
-    window.location.reload();
+    setShowConfirm(false);
+    const name = window.prompt(lang === 'en' ? "Enter your real name:" : "أدخل اسمك الحقيقي لبدء رحلتك:");
+    if (name && name.trim() !== '') {
+      try {
+        localStorage.removeItem('finance_app_data_حمد (تجريبي)');
+        localStorage.removeItem('finance_app_data_Demo User');
+        localStorage.removeItem('finance_app_data_Hamad (Demo)');
+        login(name.trim());
+        setTimeout(() => {
+          window.location.reload();
+        }, 100);
+      } catch (e) {
+        addToast(e.message, 'error');
+      }
+    } else {
+      addToast(lang === 'en' ? 'Name is required to start.' : 'الاسم مطلوب للبدء.', 'error');
+    }
   };
 
   const handleStartDemo = () => {
@@ -63,8 +79,7 @@ function App() {
     if (isNew) {
       try {
         register({ name, email });
-        setNavMode('sidebar'); // Auto skip navigation selection
-        // Dispatch an event to navigate to Settings
+        setNavMode('sidebar');
         setTimeout(() => {
           navigate('/settings');
         }, 100);
@@ -82,6 +97,41 @@ function App() {
     return <MainLayout navMode={navMode || 'sidebar'} userName={userName} />;
   };
 
+  // Smart Greeting Logic
+  const getSmartGreeting = () => {
+    const hour = new Date().getHours();
+    const isEn = lang === 'en';
+    let displayUser = userName;
+    
+    // Normalize demo user name
+    if (['حمد (تجريبي)', 'مستخدم تجريبي', 'Demo User', 'Hamad (Demo)'].includes(userName)) {
+      displayUser = isEn ? 'Hamad (Demo)' : 'حمد (تجريبي)';
+    }
+
+    if (hour >= 5 && hour < 12) {
+      return (
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
+          {isEn ? `Good Morning, ${displayUser}` : `صباح الخير يا ${displayUser}`}
+          <Sunrise size={20} strokeWidth={2} />
+        </span>
+      );
+    } else if (hour >= 12 && hour < 17) {
+      return (
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
+          {isEn ? `Good Afternoon, ${displayUser}` : `مساك الله بالخير يا ${displayUser}`}
+          <Coffee size={20} strokeWidth={2} />
+        </span>
+      );
+    } else {
+      return (
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
+          {isEn ? `Good Evening, ${displayUser}` : `مساء الخير يا ${displayUser}`}
+          <MoonStar size={20} strokeWidth={2} />
+        </span>
+      );
+    }
+  };
+
   return (
     <div className="screen-container">
       {userName && (
@@ -95,24 +145,27 @@ function App() {
           flexDirection: lang === 'en' ? 'row-reverse' : 'row'
         }}>
           <h2 style={{ fontSize: '1.25rem', color: 'var(--accent-green)' }}>
-            {lang === 'en' ? `Welcome, ${userName === 'حمد (تجريبي)' || userName === 'مستخدم تجريبي' || userName === 'Demo User' || userName === 'Hamad (Demo)' ? 'Hamad (Demo)' : userName}` : `أهلاً، ${userName === 'Hamad (Demo)' || userName === 'مستخدم تجريبي' || userName === 'Demo User' || userName === 'حمد (تجريبي)' ? 'حمد (تجريبي)' : userName}`}
+            {getSmartGreeting()}
           </h2>
           <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-            <button aria-label={lang === 'en' ? "Settings" : "الإعدادات"} onClick={() => navigate('/settings')} className="btn btn-secondary" style={{ padding: '0.4rem', fontSize: '1.2rem', borderRadius: '50%', width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center' }} title={lang === 'en' ? "Settings" : "الإعدادات"}>
-              ⚙️
+            <button aria-label={lang === 'en' ? "Toggle Privacy" : "وضع الخصوصية"} onClick={togglePrivacyMode} className="btn btn-secondary" style={{ padding: '0.5rem', fontSize: '1.2rem', borderRadius: '50%', width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-primary)' }} title={lang === 'en' ? "Privacy Mode" : "وضع الخصوصية"}>
+              {privacyMode ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
-            <button aria-label={lang === 'en' ? "Toggle Theme" : "تبديل المظهر"} onClick={toggleTheme} className="btn btn-secondary" style={{ padding: '0.4rem 1rem', fontSize: '1rem', border: '1px solid var(--border)' }}>
-              {theme === 'dark' ? '☀️' : '🌙'}
+            <button aria-label={lang === 'en' ? "Settings" : "الإعدادات"} onClick={() => navigate('/settings')} className="btn btn-secondary" style={{ padding: '0.5rem', fontSize: '1.2rem', borderRadius: '50%', width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-primary)' }} title={lang === 'en' ? "Settings" : "الإعدادات"}>
+              <Settings size={18} />
             </button>
-            <button aria-label={lang === 'en' ? "Change Language" : "تغيير اللغة"} onClick={toggleLanguage} className="btn btn-secondary" style={{ padding: '0.4rem 1rem', fontSize: '0.85rem' }}>
-              {lang === 'ar' ? 'English 🌐' : 'العربية 🌐'}
+            <button tabIndex="0" aria-label={lang === 'en' ? "Toggle Theme" : "تبديل المظهر"} onClick={toggleTheme} onKeyDown={(e) => { if(e.key === 'Enter') toggleTheme(); }} className="btn btn-secondary" style={{ padding: '0.5rem 1rem', fontSize: '1rem', border: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-primary)' }}>
+              {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+            </button>
+            <button tabIndex="0" aria-label={lang === 'en' ? "Change Language" : "تغيير اللغة"} onClick={toggleLanguage} onKeyDown={(e) => { if(e.key === 'Enter') toggleLanguage(); }} className="btn btn-secondary" style={{ padding: '0.5rem 1rem', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '0.35rem', color: 'var(--text-primary)' }}>
+              {lang === 'ar' ? 'English' : 'العربية'} <Globe size={14} />
             </button>
             {(userName === 'مستخدم تجريبي' || userName === 'Demo User' || userName === 'حمد (تجريبي)' || userName === 'Hamad (Demo)') && (
-              <button onClick={handleStartJourney} className="btn btn-primary" style={{ padding: '0.4rem 1rem', fontSize: '0.85rem', background: 'var(--accent-gold)', borderColor: 'var(--accent-gold)' }}>
-                 {lang === 'en' ? '🚀 Start My Journey' : '🚀 بدء رحلتي الحقيقية'}
+              <button onClick={handleStartJourney} className="btn btn-primary" style={{ padding: '0.5rem 1rem', fontSize: '0.85rem', background: 'var(--accent-gold)', borderColor: 'var(--accent-gold)', color: '#000', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                 <Rocket size={16} /> {lang === 'en' ? 'Start My Journey' : 'بدء رحلتي الحقيقية'}
               </button>
             )}
-            <button onClick={logout} className="btn btn-secondary" style={{ padding: '0.4rem 1rem', fontSize: '0.85rem', color: 'var(--accent-red)', borderColor: 'var(--accent-red)' }} title={lang === 'en' ? "Logout" : "تسجيل الخروج"}>
+            <button onClick={logout} className="btn btn-secondary" style={{ padding: '0.5rem 1rem', fontSize: '0.85rem', color: 'var(--accent-red)', borderColor: 'var(--accent-red)' }} title={lang === 'en' ? "Logout" : "تسجيل الخروج"}>
               {lang === 'en' ? 'Logout' : 'خروج'}
             </button>
           </div>

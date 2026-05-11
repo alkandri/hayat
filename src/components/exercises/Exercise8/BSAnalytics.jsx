@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useFinanceData } from '../../../context/FinanceContext';
+import { Activity, Shield, CheckCircle2, AlertTriangle } from 'lucide-react';
 
 function RiskGauge({ title, value, unit = '%', idealText, warningText, description, isHigherBetter, threshold, isEn }) {
   // Determine if the current value is good based on the threshold rule
@@ -39,8 +40,9 @@ function RiskGauge({ title, value, unit = '%', idealText, warningText, descripti
       </div>
 
       <div style={{ padding: '1rem', background: isGood ? 'rgba(16, 185, 129, 0.1)' : 'rgba(239, 68, 68, 0.1)', borderRadius: '8px' }}>
-        <span style={{ color: isGood ? 'var(--accent-green)' : 'var(--accent-red)', fontSize: '1.1rem' }}>
-          {isGood ? '✅ ' + idealText : '⚠️ ' + warningText}
+        <span style={{ color: isGood ? 'var(--accent-green)' : 'var(--accent-red)', fontSize: '1.1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          {isGood ? <CheckCircle2 size={20} /> : <AlertTriangle size={20} />}
+          {isGood ? idealText : warningText}
         </span>
       </div>
     </div>
@@ -103,7 +105,7 @@ export default function BSAnalytics() {
       <div className="animate-fade-in-up" style={{ width: '100%', maxWidth: '1000px', textAlign: 'right' }}>
         
         <header style={{ marginBottom: '3rem', textAlign: 'center' }}>
-          <h2 style={{ fontSize: '2.5rem', color: 'var(--accent-gold)' }}>🩺 {isEn ? 'Net Worth Analytics' : 'تحليل قوة المركز المالي'}</h2>
+          <h2 style={{ fontSize: '2.5rem', color: 'var(--accent-gold)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '1rem' }}><Activity size={36} /> {isEn ? 'Net Worth Analytics' : 'تحليل قوة المركز المالي'}</h2>
           <p style={{ color: 'var(--text-secondary)', marginTop: '0.5rem', fontSize: '1.1rem' }}>
             {isEn ? 'We use banking rules to assess your ability to withstand financial shocks based on your entries.' : 'نستخدم هنا القواعد المصرفية لتقييم قدرتك على تحمل الصدامات المالية وتحليل نسبة الديون بناءً على مدخلاتك.'}
           </p>
@@ -145,7 +147,7 @@ export default function BSAnalytics() {
         {/* Phase 10: Exercise 9 Emergency Cross Analytics */}
         <div style={{ marginTop: '5rem', paddingTop: '3rem', borderTop: '2px dashed var(--glass-border)' }}>
           <header style={{ marginBottom: '3rem', textAlign: 'center' }}>
-            <h2 style={{ fontSize: '2.5rem', color: 'var(--accent-green)' }}>🛡️ {isEn ? 'Emergency & Family Protection' : 'خطة الطوارئ وحماية العائلة'}</h2>
+            <h2 style={{ fontSize: '2.5rem', color: 'var(--accent-green)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '1rem' }}><Shield size={36} /> {isEn ? 'Emergency & Family Protection' : 'خطة الطوارئ وحماية العائلة'}</h2>
             <p style={{ color: 'var(--text-secondary)', marginTop: '0.5rem', fontSize: '1.1rem' }}>
               {isEn ? 'Stress test! We link your annual expenses to your assets to see how long you can survive without income.' : 'اختبار الصدمات! سنقوم هنا بربط "مصروفاتك السنوية" مع "ممتلكاتك" لمعرفة كم سنة تستطيع أنت وعائلتك النجاة في حال توقف الدخل.'}
             </p>

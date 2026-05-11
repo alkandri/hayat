@@ -1,5 +1,13 @@
 import { useState, useEffect } from 'react';
 import { Routes, Route, NavLink, useNavigate, useLocation } from 'react-router-dom';
+import {
+  Briefcase, Receipt, TrendingUp, Calendar, CheckSquare, Scale,
+  GraduationCap, Plane, FolderOpen, CalendarDays, Building2,
+  ShieldCheck, NotebookText, Building, ScrollText, Droplet,
+  ShoppingBasket, ClipboardList, LayoutDashboard, 
+  FlaskConical, Terminal, BookOpen, ChevronDown, Map, Circle,
+  Wallet, Shield, LineChart, Target, Sparkles, Menu, Settings
+} from 'lucide-react';
 import Exercise1 from '../exercises/MakeMoneyModule/MakeMoney';
 import IncomeStatement from '../exercises/Exercise2_3/IncomeStatement';
 import Ex4Analytics from '../exercises/Exercise4/Ex4Analytics';
@@ -23,6 +31,7 @@ import TickerHelp from '../exercises/BonusTools/TickerHelp';
 import WhatIfSimulator from '../exercises/Simulator/WhatIfSimulator';
 import Dashboard from './Dashboard';
 import SettingsProfile from '../SettingsProfile';
+import TerminalApp from '../BBTerminal/TerminalApp';
 import { useLanguage } from '../../context/LanguageContext';
 import { useFinanceData } from '../../context/FinanceContext';
 
@@ -34,7 +43,7 @@ const NotFound = () => {
   const navigate = useNavigate();
   return (
     <div className="center-content animate-fade-in-up" style={{ textAlign: 'center', padding: '6rem 2rem' }}>
-      <div style={{ fontSize: '4rem', marginBottom: '1rem' }}>🗺️</div>
+      <div style={{ marginBottom: '1rem', color: 'var(--text-muted)' }}><Map size={64} strokeWidth={1.5} /></div>
       <h2 style={{ fontSize: '2.5rem', color: 'var(--text-primary)', marginBottom: '1rem', fontFamily: 'var(--font-display)' }}>
         {isEn ? '404 - Page Not Found' : '404 - الصفحة غير موجودة'}
       </h2>
@@ -54,6 +63,19 @@ export default function MainLayout({ navMode, userName }) {
   const isEn = lang === 'en';
   const navigate = useNavigate();
   const location = useLocation();
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [collapsedSections, setCollapsedSections] = useState({
+    overview: false,
+    save: true,
+    protect: true,
+    make: true,
+    future: true,
+    bonus: true
+  });
+
+  const toggleSection = (section) => {
+    setCollapsedSections(prev => ({ ...prev, [section]: !prev[section] }));
+  };
 
   // Removed forced redirect to allow free navigation
 
@@ -84,6 +106,7 @@ export default function MainLayout({ navMode, userName }) {
   ];
 
   const topTools = [
+    { id: 400, path: '/terminal', title: isEn ? 'Pro Terminal' : 'منصة التداول', component: <TerminalApp /> },
     { id: 300, path: '/what-if', title: isEn ? 'AI Lab' : 'المحاكي', component: <WhatIfSimulator /> },
     { id: 200, path: '/tutorial', title: t('exTitles.tutorial'), component: <Tutorial /> },
     { id: 102, path: '/settings', title: t('exTitles.settings'), component: <SettingsProfile /> },
@@ -95,6 +118,38 @@ export default function MainLayout({ navMode, userName }) {
 
   const allPages = [...core, ...exercises, ...bonusTools, ...topTools];
 
+  const renderSectionHeader = (id, text, color) => {
+    if (isSidebarCollapsed) return null;
+    const isCollapsed = collapsedSections[id];
+    return (
+      <div
+        onClick={() => toggleSection(id)}
+        style={{
+          marginTop: id === 'overview' ? '0' : '2rem',
+          marginBottom: '1rem',
+          color: color,
+          fontSize: '0.85rem',
+          fontWeight: 'bold',
+          textAlign: isEn ? 'left' : 'right',
+          cursor: 'pointer',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          userSelect: 'none'
+        }}
+      >
+        <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>{text}</span>
+        <span style={{
+          display: 'flex', alignItems: 'center',
+          transition: 'transform 0.2s',
+          transform: isCollapsed ? (isEn ? 'rotate(-90deg)' : 'rotate(90deg)') : 'rotate(0)'
+        }}>
+          <ChevronDown size={14} />
+        </span>
+      </div>
+    );
+  };
+
   // Helper for rendering NavLink with less boilerplate
   const renderSidebarLink = (path, title, emoji, activeColor, activeBg, isSmall = false) => (
     <NavLink
@@ -102,90 +157,111 @@ export default function MainLayout({ navMode, userName }) {
       className={({ isActive }) => `sidebar-nav-item ${isActive ? 'active' : ''}`}
       aria-current={({ isActive }) => isActive ? 'page' : undefined}
       style={({ isActive }) => ({
-        display: 'flex', alignItems: 'center', gap: '0.75rem', width: '100%',
-        padding: '0.5rem 1rem', marginBottom: '0.3rem', border: '1px solid transparent', borderRadius: '12px',
+        display: 'flex', alignItems: 'center', gap: isSidebarCollapsed ? '0' : '0.75rem', width: '100%',
+        padding: isSidebarCollapsed ? '0.75rem 0' : '0.75rem 1rem',
+        marginBottom: '0.2rem', border: 'none', borderRadius: '100px',
         background: isActive ? activeBg : 'transparent',
         color: isActive ? activeColor : 'var(--text-secondary)',
-        cursor: 'pointer', textAlign: isEn ? 'left' : 'right', transition: 'all 0.2s ease', flexDirection: 'row',
+        cursor: 'pointer', textAlign: isEn ? 'left' : 'right', transition: 'all 0.2s cubic-bezier(0.2, 0, 0, 1)', flexDirection: 'row',
+        justifyContent: isSidebarCollapsed ? 'center' : 'flex-start',
         textDecoration: 'none'
       })}
+      title={isSidebarCollapsed ? title : undefined}
     >
       {({ isActive }) => (
         <>
           <div style={{
             background: isSmall ? 'transparent' : (isActive ? activeColor : 'var(--bg-secondary)'),
             color: isSmall ? (isActive ? activeColor : 'var(--text-secondary)') : (isActive && activeColor === 'var(--accent-save)' ? '#000' : '#fff'),
-            width: isSmall ? 'auto' : '28px', height: isSmall ? 'auto' : '28px', borderRadius: '8px',
-            display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: isSmall ? '0.6rem' : '0.8rem',
+            width: isSmall && !isSidebarCollapsed ? 'auto' : '28px', height: isSmall && !isSidebarCollapsed ? 'auto' : '28px', borderRadius: '8px',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: isSmall && !isSidebarCollapsed ? '0.6rem' : '0.8rem',
             fontWeight: 'bold', flexShrink: 0
           }}>
             {emoji}
           </div>
-          <span style={{ fontSize: isSmall ? '0.9rem' : '0.95rem', fontWeight: isActive ? 'bold' : 'normal', flex: 1, textAlign: isEn ? 'left' : 'right' }}>
-            {title}
-          </span>
+          {!isSidebarCollapsed && (
+            <span style={{ fontSize: isSmall ? '0.85rem' : '0.95rem', fontWeight: isActive ? 'bold' : 'normal', flex: 1, textAlign: isEn ? 'left' : 'right', lineHeight: '1.4' }}>
+              {title}
+            </span>
+          )}
         </>
       )}
     </NavLink>
   );
 
+  const getIconForId = (id) => {
+    const icons = {
+      1: <Briefcase size={16} />, 2: <Receipt size={16} />, 5: <TrendingUp size={16} />, 6: <Calendar size={16} />, 7: <CheckSquare size={16} />, 8: <Scale size={16} />, 11: <GraduationCap size={16} />, 12: <Plane size={16} />, 13: <FolderOpen size={16} />, 14: <CalendarDays size={16} />,
+      15: <Building2 size={16} />, 16: <ShieldCheck size={16} />, 18: <NotebookText size={16} />, 19: <Building size={16} />, 20: <ScrollText size={16} />, 21: <Droplet size={16} />, 23: <Building2 size={16} />, 24: <ShoppingBasket size={16} />, 25: <ClipboardList size={16} />
+    };
+    return icons[id] || <Circle size={16} />;
+  };
+
   if (navMode === 'admin' || navMode === 'sidebar') {
     return (
       <div style={{ display: 'flex', gap: '2rem', height: '80vh', marginTop: '1rem', flexDirection: isEn ? 'row-reverse' : 'row' }}>
-        <aside className="glass-panel custom-scroll desktop-sidebar" style={{ width: '280px', flexShrink: 0, display: 'flex', flexDirection: 'column', padding: '1.5rem', overflowY: 'auto' }}>
-          <h3 style={{ marginBottom: '1.5rem', color: 'var(--accent-gold)', textAlign: isEn ? 'left' : 'right' }}>{t('sidebarTitle')}</h3>
-          <div style={{ flex: 1, paddingRight: isEn ? '0' : '0.5rem', paddingLeft: isEn ? '0.5rem' : '0' }}>
-            
-            <div style={{ marginBottom: '1rem', color: 'var(--text-secondary)', fontSize: '0.85rem', fontWeight: 'bold', textAlign: isEn ? 'left' : 'right' }}>
-              {isEn ? 'Overview' : 'نظرة عامة'}
-            </div>
-            
-            {renderSidebarLink('/', t('exTitles.dash'), '📊', 'var(--accent-dash)', 'rgba(183, 148, 244, 0.1)')}
-            {renderSidebarLink('/what-if', isEn ? 'AI What-If Lab' : 'مختبر القرارات (AI)', '🔮', 'var(--accent-blue)', 'rgba(56, 189, 248, 0.1)')}
-            {renderSidebarLink('/tutorial', t('exTitles.tutorial'), '📘', 'var(--accent-save)', 'rgba(62, 207, 142, 0.1)')}
+        <aside className="glass-panel custom-scroll desktop-sidebar" style={{
+          width: isSidebarCollapsed ? '70px' : '280px',
+          transition: 'width 0.3s ease, padding 0.3s ease',
+          flexShrink: 0, display: 'flex', flexDirection: 'column',
+          padding: isSidebarCollapsed ? '1.5rem 0.5rem' : '1.5rem',
+          overflowY: 'auto', overflowX: 'hidden'
+        }}>
+          <div style={{ display: 'flex', justifyContent: isSidebarCollapsed ? 'center' : 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+            {!isSidebarCollapsed && <h3 style={{ margin: 0, color: 'var(--accent-gold)', textAlign: isEn ? 'left' : 'right' }}>{t('sidebarTitle')}</h3>}
+            <button
+              onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
+              className="btn btn-secondary"
+              style={{ padding: '0.4rem', border: 'none', background: 'transparent', color: 'var(--text-secondary)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+              title={isSidebarCollapsed ? (isEn ? "Expand" : "توسيع") : (isEn ? "Collapse" : "طي")}
+            >
+              {isSidebarCollapsed ? <Menu size={20} /> : (isEn ? <Menu size={20} /> : <Menu size={20} />)}
+            </button>
+          </div>
+          <div style={{ flex: 1, paddingRight: (isEn || isSidebarCollapsed) ? '0' : '0.5rem', paddingLeft: (!isEn || isSidebarCollapsed) ? '0' : '0.5rem' }}>
 
-            <div style={{ marginTop: '2rem', marginBottom: '1rem', color: 'var(--accent-save)', fontSize: '0.85rem', fontWeight: 'bold', textAlign: isEn ? 'left' : 'right' }}>
-              💰 {isEn ? 'Save Money' : 'وفر المال (Save)'}
-            </div>
-            {exercises.filter(ex => [2, 5, 14].includes(ex.id)).map(ex => 
-              <div key={ex.id}>{renderSidebarLink(ex.path, ex.title, '🔹', 'var(--accent-save)', 'rgba(62, 207, 142, 0.1)', true)}</div>
+            {renderSectionHeader('overview', isEn ? 'Overview' : 'نظرة عامة', 'var(--text-secondary)')}
+            {(!collapsedSections.overview || isSidebarCollapsed) && (
+              <>
+                {renderSidebarLink('/', t('exTitles.dash'), <LayoutDashboard size={18} />, 'var(--accent-dash)', 'rgba(183, 148, 244, 0.1)')}
+                {renderSidebarLink('/what-if', isEn ? 'AI What-If Lab' : 'مختبر القرارات (AI)', <FlaskConical size={18} />, 'var(--accent-blue)', 'rgba(56, 189, 248, 0.1)')}
+                {renderSidebarLink('/terminal', isEn ? 'Pro Terminal' : 'منصة التداول', <Terminal size={18} />, '#e69d00', 'rgba(230, 157, 0, 0.1)')}
+                {renderSidebarLink('/tutorial', t('exTitles.tutorial'), <BookOpen size={18} />, 'var(--accent-save)', 'rgba(62, 207, 142, 0.1)')}
+              </>
             )}
 
-            <div style={{ marginTop: '2rem', marginBottom: '1rem', color: 'var(--accent-protect)', fontSize: '0.85rem', fontWeight: 'bold', textAlign: isEn ? 'left' : 'right' }}>
-              🛡️ {isEn ? 'Protect Money' : 'احمِ المال (Protect)'}
-            </div>
-            {exercises.filter(ex => [8, 16, 13, 15].includes(ex.id)).map(ex => 
-              <div key={ex.id}>{renderSidebarLink(ex.path, ex.title, '🔹', 'var(--accent-protect)', 'rgba(99, 179, 237, 0.1)', true)}</div>
+            {renderSectionHeader('save', <><Wallet size={16} /> {isEn ? 'Save Money' : 'وفر المال (Save)'}</>, 'var(--accent-save)')}
+            {(!collapsedSections.save || isSidebarCollapsed) && exercises.filter(ex => [2, 5, 14].includes(ex.id)).map(ex =>
+              <div key={ex.id}>{renderSidebarLink(ex.path, ex.title, getIconForId(ex.id), 'var(--accent-save)', 'rgba(62, 207, 142, 0.1)', true)}</div>
             )}
 
-            <div style={{ marginTop: '2rem', marginBottom: '1rem', color: 'var(--accent-make)', fontSize: '0.85rem', fontWeight: 'bold', textAlign: isEn ? 'left' : 'right' }}>
-              📈 {isEn ? 'Make Money' : 'تنمية الأموال'}
-            </div>
-            {exercises.filter(ex => [1, 18, 19, 20, 21, 23, 24].includes(ex.id)).map(ex => 
-              <div key={ex.id}>{renderSidebarLink(ex.path, ex.title, '🔹', 'var(--accent-make)', 'rgba(246, 173, 85, 0.1)', true)}</div>
+            {renderSectionHeader('protect', <><Shield size={16} /> {isEn ? 'Protect Money' : 'احمِ المال (Protect)'}</>, 'var(--accent-protect)')}
+            {(!collapsedSections.protect || isSidebarCollapsed) && exercises.filter(ex => [8, 16, 13, 15].includes(ex.id)).map(ex =>
+              <div key={ex.id}>{renderSidebarLink(ex.path, ex.title, getIconForId(ex.id), 'var(--accent-protect)', 'rgba(99, 179, 237, 0.1)', true)}</div>
             )}
 
-            <div style={{ marginTop: '2rem', marginBottom: '1rem', color: 'var(--text-primary)', fontSize: '0.85rem', fontWeight: 'bold', textAlign: isEn ? 'left' : 'right' }}>
-              🎯 {isEn ? 'Future & Links' : 'الطموحات والروابط'}
-            </div>
-            {exercises.filter(ex => [11, 12, 6, 7, 25].includes(ex.id)).map(ex => 
-              <div key={ex.id}>{renderSidebarLink(ex.path, ex.title, '🔹', 'var(--text-primary)', 'rgba(255, 255, 255, 0.1)', true)}</div>
+            {renderSectionHeader('make', <><LineChart size={16} /> {isEn ? 'Make Money' : 'تنمية الأموال'}</>, 'var(--accent-make)')}
+            {(!collapsedSections.make || isSidebarCollapsed) && exercises.filter(ex => [1, 18, 19, 20, 21, 23, 24].includes(ex.id)).map(ex =>
+              <div key={ex.id}>{renderSidebarLink(ex.path, ex.title, getIconForId(ex.id), 'var(--accent-make)', 'rgba(246, 173, 85, 0.1)', true)}</div>
             )}
 
-            <div style={{ marginTop: '2rem', marginBottom: '1rem', color: 'var(--accent-gold)', fontSize: '0.85rem', fontWeight: 'bold', textAlign: isEn ? 'left' : 'right' }}>
-              {t('bonusNav')}
-            </div>
-            {bonusTools.map((bt) => 
-               <div key={bt.id}>{renderSidebarLink(bt.path, bt.title, '✨', 'var(--accent-gold)', 'rgba(59, 130, 246, 0.1)')}</div>
+            {renderSectionHeader('future', <><Target size={16} /> {isEn ? 'Future & Links' : 'الطموحات والروابط'}</>, 'var(--text-primary)')}
+            {(!collapsedSections.future || isSidebarCollapsed) && exercises.filter(ex => [11, 12, 6, 7, 25].includes(ex.id)).map(ex =>
+              <div key={ex.id}>{renderSidebarLink(ex.path, ex.title, getIconForId(ex.id), 'var(--text-primary)', 'rgba(255, 255, 255, 0.1)', true)}</div>
+            )}
+
+            {renderSectionHeader('bonus', <><Sparkles size={16} /> {t('bonusNav')}</>, 'var(--accent-gold)')}
+            {(!collapsedSections.bonus || isSidebarCollapsed) && bonusTools.map((bt) =>
+              <div key={bt.id}>{renderSidebarLink(bt.path, bt.title, <Sparkles size={16} />, 'var(--accent-gold)', 'rgba(59, 130, 246, 0.1)')}</div>
             )}
 
           </div>
         </aside>
-        
+
         <main className="glass-panel custom-scroll main-content" style={{ flex: 1, padding: '2rem', overflowY: 'auto' }}>
           <Routes>
             {allPages.map(page => (
-               <Route key={page.path} path={page.path} element={page.component} />
+              <Route key={page.path} path={page.path} element={page.component} />
             ))}
             <Route path="*" element={<NotFound />} />
           </Routes>
@@ -193,26 +269,26 @@ export default function MainLayout({ navMode, userName }) {
 
         {/* MOBILE BOTTOM TAB BAR */}
         <div className="mobile-tab-bar" style={{ direction: isEn ? 'ltr' : 'rtl' }}>
-           <NavLink to="/" style={({ isActive }) => ({ background: 'transparent', border: 'none', color: isActive ? 'var(--accent-dash)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', textDecoration: 'none' })}>
-              <span style={{ fontSize: '1.5rem' }}>📊</span>
-              <span style={{ fontSize: '0.65rem', fontWeight: location.pathname === '/' ? 'bold' : 'normal' }}>{isEn ? 'Dash' : 'الرئيسية'}</span>
-           </NavLink>
-           <NavLink to="/analytics" style={({ isActive }) => ({ background: 'transparent', border: 'none', color: isActive ? 'var(--accent-save)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', textDecoration: 'none' })}>
-              <span style={{ fontSize: '1.5rem' }}>💰</span>
-              <span style={{ fontSize: '0.65rem', fontWeight: location.pathname === '/analytics' ? 'bold' : 'normal' }}>{isEn ? 'Save' : 'توفير'}</span>
-           </NavLink>
-           <NavLink to="/protection-audit" style={({ isActive }) => ({ background: 'transparent', border: 'none', color: isActive ? 'var(--accent-protect)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', textDecoration: 'none' })}>
-              <span style={{ fontSize: '1.5rem' }}>🛡️</span>
-              <span style={{ fontSize: '0.65rem', fontWeight: location.pathname === '/protection-audit' ? 'bold' : 'normal' }}>{isEn ? 'Protect' : 'حماية'}</span>
-           </NavLink>
-           <NavLink to="/portfolio-journal" style={({ isActive }) => ({ background: 'transparent', border: 'none', color: isActive ? 'var(--accent-make)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', textDecoration: 'none' })}>
-              <span style={{ fontSize: '1.5rem' }}>📈</span>
-              <span style={{ fontSize: '0.65rem', fontWeight: location.pathname === '/portfolio-journal' ? 'bold' : 'normal' }}>{isEn ? 'Invest' : 'استثمار'}</span>
-           </NavLink>
-           <NavLink to="/settings" style={({ isActive }) => ({ background: 'transparent', border: 'none', color: isActive ? 'var(--text-primary)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', textDecoration: 'none' })}>
-              <span style={{ fontSize: '1.5rem' }}>⚙️</span>
-              <span style={{ fontSize: '0.65rem', fontWeight: location.pathname === '/settings' ? 'bold' : 'normal' }}>{isEn ? 'Settings' : 'إعدادات'}</span>
-           </NavLink>
+          <NavLink to="/" style={({ isActive }) => ({ background: 'transparent', border: 'none', color: isActive ? 'var(--accent-dash)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', textDecoration: 'none' })}>
+            <LayoutDashboard size={24} />
+            <span style={{ fontSize: '0.65rem', fontWeight: location.pathname === '/' ? 'bold' : 'normal' }}>{isEn ? 'Dash' : 'الرئيسية'}</span>
+          </NavLink>
+          <NavLink to="/analytics" style={({ isActive }) => ({ background: 'transparent', border: 'none', color: isActive ? 'var(--accent-save)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', textDecoration: 'none' })}>
+            <Wallet size={24} />
+            <span style={{ fontSize: '0.65rem', fontWeight: location.pathname === '/analytics' ? 'bold' : 'normal' }}>{isEn ? 'Save' : 'توفير'}</span>
+          </NavLink>
+          <NavLink to="/protection-audit" style={({ isActive }) => ({ background: 'transparent', border: 'none', color: isActive ? 'var(--accent-protect)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', textDecoration: 'none' })}>
+            <ShieldCheck size={24} />
+            <span style={{ fontSize: '0.65rem', fontWeight: location.pathname === '/protection-audit' ? 'bold' : 'normal' }}>{isEn ? 'Protect' : 'حماية'}</span>
+          </NavLink>
+          <NavLink to="/portfolio-journal" style={({ isActive }) => ({ background: 'transparent', border: 'none', color: isActive ? 'var(--accent-make)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', textDecoration: 'none' })}>
+            <LineChart size={24} />
+            <span style={{ fontSize: '0.65rem', fontWeight: location.pathname === '/portfolio-journal' ? 'bold' : 'normal' }}>{isEn ? 'Invest' : 'استثمار'}</span>
+          </NavLink>
+          <NavLink to="/settings" style={({ isActive }) => ({ background: 'transparent', border: 'none', color: isActive ? 'var(--text-primary)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', textDecoration: 'none' })}>
+            <Settings size={24} />
+            <span style={{ fontSize: '0.65rem', fontWeight: location.pathname === '/settings' ? 'bold' : 'normal' }}>{isEn ? 'Settings' : 'إعدادات'}</span>
+          </NavLink>
         </div>
 
       </div>
@@ -221,21 +297,21 @@ export default function MainLayout({ navMode, userName }) {
 
   // Wizard Mode
   const currentIndex = exercises.findIndex(ex => ex.path === location.pathname);
-  
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: '80vh' }}>
-      
+
       <div style={{ flex: 1 }}>
         <Routes>
           {allPages.map(page => (
-             <Route key={page.path} path={page.path} element={page.component} />
+            <Route key={page.path} path={page.path} element={page.component} />
           ))}
           <Route path="*" element={<NotFound />} />
         </Routes>
       </div>
 
       <div className="glass-panel" style={{ marginTop: '2rem', padding: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexDirection: isEn ? 'row-reverse' : 'row' }}>
-        <button 
+        <button
           className="btn btn-primary"
           onClick={() => {
             if (currentIndex >= 0 && currentIndex < exercises.length - 1) {
@@ -247,12 +323,12 @@ export default function MainLayout({ navMode, userName }) {
         >
           {isEn ? `Next ➡️` : `التالي ⬅️`}
         </button>
-        
+
         <div style={{ color: 'var(--text-secondary)' }}>
           {currentIndex !== -1 ? (isEn ? `Module ${currentIndex + 1}` : `تمرين ${currentIndex + 1}`) : ''}
         </div>
 
-        <button 
+        <button
           className="btn btn-secondary"
           onClick={() => {
             if (currentIndex > 0) {

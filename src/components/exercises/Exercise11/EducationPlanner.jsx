@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useFinanceData } from '../../../context/FinanceContext';
 import { useLanguage } from '../../../context/LanguageContext';
 import { useToast } from '../../../context/ToastContext';
-
+import { GraduationCap, AlertTriangle, CheckCircle2 } from 'lucide-react';
 export default function EducationPlanner() {
   const { financialData, updateExerciseData } = useFinanceData();
   const { lang } = useLanguage();
@@ -94,7 +94,9 @@ export default function EducationPlanner() {
       <div className="animate-fade-in-up" style={{ width: '100%', maxWidth: '1000px', textAlign: isEn ? 'left' : 'right' }}>
         
         <header style={{ marginBottom: '3rem', textAlign: 'center' }}>
-          <h2 style={{ fontSize: '2.5rem', color: 'var(--accent-blue)' }}>🎓 {isEn ? 'Education Planner (Kids Fund)' : 'صندوق أمجاد (التعليم الجامعي)'}</h2>
+          <h2 style={{ fontSize: '2.5rem', color: 'var(--accent-blue)' }}>
+            <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}><GraduationCap size={36} /> {isEn ? 'Education Planner (Kids Fund)' : 'صندوق أمجاد (التعليم الجامعي)'}</span>
+          </h2>
           <p style={{ color: 'var(--text-secondary)', marginTop: '0.5rem', fontSize: '1.1rem' }}>
             {isEn ? 'Investing in your children\'s education is the greatest investment. Plan for each child below.' : 'الاستثمار في أبنائك هو أعظم استثمار. أضف أبناءك أدناه لنحسب فجوة التغطية الجامعية لكل منهم.'}
           </p>
@@ -103,13 +105,13 @@ export default function EducationPlanner() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '3rem' }}>
           {state.children.length === 0 && (
              <div className="animate-fade-in-up" style={{ padding: '4rem 2rem', textAlign: 'center', color: 'var(--text-muted)', background: 'var(--bg-panel)', borderRadius: '24px', border: '2px dashed var(--border)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1.5rem' }}>
-               <div style={{ fontSize: '4rem', opacity: 0.5, filter: 'grayscale(1)' }}>🎒</div>
+               <div style={{ opacity: 0.5, display: 'flex', alignItems: 'center' }}><GraduationCap size={64} /></div>
                <div>
                  <h4 style={{ color: 'var(--text-primary)', fontSize: '1.2rem', marginBottom: '0.5rem' }}>{isEn ? 'No children profiles yet' : 'لم تقم بإضافة أبناء بعد'}</h4>
                  <p style={{ maxWidth: '400px', margin: '0 auto', lineHeight: 1.6 }}>{isEn ? 'Start planning your children\'s future by adding their profiles here to calculate required college savings.' : 'ابدأ التخطيط لمستقبل أبنائك الجامعي، أضف طفلك الأول هنا لنحسب لك الخطة المطلوبة لضمان تعليمه.'}</p>
                </div>
                <button onClick={handleAddChild} className="btn btn-primary" style={{ padding: '0.8rem 2rem', fontSize: '1.1rem', borderRadius: '50px', background: 'var(--accent-blue)', color: '#000' }}>
-                 + {isEn ? 'Add First Child' : 'إضافة طفلك الأول 🎓'}
+                 <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>+ {isEn ? 'Add First Child' : 'إضافة طفلك الأول'} <GraduationCap size={18} /></span>
                </button>
              </div>
           )}
@@ -197,8 +199,8 @@ export default function EducationPlanner() {
                        {/* THE GAP WARNING */}
                        {!isGoalReached ? (
                          <div style={{ background: 'rgba(239, 68, 68, 0.05)', padding: '1rem', borderRadius: '8px', border: '1px dashed rgba(239, 68, 68, 0.3)' }}>
-                           <div style={{ color: 'var(--danger)', fontSize: '0.85rem', fontWeight: 'bold', marginBottom: '0.5rem' }}>
-                             ⚠️ {isEn ? 'Financial Shortfall (The Gap):' : 'الفجوة المالية (العجز المتوقع):'}
+                           <div style={{ color: 'var(--danger)', fontSize: '0.85rem', fontWeight: 'bold', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                             <AlertTriangle size={16} /> {isEn ? 'Financial Shortfall (The Gap):' : 'الفجوة المالية (العجز المتوقع):'}
                            </div>
                            <div style={{ fontSize: '1.4rem', color: 'var(--danger)', fontWeight: 'bold', marginBottom: '0.5rem', fontFamily: 'var(--font-mono)' }}>
                              -{formatCurrency(gapAmount)} {settings?.currency||'د.ك'}
@@ -209,7 +211,7 @@ export default function EducationPlanner() {
                          </div>
                        ) : (
                          <div style={{ color: 'var(--accent-green)', fontSize: '0.9rem', background: 'rgba(16, 185, 129, 0.05)', padding: '1rem', borderRadius: '8px' }}>
-                           ✅ <strong>{isEn ? 'Secured!' : 'مُؤمّن بالكامل!'}</strong><br/>
+                           <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.2rem' }}><CheckCircle2 size={16} /> <strong>{isEn ? 'Secured!' : 'مُؤمّن بالكامل!'}</strong></span>
                            {isEn ? 'Savings exceed the goal.' : 'خطة طفلك الجامعية ممتازة ومغطاة.'}
                          </div>
                        )}

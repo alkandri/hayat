@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
-
+import { Sun, Moon, User, PlusCircle, Sparkles, Banknote, ShieldAlert, TrendingUp } from 'lucide-react';
 export default function Onboarding({ onComplete, onDemoSelect }) {
   const { lang, toggleLanguage } = useLanguage();
   const { theme, toggleTheme, setTheme } = useTheme();
@@ -24,21 +24,21 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
     {
       title: isEn ? "Your Finances, Made Effortless" : "أموالك، بجهد أقل بكثير",
       desc: isEn ? "Track your income, budget smartly, and master your cashflow with just a few clicks. Money management without the stress." : "تتبع درجات دخلك، وتحكم بميزانيتك بطريقة ذكية وسلسة دون أي تعقيد. الإدارة المالية كما يجب أن تكون.",
-      icon: "💸",
+      icon: <Banknote size={100} color="#059669" />,
       bgColor: "#A7F3D0",
       accent: "#059669"
     },
     {
       title: isEn ? "Manage Defenses. Simplify Life." : "إدارة حكيمة. حياة أبسط.",
       desc: isEn ? "Uncover your net worth, destroy high-interest debt, and establish a bulletproof emergency fund. Your financial shield." : "اكتشف القيمة الحقيقية لصافي ثروتك، تخلص من ديونك المزعجة، وابنِ درعك المالي الحصين للطوارئ.",
-      icon: "🛡️",
+      icon: <ShieldAlert size={100} color="#B45309" />,
       bgColor: "#FDE68A",
       accent: "#B45309"
     },
     {
       title: isEn ? "Spend Smart. Invest Easy." : "أنفق بذكاء. استثمر بأمان.",
       desc: isEn ? "Calculate compound interest, target financial independence, and invest like the top 1%. Your ultimate wealth hub." : "استخدم حاسبات التقاعد الذكية، استفد من الفائدة المركبة، واستهدف استقلالك المالي بعيداً عن الرسوم المدمرة.",
-      icon: "📈",
+      icon: <TrendingUp size={100} color="#0284C7" />,
       bgColor: "#BAE6FD",
       accent: "#0284C7"
     }
@@ -55,6 +55,9 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
       hasError = true;
     } else if (!nameRegex.test(name.trim())) {
       newErrors.name = isEn ? 'Name can only contain letters and spaces.' : 'الاسم يجب أن يحتوي على أحرف فقط ولا يُسمح بالرموز أو الأرقام.';
+      hasError = true;
+    } else if (name.trim().length > 50) {
+      newErrors.name = isEn ? 'Name is too long (maximum 50 characters).' : 'الاسم طويل جداً (الحد الأقصى 50 حرفاً).';
       hasError = true;
     } else if (name.trim().length < 2) {
       newErrors.name = isEn ? 'Name is too short.' : 'الاسم قصير جداً.';
@@ -81,10 +84,10 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
     return (
       <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem', flexDirection: 'column' }}>
         <div style={{ position: 'absolute', top: '1.5rem', right: '1.5rem', display: 'flex', gap: '0.5rem', zIndex: 10 }}>
-          <button aria-label={isEn ? "Toggle Theme" : "تبديل المظهر"} onClick={toggleTheme} style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border)', padding: '0.4rem 0.8rem', borderRadius: '20px', cursor: 'pointer', color: 'var(--text-primary)', fontSize: '1rem' }}>
-            {theme === 'dark' ? '☀️' : '🌙'}
+          <button tabIndex="0" aria-label={isEn ? "Toggle Theme" : "تبديل المظهر"} onClick={toggleTheme} style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border)', padding: '0.5rem 0.8rem', borderRadius: '20px', cursor: 'pointer', color: 'var(--text-primary)', fontSize: '1rem' }}>
+            {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
           </button>
-          <button aria-label={isEn ? "Toggle Language" : "تغيير اللغة"} onClick={toggleLanguage} style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border)', padding: '0.4rem 1rem', borderRadius: '20px', cursor: 'pointer', color: 'var(--text-primary)', fontSize: '0.85rem' }}>
+          <button tabIndex="0" aria-label={isEn ? "Toggle Language" : "تغيير اللغة"} onClick={toggleLanguage} style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border)', padding: '0.5rem 1rem', borderRadius: '20px', cursor: 'pointer', color: 'var(--text-primary)', fontSize: '0.85rem' }}>
                {isEn ? 'عربي' : 'English'}
           </button>
         </div>
@@ -122,13 +125,13 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
                   {users.map(u => (
                     <button key={u.name} onClick={() => handleLogin(u.name)} className="btn btn-secondary" style={{ padding: '1rem', width: '100%', textAlign: 'center', fontSize: '1.1rem', background: 'var(--bg-panel)', borderColor: 'var(--border)' }}>
-                      👤 {u.name}
+                      <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}><User size={18} /> {u.name}</span>
                     </button>
                   ))}
                 </div>
               </div>
               <button onClick={() => setMode('register')} className="btn btn-primary" style={{ padding: '0.85rem', width: '100%' }}>
-                {isEn ? "➕ Create New Profile" : "➕ إنشاء ملف شخصي جديد"}
+                <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}><PlusCircle size={18} /> {isEn ? "Create New Profile" : "إنشاء ملف شخصي جديد"}</span>
               </button>
             </div>
           ) : (
@@ -187,7 +190,7 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
                 </button>
               )}
               <button type="button" onClick={onDemoSelect} className="btn btn-secondary" style={{ marginTop: '0.5rem', width: '100%', padding: '0.85rem', color: 'var(--accent-make)', borderColor: 'var(--accent-make)' }}>
-                🔮 {isEn ? "View Interactive Demo" : "تصفح نسخة تجريبية (Demo) مليئة بالأرقام"}
+                <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}><Sparkles size={18} /> {isEn ? "View Interactive Demo" : "تصفح نسخة تجريبية (Demo) مليئة بالأرقام"}</span>
               </button>
               
               <p style={{ textAlign: 'center', fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: '0.5rem' }}>
@@ -217,10 +220,10 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
       `}</style>
 
       <div style={{ position: 'absolute', top: '1.5rem', right: '1.5rem', display: 'flex', gap: '0.5rem', zIndex: 10 }}>
-        <button aria-label={isEn ? "Toggle Theme" : "تبديل المظهر"} onClick={toggleTheme} style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border)', padding: '0.4rem 0.8rem', borderRadius: '20px', cursor: 'pointer', color: 'var(--text-primary)', fontSize: '1rem' }}>
-          {theme === 'dark' ? '☀️' : '🌙'}
+        <button tabIndex="0" aria-label={isEn ? "Toggle Theme" : "تبديل المظهر"} onClick={toggleTheme} style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border)', padding: '0.4rem 0.8rem', borderRadius: '20px', cursor: 'pointer', color: 'var(--text-primary)', fontSize: '1rem' }}>
+          {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
         </button>
-        <button aria-label={isEn ? "Toggle Language" : "تغيير اللغة"} onClick={toggleLanguage} style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border)', padding: '0.4rem 1rem', borderRadius: '20px', cursor: 'pointer', color: 'var(--text-primary)', fontSize: '0.85rem' }}>
+        <button tabIndex="0" aria-label={isEn ? "Toggle Language" : "تغيير اللغة"} onClick={toggleLanguage} style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border)', padding: '0.4rem 1rem', borderRadius: '20px', cursor: 'pointer', color: 'var(--text-primary)', fontSize: '0.85rem' }}>
            {isEn ? 'عربي' : 'English'}
         </button>
       </div>

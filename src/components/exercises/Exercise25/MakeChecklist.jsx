@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useFinanceData } from '../../../context/FinanceContext';
-
+import { CheckCircle2, CircleDot, Trophy, TrendingUp } from 'lucide-react';
 const CHECKLIST_ITEMS = [
   { id: 'q1', text: 'الاقتطاع التلقائي: هل تستقطع جزءاً من راتبك أوتوماتيكياً (أو يدوياً) للاستثمار المستمر؟' },
   { id: 'q2', text: 'التنويع: هل تشعر بالراحة والأمان تجاه درجة التنويع الحالية في محفظتك بناءً على الرادار السابق؟' },
@@ -49,7 +49,9 @@ export default function MakeChecklist({ userName }) {
            <div style={{ display: 'inline-block', background: 'var(--accent-gold)', color: 'var(--bg-primary)', padding: '0.3rem 1rem', borderRadius: '20px', fontWeight: 'bold', fontSize: '0.8rem', marginBottom: '1rem', letterSpacing: '1px' }}>
               نهاية الجزء الثالث من الدورة
            </div>
-           <h2 style={{ fontSize: '2.5rem', color: 'var(--text-primary)' }}>✅ مراجعة استراتيجية "صناعة الثروة"</h2>
+           <h2 style={{ fontSize: '2.5rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '1rem' }}>
+             <CheckCircle2 size={36} /> مراجعة استراتيجية "صناعة الثروة"
+           </h2>
            <p style={{ color: 'var(--text-secondary)', marginTop: '0.5rem', fontSize: '1.1rem', maxWidth: '800px', margin: 'auto' }}>
             وصلنا لنهاية فصل (تنمية الأموال). هذه هي الفرصة الأخيرة لمراجعة ضميرك المالي 
             والاطمئنان أنك أتقنت إدارة المخاطر واختيار الأصول والهروب من الرسوم!
@@ -79,7 +81,9 @@ export default function MakeChecklist({ userName }) {
                              background: items[item.id].s === 'yes' ? 'var(--accent-green)' : 'transparent',
                              color: items[item.id].s === 'yes' ? '#fff' : 'var(--text-secondary)'
                            }}>
-                           نعم 🟢
+                           <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}>
+                             نعم <CircleDot size={16} />
+                           </span>
                          </button>
                          <button 
                            onClick={() => handleStatusChange(item.id, 'no')}
@@ -88,7 +92,9 @@ export default function MakeChecklist({ userName }) {
                              background: items[item.id].s === 'no' ? 'var(--accent-red)' : 'transparent',
                              color: items[item.id].s === 'no' ? '#fff' : 'var(--text-secondary)'
                            }}>
-                           لا 🔴
+                           <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}>
+                             لا <CircleDot size={16} />
+                           </span>
                          </button>
                          <button 
                            onClick={() => handleStatusChange(item.id, 'na')}
@@ -120,7 +126,10 @@ export default function MakeChecklist({ userName }) {
 
            {isCompleted && (
              <div className="animate-fade-in-up" style={{ marginTop: '3rem', background: 'linear-gradient(135deg, rgba(16,185,129,0.1) 0%, rgba(59,130,246,0.1) 100%)', padding: '3rem', borderRadius: '16px', textAlign: 'center', border: '1px solid var(--accent-green)' }}>
-                <div style={{ fontSize: '4rem', marginBottom: '1rem' }}>🎉🏆📈</div>
+                <div style={{ marginBottom: '1rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '1rem', color: 'var(--accent-gold)' }}>
+                  <Trophy size={48} />
+                  <TrendingUp size={48} />
+                </div>
                 <h2 style={{ color: 'var(--text-primary)', marginBottom: '0.5rem' }}>تهانينا يا {userName || 'مستثمر'}!</h2>
                 <p style={{ color: 'var(--text-secondary)', fontSize: '1.2rem', maxWidth: '600px', margin: '0 auto' }}>
                   لقد أتممت بنجاح "الجزء الثالث: صناعة الثروة" وأصبحت مديراً حقيقياً لأموالك! 

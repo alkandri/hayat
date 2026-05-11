@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useFinanceData } from '../../../context/FinanceContext';
 import { useLanguage } from '../../../context/LanguageContext';
-
+import { Landmark, Target } from 'lucide-react';
 const QUESTIONS = [
   { id: 'q1', label: 'نسبة تأمين ودائعك؟ (Insurance)', en: 'Deposit Insurance (%)' },
   { id: 'q2', label: 'معدل الفائدة / الأرباح؟ (Interest Rate)', en: 'Interest Rate' },
@@ -81,7 +81,9 @@ export default function BankComparison() {
       <div className="animate-fade-in-up" style={{ width: '100%', maxWidth: '100%', textAlign: isEn ? 'left' : 'right' }}>
         
         <header style={{ marginBottom: '3rem', textAlign: 'center' }}>
-          <h2 style={{ fontSize: '2.5rem', color: 'var(--accent-blue)' }}>🏦 {isEn ? 'Bank Shield & Comparison' : 'أمان الأموال ومقارنة البنوك'}</h2>
+          <h2 style={{ fontSize: '2.5rem', color: 'var(--accent-blue)' }}>
+            <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}><Landmark size={36} /> {isEn ? 'Bank Shield & Comparison' : 'أمان الأموال ومقارنة البنوك'}</span>
+          </h2>
           <p style={{ color: 'var(--text-secondary)', marginTop: '0.5rem', fontSize: '1.1rem', maxWidth: '800px', margin: '1rem auto' }}>
             {isEn 
               ? `Are you losing wealth to hidden fees? We will attempt to fetch data for ${country}, or you can enter it manually.` 
@@ -195,7 +197,7 @@ export default function BankComparison() {
         
         {banks.length > 0 && (
           <div style={{ marginTop: '2rem', background: 'rgba(56, 189, 248, 0.1)', padding: '2rem', borderRadius: '16px', border: '1px solid var(--accent-blue)', textAlign: 'center' }}>
-            <h3 style={{ color: 'var(--accent-blue)', marginBottom: '0.5rem' }}>{isEn ? 'The Final Step 🎯' : 'الخطوة الأخيرة 🎯'}</h3>
+            <h3 style={{ color: 'var(--accent-blue)', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}><Target size={24} /> {isEn ? 'The Final Step' : 'الخطوة الأخيرة'}</h3>
             <p style={{ color: 'var(--text-primary)', margin: 0, lineHeight: '1.6' }}>
               {isEn 
                ? "The bank offering the lowest hidden fees and the highest deposit interest is your winner. Open an account with them and transfer your core wealth!"

@@ -55,6 +55,9 @@ export function formatPct(n, decimals = 1) {
 }
 
 export function formatCurrency(n, curSymbol = '') {
+  if (window.financeAppPrivacyMode) {
+    return curSymbol ? `***** ${curSymbol}` : `*****`;
+  }
   if (n === null || n === undefined || !isFinite(n)) n = 0;
   const isAr = appLang === 'ar';
   

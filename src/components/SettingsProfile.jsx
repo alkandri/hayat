@@ -2,7 +2,8 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useFinanceData } from '../context/FinanceContext';
 import { useLanguage } from '../context/LanguageContext';
 import { useToast } from '../context/ToastContext';
-
+import { useAuth } from '../context/AuthContext';
+import { Check, Save, FolderUp, RefreshCw } from 'lucide-react';
 const COUNTRIES_CURRENCIES = [
   { country_en: 'Kuwait', country_ar: 'الكويت', currency: 'dinars', sym: 'KWD' },
   { country_en: 'Saudi Arabia', country_ar: 'السعودية', currency: 'riyals', sym: 'SAR' },
@@ -20,11 +21,12 @@ export default function SettingsProfile() {
   const { financialData, updateExerciseData, exportData, importData } = useFinanceData();
   const { lang } = useLanguage();
   const { addToast } = useToast();
+  const { currentUser } = useAuth();
   const isEn = lang === 'en';
   const [isFxLoading, setIsFxLoading] = useState(false);
 
   const defaultProfile = {
-    firstName: '',
+    firstName: currentUser?.name || '',
     charity: '',
     country: 'Kuwait',
     currency: 'dinars',
@@ -50,22 +52,51 @@ export default function SettingsProfile() {
 
   const p = financialData?.settings && financialData.settings.isProfileComplete !== undefined ? financialData.settings : defaultProfile;
 
-  const [form, setForm] = useState(p);
+  const [form, setForm] = useState({
+    ...p,
+    firstName: currentUser?.name || p.firstName || ''
+  });
 
   const setSettings = (field, val) => {
+    const numericFields = ['fxRate', 'age', 'retirementAge', 'investReturn', 'monthlyExpenses', 'lifeInsurance', 'dependents', 'fedTax', 'stateTax', 'ssTax', 'otherTax'];
+    if (numericFields.includes(field) && typeof val === 'number') {
+      val = Math.max(0, val);
+    }
     setForm(prev => ({ ...prev, [field]: val }));
   };
 
   useEffect(() => {
     const fetchFx = async () => {
       if(!form.currencySymbol) return;
+      if(form.currencySymbol === 'USD') {
+        setForm(prev => prev.fxRate !== 1 ? { ...prev, fxRate: 1 } : prev);
+        return;
+      }
       setIsFxLoading(true);
       try {
-        const res = await fetch(`https://open.er-api.com/v6/latest/USD`);
-        const data = await res.json();
-        if (data && data.rates && data.rates[form.currencySymbol]) {
-          const rateVsUsd = data.rates[form.currencySymbol]; 
-          const calculatedRate = (1 / rateVsUsd).toFixed(4);
+        let rateVsUsd = null;
+        try {
+          const res = await fetch(`https://economia.awesomeapi.com.br/json/last/USD-${form.currencySymbol}`);
+          const data = await res.json();
+          const pairKey = `USD${form.currencySymbol}`;
+          if (data && data[pairKey] && data[pairKey].bid) {
+            rateVsUsd = Number(data[pairKey].bid);
+          }
+        } catch (e) {
+          console.warn("Primary FX API failed, trying fallback...");
+        }
+
+        if (!rateVsUsd) {
+          const res = await fetch(`https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json`);
+          const data = await res.json();
+          const symLower = form.currencySymbol.toLowerCase();
+          if (data && data.usd && data.usd[symLower]) {
+            rateVsUsd = Number(data.usd[symLower]);
+          }
+        }
+
+        if (rateVsUsd) {
+          const calculatedRate = (1 / rateVsUsd).toFixed(5);
           setForm(prev => {
              if(prev.fxRate !== Number(calculatedRate)) {
                  return { ...prev, fxRate: Number(calculatedRate) };
@@ -103,7 +134,7 @@ export default function SettingsProfile() {
       return;
     }
 
-    updateExerciseData('settings', { ...form, isProfileComplete: true });
+    updateExerciseData('settings', { ...form, firstName: currentUser?.name || form.firstName, isProfileComplete: true });
     addToast(isEn ? 'Settings saved successfully' : 'تم حفظ الإعدادات بنجاح', 'success');
   };
 
@@ -140,7 +171,20 @@ export default function SettingsProfile() {
 
   // Completion %
   const reqFields = ['firstName', 'country', 'currency', 'age', 'retirementAge', 'investReturn', 'monthlyExpenses'];
-  const pfilled = reqFields.filter(f => form[f] !== '' && form[f] !== 0).length;
+  const pfilled = reqFields.filter(f => {
+    if (form[f] === '' || form[f] === 0 || form[f] === undefined) return false;
+    if (financialData?.settings?.isProfileComplete) return true;
+    
+    // Ignore default values so progress starts at 0%
+    if (f === 'firstName' && form[f] === (currentUser?.name || '')) return false;
+    if (f === 'country' && form[f] === 'Kuwait') return false;
+    if (f === 'currency' && form[f] === 'dinars') return false;
+    if (f === 'age' && form[f] === 30) return false;
+    if (f === 'retirementAge' && form[f] === 60) return false;
+    if (f === 'investReturn' && form[f] === 9.5) return false;
+    
+    return true;
+  }).length;
   const pct = Math.round((pfilled / reqFields.length) * 100);
 
   // Slider with live tooltip
@@ -247,15 +291,44 @@ export default function SettingsProfile() {
           {/* Identity */}
           <div className="glass-panel" style={{ padding: '1.5rem' }}>
              <h4 style={{ color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '1rem', borderBottom: '1px solid var(--border)', paddingBottom: '0.5rem' }}>
-               {isEn ? 'Identity' : 'الهوية'}
+               {isEn ? 'Identity & Preferences' : 'الهوية والتفضيلات'}
              </h4>
              <div style={{ marginBottom: '1rem' }}>
                <label className="form-label">{isEn ? 'First and Last Name' : 'الاسم الأول والأخير'}</label>
-               <input className="input-field" type="text" placeholder={isEn ? "e.g. Mohammed" : "مثال : محمد"} value={form.firstName} onChange={e => setSettings('firstName', e.target.value)} />
+               <input className="input-field" type="text" value={currentUser?.name || ''} disabled style={{ background: 'var(--glass-bg, #f1f5f9)', opacity: 0.7 }} />
              </div>
-             <div>
+             <div style={{ marginBottom: '1.5rem' }}>
                <label className="form-label">{isEn ? 'Favorite charity' : 'الجمعية الخيرية المفضلة'}</label>
-               <input className="input-field" type="text" placeholder={isEn ? "e.g. Direct-aid" : "مثال : العون المباشر"} value={form.charity} onChange={e => setSettings('charity', e.target.value)} />
+               <input className="input-field" type="text" placeholder={isEn ? "e.g. Direct-aid" : "مثال : العون المباشر"} value={form.charity} onChange={e => setSettings('charity', e.target.value.replace(/[^a-zA-Z\u0600-\u06FF\s-]/g, ''))} />
+             </div>
+             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '1rem', background: 'var(--bg-input)', borderRadius: '12px', border: '1px solid var(--border)' }}>
+               <div>
+                 <div style={{ fontSize: '0.95rem', fontWeight: 'bold', color: 'var(--text-primary)' }}>{isEn ? 'Push Notifications' : 'إشعارات المتصفح'}</div>
+                 <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{isEn ? 'Receive price alerts when not active' : 'تلقي تنبيهات الأسعار حتى عند إغلاق التطبيق'}</div>
+               </div>
+               <label style={{ position: 'relative', display: 'inline-block', width: '50px', height: '28px' }}>
+                 <input 
+                   type="checkbox" 
+                   checked={form.enablePushNotifications !== false} 
+                   onChange={e => {
+                     setSettings('enablePushNotifications', e.target.checked);
+                     if (e.target.checked && 'Notification' in window) {
+                       Notification.requestPermission();
+                     }
+                   }} 
+                   style={{ opacity: 0, width: 0, height: 0 }} 
+                 />
+                 <span style={{
+                   position: 'absolute', cursor: 'pointer', top: 0, left: 0, right: 0, bottom: 0,
+                   backgroundColor: form.enablePushNotifications !== false ? 'var(--accent-make)' : 'var(--text-muted)',
+                   transition: '.4s', borderRadius: '34px'
+                 }}>
+                   <span style={{
+                     position: 'absolute', content: '""', height: '20px', width: '20px', left: form.enablePushNotifications !== false ? (isEn ? '26px' : '4px') : (isEn ? '4px' : '26px'), bottom: '4px',
+                     backgroundColor: 'white', transition: '.4s', borderRadius: '50%'
+                   }}></span>
+                 </span>
+               </label>
              </div>
           </div>
 
@@ -295,7 +368,7 @@ export default function SettingsProfile() {
                </div>
              </div>
              <div>
-               <label className="form-label">{isEn ? 'FX rate (1 Local = X USD)' : 'سعر الصرف (قيمة وحدتك مقابل الدولار)'}</label>
+               <label className="form-label">{isEn ? 'FX rate (1 Local = X USD)' : 'سعر الصرف (قيمة عملتك مقابل الدولار)'}</label>
                <div style={{ position: 'relative' }}>
                  <input className="input-field" type="number" min="0" step="0.01" value={form.fxRate || ''} disabled style={{ background: 'var(--glass-bg, #f1f5f9)', opacity: 0.7 }} />
                  {isFxLoading && <span style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)' }}>⏳</span>}
@@ -462,19 +535,23 @@ export default function SettingsProfile() {
 
         {/* Action Buttons */}
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', justifyContent: isEn ? 'flex-start' : 'flex-end', alignItems: 'center' }}>
-           <button className="btn-primary" onClick={handleSave} style={{ padding: '0.8rem 2rem', fontSize: '1.1rem' }}>
-             ✓ {isEn ? 'Save Profile' : 'حفظ البيانات والمتابعة'}
+           <button className="btn-primary" onClick={handleSave} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.8rem 2rem', fontSize: '1.1rem' }}>
+             <Check size={18} /> {isEn ? 'Save Profile' : 'حفظ البيانات والمتابعة'}
            </button>
            
            <div style={{ width: '1px', height: '40px', background: 'var(--border)', margin: '0 0.5rem' }}></div>
            
            <button className="btn-secondary" onClick={handleExportData} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.8rem 1.5rem', background: 'rgba(99,179,237,0.1)', color: 'var(--accent-protect)', border: '1px solid rgba(99,179,237,0.3)' }}>
-             💾 {isEn ? 'Backup Data' : 'تصدير نسخة احتياطية'}
+             <Save size={18} /> {isEn ? 'Backup Data' : 'تصدير نسخة احتياطية'}
            </button>
            <label style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.8rem 1.5rem', background: 'rgba(246,173,85,0.1)', color: 'var(--accent-make)', border: '1px solid rgba(246,173,85,0.3)', borderRadius: '12px', fontWeight: 'bold', transition: '0.2s' }}>
-             📂 {isEn ? 'Restore Backup' : 'استعادة بيانات سابقة'}
+             <FolderUp size={18} /> {isEn ? 'Restore Backup' : 'استعادة بيانات سابقة'}
              <input type="file" accept=".json" onChange={handleImportData} style={{ display: 'none' }} />
            </label>
+           
+           <button className="btn-secondary" onClick={() => window.location.reload()} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.8rem 1.5rem', background: 'rgba(244,63,94,0.1)', color: 'var(--danger)', border: '1px solid rgba(244,63,94,0.3)' }}>
+             <RefreshCw size={18} /> {isEn ? 'Force Sync UI' : 'تحديث الواجهة'}
+           </button>
         </div>
 
       </div>

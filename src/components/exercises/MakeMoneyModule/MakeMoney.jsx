@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useFinanceData } from '../../../context/FinanceContext';
 import { useLanguage } from '../../../context/LanguageContext';
-import { useToast } from '../../../context/ToastContext';
-import { formatCurrency, formatPct, formatNum } from '../../../utils/financeMath';
+import { 
+  Briefcase, TrendingUp, AlertTriangle, Home, Target, Clock, 
+  BadgeDollarSign, Coffee, Car, Info, Save, MessageCircle, X, CheckCircle
+} from 'lucide-react';
 
 export default function MakeMoney() {
   const { financialData, updateExerciseData } = useFinanceData();
@@ -139,7 +141,9 @@ export default function MakeMoney() {
         </div>
 
         <div style={{ padding: '1.5rem', marginTop: '1.5rem', borderTop: '1px solid var(--border)' }}>
-          <h3 style={{ fontSize: '1.2rem', marginBottom: '1rem', color: 'var(--text-primary)' }}>💸 {isEn ? 'Transaction History' : 'سجل العمليات'}</h3>
+          <h3 style={{ fontSize: '1.2rem', marginBottom: '1rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <BadgeDollarSign size={20} /> {isEn ? 'Transaction History' : 'سجل العمليات'}
+          </h3>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
             {journal.length === 0 && <div style={{ textAlign: 'center', color: 'var(--text-muted)' }}>{isEn ? 'No transactions yet.' : 'لا توجد عمليات بعد.'}</div>}
             {journal.map(j => (
@@ -151,7 +155,9 @@ export default function MakeMoney() {
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
                   <span style={{ color: 'var(--text-muted)', fontSize: '0.8rem' }}>{j.date}</span>
-                  <button aria-label={isEn ? 'Remove trade' : 'إزالة'} onClick={() => removeTrade(j.id)} style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}>×</button>
+                  <button aria-label={isEn ? 'Remove trade' : 'إزالة'} onClick={() => removeTrade(j.id)} style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
+                    <X size={16} />
+                  </button>
                 </div>
               </div>
             ))}
@@ -173,7 +179,7 @@ export default function MakeMoney() {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
         <div style={{ background: 'var(--accent-make-dim)', borderRadius: 'var(--radius)', padding: '1rem 1.5rem', display: 'flex', gap: '1rem' }}>
-          <div style={{ fontSize: '1.5rem' }}>💬</div>
+          <MessageCircle size={32} color="var(--accent-make)" style={{ flexShrink: 0 }} />
           <div>
             <div style={{ fontStyle: 'italic', color: 'var(--text-secondary)' }}>{isEn ? '"Small daily savings can lead to a fortune later in life. It all adds up. The earlier you start, the better — but it\'s never too late."' : '"المدخرات اليومية الصغيرة تصنع ثروات طائلة لاحقاً. كل فلس يهم. كلما بدأت أبكر كان أفضل."'}</div>
             <div style={{ fontSize: '0.75rem', fontFamily: 'var(--font-mono)', color: 'var(--text-muted)', marginTop: '0.25rem' }}>{isEn ? '— Course Principle · Time Value of Money' : '— القاعدة الذهبية · القيمة الزمنية للمال'}</div>
@@ -182,7 +188,7 @@ export default function MakeMoney() {
 
         {/* T1 */}
         <div className="glass-panel" style={{ padding: '1.5rem', borderLeft: '3px solid var(--accent-make)' }}>
-          <h4 style={{ fontSize: '1.1rem', marginBottom: '0.5rem' }}>☕ {isEn ? 'Example 1 — Daily Habit Savings' : 'المثال 1 — مدخرات العادات اليومية (قهوة، سجائر)'}</h4>
+          <h4 style={{ fontSize: '1.1rem', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Coffee size={18} /> {isEn ? 'Example 1 — Daily Habit Savings' : 'المثال 1 — مدخرات العادات اليومية (قهوة، سجائر)'}</h4>
           <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '1.5rem' }}>{isEn ? 'How much will you save by eliminating one daily expense and investing it instead?' : 'كم ستوفر وتجني إذا تخليت عن عادة يومية واحدة واستثمرت قيمتها؟'}</div>
           
           <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: '1rem' }}>
@@ -203,7 +209,7 @@ export default function MakeMoney() {
             
             <div style={{ background: 'rgba(246,173,85,0.08)', border: '1px solid rgba(246,173,85,0.25)', borderRadius: 'var(--radius)', padding: '1.5rem', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
               <div className="tooltip-container" style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
-                {isEn ? 'Future Value 💡' : 'القيمة المستقبلية لامتناعك 💡'}
+                <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>{isEn ? 'Future Value' : 'القيمة المستقبلية لامتناعك'} <Info size={14} /></span>
                 <div className="tooltip-text">{isEn ? 'The final amount generated from your invested daily savings combined with compound interest.' : 'المبلغ النهائي الناتج من استثمار قيمة العادة اليومية لسنوات مع الفائدة المركبة.'}</div>
               </div>
               <div style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', fontWeight: 'bold', color: 'var(--accent-make)' }}>{formatCurrency(t1FV, currency)}</div>
@@ -217,7 +223,7 @@ export default function MakeMoney() {
 
         {/* T2 */}
         <div className="glass-panel" style={{ padding: '1.5rem', borderLeft: '3px solid var(--accent-make)' }}>
-          <h4 style={{ fontSize: '1.1rem', marginBottom: '0.5rem' }}>🚗 {isEn ? 'Example 2 — Opportunity Cost' : 'المثال 2 — التكلفة البديلة لمشترياتك'}</h4>
+          <h4 style={{ fontSize: '1.1rem', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Car size={18} /> {isEn ? 'Example 2 — Opportunity Cost' : 'المثال 2 — التكلفة البديلة لمشترياتك'}</h4>
           <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '1.5rem' }}>{isEn ? 'What is that expensive purchase REALLY costing you if you invested the money instead?' : 'كم تكلفك مشترياتك حقاً لو استثمرت قيمتها بدلاً من الصرف؟'}</div>
           
           <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: '1rem' }}>
@@ -234,7 +240,7 @@ export default function MakeMoney() {
             
             <div style={{ background: 'rgba(246,173,85,0.08)', borderRadius: 'var(--radius)', padding: '1.5rem' }}>
               <div className="tooltip-container" style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
-                {isEn ? 'Future Value if Invested 💡' : 'قيمته المستقبلية لو استثمرته 💡'}
+                <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>{isEn ? 'Future Value if Invested' : 'قيمته المستقبلية لو استثمرته'} <Info size={14} /></span>
                 <div className="tooltip-text">{isEn ? 'The amount you gave up obtaining by choosing to buy this item instead of investing the cash.' : 'الثروة التي كان يمكنك الوصول إليها لو قمت باستثمار مال الغرض بدلاً من شرائه (Opportunity Cost).'}</div>
               </div>
               <div style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', fontWeight: 'bold', color: 'var(--accent-make)' }}>{formatCurrency(t2FV, currency)}</div>
@@ -247,7 +253,7 @@ export default function MakeMoney() {
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
           <div className="glass-panel" style={{ padding: '1.5rem', borderLeft: '3px solid var(--accent-make)' }}>
             <h4 className="tooltip-container" style={{ fontSize: '1rem', marginBottom: '0.5rem', color: 'var(--text-primary)' }}>
-              ✕ {isEn ? 'The Rule of 72 💡' : 'قاعدة الـ 72 لمضاعفة المال 💡'}
+              <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}><X size={16} /> {isEn ? 'The Rule of 72' : 'قاعدة الـ 72 لمضاعفة المال'} <Info size={14} /></span>
               <div className="tooltip-text">{isEn ? 'Rule of 72: A quick mathematical shortcut. Divide 72 by your expected annual return rate, and you get the approximate number of years it takes for your investment to double.' : 'قاعدة 72: اختصار رياضي لحساب سرعة مضاعفة المال. بقسمة الرقم 72 على نسبة الأرباح السنوية، ستحصل على عدد السنوات اللازمة ليتضاعف مبلغك الاستثماري مرتين.'}</div>
             </h4>
             <div style={{ marginBottom: '1rem', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{isEn ? 'Years to double your money.' : 'سنوات اللازمة ليضاعف استثمارك الحالي نفسه.'}</div>
@@ -256,7 +262,7 @@ export default function MakeMoney() {
           </div>
           
           <div className="glass-panel" style={{ padding: '1.5rem', borderLeft: '3px solid var(--accent-make)' }}>
-            <h4 style={{ fontSize: '1rem', marginBottom: '0.5rem' }}>🏠 {isEn ? 'The True Cost of Renting' : 'الكلفة الحقيقية للإيجار'}</h4>
+            <h4 style={{ fontSize: '1rem', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Home size={18} /> {isEn ? 'The True Cost of Renting' : 'الكلفة الحقيقية للإيجار'}</h4>
             <div style={{ marginBottom: '1rem', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{isEn ? 'Opportunity cost of throwing away rent over 30 years.' : 'قيمة الإيجار الضائعة كفرصة استثمار خلال 30 سنة.'}</div>
             <input type="number" min="0" value={t6Args.rent === 0 ? '' : t6Args.rent} onChange={e=>setT6Args({...t6Args, rent: Number(e.target.value)})} style={{ width:'100%', padding:'0.5rem', background:'var(--bg-input)', border:'1px solid var(--border)', borderRadius:'var(--radius-sm)', color:'var(--text-primary)' }}/>
             <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.8rem', fontWeight: 'bold', color: 'var(--accent-make)', marginTop: '0.5rem' }}>{formatCurrency(t6FV, currency)}</div>
@@ -437,7 +443,7 @@ export default function MakeMoney() {
         {/* FI TRACKER */}
         <div className="glass-panel" style={{ padding: '1.5rem', borderLeft: '3px solid var(--accent-save)', background: 'linear-gradient(135deg, rgba(62,207,142,0.05), transparent)' }}>
           <h3 className="tooltip-container" style={{ fontSize: '1.2rem', marginBottom: '0.5rem', color: 'var(--text-primary)' }}>
-            🏁 {isEn ? 'Your Financial Independence (FI) Number & SWR 💡' : 'رقم حريتك واستقلالك المالي (FI) ومعيار السحب الآمن 💡'}
+            <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><Flag size={20} /> {isEn ? 'Your Financial Independence (FI) Number & SWR' : 'رقم حريتك واستقلالك المالي (FI) ومعيار السحب الآمن'} <Info size={16} /></span>
             <div className="tooltip-text">{isEn ? 'Calculated utilizing the 4% Safe Withdrawal Rate (SWR) rule: Annual Expenses × 25 gives you the nest egg you need to withdraw 4% annually without depleting the principal.' : 'محسوب بناءً على معيار السحب الآمن 4% (SWR): بضرب مصاريفك السنوية بـ 25، تحصل على رأس المال اللازم لتتمكن من سحب 4% سنوياً للأبد دون أن ينفد.'}</div>
           </h3>
           <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '1.5rem' }}>{isEn ? 'Reaching this means work is optional forever.' : 'حين تبلغ هذا الرقم، يصبح العمل اختيارياً وتمتلك كامل وقتك.'}</div>
@@ -459,13 +465,13 @@ export default function MakeMoney() {
           <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: '2rem' }}>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1.5rem' }}>
-                <h3 style={{ fontSize: '1.2rem', color: 'var(--text-primary)', margin: 0 }}>📈 {isEn ? 'Compound Interest Calculator' : 'حاسبة الفائدة المركبة الذكية'}</h3>
-                <button onClick={() => setExcelTip(isEn ? 'Starting 10 years earlier can save you half the savings effort later thanks to the superpower of compound interest.' : 'البدء مبكراً بـ 10 سنوات قد يوفر عليك نصف مجهود الادخار لاحقاً بفضل القوة الخارقة للفائدة المركبة والتراكم الأسي.')} style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: '1.2rem' }} title={isEn ? "Excel Tip" : "نصيحة الإكسل"} aria-label={isEn ? "Show tip" : "عرض النصيحة"}>💡</button>
+                <h3 style={{ fontSize: '1.2rem', color: 'var(--text-primary)', margin: 0, display: 'flex', alignItems: 'center', gap: '0.5rem' }}><TrendingUp size={20} /> {isEn ? 'Compound Interest Calculator' : 'حاسبة الفائدة المركبة الذكية'}</h3>
+                <button onClick={() => setExcelTip(isEn ? 'Starting 10 years earlier can save you half the savings effort later thanks to the superpower of compound interest.' : 'البدء مبكراً بـ 10 سنوات قد يوفر عليك نصف مجهود الادخار لاحقاً بفضل القوة الخارقة للفائدة المركبة والتراكم الأسي.')} style={{ background: 'transparent', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center' }} title={isEn ? "Excel Tip" : "نصيحة الإكسل"} aria-label={isEn ? "Show tip" : "عرض النصيحة"}><Info size={20} className="text-accent-make" /></button>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                 <div>
                   <label className="tooltip-container" style={{ fontSize:'0.8rem', color:'var(--text-muted)' }}>
-                    {isEn ? 'Starting Principal (Current Savings) 💡' : 'المبلغ الحالي (رأس المال) 💡'}
+                    <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>{isEn ? 'Starting Principal (Current Savings)' : 'المبلغ الحالي (رأس المال)'} <Info size={14} /></span>
                     <div className="tooltip-text">{isEn ? 'The amount of money you already have invested right now.' : 'الأموال المتوفرة للاستثمار حالياً لتبدأ بها.'}</div>
                   </label>
                   <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
@@ -476,11 +482,11 @@ export default function MakeMoney() {
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
                     <label className="tooltip-container" style={{ fontSize:'0.8rem', color:'var(--text-muted)', margin: 0 }}>
-                      {isEn ? 'Monthly Contribution (The Wealth Engine) 💡' : 'الادخار الشهري المستمر (المحرك الأساسي للثروة) 💡'}
+                      <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>{isEn ? 'Monthly Contribution (The Wealth Engine)' : 'الادخار الشهري المستمر (المحرك الأساسي للثروة)'} <Info size={14} /></span>
                       <div className="tooltip-text">{isEn ? 'The fixed amount you plan to add to the account every month.' : 'المبلغ الثابت الذي تلتزم بإيداعه في المحفظة الاستثمارية كل شهر بانتظام.'}</div>
                     </label>
                     <button onClick={handleReverseCalc} style={{ background: 'var(--accent-make)', color: '#0a0b0f', border: 'none', padding: '2px 8px', borderRadius: '12px', fontSize: '0.7rem', cursor: 'pointer', fontWeight: 'bold' }}>
-                      🎯 {isEn ? 'Calculate for me' : 'احسب لي كم أدخر؟'}
+                      <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}><Target size={14} /> {isEn ? 'Calculate for me' : 'احسب لي كم أدخر؟'}</span>
                     </button>
                   </div>
                   <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
@@ -490,7 +496,7 @@ export default function MakeMoney() {
                 </div>
                 <div>
                   <label className="tooltip-container" style={{ fontSize:'0.8rem', color:'var(--text-muted)' }}>
-                    {isEn ? 'Annual Return (%) 💡' : 'عائد الاستثمار السنوي (%) 💡'}
+                    <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>{isEn ? 'Annual Return (%)' : 'عائد الاستثمار السنوي (%)'} <Info size={14} /></span>
                     <div className="tooltip-text">{isEn ? 'Estimated average annual growth rate. Historical stock market returns hover around 7-10%.' : 'متوسط نمو الأرباح السنوي. تاريخياً أسواق الأسهم الواسعة تحقق بين 7-10% سنوياً.'}</div>
                   </label>
                   <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
@@ -501,7 +507,7 @@ export default function MakeMoney() {
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(255,255,255,0.05)', padding: '0.75rem', borderRadius: 'var(--radius-sm)', marginBottom: '1rem', border: '1px solid rgba(255,255,255,0.1)' }}>
                     <label className="tooltip-container" style={{ fontSize:'0.85rem', color:'var(--text-primary)', margin: 0, fontWeight: 'bold' }}>
-                      {isEn ? 'Reinvest Dividends 💡' : 'إعادة استثمار الأرباح وتراكمها 💡'}
+                      <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>{isEn ? 'Reinvest Dividends' : 'إعادة استثمار الأرباح وتراكمها'} <Info size={14} /></span>
                       <div className="tooltip-text">{isEn ? 'Turn this off to see what happens if you withdraw your profits instead of reinvesting them.' : 'أطفئ هذا الخيار لترى أثر سحب الأرباح وعدم تركها تتراكم (الفائدة البسيطة مقابل المركبة).'}</div>
                     </label>
                     <label className="switch" style={{ position: 'relative', display: 'inline-block', width: '40px', height: '22px' }}>
@@ -551,14 +557,14 @@ export default function MakeMoney() {
                  </div>
 
                  <button onClick={() => setScenarioA({ fv: rawFV, invested, interest, chartData, name: isEn ? 'Saved Scenario A' : 'السيناريو المحفوظ' })} className="btn btn-secondary" style={{ marginTop: '1.5rem', width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '0.5rem' }}>
-                    💾 {isEn ? 'Save Scenario for Comparison (+)' : 'احفظ كسيناريو للمقارنة (+)'}
+                    <Save size={18} /> {isEn ? 'Save Scenario for Comparison (+)' : 'احفظ كسيناريو للمقارنة (+)'}
                  </button>
 
                  {scenarioA && (
                    <div className="animate-fade-in-up" style={{ background: 'rgba(255,255,255,0.05)', border: '1px dashed var(--accent-save)', borderRadius: 'var(--radius)', padding: '1rem', marginTop: '1.5rem' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-                        <h4 style={{ color: 'var(--text-primary)', fontSize: '0.9rem' }}>⚖️ {isEn ? 'Scenario Comparison' : 'مقارنة السيناريوهات'}</h4>
-                        <button aria-label="Close scenario" onClick={() => setScenarioA(null)} style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}>❌</button>
+                        <h4 style={{ color: 'var(--text-primary)', fontSize: '0.9rem', display: 'flex', alignItems: 'center', gap: '6px' }}><Scale size={16} /> {isEn ? 'Scenario Comparison' : 'مقارنة السيناريوهات'}</h4>
+                        <button aria-label="Close scenario" onClick={() => setScenarioA(null)} style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', display: 'flex', alignItems: 'center' }}><X size={16} /></button>
                       </div>
                       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
                          <div style={{ padding: '0.75rem', background: 'rgba(255,255,255,0.02)', borderRadius: '8px' }}>
@@ -585,7 +591,7 @@ export default function MakeMoney() {
               {ciArgs.years > 1 && costOfWaiting1 > 0 && (
                 <div style={{ background: 'rgba(248,113,113,0.05)', borderRadius: 'var(--radius)', border: '1px dashed rgba(248,113,113,0.4)', padding: '1rem', marginTop: '1.5rem' }}>
                    <div style={{ fontSize: '0.8rem', textTransform: 'uppercase', color: 'var(--danger)', fontWeight: 'bold', marginBottom: '0.75rem' }}>
-                     ⚠️ {isEn ? 'The Cost of Waiting (Decision Lab)' : 'تكلفة التأجيل (مختبر القرارات)'}
+                     <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><AlertTriangle size={18} /> {isEn ? 'The Cost of Waiting (Decision Lab)' : 'تكلفة التأجيل (مختبر القرارات)'}</span>
                    </div>
                    
                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
@@ -611,7 +617,7 @@ export default function MakeMoney() {
               {/* AGE 25 BENCHMARK */}
               <div style={{ background: 'rgba(62,207,142,0.05)', borderRadius: 'var(--radius)', border: '1px dashed rgba(62,207,142,0.4)', padding: '1rem' }}>
                  <div className="tooltip-container" style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-secondary)', fontWeight: 'bold' }}>
-                   🌟 {isEn ? 'Benchmark: Starting at Age 25 💡' : 'علامة مرجعية: لو بدأت في سن الـ 25 💡'}
+                   <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}><Star size={14} /> {isEn ? 'Benchmark: Starting at Age 25' : 'علامة مرجعية: لو بدأت في سن الـ 25'} <Info size={14} /></span>
                    <div className="tooltip-text">{isEn ? 'This shows the massive difference in compound interest if you had started investing at age 25.' : 'هذا الرقم يوضح الفارق الهائل الذي تصنعه الفائدة المركبة لو أنك بدأت مبكراً في سن الخامسة والعشرين.'}</div>
                  </div>
                  <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--accent-save)', marginTop: '0.5rem' }}>{formatCurrency(rawFV25, currency)}</div>
@@ -678,8 +684,8 @@ export default function MakeMoney() {
     return (
       <div className="glass-panel" style={{ padding: '2rem', borderLeft: '3px solid var(--danger)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
-          <h3 style={{ fontSize: '1.2rem', color: 'var(--text-primary)', margin: 0 }}>⚠️ {isEn ? 'The Graveyard of Fees (Mutual Funds vs ETFs)' : 'مقبرة الرسوم (صناديق الاستثمار المشتركة ضد ETF)'}</h3>
-          <button onClick={() => setExcelTip(isEn ? 'An extra 2% fee seems small today, but it will confiscate half your future wealth. Always invest in low-cost index funds (ETFs).' : 'رسوم 2% إضافية تبدو صغيرة اليوم، لكنها ستصادر نصف ثروتك المستقبلية. استثمر في صناديق المؤشرات المنخفضة التكلفة (ETFs).')} style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: '1.2rem' }} title={isEn ? "Excel Tip" : "نصيحة الإكسل"} aria-label={isEn ? "Show tip" : "عرض النصيحة"}>💡</button>
+          <h3 style={{ fontSize: '1.2rem', color: 'var(--text-primary)', margin: 0, display: 'flex', alignItems: 'center', gap: '0.5rem' }}><AlertTriangle size={20} /> {isEn ? 'The Graveyard of Fees (Mutual Funds vs ETFs)' : 'مقبرة الرسوم (صناديق الاستثمار المشتركة ضد ETF)'}</h3>
+          <button onClick={() => setExcelTip(isEn ? 'An extra 2% fee seems small today, but it will confiscate half your future wealth. Always invest in low-cost index funds (ETFs).' : 'رسوم 2% إضافية تبدو صغيرة اليوم، لكنها ستصادر نصف ثروتك المستقبلية. استثمر في صناديق المؤشرات المنخفضة التكلفة (ETFs).')} style={{ background: 'transparent', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center' }} title={isEn ? "Excel Tip" : "نصيحة الإكسل"} aria-label={isEn ? "Show tip" : "عرض النصيحة"}><Info size={20} className="text-accent-make" /></button>
         </div>
         <div style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginBottom: '2rem', lineHeight: 1.5 }}>{isEn ? 'A simple 2.5% fee doesn\'t sound like much, but thanks to compound interest, it eats more than half your potential wealth. Look at the destruction below.' : 'رسوم 2.5% من مدير الثروات تبدو قليلة وظاهرها غير مؤذٍ، لكن لولا الفائدة المركبة التي ستجعلها تبتلع نصف ثروتك على المدى الطويل.'}</div>
 
@@ -702,7 +708,7 @@ export default function MakeMoney() {
               <div style={{ fontWeight: 'bold', color: 'var(--danger)', fontSize: '1.25rem' }}>{formatCurrency(fvMF, currency)}</div>
             </div>
             <div style={{ marginTop: '2rem' }}>
-              <div style={{ fontSize: '0.85rem', color: 'var(--danger)', textTransform: 'uppercase', fontWeight: 'bold' }}>💸 {isEn ? 'Amount Destroyed by Fees' : 'الثروة التي دمرتها واختطفتها الرسوم'}</div>
+              <div style={{ fontSize: '0.85rem', color: 'var(--danger)', textTransform: 'uppercase', fontWeight: 'bold' }}><span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><BadgeDollarSign size={18} /> {isEn ? 'Amount Destroyed by Fees' : 'الثروة التي دمرتها واختطفتها الرسوم'}</span></div>
               <div style={{ fontFamily: 'var(--font-display)', fontSize: '2.5rem', fontWeight: 'bold', color: 'var(--danger)', whiteSpace: 'nowrap' }}>{formatCurrency(lost, currency)}</div>
               <div style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginTop: '0.5rem' }}>{isEn ? `You lost ${formatPct(pctLost)} of your potential wealth to management fees.` : `لقد قمت بإهداء ${formatPct(pctLost)} من ثروتك المستقبلية لمدير الصندوق ليفرح بها.`}</div>
             </div>
@@ -727,8 +733,8 @@ export default function MakeMoney() {
     return (
       <div className="glass-panel" style={{ padding: '2rem', borderLeft: '3px solid var(--accent-make)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
-          <h3 style={{ fontSize: '1.2rem', color: 'var(--text-primary)', margin: 0 }}>🏠 {isEn ? 'Mortgage Calculator' : 'حاسبة الرهن العقاري وتكلفة الديون'}</h3>
-          <button onClick={() => setExcelTip(isEn ? 'Never let the bank fool you with a low variable rate at first. Always stress-test the worst-case scenario and ensure your mortgage is under 30% of your income.' : 'لا تدع البنك يخدعك بالفائدة المتغيرة المنخفضة في البداية. احسب دائماً السيناريو الأسوأ وتأكد أن قسطك العقاري لا يتجاوز 30% من دخلك.')} style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: '1.2rem' }} title={isEn ? "Excel Tip" : "نصيحة الإكسل"} aria-label={isEn ? "Show tip" : "عرض النصيحة"}>💡</button>
+          <h3 style={{ fontSize: '1.2rem', color: 'var(--text-primary)', margin: 0, display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Home size={20} /> {isEn ? 'Mortgage Calculator' : 'حاسبة الرهن العقاري وتكلفة الديون'}</h3>
+          <button onClick={() => setExcelTip(isEn ? 'Never let the bank fool you with a low variable rate at first. Always stress-test the worst-case scenario and ensure your mortgage is under 30% of your income.' : 'لا تدع البنك يخدعك بالفائدة المتغيرة المنخفضة في البداية. احسب دائماً السيناريو الأسوأ وتأكد أن قسطك العقاري لا يتجاوز 30% من دخلك.')} style={{ background: 'transparent', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center' }} title={isEn ? "Excel Tip" : "نصيحة الإكسل"} aria-label={isEn ? "Show tip" : "عرض النصيحة"}><Info size={20} className="text-accent-make" /></button>
         </div>
         <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '2rem' }}>{isEn ? 'Never let your mortgage exceed 2× your pre-tax income. See exactly what the bank takes.' : 'قارن تكلفة الفائدة الحقيقية بين القرض الثابت والمتغير والمخاطر المخفية.'}</div>
         
@@ -742,13 +748,13 @@ export default function MakeMoney() {
           
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
             <div style={{ background: 'rgba(62,207,142,0.05)', border: '1px solid rgba(62,207,142,0.3)', borderRadius: 'var(--radius)', padding: '1.5rem' }}>
-              <div style={{ color: 'var(--accent-save)', fontWeight: 'bold', marginBottom: '0.5rem' }}>✅ {isEn ? 'Fixed Rate Mortgage' : 'التمويل بنسبة ثابتة'}</div>
+              <div style={{ color: 'var(--accent-save)', fontWeight: 'bold', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '6px' }}><CheckCircle size={18} /> {isEn ? 'Fixed Rate Mortgage' : 'التمويل بنسبة ثابتة'}</div>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.25rem' }}><span style={{ color: 'var(--text-secondary)'}}>{isEn?'Monthly':'القسط الشهري'}:</span><strong style={{ color:'var(--accent-save)'}}>{formatCurrency(pmtFixed, currency)}</strong></div>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.25rem' }}><span style={{ color: 'var(--text-secondary)'}}>{isEn?'Total Interest':'إجمالي أرباح البنك'}:</span><strong style={{ color:'var(--danger)'}}>{formatCurrency(intFixed, currency)}</strong></div>
             </div>
             
             <div style={{ background: 'rgba(252,129,129,0.05)', border: '1px solid rgba(252,129,129,0.3)', borderRadius: 'var(--radius)', padding: '1.5rem' }}>
-              <div style={{ color: 'var(--danger)', fontWeight: 'bold', marginBottom: '0.5rem' }}>⚠️ {isEn ? 'Variable Rate Nightmare' : 'كابوس الفائدة المتغيرة'}</div>
+              <div style={{ color: 'var(--danger)', fontWeight: 'bold', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '6px' }}><AlertTriangle size={18} /> {isEn ? 'Variable Rate Nightmare' : 'كابوس الفائدة المتغيرة'}</div>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.25rem' }}><span style={{ color: 'var(--text-secondary)'}}>{isEn?'Monthly':'القسط الشهري'}:</span><strong style={{ color:'var(--danger)'}}>{formatCurrency(pmtVar, currency)}</strong></div>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.25rem' }}><span style={{ color: 'var(--text-secondary)'}}>{isEn?'Total Interest':'إجمالي أرباح البنك'}:</span><strong style={{ color:'var(--danger)'}}>{formatCurrency(intVar, currency)}</strong></div>
             </div>
@@ -778,8 +784,8 @@ export default function MakeMoney() {
       <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
         <div style={{ background: 'linear-gradient(135deg, rgba(183,148,244,0.08), rgba(99,179,237,0.06))', padding: '1.5rem', borderRadius: 'var(--radius)', border: '1px solid rgba(183,148,244,0.2)' }}>
            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
-             <h3 style={{ fontSize: '1.2rem', color: 'var(--text-primary)', margin: 0 }}>🎯 {isEn ? 'Retirement Nest Egg Strategy' : 'استراتيجية التقاعد (Nest Egg)'}</h3>
-             <button onClick={() => setExcelTip(isEn ? 'The 300 Rule is just the beginning. Ensure your annual withdrawal rate does not exceed 4% to ensure your money never runs out.' : 'قاعدة الـ 300 هي مجرد بداية. تأكد من أن نسبة سحبك السنوي من ثروتك في التقاعد لا تتجاوز 4% لضمان عدم نفاذ المال أبداً (معيار السحب الآمن).')} style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: '1.2rem' }} title={isEn ? "Excel Tip" : "نصيحة الإكسل"} aria-label={isEn ? "Show tip" : "عرض النصيحة"}>💡</button>
+             <h3 style={{ fontSize: '1.2rem', color: 'var(--text-primary)', margin: 0, display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Target size={20} /> {isEn ? 'Retirement Nest Egg Strategy' : 'استراتيجية التقاعد (Nest Egg)'}</h3>
+             <button onClick={() => setExcelTip(isEn ? 'The 300 Rule is just the beginning. Ensure your annual withdrawal rate does not exceed 4% to ensure your money never runs out.' : 'قاعدة الـ 300 هي مجرد بداية. تأكد من أن نسبة سحبك السنوي من ثروتك في التقاعد لا تتجاوز 4% لضمان عدم نفاذ المال أبداً (معيار السحب الآمن).')} style={{ background: 'transparent', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center' }} title={isEn ? "Excel Tip" : "نصيحة الإكسل"} aria-label={isEn ? "Show tip" : "عرض النصيحة"}><Info size={20} className="text-accent-make" /></button>
            </div>
            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem', marginTop: '1.5rem' }}>
              
@@ -793,7 +799,7 @@ export default function MakeMoney() {
              <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                <div style={{ background: 'var(--bg-card)', borderRadius: 'var(--radius-sm)', padding: '1rem', border: '1px solid var(--border)', textAlign: 'center' }}>
                   <div className="tooltip-container" style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
-                    {isEn ? 'Nest Egg Needed (300× Rule) 💡' : 'الثروة المستهدفة للتقاعد (قاعدة الـ 300) 💡'}
+                    <span style={{ display: 'flex', alignItems: 'center', gap: '4px', justifyContent: 'center' }}>{isEn ? 'Nest Egg Needed (300× Rule)' : 'الثروة المستهدفة للتقاعد (قاعدة الـ 300)'} <Info size={14} /></span>
                     <div className="tooltip-text">{isEn ? 'Multiply your monthly retirement expenses by 300. This is the estimated total capital you need to retire safely.' : 'اضرب مصروفك الشهري الذي ترغب به في التقاعد بـ 300 لتحصل على رأس المال التقريبي الكافي لتعيش على عوائده.'}</div>
                   </div>
                   <div style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', fontWeight: 'bold', color: 'var(--text-primary)' }}>{formatCurrency(nestEgg, currency)}</div>
@@ -823,7 +829,7 @@ export default function MakeMoney() {
 
         <div className="glass-panel" style={{ padding: '2rem', borderLeft: '3px solid var(--accent-protect)' }}>
            <h4 className="tooltip-container" style={{ fontSize: '1.1rem', marginBottom: '1rem', color: 'var(--text-primary)' }}>
-             📊 {isEn ? 'Portfolio Allocation (110 Minus Age) 💡' : 'توزيع المحفظة (قاعدة 110 ناقص عمرك) 💡'}
+             <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><TrendingUp size={20} /> {isEn ? 'Portfolio Allocation (110 Minus Age)' : 'توزيع المحفظة (قاعدة 110 ناقص عمرك)'} <Info size={16} /></span>
              <div className="tooltip-text">{isEn ? 'A rule of thumb for asset allocation. 110 minus your age is the percentage of your portfolio you should keep in stocks, and the remainder in safer assets like bonds.' : 'معيار لتوزيع الأصول حسب المخاطرة العمرية. اطرح عمرك من 110، والنتيجة هي نسبة الأسهم (أعلى مخاطرة)، والباقي في الملاذات الآمنة (سندات).'}</div>
            </h4>
            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
@@ -857,17 +863,31 @@ export default function MakeMoney() {
           "أضف قسماً لتاريخ العمليات (شراء/بيع) لكل سهم، لتمكين المستخدم من مراجعة أدائه الاستثماري على المدى الطويل".
       */}
       <div style={{ textAlign: 'center', marginBottom: '1rem' }}>
-        <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '2.5rem', fontWeight: 'bold', marginBottom: '0.5rem', color: 'var(--accent-make)' }}>📈 {isEn ? 'Make Money & Invest' : 'تنمية الأموال والاستثمار'}</h2>
+        <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '2.5rem', fontWeight: 'bold', marginBottom: '0.5rem', color: 'var(--accent-make)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.75rem' }}>
+          <TrendingUp size={36} color="var(--accent-make)" /> {isEn ? 'Make Money & Invest' : 'تنمية الأموال والاستثمار'}
+        </h2>
         <p style={{ color: 'var(--text-secondary)', fontSize: '1.1rem' }}>{isEn ? 'The final pillar: making your money work hard for you so you don\'t have to.' : 'الركيزة الأخيرة: اجعل أموالك تعمل وتتضاعف من أجلك. أدوات الاستثمار والمضاعفة الكاملة.'}</p>
       </div>
 
       <div style={{ display: 'flex', gap: '0.5rem', background: 'var(--bg-card)', padding: '0.5rem', borderRadius: 'var(--radius)', overflowX: 'auto', border: '1px solid var(--border)' }}>
-        <button onClick={() => setActiveTab('portfolio')} style={{ padding: '0.75rem 1.5rem', borderRadius: 'var(--radius-sm)', background: activeTab === 'portfolio' ? 'var(--accent-make)' : 'transparent', color: activeTab === 'portfolio' ? '#0a0b0f' : 'var(--text-secondary)', fontWeight: activeTab === 'portfolio' ? 'bold' : 'normal', border: 'none', cursor: 'pointer', flexShrink: 0, transition: '0.2s' }}>💼 {isEn ? 'Portfolio' : 'المحفظة والسوق'}</button>
-        <button onClick={() => setActiveTab('tvm')} style={{ padding: '0.75rem 1.5rem', borderRadius: 'var(--radius-sm)', background: activeTab === 'tvm' ? 'var(--accent-make)' : 'transparent', color: activeTab === 'tvm' ? '#0a0b0f' : 'var(--text-secondary)', fontWeight: activeTab === 'tvm' ? 'bold' : 'normal', border: 'none', cursor: 'pointer', flexShrink: 0, transition: '0.2s' }}>⏰ {isEn ? 'Time Value' : 'القيمة الزمنية'}</button>
-        <button onClick={() => setActiveTab('compound')} style={{ padding: '0.75rem 1.5rem', borderRadius: 'var(--radius-sm)', background: activeTab === 'compound' ? 'var(--accent-make)' : 'transparent', color: activeTab === 'compound' ? '#0a0b0f' : 'var(--text-secondary)', fontWeight: activeTab === 'compound' ? 'bold' : 'normal', border: 'none', cursor: 'pointer', flexShrink: 0, transition: '0.2s' }}>📈 {isEn ? 'Compound Interest' : 'الفائدة المركبة'}</button>
-        <button onClick={() => setActiveTab('fees')} style={{ padding: '0.75rem 1.5rem', borderRadius: 'var(--radius-sm)', background: activeTab === 'fees' ? 'var(--accent-make)' : 'transparent', color: activeTab === 'fees' ? '#0a0b0f' : 'var(--text-secondary)', fontWeight: activeTab === 'fees' ? 'bold' : 'normal', border: 'none', cursor: 'pointer', flexShrink: 0, transition: '0.2s' }}>⚠️ {isEn ? 'Fee Damage' : 'مقبرة الرسوم'}</button>
-        <button onClick={() => setActiveTab('mortgage')} style={{ padding: '0.75rem 1.5rem', borderRadius: 'var(--radius-sm)', background: activeTab === 'mortgage' ? 'var(--accent-make)' : 'transparent', color: activeTab === 'mortgage' ? '#0a0b0f' : 'var(--text-secondary)', fontWeight: activeTab === 'mortgage' ? 'bold' : 'normal', border: 'none', cursor: 'pointer', flexShrink: 0, transition: '0.2s' }}>🏠 {isEn ? 'Mortgage' : 'العقار'}</button>
-        <button onClick={() => setActiveTab('retirement')} style={{ padding: '0.75rem 1.5rem', borderRadius: 'var(--radius-sm)', background: activeTab === 'retirement' ? 'var(--accent-make)' : 'transparent', color: activeTab === 'retirement' ? '#0a0b0f' : 'var(--text-secondary)', fontWeight: activeTab === 'retirement' ? 'bold' : 'normal', border: 'none', cursor: 'pointer', flexShrink: 0, transition: '0.2s' }}>🎯 {isEn ? 'Retirement' : 'خطة التقاعد'}</button>
+        <button onClick={() => setActiveTab('portfolio')} style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '0.75rem 1.5rem', borderRadius: 'var(--radius-sm)', background: activeTab === 'portfolio' ? 'var(--accent-make)' : 'transparent', color: activeTab === 'portfolio' ? '#0a0b0f' : 'var(--text-secondary)', fontWeight: activeTab === 'portfolio' ? 'bold' : 'normal', border: 'none', cursor: 'pointer', flexShrink: 0, transition: '0.2s' }}>
+          <Briefcase size={18} /> {isEn ? 'Portfolio' : 'المحفظة والسوق'}
+        </button>
+        <button onClick={() => setActiveTab('tvm')} style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '0.75rem 1.5rem', borderRadius: 'var(--radius-sm)', background: activeTab === 'tvm' ? 'var(--accent-make)' : 'transparent', color: activeTab === 'tvm' ? '#0a0b0f' : 'var(--text-secondary)', fontWeight: activeTab === 'tvm' ? 'bold' : 'normal', border: 'none', cursor: 'pointer', flexShrink: 0, transition: '0.2s' }}>
+          <Clock size={18} /> {isEn ? 'Time Value' : 'القيمة الزمنية'}
+        </button>
+        <button onClick={() => setActiveTab('compound')} style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '0.75rem 1.5rem', borderRadius: 'var(--radius-sm)', background: activeTab === 'compound' ? 'var(--accent-make)' : 'transparent', color: activeTab === 'compound' ? '#0a0b0f' : 'var(--text-secondary)', fontWeight: activeTab === 'compound' ? 'bold' : 'normal', border: 'none', cursor: 'pointer', flexShrink: 0, transition: '0.2s' }}>
+          <TrendingUp size={18} /> {isEn ? 'Compound Interest' : 'الفائدة المركبة'}
+        </button>
+        <button onClick={() => setActiveTab('fees')} style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '0.75rem 1.5rem', borderRadius: 'var(--radius-sm)', background: activeTab === 'fees' ? 'var(--accent-make)' : 'transparent', color: activeTab === 'fees' ? '#0a0b0f' : 'var(--text-secondary)', fontWeight: activeTab === 'fees' ? 'bold' : 'normal', border: 'none', cursor: 'pointer', flexShrink: 0, transition: '0.2s' }}>
+          <AlertTriangle size={18} /> {isEn ? 'Fee Damage' : 'مقبرة الرسوم'}
+        </button>
+        <button onClick={() => setActiveTab('mortgage')} style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '0.75rem 1.5rem', borderRadius: 'var(--radius-sm)', background: activeTab === 'mortgage' ? 'var(--accent-make)' : 'transparent', color: activeTab === 'mortgage' ? '#0a0b0f' : 'var(--text-secondary)', fontWeight: activeTab === 'mortgage' ? 'bold' : 'normal', border: 'none', cursor: 'pointer', flexShrink: 0, transition: '0.2s' }}>
+          <Home size={18} /> {isEn ? 'Mortgage' : 'العقار'}
+        </button>
+        <button onClick={() => setActiveTab('retirement')} style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '0.75rem 1.5rem', borderRadius: 'var(--radius-sm)', background: activeTab === 'retirement' ? 'var(--accent-make)' : 'transparent', color: activeTab === 'retirement' ? '#0a0b0f' : 'var(--text-secondary)', fontWeight: activeTab === 'retirement' ? 'bold' : 'normal', border: 'none', cursor: 'pointer', flexShrink: 0, transition: '0.2s' }}>
+          <Target size={18} /> {isEn ? 'Retirement' : 'خطة التقاعد'}
+        </button>
       </div>
 
       {/* CONTENT */}
@@ -882,7 +902,7 @@ export default function MakeMoney() {
       {excelTip && (
         <div tabIndex={0} role="button" style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.6)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }} onClick={() => setExcelTip(null)}>
           <div tabIndex={0} role="button" className="animate-fade-in-up" style={{ background: 'var(--bg-card)', padding: '2rem', borderRadius: 'var(--radius)', border: '1px solid var(--accent-make)', maxWidth: '400px', width: '100%', textAlign: 'center', boxShadow: '0 20px 40px rgba(0,0,0,0.4)' }} onClick={e => e.stopPropagation()}>
-            <div style={{ fontSize: '3rem', marginBottom: '1rem', textShadow: '0 0 20px rgba(246,173,85,0.4)' }}>💡</div>
+            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '1rem', textShadow: '0 0 20px rgba(246,173,85,0.4)', color: 'var(--accent-make)' }}><Info size={48} /></div>
             <h3 style={{ color: 'var(--text-primary)', marginBottom: '1rem', fontFamily: 'var(--font-display)' }}>{isEn ? 'Excel Pro Tip' : 'نصيحة ذهبية من الإكسل'}</h3>
             <p style={{ color: 'var(--text-secondary)', lineHeight: 1.6, marginBottom: '2rem', fontSize: '0.95rem' }}>{excelTip}</p>
             <button onClick={() => setExcelTip(null)} className="btn btn-primary" style={{ width: '100%', background: 'var(--accent-make)', color: '#000', fontWeight: 'bold' }}>{isEn ? 'Got it!' : 'وصلت الفكرة!'}</button>

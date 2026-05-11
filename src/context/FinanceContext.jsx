@@ -206,6 +206,21 @@ export const FinanceProvider = ({ children }) => {
 
   // We use local storage to persist the user's financial inputs across sessions
   const [financialData, setFinancialData] = useLocalStorage(storageKey, initialData);
+  const [privacyMode, setPrivacyMode] = useLocalStorage('finance_app_privacy', false);
+
+  const togglePrivacyMode = () => {
+    setPrivacyMode(prev => {
+      const newMode = !prev;
+      // We also update window object so pure functions can access it synchronously
+      window.financeAppPrivacyMode = newMode;
+      return newMode;
+    });
+  };
+
+  // Sync window object on mount
+  useEffect(() => {
+    window.financeAppPrivacyMode = privacyMode;
+  }, [privacyMode]);
 
   const updateExerciseData = (exerciseKey, data) => {
     setFinancialData((prev) => ({
@@ -249,7 +264,7 @@ export const FinanceProvider = ({ children }) => {
   };
 
   return (
-    <FinanceContext.Provider value={{ financialData, updateExerciseData, clearFinancialData, exportData, importData }}>
+    <FinanceContext.Provider value={{ financialData, updateExerciseData, clearFinancialData, exportData, importData, privacyMode, togglePrivacyMode }}>
       {children}
     </FinanceContext.Provider>
   );

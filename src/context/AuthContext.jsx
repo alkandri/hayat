@@ -24,6 +24,9 @@ export const AuthProvider = ({ children }) => {
   }
 
   const register = ({ name, email }) => {
+    if (name.length > 50) {
+      throw new Error('Name exceeds 50 characters');
+    }
     if (users.find(u => u.name === name)) {
       throw new Error('User already exists');
     }

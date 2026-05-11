@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useFinanceData } from '../../../context/FinanceContext';
 import { useLanguage } from '../../../context/LanguageContext';
 import { mortgagePayment, formatCurrency } from '../../../utils/financeMath';
+import { Home, CheckCircle2, AlertTriangle } from 'lucide-react';
 
 export default function MortgageCalculator() {
   const { financialData, updateExerciseData } = useFinanceData();
@@ -84,7 +85,7 @@ export default function MortgageCalculator() {
     <div className="animate-fade-in-up" style={{ width: '100%', maxWidth: '900px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '2rem' }}>
       
       <div className="glass-panel" style={{ padding: '1.5rem', display: 'flex', gap: '1rem', background: 'rgba(59, 130, 246, 0.05)', borderColor: 'rgba(59, 130, 246, 0.2)' }}>
-        <div style={{ fontSize: '2rem' }}>🏠</div>
+        <div style={{ display: 'flex', alignItems: 'center' }}><Home size={32} /></div>
         <div>
           <div style={{ fontStyle: 'italic', color: 'var(--text-secondary)', marginBottom: '0.5rem', lineHeight: 1.6 }}>
             {isEn ? '"The best investment you might ever make is your house. Never let your mortgage exceed 2× your annual pre-tax income. Always choose a fixed rate over a variable rate."' : '"أفضل استثمار قد تقوم به في حياتك هو منزلك المباشر. لا تدع قرضك العقاري يتجاوز ضعف دخلك السنوي أبداً. واختر دائماً نسبة الفائدة الثابتة وتجنب المتغيرة."'}
@@ -95,7 +96,7 @@ export default function MortgageCalculator() {
 
       <div className="glass-panel" style={{ padding: '2rem', borderRight: isEn ? 'none' : '3px solid var(--accent-blue)', borderLeft: isEn ? '3px solid var(--accent-blue)' : 'none' }}>
         <h3 style={{ fontSize: '1.25rem', color: 'var(--text-primary)', marginBottom: '0.5rem', display: 'flex', gap: '8px', alignItems: 'center' }}>
-          <span>🏠</span> <span>{isEn ? 'Exercise #22 — Mortgage Calculator' : 'تمرين #22 — حاسبة الرهن العقاري العملاقة'}</span>
+          <Home size={24} /> <span>{isEn ? 'Exercise #22 — Mortgage Calculator' : 'تمرين #22 — حاسبة الرهن العقاري العملاقة'}</span>
         </h3>
         <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', lineHeight: 1.6, marginBottom: '2rem' }}>
           {isEn ? 'Calculate monthly payments, total interest paid, and compare fixed vs variable rates. See the full amortization schedule below.' : 'احسب القسط الشهري، إجمالي الفوائد، وقارن بين أسوأ سيناريوهات الفائدة المتغيرة مقابل الثابتة. وتتبع جدول السداد الكامل في الأسفل.'}
@@ -135,7 +136,7 @@ export default function MortgageCalculator() {
 
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '1.5rem', marginBottom: '1.5rem' }}>
           <div style={{ background: 'rgba(62, 207, 142, 0.05)', borderRadius: 'var(--radius)', padding: '1.5rem', border: '1px solid rgba(62, 207, 142, 0.3)' }}>
-            <h4 style={{ color: 'var(--accent-save)', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '8px' }}>✅ {isEn ? 'Fixed Rate Mortgage' : 'قرض النسبة الثابتة'}</h4>
+            <h4 style={{ color: 'var(--accent-save)', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '8px' }}><CheckCircle2 size={16} /> {isEn ? 'Fixed Rate Mortgage' : 'قرض النسبة الثابتة'}</h4>
             <div style={{ display: 'flex', justifyContent: 'space-between', padding: '0.5rem 0', borderBottom: '1px solid rgba(255,255,255,0.05)', fontSize: '0.85rem' }}>
               <span style={{ color: 'var(--text-secondary)' }}>{isEn ? 'Loan Amount' : 'حجم القرض'}</span>
               <span style={{ fontWeight: 'bold' }}>{formatCurrency(loan, '')}</span>
@@ -155,7 +156,7 @@ export default function MortgageCalculator() {
           </div>
 
           <div style={{ background: 'rgba(252, 129, 129, 0.05)', borderRadius: 'var(--radius)', padding: '1.5rem', border: '1px solid rgba(252, 129, 129, 0.3)' }}>
-            <h4 style={{ color: 'var(--danger)', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '8px' }}>⚠️ {isEn ? 'Variable/ARM (Worst Case)' : 'النسبة المتغيرة (الخطر)'}</h4>
+            <h4 style={{ color: 'var(--danger)', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '8px' }}><AlertTriangle size={16} /> {isEn ? 'Variable/ARM (Worst Case)' : 'النسبة المتغيرة (الخطر)'}</h4>
             <div style={{ display: 'flex', justifyContent: 'space-between', padding: '0.5rem 0', borderBottom: '1px solid rgba(255,255,255,0.05)', fontSize: '0.85rem' }}>
               <span style={{ color: 'var(--text-secondary)' }}>{isEn ? 'Loan Amount' : 'حجم القرض'}</span>
               <span style={{ fontWeight: 'bold' }}>{formatCurrency(loan, '')}</span>
@@ -178,8 +179,8 @@ export default function MortgageCalculator() {
         <div style={{ padding: '1rem', borderRadius: 'var(--radius-sm)', border: `1px solid ${income > 0 ? (ok2x ? 'var(--accent-save)' : 'var(--danger)') : 'var(--text-muted)'}`, color: income > 0 ? (ok2x ? 'var(--accent-save)' : 'var(--danger)') : 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: '2rem' }}>
           {income > 0 
            ? (ok2x 
-              ? `✅ ${isEn ? '2× Rule Passed: Your loan' : 'قاعدة الـ 2× محققة: قرضك'} (${formatCurrency(loan, '')}) ${isEn ? 'is' : 'يعادل'} ${(loan/income).toFixed(2)}× ${isEn ? 'your income' : 'من دخلك السنوي'} (${formatCurrency(income, '')}).` 
-              : `⚠️ ${isEn ? '2× Rule Failed: Your loan' : 'تحذير قاعدة الـ 2×: قرضك'} (${formatCurrency(loan, '')}) ${isEn ? 'is' : 'يعادل'} ${(loan/income).toFixed(2)}× ${isEn ? 'your income' : 'من دخلك السنوي'} (${formatCurrency(income, '')}). ${isEn ? 'Exceeds the 2× maximum. Consider a larger down payment.' : 'يتجاوز الحد الأقصى الآمن. خفف قيمة القرض أو ارفع الدفعة المقدمة.'}`)
+              ? <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><CheckCircle2 size={16} /> {isEn ? '2× Rule Passed: Your loan' : 'قاعدة الـ 2× محققة: قرضك'} ({formatCurrency(loan, '')}) {isEn ? 'is' : 'يعادل'} {(loan/income).toFixed(2)}× {isEn ? 'your income' : 'من دخلك السنوي'} ({formatCurrency(income, '')}).</span> 
+              : <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><AlertTriangle size={16} /> {isEn ? '2× Rule Failed: Your loan' : 'تحذير قاعدة الـ 2×: قرضك'} ({formatCurrency(loan, '')}) {isEn ? 'is' : 'يعادل'} {(loan/income).toFixed(2)}× {isEn ? 'your income' : 'من دخلك السنوي'} ({formatCurrency(income, '')}). {isEn ? 'Exceeds the 2× maximum. Consider a larger down payment.' : 'يتجاوز الحد الأقصى الآمن. خفف قيمة القرض أو ارفع الدفعة المقدمة.'}</span>)
            : (isEn ? 'Enter your annual household income above to check the 2× mortgage rule.' : 'أدخل الراتب السنوي للأسرة لنتحقق من أمان القرض بناءً على قاعدة الضعف.')}
         </div>
 

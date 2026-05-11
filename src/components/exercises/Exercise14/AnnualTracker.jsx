@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useFinanceData } from '../../../context/FinanceContext';
 import { useLanguage } from '../../../context/LanguageContext';
 import { formatCurrency } from '../../../utils/financeMath';
-
+import { Calendar, Sparkles } from 'lucide-react';
 const MONTHS = [
   { id: 1, name: 'يناير', en: 'Jan' }, { id: 2, name: 'فبراير', en: 'Feb' }, { id: 3, name: 'مارس', en: 'Mar' },
   { id: 4, name: 'أبريل', en: 'Apr' }, { id: 5, name: 'مايو', en: 'May' }, { id: 6, name: 'يونيو', en: 'Jun' },
@@ -136,11 +136,11 @@ export default function AnnualTracker() {
 
   return (
     <div className="center-content">
-      <div className="animate-fade-in-up" style={{ width: '100%', maxWidth: '1400px', textAlign: isEn ? 'left' : 'right', paddingBottom: '4rem' }}>
+      <div className="animate-fade-in-up" style={{ width: '100%', maxWidth: '100%', textAlign: isEn ? 'left' : 'right', paddingBottom: '4rem' }}>
         
         <header style={{ marginBottom: '3rem', textAlign: 'center' }}>
           <h2 style={{ fontSize: '2.5rem', color: 'var(--accent-dash)' }}>
-            🗓️ {isEn ? `Annual Budget Tracker - ${currentYear}` : `متتبع الميزانية السنوي لعام ${currentYear}`}
+            <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}><Calendar size={36} /> {isEn ? `Annual Budget Tracker - ${currentYear}` : `متتبع الميزانية السنوي لعام ${currentYear}`}</span>
           </h2>
           <p style={{ color: 'var(--text-secondary)', marginTop: '0.5rem', fontSize: '1.1rem', maxWidth: '800px', margin: '1rem auto' }}>
             {isEn 
@@ -167,10 +167,7 @@ export default function AnnualTracker() {
         </div>
 
         {/* SPREADSHEET WRAPPER */}
-        <div className="glass-panel" style={{ 
-          overflowX: 'auto',
-          padding: '1px'
-        }}>
+        <div className="glass-panel table-responsive" style={{ padding: '1px' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '1300px' }}>
             <thead>
               <tr>
@@ -295,7 +292,7 @@ export default function AnnualTracker() {
                       return (
                         <tr key={fieldKey} style={{ borderBottom: '1px dashed rgba(255,255,255,0.05)', background: 'rgba(0,0,0,0.1)' }}>
                           <td style={{ position: 'sticky', left: 0, zIndex: 10, background: 'var(--bg-card)', borderRight: '2px solid var(--border)', padding: '0.6rem 1rem', paddingLeft: isEn ? '3rem' : '1rem', paddingRight: isEn ? '1rem' : '3rem', fontSize: '0.85rem', color: 'var(--accent-dash)' }}>
-                            ✨ {cItem.label || (isEn ? 'Custom Item' : 'بند مخصص')}
+                            <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Sparkles size={16} /> {cItem.label || (isEn ? 'Custom Item' : 'بند مخصص')}</span>
                           </td>
                           {MONTHS.map(m => {
                              const actual = state.months[m.id]?.[fieldKey] || 0;

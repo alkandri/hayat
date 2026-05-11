@@ -4,6 +4,7 @@ import { useLanguage } from '../../../context/LanguageContext';
 import { useToast } from '../../../context/ToastContext';
 import { formatCurrency } from '../../../utils/financeMath';
 import AnimatedCounter from '../../ui/AnimatedCounter';
+import { Package, CreditCard, Scale, Info, PieChart, ShieldAlert, CheckCircle, AlertTriangle } from 'lucide-react';
 
 const Row = ({ label, name, val, onChange, isLiab, pctBase, isEn }) => {
   const v = Number(val) || 0;
@@ -211,7 +212,7 @@ export default function BalanceSheet() {
         {/* ASSETS */}
         <div className="glass-panel" style={{ overflow: 'hidden' }}>
           <div style={{ padding: '1rem 1.25rem', borderBottom: '1px solid var(--border)', borderRight: isEn ? 'none' : '3px solid var(--accent-protect)', borderLeft: isEn ? '3px solid var(--accent-protect)' : 'none', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div style={{ fontFamily: 'var(--font-display)', fontSize: '1rem', fontWeight: 'bold' }}>📦 {isEn ? 'What You Own (Assets)' : 'ما تملكه (الأصول والممتلكات)'}</div>
+            <div style={{ fontFamily: 'var(--font-display)', fontSize: '1rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Package size={18} /> {isEn ? 'What You Own (Assets)' : 'ما تملكه (الأصول والممتلكات)'}</div>
             <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 'bold', color: 'var(--accent-protect)' }}>{formatCurrency(tA, '')}</div>
           </div>
 
@@ -272,7 +273,7 @@ export default function BalanceSheet() {
         {/* LIABILITIES */}
         <div className="glass-panel" style={{ overflow: 'hidden' }}>
           <div style={{ padding: '1rem 1.25rem', borderBottom: '1px solid var(--border)', borderRight: isEn ? 'none' : '3px solid var(--danger)', borderLeft: isEn ? '3px solid var(--danger)' : 'none', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div style={{ fontFamily: 'var(--font-display)', fontSize: '1rem', fontWeight: 'bold' }}>💳 {isEn ? 'What You Owe (Liabilities)' : 'ما تدين به (الالتزامات)'}</div>
+            <div style={{ fontFamily: 'var(--font-display)', fontSize: '1rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '0.5rem' }}><CreditCard size={18} /> {isEn ? 'What You Owe (Liabilities)' : 'ما تدين به (الالتزامات)'}</div>
             <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 'bold', color: 'var(--danger)' }}>{formatCurrency(tL, '')}</div>
           </div>
 
@@ -321,12 +322,12 @@ export default function BalanceSheet() {
       </div>
 
       {/* RATIOS & ANALYTICS */}
-      <h3 style={{ fontSize: '1.2rem', marginTop: '1rem' }}>⚖️ {isEn ? 'Financial Ratios Breakdown' : 'تحليل وتفكيك المركز المالي'}</h3>
+      <h3 style={{ fontSize: '1.2rem', marginTop: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Scale size={20} /> {isEn ? 'Financial Ratios Breakdown' : 'تحليل وتفكيك المركز المالي'}</h3>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem' }}>
         
         <div className="glass-panel" style={{ padding: '1.25rem' }}>
           <div className="tooltip-container" style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)', fontWeight: 'bold', marginBottom: '0.5rem' }}>
-            {isEn ? 'Solvency Ratio 💡' : 'نسبة الملاءة 💡'}
+            <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>{isEn ? 'Solvency Ratio' : 'نسبة الملاءة'} <Info size={14} /></span>
             <div className="tooltip-text">
               {isEn ? 'Indicates if you could comfortably pay off all liabilities using your current assets if required today.' : 'تقيس مدى قدرتك على تسديد كافة التزاماتك فوراً باستخدام أصولك لو اضطررت للبيع اليوم.'}
             </div>
@@ -339,7 +340,7 @@ export default function BalanceSheet() {
 
         <div className="glass-panel" style={{ padding: '1.25rem' }}>
           <div className="tooltip-container" style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)', fontWeight: 'bold', marginBottom: '0.5rem' }}>
-            {isEn ? 'Debt-to-Equity 💡' : 'الدين للملكية 💡'}
+            <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>{isEn ? 'Debt-to-Equity' : 'الدين للملكية'} <Info size={14} /></span>
             <div className="tooltip-text">
               {isEn ? 'Measures how much debt you are using to finance your assets relative to the actual value you own.' : 'تقيس حجم الديون التي تساند ثروتك. النسبة المنخفضة تعني أنك تبني ثروتك بجهدك وليس بالاقتراض الرأسمالي.'}
             </div>
@@ -352,7 +353,7 @@ export default function BalanceSheet() {
 
         <div className="glass-panel" style={{ padding: '1.25rem' }}>
           <div className="tooltip-container" style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)', fontWeight: 'bold', marginBottom: '0.5rem' }}>
-            {isEn ? 'Debt-to-Assets 💡' : 'الديون للأصول 💡'}
+            <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>{isEn ? 'Debt-to-Assets' : 'الديون للأصول'} <Info size={14} /></span>
             <div className="tooltip-text">
               {isEn ? 'Shows the percentage of your total assets that are financed by debt. Over 50% means the bank practically owns most of your stuff.' : 'توضح نسبة ممتلكاتك الممولة بالديون! التدني عن 50% مؤشر ممتاز، وتجاوزه يعني أن الدائنين شركاء في ملكيتك.'}
             </div>
@@ -365,7 +366,7 @@ export default function BalanceSheet() {
 
         <div className="glass-panel" style={{ padding: '1.25rem', border: '1px solid rgba(16, 185, 129, 0.3)', background: 'rgba(16, 185, 129, 0.05)' }}>
           <div className="tooltip-container" style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)', fontWeight: 'bold', marginBottom: '0.5rem' }}>
-            {isEn ? 'Interest Savings (Est) 💡' : 'الفوائد البنكية المهدرة 💡'}
+            <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>{isEn ? 'Interest Savings (Est)' : 'الفوائد البنكية المهدرة'} <Info size={14} /></span>
             <div className="tooltip-text">
               {isEn ? 'Paying off consumer debt now saves you roughly this amount from interest payments.' : 'لو تخلصت من الديون الاستهلاكية اليوم (بطاقات، قروض سيارات، قروض شخصية)، ستحافظ على هذه القيمة من الضياع لصالح البنوك كفوائد.'}
             </div>
@@ -382,7 +383,7 @@ export default function BalanceSheet() {
       {/* ASSET ALLOCATION PIECHART */}
       <div className="glass-panel" style={{ padding: '2rem', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '3rem', justifyContent: 'center' }}>
         <div style={{ textAlign: isEn ? 'left' : 'right', minWidth: '250px' }}>
-          <h3 style={{ fontSize: '1.2rem', marginBottom: '0.5rem', color: 'var(--text-primary)' }}>📊 {isEn ? 'Asset Allocation' : 'توزيع الأصول'}</h3>
+          <h3 style={{ fontSize: '1.2rem', marginBottom: '0.5rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}><PieChart size={20} /> {isEn ? 'Asset Allocation' : 'توزيع الأصول'}</h3>
           <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '1.5rem' }}>{isEn ? 'See how your wealth is distributed across different asset classes.' : 'تعرف على نسبة تركز ثروتك في كل فئة من فئات الأصول.'}</p>
           
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
@@ -421,7 +422,7 @@ export default function BalanceSheet() {
       {/* EMERGENCY FUND TRACKER */}
       <hr style={{ border: 'none', borderTop: '2px dashed var(--border)', margin: '2rem 0' }} />
       <div className="glass-panel" style={{ padding: '2rem' }}>
-        <h3 style={{ fontSize: '1.2rem', marginBottom: '1rem', color: 'var(--text-primary)' }}>🚨 {isEn ? 'Emergency Fund & Catastrophe Shield' : 'درع الطوارئ والعجز الكامل وفقدان الوظيفة'}</h3>
+        <h3 style={{ fontSize: '1.2rem', marginBottom: '1rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}><ShieldAlert size={20} /> {isEn ? 'Emergency Fund & Catastrophe Shield' : 'درع الطوارئ والعجز الكامل وفقدان الوظيفة'}</h3>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: '1.5rem', marginBottom: '2rem' }}>
           
@@ -430,7 +431,7 @@ export default function BalanceSheet() {
             <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--text-primary)' }}>{ljR !== null ? `${ljR.toFixed(1)} Years` : '—'}</div>
             <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
               <span style={{ color: ljR >= 1 ? 'var(--accent-protect)' : 'var(--danger)', fontWeight: 'bold' }}>
-                {ljR !== null ? (ljR >= 1 ? '✅ ' : '⚠️ ') : ''}
+                {ljR !== null ? (ljR >= 1 ? <CheckCircle size={14} style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: '4px' }} /> : <AlertTriangle size={14} style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: '4px' }} />) : ''}
               </span>
               {isEn ? 'Target: >1 Year' : 'المستهدف: أكثر من سنة'}
             </div>
@@ -479,7 +480,7 @@ export default function BalanceSheet() {
           <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '0.5rem', fontSize: '0.8rem' }}>
             <div style={{ fontFamily: 'var(--font-mono)', color: 'var(--text-primary)' }}>{moCov.toFixed(1)} {isEn ? 'Months saved' : 'أشهر محفوظة'}</div>
             <div style={{ color: neededEf > 0 ? 'var(--danger)' : 'var(--accent-save)', fontWeight: 'bold' }}>
-              {neededEf > 0 ? `${formatCurrency(neededEf, currency)} ${isEn ? 'needed' : 'متبقي للهدف'}` : (isEn ? 'Target Achieved ✅' : 'اكتمل الدرع ✅')}
+              {neededEf > 0 ? `${formatCurrency(neededEf, currency)} ${isEn ? 'needed' : 'متبقي للهدف'}` : <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>{isEn ? 'Target Achieved' : 'اكتمل الدرع'} <CheckCircle size={16} /></span>}
             </div>
           </div>
         </div>

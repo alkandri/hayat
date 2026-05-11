@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useFinanceData } from '../../../context/FinanceContext';
 import { useLanguage } from '../../../context/LanguageContext';
-
+import { Scale, BarChart3, ShieldCheck, Rocket } from 'lucide-react';
 const STOCK_DATABASE = {
   // Global Tech / Growth
   'AAPL': { name: 'Apple Inc.', divYield: 0.5, pb: 45.2, peTrail: 28.5, peFwd: 26.1, growth: 8.5 },
@@ -128,8 +128,8 @@ export default function StockValuations() {
       <div className="animate-fade-in-up" style={{ width: '100%', maxWidth: '1200px', textAlign: isEn ? 'left' : 'right' }}>
         
         <header style={{ marginBottom: '3rem', textAlign: 'center' }}>
-           <h2 style={{ fontSize: '2.5rem', color: 'var(--accent-gold)' }}>
-             {isEn ? '⚖️ Stock Valuation (Value vs Growth)' : '⚖️ تقييم الأسهم (القيمة مقابل النمو)'}
+           <h2 style={{ fontSize: '2.5rem', color: 'var(--accent-gold)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '1rem' }}>
+             <Scale size={36} /> {isEn ? 'Stock Valuation (Value vs Growth)' : 'تقييم الأسهم (القيمة مقابل النمو)'}
            </h2>
            <p style={{ color: 'var(--text-secondary)', marginTop: '0.5rem', fontSize: '1.1rem', maxWidth: '800px', margin: 'auto' }}>
              {isEn 
@@ -140,8 +140,8 @@ export default function StockValuations() {
 
         {/* AVERAGES DASHBOARD - THE VS BATTLE */}
         <div className="glass-panel" style={{ padding: '2rem', marginBottom: '3rem' }}>
-           <h3 style={{ textAlign: 'center', marginBottom: '2rem', color: 'var(--text-primary)' }}>
-             {isEn ? '📊 Investment Schools Averages Comparison' : '📊 مقارنة متوسطات المدارس الاستثمارية'}
+           <h3 style={{ textAlign: 'center', marginBottom: '2rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}>
+             <BarChart3 size={24} /> {isEn ? 'Investment Schools Averages Comparison' : 'مقارنة متوسطات المدارس الاستثمارية'}
            </h3>
            
            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '1.5rem', width: '100%' }}>
@@ -182,8 +182,8 @@ export default function StockValuations() {
            <div>
               <div style={{ paddingBottom: '0.5rem', marginBottom: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexDirection: isEn ? 'row' : 'row' }}>
                  <div style={{ textAlign: isEn ? 'left' : 'right' }}>
-                   <h3 style={{ margin: 0, color: 'var(--accent-green)', display: 'inline-block', borderBottom: '3px solid var(--accent-green)', paddingBottom: '0.25rem' }}>
-                     {isEn ? '🛡️ Value Investing' : '🛡️ مدرسة القيمة (Value Investing)'}
+                   <h3 style={{ margin: 0, color: 'var(--accent-green)', display: 'inline-flex', alignItems: 'center', gap: '0.5rem', borderBottom: '3px solid var(--accent-green)', paddingBottom: '0.25rem' }}>
+                     <ShieldCheck size={24} /> {isEn ? 'Value Investing' : 'مدرسة القيمة (Value Investing)'}
                    </h3>
                    <p style={{ margin: 0, marginTop: '0.5rem', color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
                      {isEn ? 'Cheap stocks, low multiples, steady dividends.' : 'أسهم رخيصة، مكررات منخفضة، وتوزيعات أرباح ثابتة.'}
@@ -225,8 +225,8 @@ export default function StockValuations() {
            <div>
               <div style={{ paddingBottom: '0.5rem', marginBottom: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexDirection: isEn ? 'row' : 'row' }}>
                  <div style={{ textAlign: isEn ? 'left' : 'right' }}>
-                   <h3 style={{ margin: 0, color: 'var(--accent-blue)', display: 'inline-block', borderBottom: '3px solid var(--accent-blue)', paddingBottom: '0.25rem' }}>
-                     {isEn ? '🚀 Growth Investing' : '🚀 مدرسة النمو (Growth Investing)'}
+                   <h3 style={{ margin: 0, color: 'var(--accent-blue)', display: 'inline-flex', alignItems: 'center', gap: '0.5rem', borderBottom: '3px solid var(--accent-blue)', paddingBottom: '0.25rem' }}>
+                     <Rocket size={24} /> {isEn ? 'Growth Investing' : 'مدرسة النمو (Growth Investing)'}
                    </h3>
                    <p style={{ margin: 0, marginTop: '0.5rem', color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
                      {isEn ? 'High growth, extreme multiples, higher risk.' : 'شركات تنمو بقوة، مكررات عالية جداً، ومخاطرة أعلى.'}

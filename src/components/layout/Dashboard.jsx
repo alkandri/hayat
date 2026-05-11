@@ -4,6 +4,11 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useToast } from '../../context/ToastContext';
 import { formatCurrency, formatPct, formatNum } from '../../utils/financeMath';
 import AnimatedCounter from '../ui/AnimatedCounter';
+import { 
+  Lock, Brain, Printer, PlusCircle, Scale, FlaskConical, Bot, Sparkles, 
+  RefreshCcw, AlertTriangle, AlertCircle, Home, CreditCard, TrendingUp,
+  Trophy, Star, ThumbsUp, PartyPopper, Rocket, ClipboardList, Banknote
+} from 'lucide-react';
 
 export default function Dashboard() {
   const { financialData } = useFinanceData();
@@ -82,12 +87,12 @@ export default function Dashboard() {
   const needleAngle = -100 + ((speedVal / 100) * 200);
 
   const getGrade = (s) => {
-    if (s >= 90) return { title: '🏆 Outstanding', arTitle: '🏆 امتياز', desc: isEn ? 'Elite saver. Your financial health is exceptional.' : 'وضع مالي فائق القوة والمثالية! استمر.' };
-    if (s >= 75) return { title: '🌟 Excellent', arTitle: '🌟 ممتاز', desc: isEn ? 'Strong fundamentals. You are on track.' : 'أساسات صلبة جداً، أنت في المسار الصحيح للثروة.' };
-    if (s >= 60) return { title: '👍 Good', arTitle: '👍 جيد', desc: isEn ? 'Solid progress. Focus on improving your weakest ratio.' : 'وضعك سليم، لكن حاول التركيز على نقاط ضعفك.' };
-    if (s >= 45) return { title: '📈 Fair', arTitle: '📈 مقبول', desc: isEn ? 'Review your savings rate and emergency fund.' : 'هناك اختلالات واضحة، يجب تحسين معدل الادخار.' };
-    if (s >= 30) return { title: '⚠️ Needs Work', arTitle: '⚠️ يحتاج تدخلاً', desc: isEn ? 'Key ratios below target. Prioritize debt reduction.' : 'مؤشرات خطرة. ركز فوراً على سداد الديون.' };
-    return { title: '🔴 Critical', arTitle: '🔴 خطر غرق', desc: isEn ? 'Immediate action needed. Start saving now.' : 'أنت في منطقة الخطر. ابدأ بتكوين صندوق طوارئ فوراً.' };
+    if (s >= 90) return { title: <span style={{display: 'flex', alignItems: 'center', gap: '0.3rem', justifyContent: 'center'}}><Trophy size={18} /> Outstanding</span>, arTitle: <span style={{display: 'flex', alignItems: 'center', gap: '0.3rem', justifyContent: 'center'}}><Trophy size={18} /> امتياز</span>, desc: isEn ? 'Elite saver. Your financial health is exceptional.' : 'وضع مالي فائق القوة والمثالية! استمر.' };
+    if (s >= 75) return { title: <span style={{display: 'flex', alignItems: 'center', gap: '0.3rem', justifyContent: 'center'}}><Star size={18} /> Excellent</span>, arTitle: <span style={{display: 'flex', alignItems: 'center', gap: '0.3rem', justifyContent: 'center'}}><Star size={18} /> ممتاز</span>, desc: isEn ? 'Strong fundamentals. You are on track.' : 'أساسات صلبة جداً، أنت في المسار الصحيح للثروة.' };
+    if (s >= 60) return { title: <span style={{display: 'flex', alignItems: 'center', gap: '0.3rem', justifyContent: 'center'}}><ThumbsUp size={18} /> Good</span>, arTitle: <span style={{display: 'flex', alignItems: 'center', gap: '0.3rem', justifyContent: 'center'}}><ThumbsUp size={18} /> جيد</span>, desc: isEn ? 'Solid progress. Focus on improving your weakest ratio.' : 'وضعك سليم، لكن حاول التركيز على نقاط ضعفك.' };
+    if (s >= 45) return { title: <span style={{display: 'flex', alignItems: 'center', gap: '0.3rem', justifyContent: 'center'}}><TrendingUp size={18} /> Fair</span>, arTitle: <span style={{display: 'flex', alignItems: 'center', gap: '0.3rem', justifyContent: 'center'}}><TrendingUp size={18} /> مقبول</span>, desc: isEn ? 'Review your savings rate and emergency fund.' : 'هناك اختلالات واضحة، يجب تحسين معدل الادخار.' };
+    if (s >= 30) return { title: <span style={{display: 'flex', alignItems: 'center', gap: '0.3rem', justifyContent: 'center'}}><AlertTriangle size={18} /> Needs Work</span>, arTitle: <span style={{display: 'flex', alignItems: 'center', gap: '0.3rem', justifyContent: 'center'}}><AlertTriangle size={18} /> يحتاج تدخلاً</span>, desc: isEn ? 'Key ratios below target. Prioritize debt reduction.' : 'مؤشرات خطرة. ركز فوراً على سداد الديون.' };
+    return { title: <span style={{display: 'flex', alignItems: 'center', gap: '0.3rem', justifyContent: 'center'}}><AlertCircle size={18} /> Critical</span>, arTitle: <span style={{display: 'flex', alignItems: 'center', gap: '0.3rem', justifyContent: 'center'}}><AlertCircle size={18} /> خطر غرق</span>, desc: isEn ? 'Immediate action needed. Start saving now.' : 'أنت في منطقة الخطر. ابدأ بتكوين صندوق طوارئ فوراً.' };
   };
   const grade = getGrade(speedVal);
   
@@ -104,11 +109,11 @@ export default function Dashboard() {
 
   // Generate Insights
   const insights = [];
-  if (efMonths !== null && efMonths < 3) insights.push({ icon: '🚨', title: isEn ? 'Low Emergency Fund' : 'صندوق الطوارئ فارغ', msg: isEn ? 'You have less than 3 months of expenses saved.' : 'تمتلك أقل من تغطية 3 أشهر من السيولة للطوارئ.' });
-  if (savRate !== null && savRate < 10) insights.push({ icon: '⚠️', title: isEn ? 'Low Savings Rate' : 'معدل ادخار ضعيف', msg: isEn ? 'You are saving less than 10%. Try reducing lifestyle costs.' : 'أنت تدخر أقل من الحد الموصى به (10%). قلص النفقات.' });
-  if (houseRatio !== null && houseRatio > 35) insights.push({ icon: '🏠', title: isEn ? 'House Poor' : 'تضخم تكاليف السكن', msg: isEn ? 'Housing consumes >35% of income. Hard to build wealth.' : 'تكاليف سكنك تبتلع أكثر من 35% من دخلك. هذا يقتل الثروة.' });
-  if (debtRatio !== null && debtRatio > 36) insights.push({ icon: '💳', title: isEn ? 'High Debt Load' : 'عبء الالتزامات', msg: isEn ? 'Debt payments >36% of income. Focus on avalanche payoff.' : 'أقساطك تتجاوز 36% من الدخل. ركز على التخلص من الالتزامات.' });
-  if (insights.length === 0 && score > 75) insights.push({ icon: '📈', title: isEn ? 'Exceptional Track' : 'متجه للحرية المالية', msg: isEn ? 'You are doing amazing. Stay the course.' : 'أرقامك مذهلة ولا توجد مشاكل ظاهرة. استمر!' });
+  if (efMonths !== null && efMonths < 3) insights.push({ icon: <AlertTriangle size={20} className="text-danger" />, title: isEn ? 'Low Emergency Fund' : 'صندوق الطوارئ فارغ', msg: isEn ? 'You have less than 3 months of expenses saved.' : 'تمتلك أقل من تغطية 3 أشهر من السيولة للطوارئ.' });
+  if (savRate !== null && savRate < 10) insights.push({ icon: <AlertCircle size={20} className="text-make" />, title: isEn ? 'Low Savings Rate' : 'معدل ادخار ضعيف', msg: isEn ? 'You are saving less than 10%. Try reducing lifestyle costs.' : 'أنت تدخر أقل من الحد الموصى به (10%). قلص النفقات.' });
+  if (houseRatio !== null && houseRatio > 35) insights.push({ icon: <Home size={20} className="text-protect" />, title: isEn ? 'House Poor' : 'تضخم تكاليف السكن', msg: isEn ? 'Housing consumes >35% of income. Hard to build wealth.' : 'تكاليف سكنك تبتلع أكثر من 35% من دخلك. هذا يقتل الثروة.' });
+  if (debtRatio !== null && debtRatio > 36) insights.push({ icon: <CreditCard size={20} className="text-danger" />, title: isEn ? 'High Debt Load' : 'عبء الالتزامات', msg: isEn ? 'Debt payments >36% of income. Focus on avalanche payoff.' : 'أقساطك تتجاوز 36% من الدخل. ركز على التخلص من الالتزامات.' });
+  if (insights.length === 0 && score > 75) insights.push({ icon: <TrendingUp size={20} className="text-save" />, title: isEn ? 'Exceptional Track' : 'متجه للحرية المالية', msg: isEn ? 'You are doing amazing. Stay the course.' : 'أرقامك مذهلة ولا توجد مشاكل ظاهرة. استمر!' });
 
   // Top Expenses Array
   const rawTopExp = [
@@ -129,7 +134,7 @@ export default function Dashboard() {
         }}>
           <div className="glass-panel animate-fade-in-up" style={{ padding: '3rem', textAlign: 'center', maxWidth: '500px', width: '90%', position: 'relative' }}>
             <button aria-label="Close popup" onClick={() => setShowPopup(false)} style={{ position: 'absolute', top: '15px', right: isEn ? '15px' : 'auto', left: isEn ? 'auto' : '15px', background: 'transparent', border: 'none', color: 'var(--text-muted)', fontSize: '1.5rem', cursor: 'pointer' }}>×</button>
-            <div style={{ fontSize: '4rem', marginBottom: '1rem' }}>🔒</div>
+            <div style={{ marginBottom: '1rem', color: 'var(--text-muted)', display: 'flex', justifyContent: 'center' }}><Lock size={64} strokeWidth={1.5} /></div>
             <h2 style={{ color: 'var(--accent-gold)', marginBottom: '1rem' }}>{isEn ? 'Data Required' : 'البيانات غير مكتملة'}</h2>
             <p style={{ color: 'var(--text-secondary)', marginBottom: '2rem', lineHeight: 1.6 }}>
               {isEn ? 'You must complete your financial data to unlock dashboard insights.' : 'يرجى إكمال بيانات قائمة الدخل والمصروفات لكي تظهر البيانات والتحليلات في هذه الشاشة.'}
@@ -153,11 +158,29 @@ export default function Dashboard() {
              <h1 style={{ fontSize: '2rem', fontWeight: 'bold' }}>{isEn ? 'Personal Financial Report' : 'التقرير المالي الشخصي'}</h1>
              <p>{new Date().toLocaleDateString()}</p>
            </div>
-           <h2 className="no-print" style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', fontWeight: 'bold' }}>🧠 {isEn ? 'Command Center' : 'مركز القيادة (الداشبورد)'}</h2>
+           <h2 className="no-print" style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+             <Brain size={32} /> {isEn ? 'Command Center' : 'مركز القيادة (الداشبورد)'}
+           </h2>
            <p className="no-print" style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>{isEn ? 'Your financial brain. Everything connects here.' : 'عقلك المالي، حيث تصب جميع الأرقام من كل الأقسام.'}</p>
         </div>
         <button className="no-print" onClick={() => window.print()} style={{ background: 'var(--accent-make)', color: '#0a0b0f', border: 'none', padding: '1rem 1.5rem', borderRadius: 'var(--radius)', fontWeight: 'bold', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.5rem', boxShadow: '0 4px 14px rgba(246,173,85,0.4)', transition: '0.2s' }}>
-          🖨️ {isEn ? 'Export PDF' : 'تصدير التقرير (PDF)'}
+          <Printer size={18} /> {isEn ? 'Export PDF' : 'تصدير التقرير (PDF)'}
+        </button>
+      </div>
+
+      {/* QUICK ACTIONS WIDGET */}
+      <div className="no-print animate-fade-in-up" style={{ display: 'flex', gap: '0.75rem', overflowX: 'auto', paddingBottom: '0.5rem', marginBottom: '1rem', scrollbarWidth: 'none', flexDirection: isEn ? 'row' : 'row-reverse' }}>
+        <button onClick={() => window.dispatchEvent(new CustomEvent('navigate', { detail: 2 }))} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'var(--bg-card)', border: '1px solid var(--glass-border)', padding: '0.75rem 1.25rem', borderRadius: '100px', color: 'var(--text-primary)', cursor: 'pointer', transition: '0.2s', flexDirection: isEn ? 'row' : 'row-reverse', boxShadow: '0 2px 8px rgba(0,0,0,0.1)' }} onMouseOver={e => e.currentTarget.style.transform = 'translateY(-2px)'} onMouseOut={e => e.currentTarget.style.transform = 'translateY(0)'}>
+          <span style={{ display: 'flex', alignItems: 'center', color: 'var(--accent-save)' }}><PlusCircle size={18} /></span>
+          <span style={{ fontWeight: 'bold', fontSize: '0.9rem' }}>{isEn ? 'Update Income' : 'تحديث الدخل'}</span>
+        </button>
+        <button onClick={() => window.dispatchEvent(new CustomEvent('navigate', { detail: 7 }))} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'var(--bg-card)', border: '1px solid var(--glass-border)', padding: '0.75rem 1.25rem', borderRadius: '100px', color: 'var(--text-primary)', cursor: 'pointer', transition: '0.2s', flexDirection: isEn ? 'row' : 'row-reverse', boxShadow: '0 2px 8px rgba(0,0,0,0.1)' }} onMouseOver={e => e.currentTarget.style.transform = 'translateY(-2px)'} onMouseOut={e => e.currentTarget.style.transform = 'translateY(0)'}>
+          <span style={{ display: 'flex', alignItems: 'center', color: 'var(--accent-make)' }}><Scale size={18} /></span>
+          <span style={{ fontWeight: 'bold', fontSize: '0.9rem' }}>{isEn ? 'Update Balance' : 'تحديث الديون'}</span>
+        </button>
+        <button onClick={() => window.dispatchEvent(new CustomEvent('navigate', { detail: 21 }))} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'var(--bg-card)', border: '1px solid var(--glass-border)', padding: '0.75rem 1.25rem', borderRadius: '100px', color: 'var(--text-primary)', cursor: 'pointer', transition: '0.2s', flexDirection: isEn ? 'row' : 'row-reverse', boxShadow: '0 2px 8px rgba(0,0,0,0.1)' }} onMouseOver={e => e.currentTarget.style.transform = 'translateY(-2px)'} onMouseOut={e => e.currentTarget.style.transform = 'translateY(0)'}>
+          <span style={{ display: 'flex', alignItems: 'center', color: 'var(--accent-blue)' }}><FlaskConical size={18} /></span>
+          <span style={{ fontWeight: 'bold', fontSize: '0.9rem' }}>{isEn ? 'Decision Lab' : 'مختبر القرارات'}</span>
         </button>
       </div>
 
@@ -165,7 +188,7 @@ export default function Dashboard() {
       {mSavings > 0 && (
         <div className="glass-panel animate-fade-in-up" style={{ padding: '1.5rem', marginBottom: '0.5rem', background: 'linear-gradient(135deg, rgba(52,211,153,0.1), rgba(16,185,129,0.02))', border: '1px solid var(--save)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', flexDirection: isEn ? 'row-reverse' : 'row' }}>
            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexDirection: isEn ? 'row-reverse' : 'row' }}>
-             <div style={{ fontSize: '2.5rem', flexShrink: 0 }}>🤖</div>
+             <div style={{ flexShrink: 0, color: 'var(--save)', background: 'rgba(52,211,153,0.2)', padding: '0.75rem', borderRadius: '12px' }}><Bot size={32} /></div>
              <div style={{ textAlign: isEn ? 'left' : 'right' }}>
                <h3 style={{ color: 'var(--text-primary)', marginBottom: '0.25rem', fontSize: '1.1rem' }}>{isEn ? 'Projected Monthly Surplus' : 'الفائض الشهري المتوقع'}</h3>
                <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', margin: 0, lineHeight: 1.5 }}>
@@ -178,12 +201,12 @@ export default function Dashboard() {
            
            <button 
              className="btn btn-primary" 
-             style={{ whiteSpace: 'nowrap', padding: '1rem 1.5rem', fontSize: '1rem', background: 'linear-gradient(135deg, var(--save), #059669)', color: '#fff', border: 'none' }}
+             style={{ padding: '1rem 1.5rem', fontSize: '1rem', background: 'linear-gradient(135deg, var(--save), #059669)', color: '#fff', border: 'none', display: 'flex', alignItems: 'center', gap: '0.5rem', textAlign: 'center' }}
              onClick={() => {
-                addToast(isEn ? 'Surplus successfully routed to your investment portfolio! 🚀' : 'تم أتمتة تحويل الفائض بنجاح إلى محفظتك الاستثمارية! 🚀', 'success');
+                addToast(isEn ? 'Surplus successfully routed to your investment portfolio!' : 'تم أتمتة تحويل الفائض بنجاح إلى محفظتك الاستثمارية!', 'success');
              }}
            >
-             {isEn ? 'Route to Portfolio ✨' : 'تحويل للمحفظة فوراً ✨'}
+             <Sparkles size={16} /> {isEn ? 'Route to Portfolio' : 'تحويل للمحفظة فوراً'}
            </button>
         </div>
       )}
@@ -230,12 +253,12 @@ export default function Dashboard() {
           
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.5rem' }}>
             <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-muted)', fontWeight: 'bold' }}>{isEn ? 'Your Net Worth — (Assets Minus Liabilities)' : 'صافي الثروة — (الأصول ناقصاً الالتزامات)'}</div>
-            <button className="no-print" onClick={() => setShowUSD(!showUSD)} style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border)', color: 'var(--text-muted)', borderRadius: '6px', padding: '4px 8px', fontSize: '0.7rem', cursor: 'pointer', transition: '0.2s' }}>
-              {showUSD ? currency : 'USD'} 🔄
+            <button className="no-print" onClick={() => setShowUSD(!showUSD)} style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border)', color: 'var(--text-muted)', borderRadius: '6px', padding: '4px 8px', fontSize: '0.7rem', cursor: 'pointer', transition: '0.2s' }}>
+              {showUSD ? currency : 'USD'} <RefreshCcw size={12} />
             </button>
           </div>
           <AnimatedCounter 
-            value={showUSD ? netWorth / fxRate : netWorth} 
+            value={showUSD ? netWorth * fxRate : netWorth} 
             formatCurrencyFn={formatCurrency} 
             currency={showUSD ? 'USD' : currency} 
             isDanger={netWorth < 0} 
@@ -245,13 +268,33 @@ export default function Dashboard() {
           <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap', marginTop: '1.5rem', flex: 1 }}>
             <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '1rem', textAlign: 'center', minWidth: '100px' }}>
               <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>{isEn ? 'Total Assets' : 'إجمالي الأصول'}</div>
-              <AnimatedCounter value={showUSD ? totalAssets / fxRate : totalAssets} formatCurrencyFn={formatCurrency} currency={showUSD ? 'USD' : currency} isDanger={false} style={{ fontSize: '1.25rem', color: 'var(--protect)' }} />
+              <AnimatedCounter value={showUSD ? totalAssets * fxRate : totalAssets} formatCurrencyFn={formatCurrency} currency={showUSD ? 'USD' : currency} isDanger={false} style={{ fontSize: '1.25rem', color: 'var(--protect)' }} />
             </div>
             <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.5rem', color: 'var(--text-muted)' }}>−</div>
             <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '1rem', textAlign: 'center', minWidth: '100px' }}>
               <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>{isEn ? 'Total Liabilities' : 'إجمالي الالتزامات'}</div>
-              <AnimatedCounter value={showUSD ? totalLiab / fxRate : totalLiab} formatCurrencyFn={formatCurrency} currency={showUSD ? 'USD' : currency} isDanger={true} style={{ fontSize: '1.25rem' }} />
+              <AnimatedCounter value={showUSD ? totalLiab * fxRate : totalLiab} formatCurrencyFn={formatCurrency} currency={showUSD ? 'USD' : currency} isDanger={true} style={{ fontSize: '1.25rem' }} />
             </div>
+          </div>
+
+          {/* DEBT FREEDOM PROGRESS BAR (GAMIFICATION) */}
+          <div style={{ marginTop: '1.5rem', background: 'rgba(255,255,255,0.02)', padding: '1rem', borderRadius: 'var(--radius)', border: '1px solid var(--glass-border)', boxShadow: '0 4px 6px rgba(0,0,0,0.05)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem', fontSize: '0.85rem' }}>
+              <span style={{ color: 'var(--text-secondary)' }}>{isEn ? 'Debt Freedom' : 'مؤشر التحرر من الديون'}</span>
+              <span style={{ fontWeight: 'bold', color: totalLiab === 0 ? 'var(--save)' : 'var(--text-primary)' }}>
+                {totalAssets === 0 ? '0%' : formatPct(Math.max(0, 100 - (totalLiab / totalAssets * 100)))}
+              </span>
+            </div>
+            <div style={{ height: '8px', background: 'rgba(255,255,255,0.05)', borderRadius: '10px', overflow: 'hidden', display: 'flex', boxShadow: 'inset 0 1px 3px rgba(0,0,0,0.2)' }}>
+              <div style={{ width: `${totalAssets === 0 ? 0 : Math.max(0, Math.min(100, 100 - (totalLiab / totalAssets * 100)))}%`, background: 'linear-gradient(90deg, #10b981, #059669)', transition: 'width 1.5s cubic-bezier(0.4, 0, 0.2, 1)' }}></div>
+            </div>
+            {totalLiab === 0 && totalAssets > 0 ? (
+              <div style={{ fontSize: '0.8rem', color: 'var(--save)', marginTop: '0.75rem', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '0.3rem', fontWeight: 'bold' }}><PartyPopper size={16} /> {isEn ? 'You are completely debt-free!' : 'أنت متحرر مالياً من الديون بالكامل!'}</div>
+            ) : netWorth > 0 ? (
+              <div style={{ fontSize: '0.8rem', color: 'var(--protect)', marginTop: '0.75rem', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '0.3rem' }}><Sparkles size={16} /> {isEn ? 'Your assets cover all your liabilities. Great job!' : 'ثروتك تغطي جميع التزاماتك بنجاح! استمر!'}</div>
+            ) : (
+              <div style={{ fontSize: '0.8rem', color: 'var(--danger)', marginTop: '0.75rem', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '0.3rem' }}><Rocket size={16} /> {isEn ? 'Keep pushing to flip your net worth positive!' : 'استمر في العمل لتقليل التزاماتك وتحقيق ثروة موجبة!'}</div>
+            )}
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1rem', marginTop: '1.5rem', borderTop: '1px solid var(--border)', paddingTop: '1.5rem' }}>
@@ -288,7 +331,7 @@ export default function Dashboard() {
         {/* Insights */}
         <div className="glass-panel" style={{ padding: '1.5rem' }}>
           <h3 style={{ fontSize: '1rem', color: 'var(--text-primary)', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span>📋</span> {isEn ? 'Financial Insights & Action Items' : 'تحليلات ذكية وتنبيهات'}
+            <span style={{ display: 'flex', alignItems: 'center' }}><ClipboardList size={20} color="var(--accent-make)" /></span> {isEn ? 'Financial Insights & Action Items' : 'تحليلات ذكية وتنبيهات'}
           </h3>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
             {score === null ? (
@@ -310,7 +353,7 @@ export default function Dashboard() {
         {/* Top Expense Chart */}
         <div className="glass-panel" style={{ padding: '1.5rem' }}>
           <h3 style={{ fontSize: '1rem', color: 'var(--text-primary)', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span>💸</span> {isEn ? 'Top Expense Categories' : 'رسم بياني لأكبر المصروفات'}
+            <span style={{ display: 'flex', alignItems: 'center' }}><Banknote size={20} color="var(--accent-make)" /></span> {isEn ? 'Top Expense Categories' : 'رسم بياني لأكبر المصروفات'}
           </h3>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1.2rem' }}>
             {rawTopExp.length === 0 ? (

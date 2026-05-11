@@ -3,6 +3,7 @@ import { useFinanceData } from '../../../context/FinanceContext';
 import { useLanguage } from '../../../context/LanguageContext';
 import { fvLump, fvAnnuity, pmtForFV, formatCurrency } from '../../../utils/financeMath';
 import GrowthChart, { LegendItem } from '../../ui/GrowthChart';
+import { Target, CheckCircle2, PieChart } from 'lucide-react';
 
 export default function RetirementPlanner() {
   const { financialData, updateExerciseData } = useFinanceData();
@@ -63,7 +64,7 @@ export default function RetirementPlanner() {
     <div className="animate-fade-in-up" style={{ width: '100%', maxWidth: '900px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '2rem' }}>
       
       <div className="glass-panel" style={{ padding: '1.5rem', display: 'flex', gap: '1rem', background: 'rgba(183, 148, 244, 0.05)', borderColor: 'rgba(183, 148, 244, 0.2)' }}>
-        <div style={{ fontSize: '2rem' }}>🎯</div>
+        <div style={{ display: 'flex', alignItems: 'center' }}><Target size={32} color="var(--text-secondary)" /></div>
         <div>
           <div style={{ fontStyle: 'italic', color: 'var(--text-secondary)', marginBottom: '0.5rem', lineHeight: 1.6 }}>
             {isEn ? '"You need about 75% of your current annual expenses to retire comfortably. Use the 300× monthly multiplier: if you need $3,000/month, you need $900,000 saved. Start now and thank your younger self later."' : '"ستحتاج في مرحلة التقاعد إلى ما يقارب 75% من قيمة مصاريفك الحالية. ولحساب إجمالي الثروة المطلوبة استخدم قاعدة الـ 300 ضعف: إن كنت تحتاج ألف دينار شهرياً، فعش التقاعد يجب أن يكون 300 ألف."'}
@@ -89,7 +90,7 @@ export default function RetirementPlanner() {
 
       <div className="glass-panel" style={{ padding: '2rem', borderRight: isEn ? 'none' : '3px solid var(--accent-make)', borderLeft: isEn ? '3px solid var(--accent-make)' : 'none' }}>
         <h3 style={{ fontSize: '1.25rem', color: 'var(--text-primary)', marginBottom: '0.5rem', display: 'flex', gap: '8px', alignItems: 'center' }}>
-          <span>🎯</span> <span>{isEn ? 'Exercise #10 — How Much Do You Need to Retire?' : 'تمرين #10 — ما هو حجم الثروة (عش التقاعد) لتحقيق الهدف؟'}</span>
+          <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Target size={24} /> {isEn ? 'Exercise #10 — How Much Do You Need to Retire?' : 'تمرين #10 — ما هو حجم الثروة (عش التقاعد) لتحقيق الهدف؟'}</span>
         </h3>
         <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', lineHeight: 1.6, marginBottom: '2rem' }}>
           {isEn ? 'Pre-filled from your Settings profile and Income Statement. Uses the 300× monthly multiplier and accounts for inflation.' : 'مملوءة بناءً على قائمة الدخل الخاصة بك. تستخدم قاعدة الـ 300 ضعف الشهري لتحديد الثروة المستهدفة بناءً على التضخم المتوقع.'}
@@ -163,7 +164,7 @@ export default function RetirementPlanner() {
             <div style={{ width: `${progress}%`, height: '100%', background: progress >= 100 ? 'var(--accent-save)' : progress >= 50 ? 'var(--accent-make)' : 'var(--accent-protect)', transition: 'width 0.6s ease' }}></div>
           </div>
           <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.5rem' }}>
-            {progress >= 100 ? (isEn ? `✅ You have already accumulated enough! Your current savings will cover the nest egg.` : `✅ أحسنت! مدخراتك الفائقة لوحدها قادرة على النمو لتغطيتك بلا أي تدخل إضافي!`) : (isEn ? `You need to save ${formatCurrency(monthly, '')}/month (${formatCurrency(daily, '')}/day) to reach your goal.` : `أنت بحاجة للإلتزام واقتطاع ${formatCurrency(monthly, '')}/شهرياً لتحقق خطتك للنجاه.`)}
+            {progress >= 100 ? (isEn ? <span style={{display: 'flex', alignItems: 'center', gap: '0.2rem'}}><CheckCircle2 size={14} /> You have already accumulated enough! Your current savings will cover the nest egg.</span> : <span style={{display: 'flex', alignItems: 'center', gap: '0.2rem'}}><CheckCircle2 size={14} /> أحسنت! مدخراتك الفائقة لوحدها قادرة على النمو لتغطيتك بلا أي تدخل إضافي!</span>) : (isEn ? `You need to save ${formatCurrency(monthly, '')}/month (${formatCurrency(daily, '')}/day) to reach your goal.` : `أنت بحاجة للإلتزام واقتطاع ${formatCurrency(monthly, '')}/شهرياً لتحقق خطتك للنجاه.`)}
           </div>
         </div>
 
@@ -175,7 +176,7 @@ export default function RetirementPlanner() {
 
       <div className="glass-panel" style={{ padding: '2rem', borderRight: isEn ? 'none' : '3px solid var(--accent-protect)', borderLeft: isEn ? '3px solid var(--accent-protect)' : 'none' }}>
         <h3 style={{ fontSize: '1.25rem', color: 'var(--text-primary)', marginBottom: '0.5rem', display: 'flex', gap: '8px', alignItems: 'center' }}>
-          <span>📊</span> <span>{isEn ? 'Portfolio Allocation — 110 Minus Your Age Rule' : 'توزيع الأصول — خطة استراتيجية (110 - عمرك)'}</span>
+          <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><PieChart size={24} /> {isEn ? 'Portfolio Allocation — 110 Minus Your Age Rule' : 'توزيع الأصول — خطة استراتيجية (110 - عمرك)'}</span>
         </h3>
         <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', lineHeight: 1.6, marginBottom: '2rem' }}>
           {isEn ? 'From the course: take 110 minus your current age. That is the % to keep in higher-risk investments (stocks, ETFs). The rest goes in lower-risk.' : 'خطة الدورة المعتمدة: قاعدة مئة وعشرة ناقص عمرك، استقطع هذه النسبة لتوجيهها لأصول المخاطرة العالية (نمو)، والمتبقي للسندات والأصول الثابتة قليلة الخطر.'}

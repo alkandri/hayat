@@ -1,5 +1,5 @@
-import { useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
+import { FolderOpen, Compass } from 'lucide-react';
 
 export default function NavigationModeSelection({ onModeSelect }) {
   const { lang } = useLanguage();
@@ -25,7 +25,7 @@ export default function NavigationModeSelection({ onModeSelect }) {
               border: '1px solid rgba(16, 185, 129, 0.2)'
             }}
           >
-            <div style={{ fontSize: '2.5rem', marginBottom: '1rem' }}>🗂️</div>
+            <div style={{ marginBottom: '1rem' }}><FolderOpen size={40} color="var(--accent-green)" /></div>
             <h3 style={{ marginBottom: '0.5rem', color: 'var(--text-primary)' }}>{isEn ? 'Free Roam Mode (Sidebar)' : 'نظام التصفح الحر (القائمة)'}</h3>
             <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
               {isEn ? 'Gives you a side menu to jump freely between all available exercises and calculators. Ideal for those who like to explore things themselves.' : 'يمنحك قائمة جانبية تتيح لك القفز والتحرك بحرية بين جميع التدريبات والآلات الحاسبة المتاحة. مناسب لمن يحب استكشاف الأمور بنفسه.'}
@@ -43,7 +43,7 @@ export default function NavigationModeSelection({ onModeSelect }) {
               border: '1px solid rgba(212, 175, 55, 0.2)' 
             }}
           >
-            <div style={{ fontSize: '2.5rem', marginBottom: '1rem' }}>🧭</div>
+            <div style={{ marginBottom: '1rem' }}><Compass size={40} color="var(--accent-gold)" /></div>
             <h3 style={{ marginBottom: '0.5rem', color: 'var(--text-primary)' }}>{isEn ? 'Guided Wizard Mode' : 'نظام المرشد التدريجي (المُعالج)'}</h3>
             <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
               {isEn ? 'Takes you step by step in a fun narrative way, so we don\'t move to the next step until finishing the previous one. Ideal to ensure you don\'t miss anything!' : 'يأخذك خطوة بخطوة بطريقة قصصية ممتعة، بحيث لا ننتقل للخطوة التالية إلا بعد الانتهاء من التي قبلها. مثالي لضمان عدم تفويت أي شيء!'}

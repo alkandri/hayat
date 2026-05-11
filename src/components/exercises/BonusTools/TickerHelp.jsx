@@ -1,5 +1,5 @@
 import { useLanguage } from '../../../context/LanguageContext';
-
+import { Globe, Lightbulb } from 'lucide-react';
 const TICKER_DATA = [
   { c: "Argentina", s: ".BA", x: "Buenos Aires Stock Exchange" },
   { c: "Australia", s: ".AX", x: "Australian Stock Exchange" },
@@ -43,7 +43,7 @@ export default function TickerHelp() {
         
         <header style={{ marginBottom: '3rem', textAlign: 'center' }}>
            <h2 style={{ fontSize: '2.5rem', color: 'var(--accent-gold)' }}>
-             {isEn ? '🌐 Global Ticker Suffix Guide' : '🌐 دليل ملحقات رموز البورصة الدولية'}
+             <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}><Globe size={36} /> {isEn ? 'Global Ticker Suffix Guide' : 'دليل ملحقات رموز البورصة الدولية'}</span>
            </h2>
            <p style={{ color: 'var(--text-secondary)', marginTop: '0.5rem', fontSize: '1.1rem', maxWidth: '800px', margin: 'auto' }}>
              {isEn 
@@ -75,7 +75,7 @@ export default function TickerHelp() {
            </div>
            
            <div style={{ marginTop: '2rem', padding: '1rem', background: 'rgba(59, 130, 246, 0.1)', border: '1px solid var(--accent-blue)', borderRadius: '8px', color: 'var(--text-primary)', fontSize: '0.95rem' }}>
-             💡 {isEn ? 'Example: To find BHP in Australia, search for "BHP.AX". To find LVMH in Paris, search for "MC.PA".' : 'مثال عملي: إذا أردت البحث عن شركة LVMH المتداولة في بورصة باريس ورمزها MC، ستقوم بكتابة MC.PA في شريط بحث ياهو.'}
+             <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Lightbulb size={20} /> {isEn ? 'Example: To find BHP in Australia, search for "BHP.AX". To find LVMH in Paris, search for "MC.PA".' : 'مثال عملي: إذا أردت البحث عن شركة LVMH المتداولة في بورصة باريس ورمزها MC، ستقوم بكتابة MC.PA في شريط بحث ياهو.'}</span>
            </div>
         </div>
 

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useFinanceData } from '../../../context/FinanceContext';
 import { useLanguage } from '../../../context/LanguageContext';
-
+import { FlaskConical, Settings, LineChart, AlertTriangle, CheckCircle } from 'lucide-react';
 export default function WhatIfSimulator() {
   const { financialData, updateExerciseData } = useFinanceData();
   const { lang, t } = useLanguage();
@@ -118,7 +118,7 @@ export default function WhatIfSimulator() {
     <div className="animate-fade-in-up" style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
       
       <div>
-        <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', fontWeight: 'bold' }}>🔮 {isEn ? '"What-If" Simulator' : 'محاكي القرارات (ماذا لو؟)'}</h2>
+        <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '0.75rem' }}><FlaskConical size={32} color="var(--accent-dash)" /> {isEn ? '"What-If" Simulator' : 'محاكي القرارات (ماذا لو؟)'}</h2>
         <p style={{ color: 'var(--text-secondary)' }}>{isEn ? 'Preview how a major purchase impacts your cash flow and net worth over time.' : 'اختبر تأثير القرارات المالية الكبيرة (سكن، سيارة) على سيولتك وصافي ثروتك في المستقبل.'}</p>
       </div>
 
@@ -126,7 +126,7 @@ export default function WhatIfSimulator() {
         
         {/* Controls */}
         <div className="glass-panel" style={{ padding: '2rem' }}>
-           <h3 style={{ marginBottom: '1.5rem', color: 'var(--text-primary)', fontSize: '1.2rem' }}>⚙️ {isEn ? 'Configure Asset' : 'إعدادات الشراء'}</h3>
+           <h3 style={{ marginBottom: '1.5rem', color: 'var(--text-primary)', fontSize: '1.2rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Settings size={20} color="var(--text-muted)" /> {isEn ? 'Configure Asset' : 'إعدادات الشراء'}</h3>
            
            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
              <div>
@@ -186,7 +186,7 @@ export default function WhatIfSimulator() {
           </div>
           
           <div className="glass-panel" style={{ padding: '1.5rem', flex: 1, display: 'flex', flexDirection: 'column' }}>
-             <h3 style={{ fontSize: '1rem', color: 'var(--text-primary)', marginBottom: '1rem' }}>📈 {isEn ? '5-Year Net Worth Projection' : 'تأثير القرار على صافي ثروتك (٥ سنوات)'}</h3>
+             <h3 style={{ fontSize: '1rem', color: 'var(--text-primary)', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}><LineChart size={20} color="var(--accent-make)" /> {isEn ? '5-Year Net Worth Projection' : 'تأثير القرار على صافي ثروتك (٥ سنوات)'}</h3>
              
              <div style={{ flex: 1, position: 'relative', marginTop: '1rem' }}>
                <svg style={{ width: '100%', height: '100%', overflow: 'visible' }} preserveAspectRatio="none" viewBox={`0 0 ${svgWidth} ${svgHeight}`}>
@@ -220,7 +220,7 @@ export default function WhatIfSimulator() {
       {/* Alert Card */}
       {mSavingsNew < 0 && (
         <div className="glass-panel" style={{ padding: '1.5rem', borderLeft: '4px solid var(--danger)', display: 'flex', alignItems: 'center', gap: '1rem' }}>
-           <span style={{ fontSize: '2rem' }}>🚨</span>
+           <AlertTriangle size={36} color="var(--danger)" style={{ flexShrink: 0 }} />
            <div>
               <h4 style={{ color: 'var(--text-primary)', marginBottom: '0.5rem' }}>{isEn ? 'Negative Cash-flow Warning!' : 'تحذير سيولة نقدية!'}</h4>
               <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>{isEn ? `This purchase will put your monthly savings in the negative (${fmtC(mSavingsNew)}). You cannot safely afford this.` : `هذا القسط سيجعل توفيرك الشهري بالسالب (${fmtC(mSavingsNew)}). اتخاذ هذا القرار يشكل خطراً كبيراً على صحتك المالية.`}</p>
@@ -230,7 +230,7 @@ export default function WhatIfSimulator() {
       
       {mSavingsNew > 0 && monthlyPayment > 0 && (
         <div className="glass-panel" style={{ padding: '1.5rem', borderLeft: '4px solid var(--save)', display: 'flex', alignItems: 'center', gap: '1rem' }}>
-           <span style={{ fontSize: '2rem' }}>✅</span>
+           <CheckCircle size={36} color="var(--save)" style={{ flexShrink: 0 }} />
            <div>
               <h4 style={{ color: 'var(--text-primary)', marginBottom: '0.5rem' }}>{isEn ? 'Cash-flow is Safe' : 'حالة سيولة آمنة'}</h4>
               <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>{isEn ? `You will still have ${fmtC(mSavingsNew)} saved every month after this purchase.` : `ستتمكن من تغطية القسط بأمان وسيتبقى لك فائض نقدي بقيمة ${fmtC(mSavingsNew)} شهرياً.`}</p>

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useFinanceData } from '../../../context/FinanceContext';
 import { useLanguage } from '../../../context/LanguageContext';
-
+import { Handshake, Lightbulb, Sparkles } from 'lucide-react';
 const getMentors = (isEn) => [
   {
     name: isEn ? 'Ray Dalio' : 'راي داليو (Ray Dalio)',
@@ -90,7 +90,7 @@ export default function Meeting() {
       <div className="animate-fade-in-up" style={{ width: '100%', maxWidth: '900px', textAlign: isEn ? 'left' : 'right' }}>
         
         <header style={{ marginBottom: '3rem', textAlign: 'center' }}>
-          <h2 style={{ fontSize: '2.5rem', color: 'var(--accent-gold)' }}>🤝 {isEn ? 'Financial Mentorship Meeting' : 'اجتماع الإرشاد المالي'}</h2>
+          <h2 style={{ fontSize: '2.5rem', color: 'var(--accent-gold)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '1rem' }}><Handshake size={36} /> {isEn ? 'Financial Mentorship Meeting' : 'اجتماع الإرشاد المالي'}</h2>
           <p style={{ color: 'var(--text-secondary)', marginTop: '0.5rem', fontSize: '1.1rem' }}>
             {isEn 
               ? 'Wealth is not built in a vacuum. Sit down with a financial expert or wise figure map out 5 rules to follow.' 
@@ -102,8 +102,8 @@ export default function Meeting() {
         <div style={{ background: 'var(--bg-secondary)', padding: '2rem', borderRadius: '16px', border: '1px solid var(--glass-border)', boxShadow: 'var(--glass-shadow)', marginBottom: '3rem' }}>
           
           <div style={{ marginBottom: '1.5rem', background: 'var(--bg-primary)', padding: '1.5rem', borderRadius: '12px', border: '1px solid var(--glass-border)' }}>
-             <h4 style={{ color: 'var(--text-secondary)', marginBottom: '1rem', fontSize: '0.95rem' }}>
-               💡 {isEn ? 'Choose a legend to auto-fill their timeless advice, or enter your own mentor:' : 'يمكنك اختيار أحد هؤلاء العمالقة لملء البيانات تلقائياً، أو إدخال خبيرك الخاص:'}
+             <h4 style={{ color: 'var(--text-secondary)', marginBottom: '1rem', fontSize: '0.95rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+               <Lightbulb size={18} /> {isEn ? 'Choose a legend to auto-fill their timeless advice, or enter your own mentor:' : 'يمكنك اختيار أحد هؤلاء العمالقة لملء البيانات تلقائياً، أو إدخال خبيرك الخاص:'}
              </h4>
              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem' }}>
                 {MENTORS.map(m => (
@@ -175,7 +175,9 @@ export default function Meeting() {
             {/* Achievement Badge */}
             {isFormComplete && (
               <div className="animate-fade-in-up" style={{ marginTop: '3rem', padding: '2rem', background: 'rgba(16, 185, 129, 0.1)', borderRadius: '16px', border: '2px dashed var(--accent-green)', textAlign: 'center' }}>
-                <h3 style={{ color: 'var(--accent-green)', fontSize: '1.5rem', marginBottom: '1rem' }}>🎉 {isEn ? 'A great step towards wealth!' : 'خطوة رائعة نحو الثراء!'}</h3>
+                <h3 style={{ color: 'var(--accent-green)', fontSize: '1.5rem', marginBottom: '1rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}>
+                  <Sparkles size={24} /> {isEn ? 'A great step towards wealth!' : 'خطوة رائعة نحو الثراء!'}
+                </h3>
                 <p style={{ color: 'var(--text-secondary)' }}>
                   {isEn 
                    ? 'You have extracted personal wisdom. These rules will be part of your financial OS.' 

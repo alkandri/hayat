@@ -26,7 +26,7 @@ const HABITS = [
 ];
 
 import { useLanguage } from '../../../context/LanguageContext';
-
+import { CircleDollarSign, Rocket, ChevronUp, ChevronDown } from 'lucide-react';
 export default function ChecklistVault() {
   const { lang } = useLanguage();
   const isEn = lang === 'en';
@@ -97,7 +97,9 @@ export default function ChecklistVault() {
         
         {/* HUGE WEALTH ACCUMULATOR DISPLAY */}
         <div style={{ background: 'var(--bg-secondary)', padding: '3rem', borderRadius: '24px', border: '2px solid var(--accent-gold)', boxShadow: '0 10px 40px rgba(234, 179, 8, 0.15)', marginBottom: '3rem', textAlign: 'center' }}>
-          <h2 style={{ fontSize: '1.5rem', color: 'var(--text-secondary)', marginBottom: '1.5rem' }}>💰 {isEn ? 'The Compound Wealth Machine (Accelerated Savings)' : 'آلة الثروة التراكمية (عبر التوفير المتسارعة)'}</h2>
+          <h2 style={{ fontSize: '1.5rem', color: 'var(--text-secondary)', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}>
+            <CircleDollarSign size={24} /> {isEn ? 'The Compound Wealth Machine (Accelerated Savings)' : 'آلة الثروة التراكمية (عبر التوفير المتسارعة)'}
+          </h2>
           
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '2rem', alignItems: 'stretch' }}>
             <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', gap: '1rem', height: '100%' }}>
@@ -111,7 +113,7 @@ export default function ChecklistVault() {
             <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', gap: '1rem', height: '100%' }}>
               <div style={{ fontSize: '0.9rem', color: 'var(--accent-gold)' }}>{isEn ? 'Value of these savings in 10 years! (4% yield)' : 'قيمة هذا التوفير بعد 10 سنوات! (4% أرباح)'}</div>
               <div style={{ fontSize: 'clamp(1.8rem, 4vw, 2.5rem)', fontWeight: 'bold', color: 'var(--accent-gold)', display: 'flex', alignItems: 'center', gap: '8px', flexDirection: isEn ? 'row' : 'row-reverse', whiteSpace: 'nowrap' }}>
-                <span>{formatCurrency(futureValue)}</span> <span style={{ fontSize: 'clamp(1.5rem, 3vw, 2rem)' }}>🚀</span>
+                <span>{formatCurrency(futureValue)}</span> <Rocket size={32} />
               </div>
             </div>
           </div>
@@ -190,8 +192,8 @@ export default function ChecklistVault() {
             style={{ width: '100%', maxWidth: '300px' }}
           >
             {showAll 
-              ? (isEn ? 'Hide Extra Habits ▲' : 'إخفاء العادات الإضافية ▲') 
-              : (isEn ? 'Show All Available Habits (50+) ▼' : 'استعراض كل العادات المتاحة (50+) ▼')}
+              ? <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}>{isEn ? 'Hide Extra Habits' : 'إخفاء العادات الإضافية'} <ChevronUp size={18} /></span>
+              : <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}>{isEn ? 'Show All Available Habits (50+)' : 'استعراض كل العادات المتاحة (50+)'} <ChevronDown size={18} /></span>}
           </button>
         </div>
 

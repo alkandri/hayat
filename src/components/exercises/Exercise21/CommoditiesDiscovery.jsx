@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useFinanceData } from '../../../context/FinanceContext';
 import { useLanguage } from '../../../context/LanguageContext';
-
+import { Database, Search, Lightbulb } from 'lucide-react';
 export default function CommoditiesDiscovery() {
   const { financialData, updateExerciseData } = useFinanceData();
   const { lang } = useLanguage();
@@ -46,7 +46,7 @@ export default function CommoditiesDiscovery() {
         
         <header style={{ marginBottom: '3rem', textAlign: 'center' }}>
            <h2 style={{ fontSize: '2.5rem', color: 'var(--accent-orange)' }}>
-             {isEn ? '🛢️ Exploring Commodities' : '🛢️ استكشاف السلع الأساسية (Commodities)'}
+             <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}><Database size={36} /> {isEn ? 'Exploring Commodities' : 'استكشاف السلع الأساسية (Commodities)'}</span>
            </h2>
            <p style={{ color: 'var(--text-secondary)', marginTop: '0.5rem', fontSize: '1.1rem', maxWidth: '800px', margin: 'auto' }}>
              {isEn 
@@ -78,8 +78,8 @@ export default function CommoditiesDiscovery() {
         {/* WORKBOOK QUESTIONNAIRE */}
         <div className="glass-panel" style={{ padding: '2rem' }}>
            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem', borderBottom: '1px solid var(--glass-border)', paddingBottom: '1rem', flexDirection: isEn ? 'row' : 'row' }}>
-               <h3 style={{ margin: 0, color: 'var(--accent-blue)' }}>
-                 {isEn ? '🔍 Field Research Workbook (Yahoo Finance)' : '🔍 دفتر البحث الميداني (Yahoo Finance)'}
+               <h3 style={{ margin: 0, color: 'var(--accent-blue)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                 <Search size={24} /> {isEn ? 'Field Research Workbook (Yahoo Finance)' : 'دفتر البحث الميداني (Yahoo Finance)'}
                </h3>
                <a href="https://finance.yahoo.com/" target="_blank" rel="noreferrer" style={{ background: 'var(--accent-blue)', color: '#fff', padding: '0.5rem 1rem', borderRadius: '8px', textDecoration: 'none', fontSize: '0.9rem', fontWeight: 'bold' }}>
                   {isEn ? 'Open Yahoo Finance ↗' : 'افتح Yahoo Finance ↗'}
@@ -103,7 +103,7 @@ export default function CommoditiesDiscovery() {
                            {q.text}
                          </label>
                          <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                           <span style={{ color: 'var(--accent-gold)' }}>{isEn ? '💡 Hint:' : '💡 تلميح:'}</span> {q.hint}
+                           <span style={{ color: 'var(--accent-gold)', display: 'flex', alignItems: 'center', gap: '4px' }}><Lightbulb size={14} /> {isEn ? 'Hint:' : 'تلميح:'}</span> {q.hint}
                          </div>
                          <textarea 
                            className="input-field" 

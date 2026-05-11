@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useFinanceData } from '../../../context/FinanceContext';
 import { useLanguage } from '../../../context/LanguageContext';
-
+import { Activity, CircleDollarSign, Home, CreditCard, Star, CheckCircle2, AlertTriangle } from 'lucide-react';
 const MetricGauge = ({ title, currentVal, targetVal, threshold, textGood, textBad, invertIdeal = false, isEn }) => {
   const isCurrentGood = invertIdeal ? currentVal <= threshold : currentVal >= threshold;
   const isTargetGood = invertIdeal ? targetVal <= threshold : targetVal >= threshold;
@@ -52,9 +52,13 @@ const MetricGauge = ({ title, currentVal, targetVal, threshold, textGood, textBa
 
       <div style={{ marginTop: '1.5rem', padding: '1rem', background: 'rgba(255,255,255,0.05)', borderRadius: '8px', fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
         {isCurrentGood ? (
-           <span style={{ color: 'var(--accent-green)' }}>✅ {textGood}</span>
+           <span style={{ color: 'var(--accent-green)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+             <CheckCircle2 size={18} /> {textGood}
+           </span>
         ) : (
-           <span style={{ color: 'var(--accent-red)' }}>⚠️ {textBad}</span>
+           <span style={{ color: 'var(--accent-red)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+             <AlertTriangle size={18} /> {textBad}
+           </span>
         )}
       </div>
     </div>
@@ -149,7 +153,7 @@ export default function Ex4Analytics() {
       <div className="animate-fade-in-up" style={{ width: '100%', maxWidth: '900px', textAlign: 'right' }}>
         
         <header style={{ marginBottom: '3rem', textAlign: 'center' }}>
-          <h2 style={{ fontSize: '2.5rem', color: 'var(--accent-gold)' }}>🩺 {isEn ? 'Financial Health Review' : 'مراجعة الصحة المالية'}</h2>
+          <h2 style={{ fontSize: '2.5rem', color: 'var(--accent-gold)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '1rem' }}><Activity size={36} /> {isEn ? 'Financial Health Review' : 'مراجعة الصحة المالية'}</h2>
           <p style={{ color: 'var(--text-secondary)', marginTop: '0.5rem', fontSize: '1.1rem' }}>
             {isEn ? 'We compare your financial metrics with golden rules to test your financial health!' : 'نقارن الآن أرقامك الحالية مع القواعد الذهبية العالمية لنختبر مدى صحة وضعك المالي!'}
             <br/>{isEn ? '(The golden line represents the global benchmark)' : '(الخط الذهبي في المؤشرات يمثل نقطة الاختبار العالمية)'}
@@ -157,7 +161,7 @@ export default function Ex4Analytics() {
         </header>
 
         <MetricGauge 
-          title={isEn ? "💰 1. Savings Rate" : "💰 1. مؤشر معدل الإدخار (Savings Rate)"}
+          title={<span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><CircleDollarSign size={20} /> {isEn ? "1. Savings Rate" : "1. مؤشر معدل الإدخار (Savings Rate)"}</span>}
           currentVal={currentSavingsRate}
           targetVal={targetSavingsRate}
           threshold={10}
@@ -168,7 +172,7 @@ export default function Ex4Analytics() {
         />
 
         <MetricGauge 
-          title={isEn ? "🏠 2. Housing KPI" : "🏠 2. مؤشر عبء السكن (Housing KPI)"}
+          title={<span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Home size={20} /> {isEn ? "2. Housing KPI" : "2. مؤشر عبء السكن (Housing KPI)"}</span>}
           currentVal={currentHousingRate}
           targetVal={targetHousingRate}
           threshold={28}
@@ -179,7 +183,7 @@ export default function Ex4Analytics() {
         />
 
         <MetricGauge 
-          title={isEn ? "💳 3. Debt Ratio" : "💳 3. مؤشر استنزاف الديون (Debt Ratio)"}
+          title={<span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><CreditCard size={20} /> {isEn ? "3. Debt Ratio" : "3. مؤشر استنزاف الديون (Debt Ratio)"}</span>}
           currentVal={currentDebtRate}
           targetVal={targetDebtRate}
           threshold={15}
@@ -201,7 +205,7 @@ export default function Ex4Analytics() {
                 title={isEn ? "Delete KPI" : "حذف المؤشر"}
               >×</button>
               <MetricGauge 
-                title={`🌟 ${kpi.title}`}
+                title={<span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Star size={20} /> {kpi.title}</span>}
                 currentVal={currentVal}
                 targetVal={kpi.targetVal}
                 threshold={kpi.targetVal}

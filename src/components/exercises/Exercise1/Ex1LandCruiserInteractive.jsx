@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useFinanceData } from '../../../context/FinanceContext';
+import { Car } from 'lucide-react';
 
 export default function Ex1LandCruiserInteractive() {
   const { financialData, updateExerciseData } = useFinanceData();
@@ -42,7 +43,7 @@ export default function Ex1LandCruiserInteractive() {
     <div className="glass-panel" style={{ padding: '2.5rem', width: '100%', textAlign: 'right' }}>
       
       <header style={{ borderBottom: '1px solid var(--glass-border)', paddingBottom: '1.5rem', marginBottom: '2rem' }}>
-        <h2 style={{ color: 'var(--accent-gold)', fontSize: '1.75rem' }}>🚙 مثال 2: الشراء مقابل قدرة الاستثمار</h2>
+        <h2 style={{ color: 'var(--accent-gold)', fontSize: '1.75rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Car size={28} /> مثال 2: الشراء مقابل قدرة الاستثمار</h2>
         <p style={{ color: 'var(--text-secondary)', marginTop: '0.5rem', fontSize: '0.9rem' }}>
           هذا المثال يوضح لك التكلفة الخفية (تكلفة الفرصة البديلة) عند شراء سلعة باهظة الثمن، وما يمكنك تحقيقه لو تم استثمار نفس المبلغ لعدد معين من السنوات.
         </p>

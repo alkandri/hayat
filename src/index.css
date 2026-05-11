@@ -1,70 +1,134 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Tajawal:wght@300;400;500;700;800&display=swap');
 
 :root {
-  /* Premium Dark Mode - Fintech OS Theme */
-  --bg-primary: #0a0e17;       /* Very deep midnight blue/black */
-  --bg-secondary: #131a26;     /* Dark grey-blue for elevated elements */
-  --bg-panel: rgba(19, 26, 38, 0.7); /* Translucent panel */
-  --bg-input: rgba(255, 255, 255, 0.05); /* Soft transparent input backgrounds */
+  /* M3 Dark Theme (Default) */
+  --md-sys-color-primary: #34d399;
+  --md-sys-color-on-primary: #003825;
+  --md-sys-color-primary-container: #005238;
+  --md-sys-color-on-primary-container: #6ee7b7;
   
-  --text-primary: #f8fafc;     /* Clean crisp white */
-  --text-secondary: #cbd5e1;   /* Bright slate gray for subtitles */
-  --text-muted: #94a3b8;       /* Lighter muted gray for inactive states */
+  --md-sys-color-secondary: #fbbf24;
+  --md-sys-color-on-secondary: #412d00;
+  --md-sys-color-secondary-container: #5e4200;
+  --md-sys-color-on-secondary-container: #fde68a;
+
+  --md-sys-color-error: #f87171;
+  --md-sys-color-on-error: #410002;
   
-  /* Neon/Pastel Accents for High Contrast */
-  --accent-gold: #fbbf24;      /* Luminous gold */
-  --accent-teal: #2dd4bf;      /* Aqua neon */
-  --accent-green: #34d399;     /* Energetic crypto green */
-  --accent-red: #f87171;       /* Soft alert red */
-  --accent-blue: #38bdf8;      /* Azure laser blue */
+  --md-sys-color-background: #0f172a;
+  --md-sys-color-on-background: #e2e8f0;
   
-  /* Thematic Categories from MainLayout */
-  --accent-save: #34d399;
+  --md-sys-color-surface: #0f172a;
+  --md-sys-color-surface-dim: #0f172a;
+  --md-sys-color-surface-container: #1e293b;
+  --md-sys-color-surface-container-high: #334155;
+  --md-sys-color-on-surface: #f8fafc;
+  --md-sys-color-on-surface-variant: #cbd5e1;
+  
+  --md-sys-color-outline: #64748b;
+  --md-sys-color-outline-variant: #334155;
+
+  /* Aliasing old variables to M3 */
+  --bg-primary: var(--md-sys-color-background);
+  --bg-secondary: var(--md-sys-color-surface-container);
+  --bg-panel: var(--md-sys-color-surface-container);
+  --bg-input: var(--md-sys-color-surface-container-high);
+  
+  --text-primary: var(--md-sys-color-on-surface);
+  --text-secondary: var(--md-sys-color-on-surface-variant);
+  --text-muted: var(--md-sys-color-outline);
+  
+  --accent-gold: var(--md-sys-color-secondary);
+  --accent-teal: #2dd4bf;
+  --accent-green: var(--md-sys-color-primary);
+  --accent-red: var(--md-sys-color-error);
+  --accent-blue: #38bdf8;
+  
+  --accent-save: var(--md-sys-color-primary);
   --accent-protect: #60a5fa;
-  --accent-make: #fbbf24;
+  --accent-make: var(--md-sys-color-secondary);
   --accent-dash: #a78bfa;
   
-  /* Aliases for dashboard logic */
   --save: var(--accent-save);
   --protect: var(--accent-protect);
   --make: var(--accent-make);
   --dash: var(--accent-dash);
   --danger: var(--accent-red);
+  
   --font-display: 'Inter', sans-serif;
   --font-mono: monospace;
-  --bg-card: rgba(0, 0, 0, 0.2);
-  --bg-hover: rgba(255, 255, 255, 0.05);
-  --radius: 16px;
-  --radius-sm: 12px;
+  --bg-card: var(--md-sys-color-surface-container);
+  --bg-hover: var(--md-sys-color-surface-container-high);
+  --border: var(--md-sys-color-outline-variant);
   
-  /* Glassmorphism Configuration */
-  --border: rgba(255, 255, 255, 0.08); /* Universal soft border */
-  --glass-bg: rgba(19, 26, 38, 0.65);
-  --glass-border: rgba(255, 255, 255, 0.08);
-  --glass-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+  /* M3 Shape */
+  --md-sys-shape-corner-extra-small: 4px;
+  --md-sys-shape-corner-small: 8px;
+  --md-sys-shape-corner-medium: 12px;
+  --md-sys-shape-corner-large: 16px;
+  --md-sys-shape-corner-extra-large: 28px;
+  --md-sys-shape-corner-full: 100px;
   
-  --transition-smooth: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  --radius: var(--md-sys-shape-corner-large);
+  --radius-sm: var(--md-sys-shape-corner-medium);
+  
+  /* M3 Elevation */
+  --md-sys-elevation-1: 0px 1px 2px 0px rgba(0,0,0,0.3), 0px 1px 3px 1px rgba(0,0,0,0.15);
+  --md-sys-elevation-2: 0px 1px 2px 0px rgba(0,0,0,0.3), 0px 2px 6px 2px rgba(0,0,0,0.15);
+  --md-sys-elevation-3: 0px 1px 3px 0px rgba(0,0,0,0.3), 0px 4px 8px 3px rgba(0,0,0,0.15);
+  
+  --glass-bg: var(--md-sys-color-surface-container);
+  --glass-border: var(--md-sys-color-outline-variant);
+  --glass-shadow: var(--md-sys-elevation-1);
+  
+  --transition-smooth: all 0.2s cubic-bezier(0.2, 0, 0, 1);
 }
 
 :root[data-theme='light'] {
-  --bg-primary: #f8fafc;
-  --bg-secondary: #ffffff;
-  --bg-panel: rgba(255, 255, 255, 0.8);
-  --bg-input: rgba(0, 0, 0, 0.04);
+  --md-sys-color-primary: #059669;
+  --md-sys-color-on-primary: #ffffff;
+  --md-sys-color-primary-container: #a7f3d0;
+  --md-sys-color-on-primary-container: #022c22;
   
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-muted: #94a3b8;
+  --md-sys-color-secondary: #d97706;
+  --md-sys-color-on-secondary: #ffffff;
+  --md-sys-color-secondary-container: #fef3c7;
+  --md-sys-color-on-secondary-container: #451a03;
+
+  --md-sys-color-error: #ba1a1a;
+  --md-sys-color-on-error: #ffffff;
   
-  --accent-gold: #92400e;
+  --md-sys-color-background: #f8fafc;
+  --md-sys-color-on-background: #0f172a;
+  
+  --md-sys-color-surface: #f8fafc;
+  --md-sys-color-surface-dim: #e2e8f0;
+  --md-sys-color-surface-container: #ffffff;
+  --md-sys-color-surface-container-high: #f1f5f9;
+  --md-sys-color-on-surface: #0f172a;
+  --md-sys-color-on-surface-variant: #475569;
+  
+  --md-sys-color-outline: #74777f;
+  --md-sys-color-outline-variant: #c4c6d0;
+  
+  --bg-primary: var(--md-sys-color-background);
+  --bg-secondary: var(--md-sys-color-surface-container);
+  --bg-panel: var(--md-sys-color-surface-container);
+  --bg-input: var(--md-sys-color-surface-container-high);
+  
+  --text-primary: var(--md-sys-color-on-surface);
+  --text-secondary: var(--md-sys-color-on-surface-variant);
+  --text-muted: var(--md-sys-color-outline);
+  
+  --accent-gold: var(--md-sys-color-secondary);
   --accent-teal: #0d9488;
-  --accent-green: #047857;
-  --accent-red: #dc2626;
+  --accent-green: var(--md-sys-color-primary); 
+  --accent-red: var(--md-sys-color-error);
   --accent-blue: #0284c7;
   
-  --accent-save: #047857;
+  --accent-save: var(--md-sys-color-primary);
   --accent-protect: #2563eb;
-  --accent-make: #92400e;
+  --accent-make: var(--md-sys-color-secondary);
   --accent-dash: #7c3aed;
   
   --save: var(--accent-save);
@@ -73,12 +137,13 @@
   --dash: var(--accent-dash);
   --danger: var(--accent-red);
   
-  --border: rgba(0, 0, 0, 0.1);
-  --glass-bg: rgba(255, 255, 255, 0.85);
-  --glass-border: rgba(0, 0, 0, 0.05);
-  --glass-shadow: 0 16px 40px rgba(0, 0, 0, 0.05);
-  --bg-card: rgba(248, 250, 252, 1);
-  --bg-hover: rgba(0, 0, 0, 0.04);
+  --bg-card: var(--md-sys-color-surface-container);
+  --bg-hover: var(--md-sys-color-surface-container-high);
+  --border: var(--md-sys-color-outline-variant);
+  
+  --glass-bg: var(--md-sys-color-surface-container);
+  --glass-border: var(--md-sys-color-outline-variant);
+  --glass-shadow: 0px 1px 2px 0px rgba(0,0,0,0.1), 0px 1px 3px 1px rgba(0,0,0,0.05);
 }
 
 * {
@@ -88,16 +153,10 @@
 }
 
 body {
-  font-family: 'Inter', sans-serif;
+  font-family: 'Tajawal', 'Inter', sans-serif;
   font-variant-numeric: tabular-nums;
-  background-color: var(--bg-primary);
-  /* Themed ambient glow background */
-  background-image: 
-    radial-gradient(circle at 10% 40%, rgba(52, 211, 153, 0.02) 0%, transparent 40%),
-    radial-gradient(circle at 90% 60%, rgba(56, 189, 248, 0.02) 0%, transparent 40%),
-    radial-gradient(circle at 50% 0%, rgba(167, 139, 250, 0.02) 0%, transparent 30%);
-  background-attachment: fixed;
-  color: var(--text-primary);
+  background-color: var(--md-sys-color-background);
+  color: var(--md-sys-color-on-background);
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -119,32 +178,27 @@ p {
   line-height: 1.6;
 }
 
-/* Standardized Glass Panel */
+/* Standardized M3 Elevated Card */
 .glass-panel {
-  background: var(--glass-bg);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid var(--glass-border);
-  border-radius: 20px; /* Modern roundness */
-  /* Replaced silly shadow with a clean outline approach */
+  background: var(--md-sys-color-surface-container);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-large); 
+  box-shadow: var(--md-sys-elevation-1);
   transition: var(--transition-smooth);
 }
 
-/* Hover effects for interactive cards */
 .glass-panel:hover {
-  border-color: var(--accent-save);
-  /* Slight inset glow instead of heavy drop shadow */
-  box-shadow: inset 0 0 15px rgba(255, 255, 255, 0.02);
+  box-shadow: var(--md-sys-elevation-2);
 }
 
-/* Beautiful Inputs */
+/* Beautiful Inputs -> M3 Outlined Text Field */
 .input-field {
   width: 100%;
   padding: 1rem;
-  background-color: var(--bg-input);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  color: var(--text-primary);
+  background-color: transparent;
+  border: 1px solid var(--md-sys-color-outline);
+  border-radius: var(--md-sys-shape-corner-extra-small);
+  color: var(--md-sys-color-on-surface);
   font-size: 1rem;
   font-family: inherit;
   transition: var(--transition-smooth);
@@ -152,13 +206,13 @@ p {
 
 .input-field:focus {
   outline: none;
-  background-color: rgba(255, 255, 255, 0.08); /* slightly lighter on focus */
-  border-color: var(--accent-save);
-  box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.15); /* save color glow */
+  background-color: transparent;
+  border-color: var(--md-sys-color-primary);
+  box-shadow: 0 0 0 1px var(--md-sys-color-primary); 
 }
 
 .input-field::placeholder {
-  color: var(--text-muted);
+  color: var(--md-sys-color-on-surface-variant);
 }
 
 /* Hide number input spin buttons to prevent overflow on rounded corners */
@@ -207,48 +261,53 @@ input[type="number"] {
   }
 }
 
-/* Exquisite Buttons */
+/* Responsive Table Wrapper */
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin-bottom: 1rem;
+}
+
+/* Exquisite Buttons -> M3 Buttons */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 1rem 1.5rem;
-  border-radius: 12px;
+  padding: 0.625rem 1.5rem; /* M3 height is approx 40px */
+  border-radius: var(--md-sys-shape-corner-full); /* Fully rounded */
   font-family: inherit;
-  font-weight: 600;
-  font-size: 1rem;
+  font-weight: 500; /* M3 label-large */
+  font-size: 0.875rem; 
   cursor: pointer;
   transition: var(--transition-smooth);
   border: none;
   outline: none;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
 }
 
-/* Primary is the hero CTA */
+/* Primary -> M3 Filled Button */
 .btn-primary {
-  background: linear-gradient(135deg, var(--accent-save), #10b981);
-  color: #022c22; /* High contrast dark text on light green */
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
   position: relative;
   overflow: hidden;
 }
 
 .btn-primary:hover {
-  transform: translateY(-2px);
-  filter: brightness(1.1);
-  border-color: var(--text-primary);
+  background: linear-gradient(rgba(255,255,255,0.08), rgba(255,255,255,0.08)), var(--md-sys-color-primary);
+  box-shadow: var(--md-sys-elevation-1);
 }
 
-/* Secondary outline-style button */
+/* Secondary -> M3 Tonal/Outlined Button */
 .btn-secondary {
-  background-color: rgba(255, 255, 255, 0.03);
-  color: var(--text-primary);
-  border: 1px solid var(--border);
+  background-color: transparent;
+  color: var(--md-sys-color-primary);
+  border: 1px solid var(--md-sys-color-outline);
 }
 
 .btn-secondary:hover {
-  background-color: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.2);
-  transform: translateY(-1px);
+  background-color: var(--md-sys-color-surface-container-high);
 }
 
 /* Custom Slick Scrollbar */
@@ -297,7 +356,7 @@ input[type="number"] {
   display: flex;
   flex-direction: column;
   padding: 1.5rem;
-  max-width: 1400px;
+  max-width: 100%;
   margin: 0 auto;
   width: 100%;
 }

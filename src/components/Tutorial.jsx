@@ -1,5 +1,5 @@
 import { useLanguage } from '../context/LanguageContext';
-
+import { Settings, Wallet, ShieldAlert, TrendingUp } from 'lucide-react';
 export default function Tutorial() {
   const { lang } = useLanguage();
   const isEn = lang === 'en';
@@ -21,8 +21,8 @@ export default function Tutorial() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
           
           <div className="glass-panel" style={{ padding: '2rem', borderLeft: isEn ? '4px solid var(--text-secondary)' : 'none', borderRight: !isEn ? '4px solid var(--text-secondary)' : 'none' }}>
-            <h3 style={{ color: 'var(--text-primary)', fontSize: '1.4rem', marginBottom: '0.5rem' }}>
-              {isEn ? 'Step 1: Settings & Base Profile' : 'الخطوة 1: لوحة الإعدادات الشخصية'}
+            <h3 style={{ color: 'var(--text-primary)', fontSize: '1.4rem', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <Settings size={24} /> {isEn ? 'Step 1: Settings & Base Profile' : 'الخطوة 1: لوحة الإعدادات الشخصية'}
             </h3>
             <p style={{ color: 'var(--text-secondary)', lineHeight: '1.6' }}>
               {isEn 
@@ -32,8 +32,8 @@ export default function Tutorial() {
           </div>
 
           <div className="glass-panel" style={{ padding: '2rem', borderLeft: isEn ? '4px solid var(--accent-save)' : 'none', borderRight: !isEn ? '4px solid var(--accent-save)' : 'none' }}>
-            <h3 style={{ color: 'var(--text-primary)', fontSize: '1.4rem', marginBottom: '0.5rem' }}>
-              {isEn ? 'Step 2: Save Money 💰' : 'الخطوة 2: توفير المال 💰'}
+            <h3 style={{ color: 'var(--text-primary)', fontSize: '1.4rem', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <Wallet size={24} /> {isEn ? 'Step 2: Save Money' : 'الخطوة 2: توفير المال'}
             </h3>
             <p style={{ color: 'var(--text-secondary)', lineHeight: '1.6' }}>
               {isEn 
@@ -43,8 +43,8 @@ export default function Tutorial() {
           </div>
 
           <div className="glass-panel" style={{ padding: '2rem', borderLeft: isEn ? '4px solid var(--accent-protect)' : 'none', borderRight: !isEn ? '4px solid var(--accent-protect)' : 'none' }}>
-            <h3 style={{ color: 'var(--text-primary)', fontSize: '1.4rem', marginBottom: '0.5rem' }}>
-              {isEn ? 'Step 3: Protect Money 🛡️' : 'الخطوة 3: حماية المال 🛡️'}
+            <h3 style={{ color: 'var(--text-primary)', fontSize: '1.4rem', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <ShieldAlert size={24} /> {isEn ? 'Step 3: Protect Money' : 'الخطوة 3: حماية المال'}
             </h3>
             <p style={{ color: 'var(--text-secondary)', lineHeight: '1.6' }}>
               {isEn 
@@ -54,8 +54,8 @@ export default function Tutorial() {
           </div>
 
           <div className="glass-panel" style={{ padding: '2rem', borderLeft: isEn ? '4px solid var(--accent-make)' : 'none', borderRight: !isEn ? '4px solid var(--accent-make)' : 'none' }}>
-            <h3 style={{ color: 'var(--text-primary)', fontSize: '1.4rem', marginBottom: '0.5rem' }}>
-              {isEn ? 'Step 4: Make Money 📈' : 'الخطوة 4: صناعة الثروة 📈'}
+            <h3 style={{ color: 'var(--text-primary)', fontSize: '1.4rem', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <TrendingUp size={24} /> {isEn ? 'Step 4: Make Money' : 'الخطوة 4: صناعة الثروة'}
             </h3>
             <p style={{ color: 'var(--text-secondary)', lineHeight: '1.6' }}>
               {isEn 

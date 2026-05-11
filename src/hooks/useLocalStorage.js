@@ -1,20 +1,6 @@
 import { useState, useEffect } from "react";
 
 export function useLocalStorage(key, initialValue) {
-  const sanitizeNumbers = (obj) => {
-    if (obj === null || typeof obj !== 'object') {
-      return (typeof obj === 'number' && obj < 0) ? Math.abs(obj) : obj;
-    }
-    if (Array.isArray(obj)) {
-      return obj.map(sanitizeNumbers);
-    }
-    const sanitized = {};
-    for (const [k, v] of Object.entries(obj)) {
-      sanitized[k] = sanitizeNumbers(v);
-    }
-    return sanitized;
-  };
-
   // Get from local storage then parse stored json or return initialValue
   const readValue = () => {
     if (typeof window === "undefined") {
@@ -28,13 +14,7 @@ export function useLocalStorage(key, initialValue) {
       // Handle bare strings gracefully (migration for finance_app_lang)
       if (item === 'en' || item === 'ar') return item;
       
-      const parsed = JSON.parse(item);
-      
-      // Sanitize negative numbers recursively to prevent corrupted state
-      if (key.startsWith('finance_app_data')) {
-        return sanitizeNumbers(parsed);
-      }
-      return parsed;
+      return JSON.parse(item);
     } catch (error) {
       console.warn(`Error reading/parsing localStorage key "${key}":`, error);
       // Fallback: If it's a bare string that failed JSON.parse, return it directly
@@ -79,9 +59,20 @@ export function useLocalStorage(key, initialValue) {
     window.addEventListener("storage", handleStorageChange);
     window.addEventListener("local-storage", handleStorageChange);
 
+    // Polling mechanism to catch same-tab manual devtools modifications
+    let lastValue = window.localStorage.getItem(key);
+    const interval = setInterval(() => {
+      const current = window.localStorage.getItem(key);
+      if (current !== lastValue) {
+        lastValue = current;
+        setStoredValue(readValue());
+      }
+    }, 2000);
+
     return () => {
       window.removeEventListener("storage", handleStorageChange);
       window.removeEventListener("local-storage", handleStorageChange);
+      clearInterval(interval);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
