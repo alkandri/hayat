@@ -110,11 +110,11 @@ export default function PortfolioJournal() {
             ...current,
             holdings: current.holdings.map(h => {
               const apiData = data[h.ticker];
-              return apiData ? { ...h, currentPrice: apiData.currentPrice, beta: apiData.beta, dailyChangePct: apiData.dailyChangePct } : h;
+              return apiData ? { ...h, currentPrice: apiData.currentPrice, beta: apiData.beta, dailyChange: apiData.dailyChange, dailyChangePct: apiData.dailyChangePct } : h;
             }),
             watchlist: current.watchlist.map(w => {
               const apiData = data[w.ticker];
-              return apiData ? { ...w, currentPrice: apiData.currentPrice, beta: apiData.beta, dailyChangePct: apiData.dailyChangePct } : w;
+              return apiData ? { ...w, currentPrice: apiData.currentPrice, beta: apiData.beta, dailyChange: apiData.dailyChange, dailyChangePct: apiData.dailyChangePct } : w;
             })
           }));
         });
@@ -266,69 +266,59 @@ export default function PortfolioJournal() {
                 const betaVal = stock.beta || 1;
 
                 return (
-                  <div key={stock.id} className="glass-panel" style={{ padding: '1.5rem', display: 'flex', alignItems: 'center', gap: '1.5rem', flexWrap: 'wrap', borderRight: isEn ? 'none' : `4px solid ${isProfit ? 'var(--accent-save)' : 'var(--danger)'}`, borderLeft: isEn ? `4px solid ${isProfit ? 'var(--accent-save)' : 'var(--danger)'}` : 'none', position: 'relative', transition: 'all 0.3s ease', flexDirection: isEn ? 'row' : 'row-reverse' }}>
-                     <button aria-label={isEn ? "Remove position" : "حذف"} onClick={() => handleRemove('holdings', stock.id)} style={{ position: 'absolute', top: '10px', right: isEn ? '10px' : 'auto', left: isEn ? 'auto' : '10px', background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: '1.2rem' }}>✖</button>
+                  <div key={stock.id} className="glass-panel" style={{ padding: '1rem', display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'nowrap', borderRight: isEn ? 'none' : `4px solid ${isProfit ? 'var(--accent-save)' : 'var(--danger)'}`, borderLeft: isEn ? `4px solid ${isProfit ? 'var(--accent-save)' : 'var(--danger)'}` : 'none', position: 'relative', transition: 'all 0.3s ease', flexDirection: isEn ? 'row' : 'row-reverse', overflowX: 'auto', minWidth: 'max-content' }}>
+                     <button aria-label={isEn ? "Remove position" : "حذف"} onClick={() => handleRemove('holdings', stock.id)} style={{ position: 'absolute', top: '5px', right: isEn ? '5px' : 'auto', left: isEn ? 'auto' : '5px', background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: '1rem', zIndex: 10 }}>✖</button>
                      
-                     <div style={{ flex: '1 1 150px' }}>
-                        <label style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', marginBottom: '0.3rem', textAlign: isEn ? 'left' : 'right' }}>{isEn ? 'Ticker' : 'الرمز'}</label>
-                        <input className="input-field" value={stock.ticker} onChange={e => handleChange('holdings', stock.id, 'ticker', e.target.value.toUpperCase())} placeholder="AAPL" style={{ textTransform: 'uppercase', fontSize: '1.2rem', fontWeight: 'bold', padding: '0.5rem', textAlign: isEn ? 'left' : 'right' }} />
+                     <div style={{ flex: '0 0 100px' }}>
+                        <label style={{ fontSize: '0.65rem', color: 'var(--text-muted)', display: 'block', marginBottom: '0.3rem', textAlign: isEn ? 'left' : 'right' }}>{isEn ? 'Symbol' : 'الرمز'}</label>
+                        <input className="input-field" value={stock.ticker} onChange={e => handleChange('holdings', stock.id, 'ticker', e.target.value.toUpperCase())} placeholder="AAPL" style={{ textTransform: 'uppercase', fontSize: '1rem', fontWeight: 'bold', padding: '0.4rem', textAlign: isEn ? 'left' : 'right', width: '100%' }} />
                      </div>
 
-                     <div style={{ flex: '1 1 100px' }}>
-                        <label style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', marginBottom: '0.3rem', textAlign: isEn ? 'left' : 'right' }}>{isEn ? 'Shares' : 'الأسهم'}</label>
-                        <input type="number" min="0" className="input-field" value={stock.shares === 0 ? '' : stock.shares} onChange={e => handleChange('holdings', stock.id, 'shares', Number(e.target.value))} style={{ padding: '0.5rem', textAlign: isEn ? 'left' : 'right' }} />
+                     <div style={{ flex: '0 0 100px', textAlign: isEn ? 'left' : 'right' }}>
+                        <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)', marginBottom: '0.3rem' }}>{isEn ? 'Last Price' : 'آخر سعر'}</div>
+                        <div style={{ fontFamily: 'var(--font-mono)', fontSize: '1rem', fontWeight: 'bold' }}>{formatCurrency(stock.currentPrice)}</div>
                      </div>
 
-                     <div style={{ flex: '1 1 100px' }}>
-                        <label style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', marginBottom: '0.3rem', textAlign: isEn ? 'left' : 'right' }}>{isEn ? 'Avg Price' : 'سعر الشراء'}</label>
-                        <input type="number" min="0" className="input-field" value={stock.avgPrice === 0 ? '' : stock.avgPrice} onChange={e => handleChange('holdings', stock.id, 'avgPrice', Number(e.target.value))} style={{ padding: '0.5rem', textAlign: isEn ? 'left' : 'right' }} />
-                     </div>
-
-                     {/* Live Price Block */}
-                     <div style={{ flex: '1 1 120px', background: 'rgba(0,0,0,0.2)', padding: '0.8rem', borderRadius: '12px', textAlign: 'center' }}>
-                        <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '0.2rem' }}>{isEn ? 'Current Price' : 'السعر الحالي'}</div>
-                        <div style={{ fontFamily: 'var(--font-mono)', fontSize: '1.2rem', fontWeight: 'bold', transition: 'color 0.5s ease' }}>{formatCurrency(stock.currentPrice)}</div>
-                        {stock.dailyChangePct !== undefined && (
-                          <div style={{ fontSize: '0.75rem', color: stock.dailyChangePct >= 0 ? 'var(--accent-save)' : 'var(--danger)', marginTop: '0.2rem' }}>
-                            {stock.dailyChangePct >= 0 ? '▲' : '▼'} {Math.abs(stock.dailyChangePct).toFixed(2)}%
-                          </div>
-                        )}
-                     </div>
-
-                     {/* Weight Block */}
-                     <div className="tooltip-container" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', borderBottom: 'none', flex: '1 1 80px', textAlign: 'center' }}>
-                        <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '0.2rem', borderBottom: '1px dotted var(--text-muted)' }}>{isEn ? 'Weight' : 'الوزن'}</div>
-                        <div style={{ fontFamily: 'var(--font-mono)', fontSize: '1.2rem', fontWeight: 'bold' }}>{weightPct.toFixed(1)}%</div>
-                        <div className="tooltip-text">
-                          {isEn ? `This stock makes up ${weightPct.toFixed(1)}% of your total portfolio.` : `هذا السهم يشكل ${weightPct.toFixed(1)}% من إجمالي محفظتك.`}
+                     <div style={{ flex: '0 0 90px', textAlign: isEn ? 'left' : 'right' }}>
+                        <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)', marginBottom: '0.3rem' }}>{isEn ? 'Change' : 'التغير'}</div>
+                        <div style={{ fontFamily: 'var(--font-mono)', fontSize: '1rem', fontWeight: 'bold', color: stock.dailyChange >= 0 ? 'var(--accent-save)' : 'var(--danger)' }}>
+                           {stock.dailyChange >= 0 ? '+' : ''}{stock.dailyChange !== undefined ? formatCurrency(stock.dailyChange) : '—'}
                         </div>
                      </div>
 
-                     {/* Risk (Beta) Block */}
-                     <div className="tooltip-container" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', borderBottom: 'none', flex: '1 1 80px', textAlign: 'center' }}>
-                        <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '0.2rem', borderBottom: '1px dotted var(--text-muted)' }}>{isEn ? 'Beta (Risk)' : 'المخاطر (Beta)'}</div>
-                        <div style={{ fontFamily: 'var(--font-mono)', fontSize: '1.2rem', fontWeight: 'bold', color: betaVal > 1.2 ? 'var(--danger)' : betaVal < 0.8 ? 'var(--accent-save)' : 'var(--accent-make)' }}>{betaVal}</div>
-                        <div className="tooltip-text">
-                          {betaVal > 1.2 
-                            ? (isEn ? 'High Risk (More volatile than market)' : 'عالي المخاطر (يتذبذب أكثر من السوق)')
-                            : betaVal < 0.8 
-                              ? (isEn ? 'Stable / Low Risk' : 'منخفض المخاطر / مستقر')
-                              : (isEn ? 'Average Risk' : 'متوسط المخاطر')
-                          }
+                     <div style={{ flex: '0 0 80px', textAlign: isEn ? 'left' : 'right' }}>
+                        <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)', marginBottom: '0.3rem' }}>{isEn ? '% Change' : 'نسبة التغير'}</div>
+                        <div style={{ fontFamily: 'var(--font-mono)', fontSize: '1rem', fontWeight: 'bold', color: stock.dailyChangePct >= 0 ? 'var(--accent-save)' : 'var(--danger)' }}>
+                           {stock.dailyChangePct >= 0 ? '+' : ''}{stock.dailyChangePct !== undefined ? `${stock.dailyChangePct}%` : '—'}
                         </div>
                      </div>
 
-                     {/* P/L Block */}
-                     <div className="tooltip-container" style={{ display: 'flex', flexDirection: 'column', alignItems: isEn ? 'flex-end' : 'flex-start', justifyContent: 'center', borderBottom: 'none', flex: '1 1 150px', textAlign: isEn ? 'right' : 'left', direction: 'ltr' }}>
-                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '0.2rem', borderBottom: '1px dotted var(--text-muted)' }}>{isEn ? 'Unrealized P/L' : 'الربح/الخسارة'}</div>
-                        <div style={{ fontFamily: 'var(--font-mono)', fontSize: '1.2rem', fontWeight: 'bold', color: isProfit ? 'var(--accent-save)' : 'var(--danger)' }}>
-                           {isProfit ? '+' : ''}{formatCurrency(pl)} {currencySymbol}
+                     <div style={{ flex: '0 0 90px' }}>
+                        <label style={{ fontSize: '0.65rem', color: 'var(--text-muted)', display: 'block', marginBottom: '0.3rem', textAlign: isEn ? 'left' : 'right' }}>{isEn ? 'Shares' : 'الكمية'}</label>
+                        <input type="number" min="0" className="input-field" value={stock.shares === 0 ? '' : stock.shares} onChange={e => handleChange('holdings', stock.id, 'shares', Number(e.target.value))} style={{ padding: '0.4rem', textAlign: isEn ? 'left' : 'right', width: '100%', fontSize: '0.9rem' }} />
+                     </div>
+
+                     <div style={{ flex: '0 0 90px' }}>
+                        <label style={{ fontSize: '0.65rem', color: 'var(--text-muted)', display: 'block', marginBottom: '0.3rem', textAlign: isEn ? 'left' : 'right' }}>{isEn ? 'Cost/Share' : 'التكلفة للسهم'}</label>
+                        <input type="number" min="0" className="input-field" value={stock.avgPrice === 0 ? '' : stock.avgPrice} onChange={e => handleChange('holdings', stock.id, 'avgPrice', Number(e.target.value))} style={{ padding: '0.4rem', textAlign: isEn ? 'left' : 'right', width: '100%', fontSize: '0.9rem' }} />
+                     </div>
+
+                     <div style={{ flex: '0 0 110px', textAlign: isEn ? 'left' : 'right' }}>
+                        <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)', marginBottom: '0.3rem' }}>{isEn ? 'Equity' : 'القيمة (Equity)'}</div>
+                        <div style={{ fontFamily: 'var(--font-mono)', fontSize: '1.1rem', fontWeight: 'bold' }}>{formatCurrency(positionValue)}</div>
+                     </div>
+
+                     <div style={{ flex: '0 0 110px', textAlign: isEn ? 'left' : 'right' }}>
+                        <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)', marginBottom: '0.3rem' }}>{isEn ? 'Total Change' : 'إجمالي التغير'}</div>
+                        <div style={{ fontFamily: 'var(--font-mono)', fontSize: '1.1rem', fontWeight: 'bold', color: isProfit ? 'var(--accent-save)' : 'var(--danger)' }}>
+                           {isProfit ? '+' : ''}{formatCurrency(pl)}
                         </div>
-                        <div style={{ fontSize: '0.85rem', color: isProfit ? 'var(--accent-save)' : 'var(--danger)' }}>
-                           {isProfit ? '▲' : '▼'} {Math.abs(plPct).toFixed(2)}%
-                        </div>
-                        <div className="tooltip-text">
-                          {isEn ? `Current Value: ${formatCurrency(positionValue)} ${currencySymbol} vs Cost: ${formatCurrency(costBasis)} ${currencySymbol}` : `القيمة الحالية (${formatCurrency(positionValue)}) مقابل التكلفة (${formatCurrency(costBasis)})`}
+                     </div>
+
+                     <div style={{ flex: '0 0 110px', textAlign: isEn ? 'left' : 'right' }}>
+                        <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)', marginBottom: '0.3rem' }}>{isEn ? 'Total % Change' : 'إجمالي نسبة التغير'}</div>
+                        <div style={{ fontFamily: 'var(--font-mono)', fontSize: '1.1rem', fontWeight: 'bold', color: isProfit ? 'var(--accent-save)' : 'var(--danger)' }}>
+                           {isProfit ? '+' : ''}{plPct.toFixed(2)}%
                         </div>
                      </div>
                   </div>

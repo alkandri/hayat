@@ -6,7 +6,7 @@ import {
   ShieldCheck, NotebookText, Building, ScrollText, Droplet,
   ShoppingBasket, ClipboardList, LayoutDashboard, 
   FlaskConical, Terminal, BookOpen, ChevronDown, Map, Circle,
-  Wallet, Shield, LineChart, Target, Sparkles, Menu, Settings
+  Wallet, Shield, LineChart, Target, Sparkles, Menu, Settings, Sun, Moon, Eye, EyeOff
 } from 'lucide-react';
 import Exercise1 from '../exercises/MakeMoneyModule/MakeMoney';
 import IncomeStatement from '../exercises/Exercise2_3/IncomeStatement';
@@ -27,6 +27,8 @@ import CommoditiesDiscovery from '../exercises/Exercise21/CommoditiesDiscovery';
 import ReitsDiscovery from '../exercises/Exercise23/ReitsDiscovery';
 import Diversification from '../exercises/Exercise24/Diversification';
 import MakeChecklist from '../exercises/Exercise25/MakeChecklist';
+import TimeMachine from '../exercises/Exercise26/TimeMachine';
+import DebtDestroyer from '../exercises/Exercise9/DebtDestroyer';
 import TickerHelp from '../exercises/BonusTools/TickerHelp';
 import WhatIfSimulator from '../exercises/Simulator/WhatIfSimulator';
 import Dashboard from './Dashboard';
@@ -34,6 +36,8 @@ import SettingsProfile from '../SettingsProfile';
 import TerminalApp from '../BBTerminal/TerminalApp';
 import { useLanguage } from '../../context/LanguageContext';
 import { useFinanceData } from '../../context/FinanceContext';
+import { useTheme } from '../../context/ThemeContext';
+import PageTransitionWrapper from '../ui/PageTransitionWrapper';
 
 import Tutorial from '../Tutorial';
 
@@ -59,7 +63,8 @@ const NotFound = () => {
 
 export default function MainLayout({ navMode, userName }) {
   const { t, lang } = useLanguage();
-  const { financialData } = useFinanceData();
+  const { financialData, privacyMode, togglePrivacyMode } = useFinanceData();
+  const { theme, toggleTheme } = useTheme();
   const isEn = lang === 'en';
   const navigate = useNavigate();
   const location = useLocation();
@@ -90,6 +95,7 @@ export default function MainLayout({ navMode, userName }) {
     { id: 6, path: '/meeting', title: t('exTitles.e6'), component: <Meeting /> },
     { id: 7, path: '/smart-habits', title: t('exTitles.e7'), component: <ChecklistVault /> },
     { id: 8, path: '/balance-sheet', title: t('exTitles.e8'), component: <BalanceSheet /> },
+    { id: 9, path: '/debt-destroyer', title: isEn ? 'Debt Destroyer' : 'مُدمّر الديون', component: <DebtDestroyer /> },
     { id: 11, path: '/education-planner', title: t('exTitles.e11'), component: <EducationPlanner /> },
     { id: 12, path: '/tax-dreams', title: t('exTitles.e12'), component: <TaxAndDreams /> },
     { id: 13, path: '/doc-organizer', title: t('exTitles.e13'), component: <DocOrganizer /> },
@@ -103,10 +109,11 @@ export default function MainLayout({ navMode, userName }) {
     { id: 23, path: '/reits-discovery', title: t('exTitles.e23'), component: <ReitsDiscovery /> },
     { id: 24, path: '/diversification', title: t('exTitles.e24'), component: <Diversification /> },
     { id: 25, path: '/make-checklist', title: t('exTitles.e25'), component: <MakeChecklist userName={userName} /> },
+    { id: 26, path: '/time-machine', title: isEn ? 'Time Machine' : 'آلة الزمن المالي', component: <TimeMachine /> },
   ];
 
   const topTools = [
-    { id: 400, path: '/terminal', title: isEn ? 'Pro Terminal' : 'منصة التداول', component: <TerminalApp /> },
+    { id: 400, path: '/terminal', title: isEn ? 'Pro Terminal (Soon)' : 'منصة التداول (قريباً)', component: <div className="center-content animate-fade-in-up" style={{ textAlign: 'center', padding: '6rem 2rem' }}><h2 style={{ fontSize: '2.5rem', color: 'var(--text-primary)', fontFamily: 'var(--font-display)' }}>{isEn ? 'Coming Soon' : 'قريباً'}</h2><p style={{ color: 'var(--text-secondary)', fontSize: '1.1rem' }}>{isEn ? 'The Pro Terminal is currently under construction.' : 'منصة التداول قيد التطوير حالياً.'}</p></div> },
     { id: 300, path: '/what-if', title: isEn ? 'AI Lab' : 'المحاكي', component: <WhatIfSimulator /> },
     { id: 200, path: '/tutorial', title: t('exTitles.tutorial'), component: <Tutorial /> },
     { id: 102, path: '/settings', title: t('exTitles.settings'), component: <SettingsProfile /> },
@@ -191,8 +198,8 @@ export default function MainLayout({ navMode, userName }) {
 
   const getIconForId = (id) => {
     const icons = {
-      1: <Briefcase size={16} />, 2: <Receipt size={16} />, 5: <TrendingUp size={16} />, 6: <Calendar size={16} />, 7: <CheckSquare size={16} />, 8: <Scale size={16} />, 11: <GraduationCap size={16} />, 12: <Plane size={16} />, 13: <FolderOpen size={16} />, 14: <CalendarDays size={16} />,
-      15: <Building2 size={16} />, 16: <ShieldCheck size={16} />, 18: <NotebookText size={16} />, 19: <Building size={16} />, 20: <ScrollText size={16} />, 21: <Droplet size={16} />, 23: <Building2 size={16} />, 24: <ShoppingBasket size={16} />, 25: <ClipboardList size={16} />
+      1: <Briefcase size={16} />, 2: <Receipt size={16} />, 5: <TrendingUp size={16} />, 6: <Calendar size={16} />, 7: <CheckSquare size={16} />, 8: <Scale size={16} />, 9: <Shield size={16} />, 11: <GraduationCap size={16} />, 12: <Plane size={16} />, 13: <FolderOpen size={16} />, 14: <CalendarDays size={16} />,
+      15: <Building2 size={16} />, 16: <ShieldCheck size={16} />, 18: <NotebookText size={16} />, 19: <Building size={16} />, 20: <ScrollText size={16} />, 21: <Droplet size={16} />, 23: <Building2 size={16} />, 24: <ShoppingBasket size={16} />, 25: <ClipboardList size={16} />, 26: <FlaskConical size={16} />
     };
     return icons[id] || <Circle size={16} />;
   };
@@ -225,7 +232,9 @@ export default function MainLayout({ navMode, userName }) {
               <>
                 {renderSidebarLink('/', t('exTitles.dash'), <LayoutDashboard size={18} />, 'var(--accent-dash)', 'rgba(183, 148, 244, 0.1)')}
                 {renderSidebarLink('/what-if', isEn ? 'AI What-If Lab' : 'مختبر القرارات (AI)', <FlaskConical size={18} />, 'var(--accent-blue)', 'rgba(56, 189, 248, 0.1)')}
-                {renderSidebarLink('/terminal', isEn ? 'Pro Terminal' : 'منصة التداول', <Terminal size={18} />, '#e69d00', 'rgba(230, 157, 0, 0.1)')}
+                <div style={{ opacity: 0.5, pointerEvents: 'none' }}>
+                  {renderSidebarLink('/terminal', isEn ? 'Pro Terminal (Soon)' : 'منصة التداول (قريباً)', <Terminal size={18} />, '#e69d00', 'rgba(230, 157, 0, 0.1)')}
+                </div>
                 {renderSidebarLink('/tutorial', t('exTitles.tutorial'), <BookOpen size={18} />, 'var(--accent-save)', 'rgba(62, 207, 142, 0.1)')}
               </>
             )}
@@ -236,12 +245,12 @@ export default function MainLayout({ navMode, userName }) {
             )}
 
             {renderSectionHeader('protect', <><Shield size={16} /> {isEn ? 'Protect Money' : 'احمِ المال (Protect)'}</>, 'var(--accent-protect)')}
-            {(!collapsedSections.protect || isSidebarCollapsed) && exercises.filter(ex => [8, 16, 13, 15].includes(ex.id)).map(ex =>
+            {(!collapsedSections.protect || isSidebarCollapsed) && exercises.filter(ex => [8, 9, 16, 13, 15].includes(ex.id)).map(ex =>
               <div key={ex.id}>{renderSidebarLink(ex.path, ex.title, getIconForId(ex.id), 'var(--accent-protect)', 'rgba(99, 179, 237, 0.1)', true)}</div>
             )}
 
             {renderSectionHeader('make', <><LineChart size={16} /> {isEn ? 'Make Money' : 'تنمية الأموال'}</>, 'var(--accent-make)')}
-            {(!collapsedSections.make || isSidebarCollapsed) && exercises.filter(ex => [1, 18, 19, 20, 21, 23, 24].includes(ex.id)).map(ex =>
+            {(!collapsedSections.make || isSidebarCollapsed) && exercises.filter(ex => [1, 18, 19, 20, 21, 23, 24, 26].includes(ex.id)).map(ex =>
               <div key={ex.id}>{renderSidebarLink(ex.path, ex.title, getIconForId(ex.id), 'var(--accent-make)', 'rgba(246, 173, 85, 0.1)', true)}</div>
             )}
 
@@ -256,15 +265,28 @@ export default function MainLayout({ navMode, userName }) {
             )}
 
           </div>
+          <div style={{ display: 'flex', flexDirection: isSidebarCollapsed ? 'column' : 'row', gap: '0.5rem', justifyContent: 'center', alignItems: 'center', marginTop: '1rem', paddingTop: '1rem', borderTop: '1px solid var(--border)' }}>
+             <button onClick={togglePrivacyMode} className="btn btn-secondary" style={{ padding: '0.5rem', borderRadius: '50%', width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer' }} title={isEn ? "Privacy Mode" : "وضع الخصوصية"}>
+               <div style={{ pointerEvents: 'none', display: 'flex' }}>{privacyMode ? <EyeOff size={18} /> : <Eye size={18} />}</div>
+             </button>
+             <button onClick={() => navigate('/settings')} className="btn btn-secondary" style={{ padding: '0.5rem', borderRadius: '50%', width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer' }} title={isEn ? "Settings" : "الإعدادات"}>
+               <div style={{ pointerEvents: 'none', display: 'flex' }}><Settings size={18} /></div>
+             </button>
+             <button onClick={toggleTheme} className="btn btn-secondary" style={{ padding: '0.5rem', borderRadius: '50%', width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer' }} title={isEn ? "Toggle Theme" : "تبديل المظهر"}>
+               <div style={{ pointerEvents: 'none', display: 'flex' }}>{theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}</div>
+             </button>
+          </div>
         </aside>
 
         <main className="glass-panel custom-scroll main-content" style={{ flex: 1, padding: '2rem', overflowY: 'auto' }}>
-          <Routes>
-            {allPages.map(page => (
-              <Route key={page.path} path={page.path} element={page.component} />
-            ))}
-            <Route path="*" element={<NotFound />} />
-          </Routes>
+          <PageTransitionWrapper>
+            <Routes>
+              {allPages.map(page => (
+                <Route key={page.path} path={page.path} element={page.component} />
+              ))}
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </PageTransitionWrapper>
         </main>
 
         {/* MOBILE BOTTOM TAB BAR */}
@@ -302,12 +324,14 @@ export default function MainLayout({ navMode, userName }) {
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: '80vh' }}>
 
       <div style={{ flex: 1 }}>
-        <Routes>
-          {allPages.map(page => (
-            <Route key={page.path} path={page.path} element={page.component} />
-          ))}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
+        <PageTransitionWrapper>
+          <Routes>
+            {allPages.map(page => (
+              <Route key={page.path} path={page.path} element={page.component} />
+            ))}
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </PageTransitionWrapper>
       </div>
 
       <div className="glass-panel" style={{ marginTop: '2rem', padding: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexDirection: isEn ? 'row-reverse' : 'row' }}>

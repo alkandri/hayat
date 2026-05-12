@@ -1,0 +1,240 @@
+import React, { useState } from 'react';
+import { useLanguage } from '../../../context/LanguageContext';
+import { useFinanceData } from '../../../context/FinanceContext';
+import { formatCurrency, formatNum, formatPct } from '../../../utils/financeMath';
+import { Flame, Plus, Trash2, TrendingDown, Target, Save, CheckCircle } from 'lucide-react';
+import { useToast } from '../../../context/ToastContext';
+
+export default function DebtDestroyer() {
+  const { lang } = useLanguage();
+  const { financialData, updateFinancialData } = useFinanceData();
+  const { addToast } = useToast();
+  const isEn = lang === 'en';
+  
+  const settings = financialData?.settings || {};
+  const currency = settings.currencySymbol || 'KWD';
+  
+  // Load debts from context if they exist, else initialize
+  const existingDebts = financialData?.debtDestroyer?.debts || [];
+  const [debts, setDebts] = useState(existingDebts.length > 0 ? existingDebts : [
+    { id: 1, name: isEn ? 'Credit Card A' : 'بطاقة ائتمان', balance: 1500, rate: 18, minPayment: 50 },
+    { id: 2, name: isEn ? 'Car Loan' : 'قرض سيارة', balance: 8000, rate: 5, minPayment: 200 }
+  ]);
+  const [extraPayment, setExtraPayment] = useState(financialData?.debtDestroyer?.extraPayment || 100);
+
+  const handleAddDebt = () => {
+    setDebts([...debts, { id: Date.now(), name: '', balance: 0, rate: 0, minPayment: 0 }]);
+  };
+
+  const handleUpdate = (id, field, value) => {
+    setDebts(debts.map(d => d.id === id ? { ...d, [field]: field === 'name' ? value : Number(value) } : d));
+  };
+
+  const handleRemove = (id) => {
+    setDebts(debts.filter(d => d.id !== id));
+  };
+
+  const handleSave = () => {
+    updateFinancialData('debtDestroyer', { debts, extraPayment });
+    addToast(isEn ? 'Debt plan saved successfully!' : 'تم حفظ خطة التخلص من الديون!', 'success');
+  };
+
+  // Sort debts by balance (Snowball Method)
+  const sortedDebts = [...debts].sort((a, b) => a.balance - b.balance);
+  const totalDebt = debts.reduce((sum, d) => sum + (d.balance || 0), 0);
+  const totalMinPayment = debts.reduce((sum, d) => sum + (d.minPayment || 0), 0);
+
+  // Simplified payoff calculator (approximation for visual timeline)
+  // Calculates months to payoff
+  const calculatePayoff = () => {
+    let months = 0;
+    let currentDebts = sortedDebts.map(d => ({ ...d }));
+    let extra = Number(extraPayment);
+    let totalInterestPaid = 0;
+
+    // Failsafe to prevent infinite loops if minimums don't cover interest
+    let failsafe = 0;
+
+    while (currentDebts.length > 0 && failsafe < 600) {
+      failsafe++;
+      months++;
+      let freedUpMin = 0;
+      
+      // Apply extra payment to the smallest debt
+      let extraToApply = extra;
+
+      for (let i = 0; i < currentDebts.length; i++) {
+        let d = currentDebts[i];
+        let interest = d.balance * ((d.rate / 100) / 12);
+        totalInterestPaid += interest;
+        
+        let payment = d.minPayment;
+        
+        if (i === 0) {
+          // Add extra to the smallest debt
+          payment += extraToApply;
+        }
+
+        d.balance = d.balance + interest - payment;
+
+        if (d.balance <= 0) {
+          // Paid off! Roll over the min payment + any remaining extra to the next debt
+          freedUpMin += d.minPayment;
+          if (i === 0) extraToApply += Math.abs(d.balance); 
+          d.paidOff = true;
+        }
+      }
+
+      extra += freedUpMin;
+      currentDebts = currentDebts.filter(d => !d.paidOff);
+    }
+
+    return { months: failsafe >= 600 ? -1 : months, interest: totalInterestPaid };
+  };
+
+  const payoff = calculatePayoff();
+  const yearsToPayoff = payoff.months > 0 ? formatNum(payoff.months / 12, 1) : '∞';
+
+  return (
+    <div className="animate-fade-in-up screen-container" style={{ maxWidth: '1000px' }}>
+      <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
+        <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(239, 68, 68, 0.1)', color: 'var(--danger)', padding: '1rem', borderRadius: '50%', marginBottom: '1rem' }}>
+          <Flame size={40} />
+        </div>
+        <h1 style={{ fontFamily: 'var(--font-display)', marginBottom: '1rem', color: 'var(--text-primary)' }}>
+          {isEn ? 'Debt Destroyer (Snowball)' : 'مُدمّر الديون (كرة الثلج)'}
+        </h1>
+        <p style={{ color: 'var(--text-secondary)', fontSize: '1.2rem', maxWidth: '600px', margin: '0 auto' }}>
+          {isEn 
+            ? 'Knock out your debts one by one using the famous Snowball Strategy.' 
+            : 'تخلص من التزاماتك للأبد باستخدام استراتيجية "كرة الثلج" الشهيرة (سداد الأصغر أولاً).'}
+        </p>
+      </div>
+
+      {/* Summary Widget */}
+      <div className="glass-panel" style={{ padding: '2rem', marginBottom: '2rem', display: 'flex', flexWrap: 'wrap', gap: '2rem', background: 'linear-gradient(135deg, rgba(239, 68, 68, 0.05), transparent)' }}>
+        <div style={{ flex: 1, minWidth: '200px' }}>
+          <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{isEn ? 'Total Debt' : 'إجمالي الديون'}</div>
+          <div style={{ fontSize: '2.5rem', fontFamily: 'var(--font-display)', fontWeight: 'bold', color: 'var(--danger)' }}>{formatCurrency(totalDebt, currency)}</div>
+        </div>
+        <div style={{ flex: 1, minWidth: '200px' }}>
+          <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{isEn ? 'Monthly Minimums' : 'إجمالي الأقساط الأدنى'}</div>
+          <div style={{ fontSize: '2.5rem', fontFamily: 'var(--font-display)', fontWeight: 'bold', color: 'var(--text-primary)' }}>{formatCurrency(totalMinPayment, currency)}</div>
+        </div>
+        <div style={{ flex: 1, minWidth: '200px' }}>
+          <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{isEn ? 'Debt-Free In' : 'التحرر من الديون خلال'}</div>
+          <div style={{ fontSize: '2.5rem', fontFamily: 'var(--font-display)', fontWeight: 'bold', color: 'var(--save)' }}>
+            {payoff.months === -1 ? (isEn ? 'Never' : 'أبدًا (زد الدفعات)') : `${yearsToPayoff} ${isEn ? 'Yrs' : 'سنة'}`}
+          </div>
+        </div>
+      </div>
+
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '2rem' }}>
+        
+        {/* Left Col: Debts Input */}
+        <div className="glass-panel" style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+          <h3 style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', borderBottom: '1px solid var(--border)', paddingBottom: '1rem' }}>
+            <Target size={20} color="var(--danger)" /> {isEn ? 'Your Debt Arsenal' : 'قائمة الديون المتبقية'}
+          </h3>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', maxHeight: '500px', overflowY: 'auto', paddingRight: '0.5rem' }} className="custom-scroll">
+            {sortedDebts.map((d, index) => (
+              <div key={d.id} style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', background: 'var(--bg-card)', padding: '1rem', borderRadius: 'var(--radius)', border: '1px solid var(--glass-border)', position: 'relative' }}>
+                <div style={{ position: 'absolute', top: '-10px', left: isEn ? '-10px' : 'auto', right: isEn ? 'auto' : '-10px', background: index === 0 ? 'var(--danger)' : 'var(--bg-input)', color: '#fff', width: '24px', height: '24px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.8rem', fontWeight: 'bold' }}>
+                  {index + 1}
+                </div>
+                
+                <div style={{ display: 'flex', gap: '0.5rem' }}>
+                  <input type="text" className="input-field" placeholder={isEn ? "Debt Name" : "اسم الدين"} value={d.name} onChange={(e) => handleUpdate(d.id, 'name', e.target.value)} style={{ flex: 1, padding: '0.5rem' }} />
+                  <button className="btn btn-secondary" onClick={() => handleRemove(d.id)} style={{ padding: '0.5rem', borderColor: 'transparent', color: 'var(--text-muted)' }}><Trash2 size={16} /></button>
+                </div>
+                
+                <div style={{ display: 'flex', gap: '0.5rem' }}>
+                  <div style={{ flex: 1 }}>
+                    <label style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{isEn ? 'Balance' : 'المتبقي'}</label>
+                    <input type="number" className="input-field" value={d.balance || ''} onChange={(e) => handleUpdate(d.id, 'balance', e.target.value)} style={{ padding: '0.5rem', color: 'var(--danger)', fontWeight: 'bold' }} />
+                  </div>
+                  <div style={{ flex: 1 }}>
+                    <label style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{isEn ? 'Rate %' : 'الفائدة %'}</label>
+                    <input type="number" className="input-field" value={d.rate || ''} onChange={(e) => handleUpdate(d.id, 'rate', e.target.value)} style={{ padding: '0.5rem' }} />
+                  </div>
+                  <div style={{ flex: 1 }}>
+                    <label style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{isEn ? 'Min Pmt' : 'القسط الأدنى'}</label>
+                    <input type="number" className="input-field" value={d.minPayment || ''} onChange={(e) => handleUpdate(d.id, 'minPayment', e.target.value)} style={{ padding: '0.5rem' }} />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <button className="btn btn-secondary" onClick={handleAddDebt} style={{ width: '100%', borderStyle: 'dashed' }}>
+            <Plus size={16} /> {isEn ? 'Add Debt' : 'إضافة التزام آخر'}
+          </button>
+        </div>
+
+        {/* Right Col: Strategy */}
+        <div className="glass-panel" style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '2rem' }}>
+          
+          <div>
+            <h3 style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem' }}>
+              <TrendingDown size={20} color="var(--save)" /> {isEn ? 'Accelerate Payoff' : 'تسريع السداد (الكرة الثلجية)'}
+            </h3>
+            <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginBottom: '1rem' }}>
+              {isEn ? "How much extra can you pay towards the smallest debt each month?" : "كم تستطيع أن تدفع إضافياً كل شهر فوق أقساطك الحالية لرمي كرة الثلج؟"}
+            </p>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+              <span style={{ fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--save)' }}>+</span>
+              <input 
+                type="number" 
+                className="input-field" 
+                value={extraPayment || ''} 
+                onChange={(e) => setExtraPayment(e.target.value)} 
+                style={{ fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--save)' }} 
+              />
+              <span style={{ color: 'var(--text-muted)' }}>/ {isEn ? 'mo' : 'شهر'}</span>
+            </div>
+          </div>
+
+          <div style={{ background: 'rgba(255,255,255,0.03)', padding: '1.5rem', borderRadius: 'var(--radius)', border: '1px solid var(--border)' }}>
+            <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '0.5rem' }}>{isEn ? 'Strategy Visualization' : 'الخطة الزمنية المتوقعة'}</div>
+            
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginTop: '1rem' }}>
+               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem' }}>
+                 <span>{isEn ? 'Total Interest Paid' : 'إجمالي الفوائد المدفوعة'}</span>
+                 <span style={{ color: 'var(--danger)', fontWeight: 'bold' }}>{formatCurrency(payoff.interest, currency)}</span>
+               </div>
+               {payoff.months !== -1 && (
+                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem' }}>
+                   <span>{isEn ? 'Months to Freedom' : 'أشهر حتى التحرر'}</span>
+                   <span style={{ color: 'var(--save)', fontWeight: 'bold' }}>{payoff.months} {isEn ? 'Months' : 'شهر'}</span>
+                 </div>
+               )}
+            </div>
+            
+            {sortedDebts.length > 0 && (
+              <div style={{ marginTop: '1.5rem' }}>
+                <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '0.5rem' }}>{isEn ? 'Focus Order (Snowball Target)' : 'ترتيب الهجوم الآن:'}</div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--text-primary)', fontWeight: 'bold' }}>
+                  <CheckCircle size={16} color="var(--danger)" /> {sortedDebts[0].name || (isEn ? 'Unnamed Debt' : 'دين غير مسمى')}
+                </div>
+                <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: '0.5rem', lineHeight: 1.5 }}>
+                  {isEn 
+                    ? `Pay the minimum on everything else. Attack "${sortedDebts[0].name}" with ${formatCurrency(sortedDebts[0].minPayment + Number(extraPayment), currency)}/mo until it's gone!` 
+                    : `ادفع الحد الأدنى للبقية. سدد "${sortedDebts[0].name}" بقيمة ${formatCurrency(sortedDebts[0].minPayment + Number(extraPayment), currency)} شهرياً حتى يختفي تماماً!`}
+                </p>
+              </div>
+            )}
+          </div>
+
+          <div style={{ marginTop: 'auto' }}>
+            <button className="btn btn-primary" onClick={handleSave} style={{ width: '100%' }}>
+              <Save size={18} /> {isEn ? 'Save Plan' : 'حفظ خطة السداد'}
+            </button>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+  );
+}

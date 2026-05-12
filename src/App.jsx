@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import Onboarding from './components/Onboarding';
 import MainLayout from './components/layout/MainLayout';
+import CommandPalette from './components/ui/CommandPalette';
 import { useFinanceData, EMPTY_DATA, DEMO_DATA, getDemoData } from './context/FinanceContext';
 import { useLanguage } from './context/LanguageContext';
 import { useTheme } from './context/ThemeContext';
@@ -147,26 +148,19 @@ function App() {
           <h2 style={{ fontSize: '1.25rem', color: 'var(--accent-green)' }}>
             {getSmartGreeting()}
           </h2>
-          <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-            <button aria-label={lang === 'en' ? "Toggle Privacy" : "وضع الخصوصية"} onClick={togglePrivacyMode} className="btn btn-secondary" style={{ padding: '0.5rem', fontSize: '1.2rem', borderRadius: '50%', width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-primary)' }} title={lang === 'en' ? "Privacy Mode" : "وضع الخصوصية"}>
-              {privacyMode ? <EyeOff size={18} /> : <Eye size={18} />}
-            </button>
-            <button aria-label={lang === 'en' ? "Settings" : "الإعدادات"} onClick={() => navigate('/settings')} className="btn btn-secondary" style={{ padding: '0.5rem', fontSize: '1.2rem', borderRadius: '50%', width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-primary)' }} title={lang === 'en' ? "Settings" : "الإعدادات"}>
-              <Settings size={18} />
-            </button>
-            <button tabIndex="0" aria-label={lang === 'en' ? "Toggle Theme" : "تبديل المظهر"} onClick={toggleTheme} onKeyDown={(e) => { if(e.key === 'Enter') toggleTheme(); }} className="btn btn-secondary" style={{ padding: '0.5rem 1rem', fontSize: '1rem', border: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-primary)' }}>
-              {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
-            </button>
-            <button tabIndex="0" aria-label={lang === 'en' ? "Change Language" : "تغيير اللغة"} onClick={toggleLanguage} onKeyDown={(e) => { if(e.key === 'Enter') toggleLanguage(); }} className="btn btn-secondary" style={{ padding: '0.5rem 1rem', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '0.35rem', color: 'var(--text-primary)' }}>
-              {lang === 'ar' ? 'English' : 'العربية'} <Globe size={14} />
+          <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexDirection: lang === 'en' ? 'row' : 'row-reverse' }}>
+            <button tabIndex="0" aria-label={lang === 'en' ? "Change Language" : "تغيير اللغة"} onClick={toggleLanguage} onKeyDown={(e) => { if(e.key === 'Enter') toggleLanguage(); }} className="btn btn-secondary" style={{ padding: '0.5rem 1rem', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '0.35rem', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer' }}>
+              <div style={{ pointerEvents: 'none', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                {lang === 'ar' ? 'English' : 'العربية'} <Globe size={14} />
+              </div>
             </button>
             {(userName === 'مستخدم تجريبي' || userName === 'Demo User' || userName === 'حمد (تجريبي)' || userName === 'Hamad (Demo)') && (
-              <button onClick={handleStartJourney} className="btn btn-primary" style={{ padding: '0.5rem 1rem', fontSize: '0.85rem', background: 'var(--accent-gold)', borderColor: 'var(--accent-gold)', color: '#000', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+              <button onClick={handleStartJourney} className="btn btn-primary" style={{ padding: '0.5rem 1rem', fontSize: '0.85rem', background: 'var(--accent-gold)', borderColor: 'var(--accent-gold)', color: '#000', display: 'flex', alignItems: 'center', gap: '0.35rem', cursor: 'pointer' }}>
                  <Rocket size={16} /> {lang === 'en' ? 'Start My Journey' : 'بدء رحلتي الحقيقية'}
               </button>
             )}
-            <button onClick={logout} className="btn btn-secondary" style={{ padding: '0.5rem 1rem', fontSize: '0.85rem', color: 'var(--accent-red)', borderColor: 'var(--accent-red)' }} title={lang === 'en' ? "Logout" : "تسجيل الخروج"}>
-              {lang === 'en' ? 'Logout' : 'خروج'}
+            <button onClick={logout} className="btn btn-secondary" style={{ padding: '0.5rem 1rem', fontSize: '0.85rem', color: 'var(--accent-red)', borderColor: 'var(--accent-red)', zIndex: 10, cursor: 'pointer' }} title={lang === 'en' ? "Logout" : "تسجيل الخروج"}>
+              <div style={{ pointerEvents: 'none' }}>{lang === 'en' ? 'Logout' : 'خروج'}</div>
             </button>
           </div>
         </header>
@@ -199,6 +193,8 @@ function App() {
           </div>
         </div>
       )}
+      
+      <CommandPalette />
     </div>
   );
 }

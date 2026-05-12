@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useFinanceData } from '../../../context/FinanceContext';
 import { useLanguage } from '../../../context/LanguageContext';
+import { useToast } from '../../../context/ToastContext';
 import { 
   Briefcase, TrendingUp, AlertTriangle, Home, Target, Clock, 
-  BadgeDollarSign, Coffee, Car, Info, Save, MessageCircle, X, CheckCircle
+  BadgeDollarSign, Coffee, Car, Info, Save, MessageCircle, X, CheckCircle, Flag, Star
 } from 'lucide-react';
 
 export default function MakeMoney() {

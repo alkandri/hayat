@@ -476,6 +476,19 @@ input[type="number"] {
 /* Print-Ready & PDF Export Styles                           */
 /* ========================================================= */
 @media print {
+  :root {
+    --bg-primary: #ffffff !important;
+    --bg-secondary: #f8fafc !important;
+    --bg-card: #ffffff !important;
+    --bg-input: #f1f5f9 !important;
+    --text-primary: #0f172a !important;
+    --text-secondary: #475569 !important;
+    --text-muted: #64748b !important;
+    --border: #e2e8f0 !important;
+    --glass-bg: rgba(255, 255, 255, 0.9) !important;
+    --glass-border: rgba(0, 0, 0, 0.05) !important;
+  }
+
   body { 
     background: white !important; 
     color: black !important; 
@@ -490,7 +503,7 @@ input[type="number"] {
   }
   
   /* Hide UI elements not meant for paper */
-  .no-print { 
+  .no-print, .mobile-tab-bar, .desktop-sidebar, .btn { 
     display: none !important; 
   }
   
@@ -511,13 +524,11 @@ input[type="number"] {
     margin: 0 !important; 
     padding: 0 !important; 
   }
-  
-  * { 
-    color: black !important; 
-    font-family: sans-serif !important; 
-  }
 }
 
 .print-header { 
   display: none; 
 }
+
+@media screen { .print-only { display: none !important; } }
+

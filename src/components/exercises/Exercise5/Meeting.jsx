@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useFinanceData } from '../../../context/FinanceContext';
 import { useLanguage } from '../../../context/LanguageContext';
-import { Handshake, Lightbulb, Sparkles } from 'lucide-react';
+import { Handshake, Lightbulb, Sparkles, Globe } from 'lucide-react';
 const getMentors = (isEn) => [
   {
     name: isEn ? 'Ray Dalio' : 'راي داليو (Ray Dalio)',
@@ -121,24 +121,47 @@ export default function Meeting() {
           </div>
 
           <label style={{ display: 'block', marginBottom: '1rem', color: 'var(--text-primary)', fontSize: '1.2rem', fontWeight: 'bold' }}>
-            {isEn ? 'Enter the name of the expert / mentor:' : 'أدخل اسم الخبير / المرشد المالي الذي اجتمعت به:'}
+            {isEn ? 'Or enter the name of your own expert / mentor:' : 'أو أدخل اسم الخبير / المرشد المالي الخاص بك:'}
           </label>
-          <input 
-            type="text" 
-            className="input-field" 
-            style={{ fontSize: '1.5rem', textAlign: 'center', borderColor: mentorName ? 'var(--accent-green)' : 'var(--glass-border)' }}
-            placeholder={isEn ? "e.g. My Uncle, or Financial Advisor..." : "مثال: خالي محمد، أو المستشار المالي..."} 
-            value={mentorName} 
-            onChange={(e) => setMentorName(e.target.value)} 
-          />
+          <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
+            <input 
+              type="text" 
+              className="input-field" 
+              style={{ flex: 1, fontSize: '1.5rem', textAlign: 'center', borderColor: mentorName ? 'var(--accent-green)' : 'var(--glass-border)' }}
+              placeholder={isEn ? "e.g. My Uncle, or Financial Advisor..." : "مثال: خالي محمد، أو المستشار المالي..."} 
+              value={mentorName} 
+              onChange={(e) => setMentorName(e.target.value)} 
+            />
+            {mentorName && (
+              <a 
+                href={`https://www.google.com/search?q=${encodeURIComponent(mentorName + ' financial advice')}`} 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="btn btn-secondary"
+                style={{ height: '100%', padding: '0 1rem', display: 'flex', alignItems: 'center', gap: '0.5rem', textDecoration: 'none' }}
+                title={isEn ? 'Search Google' : 'البحث في جوجل'}
+              >
+                <Globe size={20} />
+              </a>
+            )}
+          </div>
         </div>
 
         {/* Tips Container */}
         {mentorName && (
           <div className="animate-fade-in-up">
-            <h3 style={{ color: 'var(--text-primary)', marginBottom: '1.5rem' }}>
+            <h3 style={{ color: 'var(--text-primary)', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
               {isEn ? 'What are the 5 golden rules provided by ' : 'ما هي النصائح الذهبية الـ 5 التي قدمها لك '} 
               <span style={{ color: 'var(--accent-gold)' }}>{mentorName}</span>؟
+              <a 
+                href={`https://www.google.com/search?q=${encodeURIComponent(mentorName + ' financial advice')}`} 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="btn"
+                style={{ fontSize: '0.75rem', padding: '0.3rem 0.6rem', background: 'var(--glass-bg)', border: '1px solid var(--glass-border)', color: 'var(--text-secondary)', display: 'inline-flex', alignItems: 'center', gap: '0.3rem', textDecoration: 'none' }}
+              >
+                <Globe size={14} /> {isEn ? 'Search on Google' : 'ابحث عنه في جوجل'}
+              </a>
             </h3>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>

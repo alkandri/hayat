@@ -61,6 +61,77 @@ export default function AnnualTracker() {
   const [state, setState] = useState(financialData?.annualTracker || { months: {} });
   const [expandedCats, setExpandedCats] = useState({});
 
+  const handleKeyDown = (e, rowId, colKey) => {
+    // Enable matrix navigation with Arrow Keys
+    const currentInput = e.target;
+    const cell = currentInput.closest('td');
+    const row = cell.closest('tr');
+    
+    // Find index of current cell in the row
+    const cellIndex = Array.from(row.children).indexOf(cell);
+
+    if (e.key === 'ArrowDown' || (e.key === 'Enter')) {
+      e.preventDefault();
+      const nextRow = row.nextElementSibling;
+      if (nextRow) {
+        const targetCell = nextRow.children[cellIndex];
+        const input = targetCell?.querySelector('input');
+        if (input) input.focus();
+      }
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      const prevRow = row.previousElementSibling;
+      if (prevRow) {
+        const targetCell = prevRow.children[cellIndex];
+        const input = targetCell?.querySelector('input');
+        if (input) input.focus();
+      }
+    } else if (e.key === 'ArrowRight' && currentInput.selectionStart === currentInput.value.length) {
+      e.preventDefault();
+      const nextCell = cell.nextElementSibling;
+      const input = nextCell?.querySelector('input');
+      if (input) input.focus();
+    } else if (e.key === 'ArrowLeft' && currentInput.selectionEnd === 0) {
+      e.preventDefault();
+      const prevCell = cell.previousElementSibling;
+      const input = prevCell?.querySelector('input');
+      if (input) input.focus();
+    } else if (e.key === 'Tab' && !e.shiftKey) {
+      // User explicitly asked for Tab to go DOWN vertically instead of horizontally to the left/right!
+      e.preventDefault();
+      const nextRow = row.nextElementSibling;
+      if (nextRow) {
+        const targetCell = nextRow.children[cellIndex];
+        const input = targetCell?.querySelector('input');
+        if (input) input.focus();
+      } else {
+        // If at bottom, go to next column top
+        const nextCellIndex = cellIndex + 1;
+        const topRow = row.parentElement.firstElementChild;
+        if (topRow && topRow.children[nextCellIndex]) {
+           const input = topRow.children[nextCellIndex].querySelector('input');
+           if (input) input.focus();
+        }
+      }
+    } else if (e.key === 'Tab' && e.shiftKey) {
+      e.preventDefault();
+      const prevRow = row.previousElementSibling;
+      if (prevRow) {
+        const targetCell = prevRow.children[cellIndex];
+        const input = targetCell?.querySelector('input');
+        if (input) input.focus();
+      } else {
+        // If at top, go to prev column bottom
+        const prevCellIndex = cellIndex - 1;
+        const bottomRow = row.parentElement.lastElementChild;
+        if (bottomRow && bottomRow.children[prevCellIndex]) {
+           const input = bottomRow.children[prevCellIndex].querySelector('input');
+           if (input) input.focus();
+        }
+      }
+    }
+  };
+
   useEffect(() => {
     updateExerciseData('annualTracker', state);
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -171,196 +242,176 @@ export default function AnnualTracker() {
           <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '1300px' }}>
             <thead>
               <tr>
-                <th style={{ position: 'sticky', left: 0, zIndex: 10, background: 'var(--bg-secondary)', borderBottom: '2px solid var(--border)', borderRight: '2px solid var(--border)', padding: '1rem', width: '220px', textAlign: isEn ? 'left' : 'right' }}>
-                  {isEn ? 'Category' : 'التصنيف البند'}
+                <th style={{ position: 'sticky', left: 0, zIndex: 10, background: 'var(--bg-secondary)', borderBottom: '2px solid var(--border)', borderRight: '2px solid var(--border)', padding: '1rem', width: '150px', textAlign: isEn ? 'left' : 'right' }}>
+                  {isEn ? 'Month' : 'الشهر'}
                 </th>
-                {MONTHS.map(m => (
-                  <th key={m.id} colSpan={2} style={{ borderBottom: '2px solid var(--border)', borderRight: '1px solid var(--border)', padding: '0.5rem', textAlign: 'center', background: 'rgba(255,255,255,0.02)' }}>
-                    {isEn ? m.en : m.name}
-                  </th>
-                ))}
+                {CATEGORIES.map(cat => {
+                   const isExpanded = expandedCats[cat.id];
+                   const customItems = customTarget[cat.customKey] || [];
+                   const colSpan = isExpanded ? 1 + cat.fields.length + customItems.length : 1;
+                   return (
+                     <th key={cat.id} colSpan={colSpan} style={{ borderBottom: '2px solid var(--border)', borderRight: '2px solid var(--border)', padding: '0.5rem', textAlign: 'center', background: cat.isIncome ? 'rgba(16, 185, 129, 0.05)' : 'rgba(239, 68, 68, 0.05)', color: cat.isIncome ? 'var(--accent-green)' : 'var(--accent-red)' }}>
+                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}>
+                         <button aria-label={isEn ? "Toggle category" : "توسيع/طي"} onClick={() => toggleCat(cat.id)} style={{ background: 'var(--glass-bg)', border: `1px solid ${cat.isIncome ? 'var(--accent-green)' : 'var(--accent-red)'}`, borderRadius: '4px', width: '24px', height: '24px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: 'inherit', fontSize: '1.2rem' }}>
+                           {isExpanded ? '-' : '+'}
+                         </button>
+                         {isEn ? cat.name : cat.ar}
+                       </div>
+                     </th>
+                   );
+                })}
+                <th style={{ borderBottom: '2px solid var(--border)', padding: '1rem', background: 'var(--bg-secondary)' }}>
+                  {isEn ? 'Net Savings' : 'صافي التوفير'}
+                </th>
               </tr>
               <tr>
-                <th style={{ position: 'sticky', left: 0, zIndex: 10, background: 'var(--bg-secondary)', borderBottom: '1px solid var(--border)', borderRight: '2px solid var(--border)' }}></th>
-                {MONTHS.map(m => (
-                  <td key={`sub-${m.id}`} colSpan={2} style={{ padding: 0, borderBottom: '1px solid var(--border)', borderRight: '1px solid var(--border)' }}>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr' }}>
-                      <div style={{ padding: '0.5rem', textAlign: 'center', fontSize: '0.8rem', color: 'var(--text-muted)', borderRight: isEn ? '1px solid var(--border)' : 'none', borderLeft: isEn ? 'none' : '1px solid var(--border)' }}>
-                        {isEn ? 'Target' : 'المخطط'}
-                      </div>
-                      <div style={{ padding: '0.5rem', textAlign: 'center', fontSize: '0.8rem', color: 'var(--accent-dash)' }}>
-                        {isEn ? 'Actual' : 'الفعلي'}
-                      </div>
-                    </div>
-                  </td>
-                ))}
+                <th style={{ position: 'sticky', left: 0, zIndex: 10, background: 'var(--bg-secondary)', borderBottom: '2px solid var(--border)', borderRight: '2px solid var(--border)' }}></th>
+                {CATEGORIES.map(cat => {
+                   const isExpanded = expandedCats[cat.id];
+                   const customItems = customTarget[cat.customKey] || [];
+                   const cols = [{ key: `main_${cat.id}`, label: isEn ? 'Total' : 'الإجمالي', isMain: true }];
+                   if (isExpanded) {
+                     cat.fields.forEach(f => cols.push({ key: f, label: isEn ? EN_FIELD_NAMES[f] || f : AR_FIELD_NAMES[f] || f, isMain: false }));
+                     customItems.forEach(cItem => cols.push({ key: `custom_${cItem.id}`, label: cItem.label || (isEn ? 'Custom' : 'مخصص'), isMain: false }));
+                   }
+                   return cols.map((col, idx) => (
+                     <td key={col.key} style={{ padding: 0, borderBottom: '1px solid var(--border)', borderRight: idx === cols.length - 1 ? '2px solid var(--border)' : '1px solid var(--border)', background: col.isMain ? 'rgba(255,255,255,0.02)' : 'transparent' }}>
+                       <div style={{ textAlign: 'center', padding: '0.5rem', fontSize: '0.85rem', color: col.isMain ? 'var(--text-primary)' : 'var(--text-secondary)', borderBottom: '1px solid var(--border)', fontWeight: col.isMain ? 'bold' : 'normal', whiteSpace: 'nowrap' }}>
+                         {col.label}
+                       </div>
+                       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr' }}>
+                         <div style={{ padding: '0.5rem', textAlign: 'center', fontSize: '0.75rem', color: 'var(--text-muted)', borderRight: isEn ? '1px solid var(--border)' : 'none', borderLeft: isEn ? 'none' : '1px solid var(--border)' }}>
+                           {isEn ? 'Target' : 'المخطط'}
+                         </div>
+                         <div style={{ padding: '0.5rem', textAlign: 'center', fontSize: '0.75rem', color: 'var(--accent-dash)' }}>
+                           {isEn ? 'Actual' : 'الفعلي'}
+                         </div>
+                       </div>
+                     </td>
+                   ));
+                })}
+                <td style={{ padding: 0, borderBottom: '1px solid var(--border)' }}>
+                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', height: '100%' }}>
+                     <div style={{ padding: '0.5rem', textAlign: 'center', fontSize: '0.8rem', color: 'var(--text-muted)', borderRight: isEn ? '1px solid var(--border)' : 'none', borderLeft: isEn ? 'none' : '1px solid var(--border)' }}>{isEn ? 'Target Net' : 'المخطط'}</div>
+                     <div style={{ padding: '0.5rem', textAlign: 'center', fontSize: '0.8rem', color: 'var(--accent-dash)' }}>{isEn ? 'Actual Net' : 'الفعلي'}</div>
+                   </div>
+                </td>
               </tr>
             </thead>
             <tbody>
-              {CATEGORIES.map(cat => {
-                const isExpanded = expandedCats[cat.id];
-                const customItems = customTarget[cat.customKey] || [];
-                
-                return (
-                  <React.Fragment key={cat.id}>
-                    {/* MAIN CATEGORY ROW */}
-                    <tr style={{ background: cat.isIncome ? 'rgba(16, 185, 129, 0.03)' : 'rgba(239, 68, 68, 0.03)', borderBottom: '1px solid var(--border)' }}>
-                      <td style={{ position: 'sticky', left: 0, zIndex: 10, background: cat.isIncome ? 'var(--bg-secondary)' : 'var(--bg-secondary)', borderRight: '2px solid var(--border)', padding: '0.8rem 1rem', fontWeight: 'bold' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                          <button aria-label={isEn ? "Toggle category" : "توسيع/طي"} onClick={() => toggleCat(cat.id)} style={{ background: 'var(--glass-bg)', border: '1px solid var(--border)', borderRadius: '4px', width: '28px', height: '28px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: 'var(--text-primary)', fontSize: '1.2rem' }}>
-                            {isExpanded ? '-' : '+'}
-                          </button>
-                          <span style={{ color: cat.isIncome ? 'var(--accent-green)' : 'var(--accent-red)' }}>{isEn ? cat.name : cat.ar}</span>
+              {MONTHS.map(m => {
+                 let mTargetIncome = 0; let mTargetExpense = 0;
+                 let mActualIncome = 0; let mActualExpense = 0;
+                 CATEGORIES.forEach(cat => {
+                   if (cat.isIncome) {
+                     mTargetIncome += getTargetSum(cat);
+                     mActualIncome += getActualSum(cat, m.id);
+                   } else {
+                     mTargetExpense += getTargetSum(cat);
+                     mActualExpense += getActualSum(cat, m.id);
+                   }
+                 });
+                 const mTargetNet = mTargetIncome - mTargetExpense;
+                 const mActualNet = isMonthLogged(m.id) ? (mActualIncome - mActualExpense) : 0;
+                 const isLogged = isMonthLogged(m.id);
+
+                 return (
+                   <tr key={m.id} style={{ borderBottom: '1px solid var(--border)', background: 'rgba(255,255,255,0.01)' }}>
+                     <td style={{ position: 'sticky', left: 0, zIndex: 10, background: 'var(--bg-card)', borderRight: '2px solid var(--border)', padding: '1rem', fontWeight: 'bold' }}>
+                       {isEn ? m.en : m.name}
+                     </td>
+                     
+                     {CATEGORIES.map(cat => {
+                       const isExpanded = expandedCats[cat.id];
+                       const customItems = customTarget[cat.customKey] || [];
+                       
+                       const mainTarget = getTargetSum(cat);
+                       const mainActual = getActualSum(cat, m.id);
+                       const detailsSum = getActualDetailsSum(cat, m.id);
+                       const hasDetails = detailsSum > 0;
+                       const mainValue = state.months[m.id]?.[`__main_${cat.id}`] || '';
+
+                       const cells = [];
+                       
+                       // Main Cell
+                       cells.push(
+                         <td key={`main_${cat.id}_${m.id}`} style={{ padding: 0, borderRight: isExpanded ? '1px solid var(--border)' : '2px solid var(--border)', background: cat.isIncome ? 'rgba(16, 185, 129, 0.02)' : 'rgba(239, 68, 68, 0.02)' }}>
+                           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', height: '100%' }}>
+                             <div style={{ padding: '0.8rem 0.5rem', textAlign: 'center', fontSize: '0.9rem', color: 'var(--text-secondary)', borderRight: isEn ? '1px dashed var(--border)' : 'none', borderLeft: isEn ? 'none' : '1px dashed var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                               {formatCurrency(mainTarget, '')}
+                             </div>
+                             <div style={{ padding: '0.4rem', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                               {hasDetails ? (
+                                  <div style={{ width: '100%', padding: '0.4rem', background: cat.isIncome ? 'rgba(16, 185, 129, 0.15)' : 'rgba(239, 68, 68, 0.15)', borderRadius: '4px', textAlign: 'center', color: 'var(--text-primary)', fontSize: '0.95rem', fontWeight: 'bold' }}>
+                                    {formatCurrency(mainActual, '')}
+                                  </div>
+                               ) : (
+                                  <input 
+                                    type="number" min="0"
+                                    placeholder={mainActual === 0 ? '0' : ''}
+                                    value={mainValue}
+                                    onChange={(e) => handleActualChange(m.id, `__main_${cat.id}`, e.target.value)}
+                                    onKeyDown={(e) => handleKeyDown(e, m.id, `__main_${cat.id}`)}
+                                    style={{ 
+                                      width: '100%', minWidth: '70px', padding: '0.4rem', 
+                                      background: mainActual > 0 ? (cat.isIncome ? 'rgba(16, 185, 129, 0.15)' : 'rgba(239, 68, 68, 0.15)') : 'var(--bg-input)', 
+                                      border: `1px solid ${mainActual > 0 ? (cat.isIncome ? 'rgba(16, 185, 129, 0.4)' : 'rgba(239, 68, 68, 0.4)') : 'var(--border)'}`, 
+                                      borderRadius: '4px', textAlign: 'center', color: 'var(--text-primary)', outline: 'none', fontSize: '0.95rem'
+                                    }} 
+                                  />
+                               )}
+                             </div>
+                           </div>
+                         </td>
+                       );
+
+                       // Sub cells
+                       if (isExpanded) {
+                         const allSubFields = [...cat.fields.map(f => ({ key: f, target: targets[f] || 0 })), ...customItems.map(c => ({ key: `custom_${c.id}`, target: Number(c.impValue) || 0 }))];
+                         
+                         allSubFields.forEach((sub, idx) => {
+                           const isLast = idx === allSubFields.length - 1;
+                           const actual = state.months[m.id]?.[sub.key] || 0;
+                           
+                           cells.push(
+                             <td key={`${sub.key}_${m.id}`} style={{ padding: 0, borderRight: isLast ? '2px solid var(--border)' : '1px solid var(--border)' }}>
+                               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', height: '100%' }}>
+                                  <div style={{ padding: '0.5rem', textAlign: 'center', fontSize: '0.8rem', color: 'var(--text-muted)', borderRight: isEn ? '1px dashed rgba(255,255,255,0.05)' : 'none', borderLeft: isEn ? 'none' : '1px dashed rgba(255,255,255,0.05)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                    {sub.target > 0 ? formatCurrency(sub.target, '') : '-'}
+                                  </div>
+                                  <div style={{ padding: '0.3rem', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                    <input 
+                                      type="number" min="0"
+                                      placeholder="0"
+                                      value={actual === 0 ? '' : actual}
+                                      onChange={(e) => handleActualChange(m.id, sub.key, e.target.value)}
+                                      onKeyDown={(e) => handleKeyDown(e, m.id, sub.key)}
+                                      style={{ width: '100%', minWidth: '60px', padding: '0.3rem', background: 'transparent', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '4px', textAlign: 'center', color: 'var(--text-primary)', fontSize: '0.85rem' }} 
+                                    />
+                                  </div>
+                               </div>
+                             </td>
+                           );
+                         });
+                       }
+                       return cells;
+                     })}
+                     
+                     <td style={{ padding: 0, borderRight: '1px solid var(--border)' }}>
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', height: '100%' }}>
+                          <div style={{ padding: '1rem 0.5rem', textAlign: 'center', fontSize: '0.95rem', color: mTargetNet >= 0 ? 'var(--accent-save)' : 'var(--danger)', fontWeight: 'bold', borderRight: isEn ? '1px solid var(--border)' : 'none', borderLeft: isEn ? 'none' : '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                            {formatCurrency(mTargetNet, '')}
+                          </div>
+                          <div style={{ padding: '1rem 0.5rem', textAlign: 'center', fontSize: '1rem', color: isLogged ? (mActualNet >= 0 ? 'var(--accent-save)' : 'var(--danger)') : 'var(--text-muted)', fontWeight: 'bold', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                            {isLogged ? formatCurrency(mActualNet, '') : '-'}
+                          </div>
                         </div>
-                      </td>
-                      {MONTHS.map(m => {
-                        const target = getTargetSum(cat);
-                        const actual = getActualSum(cat, m.id);
-                        const detailsSum = getActualDetailsSum(cat, m.id);
-                        const hasDetails = detailsSum > 0;
-                        const mainValue = state.months[m.id]?.[`__main_${cat.id}`] || '';
-                        
-                        return (
-                          <td key={`${cat.id}-${m.id}`} colSpan={2} style={{ padding: 0, borderRight: '1px solid var(--border)' }}>
-                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', height: '100%' }}>
-                              <div style={{ padding: '0.8rem 0.5rem', textAlign: 'center', fontSize: '0.95rem', color: 'var(--text-secondary)', borderRight: isEn ? '1px dashed var(--border)' : 'none', borderLeft: isEn ? 'none' : '1px dashed var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                {formatCurrency(target, '')}
-                              </div>
-                              <div style={{ padding: '0.4rem', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                {hasDetails ? (
-                                   <div style={{ width: '100%', padding: '0.4rem', background: cat.isIncome ? 'rgba(16, 185, 129, 0.15)' : 'rgba(239, 68, 68, 0.15)', borderRadius: '4px', textAlign: 'center', color: 'var(--text-primary)', fontSize: '0.95rem', fontWeight: 'bold' }}>
-                                     {formatCurrency(actual, '')}
-                                   </div>
-                                ) : (
-                                   <input 
-                                     type="number" min="0"
-                                     placeholder={actual === 0 ? '0' : ''}
-                                     value={mainValue}
-                                     onChange={(e) => handleActualChange(m.id, `__main_${cat.id}`, e.target.value)}
-                                     style={{ 
-                                       width: '100%', padding: '0.4rem', 
-                                       background: actual > 0 ? (cat.isIncome ? 'rgba(16, 185, 129, 0.15)' : 'rgba(239, 68, 68, 0.15)') : 'rgba(255,255,255,0.03)', 
-                                       border: `1px solid ${actual > 0 ? (cat.isIncome ? 'rgba(16, 185, 129, 0.4)' : 'rgba(239, 68, 68, 0.4)') : 'var(--border)'}`, 
-                                       borderRadius: '4px', textAlign: 'center', color: 'var(--text-primary)', outline: 'none', fontSize: '0.95rem'
-                                     }} 
-                                   />
-                                )}
-                              </div>
-                            </div>
-                          </td>
-                        );
-                      })}
-                    </tr>
+                     </td>
 
-                    {/* DETAILED ROWS */}
-                    {isExpanded && cat.fields.map(field => {
-                      const target = targets[field] || 0;
-                      return (
-                        <tr key={field} style={{ borderBottom: '1px dashed rgba(255,255,255,0.05)', background: 'rgba(0,0,0,0.1)' }}>
-                          <td style={{ position: 'sticky', left: 0, zIndex: 10, background: 'var(--bg-card)', borderRight: '2px solid var(--border)', padding: '0.6rem 1rem', paddingLeft: isEn ? '3rem' : '1rem', paddingRight: isEn ? '1rem' : '3rem', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-                            ↳ {isEn ? EN_FIELD_NAMES[field] || field : AR_FIELD_NAMES[field] || field}
-                          </td>
-                          {MONTHS.map(m => {
-                             const actual = state.months[m.id]?.[field] || 0;
-                             return (
-                               <td key={`${field}-${m.id}`} colSpan={2} style={{ padding: 0, borderRight: '1px solid var(--border)' }}>
-                                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', height: '100%' }}>
-                                    <div style={{ padding: '0.5rem', textAlign: 'center', fontSize: '0.8rem', color: 'var(--text-muted)', borderRight: isEn ? '1px dashed rgba(255,255,255,0.05)' : 'none', borderLeft: isEn ? 'none' : '1px dashed rgba(255,255,255,0.05)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                      {target > 0 ? formatCurrency(target, '') : '-'}
-                                    </div>
-                                    <div style={{ padding: '0.3rem', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                      <input 
-                                        type="number" min="0"
-                                        placeholder="0"
-                                        value={actual === 0 ? '' : actual}
-                                        onChange={(e) => handleActualChange(m.id, field, e.target.value)}
-                                        style={{ width: '100%', padding: '0.3rem', background: 'transparent', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '4px', textAlign: 'center', color: 'var(--text-primary)', fontSize: '0.85rem' }} 
-                                      />
-                                    </div>
-                                 </div>
-                               </td>
-                             )
-                          })}
-                        </tr>
-                      );
-                    })}
-
-                    {/* CUSTOM DETAILS */}
-                    {isExpanded && customItems.map(cItem => {
-                      const fieldKey = `custom_${cItem.id}`;
-                      const target = Number(cItem.impValue) || 0;
-                      return (
-                        <tr key={fieldKey} style={{ borderBottom: '1px dashed rgba(255,255,255,0.05)', background: 'rgba(0,0,0,0.1)' }}>
-                          <td style={{ position: 'sticky', left: 0, zIndex: 10, background: 'var(--bg-card)', borderRight: '2px solid var(--border)', padding: '0.6rem 1rem', paddingLeft: isEn ? '3rem' : '1rem', paddingRight: isEn ? '1rem' : '3rem', fontSize: '0.85rem', color: 'var(--accent-dash)' }}>
-                            <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Sparkles size={16} /> {cItem.label || (isEn ? 'Custom Item' : 'بند مخصص')}</span>
-                          </td>
-                          {MONTHS.map(m => {
-                             const actual = state.months[m.id]?.[fieldKey] || 0;
-                             return (
-                               <td key={`${fieldKey}-${m.id}`} colSpan={2} style={{ padding: 0, borderRight: '1px solid var(--border)' }}>
-                                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', height: '100%' }}>
-                                    <div style={{ padding: '0.5rem', textAlign: 'center', fontSize: '0.8rem', color: 'var(--text-muted)', borderRight: isEn ? '1px dashed rgba(255,255,255,0.05)' : 'none', borderLeft: isEn ? 'none' : '1px dashed rgba(255,255,255,0.05)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                      {target > 0 ? formatCurrency(target, '') : '-'}
-                                    </div>
-                                    <div style={{ padding: '0.3rem', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                      <input 
-                                        type="number" min="0"
-                                        placeholder="0"
-                                        value={actual === 0 ? '' : actual}
-                                        onChange={(e) => handleActualChange(m.id, fieldKey, e.target.value)}
-                                        style={{ width: '100%', padding: '0.3rem', background: 'transparent', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '4px', textAlign: 'center', color: 'var(--text-primary)', fontSize: '0.85rem' }} 
-                                      />
-                                    </div>
-                                 </div>
-                               </td>
-                             )
-                          })}
-                        </tr>
-                      )
-                    })}
-                  </React.Fragment>
-                );
+                   </tr>
+                 );
               })}
             </tbody>
-            {/* FOOTER TOTALS */}
-            <tfoot>
-              <tr style={{ background: 'var(--bg-secondary)', borderTop: '2px solid var(--border)' }}>
-                <td style={{ position: 'sticky', left: 0, zIndex: 10, background: 'var(--bg-secondary)', borderRight: '2px solid var(--border)', padding: '1rem', fontWeight: 'bold', color: 'var(--text-primary)' }}>
-                  {isEn ? 'Net Savings / Month' : 'صافي الادخار / الشهر'}
-                </td>
-                {MONTHS.map(m => {
-                  let mTargetIncome = 0; let mTargetExpense = 0;
-                  let mActualIncome = 0; let mActualExpense = 0;
-                  
-                  CATEGORIES.forEach(cat => {
-                    if (cat.isIncome) {
-                      mTargetIncome += getTargetSum(cat);
-                      mActualIncome += getActualSum(cat, m.id);
-                    } else {
-                      mTargetExpense += getTargetSum(cat);
-                      mActualExpense += getActualSum(cat, m.id);
-                    }
-                  });
-
-                  const mTargetNet = mTargetIncome - mTargetExpense;
-                  const mActualNet = isMonthLogged(m.id) ? (mActualIncome - mActualExpense) : 0;
-                  const isLogged = isMonthLogged(m.id);
-
-                  return (
-                    <td key={`total-${m.id}`} colSpan={2} style={{ padding: 0, borderRight: '1px solid var(--border)' }}>
-                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', height: '100%' }}>
-                        <div style={{ padding: '1rem 0.5rem', textAlign: 'center', fontSize: '0.95rem', color: mTargetNet >= 0 ? 'var(--accent-save)' : 'var(--danger)', fontWeight: 'bold', borderRight: isEn ? '1px solid var(--border)' : 'none', borderLeft: isEn ? 'none' : '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                          {formatCurrency(mTargetNet, '')}
-                        </div>
-                        <div style={{ padding: '1rem 0.5rem', textAlign: 'center', fontSize: '1rem', color: isLogged ? (mActualNet >= 0 ? 'var(--accent-save)' : 'var(--danger)') : 'var(--text-muted)', fontWeight: 'bold', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                          {isLogged ? formatCurrency(mActualNet, '') : '-'}
-                        </div>
-                      </div>
-                    </td>
-                  )
-                })}
-              </tr>
-            </tfoot>
           </table>
         </div>
 
