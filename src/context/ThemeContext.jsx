@@ -12,7 +12,9 @@ export const ThemeProvider = ({ children }) => {
 
   const toggleTheme = () => {
     setTheme(prev => {
-      const newTheme = prev === 'dark' ? 'light' : 'dark';
+      const themes = ['light', 'dark'];
+      const currentIndex = themes.indexOf(prev) !== -1 ? themes.indexOf(prev) : 1;
+      const newTheme = themes[(currentIndex + 1) % themes.length];
       document.documentElement.setAttribute('data-theme', newTheme);
       return newTheme;
     });

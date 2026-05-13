@@ -4,6 +4,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { useToast } from '../context/ToastContext';
 import { useAuth } from '../context/AuthContext';
 import { Check, Save, FolderUp, RefreshCw } from 'lucide-react';
+import { downloadCSVBackup } from '../utils/exportData';
 const COUNTRIES_CURRENCIES = [
   { country_en: 'Kuwait', country_ar: 'الكويت', currency: 'dinars', sym: 'KWD' },
   { country_en: 'Saudi Arabia', country_ar: 'السعودية', currency: 'riyals', sym: 'SAR' },
@@ -139,7 +140,8 @@ export default function SettingsProfile() {
   };
 
   const handleExportData = () => {
-    exportData();
+    exportData(); // Export JSON
+    downloadCSVBackup(financialData); // Export CSV
   };
 
   const handleImportData = (e) => {

@@ -38,9 +38,15 @@ export function mortgagePayment(loan, rAnnual, years) {
 }
 
 let appLang = 'ar';
+let isPrivacyMode = false;
 
 export function setFinanceLang(lang) {
   appLang = lang;
+}
+
+export function setFinancePrivacyMode(mode) {
+  isPrivacyMode = mode;
+  window.financeAppPrivacyMode = mode; // Backward compatibility
 }
 
 export function formatNum(n, decimals = 0) {
@@ -56,7 +62,7 @@ export function formatPct(n, decimals = 1) {
 }
 
 export function formatCurrency(n, curSymbol = '') {
-  if (window.financeAppPrivacyMode) {
+  if (isPrivacyMode || window.financeAppPrivacyMode) {
     return curSymbol ? `***** ${curSymbol}` : `*****`;
   }
   if (n === null || n === undefined || !isFinite(n)) n = 0;

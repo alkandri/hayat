@@ -45,7 +45,8 @@ export const EMPTY_DATA = {
       assets: { checking: 0, savings: 0, money_market: 0, cash: 0, ret_acct: 0, inv_acct: 0, edu_sav: 0, home_val: 0, rental_prop: 0, car_val: 0, collectibles: 0, ins_val: 0, owed_to_you: 0, oa1: 0, oa2: 0 },
       liabilities: { mortg_bal: 0, heloc: 0, car_loan: 0, student_loan: 0, cc1: 0, cc2: 0, cc3: 0, pers_loan: 0, fam_loans: 0, tax_owed: 0, ol1: 0, ol2: 0 },
       life_ins_payout: 0,
-      efTarget: 6
+      efTarget: 6,
+      foreignAssets: []
     },
     riskManagement: { lifeInsurancePayout: 0 },
     retirement: { currentAge: 30, retirementAge: 60, monthlySavings: 100, expectedReturn: 9.5 },
@@ -74,7 +75,9 @@ export const EMPTY_DATA = {
     diversificationRadar: { allocations: { stocks: 60, bonds: 20, reits: 10, commodities: 5, cash: 5 }, rules: { r1: false, r2: false, r3: false, r4: false, r5: false, r6: false, r7: false, r8: false, r9: false, r10: false } },
     makeChecklist: { items: { q1: { s: 'na', c: '' }, q2: { s: 'na', c: '' }, q3: { s: 'na', c: '' }, q4: { s: 'na', c: '' }, q5: { s: 'na', c: '' }, q6: { s: 'na', c: '' }, q7: { s: 'na', c: '' }, q8: { s: 'na', c: '' }, q9: { s: 'na', c: '' }, q10: { s: 'na', c: '' } } },
     mileageTracker: { trips: [] },
-    simulatorData: { assetCost: 30000, downPayment: 5000, interestRate: 5, years: 5, enabled: false }
+    simulatorData: { assetCost: 30000, downPayment: 5000, interestRate: 5, years: 5, enabled: false },
+    history: [],
+    goals: []
 };
 
 export const DEMO_DATA = {
@@ -118,7 +121,10 @@ export const DEMO_DATA = {
       assets: { checking: 5000, savings: 15000, money_market: 0, cash: 300, ret_acct: 45000, inv_acct: 60000, edu_sav: 0, home_val: 0, rental_prop: 0, car_val: 9000, collectibles: 0, ins_val: 0, owed_to_you: 0, oa1: 0, oa2: 0 },
       liabilities: { mortg_bal: 0, heloc: 0, car_loan: 18000, student_loan: 0, cc1: 0, cc2: 0, cc3: 0, pers_loan: 0, fam_loans: 0, tax_owed: 0, ol1: 0, ol2: 0 },
       life_ins_payout: 0,
-      efTarget: 6
+      efTarget: 6,
+      foreignAssets: [
+        { id: '1', name: 'US Stocks', amount: 15000, currency: 'USD', fxRate: 0.30173 }
+      ]
     },
     riskManagement: { lifeInsurancePayout: 0 },
     retirement: { currentAge: 34, retirementAge: 55, monthlySavings: 500, expectedReturn: 10 },
@@ -147,7 +153,16 @@ export const DEMO_DATA = {
     diversificationRadar: { allocations: { stocks: 60, bonds: 20, reits: 10, commodities: 5, cash: 5 }, rules: { r1: false, r2: false, r3: false, r4: false, r5: false, r6: false, r7: false, r8: false, r9: false, r10: false } },
     makeChecklist: { items: { q1: { s: 'na', c: '' }, q2: { s: 'na', c: '' }, q3: { s: 'na', c: '' }, q4: { s: 'na', c: '' }, q5: { s: 'na', c: '' }, q6: { s: 'na', c: '' }, q7: { s: 'na', c: '' }, q8: { s: 'na', c: '' }, q9: { s: 'na', c: '' }, q10: { s: 'na', c: '' } } },
     mileageTracker: { trips: [] },
-    simulatorData: { assetCost: 30000, downPayment: 5000, interestRate: 5, years: 5, enabled: false }
+    simulatorData: { assetCost: 30000, downPayment: 5000, interestRate: 5, years: 5, enabled: false },
+    history: [
+      { id: '1', date: '2025-01', netWorth: 15000, savings: 500 },
+      { id: '2', date: '2025-02', netWorth: 16200, savings: 750 },
+      { id: '3', date: '2025-03', netWorth: 18000, savings: 800 }
+    ],
+    goals: [
+      { id: 'g1', name: 'Emergency Fund', target: 10000, current: 8000, targetDate: '2025-12-01', icon: 'ShieldCheck', color: '#10b981' },
+      { id: 'g2', name: 'House Downpayment', target: 50000, current: 15000, targetDate: '2028-06-01', icon: 'Home', color: '#3b82f6' }
+    ]
 };
 
 export const getEmptyData = (lang) => {
@@ -220,6 +235,7 @@ export const FinanceProvider = ({ children }) => {
   // Sync window object on mount
   useEffect(() => {
     window.financeAppPrivacyMode = privacyMode;
+    import('../utils/financeMath').then(m => m.setFinancePrivacyMode(privacyMode));
   }, [privacyMode]);
 
   const updateExerciseData = (exerciseKey, data) => {

@@ -11,9 +11,12 @@ import {
   Trophy, Star, ThumbsUp, PartyPopper, Rocket, ClipboardList, Banknote, CheckCircle2
 } from 'lucide-react';
 import TiltWrapper from '../ui/TiltWrapper';
-
+import confetti from 'canvas-confetti';
+import AssetAllocationChart from '../ui/AssetAllocationChart';
+import HistoricalChart from '../ui/HistoricalChart';
+import GoalsWidget from '../ui/GoalsWidget';
 export default function Dashboard() {
-  const { financialData } = useFinanceData();
+  const { financialData, updateFinancialData } = useFinanceData();
   const { lang, t } = useLanguage();
   const { addToast } = useToast();
   const navigate = useNavigate();
@@ -25,6 +28,7 @@ export default function Dashboard() {
   const [showPopup, setShowPopup] = useState(true);
   const [showUSD, setShowUSD] = useState(false);
   const fxRate = settings.fxRate || 1;
+  const [hasFiredConfetti, setHasFiredConfetti] = useState(false);
   
   // Income Statement logic
   const dInc = financialData?.incomeStatement?.income || {};
@@ -46,7 +50,12 @@ export default function Dashboard() {
   const bs = financialData?.balanceSheet || {};
   const assets = bs.assets || {};
   const liab = bs.liabilities || {};
-  const totalAssets = Object.values(assets).reduce((a, b) => a + (Number(b)||0), 0);
+  const foreignAssets = bs.foreignAssets || [];
+  
+  const baseAssets = Object.values(assets).reduce((a, b) => a + (Number(b)||0), 0);
+  const totalForeign = foreignAssets.reduce((sum, fa) => sum + ((Number(fa.amount)||0) * (Number(fa.fxRate)||1)), 0);
+  const totalAssets = baseAssets + totalForeign;
+  
   const totalLiab = Object.values(liab).reduce((a, b) => a + (Number(b)||0), 0);
   const netWorth = totalAssets - totalLiab;
   const solvency = totalAssets > 0 ? (netWorth / totalAssets) * 100 : null;
@@ -98,6 +107,38 @@ export default function Dashboard() {
     return { title: <span style={{display: 'flex', alignItems: 'center', gap: '0.3rem', justifyContent: 'center'}}><AlertCircle size={18} /> Critical</span>, arTitle: <span style={{display: 'flex', alignItems: 'center', gap: '0.3rem', justifyContent: 'center'}}><AlertCircle size={18} /> خطر غرق</span>, desc: isEn ? 'Immediate action needed. Start saving now.' : 'أنت في منطقة الخطر. ابدأ بتكوين صندوق طوارئ فوراً.' };
   };
   const grade = getGrade(speedVal);
+
+  useEffect(() => {
+    if (!hasFiredConfetti) {
+      if ((savRate && savRate >= 20) || (fiPct && fiPct >= 25) || (efMonths && efMonths >= 6)) {
+        setHasFiredConfetti(true);
+        const duration = 3000;
+        const end = Date.now() + duration;
+
+        const frame = () => {
+          confetti({
+            particleCount: 5,
+            angle: 60,
+            spread: 55,
+            origin: { x: 0 },
+            colors: ['#34d399', '#fbbf24', '#38bdf8']
+          });
+          confetti({
+            particleCount: 5,
+            angle: 120,
+            spread: 55,
+            origin: { x: 1 },
+            colors: ['#34d399', '#fbbf24', '#38bdf8']
+          });
+
+          if (Date.now() < end) {
+            requestAnimationFrame(frame);
+          }
+        };
+        frame();
+      }
+    }
+  }, [savRate, fiPct, efMonths, hasFiredConfetti]);
   
   const RatioCard = ({ title, val, target, isBad = false, isNeutral = false, customVal = null, tooltipText }) => {
     const vTxt = customVal !== null ? customVal : formatPct(val);
@@ -113,10 +154,38 @@ export default function Dashboard() {
   // Generate Insights
   const insights = [];
   if (efMonths !== null && efMonths < 3) insights.push({ icon: <AlertTriangle size={20} className="text-danger" />, title: isEn ? 'Low Emergency Fund' : 'صندوق الطوارئ فارغ', msg: isEn ? 'You have less than 3 months of expenses saved.' : 'تمتلك أقل من تغطية 3 أشهر من السيولة للطوارئ.' });
+  if (efMonths !== null && efMonths > 12) insights.push({ icon: <Brain size={20} className="text-protect" />, title: isEn ? 'Cash Drag Warning' : 'سيولة نقدية مفرطة', msg: isEn ? `You have ${formatNum(efMonths, 1)} months of cash. Consider investing the excess to avoid inflation drag.` : `تمتلك سيولة نقدية تزيد عن حاجتك (تغطي ${formatNum(efMonths, 1)} شهر). استثمر الفائض لحمايته من التضخم.` });
+  
   if (savRate !== null && savRate < 10) insights.push({ icon: <AlertCircle size={20} className="text-make" />, title: isEn ? 'Low Savings Rate' : 'معدل ادخار ضعيف', msg: isEn ? 'You are saving less than 10%. Try reducing lifestyle costs.' : 'أنت تدخر أقل من الحد الموصى به (10%). قلص النفقات.' });
+  if (savRate !== null && savRate >= 30) insights.push({ icon: <Trophy size={20} className="text-save" />, title: isEn ? 'Elite Wealth Builder' : 'أداء ادخاري فائق', msg: isEn ? 'Saving >30% puts you on a hyper-fast track to financial independence.' : 'ادخار أكثر من 30% يضعك في المسار السريع جداً نحو الاستقلال المالي.' });
+
   if (houseRatio !== null && houseRatio > 35) insights.push({ icon: <Home size={20} className="text-protect" />, title: isEn ? 'House Poor' : 'تضخم تكاليف السكن', msg: isEn ? 'Housing consumes >35% of income. Hard to build wealth.' : 'تكاليف سكنك تبتلع أكثر من 35% من دخلك. هذا يقتل الثروة.' });
   if (debtRatio !== null && debtRatio > 36) insights.push({ icon: <CreditCard size={20} className="text-danger" />, title: isEn ? 'High Debt Load' : 'عبء الالتزامات', msg: isEn ? 'Debt payments >36% of income. Focus on avalanche payoff.' : 'أقساطك تتجاوز 36% من الدخل. ركز على التخلص من الالتزامات.' });
+  
+  if (fiPct !== null && fiPct >= 50 && fiPct < 100) insights.push({ icon: <Sparkles size={20} className="text-save" />, title: isEn ? 'Coast FI Unlocked' : 'مرحلة الاستقلال الجزئي', msg: isEn ? 'You are halfway to full FI. Compounding is doing the heavy lifting now.' : 'لقد وصلت لمنتصف الطريق. الفائدة التراكمية تقوم بالعمل الصعب نيابة عنك الآن.' });
+
   if (insights.length === 0 && score > 75) insights.push({ icon: <TrendingUp size={20} className="text-save" />, title: isEn ? 'Exceptional Track' : 'متجه للحرية المالية', msg: isEn ? 'You are doing amazing. Stay the course.' : 'أرقامك مذهلة ولا توجد مشاكل ظاهرة. استمر!' });
+
+  const saveSnapshot = () => {
+    const today = new Date();
+    const currentMonth = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
+    const history = financialData.history || [];
+    
+    // Check if snapshot for this month already exists
+    const existingIndex = history.findIndex(h => h.date === currentMonth);
+    const newSnapshot = { id: Date.now().toString(), date: currentMonth, netWorth: netWorth, savings: mSavings };
+    
+    let newHistory;
+    if (existingIndex >= 0) {
+      newHistory = [...history];
+      newHistory[existingIndex] = newSnapshot;
+    } else {
+      newHistory = [...history, newSnapshot];
+    }
+    
+    updateFinancialData('history', newHistory);
+    addToast(isEn ? 'Snapshot saved successfully!' : 'تم حفظ اللقطة بنجاح!', 'success');
+  };
 
   // Top Expenses Array
   const rawTopExp = [
@@ -254,9 +323,14 @@ export default function Dashboard() {
                 <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-muted)', fontWeight: 'bold' }}>{isEn ? 'Your Net Worth — (Assets Minus Liabilities)' : 'صافي الثروة — (الأصول ناقصاً الالتزامات)'}</div>
                 <div title={isEn ? "Verified match (NW = Assets - Liab)" : "تم التحقق (الأصول - الالتزامات)"} style={{ color: 'var(--accent-protect)', display: 'flex' }}><CheckCircle2 size={14} /></div>
               </div>
-              <button className="no-print" onClick={() => setShowUSD(!showUSD)} style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border)', color: 'var(--text-muted)', borderRadius: '6px', padding: '4px 8px', fontSize: '0.7rem', cursor: 'pointer', transition: '0.2s' }}>
-                {showUSD ? currency : 'USD'} <RefreshCcw size={12} />
-              </button>
+              <div className="no-print" style={{ display: 'flex', gap: '0.5rem' }}>
+                <button onClick={saveSnapshot} style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', background: 'rgba(52,211,153,0.1)', border: '1px solid var(--save)', color: 'var(--save)', borderRadius: '6px', padding: '4px 8px', fontSize: '0.7rem', cursor: 'pointer', transition: '0.2s' }}>
+                  <Printer size={12} /> {isEn ? 'Save Snapshot' : 'حفظ اللقطة'}
+                </button>
+                <button onClick={() => setShowUSD(!showUSD)} style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border)', color: 'var(--text-muted)', borderRadius: '6px', padding: '4px 8px', fontSize: '0.7rem', cursor: 'pointer', transition: '0.2s' }}>
+                  {showUSD ? currency : 'USD'} <RefreshCcw size={12} />
+                </button>
+              </div>
             </div>
             <AnimatedCounter 
               value={showUSD ? netWorth * fxRate : netWorth} 
@@ -328,7 +402,7 @@ export default function Dashboard() {
       </div>
 
       {/* Analytics Matrix */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1.5rem' }}>
         
         {/* Insights */}
         <div className="glass-panel" style={{ padding: '1.5rem' }}>
@@ -375,6 +449,30 @@ export default function Dashboard() {
               })
             )}
           </div>
+        </div>
+
+        {/* Asset Allocation Chart */}
+        <div className="glass-panel" style={{ padding: '1.5rem' }}>
+          <h3 style={{ fontSize: '1rem', color: 'var(--text-primary)', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <span style={{ display: 'flex', alignItems: 'center' }}><TrendingUp size={20} color="var(--accent-protect)" /></span> {isEn ? 'Asset Allocation' : 'توزيع الأصول'}
+          </h3>
+          <AssetAllocationChart />
+        </div>
+
+        {/* Historical Net Worth Tracker */}
+        <div className="glass-panel" style={{ padding: '1.5rem', gridColumn: '1 / -1' }}>
+          <h3 style={{ fontSize: '1rem', color: 'var(--text-primary)', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <span style={{ display: 'flex', alignItems: 'center' }}><TrendingUp size={20} color="var(--save)" /></span> {isEn ? 'Net Worth Growth History' : 'نمو صافي الثروة التاريخي'}
+          </h3>
+          <HistoricalChart />
+        </div>
+        
+        {/* Financial Goals Widget */}
+        <div className="glass-panel" style={{ padding: '1.5rem', gridColumn: '1 / -1' }}>
+          <h3 style={{ fontSize: '1rem', color: 'var(--text-primary)', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <span style={{ display: 'flex', alignItems: 'center' }}><Target size={20} color="var(--accent-blue)" /></span> {isEn ? 'Financial Goals Progress' : 'متابعة الأهداف المالية'}
+          </h3>
+          <GoalsWidget />
         </div>
 
       </div>

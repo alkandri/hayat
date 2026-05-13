@@ -35,6 +35,29 @@ const CustomRow = ({ itm, val, onValChange, onLabelChange, onRemove, isLiab, pct
   );
 };
 
+const ForeignRow = ({ itm, onUpdate, onRemove, isEn, baseCurrencySymbol }) => {
+  const amount = Number(itm.amount) || 0;
+  const fx = Number(itm.fxRate) || 1;
+  const total = amount * fx;
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', padding: '12px 16px', borderBottom: '1px solid rgba(255,255,255,0.03)', background: 'rgba(255,255,255,0.01)' }}>
+      <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexDirection: isEn ? 'row' : 'row-reverse' }}>
+        <input type="text" value={itm.name} onChange={(e) => onUpdate(itm.id, 'name', e.target.value)} style={{ flex: 1, background: 'transparent', border: 'none', borderBottom: '1px dashed var(--border)', color: 'var(--text-secondary)', outline: 'none', fontSize: '0.85rem', padding: '4px' }} placeholder={isEn ? "Asset Name (e.g. US Stocks)" : "اسم الأصل (مثال: أسهم أمريكية)"} />
+        <button aria-label="Remove item" onClick={() => onRemove(itm.id)} style={{ background: 'transparent', border: 'none', color: 'var(--danger)', cursor: 'pointer', fontSize: '1.2rem' }}>×</button>
+      </div>
+      <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexDirection: isEn ? 'row' : 'row-reverse' }}>
+        <input type="text" value={itm.currency} onChange={(e) => onUpdate(itm.id, 'currency', e.target.value)} style={{ width: '60px', background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '6px', color: 'var(--text-primary)', textAlign: 'center', outline: 'none', fontSize: '0.8rem' }} placeholder="USD" />
+        <input type="number" min="0" value={amount === 0 ? '' : amount} onChange={(e) => onUpdate(itm.id, 'amount', e.target.value)} style={{ flex: 1, background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '6px 10px', color: 'var(--text-primary)', outline: 'none' }} placeholder={isEn ? "Foreign Amount" : "القيمة الأجنبية"} />
+        <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>×</div>
+        <input type="number" min="0" step="0.0001" value={fx === 0 ? '' : fx} onChange={(e) => onUpdate(itm.id, 'fxRate', e.target.value)} style={{ width: '80px', background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '6px 10px', color: 'var(--text-primary)', outline: 'none' }} placeholder="Rate" title={isEn ? "Exchange Rate to Base Currency" : "سعر الصرف للعملة الأساسية"} />
+        <div style={{ fontSize: '0.85rem', fontWeight: 'bold', color: 'var(--accent-protect)', minWidth: '80px', textAlign: isEn ? 'right' : 'left' }}>
+          {formatCurrency(total, baseCurrencySymbol)}
+        </div>
+      </div>
+    </div>
+  );
+};
+
 const Subtotal = ({ label, val, isLiab, targetBar = false, pctBase, isEn }) => {
   const pct = pctBase > 0 ? ((val / pctBase) * 100).toFixed(1) : '—';
   return (
@@ -97,17 +120,19 @@ export default function BalanceSheet() {
     });
   });
 
+  const [foreignAssets, setForeignAssets] = useState(bs.foreignAssets || []);
+
   useEffect(() => {
     updateExerciseData('balanceSheet', {
-      assets: aArgs, liabilities: lArgs, life_ins_payout: lifeIns, efTarget: efTgt, customAssets, customLiabs
+      assets: aArgs, liabilities: lArgs, life_ins_payout: lifeIns, efTarget: efTgt, customAssets, customLiabs, foreignAssets
     });
     
-    const tA = Object.values(aArgs).reduce((s, v) => s + (Number(v)||0), 0) + customAssets.reduce((s, c) => s + (Number(c.amount)||0), 0);
+    const tA = Object.values(aArgs).reduce((s, v) => s + (Number(v)||0), 0) + customAssets.reduce((s, c) => s + (Number(c.amount)||0), 0) + foreignAssets.reduce((s, fa) => s + ((Number(fa.amount)||0) * (Number(fa.fxRate)||1)), 0);
     const tL = Object.values(lArgs).reduce((s, v) => s + (Number(v)||0), 0) + customLiabs.reduce((s, c) => s + (Number(c.amount)||0), 0);
     updateExerciseData('exercise7', { totalAssets: tA, totalLiabilities: tL });
     
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [aArgs, lArgs, lifeIns, efTgt, customAssets, customLiabs]);
+  }, [aArgs, lArgs, lifeIns, efTgt, customAssets, customLiabs, foreignAssets]);
 
   const hA = (e) => setAArgs({ ...aArgs, [e.target.name]: Math.max(0, Number(e.target.value)) });
   const hL = (e) => setLArgs({ ...lArgs, [e.target.name]: Math.max(0, Number(e.target.value)) });
@@ -124,21 +149,26 @@ export default function BalanceSheet() {
   const removeCustomA = (id) => setCustomAssets(customAssets.filter(c => c.id !== id));
   const removeCustomL = (id) => setCustomLiabs(customLiabs.filter(c => c.id !== id));
 
+  const addForeignAsset = () => setForeignAssets([...foreignAssets, { id: `fa_${Date.now()}`, name: '', amount: 0, currency: 'USD', fxRate: settings.fxRate || 1 }]);
+  const updateForeignAsset = (id, field, value) => setForeignAssets(foreignAssets.map(fa => fa.id === id ? { ...fa, [field]: value } : fa));
+  const removeForeignAsset = (id) => setForeignAssets(foreignAssets.filter(fa => fa.id !== id));
+
   // FLUTTER_COMMENT: TOTAL_CALCULATION_LOGIC
   // "كل سطر جديد يتم إضافته عبر زر (+) يجب أن يتم تضمين قيمته برمجياً في متغير الـ TotalAssets أو TotalLiabilities لضمان صحة رقم الـ Net Worth النهائي."
   // Totals
   // Custom sums
   const customSumA = customAssets.reduce((s, c) => s + (Number(c.amount)||0), 0);
   const customSumL = customLiabs.reduce((s, c) => s + (Number(c.amount)||0), 0);
+  const foreignSumA = foreignAssets.reduce((s, fa) => s + ((Number(fa.amount)||0) * (Number(fa.fxRate)||1)), 0);
 
   // Totals
-  const tA = Object.values(aArgs).reduce((s, v) => s + (Number(v)||0), 0) + customSumA;
+  const tA = Object.values(aArgs).reduce((s, v) => s + (Number(v)||0), 0) + customSumA + foreignSumA;
   const tL = Object.values(lArgs).reduce((s, v) => s + (Number(v)||0), 0) + customSumL;
   const nw = tA - tL;
 
   // Subtotals
   const liq = (aArgs.checking||0) + (aArgs.savings||0) + (aArgs.money_market||0) + (aArgs.cash||0);
-  const inv = (aArgs.ret_acct||0) + (aArgs.inv_acct||0) + (aArgs.edu_sav||0);
+  const inv = (aArgs.ret_acct||0) + (aArgs.inv_acct||0) + (aArgs.edu_sav||0) + foreignSumA;
   const re = (aArgs.home_val||0) + (aArgs.rental_prop||0);
 
   const pp = (aArgs.car_val||0) + (aArgs.collectibles||0) + (aArgs.owed_to_you||0) + customSumA;
@@ -263,6 +293,17 @@ export default function BalanceSheet() {
           </div>
 
           <Subtotal isEn={isEn} formatCurrency={formatCurrency} label={isEn ? "Total Personal & Other" : "إجمالي الممتلكات"} val={pp} pctBase={tA} />
+
+          <GroupHeader title={isEn ? "Foreign Assets (Multi-Currency)" : "أصول بعملات أجنبية"} />
+          {foreignAssets.map(itm => (
+            <ForeignRow key={itm.id} itm={itm} onUpdate={updateForeignAsset} onRemove={removeForeignAsset} isEn={isEn} baseCurrencySymbol={currency} />
+          ))}
+          <div style={{ padding: '0.5rem', textAlign: 'center' }}>
+            <button onClick={addForeignAsset} className="btn-secondary" style={{ width: '100%', padding: '0.5rem', borderRadius: '8px', fontSize: '0.85rem' }}>
+              + {isEn ? 'Add Foreign Asset' : 'إضافة أصل أجنبي'}
+            </button>
+          </div>
+          <Subtotal isEn={isEn} formatCurrency={formatCurrency} label={isEn ? "Total Foreign Assets" : "إجمالي الأصول الأجنبية"} val={foreignSumA} pctBase={tA} />
 
           <div style={{ padding: '1rem', background: 'rgba(99,179,237,0.08)', display: 'flex', justifyContent: 'space-between', fontWeight: 'bold' }}>
             <span style={{ color: 'var(--text-primary)' }}>{isEn ? 'TOTAL ASSETS' : 'إجمالي الأصول الخالصة'}</span>
