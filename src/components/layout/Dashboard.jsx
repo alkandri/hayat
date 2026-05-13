@@ -8,7 +8,7 @@ import AnimatedCounter from '../ui/AnimatedCounter';
 import { 
   Lock, Brain, Printer, PlusCircle, Scale, FlaskConical, Bot, Sparkles, 
   RefreshCcw, AlertTriangle, AlertCircle, Home, CreditCard, TrendingUp,
-  Trophy, Star, ThumbsUp, PartyPopper, Rocket, ClipboardList, Banknote, CheckCircle2
+  Trophy, Star, ThumbsUp, PartyPopper, Rocket, ClipboardList, Banknote, CheckCircle2, Target
 } from 'lucide-react';
 import TiltWrapper from '../ui/TiltWrapper';
 import confetti from 'canvas-confetti';
