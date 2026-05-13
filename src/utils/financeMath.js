@@ -45,7 +45,8 @@ export function setFinanceLang(lang) {
 
 export function formatNum(n, decimals = 0) {
   if (n === null || n === undefined || !isFinite(n)) return '—';
-  return new Intl.NumberFormat('en-US', { numberingSystem: 'latn', style: 'decimal', maximumFractionDigits: decimals }).format(n);
+  const str = new Intl.NumberFormat('en-US', { numberingSystem: 'latn', style: 'decimal', maximumFractionDigits: decimals }).format(Math.abs(n));
+  return n < 0 ? `(${str})` : str;
 }
 
 export function formatPct(n, decimals = 1) {
@@ -79,7 +80,7 @@ export function formatCurrency(n, curSymbol = '') {
     formattedValue = noDecFormatter.format(abs);
   }
 
-  const minus = n < 0 ? '-' : '';
   const finalSymbol = curSymbol ? ` ${curSymbol}` : '';
-  return `${minus}${formattedValue}${suffix}${finalSymbol}`.trim();
+  const coreStr = `${formattedValue}${suffix}${finalSymbol}`.trim();
+  return n < 0 ? `(${coreStr})` : coreStr;
 }

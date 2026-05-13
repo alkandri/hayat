@@ -4,8 +4,9 @@ import { useLanguage } from '../../../context/LanguageContext';
 import { useToast } from '../../../context/ToastContext';
 import { 
   Briefcase, TrendingUp, AlertTriangle, Home, Target, Clock, 
-  BadgeDollarSign, Coffee, Car, Info, Save, MessageCircle, X, CheckCircle, Flag, Star
+  BadgeDollarSign, Coffee, Car, Info, Save, MessageCircle, X, CheckCircle, Flag, Star, Scale
 } from 'lucide-react';
+import { formatCurrency, formatNum, formatPct } from '../../../utils/financeMath';
 
 export default function MakeMoney() {
   const { financialData, updateExerciseData } = useFinanceData();
@@ -13,7 +14,7 @@ export default function MakeMoney() {
   const { addToast } = useToast();
   const isEn = lang === 'en';
 
-  const [activeTab, setActiveTab] = useState('portfolio');
+  const [activeTab, setActiveTab] = useState('tvm');
 
   const settings = financialData?.settings || {};
   const currency = settings.currencySymbol || '';
@@ -74,98 +75,6 @@ export default function MakeMoney() {
   const mortgagePayment = (loan, rAnnual, years) => {
     const r = rAnnual / 100 / 12; const n = years * 12;
     return r===0 ? loan/n : loan * r * Math.pow(1+r, n) / (Math.pow(1+r, n) - 1);
-  };
-
-  // --- PORTFOLIO RENDER ---
-  const renderPortfolio = () => {
-
-    const handleAddTrade = () => {
-      if (!newTrade.ticker || !newTrade.shares || !newTrade.price) return;
-      const updated = [...journal, { ...newTrade, id: Date.now() }];
-      setJournal(updated);
-      updateExerciseData('portfolioJournal', { entries: updated });
-      setNewTrade({ date: new Date().toISOString().split('T')[0], ticker: '', type: 'BUY', shares: '', price: '' });
-    };
-
-    const removeTrade = (id) => {
-      const updated = journal.filter(j => j.id !== id);
-      setJournal(updated);
-      updateExerciseData('portfolioJournal', { entries: updated });
-    };
-
-    const holdings = journal.reduce((acc, curr) => {
-      if (!acc[curr.ticker]) acc[curr.ticker] = 0;
-      acc[curr.ticker] += curr.type === 'BUY' ? Number(curr.shares) : -Number(curr.shares);
-      return acc;
-    }, {});
-    
-    const activeHoldings = Object.keys(holdings).filter(t => holdings[t] > 0);
-
-    return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-        
-        {/* ADD TRANSACTION */}
-        <div className="glass-panel" style={{ padding: '1.5rem', display: 'flex', flexWrap: 'wrap', gap: '1rem', alignItems: 'flex-end', background: 'var(--bg-secondary)' }}>
-          <div style={{ flex: '1 1 120px' }}>
-            <label style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{isEn ? 'Date' : 'التاريخ'}</label>
-            <input type="date" className="input-field" value={newTrade.date} onChange={e => setNewTrade({...newTrade, date: e.target.value})} style={{ width: '100%' }} />
-          </div>
-          <div style={{ flex: '1 1 120px' }}>
-            <label style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{isEn ? 'Ticker' : 'الرمز'}</label>
-            <input type="text" className="input-field" placeholder="AAPL" value={newTrade.ticker} onChange={e => setNewTrade({...newTrade, ticker: e.target.value.toUpperCase()})} style={{ width: '100%', textTransform: 'uppercase' }} />
-          </div>
-          <div style={{ flex: '1 1 100px' }}>
-            <label style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{isEn ? 'Action' : 'العملية'}</label>
-            <select className="input-field" value={newTrade.type} onChange={e => setNewTrade({...newTrade, type: e.target.value})} style={{ width: '100%' }}>
-              <option value="BUY">{isEn ? 'Buy' : 'شراء'}</option>
-              <option value="SELL">{isEn ? 'Sell' : 'بيع'}</option>
-            </select>
-          </div>
-          <div style={{ flex: '1 1 100px' }}>
-            <label style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{isEn ? 'Shares' : 'الأسهم'}</label>
-            <input type="number" min="0" className="input-field" placeholder="10" value={newTrade.shares} onChange={e => setNewTrade({...newTrade, shares: e.target.value})} style={{ width: '100%' }} />
-          </div>
-          <div style={{ flex: '1 1 100px' }}>
-            <label style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{isEn ? 'Price' : 'السعر'}</label>
-            <input type="number" min="0" className="input-field" placeholder="150" value={newTrade.price} onChange={e => setNewTrade({...newTrade, price: e.target.value})} style={{ width: '100%' }} />
-          </div>
-          <button onClick={handleAddTrade} className="btn btn-primary" style={{ padding: '0.6rem 2rem', fontWeight: 'bold' }}>{isEn ? 'Add' : 'إضافة'}</button>
-        </div>
-
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', marginTop: '1rem' }}>
-           {activeHoldings.map(t => (
-             <div key={t} style={{ background: 'var(--accent-make-dim)', color: 'var(--accent-make)', padding: '0.5rem 1rem', borderRadius: '50px', fontSize: '0.85rem', fontWeight: 'bold' }}>
-               {t}: {holdings[t]} {isEn ? 'shares' : 'سهم'}
-             </div>
-           ))}
-           {activeHoldings.length === 0 && <span style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>{isEn ? 'No active holdings.' : 'لا توجد أسهم حالية.'}</span>}
-        </div>
-
-        <div style={{ padding: '1.5rem', marginTop: '1.5rem', borderTop: '1px solid var(--border)' }}>
-          <h3 style={{ fontSize: '1.2rem', marginBottom: '1rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <BadgeDollarSign size={20} /> {isEn ? 'Transaction History' : 'سجل العمليات'}
-          </h3>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            {journal.length === 0 && <div style={{ textAlign: 'center', color: 'var(--text-muted)' }}>{isEn ? 'No transactions yet.' : 'لا توجد عمليات بعد.'}</div>}
-            {journal.map(j => (
-              <div key={j.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--bg-input)', padding: '1rem', borderRadius: 'var(--radius-sm)' }}>
-                <div>
-                  <span style={{ fontWeight: 'bold', color: j.type === 'BUY' ? 'var(--accent-make)' : 'var(--danger)', marginRight: '10px' }}>{j.type}</span>
-                  <span style={{ color: 'var(--text-primary)', fontWeight: 'bold' }}>{j.ticker}</span>
-                  <span style={{ color: 'var(--text-secondary)', fontSize: '0.8rem', marginLeft: '10px' }}>{j.shares} {isEn ? 'shares' : 'سهم'} @ {formatCurrency(j.price)}</span>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                  <span style={{ color: 'var(--text-muted)', fontSize: '0.8rem' }}>{j.date}</span>
-                  <button aria-label={isEn ? 'Remove trade' : 'إزالة'} onClick={() => removeTrade(j.id)} style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
-                    <X size={16} />
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    );
   };
 
   // --- TVM RENDER ---
@@ -871,9 +780,6 @@ export default function MakeMoney() {
       </div>
 
       <div style={{ display: 'flex', gap: '0.5rem', background: 'var(--bg-card)', padding: '0.5rem', borderRadius: 'var(--radius)', overflowX: 'auto', border: '1px solid var(--border)' }}>
-        <button onClick={() => setActiveTab('portfolio')} style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '0.75rem 1.5rem', borderRadius: 'var(--radius-sm)', background: activeTab === 'portfolio' ? 'var(--accent-make)' : 'transparent', color: activeTab === 'portfolio' ? '#0a0b0f' : 'var(--text-secondary)', fontWeight: activeTab === 'portfolio' ? 'bold' : 'normal', border: 'none', cursor: 'pointer', flexShrink: 0, transition: '0.2s' }}>
-          <Briefcase size={18} /> {isEn ? 'Portfolio' : 'المحفظة والسوق'}
-        </button>
         <button onClick={() => setActiveTab('tvm')} style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '0.75rem 1.5rem', borderRadius: 'var(--radius-sm)', background: activeTab === 'tvm' ? 'var(--accent-make)' : 'transparent', color: activeTab === 'tvm' ? '#0a0b0f' : 'var(--text-secondary)', fontWeight: activeTab === 'tvm' ? 'bold' : 'normal', border: 'none', cursor: 'pointer', flexShrink: 0, transition: '0.2s' }}>
           <Clock size={18} /> {isEn ? 'Time Value' : 'القيمة الزمنية'}
         </button>
@@ -892,7 +798,6 @@ export default function MakeMoney() {
       </div>
 
       {/* CONTENT */}
-      {activeTab === 'portfolio' && renderPortfolio()}
       {activeTab === 'tvm' && renderTVM()}
       {activeTab === 'compound' && renderCompound()}
       {activeTab === 'fees' && renderFees()}

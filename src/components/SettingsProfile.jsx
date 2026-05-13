@@ -96,7 +96,7 @@ export default function SettingsProfile() {
         }
 
         if (rateVsUsd) {
-          const calculatedRate = (1 / rateVsUsd).toFixed(5);
+          const calculatedRate = rateVsUsd.toFixed(5);
           setForm(prev => {
              if(prev.fxRate !== Number(calculatedRate)) {
                  return { ...prev, fxRate: Number(calculatedRate) };

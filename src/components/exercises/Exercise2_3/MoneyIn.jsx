@@ -19,11 +19,11 @@ export default function MoneyIn() {
   }, [current, target]);
 
   const handleCurrentChange = (e) => {
-    setCurrent({ ...current, [e.target.name]: Number(e.target.value) });
+    setCurrent({ ...current, [e.target.name]: Math.max(0, Number(e.target.value)) });
   };
 
   const handleTargetChange = (e) => {
-    setTarget({ ...target, [e.target.name]: Number(e.target.value) });
+    setTarget({ ...target, [e.target.name]: Math.max(0, Number(e.target.value)) });
   };
 
   const currentTotal = current.salary + current.bonus + current.otherIncome;

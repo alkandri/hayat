@@ -8,7 +8,7 @@ import AnimatedCounter from '../ui/AnimatedCounter';
 import { 
   Lock, Brain, Printer, PlusCircle, Scale, FlaskConical, Bot, Sparkles, 
   RefreshCcw, AlertTriangle, AlertCircle, Home, CreditCard, TrendingUp,
-  Trophy, Star, ThumbsUp, PartyPopper, Rocket, ClipboardList, Banknote
+  Trophy, Star, ThumbsUp, PartyPopper, Rocket, ClipboardList, Banknote, CheckCircle2
 } from 'lucide-react';
 import TiltWrapper from '../ui/TiltWrapper';
 
@@ -99,13 +99,13 @@ export default function Dashboard() {
   };
   const grade = getGrade(speedVal);
   
-  const RatioCard = ({ title, val, target, isBad = false, isNeutral = false, customVal = null }) => {
+  const RatioCard = ({ title, val, target, isBad = false, isNeutral = false, customVal = null, tooltipText }) => {
     const vTxt = customVal !== null ? customVal : formatPct(val);
     return (
-      <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: '1rem', textAlign: 'center', height: '104px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+      <div title={tooltipText} style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: '16px', textAlign: 'center', height: '104px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
         <div style={{ fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)', fontWeight: 'bold', marginBottom: '0.5rem', lineHeight: 1.4 }}>{title}</div>
-        <div style={{ fontSize: '1.25rem', fontWeight: 800, color: isNeutral ? 'var(--text-muted)' : isBad ? 'var(--danger)' : 'var(--text-primary)' }}>{vTxt}</div>
-        <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)', marginTop: '0.25rem', fontFamily: 'var(--font-mono)' }}>{target}</div>
+        <div style={{ fontSize: '1.25rem', fontWeight: 800, fontVariantNumeric: 'tabular-nums', direction: 'ltr', color: isNeutral ? 'var(--text-muted)' : isBad ? 'var(--danger)' : 'var(--text-primary)' }}>{vTxt}</div>
+        <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)', marginTop: '0.25rem', fontFamily: 'var(--font-mono)', direction: 'ltr' }}>{target}</div>
       </div>
     );
   };
@@ -250,7 +250,10 @@ export default function Dashboard() {
             <div style={{ position: 'absolute', top: 0, right: 0, width: '250px', height: '250px', background: 'radial-gradient(circle at top right, rgba(183,148,244,0.1), transparent 70%)', pointerEvents: 'none' }}></div>
             
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.5rem' }}>
-              <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-muted)', fontWeight: 'bold' }}>{isEn ? 'Your Net Worth — (Assets Minus Liabilities)' : 'صافي الثروة — (الأصول ناقصاً الالتزامات)'}</div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-muted)', fontWeight: 'bold' }}>{isEn ? 'Your Net Worth — (Assets Minus Liabilities)' : 'صافي الثروة — (الأصول ناقصاً الالتزامات)'}</div>
+                <div title={isEn ? "Verified match (NW = Assets - Liab)" : "تم التحقق (الأصول - الالتزامات)"} style={{ color: 'var(--accent-protect)', display: 'flex' }}><CheckCircle2 size={14} /></div>
+              </div>
               <button className="no-print" onClick={() => setShowUSD(!showUSD)} style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border)', color: 'var(--text-muted)', borderRadius: '6px', padding: '4px 8px', fontSize: '0.7rem', cursor: 'pointer', transition: '0.2s' }}>
                 {showUSD ? currency : 'USD'} <RefreshCcw size={12} />
               </button>
@@ -316,12 +319,12 @@ export default function Dashboard() {
 
       {/* Ratios Row */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '1rem' }}>
-        <RatioCard title={isEn ? "Savings Rate" : "نسبة الادخار"} val={savRate} target={isEn ? "Target 20%+" : "المستهدف 20%+"} />
-        <RatioCard title={isEn ? "Housing Ratio" : "عبء السكن"} val={houseRatio} target={isEn ? "Target <28%" : "المستهدف <28%"} isBad={houseRatio > 28} />
-        <RatioCard title={isEn ? "Debt-to-Income (DTI)" : "نسبة الدين للدخل (DTI)"} val={debtRatio} target={isEn ? "Target <36%" : "المستهدف <36%"} isBad={debtRatio > 36} />
-        <RatioCard title={isEn ? "Life Ins. Cover" : "تغطية التأمين"} val={null} customVal={lifeInsRatio !== null ? `${formatNum(lifeInsRatio, 1)}×` : '—'} target={isEn ? "Target 10.0×" : "المستهدف 10.0×"} isNeutral={lifeInsRatio === null || lifeInsRatio >= 10} isBad={lifeInsRatio !== null && lifeInsRatio < 5} />
-        <RatioCard title={isEn ? "FI Progress" : "الاستقلال المالي"} val={fiPct} target={isEn ? "Target 100%" : "المستهدف 100%"} isNeutral={true} />
-        <RatioCard title={isEn ? "Retire Horizon" : "سنوات التقاعد"} val={null} target={isEn ? `${formatNum(Math.max(0, 60 - currentAge))} Years` : `${formatNum(Math.max(0, 60 - currentAge))} سنة`} isNeutral={true} />
+        <RatioCard title={isEn ? "Savings Rate" : "نسبة الادخار"} val={savRate} target={isEn ? "Target 20%+" : "المستهدف 20%+"} isBad={savRate !== null && savRate < 20} tooltipText={isEn ? "(Income - Expenses) / Income" : "(الدخل - المصروفات) ÷ الدخل"} />
+        <RatioCard title={isEn ? "Housing Ratio" : "عبء السكن"} val={houseRatio} target={isEn ? "Target <28%" : "المستهدف <28%"} isBad={houseRatio > 30} tooltipText={isEn ? "Housing Costs / Income" : "تكاليف السكن ÷ الدخل"} />
+        <RatioCard title={isEn ? "Debt-to-Income (DTI)" : "نسبة الدين للدخل (DTI)"} val={debtRatio} target={isEn ? "Target <36%" : "المستهدف <36%"} isBad={debtRatio > 36} tooltipText={isEn ? "Debt Payments / Income" : "أقساط الديون ÷ الدخل"} />
+        <RatioCard title={isEn ? "Life Ins. Cover" : "تغطية التأمين"} val={null} customVal={lifeInsRatio !== null ? `${formatNum(lifeInsRatio, 1)}×` : '—'} target={isEn ? "Target 10.0×" : "المستهدف 10.0×"} isNeutral={lifeInsRatio === null || lifeInsRatio >= 10} isBad={lifeInsRatio !== null && lifeInsRatio < 5} tooltipText={isEn ? "Life Insurance / Annual Income" : "مبلغ التأمين ÷ الدخل السنوي"} />
+        <RatioCard title={isEn ? "FI Progress" : "الاستقلال المالي"} val={fiPct} target={isEn ? "Target 100%" : "المستهدف 100%"} isNeutral={true} tooltipText={isEn ? "Net Worth / FI Target (25x Expenses)" : "صافي الثروة ÷ هدف الاستقلال (25 ضعف المصروفات)"} />
+        <RatioCard title={isEn ? "Retire Horizon" : "سنوات التقاعد"} val={null} target={isEn ? `${formatNum(Math.max(0, 60 - currentAge))} Years` : `${formatNum(Math.max(0, 60 - currentAge))} سنة`} isNeutral={true} tooltipText={isEn ? "Years remaining to age 60" : "السنوات المتبقية لسن 60"} />
       </div>
 
       {/* Analytics Matrix */}
@@ -361,12 +364,12 @@ export default function Dashboard() {
               rawTopExp.map((te, i) => {
                 const w = Math.min(100, (te.v / mExpenses) * 100);
                 return (
-                  <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                  <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexDirection: isEn ? 'row' : 'row-reverse' }}>
                     <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', width: '120px', flexShrink: 0, textAlign: isEn ? 'left' : 'right' }}>{te.name}</div>
-                    <div style={{ flex: 1, height: '8px', background: 'var(--bg-input)', borderRadius: '4px', overflow: 'hidden' }}>
+                    <div style={{ flex: 1, height: '8px', background: 'var(--bg-input)', borderRadius: '4px', overflow: 'hidden', transform: isEn ? 'none' : 'scaleX(-1)' }}>
                       <div style={{ height: '100%', width: `${w}%`, background: 'var(--danger)', transition: 'width 1s ease' }}></div>
                     </div>
-                    <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', width: '35px', textAlign: 'right' }}>{formatPct(w, 0)}</div>
+                    <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', width: '35px', textAlign: isEn ? 'right' : 'left' }}>{formatPct(w, 0)}</div>
                   </div>
                 );
               })

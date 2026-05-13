@@ -109,11 +109,11 @@ export default function BalanceSheet() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [aArgs, lArgs, lifeIns, efTgt, customAssets, customLiabs]);
 
-  const hA = (e) => setAArgs({ ...aArgs, [e.target.name]: Number(e.target.value) });
-  const hL = (e) => setLArgs({ ...lArgs, [e.target.name]: Number(e.target.value) });
+  const hA = (e) => setAArgs({ ...aArgs, [e.target.name]: Math.max(0, Number(e.target.value)) });
+  const hL = (e) => setLArgs({ ...lArgs, [e.target.name]: Math.max(0, Number(e.target.value)) });
 
-  const hCustomA = (e, id) => setCustomAssets(customAssets.map(c => c.id === id ? { ...c, amount: Number(e.target.value) } : c));
-  const hCustomL = (e, id) => setCustomLiabs(customLiabs.map(c => c.id === id ? { ...c, amount: Number(e.target.value) } : c));
+  const hCustomA = (e, id) => setCustomAssets(customAssets.map(c => c.id === id ? { ...c, amount: Math.max(0, Number(e.target.value)) } : c));
+  const hCustomL = (e, id) => setCustomLiabs(customLiabs.map(c => c.id === id ? { ...c, amount: Math.max(0, Number(e.target.value)) } : c));
 
   const addCustomAsset = () => setCustomAssets([...customAssets, { id: `ca_${Date.now()}`, label: '', amount: 0 }]);
   const addCustomLiab = () => setCustomLiabs([...customLiabs, { id: `cl_${Date.now()}`, label: '', amount: 0 }]);
@@ -279,6 +279,7 @@ export default function BalanceSheet() {
 
           <GroupHeader title={isEn ? "Mortgage & Housing" : "القروض العقارية"} />
           <Row isEn={isEn} isLiab label={isEn ? 'Outstanding Mortgage' : 'قسط البيت الإسكاني / الرهن العقاري'} name="mortg_bal" val={lArgs.mortg_bal} onChange={hL} pctBase={tL} />
+          <Row isEn={isEn} isLiab label={isEn ? 'Home Equity Line (HELOC)' : 'قرض بضمان العقار'} name="heloc" val={lArgs.heloc} onChange={hL} pctBase={tL} />
           <Subtotal isEn={isEn} formatCurrency={formatCurrency} isLiab label={isEn ? "Total Mortgage" : "إجمالي الدين العقاري"} val={morg} pctBase={tL} />
 
           <GroupHeader title={isEn ? "Vehicle Loans" : "قروض ومرابحات السيارات"} />
@@ -288,11 +289,13 @@ export default function BalanceSheet() {
           <GroupHeader title={isEn ? "Credit Cards" : "البطاقات المفتوحة والفيزا"} />
           <Row isEn={isEn} isLiab label={isEn ? 'Credit Card 1' : 'بطاقة الائتمان 1'} name="cc1" val={lArgs.cc1} onChange={hL} pctBase={tL} />
           <Row isEn={isEn} isLiab label={isEn ? 'Credit Card 2' : 'بطاقة الائتمان 2'} name="cc2" val={lArgs.cc2} onChange={hL} pctBase={tL} />
+          <Row isEn={isEn} isLiab label={isEn ? 'Credit Card 3' : 'بطاقة الائتمان 3'} name="cc3" val={lArgs.cc3} onChange={hL} pctBase={tL} />
           <Subtotal isEn={isEn} formatCurrency={formatCurrency} isLiab label={isEn ? "Total Credit Cards" : "إجمالي التزامات البطاقات"} val={ccD} pctBase={tL} />
 
           <GroupHeader title={isEn ? "Other Loans" : "ديون استهلاكية وعائلية عامة"} />
           <Row isEn={isEn} isLiab label={isEn ? 'Student / Personal Loans' : 'ديون شخصية وأقساط لشركات'} name="pers_loan" val={lArgs.pers_loan} onChange={hL} pctBase={tL} />
           <Row isEn={isEn} isLiab label={isEn ? 'Owed to Family' : 'سلف من الأهل والأصدقاء'} name="fam_loans" val={lArgs.fam_loans} onChange={hL} pctBase={tL} />
+          <Row isEn={isEn} isLiab label={isEn ? 'Taxes Owed' : 'ضرائب / رسوم حكومية مستحقة'} name="tax_owed" val={lArgs.tax_owed} onChange={hL} pctBase={tL} />
           
           {customLiabs.map(itm => (
             <CustomRow key={itm.id} isLiab itm={itm} val={itm.amount} onValChange={hCustomL} onLabelChange={handleCustomLabelL} onRemove={removeCustomL} pctBase={tL} isEn={isEn} />

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Routes, Route, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import {
   Briefcase, Receipt, TrendingUp, Calendar, CheckSquare, Scale,
@@ -77,6 +77,34 @@ export default function MainLayout({ navMode, userName }) {
     future: true,
     bonus: true
   });
+  const mainRef = useRef(null);
+
+  // Scroll Restoration Logic
+  useEffect(() => {
+    const handleScroll = () => {
+      if (location.pathname === '/' && mainRef.current) {
+        sessionStorage.setItem('dashboardScrollPos', mainRef.current.scrollTop);
+      }
+    };
+    const mainEl = mainRef.current;
+    if (mainEl) mainEl.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      if (mainEl) mainEl.removeEventListener('scroll', handleScroll);
+    };
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (location.pathname === '/') {
+      const savedPos = sessionStorage.getItem('dashboardScrollPos');
+      if (savedPos && mainRef.current) {
+        mainRef.current.scrollTop = parseInt(savedPos, 10);
+      }
+    } else {
+      if (mainRef.current) {
+        mainRef.current.scrollTop = 0;
+      }
+    }
+  }, [location.pathname]);
 
   const toggleSection = (section) => {
     setCollapsedSections(prev => ({ ...prev, [section]: !prev[section] }));
@@ -278,7 +306,7 @@ export default function MainLayout({ navMode, userName }) {
           </div>
         </aside>
 
-        <main className="glass-panel custom-scroll main-content" style={{ flex: 1, padding: '2rem', overflowY: 'auto' }}>
+        <main ref={mainRef} className="glass-panel custom-scroll main-content" style={{ flex: 1, padding: '2rem', overflowY: 'auto' }}>
           <PageTransitionWrapper>
             <Routes>
               {allPages.map(page => (

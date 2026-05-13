@@ -9,7 +9,7 @@ export function useLocalStorage(key, initialValue) {
 
     try {
       const item = window.localStorage.getItem(key);
-      if (!item) return initialValue;
+      if (item === null || item === undefined) return initialValue;
       
       // Handle bare strings gracefully (migration for finance_app_lang)
       if (item === 'en' || item === 'ar') return item;

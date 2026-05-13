@@ -19,11 +19,11 @@ export default function MoneyOut() {
   }, [current, target]);
 
   const handleCurrentChange = (e) => {
-    setCurrent({ ...current, [e.target.name]: Number(e.target.value) });
+    setCurrent({ ...current, [e.target.name]: Math.max(0, Number(e.target.value)) });
   };
 
   const handleTargetChange = (e) => {
-    setTarget({ ...target, [e.target.name]: Number(e.target.value) });
+    setTarget({ ...target, [e.target.name]: Math.max(0, Number(e.target.value)) });
   };
 
   const currentTotal = (current.rent||0) + (current.utilities||0) + (current.food||0) + (current.entertainment||0) + (current.debt||0);
