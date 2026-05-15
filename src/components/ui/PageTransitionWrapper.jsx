@@ -6,12 +6,8 @@ export default function PageTransitionWrapper({ children }) {
   const location = useLocation();
 
   useEffect(() => {
-    setIsLoading(true);
-    const timer = setTimeout(() => {
-      setIsLoading(false);
-    }, 400); // 400ms skeleton transition
-
-    return () => clearTimeout(timer);
+    // Artificial delay removed to fix rendering issues
+    setIsLoading(false);
   }, [location.pathname]);
 
   if (isLoading) {

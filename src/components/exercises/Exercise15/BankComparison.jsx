@@ -52,28 +52,29 @@ export default function BankComparison() {
     ];
   };
 
-  const initialData = financialData?.bankComparison?.length > 0 ? financialData.bankComparison : getDefaultBanks();
+  const initialData = Array.isArray(financialData?.bankComparison) && financialData.bankComparison.length > 0 ? financialData.bankComparison : getDefaultBanks();
   
   const [banks, setBanks] = useState(initialData);
+  const safeBanks = Array.isArray(banks) ? banks : [];
   const [isFetching, setIsFetching] = useState(false);
   const [fetchFailed, setFetchFailed] = useState(false);
 
   useEffect(() => {
-    updateExerciseData('bankComparison', banks);
+    updateExerciseData('bankComparison', safeBanks);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [banks]);
 
   const handleInputChange = (bankId, field, value) => {
-    setBanks(prev => prev.map(b => b.id === bankId ? { ...b, [field]: value } : b));
+    setBanks(prev => Array.isArray(prev) ? prev.map(b => b.id === bankId ? { ...b, [field]: value } : b) : getDefaultBanks());
   };
 
   const addBank = () => {
     const newBank = { id: `b_${Date.now()}`, name: isEn ? 'New Bank Name...' : 'اسم البنك...' };
-    setBanks([...banks, newBank]);
+    setBanks([...safeBanks, newBank]);
   };
 
   const removeBank = (bankId) => {
-    setBanks(banks.filter(b => b.id !== bankId));
+    setBanks(safeBanks.filter(b => b.id !== bankId));
   };
 
   return (
@@ -93,7 +94,7 @@ export default function BankComparison() {
 
 
 
-        {banks.length === 0 ? (
+        {safeBanks.length === 0 ? (
           <div style={{ textAlign: 'center', padding: '4rem 1rem', background: 'var(--bg-secondary)', borderRadius: '16px', border: '2px dashed var(--glass-border)' }}>
              <h3 style={{ color: 'var(--text-primary)', marginBottom: '1rem' }}>{isEn ? 'No banks added yet.' : 'لا توجد بنوك للمقارنة حالياً'}</h3>
              <button onClick={addBank} className="btn btn-primary" style={{ background: 'var(--accent-blue)', color: '#fff', fontSize: '1.1rem' }}>
@@ -120,7 +121,7 @@ export default function BankComparison() {
               </div>
 
               {/* BANKS COLUMNS */}
-              {banks.map((bank, index) => (
+              {safeBanks.map((bank, index) => (
                 <div key={bank.id} className="animate-fade-in-up" style={{ display: 'flex', flexDirection: 'column', width: '220px', flexShrink: 0, gap: '1rem' }}>
                   
                   <div style={{ height: '30px', display: 'flex', justifyContent: isEn ? 'flex-end' : 'flex-start', alignItems: 'flex-end' }}>
@@ -195,7 +196,7 @@ export default function BankComparison() {
             </div>
           )}
         
-        {banks.length > 0 && (
+        {safeBanks.length > 0 && (
           <div style={{ marginTop: '2rem', background: 'rgba(56, 189, 248, 0.1)', padding: '2rem', borderRadius: '16px', border: '1px solid var(--accent-blue)', textAlign: 'center' }}>
             <h3 style={{ color: 'var(--accent-blue)', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}><Target size={24} /> {isEn ? 'The Final Step' : 'الخطوة الأخيرة'}</h3>
             <p style={{ color: 'var(--text-primary)', margin: 0, lineHeight: '1.6' }}>

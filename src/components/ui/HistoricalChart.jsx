@@ -39,8 +39,8 @@ export default function HistoricalChart() {
   };
 
   return (
-    <div style={{ width: '100%', height: '300px' }}>
-      <ResponsiveContainer width="100%" height="100%">
+    <div style={{ width: '100%', height: '300px', minWidth: 0, minHeight: 300 }}>
+      <ResponsiveContainer width="99%" height="100%">
         <LineChart data={history} margin={{ top: 5, right: 20, left: 20, bottom: 5 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
           <XAxis 
