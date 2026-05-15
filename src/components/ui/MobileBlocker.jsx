@@ -20,6 +20,17 @@ export default function MobileBlocker() {
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
+  useEffect(() => {
+    if (isMobile) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isMobile]);
+
   if (!isMobile) return null;
 
   return (
@@ -27,8 +38,8 @@ export default function MobileBlocker() {
       position: 'fixed',
       top: 0,
       left: 0,
-      width: '100vw',
-      height: '100vh',
+      right: 0,
+      bottom: 0,
       background: 'var(--bg-primary)',
       zIndex: 999999,
       display: 'flex',
@@ -43,8 +54,11 @@ export default function MobileBlocker() {
         background: 'rgba(56, 189, 248, 0.1)',
         border: '1px solid var(--accent-blue)',
         borderRadius: '24px',
-        padding: '3rem 2rem',
+        padding: '2rem 1.5rem',
         maxWidth: '400px',
+        width: '100%',
+        maxHeight: '100%',
+        overflowY: 'auto',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
