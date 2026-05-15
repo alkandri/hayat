@@ -17,6 +17,9 @@ export default function MobileBlocker() {
     
     // Listen for resize events
     window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
+
   useEffect(() => {
     if (isMobile) {
       document.body.style.overflow = 'hidden';
