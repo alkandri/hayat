@@ -338,7 +338,7 @@ export default function PortfolioJournal() {
              )}
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '1.5rem' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '1.5rem' }}>
              {state.watchlist.length === 0 && (
                <div className="animate-fade-in-up" style={{ gridColumn: '1 / -1', padding: '4rem 2rem', textAlign: 'center', color: 'var(--text-muted)', background: 'var(--bg-panel)', borderRadius: '24px', border: '2px dashed var(--border)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1.5rem' }}>
                  <div style={{ opacity: 0.5, display: 'flex', alignItems: 'center' }}><Target size={64} /></div>
@@ -358,7 +358,7 @@ export default function PortfolioJournal() {
                 const isHit = watch.currentPrice <= watch.targetPrice && watch.targetPrice > 0;
 
                 return (
-                  <div key={watch.id} className="glass-panel" style={{ padding: '1.5rem', position: 'relative', borderTop: isHit ? '4px solid var(--accent-green)' : '1px solid var(--glass-border)' }}>
+                  <div key={watch.id} className="glass-panel" style={{ padding: '1.5rem', position: 'relative', borderTop: isHit ? '4px solid var(--accent-green)' : '1px solid var(--glass-border)', flex: '1 1 300px', maxWidth: '400px', minWidth: '300px' }}>
                      <button aria-label={isEn ? "Remove from watchlist" : "حذف من الرادار"} onClick={() => handleRemove('watchlist', watch.id)} style={{ position: 'absolute', top: '10px', right: isEn ? '10px' : 'auto', left: isEn ? 'auto' : '10px', background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: '1.2rem' }}>✖</button>
                      
                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', flexDirection: isEn ? 'row' : 'row-reverse' }}>

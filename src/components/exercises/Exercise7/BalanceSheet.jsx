@@ -140,8 +140,8 @@ export default function BalanceSheet() {
   const hCustomA = (e, id) => setCustomAssets(customAssets.map(c => c.id === id ? { ...c, amount: Math.max(0, Number(e.target.value)) } : c));
   const hCustomL = (e, id) => setCustomLiabs(customLiabs.map(c => c.id === id ? { ...c, amount: Math.max(0, Number(e.target.value)) } : c));
 
-  const addCustomAsset = () => setCustomAssets([...customAssets, { id: `ca_${Date.now()}`, label: '', amount: 0 }]);
-  const addCustomLiab = () => setCustomLiabs([...customLiabs, { id: `cl_${Date.now()}`, label: '', amount: 0 }]);
+  const addCustomAsset = (category = 'personal') => setCustomAssets([...customAssets, { id: `ca_${Date.now()}`, label: '', amount: 0, category }]);
+  const addCustomLiab = (category = 'other') => setCustomLiabs([...customLiabs, { id: `cl_${Date.now()}`, label: '', amount: 0, category }]);
 
   const handleCustomLabelA = (id, newLabel) => setCustomAssets(customAssets.map(c => c.id === id ? { ...c, label: newLabel } : c));
   const handleCustomLabelL = (id, newLabel) => setCustomLiabs(customLiabs.map(c => c.id === id ? { ...c, label: newLabel } : c));
@@ -157,6 +157,8 @@ export default function BalanceSheet() {
   // "كل سطر جديد يتم إضافته عبر زر (+) يجب أن يتم تضمين قيمته برمجياً في متغير الـ TotalAssets أو TotalLiabilities لضمان صحة رقم الـ Net Worth النهائي."
   // Totals
   // Custom sums
+  const getCustomSumA = (cat) => customAssets.filter(c => c.category === cat || (!c.category && cat === 'personal')).reduce((s, c) => s + (Number(c.amount)||0), 0);
+  const getCustomSumL = (cat) => customLiabs.filter(c => c.category === cat || (!c.category && cat === 'other')).reduce((s, c) => s + (Number(c.amount)||0), 0);
   const customSumA = customAssets.reduce((s, c) => s + (Number(c.amount)||0), 0);
   const customSumL = customLiabs.reduce((s, c) => s + (Number(c.amount)||0), 0);
   const foreignSumA = foreignAssets.reduce((s, fa) => s + ((Number(fa.amount)||0) * (Number(fa.fxRate)||1)), 0);
@@ -167,27 +169,35 @@ export default function BalanceSheet() {
   const nw = tA - tL;
 
   // Subtotals
-  const liq = (aArgs.checking||0) + (aArgs.savings||0) + (aArgs.money_market||0) + (aArgs.cash||0);
-  const inv = (aArgs.ret_acct||0) + (aArgs.inv_acct||0) + (aArgs.edu_sav||0) + foreignSumA;
-  const re = (aArgs.home_val||0) + (aArgs.rental_prop||0);
+  const liq = (aArgs.checking||0) + (aArgs.savings||0) + (aArgs.money_market||0) + (aArgs.cash||0) + getCustomSumA('liquid');
+  const inv = (aArgs.ret_acct||0) + (aArgs.inv_acct||0) + (aArgs.edu_sav||0) + foreignSumA + getCustomSumA('invest');
+  const re = (aArgs.home_val||0) + (aArgs.rental_prop||0) + getCustomSumA('real_estate');
 
-  const pp = (aArgs.car_val||0) + (aArgs.collectibles||0) + (aArgs.owed_to_you||0) + customSumA;
+  const pp = (aArgs.car_val||0) + (aArgs.collectibles||0) + (aArgs.owed_to_you||0) + getCustomSumA('personal');
 
-  const morg = (lArgs.mortg_bal||0) + (lArgs.heloc||0);
-  const carD = (lArgs.car_loan||0);
-  const ccD = (lArgs.cc1||0) + (lArgs.cc2||0) + (lArgs.cc3||0);
-  const othD = (lArgs.pers_loan||0) + (lArgs.fam_loans||0) + (lArgs.tax_owed||0) + customSumL;
-
-  // Ratios
-  const solv = tA > 0 ? (nw / tA) * 100 : null;
-  const dte = nw > 0 ? (tL / nw) * 100 : null;
-  const dta = tA > 0 ? (tL / tA) * 100 : null;
+  const morg = (lArgs.mortg_bal||0) + (lArgs.heloc||0) + getCustomSumL('mortgage');
+  const carD = (lArgs.car_loan||0) + getCustomSumL('vehicle');
+  const ccD = (lArgs.cc1||0) + (lArgs.cc2||0) + (lArgs.cc3||0) + getCustomSumL('credit_cards');
+  const othD = (lArgs.pers_loan||0) + (lArgs.fam_loans||0) + (lArgs.tax_owed||0) + getCustomSumL('other');
 
   // Income Statement data
   const expSt = financialData?.incomeStatement?.expenses || {};
+  const incSt = financialData?.incomeStatement?.income || {};
   const mExp = Object.values(expSt).reduce((s, v) => s + (Number(v)||0), 0) || (financialData?.exercise3?.totalExpenses) || 0;
+  const mIncome = Object.values(incSt).reduce((s, v) => s + (Number(v)||0), 0) || (financialData?.exercise3?.totalIncome) || 0;
+  
+  const mDebt = (expSt.carPmt||0) + (expSt.otherLoans||0) + (expSt.studentLoans||0) + (expSt.ccInterest||0) + (expSt.otherDebt||0) + (expSt.mortgage||0);
+  const mSavings = Math.max(0, mIncome - mExp);
   const taxSum = (expSt.fedTax||0) + (expSt.stateTax||0) + (expSt.ssTax||0) + (expSt.hcTax||0) + (expSt.otherTax||0);
   const annExpNoTax = (mExp - taxSum) * 12;
+
+  // The Golden Six Ratios & Legacy
+  const liqRatio = mExp > 0 ? (liq / mExp) : 0;
+  const dtiRatio = mIncome > 0 ? (mDebt / mIncome) * 100 : 0;
+  const savingsRatio = mIncome > 0 ? (mSavings / mIncome) * 100 : 0;
+  const nwProgress = nw; 
+  const solvRatio = tA > 0 ? (nw / tA) * 100 : 0;
+  const invRatio = nw > 0 ? (inv / nw) * 100 : 0;
 
   const ljR = (nw > 0 && annExpNoTax > 0) ? nw / annExpNoTax : null;
   const liR = (annExpNoTax > 0) ? (lifeIns + Math.max(0,nw)) / annExpNoTax : null;
@@ -195,6 +205,13 @@ export default function BalanceSheet() {
   const neededEf = Math.max(0, mExp * efTgt - liq);
 
   const currentYear = new Date().getFullYear();
+
+  // Traffic Light Color Functions
+  const getDtiColor = (val) => val <= 36 ? 'var(--accent-save)' : (val <= 43 ? 'var(--accent-make)' : 'var(--danger)');
+  const getSavingsColor = (val) => val >= 20 ? 'var(--accent-save)' : (val >= 10 ? 'var(--accent-make)' : 'var(--danger)');
+  const getLiqColor = (val) => val >= 3 ? 'var(--accent-save)' : (val >= 1 ? 'var(--accent-make)' : 'var(--danger)');
+  const getSolvColor = (val) => val >= 50 ? 'var(--accent-save)' : (val >= 20 ? 'var(--accent-make)' : 'var(--danger)');
+  const getInvColor = (val) => val >= 50 ? 'var(--accent-save)' : (val >= 20 ? 'var(--accent-make)' : 'var(--danger)');
 
   return (
     <div className="animate-fade-in-up" style={{ width: '100%', maxWidth: '1000px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '2rem', paddingBottom: '3rem' }}>
@@ -219,7 +236,10 @@ export default function BalanceSheet() {
             </div>
             <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.5rem', color: 'var(--text-muted)', marginTop: '0.8rem' }}>=</div>
             <div style={{ textAlign: 'center' }}>
-              <div style={{ fontSize: '0.65rem', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '0.25rem' }}>{isEn ? 'Net Worth' : 'صافي الثروة'}</div>
+              <div className="tooltip-container" style={{ fontSize: '0.65rem', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '0.25rem', cursor: 'help' }}>
+                <span style={{ borderBottom: '1px dotted var(--text-muted)' }}>{isEn ? 'Net Worth' : 'صافي الثروة'}</span>
+                <div className="tooltip-text" style={{ fontSize: '0.85rem', whiteSpace: 'nowrap' }}>{isEn ? '(Total Assets - Total Liabilities)' : '(إجمالي الأصول - إجمالي الالتزامات)'}</div>
+              </div>
               <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.8rem', fontWeight: 'bold', color: nw >= 0 ? 'var(--accent-save)' : 'var(--danger)' }}>{formatCurrency(nw, '')}</div>
             </div>
           </div>
@@ -262,17 +282,41 @@ export default function BalanceSheet() {
           <Row isEn={isEn} label={isEn ? 'Checking Account' : 'الحساب الجاري'} name="checking" val={aArgs.checking} onChange={hA} pctBase={tA} />
           <Row isEn={isEn} label={isEn ? 'Savings Account' : 'حساب التوفير / الودائع'} name="savings" val={aArgs.savings} onChange={hA} pctBase={tA} />
           <Row isEn={isEn} label={isEn ? 'Cash on Hand' : 'كاش نقدي'} name="cash" val={aArgs.cash} onChange={hA} pctBase={tA} />
+          {customAssets.filter(c => c.category === 'liquid').map(itm => (
+            <CustomRow key={itm.id} itm={itm} val={itm.amount} onValChange={hCustomA} onLabelChange={handleCustomLabelA} onRemove={removeCustomA} pctBase={tA} isEn={isEn} />
+          ))}
+          <div style={{ padding: '0.5rem', textAlign: 'center' }}>
+            <button onClick={() => addCustomAsset('liquid')} className="btn-secondary" style={{ width: '100%', padding: '0.5rem', borderRadius: '8px', fontSize: '0.85rem' }}>
+              + {isEn ? 'Add Liquid Asset' : 'إضافة سيولة جديدة'}
+            </button>
+          </div>
           <Subtotal isEn={isEn} formatCurrency={formatCurrency} label={isEn ? "Total Liquid" : "إجمالي السيولة النقدية"} val={liq} pctBase={tA} />
 
           <GroupHeader title={isEn ? "Investments" : "الاستثمارات وصناديق التقاعد"} />
           <Row isEn={isEn} label={isEn ? 'Retirement Account' : 'حساب المؤسسة العامة للتأمينات'} name="ret_acct" val={aArgs.ret_acct} onChange={hA} pctBase={tA} />
           <Row isEn={isEn} label={isEn ? 'Stocks & Brokerage' : 'الأسهم والأوراق المالية'} name="inv_acct" val={aArgs.inv_acct} onChange={hA} pctBase={tA} />
           <Row isEn={isEn} label={isEn ? 'Education Savings' : 'صناديق ادخار الأبناء / الجامعة'} name="edu_sav" val={aArgs.edu_sav} onChange={hA} pctBase={tA} />
+          {customAssets.filter(c => c.category === 'invest').map(itm => (
+            <CustomRow key={itm.id} itm={itm} val={itm.amount} onValChange={hCustomA} onLabelChange={handleCustomLabelA} onRemove={removeCustomA} pctBase={tA} isEn={isEn} />
+          ))}
+          <div style={{ padding: '0.5rem', textAlign: 'center' }}>
+            <button onClick={() => addCustomAsset('invest')} className="btn-secondary" style={{ width: '100%', padding: '0.5rem', borderRadius: '8px', fontSize: '0.85rem' }}>
+              + {isEn ? 'Add Investment' : 'إضافة استثمار جديد'}
+            </button>
+          </div>
           <Subtotal isEn={isEn} formatCurrency={formatCurrency} label={isEn ? "Total Investments" : "إجمالي الاستثمارات"} val={inv} pctBase={tA} />
 
           <GroupHeader title={isEn ? "Real Estate" : "العقار (حسب فرصة بيعه الآن)"} />
           <Row isEn={isEn} label={isEn ? 'Primary Home' : 'منزل العمر / السكن الخاص'} name="home_val" val={aArgs.home_val} onChange={hA} pctBase={tA} />
           <Row isEn={isEn} label={isEn ? 'Rental Property' : 'عقار استثماري / تجاري'} name="rental_prop" val={aArgs.rental_prop} onChange={hA} pctBase={tA} />
+          {customAssets.filter(c => c.category === 'real_estate').map(itm => (
+            <CustomRow key={itm.id} itm={itm} val={itm.amount} onValChange={hCustomA} onLabelChange={handleCustomLabelA} onRemove={removeCustomA} pctBase={tA} isEn={isEn} />
+          ))}
+          <div style={{ padding: '0.5rem', textAlign: 'center' }}>
+            <button onClick={() => addCustomAsset('real_estate')} className="btn-secondary" style={{ width: '100%', padding: '0.5rem', borderRadius: '8px', fontSize: '0.85rem' }}>
+              + {isEn ? 'Add Real Estate' : 'إضافة عقار جديد'}
+            </button>
+          </div>
           <Subtotal isEn={isEn} formatCurrency={formatCurrency} label={isEn ? "Total Real Estate" : "إجمالي الأصول العقارية"} val={re} pctBase={tA} />
 
           <GroupHeader title={isEn ? "Personal Property & Others" : "الممتلكات العينية وأخرى"} />
@@ -280,14 +324,11 @@ export default function BalanceSheet() {
           <Row isEn={isEn} label={isEn ? 'Collectibles / Gold' : 'مقتنيات ذهبية ومجوهرات'} name="collectibles" val={aArgs.collectibles} onChange={hA} pctBase={tA} />
           <Row isEn={isEn} label={isEn ? 'Money Owed to You' : 'أموالك وديونك لدى الناس'} name="owed_to_you" val={aArgs.owed_to_you} onChange={hA} pctBase={tA} />
           
-          {customAssets.map(itm => (
+          {customAssets.filter(c => c.category === 'personal' || !c.category).map(itm => (
             <CustomRow key={itm.id} itm={itm} val={itm.amount} onValChange={hCustomA} onLabelChange={handleCustomLabelA} onRemove={removeCustomA} pctBase={tA} isEn={isEn} />
           ))}
-          {/* FLUTTER_COMMENT: ADD_ASSET_ITEM (+)
-              "يجب إضافة زر TextButton.icon يحمل علامة (+) تحت كل قسم من الأصول (مثل: ممتلكات عينية أخرى). عند الضغط عليه، يضاف سطر يحتوي على TextField للاسم و TextField للقيمة."
-          */}
           <div style={{ padding: '0.5rem', textAlign: 'center' }}>
-            <button onClick={addCustomAsset} className="btn-secondary" style={{ width: '100%', padding: '0.5rem', borderRadius: '8px', fontSize: '0.85rem' }}>
+            <button onClick={() => addCustomAsset('personal')} className="btn-secondary" style={{ width: '100%', padding: '0.5rem', borderRadius: '8px', fontSize: '0.85rem' }}>
               + {isEn ? 'Add Asset' : 'إضافة أصل جديد'}
             </button>
           </div>
@@ -321,16 +362,40 @@ export default function BalanceSheet() {
           <GroupHeader title={isEn ? "Mortgage & Housing" : "القروض العقارية"} />
           <Row isEn={isEn} isLiab label={isEn ? 'Outstanding Mortgage' : 'قسط البيت الإسكاني / الرهن العقاري'} name="mortg_bal" val={lArgs.mortg_bal} onChange={hL} pctBase={tL} />
           <Row isEn={isEn} isLiab label={isEn ? 'Home Equity Line (HELOC)' : 'قرض بضمان العقار'} name="heloc" val={lArgs.heloc} onChange={hL} pctBase={tL} />
+          {customLiabs.filter(c => c.category === 'mortgage').map(itm => (
+            <CustomRow key={itm.id} isLiab itm={itm} val={itm.amount} onValChange={hCustomL} onLabelChange={handleCustomLabelL} onRemove={removeCustomL} pctBase={tL} isEn={isEn} />
+          ))}
+          <div style={{ padding: '0.5rem', textAlign: 'center' }}>
+            <button onClick={() => addCustomLiab('mortgage')} className="btn-secondary" style={{ width: '100%', padding: '0.5rem', borderRadius: '8px', fontSize: '0.85rem' }}>
+              + {isEn ? 'Add Mortgage' : 'إضافة دين عقاري'}
+            </button>
+          </div>
           <Subtotal isEn={isEn} formatCurrency={formatCurrency} isLiab label={isEn ? "Total Mortgage" : "إجمالي الدين العقاري"} val={morg} pctBase={tL} />
 
           <GroupHeader title={isEn ? "Vehicle Loans" : "قروض ومرابحات السيارات"} />
           <Row isEn={isEn} isLiab label={isEn ? 'Car Loan Balance' : 'إجمالي المتبقي من سيارتك'} name="car_loan" val={lArgs.car_loan} onChange={hL} pctBase={tL} />
+          {customLiabs.filter(c => c.category === 'vehicle').map(itm => (
+            <CustomRow key={itm.id} isLiab itm={itm} val={itm.amount} onValChange={hCustomL} onLabelChange={handleCustomLabelL} onRemove={removeCustomL} pctBase={tL} isEn={isEn} />
+          ))}
+          <div style={{ padding: '0.5rem', textAlign: 'center' }}>
+            <button onClick={() => addCustomLiab('vehicle')} className="btn-secondary" style={{ width: '100%', padding: '0.5rem', borderRadius: '8px', fontSize: '0.85rem' }}>
+              + {isEn ? 'Add Vehicle Loan' : 'إضافة دين سيارة'}
+            </button>
+          </div>
           <Subtotal isEn={isEn} formatCurrency={formatCurrency} isLiab label={isEn ? "Total Vehicle Debt" : "إجمالي التزامات السيارات"} val={carD} pctBase={tL} />
 
           <GroupHeader title={isEn ? "Credit Cards" : "البطاقات المفتوحة والفيزا"} />
           <Row isEn={isEn} isLiab label={isEn ? 'Credit Card 1' : 'بطاقة الائتمان 1'} name="cc1" val={lArgs.cc1} onChange={hL} pctBase={tL} />
           <Row isEn={isEn} isLiab label={isEn ? 'Credit Card 2' : 'بطاقة الائتمان 2'} name="cc2" val={lArgs.cc2} onChange={hL} pctBase={tL} />
           <Row isEn={isEn} isLiab label={isEn ? 'Credit Card 3' : 'بطاقة الائتمان 3'} name="cc3" val={lArgs.cc3} onChange={hL} pctBase={tL} />
+          {customLiabs.filter(c => c.category === 'credit_cards').map(itm => (
+            <CustomRow key={itm.id} isLiab itm={itm} val={itm.amount} onValChange={hCustomL} onLabelChange={handleCustomLabelL} onRemove={removeCustomL} pctBase={tL} isEn={isEn} />
+          ))}
+          <div style={{ padding: '0.5rem', textAlign: 'center' }}>
+            <button onClick={() => addCustomLiab('credit_cards')} className="btn-secondary" style={{ width: '100%', padding: '0.5rem', borderRadius: '8px', fontSize: '0.85rem' }}>
+              + {isEn ? 'Add Credit Card' : 'إضافة بطاقة ائتمان'}
+            </button>
+          </div>
           <Subtotal isEn={isEn} formatCurrency={formatCurrency} isLiab label={isEn ? "Total Credit Cards" : "إجمالي التزامات البطاقات"} val={ccD} pctBase={tL} />
 
           <GroupHeader title={isEn ? "Other Loans" : "ديون استهلاكية وعائلية عامة"} />
@@ -338,14 +403,11 @@ export default function BalanceSheet() {
           <Row isEn={isEn} isLiab label={isEn ? 'Owed to Family' : 'سلف من الأهل والأصدقاء'} name="fam_loans" val={lArgs.fam_loans} onChange={hL} pctBase={tL} />
           <Row isEn={isEn} isLiab label={isEn ? 'Taxes Owed' : 'ضرائب / رسوم حكومية مستحقة'} name="tax_owed" val={lArgs.tax_owed} onChange={hL} pctBase={tL} />
           
-          {customLiabs.map(itm => (
+          {customLiabs.filter(c => c.category === 'other' || !c.category).map(itm => (
             <CustomRow key={itm.id} isLiab itm={itm} val={itm.amount} onValChange={hCustomL} onLabelChange={handleCustomLabelL} onRemove={removeCustomL} pctBase={tL} isEn={isEn} />
           ))}
-          {/* FLUTTER_COMMENT: ADD_LIABILITY_ITEM (+)
-              "أضف زر (+) تحت قسم 'ديون استهلاكية وعائلية عامة'. هذا يسمح للمستخدم بإضافة ديون شخصية أو أقساط متفرقة لم تكن مذكورة في القائمة الأساسية."
-          */}
           <div style={{ padding: '0.5rem', textAlign: 'center' }}>
-            <button onClick={addCustomLiab} className="btn-secondary" style={{ width: '100%', padding: '0.5rem', borderRadius: '8px', fontSize: '0.85rem' }}>
+            <button onClick={() => addCustomLiab('other')} className="btn-secondary" style={{ width: '100%', padding: '0.5rem', borderRadius: '8px', fontSize: '0.85rem' }}>
               + {isEn ? 'Add Liability' : 'إضافة التزام جديد'}
             </button>
           </div>
@@ -365,61 +427,94 @@ export default function BalanceSheet() {
 
       </div>
 
-      {/* RATIOS & ANALYTICS */}
-      <h3 style={{ fontSize: '1.2rem', marginTop: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Scale size={20} /> {isEn ? 'Financial Ratios Breakdown' : 'تحليل وتفكيك المركز المالي'}</h3>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem' }}>
+      {/* RATIOS & ANALYTICS (THE GOLDEN SIX) */}
+      <h3 style={{ fontSize: '1.2rem', marginTop: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Scale size={20} /> {isEn ? 'The Golden Six Ratios' : 'المؤشرات الذهبية الستة'}</h3>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '1rem' }}>
         
-        <div className="glass-panel" style={{ padding: '1.25rem' }}>
-          <div className="tooltip-container" style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)', fontWeight: 'bold', marginBottom: '0.5rem' }}>
-            <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>{isEn ? 'Solvency Ratio' : 'نسبة الملاءة'} <Info size={14} /></span>
-            <div className="tooltip-text">
-              {isEn ? 'Indicates if you could comfortably pay off all liabilities using your current assets if required today.' : 'تقيس مدى قدرتك على تسديد كافة التزاماتك فوراً باستخدام أصولك لو اضطررت للبيع اليوم.'}
+        {/* 1. Liquidity Ratio */}
+        <div className="glass-panel" style={{ padding: '1.25rem', border: `1px solid ${getLiqColor(liqRatio)}33` }}>
+          <div className="tooltip-container" style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)', fontWeight: 'bold', marginBottom: '0.5rem', cursor: 'help' }}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: '4px', borderBottom: '1px dotted var(--text-muted)' }}>{isEn ? 'Liquidity Ratio' : 'نسبة السيولة'} <Info size={14} /></span>
+            <div className="tooltip-text" style={{ fontSize: '0.85rem' }}>
+              <strong>{isEn ? 'Standard: 3-6 months' : 'المعيار: 3-6 أشهر'}</strong>
+              <br/><span style={{ opacity: 0.8 }}>{isEn ? 'Measures how many months you can cover expenses without income.' : 'توضح للمستخدم كم شهر يمكنه العيش بمدخراته دون دخل.'}</span>
             </div>
           </div>
-          <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.75rem', fontWeight: 800 }}>{solv !== null ? `${solv.toFixed(1)}%` : '—'}</div>
-          <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{isEn ? 'Net Worth ÷ Assets' : 'الثروة الصافية تقسيم الأصول'}</div>
-          <div style={{ height: '6px', background: 'var(--bg-input)', borderRadius: '3px', margin: '0.75rem 0' }}><div style={{ height: '100%', width: solv ? `${Math.min(100, solv)}%` : 0, background: 'var(--accent-save)', borderRadius: '3px', transition: '0.5s' }}></div></div>
-          <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{isEn ? 'Target: >50%' : 'المستهدف: > 50%'}</div>
+          <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.75rem', fontWeight: 800, color: getLiqColor(liqRatio) }}>{liqRatio.toFixed(1)} {isEn ? 'mo' : 'شهر'}</div>
+          <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{isEn ? 'Cash on Hand ÷ Monthly Expenses' : 'السيولة النقدية ÷ المصروفات الشهرية'}</div>
+          <div style={{ height: '6px', background: 'var(--bg-input)', borderRadius: '3px', margin: '0.75rem 0' }}><div style={{ height: '100%', width: `${Math.min(100, (liqRatio/6)*100)}%`, background: getLiqColor(liqRatio), borderRadius: '3px', transition: '0.5s' }}></div></div>
         </div>
 
-        <div className="glass-panel" style={{ padding: '1.25rem' }}>
-          <div className="tooltip-container" style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)', fontWeight: 'bold', marginBottom: '0.5rem' }}>
-            <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>{isEn ? 'Debt-to-Equity' : 'الدين للملكية'} <Info size={14} /></span>
-            <div className="tooltip-text">
-              {isEn ? 'Measures how much debt you are using to finance your assets relative to the actual value you own.' : 'تقيس حجم الديون التي تساند ثروتك. النسبة المنخفضة تعني أنك تبني ثروتك بجهدك وليس بالاقتراض الرأسمالي.'}
+        {/* 2. Debt-to-Income */}
+        <div className="glass-panel" style={{ padding: '1.25rem', border: `1px solid ${getDtiColor(dtiRatio)}33` }}>
+          <div className="tooltip-container" style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)', fontWeight: 'bold', marginBottom: '0.5rem', cursor: 'help' }}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: '4px', borderBottom: '1px dotted var(--text-muted)' }}>{isEn ? 'Debt-to-Income' : 'عبء الدين'} <Info size={14} /></span>
+            <div className="tooltip-text" style={{ fontSize: '0.85rem' }}>
+              <strong>{isEn ? 'Standard: Ideal <36%; Danger >43%' : 'المعيار: ممتاز <36%، خطر >43%'}</strong>
+              <br/><span style={{ opacity: 0.8 }}>{isEn ? 'Measures debt pressure on your income.' : 'تحذر المستخدم إذا تجاوزت ديونه النسبة الآمنة من دخله.'}</span>
             </div>
           </div>
-          <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.75rem', fontWeight: 800 }}>{dte !== null ? `${dte.toFixed(1)}%` : '—'}</div>
-          <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{isEn ? 'Liabilities ÷ Net Worth' : 'الالتزامات تقسيم الثروة'}</div>
-          <div style={{ height: '6px', background: 'var(--bg-input)', borderRadius: '3px', margin: '0.75rem 0' }}><div style={{ height: '100%', width: dte ? `${Math.min(100, dte/2)}%` : 0, background: 'var(--accent-make)', borderRadius: '3px', transition: '0.5s' }}></div></div>
-          <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{isEn ? 'Lower is better' : 'الأقل أفضل لمنع الانهيار'}</div>
+          <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.75rem', fontWeight: 800, color: getDtiColor(dtiRatio) }}>{dtiRatio.toFixed(1)}%</div>
+          <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{isEn ? 'Total Monthly Debt ÷ Gross Monthly Income' : 'إجمالي الديون الشهرية ÷ إجمالي الدخل'}</div>
+          <div style={{ height: '6px', background: 'var(--bg-input)', borderRadius: '3px', margin: '0.75rem 0' }}><div style={{ height: '100%', width: `${Math.min(100, dtiRatio)}%`, background: getDtiColor(dtiRatio), borderRadius: '3px', transition: '0.5s' }}></div></div>
         </div>
 
-        <div className="glass-panel" style={{ padding: '1.25rem' }}>
-          <div className="tooltip-container" style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)', fontWeight: 'bold', marginBottom: '0.5rem' }}>
-            <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>{isEn ? 'Debt-to-Assets' : 'الديون للأصول'} <Info size={14} /></span>
-            <div className="tooltip-text">
-              {isEn ? 'Shows the percentage of your total assets that are financed by debt. Over 50% means the bank practically owns most of your stuff.' : 'توضح نسبة ممتلكاتك الممولة بالديون! التدني عن 50% مؤشر ممتاز، وتجاوزه يعني أن الدائنين شركاء في ملكيتك.'}
+        {/* 3. Savings Ratio */}
+        <div className="glass-panel" style={{ padding: '1.25rem', border: `1px solid ${getSavingsColor(savingsRatio)}33` }}>
+          <div className="tooltip-container" style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)', fontWeight: 'bold', marginBottom: '0.5rem', cursor: 'help' }}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: '4px', borderBottom: '1px dotted var(--text-muted)' }}>{isEn ? 'Savings Ratio' : 'نسبة الادخار'} <Info size={14} /></span>
+            <div className="tooltip-text" style={{ fontSize: '0.85rem' }}>
+              <strong>{isEn ? 'Standard: 20% for Savings/Investment' : 'المعيار: 20% للادخار والاستثمار'}</strong>
+              <br/><span style={{ opacity: 0.8 }}>{isEn ? 'Measures wealth-building speed.' : 'تشجع على ادخار نسبة كافية من الدخل لتسريع بناء الثروة.'}</span>
             </div>
           </div>
-          <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.75rem', fontWeight: 800 }}>{dta !== null ? `${dta.toFixed(1)}%` : '—'}</div>
-          <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{isEn ? 'Liabilities ÷ Assets' : 'الديون للمنصرف الكلي'}</div>
-          <div style={{ height: '6px', background: 'var(--bg-input)', borderRadius: '3px', margin: '0.75rem 0' }}><div style={{ height: '100%', width: dta ? `${Math.min(100, dta)}%` : 0, background: 'var(--danger)', borderRadius: '3px', transition: '0.5s' }}></div></div>
-          <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{isEn ? 'Target: <50%' : 'المستهدف: أقل من 50%'}</div>
+          <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.75rem', fontWeight: 800, color: getSavingsColor(savingsRatio) }}>{savingsRatio.toFixed(1)}%</div>
+          <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{isEn ? 'Monthly Savings ÷ Gross Monthly Income' : 'الادخار الشهري ÷ إجمالي الدخل'}</div>
+          <div style={{ height: '6px', background: 'var(--bg-input)', borderRadius: '3px', margin: '0.75rem 0' }}><div style={{ height: '100%', width: `${Math.min(100, (savingsRatio/20)*100)}%`, background: getSavingsColor(savingsRatio), borderRadius: '3px', transition: '0.5s' }}></div></div>
         </div>
 
-        <div className="glass-panel" style={{ padding: '1.25rem', border: '1px solid rgba(16, 185, 129, 0.3)', background: 'rgba(16, 185, 129, 0.05)' }}>
-          <div className="tooltip-container" style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)', fontWeight: 'bold', marginBottom: '0.5rem' }}>
-            <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>{isEn ? 'Interest Savings (Est)' : 'الفوائد البنكية المهدرة'} <Info size={14} /></span>
-            <div className="tooltip-text">
-              {isEn ? 'Paying off consumer debt now saves you roughly this amount from interest payments.' : 'لو تخلصت من الديون الاستهلاكية اليوم (بطاقات، قروض سيارات، قروض شخصية)، ستحافظ على هذه القيمة من الضياع لصالح البنوك كفوائد.'}
+        {/* 4. Net Worth Progress */}
+        <div className="glass-panel" style={{ padding: '1.25rem', border: `1px solid ${nwProgress >= 0 ? 'var(--accent-save)' : 'var(--danger)'}33` }}>
+          <div className="tooltip-container" style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)', fontWeight: 'bold', marginBottom: '0.5rem', cursor: 'help' }}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: '4px', borderBottom: '1px dotted var(--text-muted)' }}>{isEn ? 'Net Worth Progress' : 'نمو الثروة'} <Info size={14} /></span>
+            <div className="tooltip-text" style={{ fontSize: '0.85rem' }}>
+              <strong>{isEn ? 'Standard: Should trend upward annually' : 'المعيار: يجب أن تنمو وتصعد سنوياً'}</strong>
+              <br/><span style={{ opacity: 0.8 }}>{isEn ? 'The true measure of your wealth.' : 'المقياس الحقيقي لثروتك ومدى تقدمك المالي.'}</span>
             </div>
           </div>
-          {/* FLUTTER_COMMENT: INTERACTIVE_INTEREST_WASTED
-              "تم تحديث هذه المعادلة لتركز على الديون الاستهلاكية فقط (Consumer Debt) وعدم حساب قروض السكن، لتكون تفاعلية ومحفزة أكثر عند تسديد ديون البطاقات."
-          */}
-          <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.5rem', fontWeight: 800, color: 'var(--accent-save)' }}>{formatCurrency(((carD + ccD + othD) * 0.05 * 5), currency)}</div>
-          <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', marginTop: '0.5rem', lineHeight: 1.4 }}>{isEn ? 'Est. savings on consumer debt (5% avg. over 5 years)' : 'ستوفر هذا المبلغ لو سددت اليوم (مقدر لديونك الاستهلاكية على 5 سنوات بفائدة 5%)'}</div>
+          <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.75rem', fontWeight: 800, color: nwProgress >= 0 ? 'var(--accent-save)' : 'var(--danger)' }}>{formatCurrency(nwProgress, currency)}</div>
+          <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{isEn ? 'Total Assets - Total Liabilities' : 'الأصول الكلية - الالتزامات الكلية'}</div>
+          <div style={{ height: '6px', background: 'transparent', borderRadius: '3px', margin: '0.75rem 0' }}></div>
+        </div>
+
+        {/* 5. Solvency Ratio */}
+        <div className="glass-panel" style={{ padding: '1.25rem', border: `1px solid ${getSolvColor(solvRatio)}33` }}>
+          <div className="tooltip-container" style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)', fontWeight: 'bold', marginBottom: '0.5rem', cursor: 'help' }}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: '4px', borderBottom: '1px dotted var(--text-muted)' }}>{isEn ? 'Solvency Ratio' : 'نسبة الملاءة'} <Info size={14} /></span>
+            <div className="tooltip-text" style={{ fontSize: '0.85rem' }}>
+              <strong>{isEn ? 'Standard: Ideally >50%' : 'المعيار: يفضل أكثر من 50%'}</strong>
+              <br/><span style={{ opacity: 0.8 }}>{isEn ? 'Measures actual ownership vs. debt-financed assets.' : 'توضح كم يملك المستخدم فعلياً من أصوله غير ممولة بالديون.'}</span>
+            </div>
+          </div>
+          <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.75rem', fontWeight: 800, color: getSolvColor(solvRatio) }}>{solvRatio.toFixed(1)}%</div>
+          <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{isEn ? 'Net Worth ÷ Total Assets' : 'الثروة الصافية ÷ إجمالي الأصول'}</div>
+          <div style={{ height: '6px', background: 'var(--bg-input)', borderRadius: '3px', margin: '0.75rem 0' }}><div style={{ height: '100%', width: `${Math.min(100, solvRatio)}%`, background: getSolvColor(solvRatio), borderRadius: '3px', transition: '0.5s' }}></div></div>
+        </div>
+
+        {/* 6. Investment Assets Ratio */}
+        <div className="glass-panel" style={{ padding: '1.25rem', border: `1px solid ${getInvColor(invRatio)}33` }}>
+          <div className="tooltip-container" style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)', fontWeight: 'bold', marginBottom: '0.5rem', cursor: 'help' }}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: '4px', borderBottom: '1px dotted var(--text-muted)' }}>{isEn ? 'Investment Assets Ratio' : 'الأصول الاستثمارية'} <Info size={14} /></span>
+            <div className="tooltip-text" style={{ fontSize: '0.85rem' }}>
+              <strong>{isEn ? 'Standard: Target 50% near retirement' : 'المعيار: استهدف 50% مع اقتراب التقاعد'}</strong>
+              <br/><span style={{ opacity: 0.8 }}>{isEn ? 'Measures working capital vs. personal assets.' : 'تقيس مدى فاعلية الثروة في توليد دخل سلبي.'}</span>
+              <br/><br/>
+              <span style={{ color: getInvColor(invRatio), fontWeight: 'bold' }}>{isEn ? 'Status' : 'التقييم'}: {invRatio >= 50 ? (isEn ? 'Stable' : 'مستقر') : (isEn ? 'High Risk' : 'مخاطرة عالية')}</span>
+            </div>
+          </div>
+          <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.75rem', fontWeight: 800, color: getInvColor(invRatio) }}>{invRatio.toFixed(1)}%</div>
+          <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{isEn ? 'Total Investments ÷ Net Worth' : 'إجمالي الاستثمارات ÷ الثروة الصافية'}</div>
+          <div style={{ height: '6px', background: 'var(--bg-input)', borderRadius: '3px', margin: '0.75rem 0' }}><div style={{ height: '100%', width: `${Math.min(100, invRatio)}%`, background: getInvColor(invRatio), borderRadius: '3px', transition: '0.5s' }}></div></div>
         </div>
 
       </div>

@@ -102,7 +102,7 @@ export default function BankComparison() {
              </button>
           </div>
         ) : (
-          <div className="custom-scroll" style={{ display: 'grid', gridAutoFlow: 'column', justifyContent: 'start', gap: '1.5rem', width: '100%', overflowX: 'auto', padding: '0 1rem 2rem 1rem' }}>
+          <div className="custom-scroll" style={{ display: 'grid', gridAutoFlow: 'column', justifyContent: 'center', gap: '1.5rem', width: '100%', overflowX: 'auto', padding: '0 1rem 2rem 1rem' }}>
               
               {/* ROW HEADERS (Sticky left conceptually) */}
               <div style={{ display: 'flex', flexDirection: 'column', width: '200px', flexShrink: 0, gap: '1rem' }}>

@@ -10,8 +10,6 @@ import {
   RefreshCcw, AlertTriangle, AlertCircle, Home, CreditCard, TrendingUp,
   Trophy, Star, ThumbsUp, PartyPopper, Rocket, ClipboardList, Banknote, CheckCircle2, Target
 } from 'lucide-react';
-import TiltWrapper from '../ui/TiltWrapper';
-import confetti from 'canvas-confetti';
 import AssetAllocationChart from '../ui/AssetAllocationChart';
 import HistoricalChart from '../ui/HistoricalChart';
 import GoalsWidget from '../ui/GoalsWidget';
@@ -28,7 +26,6 @@ export default function Dashboard() {
   const [showPopup, setShowPopup] = useState(true);
   const [showUSD, setShowUSD] = useState(false);
   const fxRate = settings.fxRate || 1;
-  const [hasFiredConfetti, setHasFiredConfetti] = useState(false);
   
   // Income Statement logic
   const dInc = financialData?.incomeStatement?.income || {};
@@ -107,38 +104,6 @@ export default function Dashboard() {
     return { title: <span style={{display: 'flex', alignItems: 'center', gap: '0.3rem', justifyContent: 'center'}}><AlertCircle size={18} /> Critical</span>, arTitle: <span style={{display: 'flex', alignItems: 'center', gap: '0.3rem', justifyContent: 'center'}}><AlertCircle size={18} /> خطر غرق</span>, desc: isEn ? 'Immediate action needed. Start saving now.' : 'أنت في منطقة الخطر. ابدأ بتكوين صندوق طوارئ فوراً.' };
   };
   const grade = getGrade(speedVal);
-
-  useEffect(() => {
-    if (!hasFiredConfetti) {
-      if ((savRate && savRate >= 20) || (fiPct && fiPct >= 25) || (efMonths && efMonths >= 6)) {
-        setHasFiredConfetti(true);
-        const duration = 3000;
-        const end = Date.now() + duration;
-
-        const frame = () => {
-          confetti({
-            particleCount: 5,
-            angle: 60,
-            spread: 55,
-            origin: { x: 0 },
-            colors: ['#34d399', '#fbbf24', '#38bdf8']
-          });
-          confetti({
-            particleCount: 5,
-            angle: 120,
-            spread: 55,
-            origin: { x: 1 },
-            colors: ['#34d399', '#fbbf24', '#38bdf8']
-          });
-
-          if (Date.now() < end) {
-            requestAnimationFrame(frame);
-          }
-        };
-        frame();
-      }
-    }
-  }, [savRate, fiPct, efMonths, hasFiredConfetti]);
   
   const RatioCard = ({ title, val, target, isBad = false, isNeutral = false, customVal = null, tooltipText }) => {
     const vTxt = customVal !== null ? customVal : formatPct(val);
@@ -279,7 +244,6 @@ export default function Dashboard() {
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 320px) minmax(0, 1fr)', gap: '1.5rem' }}>
         
         {/* Speedometer */}
-        <TiltWrapper>
           <div className="glass-panel" style={{ padding: '2rem 1.5rem', textAlign: 'center', position: 'relative', overflow: 'hidden', height: '100%', display: 'flex', flexDirection: 'column' }}>
             <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '4px', background: 'linear-gradient(90deg, var(--danger), var(--make), var(--save), var(--dash))' }}></div>
             <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-muted)', fontWeight: 'bold', marginBottom: '1rem' }}>{isEn ? 'Financial Health Score' : 'مؤشر الصحة المالية'}</div>
@@ -311,10 +275,8 @@ export default function Dashboard() {
               {score !== null ? grade.desc : (isEn ? 'Complete the Income Statement and Balance Sheet to generate your score.' : 'يرجى إكمال قائمة الدخل والميزانية لصدور مؤشر صحتك.')}
             </div>
           </div>
-        </TiltWrapper>
 
         {/* Net Worth Hero */}
-        <TiltWrapper>
           <div className="glass-panel" style={{ padding: '2rem', display: 'flex', flexDirection: 'column', position: 'relative', overflow: 'hidden', height: '100%' }}>
             <div style={{ position: 'absolute', top: 0, right: 0, width: '250px', height: '250px', background: 'radial-gradient(circle at top right, rgba(183,148,244,0.1), transparent 70%)', pointerEvents: 'none' }}></div>
             
@@ -388,7 +350,6 @@ export default function Dashboard() {
             </div>
 
           </div>
-        </TiltWrapper>
       </div>
 
       {/* Ratios Row */}

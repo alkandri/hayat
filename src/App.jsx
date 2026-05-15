@@ -4,6 +4,7 @@ import { useLocalStorage } from './hooks/useLocalStorage';
 import Onboarding from './components/Onboarding';
 import MainLayout from './components/layout/MainLayout';
 import CommandPalette from './components/ui/CommandPalette';
+import MobileBlocker from './components/ui/MobileBlocker';
 import { useFinanceData, EMPTY_DATA, DEMO_DATA, getDemoData } from './context/FinanceContext';
 import { useLanguage } from './context/LanguageContext';
 import { useTheme } from './context/ThemeContext';
@@ -135,6 +136,7 @@ function App() {
 
   return (
     <div className="screen-container">
+      <MobileBlocker />
       {userName && (
         <header style={{ 
           display: 'flex', 
