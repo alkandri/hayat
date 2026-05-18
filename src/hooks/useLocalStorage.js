@@ -1,6 +1,12 @@
 import { useState, useEffect } from "react";
+import CryptoJS from "crypto-js";
 
-export function useLocalStorage(key, initialValue) {
+// Secret key for local encryption
+const SECRET_KEY = "hayat_finance_local_secret_key";
+
+export function useLocalStorage(key, initialValue, encrypt = true) {
+  const shouldEncrypt = encrypt && key.startsWith('finance_app_data');
+
   // Get from local storage then parse stored json or return initialValue
   const readValue = () => {
     if (typeof window === "undefined") {
@@ -11,8 +17,21 @@ export function useLocalStorage(key, initialValue) {
       const item = window.localStorage.getItem(key);
       if (item === null || item === undefined) return initialValue;
       
-      // Handle bare strings gracefully (migration for finance_app_lang)
+      // Handle bare strings gracefully
       if (item === 'en' || item === 'ar') return item;
+
+      // Try decrypting if encryption is enabled
+      if (shouldEncrypt) {
+        try {
+          const bytes = CryptoJS.AES.decrypt(item, SECRET_KEY);
+          const decryptedString = bytes.toString(CryptoJS.enc.Utf8);
+          if (decryptedString) {
+            return JSON.parse(decryptedString);
+          }
+        } catch (decErr) {
+          // Might not be encrypted yet (legacy data), fall through to normal parse
+        }
+      }
       
       return JSON.parse(item);
     } catch (error) {
@@ -38,7 +57,10 @@ export function useLocalStorage(key, initialValue) {
       setStoredValue((prevStoredValue) => {
         const valueToStore = value instanceof Function ? value(prevStoredValue) : value;
         if (typeof window !== "undefined") {
-          window.localStorage.setItem(key, JSON.stringify(valueToStore));
+          const jsonString = JSON.stringify(valueToStore);
+          const finalString = shouldEncrypt ? CryptoJS.AES.encrypt(jsonString, SECRET_KEY).toString() : jsonString;
+          
+          window.localStorage.setItem(key, finalString);
           window.dispatchEvent(new CustomEvent("local-storage", { detail: { key } }));
         }
         return valueToStore;

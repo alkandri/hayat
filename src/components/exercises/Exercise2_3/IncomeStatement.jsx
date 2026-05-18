@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useFinanceData } from '../../../context/FinanceContext';
 import { useLanguage } from '../../../context/LanguageContext';
 import { ArrowRight, ArrowLeft, AlertTriangle, X, MessageCircle, Wallet, Banknote, Home, Car, Utensils, CreditCard, Smartphone, CheckCircle, Trash2, TrendingUp, TrendingDown, Star, Sparkles, PartyPopper, Check, Save } from 'lucide-react';
@@ -109,6 +110,7 @@ const CustomRow = ({ item, onLabel, onNote, onValue, onImpValue, onRemove, total
 };
 
 export default function IncomeStatement() {
+  const navigate = useNavigate();
   const { financialData, updateExerciseData } = useFinanceData();
   const { lang } = useLanguage();
   const isEn = lang === 'en';
@@ -268,6 +270,13 @@ export default function IncomeStatement() {
   return (
     <div className="animate-fade-in-up" style={{ width: '100%', maxWidth: '1000px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '2rem', paddingBottom: '3rem' }}>
       
+      <div style={{ display: 'flex', justifyContent: 'flex-start', marginBottom: '-1rem', position: 'relative', zIndex: 50 }}>
+        <button onClick={() => navigate('/')} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', fontSize: '0.9rem', fontWeight: 'bold' }} className="hover-effect">
+          {isEn ? <ArrowLeft size={18} /> : <ArrowRight size={18} />}
+          {isEn ? 'Back to Dashboard' : 'العودة للداشبورد'}
+        </button>
+      </div>
+
       {/* Quote */}
       <div className="glass-panel" style={{ padding: '1.5rem', display: 'flex', gap: '1rem', background: 'rgba(62, 207, 142, 0.05)', borderColor: 'rgba(62, 207, 142, 0.2)' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}><MessageCircle size={32} color="var(--accent-save)" /></div>

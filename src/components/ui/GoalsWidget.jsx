@@ -19,7 +19,102 @@ export default function GoalsWidget() {
   const { lang } = useLanguage();
   const isEn = lang === 'en';
 
-  const goals = financialData?.goals || [];
+  const generateGoals = () => {
+    const generated = [];
+    const bs = financialData?.balanceSheet || {};
+    const assets = bs.assets || {};
+    const liab = bs.liabilities || {};
+    const customAssets = bs.customAssets || [];
+    const customLiabs = bs.customLiabs || [];
+    const foreignAssets = bs.foreignAssets || [];
+    
+    // Total Assets & Liab for Net Worth
+    const baseAssets = Object.values(assets).reduce((a, b) => a + (Number(b)||0), 0);
+    const totalForeign = foreignAssets.reduce((sum, fa) => sum + ((Number(fa.amount)||0) * (Number(fa.fxRate)||1)), 0);
+    const customSumA = customAssets.reduce((s, c) => s + (Number(c.amount)||0), 0);
+    const totalAssets = baseAssets + totalForeign + customSumA;
+    
+    const baseLiab = Object.values(liab).reduce((a, b) => a + (Number(b)||0), 0);
+    const customSumL = customLiabs.reduce((s, c) => s + (Number(c.amount)||0), 0);
+    const totalLiab = baseLiab + customSumL;
+    const netWorth = totalAssets - totalLiab;
+
+    // Monthly Expenses
+    const dExp = financialData?.incomeStatement?.expenses || {};
+    const mExpenses = Object.values(dExp).reduce((a, b) => a + (Number(b)||0), 0);
+    
+    // 1. Emergency Fund
+    const efTgt = bs.efTarget || 6;
+    const efTargetValue = mExpenses * efTgt;
+    if (efTargetValue > 0) {
+      const customLiquid = customAssets.filter(c=>c.category==='liquid').reduce((a,c)=>a+(Number(c.amount)||0),0);
+      const liquid = (assets.checking||0) + (assets.savings||0) + (assets.cash||0) + (assets.money_market||0) + customLiquid;
+      generated.push({
+        name: isEn ? 'Emergency Fund' : 'صندوق الطوارئ',
+        target: efTargetValue,
+        current: liquid,
+        icon: 'ShieldCheck',
+        color: '#10b981'
+      });
+    }
+
+    // 2. Financial Independence
+    const fiTarget = mExpenses * 12 * 25;
+    if (fiTarget > 0) {
+      generated.push({
+        name: isEn ? 'Financial Independence' : 'الاستقلال المالي (التقاعد)',
+        target: fiTarget,
+        current: Math.max(0, netWorth),
+        icon: 'Target',
+        color: '#3b82f6'
+      });
+    }
+
+    // 3. Education Goals
+    const edu = financialData?.education?.children || [];
+    edu.forEach(child => {
+      if (child.goalCost > 0) {
+        // Calculate FV (Future Value of current monthly savings)
+        let currentFV = 0;
+        if (child.yearsToCollege > 0) {
+           const P = child.monthlySavings;
+           let r = (child.expectedReturn || 9.5) / 100;
+           if (r > 0.5) r = 0.5;
+           const n = 12;
+           if (r === 0) {
+             currentFV = P * n * child.yearsToCollege;
+           } else {
+             const ratePerPeriod = r / n;
+             currentFV = P * ((Math.pow(1 + ratePerPeriod, n * child.yearsToCollege) - 1) / ratePerPeriod);
+           }
+        }
+        
+        generated.push({
+          name: isEn ? `${child.name || 'Child'}'s College` : `جامعة ${child.name || 'الطفل'}`,
+          target: child.goalCost,
+          current: currentFV,
+          icon: 'GraduationCap',
+          color: '#8b5cf6'
+        });
+      }
+    });
+
+    // 4. Tax & Dreams (Big Dream)
+    const td = financialData?.taxAndDreams;
+    if (td && td.dreamCost > 0) {
+      generated.push({
+        name: isEn ? 'Big Dream' : 'صندوق الأحلام الفلكية',
+        target: td.dreamCost,
+        current: 0, // We don't track current dream savings explicitly
+        icon: 'Plane',
+        color: '#f59e0b'
+      });
+    }
+
+    return generated;
+  };
+
+  const goals = generateGoals();
 
   if (goals.length === 0) {
     return (

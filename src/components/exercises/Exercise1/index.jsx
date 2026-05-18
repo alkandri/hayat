@@ -88,7 +88,6 @@ export default function Exercise1() {
   const e4Monthly = pmtForFV(e4Target, e4Rate, e4Years, 12);
   const e4Daily = e4Monthly / 30;
   const e4Invested = e4Monthly * 12 * e4Years;
-  const e4Interest = e4Target - e4Invested;
 
   // Derived E5
   const e5Monthly = pmtForFV(e5Target, e5Rate, e5Years, 12);

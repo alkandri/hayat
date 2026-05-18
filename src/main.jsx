@@ -8,6 +8,12 @@ import { FinanceProvider } from './context/FinanceContext.jsx'
 import { LanguageProvider } from './context/LanguageContext.jsx'
 import { ThemeProvider } from './context/ThemeContext.jsx'
 import { ToastProvider } from './context/ToastContext.jsx'
+import { SecurityProvider } from './context/SecurityContext.jsx'
+import { registerSW } from 'virtual:pwa-register'
+
+if ('serviceWorker' in navigator) {
+  registerSW({ immediate: true })
+}
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
@@ -17,7 +23,9 @@ createRoot(document.getElementById('root')).render(
           <ThemeProvider>
             <FinanceProvider>
               <ToastProvider>
-                <App />
+                <SecurityProvider>
+                  <App />
+                </SecurityProvider>
               </ToastProvider>
             </FinanceProvider>
           </ThemeProvider>

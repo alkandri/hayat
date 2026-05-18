@@ -23,14 +23,14 @@ export const AuthProvider = ({ children }) => {
     }
   }
 
-  const register = ({ name, email }) => {
+  const register = ({ name, email, pin }) => {
     if (name.length > 50) {
       throw new Error('Name exceeds 50 characters');
     }
     if (users.find(u => u.name === name)) {
       throw new Error('User already exists');
     }
-    const newUser = { name, email };
+    const newUser = { name, email, pin: pin || '1234' };
     setUsers([...users, newUser]);
     setCurrentUser(newUser);
     
@@ -57,8 +57,16 @@ export const AuthProvider = ({ children }) => {
     setCurrentUser(null);
   };
 
+  const updateUserPin = (name, newPin) => {
+    const updatedUsers = users.map(u => u.name === name ? { ...u, pin: newPin } : u);
+    setUsers(updatedUsers);
+    if (currentUser?.name === name) {
+      setCurrentUser({ ...currentUser, pin: newPin });
+    }
+  };
+
   return (
-    <AuthContext.Provider value={{ users, currentUser, register, login, logout }}>
+    <AuthContext.Provider value={{ users, currentUser, register, login, logout, updateUserPin }}>
       {children}
     </AuthContext.Provider>
   );

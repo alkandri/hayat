@@ -4,20 +4,24 @@ import { useLanguage } from '../../../context/LanguageContext';
 import { useToast } from '../../../context/ToastContext';
 import { formatCurrency } from '../../../utils/financeMath';
 import AnimatedCounter from '../../ui/AnimatedCounter';
-import { Package, CreditCard, Scale, Info, PieChart, ShieldAlert, CheckCircle, AlertTriangle } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Package, CreditCard, Scale, Info, PieChart, ShieldAlert, CheckCircle, AlertTriangle, Bot } from 'lucide-react';
 
-const Row = ({ label, name, val, onChange, isLiab, pctBase, isEn }) => {
+const Row = ({ label, name, val, onChange, isLiab, pctBase, isEn, action }) => {
   const v = Number(val) || 0;
   const pct = pctBase > 0 ? ((v / pctBase) * 100).toFixed(1) : '—';
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 120px 80px', gap: '8px', alignItems: 'center', padding: '8px 16px', borderBottom: '1px solid rgba(255,255,255,0.03)' }}>
-      <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{label}</div>
+    <div style={{ display: 'grid', gridTemplateColumns: action ? 'minmax(0,1fr) 120px 60px 40px' : 'minmax(0,1fr) 120px 80px', gap: '8px', alignItems: 'center', padding: '8px 16px', borderBottom: '1px solid rgba(255,255,255,0.03)' }}>
+      <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+        {label}
+      </div>
       <input 
         type="number" min="0" name={name} value={v === 0 ? '' : v} onChange={onChange}
         style={{ width: '100%', background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '6px 10px', color: 'var(--text-primary)', textAlign: isEn ? 'left' : 'right', outline: 'none' }}
         placeholder="0"
       />
       <div style={{ fontSize: '0.75rem', color: isLiab ? 'var(--danger)' : 'var(--text-muted)', textAlign: isEn ? 'right' : 'left', fontFamily: 'var(--font-mono)' }}>{pct !== '—' ? `${pct}%` : '—'}</div>
+      {action && <div style={{ display: 'flex', justifyContent: 'center' }}>{action}</div>}
     </div>
   );
 };
@@ -58,7 +62,7 @@ const ForeignRow = ({ itm, onUpdate, onRemove, isEn, baseCurrencySymbol }) => {
   );
 };
 
-const Subtotal = ({ label, val, isLiab, targetBar = false, pctBase, isEn }) => {
+const Subtotal = ({ label, val, isLiab, pctBase, isEn }) => {
   const pct = pctBase > 0 ? ((val / pctBase) * 100).toFixed(1) : '—';
   return (
     <div style={{ display: 'grid', gridTemplateColumns: '1fr 120px 80px', gap: '8px', alignItems: 'center', padding: '10px 16px', background: isLiab ? 'rgba(252,129,129,0.05)' : 'rgba(99,179,237,0.05)', borderTop: `1px solid ${isLiab ? 'rgba(252,129,129,0.15)' : 'rgba(99,179,237,0.15)'}`, borderBottom: `1px solid ${isLiab ? 'rgba(252,129,129,0.15)' : 'rgba(99,179,237,0.15)'}` }}>
@@ -80,6 +84,7 @@ export default function BalanceSheet() {
   const { financialData, updateExerciseData } = useFinanceData();
   const { lang } = useLanguage();
   const { addToast } = useToast();
+  const navigate = useNavigate();
   const isEn = lang === 'en';
 
   const settings = financialData?.settings || {};
@@ -294,7 +299,23 @@ export default function BalanceSheet() {
 
           <GroupHeader title={isEn ? "Investments" : "الاستثمارات وصناديق التقاعد"} />
           <Row isEn={isEn} label={isEn ? 'Retirement Account' : 'حساب المؤسسة العامة للتأمينات'} name="ret_acct" val={aArgs.ret_acct} onChange={hA} pctBase={tA} />
-          <Row isEn={isEn} label={isEn ? 'Stocks & Brokerage' : 'الأسهم والأوراق المالية'} name="inv_acct" val={aArgs.inv_acct} onChange={hA} pctBase={tA} />
+          <Row 
+            isEn={isEn} 
+            label={isEn ? 'Stocks & Brokerage' : 'الأسهم والأوراق المالية'} 
+            name="inv_acct" 
+            val={aArgs.inv_acct} 
+            onChange={hA} 
+            pctBase={tA} 
+            action={
+              <button 
+                title={isEn ? 'AI Valuer (Pro)' : 'مُقيّم الأصول (برو)'} 
+                onClick={() => navigate('/stock-valuations')}
+                style={{ background: 'var(--accent-save)', color: '#fff', border: 'none', borderRadius: '4px', padding: '4px 8px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+              >
+                <Bot size={14} />
+              </button>
+            }
+          />
           <Row isEn={isEn} label={isEn ? 'Education Savings' : 'صناديق ادخار الأبناء / الجامعة'} name="edu_sav" val={aArgs.edu_sav} onChange={hA} pctBase={tA} />
           {customAssets.filter(c => c.category === 'invest').map(itm => (
             <CustomRow key={itm.id} itm={itm} val={itm.amount} onValChange={hCustomA} onLabelChange={handleCustomLabelA} onRemove={removeCustomA} pctBase={tA} isEn={isEn} />

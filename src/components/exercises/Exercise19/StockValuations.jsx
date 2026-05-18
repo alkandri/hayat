@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useFinanceData } from '../../../context/FinanceContext';
 import { useLanguage } from '../../../context/LanguageContext';
 import { Scale, BarChart3, ShieldCheck, Rocket } from 'lucide-react';
+import ProPaywall from '../../ui/ProPaywall';
 const STOCK_DATABASE = {
   // Global Tech / Growth
   'AAPL': { name: 'Apple Inc.', divYield: 0.5, pb: 45.2, peTrail: 28.5, peFwd: 26.1, growth: 8.5 },
@@ -124,149 +125,151 @@ export default function StockValuations() {
   ];
 
   return (
-    <div className="center-content" style={{ paddingBottom: '4rem', direction: isEn ? 'ltr' : 'rtl' }}>
-      <div className="animate-fade-in-up" style={{ width: '100%', maxWidth: '1200px', textAlign: isEn ? 'left' : 'right' }}>
-        
-        <header style={{ marginBottom: '3rem', textAlign: 'center' }}>
-           <h2 style={{ fontSize: '2.5rem', color: 'var(--accent-gold)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '1rem' }}>
-             <Scale size={36} /> {isEn ? 'Stock Valuation (Value vs Growth)' : 'تقييم الأسهم (القيمة مقابل النمو)'}
-           </h2>
-           <p style={{ color: 'var(--text-secondary)', marginTop: '0.5rem', fontSize: '1.1rem', maxWidth: '800px', margin: 'auto' }}>
-             {isEn 
-               ? 'Do you prefer Warren Buffett\'s rational approach or William O\'Neil\'s adventurous style? Enter 3 value stocks and 3 growth stocks to see the stark difference in metrics between the two schools.' 
-               : 'هل تفضل أسلوب "وارن بافيت" العقلاني أم أسلوب "ويليام أونيل" المغامر؟ ادخل 3 أسهم قيمة و 3 أسهم نمو لتشاهد الفرق الشاسع في الأرقام والمكررات بين المدرستين.'}
-           </p>
-        </header>
+    <ProPaywall featureName="Live Stock Valuations" featureNameAr="التقييم الحي للأسهم">
+      <div className="center-content" style={{ paddingBottom: '4rem', direction: isEn ? 'ltr' : 'rtl' }}>
+        <div className="animate-fade-in-up" style={{ width: '100%', maxWidth: '1200px', textAlign: isEn ? 'left' : 'right' }}>
+          
+          <header style={{ marginBottom: '3rem', textAlign: 'center' }}>
+             <h2 style={{ fontSize: '2.5rem', color: 'var(--accent-gold)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '1rem' }}>
+               <Scale size={36} /> {isEn ? 'Stock Valuation (Value vs Growth)' : 'تقييم الأسهم (القيمة مقابل النمو)'}
+             </h2>
+             <p style={{ color: 'var(--text-secondary)', marginTop: '0.5rem', fontSize: '1.1rem', maxWidth: '800px', margin: 'auto' }}>
+               {isEn 
+                 ? 'Do you prefer Warren Buffett\'s rational approach or William O\'Neil\'s adventurous style? Enter 3 value stocks and 3 growth stocks to see the stark difference in metrics between the two schools.' 
+                 : 'هل تفضل أسلوب "وارن بافيت" العقلاني أم أسلوب "ويليام أونيل" المغامر؟ ادخل 3 أسهم قيمة و 3 أسهم نمو لتشاهد الفرق الشاسع في الأرقام والمكررات بين المدرستين.'}
+             </p>
+          </header>
 
-        {/* AVERAGES DASHBOARD - THE VS BATTLE */}
-        <div className="glass-panel" style={{ padding: '2rem', marginBottom: '3rem' }}>
-           <h3 style={{ textAlign: 'center', marginBottom: '2rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}>
-             <BarChart3 size={24} /> {isEn ? 'Investment Schools Averages Comparison' : 'مقارنة متوسطات المدارس الاستثمارية'}
-           </h3>
-           
-           <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '1.5rem', width: '100%' }}>
-              {metricsList.map(m => {
-                 const avgValue = calcAvg(state.valueStocks, m.key);
-                 const avgGrowth = calcAvg(state.growthStocks, m.key);
-                 
-                 return (
-                   <div key={m.key} className="hover-glow" style={{ background: 'var(--bg-card)', flex: '1 1 200px', maxWidth: '280px', padding: '1.5rem 1rem', borderRadius: '16px', textAlign: 'center', border: '1px solid var(--glass-border)', boxShadow: '0 4px 15px rgba(0,0,0,0.1)' }}>
-                      <div style={{ color: 'var(--text-primary)', fontWeight: 'bold', fontSize: '0.9rem', marginBottom: '1.5rem', minHeight: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                         <span className="tooltip-container">
-                           {m.label}
-                           <span className="tooltip-text">{m.desc}</span>
-                         </span>
-                      </div>
-                      
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(255,255,255,0.03)', padding: '0.5rem', borderRadius: '12px' }}>
-                         <div style={{ flex: 1, color: 'var(--accent-green)', minWidth: 0 }}>
-                           <div style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '1px', opacity: 0.8, marginBottom: '0.2rem' }}>{isEn ? 'Value' : 'القيمة'}</div>
-                           <div style={{ fontWeight: '900', fontSize: '1.4rem', wordBreak: 'break-word' }}>{avgValue}</div>
-                         </div>
-                         <div style={{ fontSize: '0.75rem', fontWeight: 'bold', color: 'var(--text-muted)', background: 'var(--bg-input)', padding: '4px 6px', borderRadius: '8px', margin: '0 5px', flexShrink: 0 }}>VS</div>
-                         <div style={{ flex: 1, color: 'var(--accent-blue)', minWidth: 0 }}>
-                           <div style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '1px', opacity: 0.8, marginBottom: '0.2rem' }}>{isEn ? 'Growth' : 'النمو'}</div>
-                           <div style={{ fontWeight: '900', fontSize: '1.4rem', wordBreak: 'break-word' }}>{avgGrowth}</div>
-                         </div>
-                      </div>
+          {/* AVERAGES DASHBOARD - THE VS BATTLE */}
+          <div className="glass-panel" style={{ padding: '2rem', marginBottom: '3rem' }}>
+             <h3 style={{ textAlign: 'center', marginBottom: '2rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}>
+               <BarChart3 size={24} /> {isEn ? 'Investment Schools Averages Comparison' : 'مقارنة متوسطات المدارس الاستثمارية'}
+             </h3>
+             
+             <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '1.5rem', width: '100%' }}>
+                {metricsList.map(m => {
+                   const avgValue = calcAvg(state.valueStocks, m.key);
+                   const avgGrowth = calcAvg(state.growthStocks, m.key);
+                   
+                   return (
+                     <div key={m.key} className="hover-glow" style={{ background: 'var(--bg-card)', flex: '1 1 200px', maxWidth: '280px', padding: '1.5rem 1rem', borderRadius: '16px', textAlign: 'center', border: '1px solid var(--glass-border)', boxShadow: '0 4px 15px rgba(0,0,0,0.1)' }}>
+                        <div style={{ color: 'var(--text-primary)', fontWeight: 'bold', fontSize: '0.9rem', marginBottom: '1.5rem', minHeight: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                           <span className="tooltip-container">
+                             {m.label}
+                             <span className="tooltip-text">{m.desc}</span>
+                           </span>
+                        </div>
+                        
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(255,255,255,0.03)', padding: '0.5rem', borderRadius: '12px' }}>
+                           <div style={{ flex: 1, color: 'var(--accent-green)', minWidth: 0 }}>
+                             <div style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '1px', opacity: 0.8, marginBottom: '0.2rem' }}>{isEn ? 'Value' : 'القيمة'}</div>
+                             <div style={{ fontWeight: '900', fontSize: '1.4rem', wordBreak: 'break-word' }}>{avgValue}</div>
+                           </div>
+                           <div style={{ fontSize: '0.75rem', fontWeight: 'bold', color: 'var(--text-muted)', background: 'var(--bg-input)', padding: '4px 6px', borderRadius: '8px', margin: '0 5px', flexShrink: 0 }}>VS</div>
+                           <div style={{ flex: 1, color: 'var(--accent-blue)', minWidth: 0 }}>
+                             <div style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '1px', opacity: 0.8, marginBottom: '0.2rem' }}>{isEn ? 'Growth' : 'النمو'}</div>
+                             <div style={{ fontWeight: '900', fontSize: '1.4rem', wordBreak: 'break-word' }}>{avgGrowth}</div>
+                           </div>
+                        </div>
+                     </div>
+                   )
+                })}
+             </div>
+          </div>
+
+          {/* GRIDS */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '2rem' }}>
+             
+             {/* VALUE STOCKS */}
+             <div>
+                <div style={{ paddingBottom: '0.5rem', marginBottom: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexDirection: isEn ? 'row' : 'row' }}>
+                   <div style={{ textAlign: isEn ? 'left' : 'right' }}>
+                     <h3 style={{ margin: 0, color: 'var(--accent-green)', display: 'inline-flex', alignItems: 'center', gap: '0.5rem', borderBottom: '3px solid var(--accent-green)', paddingBottom: '0.25rem' }}>
+                       <ShieldCheck size={24} /> {isEn ? 'Value Investing' : 'مدرسة القيمة (Value Investing)'}
+                     </h3>
+                     <p style={{ margin: 0, marginTop: '0.5rem', color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
+                       {isEn ? 'Cheap stocks, low multiples, steady dividends.' : 'أسهم رخيصة، مكررات منخفضة، وتوزيعات أرباح ثابتة.'}
+                     </p>
                    </div>
-                 )
-              })}
-           </div>
-        </div>
+                   <button className="btn" onClick={() => handleAddStock('valueStocks')} style={{ background: 'rgba(16, 185, 129, 0.1)', color: 'var(--accent-green)', border: '1px solid var(--accent-green)', padding: '0.4rem 1rem', borderRadius: '8px', fontSize: '0.85rem' }}>
+                      {isEn ? '+ Add Stock' : '+ إضافة سهم'}
+                   </button>
+                </div>
+                
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+                   {state.valueStocks.map((stock, i) => (
+                      <div key={stock.id} className="glass-panel hover-glow" style={{ padding: '1.5rem', borderLeft: isEn ? 'none' : '4px solid var(--accent-orange)', borderRight: isEn ? '4px solid var(--accent-orange)' : 'none', position: 'relative' }}>
+                         {state.valueStocks.length > 1 && (
+                           <button aria-label={isEn ? "Remove stock" : "حذف السهم"} onClick={() => handleRemoveStock('valueStocks', stock.id)} style={{ position: 'absolute', top: '10px', left: isEn ? 'auto' : '10px', right: isEn ? '10px' : 'auto', background: 'transparent', border: 'none', color: 'var(--accent-red)', cursor: 'pointer', fontSize: '1.2rem' }}>×</button>
+                         )}
+                         <div style={{ display: 'flex', gap: '1rem', marginBottom: '1rem' }}>
+                            <input className="input-field" placeholder={isEn ? "Ticker (AAPL)" : "الرمز (AAPL)"} value={stock.ticker} onChange={e => handleChange('valueStocks', stock.id, 'ticker', e.target.value)} onBlur={e => handleFetchData('valueStocks', stock.id, e.target.value)} style={{ flex: 1, textTransform: 'uppercase' }} />
+                            <input className="input-field" placeholder={isEn ? "Company Name" : "اسم الشركة"} value={stock.name} onChange={e => handleChange('valueStocks', stock.id, 'name', e.target.value)} style={{ flex: 2 }} />
+                         </div>
+                         
+                         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                           {metricsList.map(m => (
+                             <label key={m.key} style={{ display: 'flex', flexDirection: 'column', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+                                <span className="tooltip-container" style={{ alignSelf: 'flex-start', marginBottom: '0.3rem' }}>
+                                  {m.label}
+                                <span className="tooltip-text">{m.desc}</span>
+                                </span>
+                                <input type="number" min="0" className="input-field" style={{ padding: '0.5rem', textAlign: isEn ? 'left' : 'right' }} value={stock[m.key] === 0 ? '' : stock[m.key]} onChange={e => handleChange('valueStocks', stock.id, m.key, e.target.value)} />
+                             </label>
+                           ))}
+                         </div>
+                      </div>
+                   ))}
+                </div>
+             </div>
 
-        {/* GRIDS */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '2rem' }}>
-           
-           {/* VALUE STOCKS */}
-           <div>
-              <div style={{ paddingBottom: '0.5rem', marginBottom: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexDirection: isEn ? 'row' : 'row' }}>
-                 <div style={{ textAlign: isEn ? 'left' : 'right' }}>
-                   <h3 style={{ margin: 0, color: 'var(--accent-green)', display: 'inline-flex', alignItems: 'center', gap: '0.5rem', borderBottom: '3px solid var(--accent-green)', paddingBottom: '0.25rem' }}>
-                     <ShieldCheck size={24} /> {isEn ? 'Value Investing' : 'مدرسة القيمة (Value Investing)'}
-                   </h3>
-                   <p style={{ margin: 0, marginTop: '0.5rem', color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
-                     {isEn ? 'Cheap stocks, low multiples, steady dividends.' : 'أسهم رخيصة، مكررات منخفضة، وتوزيعات أرباح ثابتة.'}
-                   </p>
-                 </div>
-                 <button className="btn" onClick={() => handleAddStock('valueStocks')} style={{ background: 'rgba(16, 185, 129, 0.1)', color: 'var(--accent-green)', border: '1px solid var(--accent-green)', padding: '0.4rem 1rem', borderRadius: '8px', fontSize: '0.85rem' }}>
-                    {isEn ? '+ Add Stock' : '+ إضافة سهم'}
-                 </button>
-              </div>
-              
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-                 {state.valueStocks.map((stock, i) => (
-                    <div key={stock.id} className="glass-panel hover-glow" style={{ padding: '1.5rem', borderLeft: isEn ? 'none' : '4px solid var(--accent-orange)', borderRight: isEn ? '4px solid var(--accent-orange)' : 'none', position: 'relative' }}>
-                       {state.valueStocks.length > 1 && (
-                         <button aria-label={isEn ? "Remove stock" : "حذف السهم"} onClick={() => handleRemoveStock('valueStocks', stock.id)} style={{ position: 'absolute', top: '10px', left: isEn ? 'auto' : '10px', right: isEn ? '10px' : 'auto', background: 'transparent', border: 'none', color: 'var(--accent-red)', cursor: 'pointer', fontSize: '1.2rem' }}>×</button>
-                       )}
-                       <div style={{ display: 'flex', gap: '1rem', marginBottom: '1rem' }}>
-                          <input className="input-field" placeholder={isEn ? "Ticker (AAPL)" : "الرمز (AAPL)"} value={stock.ticker} onChange={e => handleChange('valueStocks', stock.id, 'ticker', e.target.value)} onBlur={e => handleFetchData('valueStocks', stock.id, e.target.value)} style={{ flex: 1, textTransform: 'uppercase' }} />
-                          <input className="input-field" placeholder={isEn ? "Company Name" : "اسم الشركة"} value={stock.name} onChange={e => handleChange('valueStocks', stock.id, 'name', e.target.value)} style={{ flex: 2 }} />
-                       </div>
-                       
-                       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-                         {metricsList.map(m => (
-                           <label key={m.key} style={{ display: 'flex', flexDirection: 'column', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-                              <span className="tooltip-container" style={{ alignSelf: 'flex-start', marginBottom: '0.3rem' }}>
-                                {m.label}
-                              <span className="tooltip-text">{m.desc}</span>
-                              </span>
-                              <input type="number" min="0" className="input-field" style={{ padding: '0.5rem', textAlign: isEn ? 'left' : 'right' }} value={stock[m.key] === 0 ? '' : stock[m.key]} onChange={e => handleChange('valueStocks', stock.id, m.key, e.target.value)} />
-                           </label>
-                         ))}
-                       </div>
-                    </div>
-                 ))}
-              </div>
-           </div>
+             {/* GROWTH STOCKS */}
+             <div>
+                <div style={{ paddingBottom: '0.5rem', marginBottom: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexDirection: isEn ? 'row' : 'row' }}>
+                   <div style={{ textAlign: isEn ? 'left' : 'right' }}>
+                     <h3 style={{ margin: 0, color: 'var(--accent-blue)', display: 'inline-flex', alignItems: 'center', gap: '0.5rem', borderBottom: '3px solid var(--accent-blue)', paddingBottom: '0.25rem' }}>
+                       <Rocket size={24} /> {isEn ? 'Growth Investing' : 'مدرسة النمو (Growth Investing)'}
+                     </h3>
+                     <p style={{ margin: 0, marginTop: '0.5rem', color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
+                       {isEn ? 'High growth, extreme multiples, higher risk.' : 'شركات تنمو بقوة، مكررات عالية جداً، ومخاطرة أعلى.'}
+                     </p>
+                   </div>
+                   <button className="btn" onClick={() => handleAddStock('growthStocks')} style={{ background: 'rgba(99, 179, 237, 0.1)', color: 'var(--accent-blue)', border: '1px solid var(--accent-blue)', padding: '0.4rem 1rem', borderRadius: '8px', fontSize: '0.85rem' }}>
+                      {isEn ? '+ Add Stock' : '+ إضافة سهم'}
+                   </button>
+                </div>
+                
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+                   {state.growthStocks.map((stock, i) => (
+                      <div key={stock.id} className="glass-panel hover-glow" style={{ padding: '1.5rem', borderLeft: isEn ? 'none' : '4px solid var(--accent-blue)', borderRight: isEn ? '4px solid var(--accent-blue)' : 'none', position: 'relative' }}>
+                         {state.growthStocks.length > 1 && (
+                           <button aria-label={isEn ? "Remove stock" : "حذف السهم"} onClick={() => handleRemoveStock('growthStocks', stock.id)} style={{ position: 'absolute', top: '10px', left: isEn ? 'auto' : '10px', right: isEn ? '10px' : 'auto', background: 'transparent', border: 'none', color: 'var(--accent-red)', cursor: 'pointer', fontSize: '1.2rem' }}>×</button>
+                         )}
+                         <div style={{ display: 'flex', gap: '1rem', marginBottom: '1rem' }}>
+                            <input className="input-field" placeholder={isEn ? "Ticker (TSLA)" : "الرمز (TSLA)"} value={stock.ticker} onChange={e => handleChange('growthStocks', stock.id, 'ticker', e.target.value)} onBlur={e => handleFetchData('growthStocks', stock.id, e.target.value)} style={{ flex: 1, textTransform: 'uppercase' }} />
+                            <input className="input-field" placeholder={isEn ? "Company Name" : "اسم الشركة"} value={stock.name} onChange={e => handleChange('growthStocks', stock.id, 'name', e.target.value)} style={{ flex: 2 }} />
+                         </div>
+                         
+                         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                           {metricsList.map(m => (
+                             <label key={m.key} style={{ display: 'flex', flexDirection: 'column', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+                                <span className="tooltip-container" style={{ alignSelf: 'flex-start', marginBottom: '0.3rem' }}>
+                                  {m.label}
+                                <span className="tooltip-text">{m.desc}</span>
+                                </span>
+                                <input type="number" min="0" className="input-field" style={{ padding: '0.5rem', textAlign: isEn ? 'left' : 'right' }} value={stock[m.key] === 0 ? '' : stock[m.key]} onChange={e => handleChange('growthStocks', stock.id, m.key, e.target.value)} />
+                             </label>
+                           ))}
+                         </div>
+                      </div>
+                   ))}
+                </div>
+             </div>
 
-           {/* GROWTH STOCKS */}
-           <div>
-              <div style={{ paddingBottom: '0.5rem', marginBottom: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexDirection: isEn ? 'row' : 'row' }}>
-                 <div style={{ textAlign: isEn ? 'left' : 'right' }}>
-                   <h3 style={{ margin: 0, color: 'var(--accent-blue)', display: 'inline-flex', alignItems: 'center', gap: '0.5rem', borderBottom: '3px solid var(--accent-blue)', paddingBottom: '0.25rem' }}>
-                     <Rocket size={24} /> {isEn ? 'Growth Investing' : 'مدرسة النمو (Growth Investing)'}
-                   </h3>
-                   <p style={{ margin: 0, marginTop: '0.5rem', color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
-                     {isEn ? 'High growth, extreme multiples, higher risk.' : 'شركات تنمو بقوة، مكررات عالية جداً، ومخاطرة أعلى.'}
-                   </p>
-                 </div>
-                 <button className="btn" onClick={() => handleAddStock('growthStocks')} style={{ background: 'rgba(99, 179, 237, 0.1)', color: 'var(--accent-blue)', border: '1px solid var(--accent-blue)', padding: '0.4rem 1rem', borderRadius: '8px', fontSize: '0.85rem' }}>
-                    {isEn ? '+ Add Stock' : '+ إضافة سهم'}
-                 </button>
-              </div>
-              
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-                 {state.growthStocks.map((stock, i) => (
-                    <div key={stock.id} className="glass-panel hover-glow" style={{ padding: '1.5rem', borderLeft: isEn ? 'none' : '4px solid var(--accent-blue)', borderRight: isEn ? '4px solid var(--accent-blue)' : 'none', position: 'relative' }}>
-                       {state.growthStocks.length > 1 && (
-                         <button aria-label={isEn ? "Remove stock" : "حذف السهم"} onClick={() => handleRemoveStock('growthStocks', stock.id)} style={{ position: 'absolute', top: '10px', left: isEn ? 'auto' : '10px', right: isEn ? '10px' : 'auto', background: 'transparent', border: 'none', color: 'var(--accent-red)', cursor: 'pointer', fontSize: '1.2rem' }}>×</button>
-                       )}
-                       <div style={{ display: 'flex', gap: '1rem', marginBottom: '1rem' }}>
-                          <input className="input-field" placeholder={isEn ? "Ticker (TSLA)" : "الرمز (TSLA)"} value={stock.ticker} onChange={e => handleChange('growthStocks', stock.id, 'ticker', e.target.value)} onBlur={e => handleFetchData('growthStocks', stock.id, e.target.value)} style={{ flex: 1, textTransform: 'uppercase' }} />
-                          <input className="input-field" placeholder={isEn ? "Company Name" : "اسم الشركة"} value={stock.name} onChange={e => handleChange('growthStocks', stock.id, 'name', e.target.value)} style={{ flex: 2 }} />
-                       </div>
-                       
-                       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-                         {metricsList.map(m => (
-                           <label key={m.key} style={{ display: 'flex', flexDirection: 'column', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-                              <span className="tooltip-container" style={{ alignSelf: 'flex-start', marginBottom: '0.3rem' }}>
-                                {m.label}
-                              <span className="tooltip-text">{m.desc}</span>
-                              </span>
-                              <input type="number" min="0" className="input-field" style={{ padding: '0.5rem', textAlign: isEn ? 'left' : 'right' }} value={stock[m.key] === 0 ? '' : stock[m.key]} onChange={e => handleChange('growthStocks', stock.id, m.key, e.target.value)} />
-                           </label>
-                         ))}
-                       </div>
-                    </div>
-                 ))}
-              </div>
-           </div>
+          </div>
 
         </div>
-
       </div>
-    </div>
+    </ProPaywall>
   );
 }

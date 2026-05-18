@@ -31,15 +31,38 @@ import TimeMachine from '../exercises/Exercise26/TimeMachine';
 import DebtDestroyer from '../exercises/Exercise9/DebtDestroyer';
 import TickerHelp from '../exercises/BonusTools/TickerHelp';
 import WhatIfSimulator from '../exercises/Simulator/WhatIfSimulator';
+import AdvisorMarketplace from '../exercises/AdvisorMarketplace';
+import FinancialMarketplace from '../exercises/FinancialMarketplace';
 import Dashboard from './Dashboard';
 import SettingsProfile from '../SettingsProfile';
-import TerminalApp from '../BBTerminal/TerminalApp';
+const TerminalAppPlaceholder = () => {
+  const { lang } = useLanguage();
+  const isEn = lang === 'en';
+  return (
+    <div className="center-content animate-fade-in-up" style={{ textAlign: 'center', padding: '6rem 2rem', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+      <div style={{ marginBottom: '1rem', color: 'var(--text-muted)' }}><Terminal size={64} strokeWidth={1.5} /></div>
+      <h2 style={{ fontSize: '2.5rem', color: 'var(--text-primary)', marginBottom: '1rem', fontFamily: 'var(--font-display)' }}>
+        {isEn ? 'Pro Terminal' : 'منصة التداول'}
+      </h2>
+      <div style={{ display: 'inline-block', background: 'var(--accent-gold)', color: '#000', padding: '0.5rem 1rem', borderRadius: '100px', fontWeight: 'bold', fontSize: '1.2rem', marginBottom: '2rem' }}>
+        {isEn ? 'Coming Soon' : 'قريباً'}
+      </div>
+      <p style={{ color: 'var(--text-secondary)', maxWidth: '600px', margin: '0 auto', fontSize: '1.1rem', lineHeight: '1.6' }}>
+        {isEn ? 'We are currently upgrading our trading platform to provide you with the best tools and security. Stay tuned for the new release!' : 'نقوم حالياً بترقية منصة التداول لنوفر لكم أفضل الأدوات وأعلى مستويات الأمان. ترقبوا الإطلاق الجديد!'}
+      </p>
+    </div>
+  );
+};
+
 import { useLanguage } from '../../context/LanguageContext';
 import { useFinanceData } from '../../context/FinanceContext';
 import { useTheme } from '../../context/ThemeContext';
+import { useToast } from '../../context/ToastContext';
 import PageTransitionWrapper from '../ui/PageTransitionWrapper';
-
-import Tutorial from '../Tutorial';
+import ProTag from '../ui/ProTag';
+import OnboardingTour from '../ui/OnboardingTour';
+import HayatAICopilot from '../ui/HayatAICopilot';
+import HelpCenter from '../ui/HelpCenter';
 
 const NotFound = () => {
   const { lang } = useLanguage();
@@ -65,6 +88,7 @@ export default function MainLayout({ navMode, userName }) {
   const { t, lang } = useLanguage();
   const { financialData, privacyMode, togglePrivacyMode } = useFinanceData();
   const { theme, toggleTheme } = useTheme();
+  const { addToast } = useToast();
   const isEn = lang === 'en';
   const navigate = useNavigate();
   const location = useLocation();
@@ -110,6 +134,22 @@ export default function MainLayout({ navMode, userName }) {
     setCollapsedSections(prev => ({ ...prev, [section]: !prev[section] }));
   };
 
+  // Panic Shortcut
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      // Ignore if user is typing in an input or textarea
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'p') {
+        e.preventDefault();
+        togglePrivacyMode();
+      }
+    };
+    
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [togglePrivacyMode]);
+
   // Removed forced redirect to allow free navigation
 
   const core = [
@@ -141,14 +181,17 @@ export default function MainLayout({ navMode, userName }) {
   ];
 
   const topTools = [
-    { id: 400, path: '/terminal', title: isEn ? 'Pro Terminal (Soon)' : 'منصة التداول (قريباً)', component: <div className="center-content animate-fade-in-up" style={{ textAlign: 'center', padding: '6rem 2rem' }}><h2 style={{ fontSize: '2.5rem', color: 'var(--text-primary)', fontFamily: 'var(--font-display)' }}>{isEn ? 'Coming Soon' : 'قريباً'}</h2><p style={{ color: 'var(--text-secondary)', fontSize: '1.1rem' }}>{isEn ? 'The Pro Terminal is currently under construction.' : 'منصة التداول قيد التطوير حالياً.'}</p></div> },
+    { id: 400, path: '/terminal', title: isEn ? 'Pro Terminal (Soon)' : 'منصة التداول (قريباً)', component: <TerminalAppPlaceholder /> },
     { id: 300, path: '/what-if', title: isEn ? 'AI Lab' : 'المحاكي', component: <WhatIfSimulator /> },
-    { id: 200, path: '/tutorial', title: t('exTitles.tutorial'), component: <Tutorial /> },
+    { id: 500, path: '/advisors', title: isEn ? 'Advisors' : 'المستشارين', component: <AdvisorMarketplace /> },
+    { id: 200, path: '/help-center', title: isEn ? 'Help & Glossary' : 'المساعدة والمصطلحات', component: <HelpCenter /> },
     { id: 102, path: '/settings', title: t('exTitles.settings'), component: <SettingsProfile /> },
   ];
 
   const bonusTools = [
-    { id: 101, path: '/ticker-help', title: t('exTitles.bonus2'), component: <TickerHelp /> }
+    { id: 101, path: '/ticker-help', title: t('exTitles.bonus2'), component: <TickerHelp /> },
+    { id: 500, path: '/advisors', title: isEn ? 'Advisors' : 'المستشارين', component: <AdvisorMarketplace /> },
+    { id: 600, path: '/offers', title: isEn ? 'Exclusive Offers' : 'عروض حصرية', component: <FinancialMarketplace /> }
   ];
 
   const allPages = [...core, ...exercises, ...bonusTools, ...topTools];
@@ -186,9 +229,17 @@ export default function MainLayout({ navMode, userName }) {
   };
 
   // Helper for rendering NavLink with less boilerplate
-  const renderSidebarLink = (path, title, emoji, activeColor, activeBg, isSmall = false) => (
+  const renderSidebarLink = (path, title, emoji, activeColor, activeBg, isSmall = false, isPro = false) => (
     <NavLink
       to={path}
+      onClick={(e) => {
+        if (isPro) {
+          addToast(
+            isEn ? 'Pro features are temporarily free right now!' : 'ميزات المحترفين (PRO) مجانية ومتاحة لك حالياً!',
+            'success'
+          );
+        }
+      }}
       className={({ isActive }) => `sidebar-nav-item ${isActive ? 'active' : ''}`}
       aria-current={({ isActive }) => isActive ? 'page' : undefined}
       style={({ isActive }) => ({
@@ -215,8 +266,9 @@ export default function MainLayout({ navMode, userName }) {
             {emoji}
           </div>
           {!isSidebarCollapsed && (
-            <span style={{ fontSize: isSmall ? '0.85rem' : '0.95rem', fontWeight: isActive ? 'bold' : 'normal', flex: 1, textAlign: isEn ? 'left' : 'right', lineHeight: '1.4' }}>
+            <span style={{ fontSize: isSmall ? '0.85rem' : '0.95rem', fontWeight: isActive ? 'bold' : 'normal', flex: 1, textAlign: isEn ? 'left' : 'right', lineHeight: '1.4', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               {title}
+              {isPro && <ProTag />}
             </span>
           )}
         </>
@@ -259,11 +311,9 @@ export default function MainLayout({ navMode, userName }) {
             {(!collapsedSections.overview || isSidebarCollapsed) && (
               <>
                 {renderSidebarLink('/', t('exTitles.dash'), <LayoutDashboard size={18} />, 'var(--accent-dash)', 'rgba(183, 148, 244, 0.1)')}
-                {renderSidebarLink('/what-if', isEn ? 'AI What-If Lab' : 'مختبر القرارات (AI)', <FlaskConical size={18} />, 'var(--accent-blue)', 'rgba(56, 189, 248, 0.1)')}
-                <div style={{ opacity: 0.5, pointerEvents: 'none' }}>
-                  {renderSidebarLink('/terminal', isEn ? 'Pro Terminal (Soon)' : 'منصة التداول (قريباً)', <Terminal size={18} />, '#e69d00', 'rgba(230, 157, 0, 0.1)')}
-                </div>
-                {renderSidebarLink('/tutorial', t('exTitles.tutorial'), <BookOpen size={18} />, 'var(--accent-save)', 'rgba(62, 207, 142, 0.1)')}
+                {renderSidebarLink('/what-if', isEn ? 'AI What-If Lab' : 'مختبر القرارات (AI)', <FlaskConical size={18} />, 'var(--accent-blue)', 'rgba(56, 189, 248, 0.1)', false, true)}
+                {renderSidebarLink('/terminal', isEn ? 'Pro Terminal (Soon)' : 'منصة التداول (قريباً)', <Terminal size={18} />, '#e69d00', 'rgba(230, 157, 0, 0.1)', false, true)}
+                {renderSidebarLink('/help-center', isEn ? 'Help & Glossary' : 'المساعدة والمصطلحات', <BookOpen size={18} />, 'var(--accent-save)', 'rgba(62, 207, 142, 0.1)')}
               </>
             )}
 
@@ -279,7 +329,7 @@ export default function MainLayout({ navMode, userName }) {
 
             {renderSectionHeader('make', <><LineChart size={16} /> {isEn ? 'Make Money' : 'تنمية الأموال'}</>, 'var(--accent-make)')}
             {(!collapsedSections.make || isSidebarCollapsed) && exercises.filter(ex => [1, 18, 19, 20, 21, 23, 24, 26].includes(ex.id)).map(ex =>
-              <div key={ex.id}>{renderSidebarLink(ex.path, ex.title, getIconForId(ex.id), 'var(--accent-make)', 'rgba(246, 173, 85, 0.1)', true)}</div>
+              <div key={ex.id}>{renderSidebarLink(ex.path, ex.title, getIconForId(ex.id), 'var(--accent-make)', 'rgba(246, 173, 85, 0.1)', true, ex.id === 26)}</div>
             )}
 
             {renderSectionHeader('future', <><Target size={16} /> {isEn ? 'Future & Links' : 'الطموحات والروابط'}</>, 'var(--text-primary)')}
@@ -289,7 +339,7 @@ export default function MainLayout({ navMode, userName }) {
 
             {renderSectionHeader('bonus', <><Sparkles size={16} /> {t('bonusNav')}</>, 'var(--accent-gold)')}
             {(!collapsedSections.bonus || isSidebarCollapsed) && bonusTools.map((bt) =>
-              <div key={bt.id}>{renderSidebarLink(bt.path, bt.title, <Sparkles size={16} />, 'var(--accent-gold)', 'rgba(59, 130, 246, 0.1)')}</div>
+              <div key={bt.id}>{renderSidebarLink(bt.path, bt.title, <Sparkles size={16} />, 'var(--accent-gold)', 'rgba(59, 130, 246, 0.1)', false, bt.id === 600)}</div>
             )}
 
           </div>
@@ -394,6 +444,7 @@ export default function MainLayout({ navMode, userName }) {
         </button>
       </div>
 
+      <OnboardingTour />
     </div>
   );
 }

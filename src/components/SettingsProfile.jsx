@@ -3,8 +3,10 @@ import { useFinanceData } from '../context/FinanceContext';
 import { useLanguage } from '../context/LanguageContext';
 import { useToast } from '../context/ToastContext';
 import { useAuth } from '../context/AuthContext';
-import { Check, Save, FolderUp, RefreshCw } from 'lucide-react';
+import { useTheme } from '../context/ThemeContext';
+import { Check, Save, FolderUp, RefreshCw, Lock } from 'lucide-react';
 import { downloadCSVBackup } from '../utils/exportData';
+import ProTag from './ui/ProTag';
 const COUNTRIES_CURRENCIES = [
   { country_en: 'Kuwait', country_ar: 'الكويت', currency: 'dinars', sym: 'KWD' },
   { country_en: 'Saudi Arabia', country_ar: 'السعودية', currency: 'riyals', sym: 'SAR' },
@@ -23,6 +25,7 @@ export default function SettingsProfile() {
   const { lang } = useLanguage();
   const { addToast } = useToast();
   const { currentUser } = useAuth();
+  const { theme, setSpecificTheme } = useTheme();
   const isEn = lang === 'en';
   const [isFxLoading, setIsFxLoading] = useState(false);
 
@@ -48,7 +51,8 @@ export default function SettingsProfile() {
     ssTax: 0,
     otherTax: 0,
     hasTaxes: false,
-    isProfileComplete: false
+    isProfileComplete: false,
+    lockTimeout: 3
   };
 
   const p = financialData?.settings && financialData.settings.isProfileComplete !== undefined ? financialData.settings : defaultProfile;
@@ -59,7 +63,7 @@ export default function SettingsProfile() {
   });
 
   const setSettings = (field, val) => {
-    const numericFields = ['fxRate', 'age', 'retirementAge', 'investReturn', 'monthlyExpenses', 'lifeInsurance', 'dependents', 'fedTax', 'stateTax', 'ssTax', 'otherTax'];
+    const numericFields = ['fxRate', 'age', 'retirementAge', 'investReturn', 'monthlyExpenses', 'lifeInsurance', 'dependents', 'fedTax', 'stateTax', 'ssTax', 'otherTax', 'lockTimeout'];
     if (numericFields.includes(field) && typeof val === 'number') {
       val = Math.max(0, val);
     }
@@ -332,6 +336,40 @@ export default function SettingsProfile() {
                  </span>
                </label>
              </div>
+
+             <div style={{ marginTop: '1.5rem' }}>
+               <label className="form-label">{isEn ? 'Application Theme' : 'مظهر التطبيق'}</label>
+               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.5rem', marginTop: '0.5rem' }}>
+                 {[
+                   { id: 'dark', labelEn: 'Dark', labelAr: 'داكن' },
+                   { id: 'light', labelEn: 'Light', labelAr: 'فاتح' },
+                   { id: 'executive', labelEn: 'Executive', labelAr: 'متميز (برو)' }
+                 ].map(t => (
+                   <button
+                     key={t.id}
+                     onClick={() => setSpecificTheme(t.id)}
+                     style={{
+                       padding: '0.5rem', borderRadius: '8px', 
+                       border: theme === t.id ? '1px solid var(--accent-gold)' : '1px solid var(--border)',
+                       background: theme === t.id ? 'rgba(212, 175, 55, 0.1)' : 'var(--bg-input)', 
+                       color: 'var(--text-primary)',
+                       cursor: 'pointer', fontSize: '0.85rem'
+                     }}
+                     className="hover-effect"
+                   >
+                     {isEn ? t.labelEn : t.labelAr}
+                   </button>
+                 ))}
+               </div>
+             </div>
+
+             <div style={{ marginTop: '1.5rem' }}>
+                <label style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-secondary)', marginBottom: '0.25rem' }}>
+                  <span>{isEn ? 'Screen Lock Timeout (Minutes)' : 'مدة قفل الشاشة (بالدقائق)'}</span>
+                  <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{isEn ? '1 - 15' : '1 - 15'}</span>
+                </label>
+                <SliderWithTooltip min={1} max={15} value={form.lockTimeout || 3} onChange={v => setSettings('lockTimeout', v)} color="var(--accent-protect)" />
+             </div>
           </div>
 
           {/* Location & Currency */}
@@ -375,6 +413,27 @@ export default function SettingsProfile() {
                  <input className="input-field" type="number" min="0" step="0.01" value={form.fxRate || ''} disabled style={{ background: 'var(--glass-bg, #f1f5f9)', opacity: 0.7 }} />
                  {isFxLoading && <span style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)' }}>⏳</span>}
                </div>
+             </div>
+          </div>
+
+          {/* PRO FEATURES TEASER */}
+          <div className="glass-panel" style={{ padding: '1.5rem', border: '1px solid var(--accent-gold)' }}>
+             <h4 style={{ color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '1rem', borderBottom: '1px solid var(--border)', paddingBottom: '0.5rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+               {isEn ? 'Premium Features' : 'الميزات الإضافية'} <ProTag />
+             </h4>
+             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '1rem', background: 'var(--bg-input)', borderRadius: '12px', border: '1px solid var(--border)', marginBottom: '1rem', opacity: 0.7 }}>
+               <div>
+                 <div style={{ fontSize: '0.95rem', fontWeight: 'bold', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Lock size={14} color="var(--accent-gold)" /> {isEn ? 'Family Sync' : 'ربط حساب العائلة'}</div>
+                 <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{isEn ? 'Sync your Dashboard with your spouse in real-time.' : 'مزامنة لوحة القيادة الخاصة بك مع شريك حياتك في الوقت الفعلي.'}</div>
+               </div>
+               <button className="btn-secondary" disabled style={{ opacity: 0.5 }}>{isEn ? 'Upgrade' : 'ترقية'}</button>
+             </div>
+             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '1rem', background: 'var(--bg-input)', borderRadius: '12px', border: '1px solid var(--border)', opacity: 0.7 }}>
+               <div>
+                 <div style={{ fontSize: '0.95rem', fontWeight: 'bold', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Lock size={14} color="var(--accent-gold)" /> {isEn ? 'Live API Sync' : 'المزامنة الحية (API)'}</div>
+                 <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{isEn ? 'Auto-update your stocks and crypto from live markets.' : 'تحديث أسعار الأسهم والعملات المشفرة تلقائياً من السوق المباشر.'}</div>
+               </div>
+               <button className="btn-secondary" disabled style={{ opacity: 0.5 }}>{isEn ? 'Upgrade' : 'ترقية'}</button>
              </div>
           </div>
         </div>

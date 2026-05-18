@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../../context/LanguageContext';
 import { useFinanceData } from '../../../context/FinanceContext';
-import { formatCurrency, formatNum, formatPct } from '../../../utils/financeMath';
-import { Flame, Plus, Trash2, TrendingDown, Target, Save, CheckCircle } from 'lucide-react';
+import { formatCurrency, formatNum } from '../../../utils/financeMath';
+import { Flame, Plus, Trash2, TrendingDown, Target, Save, CheckCircle, ArrowRight, ArrowLeft } from 'lucide-react';
 import { useToast } from '../../../context/ToastContext';
 
 export default function DebtDestroyer() {
+  const navigate = useNavigate();
   const { lang } = useLanguage();
   const { financialData, updateFinancialData } = useFinanceData();
   const { addToast } = useToast();
@@ -97,6 +99,14 @@ export default function DebtDestroyer() {
 
   return (
     <div className="animate-fade-in-up screen-container" style={{ maxWidth: '1000px' }}>
+      
+      <div style={{ display: 'flex', justifyContent: 'flex-start', marginBottom: '-1rem', position: 'relative', zIndex: 50 }}>
+        <button onClick={() => navigate('/')} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', fontSize: '0.9rem', fontWeight: 'bold' }} className="hover-effect">
+          {isEn ? <ArrowLeft size={18} /> : <ArrowRight size={18} />}
+          {isEn ? 'Back to Dashboard' : 'العودة للداشبورد'}
+        </button>
+      </div>
+
       <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
         <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(239, 68, 68, 0.1)', color: 'var(--danger)', padding: '1rem', borderRadius: '50%', marginBottom: '1rem' }}>
           <Flame size={40} />

@@ -8,11 +8,14 @@ import AnimatedCounter from '../ui/AnimatedCounter';
 import { 
   Lock, Brain, Printer, PlusCircle, Scale, FlaskConical, Bot, Sparkles, 
   RefreshCcw, AlertTriangle, AlertCircle, Home, CreditCard, TrendingUp,
-  Trophy, Star, ThumbsUp, PartyPopper, Rocket, ClipboardList, Banknote, CheckCircle2, Target
+  Trophy, Star, ThumbsUp, PartyPopper, Rocket, ClipboardList, Banknote, CheckCircle2, Target, Info
 } from 'lucide-react';
 import AssetAllocationChart from '../ui/AssetAllocationChart';
 import HistoricalChart from '../ui/HistoricalChart';
 import GoalsWidget from '../ui/GoalsWidget';
+import ExportPdfButton from '../ui/ExportPdfButton';
+import GamificationWidget from '../ui/GamificationWidget';
+import AiInsightsTicker from '../ui/AiInsightsTicker';
 export default function Dashboard() {
   const { financialData, updateFinancialData } = useFinanceData();
   const { lang, t } = useLanguage();
@@ -25,21 +28,23 @@ export default function Dashboard() {
   const currency = settings.currencySymbol || '';
   const [showPopup, setShowPopup] = useState(true);
   const [showUSD, setShowUSD] = useState(false);
+  const [isHousehold, setIsHousehold] = useState(false);
   const fxRate = settings.fxRate || 1;
   
   // Income Statement logic
   const dInc = financialData?.incomeStatement?.income || {};
   const dExp = financialData?.incomeStatement?.expenses || {};
-  const mIncome = Object.values(dInc).reduce((a, b) => a + (Number(b)||0), 0);
-  const mExpenses = Object.values(dExp).reduce((a, b) => a + (Number(b)||0), 0);
+  const hhMult = isHousehold ? 2 : 1;
+  const mIncome = Object.values(dInc).reduce((a, b) => a + (Number(b)||0), 0) * hhMult;
+  const mExpenses = Object.values(dExp).reduce((a, b) => a + (Number(b)||0), 0) * hhMult;
   const mSavings = mIncome - mExpenses;
   const savRate = mIncome > 0 ? (mSavings / mIncome) * 100 : null;
 
   // Specific expenses
-  const cSum = (sec) => (financialData?.incomeStatement?.custom?.[sec] || []).reduce((s, i) => s + (Number(i.value) || 0), 0);
+  const cSum = (sec) => (financialData?.incomeStatement?.custom?.[sec] || []).reduce((s, i) => s + (Number(i.value) || 0), 0) * hhMult;
   
-  const houseExp = (dExp.rent||0) + (dExp.mortgage||0) + (dExp.utilities||0) + (dExp.water||0) + (dExp.cable||0) + (dExp.homeIns||0) + (dExp.propTax||0) + (dExp.homeMaint||0) + (dExp.furniture||0) + cSum('expHousing');
-  const debtExp = (dExp.carPmt||0) + (dExp.otherLoans||0) + (dExp.studentLoans||0) + (dExp.ccInterest||0) + (dExp.otherDebt||0) + cSum('expCar');
+  const houseExp = ((dExp.rent||0) + (dExp.mortgage||0) + (dExp.utilities||0) + (dExp.water||0) + (dExp.cable||0) + (dExp.homeIns||0) + (dExp.propTax||0) + (dExp.homeMaint||0) + (dExp.furniture||0)) * hhMult + cSum('expHousing');
+  const debtExp = ((dExp.carPmt||0) + (dExp.otherLoans||0) + (dExp.studentLoans||0) + (dExp.ccInterest||0) + (dExp.otherDebt||0)) * hhMult + cSum('expCar');
   const houseRatio = mIncome > 0 ? (houseExp / mIncome) * 100 : null;
   const debtRatio = mIncome > 0 ? (debtExp / mIncome) * 100 : null;
 
@@ -49,15 +54,15 @@ export default function Dashboard() {
   const liab = bs.liabilities || {};
   const foreignAssets = bs.foreignAssets || [];
   
-  const baseAssets = Object.values(assets).reduce((a, b) => a + (Number(b)||0), 0);
-  const totalForeign = foreignAssets.reduce((sum, fa) => sum + ((Number(fa.amount)||0) * (Number(fa.fxRate)||1)), 0);
+  const baseAssets = Object.values(assets).reduce((a, b) => a + (Number(b)||0), 0) * hhMult;
+  const totalForeign = foreignAssets.reduce((sum, fa) => sum + ((Number(fa.amount)||0) * (Number(fa.fxRate)||1)), 0) * hhMult;
   const totalAssets = baseAssets + totalForeign;
   
-  const totalLiab = Object.values(liab).reduce((a, b) => a + (Number(b)||0), 0);
+  const totalLiab = Object.values(liab).reduce((a, b) => a + (Number(b)||0), 0) * hhMult;
   const netWorth = totalAssets - totalLiab;
   const solvency = totalAssets > 0 ? (netWorth / totalAssets) * 100 : null;
   const dte = netWorth > 0 ? (totalLiab / netWorth) * 100 : null;
-  const liquid = (assets.checking||0) + (assets.savings||0) + (assets.cash||0);
+  const liquid = ((assets.checking||0) + (assets.savings||0) + (assets.cash||0) + (assets.money_market||0)) * hhMult;
   const efMonths = mExpenses > 0 ? liquid / mExpenses : null;
 
   // FI logic
@@ -186,6 +191,8 @@ export default function Dashboard() {
         </div>
       )}
 
+      {/* AI INSIGHTS TICKER */}
+      <AiInsightsTicker />
 
       {/* HEADER SECTION */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
@@ -207,11 +214,33 @@ export default function Dashboard() {
           <span style={{ display: 'flex', alignItems: 'center', color: 'var(--accent-make)' }}><Scale size={18} /></span>
           <span style={{ fontWeight: 'bold', fontSize: '0.9rem' }}>{isEn ? 'Update Balance' : 'تحديث الديون'}</span>
         </button>
-        <button onClick={() => navigate('/what-if')} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'var(--bg-card)', border: '1px solid var(--glass-border)', padding: '0.75rem 1.25rem', borderRadius: '100px', color: 'var(--text-primary)', cursor: 'pointer', transition: '0.2s', flexDirection: isEn ? 'row' : 'row-reverse', boxShadow: '0 2px 8px rgba(0,0,0,0.1)' }} onMouseOver={e => e.currentTarget.style.transform = 'translateY(-2px)'} onMouseOut={e => e.currentTarget.style.transform = 'translateY(0)'}>
-          <span style={{ display: 'flex', alignItems: 'center', color: 'var(--accent-blue)' }}><FlaskConical size={18} /></span>
-          <span style={{ fontWeight: 'bold', fontSize: '0.9rem' }}>{isEn ? 'Decision Lab' : 'مختبر القرارات'}</span>
+
+        <button onClick={() => navigate('/time-machine')} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'var(--bg-card)', border: '1px solid var(--glass-border)', padding: '0.75rem 1.25rem', borderRadius: '100px', color: 'var(--text-primary)', cursor: 'pointer', transition: '0.2s', flexDirection: isEn ? 'row' : 'row-reverse', boxShadow: '0 2px 8px rgba(0,0,0,0.1)' }} onMouseOver={e => e.currentTarget.style.transform = 'translateY(-2px)'} onMouseOut={e => e.currentTarget.style.transform = 'translateY(0)'}>
+          <span style={{ display: 'flex', alignItems: 'center', color: 'var(--accent-protect)' }}><RefreshCcw size={18} /></span>
+          <span style={{ fontWeight: 'bold', fontSize: '0.9rem' }}>{isEn ? 'Time Machine' : 'آلة الزمن'}</span>
         </button>
+        <button 
+          onClick={() => {
+            setIsHousehold(!isHousehold);
+            addToast(isHousehold ? (isEn ? 'Household mode disabled' : 'تم إيقاف وضع الأسرة') : (isEn ? 'Household mode active' : 'تم تفعيل وضع الأسرة المدمج'), 'success');
+          }} 
+          title={isEn ? 'Household mode doubles your income and expenses to simulate a joint family budget.' : 'يقوم وضع الأسرة بمضاعفة أرقامك المالية لمحاكاة ميزانية مشتركة مع شريك حياتك.'}
+          style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: isHousehold ? 'var(--accent-blue)' : 'var(--bg-card)', border: '1px solid var(--glass-border)', padding: '0.75rem 1.25rem', borderRadius: '100px', color: isHousehold ? '#fff' : 'var(--text-primary)', cursor: 'pointer', transition: '0.2s', flexDirection: isEn ? 'row' : 'row-reverse', boxShadow: '0 2px 8px rgba(0,0,0,0.1)' }} 
+          onMouseOver={e => e.currentTarget.style.transform = 'translateY(-2px)'} 
+          onMouseOut={e => e.currentTarget.style.transform = 'translateY(0)'}
+        >
+          <span style={{ display: 'flex', alignItems: 'center', color: isHousehold ? '#fff' : 'var(--accent-make)' }}><Home size={18} /></span>
+          <span style={{ fontWeight: 'bold', fontSize: '0.9rem' }}>{isEn ? 'Household Mode' : 'وضع الأسرة'}</span>
+        </button>
+        <ExportPdfButton />
       </div>
+
+      {isHousehold && (
+        <div className="animate-fade-in-up" style={{ padding: '0.75rem 1rem', background: 'rgba(56, 189, 248, 0.1)', border: '1px solid var(--accent-blue)', borderRadius: '8px', color: 'var(--text-secondary)', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: '-0.5rem', marginBottom: '1rem', flexDirection: isEn ? 'row' : 'row-reverse' }}>
+          <Info size={16} style={{ color: 'var(--accent-blue)', flexShrink: 0 }} />
+          <span>{isEn ? 'Household Mode is active: Your income and expenses are doubled to simulate a joint spousal budget and its effect on your net worth trajectory.' : 'وضع الأسرة مفعل: يتم الآن مضاعفة أرقام الدخل والمصروفات لمحاكاة ميزانية مشتركة مع شريك حياتك ورؤية تأثيرها المباشر على نمو ثروتك.'}</span>
+        </div>
+      )}
 
       {/* SURPLUS PREDICTION CARD (AI FEATURE) */}
       {mSavings > 0 && (
@@ -239,6 +268,9 @@ export default function Dashboard() {
            </button>
         </div>
       )}
+
+      {/* GAMIFICATION WIDGET */}
+      <GamificationWidget />
 
       {/* HERO ROW */}
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 320px) minmax(0, 1fr)', gap: '1.5rem' }}>
@@ -437,6 +469,8 @@ export default function Dashboard() {
         </div>
 
       </div>
+
+
 
     </div>
   );

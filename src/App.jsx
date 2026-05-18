@@ -10,11 +10,63 @@ import { useLanguage } from './context/LanguageContext';
 import { useTheme } from './context/ThemeContext';
 import { useAuth } from './context/AuthContext';
 import { useToast } from './context/ToastContext';
-import { Sun, Moon, Settings, Eye, EyeOff, Globe, Rocket, Sunrise, Sunset, Coffee, MoonStar } from 'lucide-react';
+import { Sun, Moon, Settings, Eye, EyeOff, Globe, Rocket, Sunrise, Sunset, Coffee, MoonStar, KeyRound } from 'lucide-react';
 import './index.css';
 
+const ForcePinSetup = ({ userName, updateUserPin, isEn }) => {
+  const [pin, setPin] = useState('');
+  const [error, setError] = useState('');
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!pin || pin.length !== 4 || !/^\d{4}$/.test(pin)) {
+      setError(isEn ? 'PIN must be exactly 4 digits' : 'الرمز السري يجب أن يتكون من 4 أرقام فقط');
+      return;
+    }
+    updateUserPin(userName, pin);
+  };
+
+  return (
+    <div style={{ position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(0,0,0,0.85)', backdropFilter: 'blur(10px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}>
+      <div className="glass-panel animate-fade-in-up" style={{ padding: '2.5rem', maxWidth: '400px', width: '100%', textAlign: 'center', background: 'var(--bg-card)' }}>
+        <div style={{ marginBottom: '1.5rem', display: 'flex', justifyContent: 'center' }}>
+          <div style={{ width: '60px', height: '60px', background: 'var(--accent-green)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff' }}>
+            <KeyRound size={30} />
+          </div>
+        </div>
+        <h2 style={{ marginBottom: '0.5rem', color: 'var(--text-primary)' }}>{isEn ? 'Set Your Security PIN' : 'قم بتعيين رمزك السري'}</h2>
+        <p style={{ color: 'var(--text-secondary)', marginBottom: '2rem', fontSize: '0.9rem' }}>
+          {isEn ? 'To secure your data, please set a 4-digit PIN for your profile.' : 'لحماية بياناتك، يرجى تعيين رمز سري مكون من 4 أرقام لملفك الشخصي.'}
+        </p>
+        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+          <div>
+            <input 
+              type="password" 
+              maxLength="4" 
+              inputMode="numeric"
+              pattern="[0-9]*"
+              autoFocus
+              value={pin} 
+              onChange={e => {
+                const val = e.target.value.replace(/\D/g, '').slice(0,4);
+                setPin(val);
+                setError('');
+              }}
+              style={{ width: '100%', padding: '1rem', textAlign: 'center', fontSize: '2rem', letterSpacing: '0.5em', background: 'var(--bg-input)', border: '2px solid var(--border)', borderRadius: '12px', color: 'var(--text-primary)' }}
+            />
+            {error && <div style={{ color: 'var(--danger)', marginTop: '0.5rem', fontSize: '0.85rem' }}>{error}</div>}
+          </div>
+          <button type="submit" className="btn btn-primary" style={{ padding: '1rem', fontSize: '1.1rem' }}>
+            {isEn ? 'Save PIN' : 'حفظ الرمز السري'}
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+};
+
 function App() {
-  const { currentUser, logout, register, login } = useAuth();
+  const { currentUser, logout, register, login, updateUserPin } = useAuth();
   const userName = currentUser?.name || '';
   const [navMode, setNavMode] = useLocalStorage(currentUser ? `finance_app_navMode_${currentUser.name}` : 'finance_app_navMode', null);
   const navigate = useNavigate();
@@ -77,10 +129,10 @@ function App() {
     window.location.reload();
   };
 
-  const handleRegistration = ({ name, email, isNew }) => {
+  const handleRegistration = ({ name, email, pin, isNew }) => {
     if (isNew) {
       try {
-        register({ name, email });
+        register({ name, email, pin });
         setNavMode('sidebar');
         setTimeout(() => {
           navigate('/settings');
@@ -93,10 +145,18 @@ function App() {
     }
   };
 
+  const isDemoUser = ['hamad (demo)', 'حمد (تجريبي)', 'demo user', 'guest', 'ضيف'].includes(userName?.toLowerCase()) || userName?.toLowerCase().includes('demo') || userName?.includes('تجريب');
+  const needsPinSetup = currentUser && (!currentUser.pin || currentUser.pin === '1234') && !isDemoUser;
+
   const renderContent = () => {
     if (!userName) return <Onboarding onComplete={handleRegistration} onDemoSelect={handleStartDemo} />;
     
-    return <MainLayout navMode={navMode || 'sidebar'} userName={userName} />;
+    return (
+      <>
+        {needsPinSetup && <ForcePinSetup userName={userName} updateUserPin={updateUserPin} isEn={isEn} />}
+        <MainLayout navMode={navMode || 'sidebar'} userName={userName} />
+      </>
+    );
   };
 
   // Smart Greeting Logic

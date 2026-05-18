@@ -17,7 +17,8 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
   const [step, setStep] = useState(0);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [errors, setErrors] = useState({ name: '', email: '' });
+  const [pin, setPin] = useState('');
+  const [errors, setErrors] = useState({ name: '', email: '', pin: '' });
   const [mode, setMode] = useState(users && users.length > 0 ? 'login' : 'register');
 
   const slides = [
@@ -47,7 +48,7 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
   const handleSubmit = (e) => {
     e.preventDefault();
     const nameRegex = /^[\p{L}\s]+$/u;
-    let newErrors = { name: '', email: '' };
+    let newErrors = { name: '', email: '', pin: '' };
     let hasError = false;
     
     if (!name.trim()) {
@@ -69,10 +70,15 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
       hasError = true;
     }
     
+    if (!pin || pin.trim().length !== 4 || !/^\d{4}$/.test(pin)) {
+      newErrors.pin = isEn ? 'PIN must be exactly 4 digits.' : 'الرمز السري يجب أن يتكون من 4 أرقام فقط.';
+      hasError = true;
+    }
+    
     setErrors(newErrors);
     
     if (!hasError) {
-      onComplete({ name: name.trim(), email: email.trim(), isNew: true });
+      onComplete({ name: name.trim(), email: email.trim(), pin: pin.trim(), isNew: true });
     }
   };
 
@@ -179,6 +185,32 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
                   style={{ width: '100%', fontSize: '0.95rem', padding: '0.8rem 1rem' }}
                 />
                 {errors.email && <p style={{ color: 'var(--accent-red)', fontSize: '0.875rem', marginTop: '0.5rem' }}>{errors.email}</p>}
+              </div>
+
+              <div style={{ textAlign: isEn ? 'left' : 'right' }}>
+                <label htmlFor="pin" style={{ display: 'block', marginBottom: '0.4rem', fontWeight: '500', color: 'var(--text-primary)', fontSize: '0.9rem' }}>
+                  {isEn ? "4-Digit Session PIN" : "رمز قفل الجلسة (4 أرقام)"}
+                </label>
+                <input
+                  id="pin"
+                  type="password"
+                  pattern="[0-9]*"
+                  inputMode="numeric"
+                  className="input-field"
+                  placeholder="****"
+                  value={pin}
+                  onChange={(e) => {
+                    const val = e.target.value.replace(/\D/g, '');
+                    if (val.length <= 4) {
+                      setPin(val);
+                      if(errors.pin) setErrors({...errors, pin: ''});
+                    }
+                  }}
+                  dir="ltr"
+                  maxLength={4}
+                  style={{ width: '100%', fontSize: '1.2rem', padding: '0.8rem 1rem', letterSpacing: '0.5rem', textAlign: 'center' }}
+                />
+                {errors.pin && <p style={{ color: 'var(--accent-red)', fontSize: '0.875rem', marginTop: '0.5rem' }}>{errors.pin}</p>}
               </div>
 
               <button type="submit" className="btn btn-primary" style={{ marginTop: '0.5rem', width: '100%', padding: '0.85rem', fontSize: '1.05rem', background: '#0f172a', color: '#fff' }}>

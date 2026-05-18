@@ -146,6 +146,68 @@
   --glass-shadow: 0px 1px 2px 0px rgba(0,0,0,0.1), 0px 1px 3px 1px rgba(0,0,0,0.05);
 }
 
+:root[data-theme='executive'] {
+  --md-sys-color-primary: #d4af37; /* Executive Gold */
+  --md-sys-color-on-primary: #000000;
+  --md-sys-color-primary-container: #4a3c10;
+  --md-sys-color-on-primary-container: #f9e596;
+  
+  --md-sys-color-secondary: #fef08a;
+  --md-sys-color-on-secondary: #000000;
+  --md-sys-color-secondary-container: #716018;
+  --md-sys-color-on-secondary-container: #fef08a;
+
+  --md-sys-color-error: #ef4444;
+  --md-sys-color-on-error: #ffffff;
+  
+  --md-sys-color-background: #0a0a0a; /* True Black */
+  --md-sys-color-on-background: #fdfdfd;
+  
+  --md-sys-color-surface: #0a0a0a;
+  --md-sys-color-surface-dim: #111111;
+  --md-sys-color-surface-container: #141414;
+  --md-sys-color-surface-container-high: #202020;
+  --md-sys-color-on-surface: #fdfdfd;
+  --md-sys-color-on-surface-variant: #a0a0a0;
+  
+  --md-sys-color-outline: #666666;
+  --md-sys-color-outline-variant: #333333;
+  
+  --bg-primary: var(--md-sys-color-background);
+  --bg-secondary: var(--md-sys-color-surface-container);
+  --bg-panel: var(--md-sys-color-surface-container);
+  --bg-input: var(--md-sys-color-surface-container-high);
+  
+  --text-primary: var(--md-sys-color-on-surface);
+  --text-secondary: var(--md-sys-color-on-surface-variant);
+  --text-muted: var(--md-sys-color-outline);
+  
+  --accent-gold: var(--md-sys-color-primary);
+  --accent-teal: #14b8a6;
+  --accent-green: var(--md-sys-color-primary); 
+  --accent-red: var(--md-sys-color-error);
+  --accent-blue: #3b82f6;
+  
+  --accent-save: var(--md-sys-color-primary);
+  --accent-protect: #737373; /* Sophisticated gray */
+  --accent-make: #eab308;
+  --accent-dash: #a8a29e;
+  
+  --save: var(--accent-save);
+  --protect: var(--accent-protect);
+  --make: var(--accent-make);
+  --dash: var(--accent-dash);
+  --danger: var(--accent-red);
+  
+  --bg-card: var(--md-sys-color-surface-container);
+  --bg-hover: var(--md-sys-color-surface-container-high);
+  --border: var(--md-sys-color-outline-variant);
+  
+  --glass-bg: rgba(20, 20, 20, 0.85);
+  --glass-border: rgba(212, 175, 55, 0.2); /* Gold tinted borders */
+  --glass-shadow: 0px 4px 20px rgba(0, 0, 0, 0.5);
+}
+
 
 * {
   box-sizing: border-box;

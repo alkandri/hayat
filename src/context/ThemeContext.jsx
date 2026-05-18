@@ -12,7 +12,7 @@ export const ThemeProvider = ({ children }) => {
 
   const toggleTheme = () => {
     setTheme(prev => {
-      const themes = ['light', 'dark'];
+      const themes = ['light', 'dark', 'executive'];
       const currentIndex = themes.indexOf(prev) !== -1 ? themes.indexOf(prev) : 1;
       const newTheme = themes[(currentIndex + 1) % themes.length];
       document.documentElement.setAttribute('data-theme', newTheme);
@@ -20,8 +20,13 @@ export const ThemeProvider = ({ children }) => {
     });
   };
 
+  const setSpecificTheme = (newTheme) => {
+    setTheme(newTheme);
+    document.documentElement.setAttribute('data-theme', newTheme);
+  };
+
   return (
-    <ThemeContext.Provider value={{ theme, toggleTheme }}>
+    <ThemeContext.Provider value={{ theme, toggleTheme, setSpecificTheme }}>
       {children}
     </ThemeContext.Provider>
   );

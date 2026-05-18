@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useFinanceData } from '../../../context/FinanceContext';
 import { useLanguage } from '../../../context/LanguageContext';
 import { useToast } from '../../../context/ToastContext';
@@ -9,7 +9,7 @@ import {
 import { formatCurrency, formatNum, formatPct } from '../../../utils/financeMath';
 
 export default function MakeMoney() {
-  const { financialData, updateExerciseData } = useFinanceData();
+  const { financialData } = useFinanceData();
   const { lang } = useLanguage();
   const { addToast } = useToast();
   const isEn = lang === 'en';
@@ -21,7 +21,6 @@ export default function MakeMoney() {
   const currentAge = settings.age || 30;
   const retireAge = settings.retirementAge || 60;
   const defReturn = settings.investReturn || 9.5;
-  const charityName = settings.charity || (isEn ? 'Direct Aid' : 'جمعية العون المباشر');
 
   const expSt = financialData?.incomeStatement?.expenses || {};
   const mExp = Object.values(expSt).reduce((s, v) => s + (Number(v)||0), 0) || (financialData?.exercise3?.totalExpenses) || 0;
@@ -40,8 +39,6 @@ export default function MakeMoney() {
   const [t1Args, setT1Args] = useState({ daily: 0, rate: 9.5, years: 40, couple: 1 });
   const [t2Args, setT2Args] = useState({ item: '', cost: 0, rate: 9, years: 7 });
   const [t3Args, setT3Args] = useState({ rate: 9.5, amount: 0 });
-  const [t4Args, setT4Args] = useState({ target: 0, rate: 9.5, years: 35 });
-  const [t5Args, setT5Args] = useState({ target: 0, rate: 15, years: 60, charity: charityName });
   const [t6Args, setT6Args] = useState({ rent: 0, rate: 8, years: 30 });
 
   // COMPOUND STATES
@@ -59,19 +56,12 @@ export default function MakeMoney() {
   const [rArgs, setRArgs] = useState({ monthlyNeed: 0, rate: defReturn, years: Math.max(10, retireAge - currentAge), tax: 0, current: 0, monthlySavings: Math.max(0, mSavings), inflation: 3 });
 
   // PORTFOLIO STATES
-  const [journal, setJournal] = useState(financialData?.portfolioJournal?.entries || []);
-  const [newTrade, setNewTrade] = useState({ date: new Date().toISOString().split('T')[0], ticker: '', type: 'BUY', shares: '', price: '' });
-
   // HELPERS
   const fvAnnuity = (pmt, rAnnual, years, freq) => {
     const r = rAnnual / 100 / freq; const n = years * freq;
     return r===0 ? pmt*n : pmt * (Math.pow(1+r, n) - 1) / r;
   };
   const fvLump = (pv, rAnnual, years) => pv * Math.pow(1 + rAnnual/100, years);
-  const pmtForFV = (fv, rAnnual, years, freq) => {
-    const r = rAnnual / 100 / freq; const n = years * freq;
-    return r===0 ? fv/n : fv * r / (Math.pow(1+r, n) - 1);
-  };
   const mortgagePayment = (loan, rAnnual, years) => {
     const r = rAnnual / 100 / 12; const n = years * 12;
     return r===0 ? loan/n : loan * r * Math.pow(1+r, n) / (Math.pow(1+r, n) - 1);
@@ -220,7 +210,6 @@ export default function MakeMoney() {
     const rawFV = fvPrin + fvContrib;
     const invested = ciArgs.principal + (ciArgs.monthly * 12 * ciArgs.years);
     const interest = rawFV - invested;
-    const afterTax = rawFV - (interest * ciArgs.tax);
 
     // 1. Cost of Waiting (1 Year and 10 Years)
     let fvDelayed1 = 0;

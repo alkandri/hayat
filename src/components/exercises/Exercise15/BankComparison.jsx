@@ -197,14 +197,35 @@ export default function BankComparison() {
           )}
         
         {safeBanks.length > 0 && (
-          <div style={{ marginTop: '2rem', background: 'rgba(56, 189, 248, 0.1)', padding: '2rem', borderRadius: '16px', border: '1px solid var(--accent-blue)', textAlign: 'center' }}>
-            <h3 style={{ color: 'var(--accent-blue)', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}><Target size={24} /> {isEn ? 'The Final Step' : 'الخطوة الأخيرة'}</h3>
-            <p style={{ color: 'var(--text-primary)', margin: 0, lineHeight: '1.6' }}>
-              {isEn 
-               ? "The bank offering the lowest hidden fees and the highest deposit interest is your winner. Open an account with them and transfer your core wealth!"
-               : "بعد تعبئة هذا الجدول، البنك الذي يقدم (أقل رسوم) + (أعلى نسبة توفير) + (تغطية تأمينية) هو الفائز. قم بفتح حساب لديهم وانقل أموالك الرئيسية فوراً لحمايتها!"}
-            </p>
-          </div>
+          <>
+            <div style={{ marginTop: '2rem', background: 'rgba(56, 189, 248, 0.1)', padding: '2rem', borderRadius: '16px', border: '1px solid var(--accent-blue)', textAlign: 'center' }}>
+              <h3 style={{ color: 'var(--accent-blue)', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}><Target size={24} /> {isEn ? 'The Final Step' : 'الخطوة الأخيرة'}</h3>
+              <p style={{ color: 'var(--text-primary)', margin: 0, lineHeight: '1.6' }}>
+                {isEn 
+                 ? "The bank offering the lowest hidden fees and the highest deposit interest is your winner. Open an account with them and transfer your core wealth!"
+                 : "بعد تعبئة هذا الجدول، البنك الذي يقدم (أقل رسوم) + (أعلى نسبة توفير) + (تغطية تأمينية) هو الفائز. قم بفتح حساب لديهم وانقل أموالك الرئيسية فوراً لحمايتها!"}
+              </p>
+            </div>
+            
+            {/* Affiliate CTA */}
+            <div className="glass-panel" style={{ marginTop: '2rem', padding: '2rem', textAlign: 'center', border: '1px solid var(--accent-gold)' }}>
+              <h4 style={{ color: 'var(--text-primary)', fontSize: '1.2rem', marginBottom: '1rem' }}>
+                {isEn ? 'Looking for international banking?' : 'تبحث عن بنك دولي وبطاقات بدون رسوم؟'}
+              </h4>
+              <p style={{ color: 'var(--text-secondary)', marginBottom: '1.5rem', fontSize: '0.95rem' }}>
+                {isEn 
+                  ? 'Open a multi-currency account with zero hidden fees and get premium cards today.' 
+                  : 'افتح حساب متعدد العملات بدون رسوم مخفية واحصل على بطاقات مميزة للسفر والتجارة.'}
+              </p>
+              <button 
+                className="btn btn-primary" 
+                style={{ background: 'var(--accent-gold)', color: '#000', fontWeight: 'bold' }}
+                onClick={() => window.open('https://example.com/affiliate-link', '_blank')}
+              >
+                {isEn ? 'Open Account Now (Partner)' : 'افتح حسابك الآن (شريك معتمد)'}
+              </button>
+            </div>
+          </>
         )}
       </div>
     </div>

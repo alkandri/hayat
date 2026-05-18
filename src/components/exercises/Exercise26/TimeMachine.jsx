@@ -1,11 +1,13 @@
 import React, { useState, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../../context/LanguageContext';
 import { useFinanceData } from '../../../context/FinanceContext';
 import { formatCurrency, formatNum } from '../../../utils/financeMath';
-import { Hourglass, TrendingUp, Sparkles, AlertCircle, Banknote, Clock, Percent } from 'lucide-react';
+import { Hourglass, TrendingUp, Sparkles, AlertCircle, Banknote, Clock, Percent, ArrowLeft, ArrowRight } from 'lucide-react';
 
 export default function TimeMachine() {
-  const { lang, t } = useLanguage();
+  const navigate = useNavigate();
+  const { lang } = useLanguage();
   const { financialData } = useFinanceData();
   const isEn = lang === 'en';
   
@@ -53,6 +55,13 @@ export default function TimeMachine() {
   return (
     <div className="animate-fade-in-up screen-container" style={{ maxWidth: '1200px' }}>
       
+      <div style={{ display: 'flex', justifyContent: 'flex-start', marginBottom: '-1rem', position: 'relative', zIndex: 50 }}>
+        <button onClick={() => navigate('/')} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', fontSize: '0.9rem', fontWeight: 'bold' }} className="hover-effect">
+          {isEn ? <ArrowLeft size={18} /> : <ArrowRight size={18} />}
+          {isEn ? 'Back to Dashboard' : 'العودة للداشبورد'}
+        </button>
+      </div>
+
       <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
         <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(56, 189, 248, 0.1)', color: 'var(--accent-blue)', padding: '1rem', borderRadius: '50%', marginBottom: '1rem' }}>
           <Hourglass size={40} />

@@ -11,11 +11,17 @@ export default function AssetAllocationChart() {
 
   const assets = financialData?.balanceSheet?.assets || {};
   
+  const customAssets = financialData?.balanceSheet?.customAssets || [];
+  const foreignAssets = financialData?.balanceSheet?.foreignAssets || [];
+  
+  const getCustomTotal = (cat) => customAssets.filter(c => c.category === cat || (!c.category && cat === 'personal')).reduce((sum, c) => sum + (Number(c.amount) || 0), 0);
+  const foreignInvestments = foreignAssets.reduce((sum, fa) => sum + ((Number(fa.amount) || 0) * (Number(fa.fxRate) || 1)), 0);
+
   // Categorize Assets
-  const cash = (assets.checking || 0) + (assets.savings || 0) + (assets.cash || 0);
-  const investments = (assets.brokerage || 0) + (assets.crypto || 0) + (assets.retirement || 0) + (assets.pension || 0);
-  const realEstate = (assets.primaryHome || 0) + (assets.rentalProp || 0) + (assets.reits || 0);
-  const other = (assets.vehicles || 0) + (assets.business || 0) + (assets.otherAssets || 0);
+  const cash = (assets.checking || 0) + (assets.savings || 0) + (assets.cash || 0) + (assets.money_market || 0) + getCustomTotal('liquid');
+  const investments = (assets.ret_acct || 0) + (assets.inv_acct || 0) + (assets.edu_sav || 0) + getCustomTotal('invest') + foreignInvestments;
+  const realEstate = (assets.home_val || 0) + (assets.rental_prop || 0) + getCustomTotal('real_estate');
+  const other = (assets.car_val || 0) + (assets.collectibles || 0) + (assets.owed_to_you || 0) + getCustomTotal('personal');
 
   const data = [
     { name: isEn ? 'Cash' : 'نقد', value: cash, color: '#34d399' },

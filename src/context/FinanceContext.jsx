@@ -27,7 +27,8 @@ export const EMPTY_DATA = {
       fedTax: 0,
       stateTax: 0,
       ssTax: 0,
-      otherTax: 0
+      otherTax: 0,
+      isProUser: false
     },
     exercise1: { dailyCoffeeCost: 0, yearsToSave: 40, expectedReturnRate: 9.5, ex2_item: '', ex2_cost: 0, ex2_years: 0, ex2_rate: 0 },
     exercise2: { incomeSources: [] },
