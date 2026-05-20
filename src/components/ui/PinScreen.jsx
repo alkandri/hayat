@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
 import { Lock, AlertCircle, RefreshCw } from 'lucide-react';
+import { hashPin } from '../../services/api';
 
 export default function PinScreen({ onUnlock }) {
   const { lang } = useLanguage();
@@ -12,32 +13,42 @@ export default function PinScreen({ onUnlock }) {
   const [forgotToast, setForgotToast] = useState(false);
   const [failedAttempts, setFailedAttempts] = useState(0);
   const [cooldownTime, setCooldownTime] = useState(0);
+  const inputRef = useRef(null);
 
   const CORRECT_PIN = currentUser?.pin || '1234';
+  const expectedLength = CORRECT_PIN.length === 64 ? 4 : CORRECT_PIN.length;
+
+  const isMatch = useCallback((entered) => {
+    if (CORRECT_PIN.length === 64) {
+      return hashPin(entered) === CORRECT_PIN;
+    }
+    return entered === CORRECT_PIN;
+  }, [CORRECT_PIN]);
+
   const isDemo = currentUser && (
-    ['hamad (demo)', 'حمد (تجريبي)', 'demo user', 'guest', 'ضيف'].includes(currentUser.name.toLowerCase()) || 
+    ['hamad (demo)', 'حمد (تجريبي)', 'demo user', 'guest', 'ضيف', 'user'].includes(currentUser.name.toLowerCase()) || 
     currentUser.name.toLowerCase().includes('demo') || 
     currentUser.name.includes('تجريب')
   );
 
-  const handleKeyPress = (num) => {
+  const handleKeyPress = useCallback((num) => {
     if (cooldownTime > 0) return;
-    if (pin.length < 4) {
+    if (pin.length < expectedLength) {
       setPin(prev => prev + num);
       setError(false);
     }
-  };
+  }, [cooldownTime, pin.length, expectedLength]);
 
-  const handleBackspace = () => {
+  const handleBackspace = useCallback(() => {
     if (cooldownTime > 0) return;
     setPin(prev => prev.slice(0, -1));
     setError(false);
-  };
+  }, [cooldownTime]);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = useCallback((e) => {
     e?.preventDefault();
     if (cooldownTime > 0) return;
-    if (pin === CORRECT_PIN) {
+    if (isMatch(pin)) {
       setFailedAttempts(0);
       onUnlock();
     } else {
@@ -50,42 +61,54 @@ export default function PinScreen({ onUnlock }) {
         setCooldownTime(30);
       }
     }
-  };
+  }, [cooldownTime, pin, isMatch, failedAttempts, onUnlock]);
 
+  // Keep hidden input focused for physical keyboard & mobile soft keyboard
+  useEffect(() => {
+    inputRef.current?.focus();
+    const interval = setInterval(() => {
+      if (document.activeElement !== inputRef.current) {
+        inputRef.current?.focus();
+      }
+    }, 1000);
+    return () => clearInterval(interval);
+  }, []);
+
+  // Listen to physical keyboard events
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (e.key >= '0' && e.key <= '9') {
-        handleKeyPress(e.key);
-      } else if (e.key === 'Backspace') {
+      if (e.key === 'Backspace') {
         handleBackspace();
-      } else if (e.key === 'Enter' && pin.length === 4) {
+      } else if (e.key === 'Enter' && pin.length === expectedLength) {
         handleSubmit();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [pin]);
+  }, [pin, expectedLength, handleBackspace, handleSubmit]);
 
-  // Auto-submit when 4 digits are entered
-  React.useEffect(() => {
-    if (pin.length === 4 && cooldownTime === 0) {
-      if (pin === CORRECT_PIN) {
+  // Auto-submit when correct length is entered
+  useEffect(() => {
+    if (pin.length === expectedLength && cooldownTime === 0) {
+      if (isMatch(pin)) {
         setFailedAttempts(0);
         setTimeout(onUnlock, 150);
       } else {
-        const newAttempts = failedAttempts + 1;
-        setFailedAttempts(newAttempts);
+        setFailedAttempts(prev => {
+          const newAttempts = prev + 1;
+          if (newAttempts >= 5) {
+            setCooldownTime(30);
+          }
+          return newAttempts;
+        });
         setTimeout(() => {
           setError(true);
           setPin('');
         }, 300);
-        
-        if (newAttempts >= 5) {
-          setCooldownTime(30);
-        }
       }
     }
-  }, [pin, cooldownTime, CORRECT_PIN, failedAttempts, onUnlock]);
+   
+  }, [pin, cooldownTime, expectedLength, isMatch, onUnlock]);
 
   // Cooldown timer
   useEffect(() => {
@@ -104,13 +127,42 @@ export default function PinScreen({ onUnlock }) {
     return () => clearInterval(timer);
   }, [cooldownTime]);
 
+  const handleContainerClick = () => {
+    inputRef.current?.focus();
+  };
+
   return (
-    <div style={{
-      position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
-      background: 'rgba(0, 0, 0, 0.85)', backdropFilter: 'blur(10px)',
-      display: 'flex', alignItems: 'center', justifyContent: 'center',
-      zIndex: 9999, color: 'var(--text-primary)'
-    }}>
+    <div 
+      onClick={handleContainerClick}
+      style={{
+        position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
+        background: 'rgba(0, 0, 0, 0.85)', backdropFilter: 'blur(10px)',
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        zIndex: 9999, color: 'var(--text-primary)'
+      }}
+    >
+      <input
+        ref={inputRef}
+        type="password"
+        value={pin}
+        onChange={(e) => {
+          const val = e.target.value.replace(/[^a-zA-Z0-9]/g, '');
+          if (val.length <= expectedLength) {
+            setPin(val);
+            setError(false);
+          }
+        }}
+        style={{
+          position: 'absolute',
+          opacity: 0,
+          pointerEvents: 'none',
+          width: '1px',
+          height: '1px',
+          border: 'none',
+          outline: 'none',
+          background: 'transparent'
+        }}
+      />
       <div className="glass-panel" style={{ padding: '3rem', textAlign: 'center', maxWidth: '400px', width: '90%' }}>
         <div style={{ background: 'var(--bg-input)', border: '1px solid var(--border)', width: '60px', height: '60px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1.5rem' }}>
           <Lock size={30} color="var(--accent-protect)" />
@@ -122,13 +174,13 @@ export default function PinScreen({ onUnlock }) {
           {cooldownTime > 0 
             ? (isEn ? `Too many attempts. Try again in ${cooldownTime}s.` : `محاولات كثيرة خاطئة. حاول مجدداً بعد ${cooldownTime} ثانية.`)
             : isDemo 
-              ? (isEn ? `Demo PIN: ${CORRECT_PIN}` : `الرمز التجريبي: ${CORRECT_PIN}`)
+              ? (isEn ? `Demo PIN: ${CORRECT_PIN.length === 64 ? '1234' : CORRECT_PIN}` : `الرمز التجريبي: ${CORRECT_PIN.length === 64 ? '1234' : CORRECT_PIN}`)
               : (isEn ? 'Enter your PIN to resume.' : 'أدخل الرمز السري للمتابعة.')
           }
         </p>
 
         <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem', marginBottom: '2rem' }}>
-          {[...Array(4)].map((_, i) => (
+          {[...Array(expectedLength)].map((_, i) => (
             <div key={i} style={{
               width: '15px', height: '15px', borderRadius: '50%',
               background: i < pin.length ? 'var(--accent-protect)' : 'var(--bg-input)',

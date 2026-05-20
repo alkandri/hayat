@@ -50,7 +50,7 @@ export default function MakeMoney() {
   const [feeArgs, setFeeArgs] = useState({ monthly: 0, rate: 9.5, mf: 2.5, etf: 0.09, years: 30 });
 
   // MORTGAGE STATES
-  const [mArgs, setMArgs] = useState({ price: 0, down: 0, rate: 5, term: 30, varRate: 8, income: (mIncome*12) });
+  const [mArgs, setMArgs] = useState({ price: "400000", down: "100000", rate: "5.0", term: "30", varRate: "8.0", income: String(mIncome*12) });
 
   // RETIREMENT STATES
   const [rArgs, setRArgs] = useState({ monthlyNeed: 0, rate: defReturn, years: Math.max(10, retireAge - currentAge), tax: 0, current: 0, monthlySavings: Math.max(0, mSavings), inflation: 3 });
@@ -353,8 +353,20 @@ export default function MakeMoney() {
             <div><div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>{isEn ? 'Progress' : 'نسبة الإنجاز'}</div><div style={{ fontSize: '1.25rem', fontWeight: 'bold', color: 'var(--accent-save)' }}>{formatPct(fiPct)}</div></div>
             <div><div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>{isEn ? 'Savings Rate' : 'معدل ادخارك'}</div><div style={{ fontSize: '1.25rem', fontWeight: 'bold', color: 'var(--text-primary)' }}>{mIncome>0 ? formatPct((mSavings/mIncome)*100) : '—'}</div></div>
           </div>
-          <div style={{ height: '8px', background: 'rgba(255,255,255,0.1)', borderRadius: '4px', overflow: 'hidden' }}>
-            <div style={{ height: '100%', width: `${fiPct}%`, background: 'var(--accent-save)', transition: '1s' }}></div>
+          <div style={{ 
+            height: '14px', 
+            background: 'rgba(0, 0, 0, 0.25)', 
+            borderRadius: '20px', 
+            overflow: 'hidden',
+            border: '1px solid rgba(255, 255, 255, 0.05)'
+          }}>
+            <div style={{ 
+              height: '100%', 
+              width: `${fiPct}%`, 
+              background: 'linear-gradient(90deg, var(--accent-save), #059669)', 
+              transition: 'width 1.5s cubic-bezier(0.4, 0, 0.2, 1)',
+              borderRadius: '20px'
+            }}></div>
           </div>
         </div>
 

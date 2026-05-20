@@ -9,7 +9,40 @@ export default function MobileBlocker() {
 
   useEffect(() => {
     const checkMobile = () => {
-      setIsMobile(window.innerWidth <= 768);
+      // 1. Standard viewport width check
+      if (window.innerWidth <= 768) {
+        setIsMobile(true);
+        return;
+      }
+
+      // 2. Standard mobile userAgent check
+      const isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobi/i.test(navigator.userAgent);
+      if (isMobileUA) {
+        setIsMobile(true);
+        return;
+      }
+
+      // 3. Desktop Mode Request detection (Fakes User-Agent but retains touch/screen specs)
+      const hasTouch = (navigator.maxTouchPoints && navigator.maxTouchPoints > 1) || 'ontouchstart' in window;
+      
+      // iPad/iPhone requesting desktop site on Safari (reports platform 'MacIntel' but has touch points)
+      const isiOSDesktopMode = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+
+      // Android requesting desktop site on Chrome/Firefox (reports platform 'Linux' but has touch screen and small mobile screen specs)
+      const isAndroidDesktopMode = (navigator.userAgent.includes('Linux') || (navigator.platform && navigator.platform.includes('Linux'))) && 
+                                   hasTouch && 
+                                   Math.min(screen.width, screen.height) <= 1024;
+
+      // General touch device with mobile/tablet physical screens (excluding Windows NT touch laptops)
+      const isSmallTouchDevice = hasTouch && 
+                                 Math.min(screen.width, screen.height) <= 1024 && 
+                                 !navigator.userAgent.includes('Windows NT');
+
+      if (isiOSDesktopMode || isAndroidDesktopMode || isSmallTouchDevice) {
+        setIsMobile(true);
+      } else {
+        setIsMobile(false);
+      }
     };
     
     // Check initially

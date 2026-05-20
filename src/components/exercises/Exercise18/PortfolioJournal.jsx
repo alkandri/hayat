@@ -388,7 +388,7 @@ export default function PortfolioJournal() {
                              {isHit ? '0%' : `${distancePct.toFixed(1)}%`}
                            </span>
                          </div>
-                         <div style={{ width: '100%', height: '8px', background: 'var(--bg-input)', borderRadius: '4px', overflow: 'hidden', boxShadow: 'inset 0 1px 3px rgba(0,0,0,0.2)' }}>
+                         <div style={{ width: '100%', height: '8px', background: 'var(--bg-input)', borderRadius: '4px', overflow: 'hidden' }}>
                            <div style={{ height: '100%', width: isHit ? '100%' : `${Math.max(0, 100 - distancePct)}%`, background: isHit ? 'var(--accent-save)' : 'linear-gradient(90deg, var(--accent-blue), var(--accent-make))', transition: 'width 0.5s ease' }}></div>
                          </div>
                          {!isHit && (

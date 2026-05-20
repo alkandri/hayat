@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import { useAuth } from './AuthContext';
+import { api } from '../services/api';
 
 const FinanceContext = createContext(null);
 
@@ -186,7 +187,7 @@ export const getEmptyData = (lang) => {
 
 export const getDemoData = (lang) => {
   const isEn = lang === 'en';
-  const name = isEn ? 'Demo User' : 'حمد (تجريبي)';
+  const name = isEn ? 'Demo User' : 'مستخدم تجريبي';
   return {
     ...DEMO_DATA,
     settings: {
@@ -196,9 +197,41 @@ export const getDemoData = (lang) => {
       charity: isEn ? 'Direct Aid' : 'جمعية العون المباشر'
     },
     exercise1: { ...DEMO_DATA.exercise1, ex2_item: isEn ? 'Land Cruiser' : 'سيارة Land Cruiser' },
-    exercise2: { incomeSources: [{ id: 1, name: isEn ? 'Base Salary' : 'الراتب الأساسي', amount: 3200, category: 'W-2', notes: isEn ? 'Fixed monthly salary' : 'راتب شهري ثابت' }] },
-    exercise3: { expenses: [{id: 1, name: isEn ? 'Rent' : 'إيجار السكن', amount: 800, category: 'Housing', type: 'Fixed'}, {id: 2, name: isEn ? 'Car Loan' : 'أقساط السيارة', amount: 250, category: 'Debt', type: 'Fixed'}, {id: 3, name: isEn ? 'Groceries' : 'مقاضي الجمعية', amount: 200, category: 'Food', type: 'Variable'}], totalIncome: 3200, totalExpenses: 1250 },
-    mentorship: { mentorName: isEn ? 'Warren Buffett' : 'وارن بافيت', tips: [{ id: 1, tip: isEn ? 'Rule No. 1: Never lose money.' : 'القاعدة الأولى: لا تخسر المال أبداً', action: isEn ? 'Build emergency fund' : 'وضع صندوق طوارئ' }, { id: 2, tip: '', action: '' }, { id: 3, tip: '', action: '' }, { id: 4, tip: '', action: '' }, { id: 5, tip: '', action: '' }] },
+    exercise2: { incomeSources: [
+      { id: 1, name: isEn ? 'Base Salary' : 'الراتب الأساسي', amount: 3200, category: 'W-2', notes: isEn ? 'Fixed monthly salary' : 'راتب شهري ثابت' },
+      { id: 2, name: isEn ? 'Rental Income' : 'إيراد عقار استثماري', amount: 450, category: 'Rental', notes: isEn ? 'Monthly rent' : 'إيجار شهري مستلم' },
+      { id: 3, name: isEn ? 'Freelance UI Design' : 'عمل حر - تصميم واجهات', amount: 350, category: 'Freelance', notes: isEn ? 'Side projects' : 'مشاريع جانبية' }
+    ]},
+    exercise3: { expenses: [
+      {id: 1, name: isEn ? 'Rent' : 'إيجار السكن', amount: 800, category: 'Housing', type: 'Fixed'},
+      {id: 2, name: isEn ? 'Car Loan' : 'أقساط السيارة', amount: 250, category: 'Debt', type: 'Fixed'},
+      {id: 3, name: isEn ? 'Groceries' : 'مقاضي الجمعية والمنزل', amount: 200, category: 'Food', type: 'Variable'},
+      {id: 4, name: isEn ? 'Dining & Coffee' : 'المطاعم والقهوة', amount: 150, category: 'Food', type: 'Variable'},
+      {id: 5, name: isEn ? 'Utilities & Internet' : 'الكهرباء والإنترنت', amount: 60, category: 'Utilities', type: 'Fixed'},
+      {id: 6, name: isEn ? 'Streaming Services' : 'اشتراكات ترفيهية', amount: 15, category: 'Entertainment', type: 'Fixed'},
+      {id: 7, name: isEn ? 'Kids Activities' : 'ألعاب وأنشطة الأطفال', amount: 80, category: 'Childcare', type: 'Variable'},
+      {id: 8, name: isEn ? 'Fuel & Car Maint.' : 'وقود وصيانة السيارة', amount: 40, category: 'Transportation', type: 'Variable'}
+    ], totalIncome: 4000, totalExpenses: 1595 },
+    incomeStatement: { 
+      income: { salary: 3200, rental: 450, freelance: 350, commissions: 0, jobOther1: 0, jobOther2: 0, dividends: 0, interest: 0, other1: 0, other2: 0 },
+      expenses: { rent: 800, carPmt: 250, groceries: 200, dining: 150, mobile: 30, internet: 30, streaming: 15, childAct: 80, gas: 40, fedTax: 0, stateTax: 0, ssTax: 0, hcTax: 0, otherTax: 0, carIns: 0, carMaint: 0, parking: 0, transit: 0, transportOther: 0, allowance: 0, babySupplies: 0, daycare: 0, childSupport: 0, giftsKids: 0, computer: 0, commOther: 0, otherLoans: 0, studentLoans: 0, ccInterest: 0, otherDebt: 0, booksEdu: 0, tuition: 0, otherEdu: 0, movies: 0, hobbies: 0, magazines: 0, coffee: 0, otherFood: 0, atmFees: 0, lateFees: 0, advisorFee: 0, otherFees: 0, donations: 0, gifts: 0, healthIns: 0, dentalIns: 0, doctor: 0, pharmacy: 0, gym: 0, lifeIns: 0, mortgage: 0, utilities: 0, water: 0, cable: 0, homeIns: 0, propTax: 0, homeMaint: 0, furniture: 0, haircut: 0, laundry: 0, spa: 0, petFood: 0, petVet: 0, clothing: 0, electronics: 0, apps: 0, sporting: 0, hotel: 0, flights: 0, travelActivities: 0, otherExp1: 0, otherExp2: 0 }
+    },
+    budget: {
+      current: { salary: 3200, bonus: 0, otherIncome: 800, rent: 800, utilities: 60, food: 350, entertainment: 150, debt: 250 },
+      target: { salary: 3200, bonus: 500, otherIncome: 800, rent: 800, entertainment: 100, debt: 0 }
+    },
+    mentorship: { mentorName: isEn ? 'Warren Buffett' : 'وارن بافيت', tips: [
+      { id: 1, tip: isEn ? 'Rule No. 1: Never lose money.' : 'القاعدة الأولى: لا تخسر المال أبداً', action: isEn ? 'Build emergency fund' : 'وضع صندوق طوارئ' },
+      { id: 2, tip: isEn ? 'Do not save what is left after spending, spend what is left after saving.' : 'La تدخر ما يتبقى بعد الإنفاق، بل أنفق ما يتبقى بعد الادخار.', action: isEn ? 'Automate savings' : 'أتمتة الادخار الشهري' },
+      { id: 3, tip: '', action: '' },
+      { id: 4, tip: '', action: '' },
+      { id: 5, tip: '', action: '' }
+    ]},
+    goals: [
+      { id: 'g1', name: isEn ? 'Emergency Fund' : 'صندوق الطوارئ', target: 10000, current: 8000, targetDate: '2025-12-01', icon: 'ShieldCheck', color: '#10b981' },
+      { id: 'g2', name: isEn ? 'House Downpayment' : 'دفعة مقدمة لبيت العمر', target: 50000, current: 15000, targetDate: '2028-06-01', icon: 'Home', color: '#3b82f6' },
+      { id: 'g3', name: isEn ? 'Kids Education Fund' : 'صندوق تعليم الأبناء', target: 20000, current: 4000, targetDate: '2032-09-01', icon: 'GraduationCap', color: '#8b5cf6' }
+    ],
     bankComparison: getEmptyData(lang).bankComparison
   };
 };
@@ -216,13 +249,66 @@ export const FinanceProvider = ({ children }) => {
       return 'en';
     }
   })();
-  const isDemoUser = currentUser && (currentUser.name === 'Hamad (Demo)' || currentUser.name === 'حمد (تجريبي)' || currentUser.name === 'Demo User');
-  const initialData = isDemoUser ? getDemoData(initialLang) : getEmptyData(initialLang);
+  const userName = currentUser?.name || '';
+  const initialData = getDemoData(initialLang);
   const storageKey = currentUser ? `finance_app_data_${currentUser.name}` : 'finance_app_data_guest';
 
-  // We use local storage to persist the user's financial inputs across sessions
-  const [financialData, setFinancialData] = useLocalStorage(storageKey, initialData);
+  const [financialData, setFinancialData] = useState(initialData);
+  const [isDataLoading, setIsDataLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+  
   const [privacyMode, setPrivacyMode] = useLocalStorage('finance_app_privacy', false);
+
+  // Load data asynchronously on mount or when user changes
+  useEffect(() => {
+    let mounted = true;
+    const loadData = async () => {
+      setIsDataLoading(true);
+      try {
+        const uName = currentUser ? currentUser.name : 'guest';
+        let data = await api.getFinancialData(uName);
+        
+        if (data === null) {
+          data = getDemoData(initialLang);
+          await api.saveFinancialData(uName, data);
+        } else {
+          const isDemo = uName && (['hamad (demo)', 'حمد (تجريبي)', 'demo user', 'guest', 'ضيف', 'user'].includes(uName.toLowerCase()) || uName.toLowerCase().includes('demo') || uName.includes('تجريب'));
+          if (isDemo) {
+            const dInc = data?.incomeStatement?.income || {};
+            const mIncome = Object.values(dInc).reduce((a, b) => a + (Number(b)||0), 0);
+            if (mIncome === 0) {
+              data = getDemoData(initialLang);
+              await api.saveFinancialData(uName, data);
+            }
+          }
+        }
+
+        if (mounted) {
+          setFinancialData(data || getDemoData(initialLang));
+        }
+      } catch (err) {
+        console.error('Failed to load financial data', err);
+      } finally {
+        if (mounted) setIsDataLoading(false);
+      }
+    };
+    loadData();
+    return () => { mounted = false; };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentUser]);
+
+  // Optimistic background save
+  const saveInBackground = async (newData) => {
+    setIsSaving(true);
+    try {
+      const userName = currentUser ? currentUser.name : 'guest';
+      await api.saveFinancialData(userName, newData);
+    } catch (err) {
+      console.error('Failed to save data', err);
+    } finally {
+      setIsSaving(false);
+    }
+  };
 
   const togglePrivacyMode = () => {
     setPrivacyMode(prev => {
@@ -240,17 +326,40 @@ export const FinanceProvider = ({ children }) => {
   }, [privacyMode]);
 
   const updateExerciseData = (exerciseKey, data) => {
-    setFinancialData((prev) => ({
-      ...prev,
-      [exerciseKey]: {
-        ...prev[exerciseKey],
-        ...data,
-      },
-    }));
+    setFinancialData((prev) => {
+      const newData = {
+        ...prev,
+        [exerciseKey]: {
+          ...prev[exerciseKey],
+          ...data,
+        },
+      };
+      saveInBackground(newData);
+      return newData;
+    });
+  };
+
+  const updateFinancialData = (key, data) => {
+    setFinancialData((prev) => {
+      const newData = {
+        ...prev,
+        [key]: data,
+      };
+      saveInBackground(newData);
+      return newData;
+    });
   };
 
   const clearFinancialData = () => {
-    setFinancialData(getEmptyData(initialLang));
+    const newData = getEmptyData(initialLang);
+    setFinancialData(newData);
+    saveInBackground(newData);
+  };
+
+  const loadDemoFinancialData = () => {
+    const newData = getDemoData(initialLang);
+    setFinancialData(newData);
+    saveInBackground(newData);
   };
 
   const exportData = () => {
@@ -281,7 +390,7 @@ export const FinanceProvider = ({ children }) => {
   };
 
   return (
-    <FinanceContext.Provider value={{ financialData, updateExerciseData, clearFinancialData, exportData, importData, privacyMode, togglePrivacyMode }}>
+    <FinanceContext.Provider value={{ financialData, isDataLoading, isSaving, updateExerciseData, updateFinancialData, clearFinancialData, loadDemoFinancialData, exportData, importData, privacyMode, togglePrivacyMode }}>
       {children}
     </FinanceContext.Provider>
   );

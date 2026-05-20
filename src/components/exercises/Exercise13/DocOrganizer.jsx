@@ -194,8 +194,21 @@ export default function DocOrganizer() {
                      </h3>
                      <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginRight: isEn ? '2rem' : 0, marginLeft: isEn ? 0 : '2rem' }}>
                         <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{progress.toFixed(0)}% {isEn ? 'Done' : 'إنجاز'}</span>
-                        <div style={{ width: '100px', height: '6px', background: 'var(--glass-bg)', borderRadius: '3px', overflow: 'hidden' }}>
-                          <div style={{ width: `${progress}%`, height: '100%', background: isComplete ? 'var(--accent-green)' : 'var(--accent-blue)', transition: 'width 0.5s ease' }}></div>
+                        <div style={{ 
+                          width: '100px', 
+                          height: '14px', 
+                          background: 'rgba(0, 0, 0, 0.25)', 
+                          borderRadius: '20px', 
+                          overflow: 'hidden',
+                          border: '1px solid rgba(255, 255, 255, 0.05)'
+                        }}>
+                          <div style={{ 
+                            width: `${progress}%`, 
+                            height: '100%', 
+                            background: isComplete ? 'linear-gradient(90deg, var(--accent-green), #059669)' : 'linear-gradient(90deg, var(--accent-blue), #2563eb)', 
+                            transition: 'width 0.5s ease',
+                            borderRadius: '20px'
+                          }}></div>
                         </div>
                      </div>
                    </div>

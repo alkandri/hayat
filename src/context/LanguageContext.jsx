@@ -101,7 +101,7 @@ export const LanguageProvider = ({ children }) => {
   }, [lang]);
 
   const toggleLanguage = () => {
-    setLang(prev => (prev === 'ar' ? 'en' : 'ar'));
+    setLang(lang === 'ar' ? 'en' : 'ar');
   };
 
   const t = (key) => {

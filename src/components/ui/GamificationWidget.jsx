@@ -1,100 +1,221 @@
 import React from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useFinanceData } from '../../context/FinanceContext';
-import { Trophy, Star, Target, ShieldCheck, Zap } from 'lucide-react';
+import { Trophy, Star, Target, ShieldCheck, Zap, Globe, Hourglass, Landmark, ShieldAlert } from 'lucide-react';
 
 export default function GamificationWidget() {
   const { lang } = useLanguage();
   const { financialData } = useFinanceData();
   const isEn = lang === 'en';
 
-  const mIncome = financialData?.incomeStatement?.monthlyIncome || 0;
-  const mExp = financialData?.incomeStatement?.monthlyExpenses || 0;
-  const totalAssets = financialData?.balanceSheet?.totalAssets || 0;
-  const totalLiab = financialData?.balanceSheet?.totalLiabilities || 0;
+  // Calculate calculations matching Dashboard.jsx
+  const dInc = financialData?.incomeStatement?.income || {};
+  const dExp = financialData?.incomeStatement?.expenses || {};
+  const mIncome = Object.values(dInc).reduce((a, b) => a + (Number(b)||0), 0);
+  const mExpenses = Object.values(dExp).reduce((a, b) => a + (Number(b)||0), 0);
+
+  const bs = financialData?.balanceSheet || {};
+  const assets = bs.assets || {};
+  const liab = bs.liabilities || {};
+  const settings = financialData?.settings || {};
+
+  const baseAssets = Object.values(assets).reduce((a, b) => a + (Number(b)||0), 0);
+  const totalLiab = Object.values(liab).reduce((a, b) => a + (Number(b)||0), 0);
+
+  // Check badges criteria
+  const badges = [
+    {
+      id: 'budget',
+      unlocked: mIncome > 0 && mExpenses > 0,
+      xp: 300,
+      icon: <Zap size={22} />,
+      title: isEn ? "Budget Builder" : "باني الميزانية",
+      desc: isEn ? "Log monthly income & expenses" : "تسجيل الدخل والمصروفات الشهرية"
+    },
+    {
+      id: 'wealth',
+      unlocked: baseAssets > 0,
+      xp: 300,
+      icon: <ShieldCheck size={22} />,
+      title: isEn ? "Wealth Tracker" : "متتبع الثروة",
+      desc: isEn ? "Populate your assets & net worth" : "إدخال الأصول وصافي الثروة"
+    },
+    {
+      id: 'debt',
+      unlocked: totalLiab === 0 && baseAssets > 0,
+      xp: 400,
+      icon: <Star size={22} />,
+      title: isEn ? "Debt Conqueror" : "هازم الديون",
+      desc: isEn ? "Maintain zero financial liabilities" : "الخلو التام من الديون والالتزامات"
+    },
+    {
+      id: 'investor',
+      unlocked: (Number(assets.stocks) > 0 || Number(assets.mutual_funds) > 0 || Number(assets.real_estate) > 0 || Number(assets.other_assets) > 0),
+      xp: 300,
+      icon: <Landmark size={22} />,
+      title: isEn ? "Smart Investor" : "المستثمر الذكي",
+      desc: isEn ? "Diversify assets in investment channels" : "تنويع الأصول في قنوات الاستثمار"
+    },
+    {
+      id: 'traveler',
+      unlocked: localStorage.getItem('hayat_simulated') === 'true',
+      xp: 200,
+      icon: <Hourglass size={22} />,
+      title: isEn ? "Time Traveler" : "مسافر عبر الزمن",
+      desc: isEn ? "Run a simulation in the AI What-If Lab" : "تشغيل محاكاة في مختبر القرارات"
+    },
+    {
+      id: 'guardian',
+      unlocked: (Number(bs.life_ins_payout) > 0 || Number(settings.lifeInsurance) > 0),
+      xp: 200,
+      icon: <Globe size={22} />,
+      title: isEn ? "Security Guardian" : "حارس الأمان المالي",
+      desc: isEn ? "Verify and log insurance coverage" : "تسجيل مبالغ التغطية التأمينية"
+    }
+  ];
+
+  // Calculate points & level
+  let points = badges.reduce((acc, curr) => acc + (curr.unlocked ? curr.xp : 0), 0);
   
-  // Calculate level based on filled data
   let level = 1;
-  let points = 0;
-  let nextLevel = 1000;
-  
-  if (mIncome > 0) {
-    level = 2;
-    points += 300;
-  }
-  if (mExp > 0) {
-    level = 3;
-    points += 300;
-  }
-  if (totalAssets > 0 || totalLiab > 0) {
-    level = 4;
-    points += 400;
-  }
-  
-  // Additional points for specific achievements
-  const isDebtFree = totalLiab === 0 && totalAssets > 0;
-  if (isDebtFree) points += 500;
-  
-  if (points >= 1000) level = 5;
   if (points >= 1500) level = 6;
-  
-  nextLevel = level * 500;
-  
-  const progress = Math.min(100, (points / nextLevel) * 100);
+  else if (points >= 1200) level = 5;
+  else if (points >= 900) level = 4;
+  else if (points >= 600) level = 3;
+  else if (points >= 300) level = 2;
+
+  const nextLevel = level === 6 ? 1700 : level * 300;
+  const prevLevel = (level - 1) * 300;
+  const progress = level === 6 
+    ? 100 
+    : Math.min(100, ((points - prevLevel) / (nextLevel - prevLevel)) * 100);
 
   const getLevelTitle = () => {
     switch(level) {
-      case 1: return isEn ? 'Novice Saver' : 'مبتدئ في الادخار';
+      case 1: return isEn ? 'Financial Novice' : 'مبتدئ مالي';
       case 2: return isEn ? 'Budget Builder' : 'باني الميزانية';
-      case 3: return isEn ? 'Cashflow Controller' : 'المتحكم بالتدفقات';
-      case 4: return isEn ? 'Wealth Tracker' : 'متتبع الثروة';
-      case 5: return isEn ? 'Financial Strategist' : 'مخطط مالي';
-      case 6: return isEn ? 'Master of Wealth' : 'سيد الثروة';
-      default: return isEn ? 'Financial Ninja' : 'نينجا مالي';
+      case 3: return isEn ? 'Wealth Tracker' : 'متتبع الثروة';
+      case 4: return isEn ? 'Capital Guard' : 'حامي رأس المال';
+      case 5: return isEn ? 'Strategic Planner' : 'المخطط الاستراتيجي';
+      case 6: return isEn ? 'Master of Wealth' : 'سيد الثروة والقمة الماليّة';
+      default: return isEn ? 'Financial Guru' : 'الخبير المالي المعتمد';
     }
   };
 
   return (
-    <div className="glass-panel animate-fade-in-up" style={{ padding: '1.5rem', marginBottom: '1.5rem', border: '1px solid var(--accent-gold)', background: 'linear-gradient(135deg, rgba(230,157,0,0.1), rgba(230,157,0,0.02))' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', flexDirection: isEn ? 'row' : 'row-reverse' }}>
+    <div 
+      data-tour="step-gamification"
+      className="glass-panel animate-fade-in-up" 
+      style={{ 
+        padding: '1.5rem', 
+        marginBottom: '1.5rem', 
+        border: '1px solid var(--accent-gold)', 
+        background: 'linear-gradient(135deg, rgba(230,157,0,0.1), rgba(230,157,0,0.02))' 
+      }}
+    >
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
         
-        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexDirection: isEn ? 'row' : 'row-reverse' }}>
-          <div style={{ 
-            width: '60px', height: '60px', borderRadius: '50%', background: 'var(--accent-gold)', 
-            display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#000',
-            boxShadow: '0 0 15px rgba(230,157,0,0.5)', border: '2px solid rgba(255,255,255,0.2)'
-          }}>
-            <Trophy size={28} />
-          </div>
-          <div style={{ textAlign: isEn ? 'left' : 'right' }}>
-            <h3 style={{ margin: 0, fontSize: '1.2rem', color: 'var(--accent-gold)', display: 'flex', alignItems: 'center', gap: '0.5rem', flexDirection: isEn ? 'row' : 'row-reverse' }}>
-              {isEn ? `Level ${level}: ${getLevelTitle()}` : `المستوى ${level}: ${getLevelTitle()}`}
-            </h3>
-            <p style={{ margin: '0.25rem 0 0 0', color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
-              {isEn ? `${points} / ${nextLevel} XP` : `${points} / ${nextLevel} نقطة`}
-            </p>
-          </div>
-        </div>
-
-        <div style={{ flex: 1, minWidth: '200px', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-            <span>{isEn ? 'Progress to next level' : 'التقدم للمستوى التالي'}</span>
-            <span>{Math.round(progress)}%</span>
-          </div>
-          <div style={{ height: '10px', background: 'rgba(0,0,0,0.2)', borderRadius: '10px', overflow: 'hidden' }}>
+        {/* Top Header Row */}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', flexDirection: isEn ? 'row' : 'row-reverse' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexDirection: isEn ? 'row' : 'row-reverse' }}>
             <div style={{ 
-              height: '100%', width: `${progress}%`, 
-              background: 'linear-gradient(90deg, var(--accent-gold), #ffc107)',
-              transition: 'width 1s ease-in-out'
-            }} />
+              width: '54px', height: '54px', borderRadius: '50%', background: 'var(--accent-gold)', 
+              display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#000',
+              boxShadow: '0 0 15px rgba(230,157,0,0.4)', border: '2px solid rgba(255,255,255,0.2)'
+            }}>
+              <Trophy size={26} />
+            </div>
+            <div style={{ textAlign: isEn ? 'left' : 'right' }}>
+              <h3 style={{ margin: 0, fontSize: '1.15rem', color: 'var(--accent-gold)', fontWeight: 'bold' }}>
+                {isEn ? `Level ${level}: ${getLevelTitle()}` : `المستوى ${level}: ${getLevelTitle()}`}
+              </h3>
+              <p style={{ margin: '0.2rem 0 0 0', color: 'var(--text-secondary)', fontSize: '0.85rem' }}>
+                {isEn ? `${points} / ${nextLevel} XP Points` : `${points} / ${nextLevel} نقطة خبرة`}
+              </p>
+            </div>
+          </div>
+
+          {/* Progress Bar */}
+          <div style={{ flex: 1, minWidth: '240px', display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: 'var(--text-muted)', flexDirection: isEn ? 'row' : 'row-reverse' }}>
+              <span>{isEn ? 'XP Progress to next level' : 'التقدم للمستوى التالي'}</span>
+              <span>{Math.round(progress)}%</span>
+            </div>
+            <div style={{ 
+              height: '12px', 
+              background: 'rgba(0, 0, 0, 0.25)', 
+              borderRadius: '20px', 
+              overflow: 'hidden',
+              border: '1px solid rgba(255, 255, 255, 0.05)'
+            }}>
+              <div style={{ 
+                height: '100%', 
+                width: `${progress}%`, 
+                background: 'linear-gradient(90deg, var(--accent-gold), #ffc107)',
+                transition: 'width 1s ease-in-out',
+                borderRadius: '20px'
+              }} />
+            </div>
           </div>
         </div>
 
-        <div style={{ display: 'flex', gap: '0.5rem' }}>
-          <div title={isEn ? "Income Logged" : "تم تسجيل الدخل"} style={{ color: mIncome > 0 ? 'var(--accent-gold)' : 'var(--text-muted)', opacity: mIncome > 0 ? 1 : 0.3 }}><Target size={24} /></div>
-          <div title={isEn ? "Expenses Logged" : "تم تسجيل المصروفات"} style={{ color: mExp > 0 ? 'var(--accent-gold)' : 'var(--text-muted)', opacity: mExp > 0 ? 1 : 0.3 }}><Zap size={24} /></div>
-          <div title={isEn ? "Assets/Liab Logged" : "تم تسجيل الميزانية"} style={{ color: (totalAssets > 0 || totalLiab > 0) ? 'var(--accent-gold)' : 'var(--text-muted)', opacity: (totalAssets > 0 || totalLiab > 0) ? 1 : 0.3 }}><ShieldCheck size={24} /></div>
-          <div title={isEn ? "Debt Free" : "بدون ديون"} style={{ color: isDebtFree ? 'var(--accent-gold)' : 'var(--text-muted)', opacity: isDebtFree ? 1 : 0.3 }}><Star size={24} /></div>
+        {/* Divider */}
+        <div style={{ borderTop: '1px solid rgba(255,255,255,0.05)' }}></div>
+
+        {/* Milestone Badges Grid */}
+        <div>
+          <h4 style={{ margin: '0 0 0.85rem 0', fontSize: '0.9rem', color: 'var(--text-secondary)', textAlign: isEn ? 'left' : 'right', fontWeight: 'bold' }}>
+            {isEn ? "Financial Milestones & Badges" : "أوسمتك وإنجازاتك المالية"}
+          </h4>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '0.75rem' }}>
+            {badges.map((badge) => (
+              <div 
+                key={badge.id}
+                title={`${badge.title}: ${badge.desc}`}
+                style={{
+                  background: badge.unlocked ? 'rgba(230,157,0,0.07)' : 'rgba(255,255,255,0.01)',
+                  border: badge.unlocked ? '1px solid var(--accent-gold)' : '1px solid var(--border)',
+                  borderRadius: '12px',
+                  padding: '0.75rem',
+                  textAlign: 'center',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  gap: '0.4rem',
+                  opacity: badge.unlocked ? 1 : 0.45,
+                  transition: 'all 0.3s ease'
+                }}
+              >
+                <div 
+                  style={{
+                    width: '40px',
+                    height: '40px',
+                    borderRadius: '50%',
+                    background: badge.unlocked ? 'var(--accent-gold)' : 'var(--bg-input)',
+                    color: badge.unlocked ? '#000' : 'var(--text-muted)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center'
+                  }}
+                >
+                  {badge.icon}
+                </div>
+                <div>
+                  <div style={{ fontSize: '0.85rem', fontWeight: 'bold', color: badge.unlocked ? 'var(--text-primary)' : 'var(--text-muted)' }}>
+                    {badge.title}
+                  </div>
+                  <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', marginTop: '0.1rem', lineHeight: 1.3 }}>
+                    {badge.desc}
+                  </div>
+                  {badge.unlocked && (
+                    <div style={{ fontSize: '0.65rem', fontWeight: 'bold', color: 'var(--accent-gold)', marginTop: '0.2rem' }}>
+                      +{badge.xp} XP
+                    </div>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
 
       </div>

@@ -7,13 +7,20 @@ import CommandPalette from './components/ui/CommandPalette';
 import MobileBlocker from './components/ui/MobileBlocker';
 import { useFinanceData, EMPTY_DATA, DEMO_DATA, getDemoData } from './context/FinanceContext';
 import { useLanguage } from './context/LanguageContext';
-import { useTheme } from './context/ThemeContext';
 import { useAuth } from './context/AuthContext';
 import { useToast } from './context/ToastContext';
-import { Sun, Moon, Settings, Eye, EyeOff, Globe, Rocket, Sunrise, Sunset, Coffee, MoonStar, KeyRound } from 'lucide-react';
+import { Globe, Rocket, Sunrise, Coffee, MoonStar, KeyRound, Loader2, MessageSquare } from 'lucide-react';
 import './index.css';
 
-const ForcePinSetup = ({ userName, updateUserPin, isEn }) => {
+const GlobalLoader = ({ isEn }) => (
+  <div style={{ position: 'fixed', inset: 0, zIndex: 99999, background: 'var(--bg-app)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: 'var(--text-primary)' }}>
+    <Loader2 size={48} className="animate-spin" style={{ color: 'var(--accent-green)', marginBottom: '1rem' }} />
+    <h2 style={{ fontFamily: 'var(--font-display)' }}>{isEn ? 'Connecting to Server...' : 'جاري الاتصال بالخادم...'}</h2>
+    <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginTop: '0.5rem' }}>{isEn ? 'Loading your financial profile' : 'جاري جلب ملفك المالي'}</p>
+  </div>
+);
+
+const ForcePinSetup = ({ userName, role, updateUserPin, isEn }) => {
   const [pin, setPin] = useState('');
   const [error, setError] = useState('');
 
@@ -21,6 +28,11 @@ const ForcePinSetup = ({ userName, updateUserPin, isEn }) => {
     e.preventDefault();
     if (!pin || pin.length !== 4 || !/^\d{4}$/.test(pin)) {
       setError(isEn ? 'PIN must be exactly 4 digits' : 'الرمز السري يجب أن يتكون من 4 أرقام فقط');
+      return;
+    }
+    const isStaff = ['superadmin', 'admin', 'employee'].includes(role);
+    if ((pin === '1234' || pin === '0000') && !isStaff) {
+      setError(isEn ? 'Please choose a more secure PIN' : 'الرجاء اختيار رمز سري أكثر أماناً (لا تستخدم 1234 أو 0000)');
       return;
     }
     updateUserPin(userName, pin);
@@ -66,7 +78,7 @@ const ForcePinSetup = ({ userName, updateUserPin, isEn }) => {
 };
 
 function App() {
-  const { currentUser, logout, register, login, updateUserPin } = useAuth();
+  const { currentUser, logout, register, login, updateUserPin, isAuthLoading } = useAuth();
   const userName = currentUser?.name || '';
   const [navMode, setNavMode] = useLocalStorage(currentUser ? `finance_app_navMode_${currentUser.name}` : 'finance_app_navMode', null);
   const navigate = useNavigate();
@@ -77,9 +89,8 @@ function App() {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [location.pathname]);
-  const { financialData, updateExerciseData, privacyMode, togglePrivacyMode } = useFinanceData();
+  const { isDataLoading } = useFinanceData();
   const { lang, toggleLanguage } = useLanguage();
-  const { theme, toggleTheme } = useTheme();
   const { addToast } = useToast();
   const isEn = lang === 'en';
   
@@ -109,17 +120,21 @@ function App() {
 
   const handleStartDemo = () => {
     const demoData = getDemoData(lang);
-    const demoName = lang === 'en' ? 'Hamad (Demo)' : 'حمد (تجريبي)';
+    const demoName = 'user';
     
     const existingUsersStr = window.localStorage.getItem('finance_app_users_list');
     let usersList = [];
-    try { usersList = existingUsersStr ? JSON.parse(existingUsersStr) : []; } catch(e) {}
-    if (!usersList.find(u => u.name === demoName)) {
-      usersList.push({ name: demoName, email: 'demo@financeos.com' });
-      window.localStorage.setItem('finance_app_users_list', JSON.stringify(usersList));
+    try { usersList = existingUsersStr ? JSON.parse(existingUsersStr) : []; } catch { usersList = []; }
+    const existingIdx = usersList.findIndex(u => u.name === demoName);
+    const demoUserObj = { name: demoName, email: 'user@hayat.com', pin: '1234', role: 'user', status: 'active', disabledModules: {} };
+    if (existingIdx === -1) {
+      usersList.push(demoUserObj);
+    } else {
+      usersList[existingIdx] = { ...usersList[existingIdx], pin: '1234', role: 'user' };
     }
+    window.localStorage.setItem('finance_app_users_list', JSON.stringify(usersList));
     
-    window.localStorage.setItem('finance_app_current_user', JSON.stringify({ name: demoName, email: 'demo@financeos.com' }));
+    window.localStorage.setItem('finance_app_current_user', JSON.stringify(demoUserObj));
     window.localStorage.setItem(`finance_app_data_${demoName}`, JSON.stringify(demoData));
     window.localStorage.setItem(`finance_app_navMode_${demoName}`, JSON.stringify('sidebar'));
     
@@ -129,31 +144,63 @@ function App() {
     window.location.reload();
   };
 
-  const handleRegistration = ({ name, email, pin, isNew }) => {
+  const handleRegistration = async ({ name, email, pin, role = 'user', adminKey, isNew }) => {
     if (isNew) {
       try {
-        register({ name, email, pin });
+        await register({ name, email, pin, role, adminKey });
         setNavMode('sidebar');
         setTimeout(() => {
-          navigate('/settings');
+          navigate(role !== 'user' ? '/control-panel' : '/settings');
         }, 100);
       } catch (e) {
         addToast(e.message, 'error');
       }
     } else {
-      login(name);
+      try {
+        const loggedUser = await login(name);
+        setNavMode('sidebar');
+        if (loggedUser && ['superadmin', 'admin', 'employee'].includes(loggedUser.role)) {
+          setTimeout(() => {
+            navigate('/control-panel');
+          }, 100);
+        }
+      } catch (e) {
+        addToast(e.message, 'error');
+      }
     }
   };
 
-  const isDemoUser = ['hamad (demo)', 'حمد (تجريبي)', 'demo user', 'guest', 'ضيف'].includes(userName?.toLowerCase()) || userName?.toLowerCase().includes('demo') || userName?.includes('تجريب');
-  const needsPinSetup = currentUser && (!currentUser.pin || currentUser.pin === '1234') && !isDemoUser;
+  const isDemoUser = ['hamad (demo)', 'حمد (تجريبي)', 'demo user', 'guest', 'ضيف', 'user'].includes(userName?.toLowerCase()) || userName?.toLowerCase().includes('demo') || userName?.includes('تجريب');
+  const isStaff = currentUser && ['superadmin', 'admin', 'employee'].includes(currentUser.role);
+  const needsPinSetup = currentUser && (!currentUser.pin || (currentUser.pin === '1234' && !isStaff)) && !isDemoUser && !isStaff;
 
   const renderContent = () => {
     if (!userName) return <Onboarding onComplete={handleRegistration} onDemoSelect={handleStartDemo} />;
     
+    if (currentUser?.status === 'suspended') {
+      return (
+        <div style={{ position: 'fixed', inset: 0, zIndex: 99999, background: 'rgba(20, 18, 24, 0.95)', backdropFilter: 'blur(15px)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: '#fff', padding: '2rem', textAlign: 'center' }}>
+          <div style={{ padding: '2rem', background: 'rgba(239, 68, 68, 0.1)', borderRadius: '50%', color: '#ef4444', marginBottom: '2rem', border: '1px solid rgba(239, 68, 68, 0.2)', boxShadow: '0 0 40px rgba(239, 68, 68, 0.2)' }}>
+            <Globe size={64} />
+          </div>
+          <h2 style={{ fontSize: '2rem', fontFamily: 'var(--font-display)', marginBottom: '1rem', color: '#ef4444' }}>
+            {lang === 'en' ? 'Account Suspended' : 'تم إيقاف الحساب'}
+          </h2>
+          <p style={{ color: '#94a3b8', maxWidth: '500px', fontSize: '1.1rem', lineHeight: '1.6', marginBottom: '2.5rem' }}>
+            {lang === 'en' 
+              ? 'Your profile has been suspended by the administration. If you believe this is an error, please contact support.' 
+              : 'تم إيقاف حسابك الشخصي من قِبل إدارة المنصة. إذا كنت تعتقد أن هذا الإجراء تم بالخطأ، يرجى التواصل مع الدعم الفني.'}
+          </p>
+          <button onClick={logout} className="btn" style={{ padding: '0.85rem 2rem', background: '#ef4444', color: '#fff', borderRadius: '12px', border: 'none', fontWeight: 'bold', fontSize: '1rem', cursor: 'pointer', transition: 'all 0.2s', boxShadow: '0 4px 15px rgba(239, 68, 68, 0.3)' }}>
+            {lang === 'en' ? 'Logout & Exit' : 'تسجيل الخروج والرجوع'}
+          </button>
+        </div>
+      );
+    }
+    
     return (
       <>
-        {needsPinSetup && <ForcePinSetup userName={userName} updateUserPin={updateUserPin} isEn={isEn} />}
+        {needsPinSetup && <ForcePinSetup userName={userName} role={currentUser?.role} updateUserPin={updateUserPin} isEn={isEn} />}
         <MainLayout navMode={navMode || 'sidebar'} userName={userName} />
       </>
     );
@@ -194,6 +241,10 @@ function App() {
     }
   };
 
+  if (isAuthLoading || (userName && isDataLoading)) {
+    return <GlobalLoader isEn={isEn} />;
+  }
+
   return (
     <div className="screen-container">
       <MobileBlocker />
@@ -205,12 +256,12 @@ function App() {
           marginBottom: '2rem',
           paddingBottom: '1rem',
           borderBottom: '1px solid var(--glass-border)',
-          flexDirection: lang === 'en' ? 'row-reverse' : 'row'
+          flexDirection: 'row'
         }}>
           <h2 style={{ fontSize: '1.25rem', color: 'var(--accent-green)' }}>
             {getSmartGreeting()}
           </h2>
-          <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexDirection: lang === 'en' ? 'row' : 'row-reverse' }}>
+          <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexDirection: 'row' }}>
             <button tabIndex="0" aria-label={lang === 'en' ? "Change Language" : "تغيير اللغة"} onClick={toggleLanguage} onKeyDown={(e) => { if(e.key === 'Enter') toggleLanguage(); }} className="btn btn-secondary" style={{ padding: '0.5rem 1rem', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '0.35rem', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer' }}>
               <div style={{ pointerEvents: 'none', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
                 {lang === 'ar' ? 'English' : 'العربية'} <Globe size={14} />

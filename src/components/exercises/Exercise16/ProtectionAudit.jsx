@@ -93,14 +93,22 @@ export default function ProtectionAudit() {
            <h3 style={{ margin: 0, marginBottom: '1rem', color: 'var(--text-primary)', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '0.5rem' }}>
               {isEn ? 'Shield Durability' : 'صلابة الدرع المالي'} {isAllDone && <PartyPopper size={24} />}
            </h3>
-           <div style={{ width: '100%', height: '12px', background: 'var(--glass-bg)', borderRadius: '6px', overflow: 'hidden' }}>
-              <div style={{ 
-                 width: `${(progress / 36) * 100}%`, 
-                 height: '100%', 
-                 background: isAllDone ? 'var(--accent-green)' : 'linear-gradient(90deg, var(--accent-orange), var(--accent-primary))',
-                 transition: 'width 0.6s cubic-bezier(0.4, 0, 0.2, 1)'
-              }}></div>
-           </div>
+            <div style={{ 
+               width: '100%', 
+               height: '14px', 
+               background: 'rgba(0, 0, 0, 0.25)', 
+               borderRadius: '20px', 
+               overflow: 'hidden',
+               border: '1px solid rgba(255, 255, 255, 0.05)'
+            }}>
+               <div style={{ 
+                  width: `${(progress / 36) * 100}%`, 
+                  height: '100%', 
+                  background: isAllDone ? 'linear-gradient(90deg, var(--accent-green), #059669)' : 'linear-gradient(90deg, var(--accent-orange), var(--accent-primary))',
+                  transition: 'width 0.6s cubic-bezier(0.4, 0, 0.2, 1)',
+                  borderRadius: '20px'
+               }}></div>
+            </div>
            <div style={{ marginTop: '0.5rem', fontWeight: 'bold', color: isAllDone ? 'var(--accent-green)' : 'var(--accent-primary)', fontSize: '1.2rem', direction: 'ltr' }}>
              {Math.round(progress)}% {isAllDone ? (isEn ? '(Fully Protected)' : '(الدرع المكتمل)') : (isEn ? '(of 36%)' : '(من أصل 36%)')}
            </div>

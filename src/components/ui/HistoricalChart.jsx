@@ -4,39 +4,64 @@ import { useFinanceData } from '../../context/FinanceContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { formatCurrency, formatNum } from '../../utils/financeMath';
 
-export default function HistoricalChart() {
-  const { financialData } = useFinanceData();
+const CustomTooltip = ({ active, payload, label, currencySymbol, isEn }) => {
+  if (active && payload && payload.length) {
+    return (
+      <div className="glass-panel" style={{ padding: '0.75rem', border: '1px solid var(--border)', fontSize: '0.85rem' }}>
+        <p style={{ color: 'var(--text-secondary)', fontWeight: 'bold', marginBottom: '0.25rem' }}>{label}</p>
+        <p style={{ color: 'var(--accent-protect)', direction: 'ltr' }}>
+          {isEn ? 'Net Worth: ' : 'الصافي: '}{formatCurrency(payload[0].value, currencySymbol)}
+        </p>
+        {payload[1] && (
+          <p style={{ color: 'var(--accent-save)', direction: 'ltr' }}>
+            {isEn ? 'Savings: ' : 'الادخار: '}{formatCurrency(payload[1].value, currencySymbol)}
+          </p>
+        )}
+      </div>
+    );
+  }
+  return null;
+};
+
+export default function HistoricalChart({ netWorth = 0, mSavings = 0 }) {
+  const { financialData, updateFinancialData } = useFinanceData();
   const { lang } = useLanguage();
   const isEn = lang === 'en';
 
   const history = financialData?.history || [];
 
+  const handleInitialize = () => {
+    const newHistory = [];
+    const d = new Date();
+    for (let i = 0; i < 12; i++) {
+      const monthStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      newHistory.push({
+        id: `sim_${i}`,
+        date: monthStr,
+        netWorth: netWorth + (mSavings * i),
+        savings: mSavings
+      });
+      d.setMonth(d.getMonth() + 1);
+    }
+    updateFinancialData('history', newHistory);
+  };
+
   if (history.length === 0) {
     return (
-      <div style={{ height: '300px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)' }}>
-        {isEn ? 'No historical data available. Save a snapshot to begin.' : 'لا توجد بيانات تاريخية. احفظ لقطة للبدء.'}
+      <div style={{ height: '300px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '1rem', color: 'var(--text-muted)' }}>
+        <p>{isEn ? 'No historical data available. Start your wealth trajectory!' : 'لا توجد بيانات تاريخية. ابدأ برسم مسار ثروتك المستقبلية!'}</p>
+        <button 
+           className="btn btn-primary" 
+           onClick={handleInitialize} 
+           style={{ padding: '0.75rem 1.5rem', background: 'var(--accent-protect)', color: '#fff', border: 'none', borderRadius: '100px', cursor: 'pointer', fontWeight: 'bold' }}
+        >
+          {isEn ? 'Initialize Base Projection' : 'تهيئة مسار الثروة المتوقع'}
+        </button>
       </div>
     );
   }
 
-  const CustomTooltip = ({ active, payload, label }) => {
-    if (active && payload && payload.length) {
-      return (
-        <div className="glass-panel" style={{ padding: '0.75rem', border: '1px solid var(--border)', fontSize: '0.85rem' }}>
-          <p style={{ color: 'var(--text-secondary)', fontWeight: 'bold', marginBottom: '0.25rem' }}>{label}</p>
-          <p style={{ color: 'var(--accent-protect)', direction: 'ltr' }}>
-            {isEn ? 'Net Worth: ' : 'الصافي: '}{formatCurrency(payload[0].value, financialData?.settings?.currencySymbol)}
-          </p>
-          {payload[1] && (
-            <p style={{ color: 'var(--accent-save)', direction: 'ltr' }}>
-              {isEn ? 'Savings: ' : 'الادخار: '}{formatCurrency(payload[1].value, financialData?.settings?.currencySymbol)}
-            </p>
-          )}
-        </div>
-      );
-    }
-    return null;
-  };
+
 
   return (
     <div style={{ width: '100%', height: '300px', minWidth: 0, minHeight: 300 }}>
@@ -59,7 +84,7 @@ export default function HistoricalChart() {
             tickLine={false} 
             tickFormatter={(val) => formatNum(val)}
           />
-          <Tooltip content={<CustomTooltip />} />
+          <Tooltip content={<CustomTooltip currencySymbol={financialData?.settings?.currencySymbol} isEn={isEn} />} />
           <Line 
             yAxisId="left"
             type="monotone" 

@@ -160,8 +160,24 @@ export default function RetirementPlanner() {
             <span>{isEn ? 'Progress toward retirement nest egg' : 'مدى اقترابك من عش التقاعد المستهدف'}</span>
             <span style={{ color: 'var(--accent-save)', fontWeight: 'bold' }}>{progress.toFixed(1)}%</span>
           </div>
-          <div style={{ height: '12px', background: 'var(--bg-secondary)', borderRadius: '6px', overflow: 'hidden' }}>
-            <div style={{ width: `${progress}%`, height: '100%', background: progress >= 100 ? 'var(--accent-save)' : progress >= 50 ? 'var(--accent-make)' : 'var(--accent-protect)', transition: 'width 0.6s ease' }}></div>
+          <div style={{ 
+            height: '14px', 
+            background: 'rgba(0, 0, 0, 0.25)', 
+            borderRadius: '20px', 
+            overflow: 'hidden',
+            border: '1px solid rgba(255, 255, 255, 0.05)'
+          }}>
+            <div style={{ 
+              width: `${progress}%`, 
+              height: '100%', 
+              background: progress >= 100 
+                ? 'linear-gradient(90deg, var(--accent-save), #059669)' 
+                : progress >= 50 
+                  ? 'linear-gradient(90deg, var(--accent-make), #d97706)' 
+                  : 'linear-gradient(90deg, var(--accent-protect), #2563eb)', 
+              transition: 'width 0.6s ease',
+              borderRadius: '20px'
+            }}></div>
           </div>
           <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.5rem' }}>
             {progress >= 100 ? (isEn ? <span style={{display: 'flex', alignItems: 'center', gap: '0.2rem'}}><CheckCircle2 size={14} /> You have already accumulated enough! Your current savings will cover the nest egg.</span> : <span style={{display: 'flex', alignItems: 'center', gap: '0.2rem'}}><CheckCircle2 size={14} /> أحسنت! مدخراتك الفائقة لوحدها قادرة على النمو لتغطيتك بلا أي تدخل إضافي!</span>) : (isEn ? `You need to save ${formatCurrency(monthly, '')}/month (${formatCurrency(daily, '')}/day) to reach your goal.` : `أنت بحاجة للإلتزام واقتطاع ${formatCurrency(monthly, '')}/شهرياً لتحقق خطتك للنجاه.`)}

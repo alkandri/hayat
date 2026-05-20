@@ -3,12 +3,13 @@ import { useNavigate } from 'react-router-dom';
 import { useFinanceData } from '../../context/FinanceContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useToast } from '../../context/ToastContext';
+import { useAuth } from '../../context/AuthContext';
 import { formatCurrency, formatPct, formatNum } from '../../utils/financeMath';
 import AnimatedCounter from '../ui/AnimatedCounter';
 import { 
   Lock, Brain, Printer, PlusCircle, Scale, FlaskConical, Bot, Sparkles, 
   RefreshCcw, AlertTriangle, AlertCircle, Home, CreditCard, TrendingUp,
-  Trophy, Star, ThumbsUp, PartyPopper, Rocket, ClipboardList, Banknote, CheckCircle2, Target, Info
+  Trophy, Star, ThumbsUp, PartyPopper, Rocket, ClipboardList, Banknote, CheckCircle2, Target, Info, MessageSquare
 } from 'lucide-react';
 import AssetAllocationChart from '../ui/AssetAllocationChart';
 import HistoricalChart from '../ui/HistoricalChart';
@@ -16,12 +17,28 @@ import GoalsWidget from '../ui/GoalsWidget';
 import ExportPdfButton from '../ui/ExportPdfButton';
 import GamificationWidget from '../ui/GamificationWidget';
 import AiInsightsTicker from '../ui/AiInsightsTicker';
+import RecommendationsWidget from '../ui/RecommendationsWidget';
+const RatioCard = ({ title, val, target, isBad = false, isNeutral = false, customVal = null, tooltipText }) => {
+  const vTxt = customVal !== null ? customVal : formatPct(val);
+  return (
+    <div title={tooltipText} style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: '12px 8px', textAlign: 'center', minHeight: '108px', display: 'flex', flexDirection: 'column', justifyContent: 'center', transition: 'transform 0.2s, box-shadow 0.2s', cursor: 'help' }}>
+      <div style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)', fontWeight: 'bold', marginBottom: '0.4rem', lineHeight: 1.3 }}>{title}</div>
+      <div style={{ fontSize: '1.45rem', fontWeight: 800, fontVariantNumeric: 'tabular-nums', direction: 'ltr', color: isNeutral ? 'var(--text-muted)' : isBad ? 'var(--danger)' : 'var(--text-primary)', marginBottom: '0.2rem' }}>{vTxt}</div>
+      <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', direction: 'ltr' }}>{target}</div>
+    </div>
+  );
+};
+
 export default function Dashboard() {
   const { financialData, updateFinancialData } = useFinanceData();
   const { lang, t } = useLanguage();
   const { addToast } = useToast();
+  const { currentUser } = useAuth();
   const navigate = useNavigate();
   const isEn = lang === 'en';
+
+  const uName = currentUser?.name || '';
+  const isDemoUser = ['hamad (demo)', 'حمد (تجريبي)', 'demo user', 'guest', 'ضيف', 'user'].includes(uName.toLowerCase()) || uName.toLowerCase().includes('demo') || uName.includes('تجريب');
 
   const settings = financialData?.settings || {};
   const currentAge = settings.age || 30;
@@ -98,7 +115,18 @@ export default function Dashboard() {
   }, [score]);
 
   const scoreColor = speedVal >= 800 ? 'var(--accent-save)' : speedVal >= 600 ? 'var(--accent-protect)' : speedVal >= 400 ? 'var(--accent-make)' : 'var(--danger)';
-  const needleAngle = -100 + ((speedVal / 1000) * 200);
+  const getNeedleAngle = (val) => {
+    if (val <= 250) {
+      return -90 + (val / 250) * 59.8;
+    } else if (val <= 500) {
+      return -30.2 + ((val - 250) / 250) * 30.2;
+    } else if (val <= 750) {
+      return 0 + ((val - 500) / 250) * 30.2;
+    } else {
+      return 30.2 + ((val - 750) / 250) * 59.8;
+    }
+  };
+  const needleAngle = getNeedleAngle(speedVal);
 
   const getGrade = (s) => {
     if (s >= 850) return { title: <span style={{display: 'flex', alignItems: 'center', gap: '0.3rem', justifyContent: 'center'}}><Trophy size={18} /> Outstanding</span>, arTitle: <span style={{display: 'flex', alignItems: 'center', gap: '0.3rem', justifyContent: 'center'}}><Trophy size={18} /> امتياز</span>, desc: isEn ? 'Elite saver. Your financial health is exceptional.' : 'وضع مالي فائق القوة والمثالية! استمر.' };
@@ -110,16 +138,7 @@ export default function Dashboard() {
   };
   const grade = getGrade(speedVal);
   
-  const RatioCard = ({ title, val, target, isBad = false, isNeutral = false, customVal = null, tooltipText }) => {
-    const vTxt = customVal !== null ? customVal : formatPct(val);
-    return (
-      <div title={tooltipText} style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: '16px', textAlign: 'center', height: '104px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-        <div style={{ fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)', fontWeight: 'bold', marginBottom: '0.5rem', lineHeight: 1.4 }}>{title}</div>
-        <div style={{ fontSize: '1.25rem', fontWeight: 800, fontVariantNumeric: 'tabular-nums', direction: 'ltr', color: isNeutral ? 'var(--text-muted)' : isBad ? 'var(--danger)' : 'var(--text-primary)' }}>{vTxt}</div>
-        <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)', marginTop: '0.25rem', fontFamily: 'var(--font-mono)', direction: 'ltr' }}>{target}</div>
-      </div>
-    );
-  };
+
 
   // Generate Insights
   const insights = [];
@@ -168,7 +187,7 @@ export default function Dashboard() {
   return (
     <div className="animate-fade-in-up dashboard-container" style={{ width: '100%', maxWidth: '1000px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '1.5rem', paddingBottom: '3rem', position: 'relative' }}>
       
-      {mIncome === 0 && showPopup && (
+      {!isDemoUser && mIncome === 0 && showPopup && (
         <div style={{
           position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 50,
           background: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -195,13 +214,34 @@ export default function Dashboard() {
       <AiInsightsTicker />
 
       {/* HEADER SECTION */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem', flexWrap: 'wrap', gap: '0.5rem' }}>
         <div>
            <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
              <Brain size={32} /> {isEn ? 'Command Center' : 'مركز القيادة (الداشبورد)'}
            </h2>
            <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>{isEn ? 'Your financial brain. Everything connects here.' : 'عقلك المالي، حيث تصب جميع الأرقام من كل الأقسام.'}</p>
         </div>
+        <button 
+          onClick={() => window.dispatchEvent(new CustomEvent('replay-tour'))} 
+          style={{ 
+            display: 'flex', 
+            alignItems: 'center', 
+            gap: '0.35rem', 
+            background: 'rgba(230, 157, 0, 0.08)', 
+            border: '1px solid var(--accent-gold)', 
+            color: 'var(--accent-gold)', 
+            borderRadius: '100px', 
+            padding: '0.5rem 1.1rem', 
+            fontSize: '0.8rem', 
+            cursor: 'pointer', 
+            transition: 'all 0.2s ease', 
+            fontWeight: 'bold' 
+          }}
+          onMouseOver={e => e.currentTarget.style.background = 'rgba(230, 157, 0, 0.15)'}
+          onMouseOut={e => e.currentTarget.style.background = 'rgba(230, 157, 0, 0.08)'}
+        >
+          <Trophy size={14} /> {isEn ? 'Replay Tour' : 'جولة إرشادية للموقع'}
+        </button>
       </div>
 
       {/* QUICK ACTIONS WIDGET */}
@@ -218,6 +258,10 @@ export default function Dashboard() {
         <button onClick={() => navigate('/time-machine')} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'var(--bg-card)', border: '1px solid var(--glass-border)', padding: '0.75rem 1.25rem', borderRadius: '100px', color: 'var(--text-primary)', cursor: 'pointer', transition: '0.2s', flexDirection: isEn ? 'row' : 'row-reverse', boxShadow: '0 2px 8px rgba(0,0,0,0.1)' }} onMouseOver={e => e.currentTarget.style.transform = 'translateY(-2px)'} onMouseOut={e => e.currentTarget.style.transform = 'translateY(0)'}>
           <span style={{ display: 'flex', alignItems: 'center', color: 'var(--accent-protect)' }}><RefreshCcw size={18} /></span>
           <span style={{ fontWeight: 'bold', fontSize: '0.9rem' }}>{isEn ? 'Time Machine' : 'آلة الزمن'}</span>
+        </button>
+        <button onClick={() => navigate('/contact-center')} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'var(--bg-card)', border: '1px solid var(--glass-border)', padding: '0.75rem 1.25rem', borderRadius: '100px', color: 'var(--text-primary)', cursor: 'pointer', transition: '0.2s', flexDirection: isEn ? 'row' : 'row-reverse', boxShadow: '0 2px 8px rgba(0,0,0,0.1)' }} onMouseOver={e => e.currentTarget.style.transform = 'translateY(-2px)'} onMouseOut={e => e.currentTarget.style.transform = 'translateY(0)'}>
+          <span style={{ display: 'flex', alignItems: 'center', color: 'var(--accent-green)' }}><MessageSquare size={18} /></span>
+          <span style={{ fontWeight: 'bold', fontSize: '0.9rem' }}>{isEn ? 'Support & AI' : 'الدعم والتواصل'}</span>
         </button>
         <button 
           onClick={() => {
@@ -269,6 +313,9 @@ export default function Dashboard() {
         </div>
       )}
 
+      {/* RECOMMENDATIONS WIDGET */}
+      <RecommendationsWidget metrics={{ savRate, debtRatio, efMonths, lifeInsRatio, solvency, totalLiab, totalAssets, netWorth }} />
+
       {/* GAMIFICATION WIDGET */}
       <GamificationWidget />
 
@@ -276,40 +323,64 @@ export default function Dashboard() {
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 320px) minmax(0, 1fr)', gap: '1.5rem' }}>
         
         {/* Speedometer */}
-          <div className="glass-panel" style={{ padding: '2rem 1.5rem', textAlign: 'center', position: 'relative', overflow: 'hidden', height: '100%', display: 'flex', flexDirection: 'column' }}>
+          <div data-tour="step-speedometer" className="glass-panel" style={{ padding: '2rem 1.5rem', textAlign: 'center', position: 'relative', overflow: 'hidden', height: '100%', display: 'flex', flexDirection: 'column' }}>
             <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '4px', background: 'linear-gradient(90deg, var(--danger), var(--make), var(--save), var(--dash))' }}></div>
             <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-muted)', fontWeight: 'bold', marginBottom: '1rem' }}>{isEn ? 'Financial Health Score' : 'مؤشر الصحة المالية'}</div>
             
-            <svg viewBox="0 0 280 160" style={{ width: '100%', maxWidth: '280px', margin: '0 auto', display: 'block' }}>
-              <path d="M 30 140 A 110 110 0 0 1 80 37" fill="none" stroke="var(--bg-input)" strokeWidth="18" strokeLinecap="round"/>
-              <path d="M 80 37 A 110 110 0 0 1 140 20" fill="none" stroke="var(--bg-input)" strokeWidth="18" strokeLinecap="round"/>
-              <path d="M 140 20 A 110 110 0 0 1 200 37" fill="none" stroke="var(--bg-input)" strokeWidth="18" strokeLinecap="round"/>
-              <path d="M 200 37 A 110 110 0 0 1 250 140" fill="none" stroke="var(--bg-input)" strokeWidth="18" strokeLinecap="round"/>
+             <svg viewBox="-20 -15 325 175" style={{ width: '100%', maxWidth: '310px', margin: '0 auto', display: 'block' }}>
+              <path d="M 30 140 A 110 110 0 0 1 80 37" fill="none" stroke="var(--bg-input)" strokeWidth="22" strokeLinecap="round"/>
+              <path d="M 80 37 A 110 110 0 0 1 140 20" fill="none" stroke="var(--bg-input)" strokeWidth="22" strokeLinecap="round"/>
+              <path d="M 140 20 A 110 110 0 0 1 200 37" fill="none" stroke="var(--bg-input)" strokeWidth="22" strokeLinecap="round"/>
+              <path d="M 200 37 A 110 110 0 0 1 250 140" fill="none" stroke="var(--bg-input)" strokeWidth="22" strokeLinecap="round"/>
               
-              <path d="M 30 140 A 110 110 0 0 1 80 37" fill="none" stroke="var(--danger)" strokeWidth="14" strokeLinecap="round" strokeDasharray={`${Math.max(0, Math.min(250, speedVal))/250 * 118} 1000`} style={{ transition: 'stroke-dasharray 1s ease' }} />
-              <path d="M 80 37 A 110 110 0 0 1 140 20" fill="none" stroke="var(--make)" strokeWidth="14" strokeLinecap="round" strokeDasharray={`${Math.max(0, Math.min(250, speedVal-250))/250 * 93} 1000`} style={{ transition: 'stroke-dasharray 1s ease 0.2s' }} />
-              <path d="M 140 20 A 110 110 0 0 1 200 37" fill="none" stroke="var(--protect)" strokeWidth="14" strokeLinecap="round" strokeDasharray={`${Math.max(0, Math.min(250, speedVal-500))/250 * 93} 1000`} style={{ transition: 'stroke-dasharray 1s ease 0.4s' }} />
-              <path d="M 200 37 A 110 110 0 0 1 250 140" fill="none" stroke="var(--save)" strokeWidth="14" strokeLinecap="round" strokeDasharray={`${Math.max(0, Math.min(250, speedVal-750))/250 * 118} 1000`} style={{ transition: 'stroke-dasharray 1s ease 0.6s' }} />
+              <path d="M 30 140 A 110 110 0 0 1 80 37" fill="none" stroke="var(--danger)" strokeWidth="22" strokeLinecap="round" strokeDasharray={`${Math.max(0, Math.min(250, speedVal))/250 * 120.4} 1000`} style={{ transition: 'stroke-dasharray 1s ease' }} />
+              <path d="M 80 37 A 110 110 0 0 1 140 20" fill="none" stroke="var(--make)" strokeWidth="22" strokeLinecap="round" strokeDasharray={`${Math.max(0, Math.min(250, speedVal-250))/250 * 63.2} 1000`} style={{ transition: 'stroke-dasharray 1s ease 0.2s' }} />
+              <path d="M 140 20 A 110 110 0 0 1 200 37" fill="none" stroke="var(--protect)" strokeWidth="22" strokeLinecap="round" strokeDasharray={`${Math.max(0, Math.min(250, speedVal-500))/250 * 63.2} 1000`} style={{ transition: 'stroke-dasharray 1s ease 0.4s' }} />
+              <path d="M 200 37 A 110 110 0 0 1 250 140" fill="none" stroke="var(--save)" strokeWidth="22" strokeLinecap="round" strokeDasharray={`${Math.max(0, Math.min(250, speedVal-750))/250 * 120.4} 1000`} style={{ transition: 'stroke-dasharray 1s ease 0.6s' }} />
 
-              <line x1="140" y1="140" x2="140" y2="40" stroke="#fff" strokeWidth="4" strokeLinecap="round" style={{ transition: 'transform 1.4s cubic-bezier(0.34, 1.56, 0.64, 1)', transformOrigin: '140px 140px', transform: `rotate(${needleAngle}deg)` }} />
-              <circle cx="140" cy="140" r="8" fill="var(--bg-card)" stroke="#fff" strokeWidth="2"/>
+              <line x1="140" y1="140" x2="140" y2="40" stroke="var(--text-primary)" strokeWidth="4" strokeLinecap="round" style={{ transition: 'transform 1.4s cubic-bezier(0.34, 1.56, 0.64, 1)', transformOrigin: '140px 140px', transform: `rotate(${needleAngle}deg)` }} />
+              <circle cx="140" cy="140" r="8" fill="var(--bg-card)" stroke="var(--text-primary)" strokeWidth="2"/>
               
-              <text x="12" y="145" fontFamily="var(--font-mono)" fontSize="12" fontWeight="bold" fill="var(--text-secondary)" textAnchor="middle">0</text>
-              <text x="50" y="45" fontFamily="var(--font-mono)" fontSize="12" fontWeight="bold" fill="var(--text-secondary)" textAnchor="middle">250</text>
-              <text x="140" y="12" fontFamily="var(--font-mono)" fontSize="12" fontWeight="bold" fill="var(--text-secondary)" textAnchor="middle">500</text>
-              <text x="230" y="45" fontFamily="var(--font-mono)" fontSize="12" fontWeight="bold" fill="var(--text-secondary)" textAnchor="middle">750</text>
-              <text x="268" y="145" fontFamily="var(--font-mono)" fontSize="12" fontWeight="bold" fill="var(--text-secondary)" textAnchor="middle">1000</text>
+              <text x="-5" y="144" fontFamily="var(--font-mono)" fontSize="12" fontWeight="bold" fill="var(--text-secondary)" textAnchor="middle">0</text>
+              <text x="36" y="32" fontFamily="var(--font-mono)" fontSize="12" fontWeight="bold" fill="var(--text-secondary)" textAnchor="middle">250</text>
+              <text x="140" y="-4" fontFamily="var(--font-mono)" fontSize="12" fontWeight="bold" fill="var(--text-secondary)" textAnchor="middle">500</text>
+              <text x="244" y="32" fontFamily="var(--font-mono)" fontSize="12" fontWeight="bold" fill="var(--text-secondary)" textAnchor="middle">750</text>
+              <text x="285" y="144" fontFamily="var(--font-mono)" fontSize="12" fontWeight="bold" fill="var(--text-secondary)" textAnchor="middle">1000</text>
             </svg>
 
             <div style={{ fontFamily: 'var(--font-display)', fontSize: '3.5rem', fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1, marginTop: '-0.5rem' }}>{score !== null ? formatNum(speedVal) : '—'}</div>
             <div style={{ fontSize: '1rem', fontWeight: 'bold', color: scoreColor, marginTop: '0.25rem' }}>{score !== null ? (isEn ? grade.title : grade.arTitle) : (isEn ? 'No Data Yet' : 'لا توجد بيانات')}</div>
+            
+            {score !== null && speedVal < 1000 && (
+              <div style={{
+                background: 'rgba(16,185,129,0.06)',
+                border: '1px dashed var(--accent-save)',
+                borderRadius: '8px',
+                padding: '0.4rem 0.6rem',
+                fontSize: '0.8rem',
+                color: 'var(--text-secondary)',
+                marginTop: '0.5rem',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.35rem',
+                justifyContent: 'center',
+                alignSelf: 'center'
+              }}>
+                <Sparkles size={14} style={{ color: 'var(--accent-gold)' }} />
+                <span>
+                  {isEn 
+                    ? `You need ${1000 - speedVal} more points to reach the summit!` 
+                    : `متبقي لك ${1000 - speedVal} نقطة لتصل إلى القمة (1000)`}
+                </span>
+              </div>
+            )}
             <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: 'auto', paddingTop: '1rem', lineHeight: 1.5 }}>
               {score !== null ? grade.desc : (isEn ? 'Complete the Income Statement and Balance Sheet to generate your score.' : 'يرجى إكمال قائمة الدخل والميزانية لصدور مؤشر صحتك.')}
             </div>
           </div>
 
         {/* Net Worth Hero */}
-          <div className="glass-panel" style={{ padding: '2rem', display: 'flex', flexDirection: 'column', position: 'relative', overflow: 'hidden', height: '100%' }}>
+          <div data-tour="step-networth" className="glass-panel" style={{ padding: '2rem', display: 'flex', flexDirection: 'column', position: 'relative', overflow: 'hidden', height: '100%' }}>
             <div style={{ position: 'absolute', top: 0, right: 0, width: '250px', height: '250px', background: 'radial-gradient(circle at top right, rgba(183,148,244,0.1), transparent 70%)', pointerEvents: 'none' }}></div>
             
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.5rem' }}>
@@ -336,26 +407,38 @@ export default function Dashboard() {
             
             <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap', marginTop: '1.5rem', flex: 1 }}>
               <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '1rem', textAlign: 'center', minWidth: '100px' }}>
-                <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>{isEn ? 'Total Assets' : 'إجمالي الأصول'}</div>
+                <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{isEn ? 'Total Assets' : 'إجمالي الأصول'}</div>
                 <AnimatedCounter value={showUSD ? totalAssets * fxRate : totalAssets} formatCurrencyFn={formatCurrency} currency={showUSD ? 'USD' : currency} isDanger={false} style={{ fontSize: '1.25rem', color: 'var(--protect)' }} />
               </div>
               <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.5rem', color: 'var(--text-muted)' }}>−</div>
               <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '1rem', textAlign: 'center', minWidth: '100px' }}>
-                <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>{isEn ? 'Total Liabilities' : 'إجمالي الالتزامات'}</div>
+                <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{isEn ? 'Total Liabilities' : 'إجمالي الالتزامات'}</div>
                 <AnimatedCounter value={showUSD ? totalLiab * fxRate : totalLiab} formatCurrencyFn={formatCurrency} currency={showUSD ? 'USD' : currency} isDanger={true} style={{ fontSize: '1.25rem' }} />
               </div>
             </div>
 
             {/* DEBT FREEDOM PROGRESS BAR (GAMIFICATION) */}
-            <div style={{ marginTop: 'auto', paddingTop: '1.5rem', background: 'rgba(255,255,255,0.02)', padding: '1rem', borderRadius: 'var(--radius)', border: '1px solid var(--glass-border)', boxShadow: '0 4px 6px rgba(0,0,0,0.05)' }}>
+            <div style={{ marginTop: '1.5rem', background: 'rgba(255,255,255,0.02)', padding: '1rem', borderRadius: 'var(--radius)', border: '1px solid var(--glass-border)', boxShadow: '0 4px 6px rgba(0,0,0,0.05)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem', fontSize: '0.85rem' }}>
                 <span style={{ color: 'var(--text-secondary)' }}>{isEn ? 'Debt Freedom' : 'مؤشر التحرر من الديون'}</span>
                 <span style={{ fontWeight: 'bold', color: totalLiab === 0 ? 'var(--save)' : 'var(--text-primary)' }}>
                   {totalAssets === 0 ? '0%' : formatPct(Math.max(0, 100 - (totalLiab / totalAssets * 100)))}
                 </span>
               </div>
-              <div style={{ height: '8px', background: 'rgba(255,255,255,0.05)', borderRadius: '10px', overflow: 'hidden', display: 'flex', boxShadow: 'inset 0 1px 3px rgba(0,0,0,0.2)' }}>
-                <div style={{ width: `${totalAssets === 0 ? 0 : Math.max(0, Math.min(100, 100 - (totalLiab / totalAssets * 100)))}%`, background: 'linear-gradient(90deg, #10b981, #059669)', transition: 'width 1.5s cubic-bezier(0.4, 0, 0.2, 1)' }}></div>
+              <div style={{ 
+                height: '14px', 
+                background: 'rgba(0, 0, 0, 0.25)', 
+                borderRadius: '20px', 
+                overflow: 'hidden', 
+                display: 'flex', 
+                border: '1px solid rgba(255, 255, 255, 0.05)'
+              }}>
+                <div style={{ 
+                  width: `${totalAssets === 0 ? 0 : Math.max(0, Math.min(100, 100 - (totalLiab / totalAssets * 100)))}%`, 
+                  background: 'linear-gradient(90deg, #10b981, #059669)', 
+                  transition: 'width 1.5s cubic-bezier(0.4, 0, 0.2, 1)',
+                  borderRadius: '20px'
+                }}></div>
               </div>
               {totalLiab === 0 && totalAssets > 0 ? (
                 <div style={{ fontSize: '0.8rem', color: 'var(--save)', marginTop: '0.75rem', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '0.3rem', fontWeight: 'bold' }}><PartyPopper size={16} /> {isEn ? 'You are completely debt-free!' : 'أنت متحرر مالياً من الديون بالكامل!'}</div>
@@ -368,15 +451,15 @@ export default function Dashboard() {
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1rem', marginTop: '1.5rem', borderTop: '1px solid var(--border)', paddingTop: '1.5rem' }}>
               <div>
-                <div style={{ fontSize: '0.65rem', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '0.2rem' }}>{isEn ? 'Solvency' : 'الملاءة'}</div>
+                <div style={{ fontSize: '0.78rem', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '0.2rem' }}>{isEn ? 'Solvency' : 'الملاءة'}</div>
                 <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.2rem', fontWeight: 'bold', color: 'var(--text-primary)' }}>{formatPct(solvency)}</div>
               </div>
               <div>
-                <div style={{ fontSize: '0.65rem', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '0.2rem' }}>{isEn ? 'Debt/Equity' : 'الدين للملكية'}</div>
+                <div style={{ fontSize: '0.78rem', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '0.2rem' }}>{isEn ? 'Debt/Equity' : 'الدين للملكية'}</div>
                 <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.2rem', fontWeight: 'bold', color: 'var(--text-primary)' }}>{formatPct(dte)}</div>
               </div>
               <div>
-                <div style={{ fontSize: '0.65rem', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '0.2rem' }}>{isEn ? 'Emergency' : 'الطوارئ'}</div>
+                <div style={{ fontSize: '0.78rem', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '0.2rem' }}>{isEn ? 'Emergency' : 'الطوارئ'}</div>
                 <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.2rem', fontWeight: 'bold', color: 'var(--text-primary)' }}>{formatNum(efMonths, 1)} {isEn ? 'mo' : 'أشهر'}</div>
               </div>
             </div>
@@ -433,8 +516,22 @@ export default function Dashboard() {
                 return (
                   <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexDirection: isEn ? 'row' : 'row-reverse' }}>
                     <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', width: '120px', flexShrink: 0, textAlign: isEn ? 'left' : 'right' }}>{te.name}</div>
-                    <div style={{ flex: 1, height: '8px', background: 'var(--bg-input)', borderRadius: '4px', overflow: 'hidden', transform: isEn ? 'none' : 'scaleX(-1)' }}>
-                      <div style={{ height: '100%', width: `${w}%`, background: 'var(--danger)', transition: 'width 1s ease' }}></div>
+                    <div style={{ 
+                      flex: 1, 
+                      height: '14px', 
+                      background: 'rgba(0, 0, 0, 0.25)', 
+                      borderRadius: '20px', 
+                      overflow: 'hidden', 
+                      transform: isEn ? 'none' : 'scaleX(-1)',
+                      border: '1px solid rgba(255, 255, 255, 0.05)'
+                    }}>
+                      <div style={{ 
+                        height: '100%', 
+                        width: `${w}%`, 
+                        background: 'linear-gradient(90deg, var(--danger), #ef4444)', 
+                        transition: 'width 1.5s cubic-bezier(0.4, 0, 0.2, 1)',
+                        borderRadius: '20px'
+                      }}></div>
                     </div>
                     <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', width: '35px', textAlign: isEn ? 'right' : 'left' }}>{formatPct(w, 0)}</div>
                   </div>
@@ -457,7 +554,7 @@ export default function Dashboard() {
           <h3 style={{ fontSize: '1rem', color: 'var(--text-primary)', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span style={{ display: 'flex', alignItems: 'center' }}><TrendingUp size={20} color="var(--save)" /></span> {isEn ? 'Net Worth Growth History' : 'نمو صافي الثروة التاريخي'}
           </h3>
-          <HistoricalChart />
+          <HistoricalChart netWorth={netWorth} mSavings={mSavings} />
         </div>
         
         {/* Financial Goals Widget */}

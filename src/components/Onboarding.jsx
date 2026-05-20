@@ -2,24 +2,72 @@ import { useState, useEffect } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
-import { Sun, Moon, User, PlusCircle, Sparkles, Banknote, ShieldAlert, TrendingUp } from 'lucide-react';
+import { useToast } from '../context/ToastContext';
+import { api } from '../services/api';
+import { getDemoData } from '../context/FinanceContext';
+import { Sun, Moon, User, PlusCircle, Sparkles, Banknote, ShieldAlert, TrendingUp, MessageSquare, Mail, Phone, X, ShieldCheck, Lock, KeyRound, Trash2, ArrowRight } from 'lucide-react';
+
+const GoogleIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" style={{ marginRight: '8px', marginLeft: '8px', flexShrink: 0 }}>
+    <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v3.927h6.6v3.224c-.28 1.48-1.12 2.73-2.38 3.58v2.98h3.84c2.25-2.07 3.68-5.12 3.68-8.64Z"/>
+    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.84-2.98c-1.08.72-2.45 1.16-4.09 1.16-3.15 0-5.81-2.13-6.76-5.01H1.27v3.08C3.25 21.89 7.39 24 12 24Z"/>
+    <path fill="#FBBC05" d="M5.24 14.26a7.17 7.17 0 0 1 0-4.52V6.66H1.27a11.97 11.97 0 0 0 0 10.68l3.97-3.08Z"/>
+    <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.39 0 3.25 2.11 1.27 6.66l3.97 3.08c.95-2.88 3.61-5.01 6.76-5.01Z"/>
+  </svg>
+);
+
+const AppleIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style={{ marginRight: '8px', marginLeft: '8px', flexShrink: 0 }}>
+    <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 4.17c.66-.81 1.11-1.93.99-3.06-1 .04-2.2.67-2.92 1.49-.62.71-1.16 1.85-1.01 2.96 1.11.09 2.27-.58 2.94-1.39Z"/>
+  </svg>
+);
+
 export default function Onboarding({ onComplete, onDemoSelect }) {
   const { lang, toggleLanguage } = useLanguage();
   const { theme, toggleTheme, setTheme } = useTheme();
-  const { users } = useAuth();
+  const { users, register, login, refreshUsers } = useAuth();
+  const { addToast } = useToast();
   const isEn = lang === 'en';
   
   // Force light mode on mount
   useEffect(() => {
     if (setTheme) setTheme('light');
   }, [setTheme]);
-  
+
+  const activeProfiles = users ? users.filter(u => !u.hideFromLogin && !['superadmin', 'admin', 'employee'].includes(u.role) && u.name !== 'حمد (تجريبي)' && u.name !== 'Hamad (Demo)') : [];
+
   const [step, setStep] = useState(0);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [pin, setPin] = useState('');
   const [errors, setErrors] = useState({ name: '', email: '', pin: '' });
-  const [mode, setMode] = useState(users && users.length > 0 ? 'login' : 'register');
+  const [mode, setMode] = useState('landing');
+
+  // Support Modal State
+  const [showSupportModal, setShowSupportModal] = useState(false);
+  const [supportName, setSupportName] = useState('');
+  const [supportContact, setSupportContact] = useState('');
+  const [supportMsg, setSupportMsg] = useState('');
+  const [supportSubmitting, setSupportSubmitting] = useState(false);
+  const [supportSuccess, setSupportSuccess] = useState(false);
+
+  // Admin Portal & PIN Verification States
+  const [showAdminModal, setShowAdminModal] = useState(false);
+  const [adminTab, setAdminTab] = useState('login'); // 'login' | 'register'
+  const [adminForm, setAdminForm] = useState({ name: '', email: '', pin: '', role: 'superadmin', adminKey: '' });
+  const [adminSubmitting, setAdminSubmitting] = useState(false);
+  const [adminErrors, setAdminErrors] = useState({ name: '', email: '', pin: '', adminKey: '' });
+
+  const [selectedUserForPin, setSelectedUserForPin] = useState(null);
+  const [pinVerificationInput, setPinVerificationInput] = useState('');
+  const [pinVerificationError, setPinVerificationError] = useState('');
+
+  const resetForm = () => {
+    setName('');
+    setEmail('');
+    setPin('');
+    setErrors({ name: '', email: '', pin: '' });
+  };
 
   const slides = [
     {
@@ -44,6 +92,82 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
       accent: "#0284C7"
     }
   ];
+  // --- Social Auth Infrastructure & Placeholders ---
+  const handleGoogleAuth = async () => {
+    // Infrastructure placeholder for Google OAuth Login / Registration / Linking
+    // Will integrate with Google Identity Services SDK or Firebase Client Auth
+    console.log("Google Auth infrastructure hook called");
+  };
+
+  const handleAppleAuth = async () => {
+    // Infrastructure placeholder for Apple ID OAuth
+    // Will integrate with Sign in with Apple JS SDK
+    console.log("Apple ID Auth infrastructure hook called");
+  };
+
+  const renderSocialLogin = () => {
+    return (
+      <div style={{ marginTop: '1rem', display: 'flex', flexDirection: 'column', gap: '0.75rem', width: '100%' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', width: '100%', margin: '0.25rem 0' }}>
+          <div style={{ flex: 1, height: '1px', background: 'var(--border)' }}></div>
+          <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', fontWeight: '500' }}>
+            {isEn ? "Or sign in with" : "أو تسجيل الدخول بواسطة"}
+          </span>
+          <div style={{ flex: 1, height: '1px', background: 'var(--border)' }}></div>
+        </div>
+        
+        {/* Google Login Button */}
+        <div 
+          onClick={handleGoogleAuth}
+          style={{ 
+            display: 'flex', 
+            alignItems: 'center', 
+            justifyContent: 'center', 
+            width: '100%', 
+            padding: '0.8rem', 
+            borderRadius: '12px', 
+            border: '1px solid var(--border)', 
+            background: 'var(--bg-panel)',
+            color: 'var(--text-secondary)',
+            fontSize: '0.95rem',
+            fontWeight: '600',
+            opacity: 0.6,
+            cursor: 'default',
+            userSelect: 'none',
+            pointerEvents: 'none'
+          }}
+        >
+          <GoogleIcon />
+          <span>{isEn ? "Google (Soon)" : "حساب قوقل (قريباً)"}</span>
+        </div>
+
+        {/* Apple ID Login Button */}
+        <div 
+          onClick={handleAppleAuth}
+          style={{ 
+            display: 'flex', 
+            alignItems: 'center', 
+            justifyContent: 'center', 
+            width: '100%', 
+            padding: '0.8rem', 
+            borderRadius: '12px', 
+            border: '1px solid var(--border)', 
+            background: 'var(--bg-panel)',
+            color: 'var(--text-secondary)',
+            fontSize: '0.95rem',
+            fontWeight: '600',
+            opacity: 0.6,
+            cursor: 'default',
+            userSelect: 'none',
+            pointerEvents: 'none'
+          }}
+        >
+          <AppleIcon />
+          <span>{isEn ? "Apple ID (Soon)" : "حساب أبل (قريباً)"}</span>
+        </div>
+      </div>
+    );
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -70,8 +194,8 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
       hasError = true;
     }
     
-    if (!pin || pin.trim().length !== 4 || !/^\d{4}$/.test(pin)) {
-      newErrors.pin = isEn ? 'PIN must be exactly 4 digits.' : 'الرمز السري يجب أن يتكون من 4 أرقام فقط.';
+    if (!pin || pin.trim().length < 4 || pin.trim().length > 5 || !/^[a-zA-Z0-9]{4,5}$/.test(pin)) {
+      newErrors.pin = isEn ? 'PIN/Code must be 4 or 5 characters (letters & numbers allowed).' : 'الرمز يجب أن يتكون من 4 أو 5 خانات (أرقام وحروف).';
       hasError = true;
     }
     
@@ -82,12 +206,652 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
     }
   };
 
-  const handleLogin = (userName) => {
-    onComplete({ name: userName, email: '', isNew: false });
+  const handleManualLoginSubmit = async (e) => {
+    e.preventDefault();
+    let newErrors = { name: '', email: '', pin: '' };
+    let hasError = false;
+
+    const isDemoInput = name.trim().toLowerCase() === 'user';
+
+    if (!name.trim()) {
+      newErrors.name = isEn ? 'Please enter your username.' : 'يرجى إدخال اسم المستخدم.';
+      hasError = true;
+    }
+    
+    if (!isDemoInput) {
+      if (!email.trim() || !email.includes('@') || !email.includes('.')) {
+        newErrors.email = isEn ? 'Please enter a valid email address.' : 'يرجى إدخال بريد إلكتروني صحيح.';
+        hasError = true;
+      }
+      
+      if (!pin || pin.trim().length < 4 || pin.trim().length > 5 || !/^[a-zA-Z0-9]{4,5}$/.test(pin)) {
+        newErrors.pin = isEn ? 'PIN/Code must be 4 or 5 characters (letters & numbers allowed).' : 'الرمز يجب أن يتكون من 4 أو 5 خانات (أرقام وحروف).';
+        hasError = true;
+      }
+    } else {
+      if (email.trim() !== '1234') {
+        newErrors.email = isEn ? 'Incorrect Password. Use "1234"' : 'كلمة المرور غير صحيحة. استخدم "1234"';
+        hasError = true;
+      }
+    }
+
+    setErrors(newErrors);
+
+    if (!hasError) {
+      try {
+        const usersStr = window.localStorage.getItem('finance_app_users_list');
+        const allUsers = usersStr ? JSON.parse(usersStr) : [];
+        let matchedUser = allUsers.find(u => u.name.toLowerCase() === name.trim().toLowerCase());
+        
+        if (isDemoInput) {
+          const demoData = getDemoData(lang);
+          const demoUserObj = { name: 'user', email: 'user@hayat.com', pin: '1234', role: 'user', status: 'active', disabledModules: {} };
+          if (!matchedUser) {
+            allUsers.push(demoUserObj);
+            matchedUser = demoUserObj;
+          } else {
+            matchedUser.role = 'user';
+            matchedUser.pin = '1234';
+          }
+          window.localStorage.setItem('finance_app_users_list', JSON.stringify(allUsers));
+          window.localStorage.setItem(`finance_app_data_user`, JSON.stringify(demoData));
+          window.localStorage.setItem(`finance_app_navMode_user`, JSON.stringify('sidebar'));
+        }
+
+        if (!matchedUser) {
+          addToast(isEn ? 'User not found' : 'المستخدم غير موجود', 'error');
+          return;
+        }
+        
+        if (!isDemoInput && (matchedUser.email !== email.trim() || matchedUser.pin !== pin.trim())) {
+          addToast(isEn ? 'Incorrect Email or PIN' : 'البريد الإلكتروني أو الرمز السري غير صحيح', 'error');
+          return;
+        }
+
+        if (matchedUser.status === 'suspended') {
+          addToast(isEn ? 'This account has been suspended by the administration.' : 'هذا الحساب موقوف من قبل الإدارة.', 'error');
+          return;
+        }
+
+        if (matchedUser.hideFromLogin) {
+          matchedUser.hideFromLogin = false;
+          window.localStorage.setItem('finance_app_users_list', JSON.stringify(allUsers));
+          if (refreshUsers) {
+            await refreshUsers();
+          }
+        }
+
+        onComplete({ name: matchedUser.name, email: matchedUser.email || '', isNew: false });
+        addToast(isEn ? 'Logged in successfully' : 'تم تسجيل الدخول بنجاح', 'success');
+      } catch (err) {
+        addToast(isEn ? 'Login failed' : 'فشل تسجيل الدخول', 'error');
+      }
+    }
   };
 
-  if (step === 0) {
+  const handleLogin = (userName) => {
+    const userObj = users.find(u => u.name === userName);
+    if (!userObj) {
+      addToast(isEn ? 'User not found' : 'المستخدم غير موجود', 'error');
+      return;
+    }
+    if (userObj.status === 'suspended') {
+      addToast(isEn ? 'This account has been suspended by the administration.' : 'هذا الحساب موقوف من قبل الإدارة.', 'error');
+      return;
+    }
+    
+    const isDemo = userName === 'حمد (تجريبي)' || userName === 'Hamad (Demo)' || userName.toLowerCase().includes('demo') || userName.includes('تجريب') || userName.toLowerCase() === 'user';
+    if (isDemo) {
+      onComplete({ name: userObj.name, email: userObj.email || '', isNew: false });
+      return;
+    }
+    
+    setSelectedUserForPin(userObj);
+    setPinVerificationInput('');
+    setPinVerificationError('');
+  };
+
+  const renderFooterLinks = () => {
     return (
+      <div style={{ 
+        marginTop: '1.5rem', 
+        paddingTop: '1rem', 
+        borderTop: '1px solid var(--border)', 
+        textAlign: 'center',
+        display: 'flex',
+        justifyContent: 'center',
+        gap: '0.75rem',
+        flexWrap: 'wrap',
+        alignItems: 'center'
+      }}>
+        <button 
+          type="button"
+          onClick={() => {
+            setSupportSuccess(false);
+            setSupportName('');
+            setSupportContact('');
+            setSupportMsg('');
+            setShowSupportModal(true);
+          }} 
+          style={{ 
+            background: 'rgba(59, 130, 246, 0.04)', 
+            border: '1px solid rgba(59, 130, 246, 0.25)', 
+            color: 'var(--accent-primary)', 
+            cursor: 'pointer', 
+            fontSize: '0.825rem', 
+            fontWeight: '600',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '6px',
+            padding: '0.45rem 0.9rem',
+            borderRadius: '50px',
+            transition: 'all 0.2s'
+          }}
+        >
+          <MessageSquare size={14} />
+          {isEn ? "Contact Support" : "الدعم والتواصل"}
+        </button>
+        <button 
+          type="button"
+          onClick={onDemoSelect} 
+          style={{ 
+            background: 'rgba(16, 185, 129, 0.04)', 
+            border: '1px solid rgba(16, 185, 129, 0.25)', 
+            color: 'var(--accent-make, #10b981)', 
+            cursor: 'pointer', 
+            fontSize: '0.825rem', 
+            fontWeight: '600',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '6px',
+            padding: '0.45rem 0.9rem',
+            borderRadius: '50px',
+            transition: 'all 0.2s'
+          }}
+        >
+          <Sparkles size={14} />
+          {isEn ? "Interactive Demo" : "النسخة التجريبية (Demo)"}
+        </button>
+        <button 
+          type="button"
+          onClick={() => {
+            setAdminForm({ name: '', email: '', pin: '', role: 'superadmin', adminKey: '' });
+            setAdminErrors({ name: '', email: '', pin: '', adminKey: '' });
+            setShowAdminModal(true);
+          }} 
+          style={{ 
+            background: 'rgba(204, 164, 59, 0.04)', 
+            border: '1px solid rgba(204, 164, 59, 0.25)', 
+            color: 'var(--accent-gold, #cca43b)', 
+            cursor: 'pointer', 
+            fontSize: '0.825rem', 
+            fontWeight: '600',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '6px',
+            padding: '0.45rem 0.9rem',
+            borderRadius: '50px',
+            transition: 'all 0.2s'
+          }}
+        >
+          <KeyRound size={14} />
+          {isEn ? "Admin Console" : "بوابة الإدارة"}
+        </button>
+      </div>
+    );
+  };
+
+  const renderModals = () => {
+    return (
+      <>
+        {/* Support Modal */}
+        {showSupportModal && (
+          <div style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(20, 18, 24, 0.85)',
+            backdropFilter: 'blur(8px)',
+            zIndex: 99999,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '1rem'
+          }}>
+            <div className="glass-panel animate-fade-in-up" style={{
+              background: 'var(--bg-card)',
+              border: '1px solid var(--border)',
+              borderRadius: '24px',
+              maxWidth: '500px',
+              width: '100%',
+              overflow: 'hidden',
+              boxShadow: 'var(--md-sys-elevation-4)',
+              display: 'flex',
+              flexDirection: 'column'
+            }}>
+              {/* Modal Header */}
+              <div style={{
+                padding: '1.25rem 1.5rem',
+                borderBottom: '1px solid var(--border)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                background: 'var(--md-sys-color-surface-container-high)'
+              }}>
+                <h3 style={{ margin: 0, fontSize: '1.15rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <MessageSquare size={18} color="var(--accent-primary)" />
+                  {isEn ? "Contact Administration & Support" : "التواصل مع الإدارة والدعم الفني"}
+                </h3>
+                <button 
+                  onClick={() => setShowSupportModal(false)}
+                  style={{ background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                >
+                  <X size={20} />
+                </button>
+              </div>
+
+              {/* Modal Body */}
+              <div style={{ padding: '1.5rem', maxHeight: '75vh', overflowY: 'auto' }}>
+                {supportSuccess ? (
+                  <div style={{ textAlign: 'center', padding: '2rem 1rem' }}>
+                    <div style={{ display: 'inline-flex', padding: '1rem', background: 'rgba(85, 214, 163, 0.1)', borderRadius: '50%', color: 'var(--md-sys-color-primary)', marginBottom: '1rem' }}>
+                      <ShieldCheck size={48} />
+                    </div>
+                    <h4 style={{ color: 'var(--text-primary)', marginBottom: '0.5rem', fontSize: '1.1rem' }}>
+                      {isEn ? "Inquiry Submitted Successfully" : "تم إرسال استفسارك بنجاح"}
+                    </h4>
+                    <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: '1.5rem', lineHeight: '1.6' }}>
+                      {isEn 
+                        ? "Thank you for reaching out. We have logged your request and will contact you at your provided details shortly." 
+                        : "نشكرك على تواصلك معنا. تم تسجيل استفسارك وسيقوم فريق الدعم بالتواصل معك قريباً عبر بيانات الاتصال المرفقة."}
+                    </p>
+                    <button 
+                      onClick={() => setShowSupportModal(false)} 
+                      className="btn btn-secondary" 
+                      style={{ width: '100%', borderRadius: '12px' }}
+                    >
+                      {isEn ? "Close" : "إغلاق النافذة"}
+                    </button>
+                  </div>
+                ) : (
+                  <form onSubmit={async (e) => {
+                    e.preventDefault();
+                    if (!supportName.trim() || !supportContact.trim() || !supportMsg.trim()) {
+                      addToast(isEn ? 'All fields are required.' : 'جميع الحقول مطلوبة.', 'error');
+                      return;
+                    }
+                    setSupportSubmitting(true);
+                    try {
+                      await api.addSupportInquiry(supportName.trim(), supportContact.trim(), supportMsg.trim());
+                      setSupportSubmitting(false);
+                      setSupportSuccess(true);
+                      addToast(isEn ? 'Support request sent!' : 'تم إرسال طلب الدعم بنجاح!', 'success');
+                    } catch (err) {
+                      setSupportSubmitting(false);
+                      addToast(err.message || 'Error sending request', 'error');
+                    }
+                  }} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                    
+                    <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: '1.6' }}>
+                      {isEn 
+                        ? "If you cannot login, forgot your PIN, or have general questions, please fill out the form below. Alternatively, use our direct channels." 
+                        : "إذا كنت تواجه صعوبة في تسجيل الدخول، نسيت رمزك السري، أو لديك استفسار عام، يرجى ملء النموذج. أو يمكنك استخدام قنوات التواصل المباشرة بالأسفل."}
+                    </p>
+
+                    <div style={{ textAlign: isEn ? 'left' : 'right' }}>
+                      <label style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '0.3rem' }}>
+                        {isEn ? "Your Name" : "الاسم الكريم"}
+                      </label>
+                      <input 
+                        type="text" 
+                        className="input-field" 
+                        placeholder={isEn ? "e.g., Ahmed" : "مثال: أحمد"}
+                        value={supportName}
+                        onChange={(e) => setSupportName(e.target.value)}
+                        required
+                        style={{ width: '100%', borderRadius: '12px', border: '1px solid var(--border)' }}
+                      />
+                    </div>
+
+                    <div style={{ textAlign: isEn ? 'left' : 'right' }}>
+                      <label style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '0.3rem' }}>
+                        {isEn ? "Email / Phone Number" : "البريد الإلكتروني أو رقم الهاتف"}
+                      </label>
+                      <input 
+                        type="text" 
+                        className="input-field" 
+                        placeholder={isEn ? "how we can contact you" : "كيف يمكننا التواصل معك"}
+                        value={supportContact}
+                        onChange={(e) => setSupportContact(e.target.value)}
+                        required
+                        style={{ width: '100%', borderRadius: '12px', border: '1px solid var(--border)' }}
+                      />
+                    </div>
+
+                    <div style={{ textAlign: isEn ? 'left' : 'right' }}>
+                      <label style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '0.3rem' }}>
+                        {isEn ? "Your Message or Complaint" : "تفاصيل الشكوى أو الاستفسار"}
+                      </label>
+                      <textarea 
+                        className="input-field" 
+                        rows="4"
+                        placeholder={isEn ? "Describe your issue..." : "اكتب تفاصيل استفسارك أو المشكلة..."}
+                        value={supportMsg}
+                        onChange={(e) => setSupportMsg(e.target.value)}
+                        required
+                        style={{ width: '100%', resize: 'vertical', lineHeight: '1.5', borderRadius: '12px', border: '1px solid var(--border)' }}
+                      />
+                    </div>
+
+                    <button 
+                      type="submit" 
+                      className="btn btn-primary" 
+                      disabled={supportSubmitting}
+                      style={{ 
+                        marginTop: '0.5rem', 
+                        width: '100%', 
+                        padding: '0.85rem', 
+                        background: 'var(--accent-primary)', 
+                        color: '#000', 
+                        fontWeight: 'bold', 
+                        borderRadius: '12px',
+                        cursor: 'pointer',
+                        border: 'none'
+                      }}
+                    >
+                      {supportSubmitting 
+                        ? (isEn ? "Sending..." : "جاري الإرسال...") 
+                        : (isEn ? "Send Support Request" : "إرسال الطلب للإدارة")}
+                    </button>
+                  </form>
+                )}
+
+                <div style={{ marginTop: '1.5rem', paddingTop: '1.25rem', borderTop: '1px solid var(--border)' }}>
+                  <h4 style={{ margin: '0 0 0.75rem 0', fontSize: '0.9rem', color: 'var(--text-primary)', textAlign: isEn ? 'left' : 'right' }}>
+                    {isEn ? "Direct Contact Channels:" : "قنوات الاتصال المباشر:"}
+                  </h4>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                    <a 
+                      href="https://wa.me/96512345678" 
+                      target="_blank" 
+                      rel="noopener noreferrer" 
+                      style={{ textDecoration: 'none' }}
+                    >
+                      <div style={{ 
+                        padding: '0.75rem 1rem', 
+                        background: 'rgba(37, 211, 102, 0.08)', 
+                        borderRadius: '12px', 
+                        border: '1px solid rgba(37, 211, 102, 0.2)',
+                        display: 'flex', 
+                        alignItems: 'center', 
+                        justifyContent: 'space-between',
+                        cursor: 'pointer'
+                      }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                          <MessageSquare size={16} color="#25D366" />
+                          <span style={{ fontSize: '0.85rem', color: 'var(--text-primary)', fontWeight: '500' }}>
+                            {isEn ? "WhatsApp Fast Chat" : "محادثة سريعة عبر واتساب"}
+                          </span>
+                        </div>
+                        <span style={{ fontSize: '0.8rem', color: '#25D366', fontWeight: 'bold' }}>+965 1234 5678</span>
+                      </div>
+                    </a>
+
+                    <div style={{ 
+                      padding: '0.75rem 1rem', 
+                      background: 'rgba(59, 130, 246, 0.08)', 
+                      borderRadius: '12px', 
+                      border: '1px solid rgba(59, 130, 246, 0.2)',
+                      display: 'flex', 
+                      alignItems: 'center', 
+                      justifyContent: 'space-between'
+                    }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <Mail size={16} color="var(--accent-primary)" />
+                        <span style={{ fontSize: '0.85rem', color: 'var(--text-primary)', fontWeight: '500' }}>
+                          {isEn ? "Email Support" : "البريد الإلكتروني للدعم"}
+                        </span>
+                      </div>
+                      <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>support@hayat.com</span>
+                    </div>
+
+                    <div style={{ 
+                      padding: '0.75rem 1rem', 
+                      background: 'rgba(246, 173, 85, 0.08)', 
+                      borderRadius: '12px', 
+                      border: '1px solid rgba(246, 173, 85, 0.2)',
+                      display: 'flex', 
+                      alignItems: 'center', 
+                      justifyContent: 'space-between'
+                    }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <Phone size={16} color="var(--accent-make)" />
+                        <span style={{ fontSize: '0.85rem', color: 'var(--text-primary)', fontWeight: '500' }}>
+                          {isEn ? "Hotline Support" : "الخط الساخن للمساعدة"}
+                        </span>
+                      </div>
+                      <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>1800-HAYAT</span>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Profile PIN Verification Modal */}
+        {selectedUserForPin && (
+          <div style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(20, 18, 24, 0.85)',
+            backdropFilter: 'blur(8px)',
+            zIndex: 99999,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '1rem'
+          }}>
+            <div className="glass-panel animate-fade-in-up" style={{
+              background: 'var(--bg-card)',
+              border: '1px solid var(--border)',
+              borderRadius: '24px',
+              maxWidth: '400px',
+              width: '100%',
+              padding: '2rem',
+              boxShadow: 'var(--md-sys-elevation-4)',
+              textAlign: 'center'
+            }}>
+              <div style={{ marginBottom: '1.5rem', display: 'flex', justifyContent: 'center' }}>
+                <div style={{ width: '60px', height: '60px', background: 'rgba(85, 214, 163, 0.1)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--accent-save)' }}>
+                  <KeyRound size={28} />
+                </div>
+              </div>
+              
+              <h3 style={{ margin: '0 0 0.5rem 0', fontSize: '1.25rem', color: 'var(--text-primary)' }}>
+                {isEn ? `Verify Identity: ${selectedUserForPin.name}` : `تأكيد الهوية للملف: ${selectedUserForPin.name}`}
+              </h3>
+              <p style={{ margin: '0 0 1.5rem 0', fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
+                {isEn ? "Enter the Session PIN/Code to load this profile." : "أدخل رمز قفل الجلسة الخاص بهذا الملف للمتابعة."}
+              </p>
+
+              <form onSubmit={async (e) => {
+                e.preventDefault();
+                if (pinVerificationInput === selectedUserForPin.pin) {
+                  onComplete({ name: selectedUserForPin.name, email: selectedUserForPin.email || '', isNew: false });
+                  setSelectedUserForPin(null);
+                  addToast(isEn ? 'Identity verified successfully!' : 'تم التحقق من الهوية بنجاح!', 'success');
+                } else {
+                  setPinVerificationError(isEn ? 'Incorrect PIN code' : 'الرمز السري غير صحيح');
+                  addToast(isEn ? 'Incorrect PIN code' : 'الرمز السري غير صحيح', 'error');
+                }
+              }}>
+                <input
+                  type="password"
+                  maxLength={5}
+                  value={pinVerificationInput}
+                  onChange={(e) => {
+                    setPinVerificationInput(e.target.value.replace(/[^a-zA-Z0-9]/g, ''));
+                    setPinVerificationError('');
+                  }}
+                  autoFocus
+                  dir="ltr"
+                  placeholder="•••••"
+                  style={{
+                    width: '100%',
+                    padding: '0.8rem',
+                    fontSize: '1.5rem',
+                    letterSpacing: '0.4rem',
+                    textAlign: 'center',
+                    borderRadius: '12px',
+                    border: '1px solid var(--border)',
+                    background: 'var(--bg-input)',
+                    color: 'var(--text-primary)',
+                    marginBottom: '1rem'
+                  }}
+                />
+                
+                {pinVerificationError && (
+                  <p style={{ color: 'var(--accent-red)', fontSize: '0.825rem', margin: '-0.5rem 0 1rem 0' }}>
+                    {pinVerificationError}
+                  </p>
+                )}
+
+                <div style={{ display: 'flex', gap: '0.75rem' }}>
+                  <button 
+                    type="button" 
+                    onClick={() => setSelectedUserForPin(null)} 
+                    className="btn btn-secondary" 
+                    style={{ flex: 1, borderRadius: '12px' }}
+                  >
+                    {isEn ? "Cancel" : "إلغاء"}
+                  </button>
+                  <button 
+                    type="submit" 
+                    className="btn btn-primary" 
+                    style={{ flex: 1, borderRadius: '12px', background: 'var(--accent-primary)', color: '#000', fontWeight: 'bold' }}
+                  >
+                    {isEn ? "Verify" : "تحقق وافتح"}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
+
+        {/* Admin Console Portal List Modal */}
+        {showAdminModal && (
+          <div style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(20, 18, 24, 0.85)',
+            backdropFilter: 'blur(8px)',
+            zIndex: 99999,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '1rem'
+          }}>
+            <div className="glass-panel animate-fade-in-up" style={{
+              background: 'var(--bg-card)',
+              border: '1px solid var(--border)',
+              borderRadius: '24px',
+              maxWidth: '520px',
+              width: '100%',
+              maxHeight: '85vh',
+              overflow: 'hidden',
+              boxShadow: 'var(--md-sys-elevation-4)',
+              display: 'flex',
+              flexDirection: 'column'
+            }}>
+              {/* Header */}
+              <div style={{
+                padding: '1.25rem 1.5rem',
+                borderBottom: '1px solid var(--border)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                background: 'var(--md-sys-color-surface-container-high)'
+              }}>
+                <h3 style={{ margin: 0, fontSize: '1.15rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <KeyRound size={18} color="var(--accent-gold, #cca43b)" />
+                  {isEn ? "Admin Console Portal" : "بوابة الإدارة والموظفين"}
+                </h3>
+                <button 
+                  onClick={() => setShowAdminModal(false)}
+                  style={{ background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                >
+                  <X size={20} />
+                </button>
+              </div>
+
+              {/* Body */}
+              <div style={{ padding: '1.5rem', overflowY: 'auto' }}>
+                <p style={{ margin: '0 0 1.25rem 0', fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: '1.6' }}>
+                  {isEn 
+                    ? "Welcome to the Administration Portal. Select a staff profile below to log in directly. For manual login, use the username with PIN \"1234\"."
+                    : "مرحباً بك في بوابة الإدارة والمشرفين. اضغط على أي حساب للدخول مباشرة، أو سجل الدخول يدوياً برمز المرور الموحد \"1234\"."}
+                </p>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                  <h4 style={{ margin: '0 0 0.25rem 0', fontSize: '0.9rem', color: 'var(--text-primary)', fontWeight: 'bold', textAlign: isEn ? 'left' : 'right' }}>
+                    {isEn ? "Select Administrative Account:" : "الملفات الإدارية المتوفرة:"}
+                  </h4>
+
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', maxHeight: '250px', overflowY: 'auto', padding: '2px' }}>
+                    {users.filter(u => ['superadmin', 'admin', 'employee'].includes(u.role)).length === 0 ? (
+                      <div style={{ padding: '1.5rem', textAlign: 'center', border: '1px dashed var(--border)', borderRadius: '12px', color: 'var(--text-muted)' }}>
+                        {isEn ? "No staff profiles exist. General Manager must seed initial staff." : "لا توجد أي حسابات إدارية. يجب على المدير العام إنشاء الحساب الأول."}
+                      </div>
+                    ) : (
+                      users.filter(u => ['superadmin', 'admin', 'employee'].includes(u.role)).map(u => (
+                        <div 
+                          key={u.name} 
+                          onClick={() => {
+                            setShowAdminModal(false);
+                            handleLogin(u.name);
+                          }}
+                          style={{
+                            padding: '0.85rem 1rem',
+                            background: 'var(--bg-panel)',
+                            border: '1px solid var(--border)',
+                            borderRadius: '12px',
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            transition: 'all 0.2s'
+                          }}
+                          className="hover-card-highlight"
+                        >
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                            <div style={{ padding: '6px', background: 'rgba(204, 164, 59, 0.1)', borderRadius: '50%', color: 'var(--accent-gold, #cca43b)' }}>
+                              <User size={16} />
+                            </div>
+                            <div style={{ textAlign: isEn ? 'left' : 'right' }}>
+                              <div style={{ fontSize: '0.9rem', fontWeight: 'bold', color: 'var(--text-primary)' }}>{u.name}</div>
+                              <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
+                                {u.email} {isEn ? `| PIN: ${u.pin || '1234'}` : `| الرمز: ${u.pin || '1234'}`}
+                              </div>
+                            </div>
+                          </div>
+                          <span style={{ fontSize: '0.75rem', padding: '2px 8px', borderRadius: '100px', background: 'rgba(204, 164, 59, 0.15)', color: 'var(--accent-gold, #cca43b)', fontWeight: 'bold' }}>
+                            {u.role === 'superadmin' ? (isEn ? 'Super Admin' : 'مدير عام') : u.role === 'admin' ? (isEn ? 'Admin' : 'مدير') : (isEn ? 'Employee' : 'موظف')}
+                          </span>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </>
+    );
+  };
+
+  return (
       <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem', flexDirection: 'column' }}>
         <div style={{ position: 'absolute', top: '1.5rem', right: '1.5rem', display: 'flex', gap: '0.5rem', zIndex: 10 }}>
           <button tabIndex="0" aria-label={isEn ? "Toggle Theme" : "تبديل المظهر"} onClick={toggleTheme} style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border)', padding: '0.5rem 0.8rem', borderRadius: '20px', cursor: 'pointer', color: 'var(--text-primary)', fontSize: '1rem' }}>
@@ -129,18 +893,98 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
                   {isEn ? "Select your profile:" : "اختر ملفك الشخصي:"}
                 </p>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                  {users.map(u => (
-                    <button key={u.name} onClick={() => handleLogin(u.name)} className="btn btn-secondary" style={{ padding: '1rem', width: '100%', textAlign: 'center', fontSize: '1.1rem', background: 'var(--bg-panel)', borderColor: 'var(--border)' }}>
-                      <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}><User size={18} /> {u.name}</span>
-                    </button>
-                  ))}
+                  {activeProfiles.map(u => {
+                    const isDemo = u.name === 'حمد (تجريبي)' || u.name === 'Hamad (Demo)';
+                    return (
+                      <div key={u.name} style={{ display: 'flex', gap: '0.5rem', width: '100%', alignItems: 'center' }}>
+                        <button 
+                          onClick={() => handleLogin(u.name)} 
+                          className="btn btn-secondary" 
+                          style={{ 
+                            padding: '1rem', 
+                            flex: 1, 
+                            textAlign: 'center', 
+                            fontSize: '1.1rem', 
+                            background: 'var(--bg-panel)', 
+                            borderColor: 'var(--border)',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            gap: '8px'
+                          }}
+                        >
+                          <User size={18} /> {u.name}
+                        </button>
+                        {!isDemo && (
+                          <button
+                            onClick={async (e) => {
+                              e.stopPropagation();
+                              const confirmMsg = isEn 
+                                ? `Are you sure you want to remove profile "${u.name}" from this screen? Your financial data will remain intact, but you will need to enter your email and PIN to restore it later.` 
+                                : `هل أنت متأكد من إزالة الملف الشخصي "${u.name}" من هذه الشاشة؟ ستظل بياناتك المالية محفوظة، ولكن سيتعين عليك إدخال البريد الإلكتروني والرمز السري لاستعادتها لاحقاً.`;
+                              if (window.confirm(confirmMsg)) {
+                                await api.deleteUser('UserSelf', u.name, true);
+                                if (refreshUsers) {
+                                  await refreshUsers();
+                                }
+                                addToast(isEn ? 'Profile removed' : 'تم إزالة الملف الشخصي', 'success');
+                              }
+                            }}
+                            className="btn btn-secondary"
+                            style={{
+                              padding: '1rem',
+                              width: '50px',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              borderColor: 'rgba(239, 68, 68, 0.4)',
+                              color: '#ef4444',
+                              background: 'rgba(239, 68, 68, 0.05)',
+                              borderRadius: '12px',
+                              cursor: 'pointer',
+                              transition: 'all 0.2s',
+                              flexShrink: 0
+                            }}
+                            title={isEn ? "Delete Profile" : "حذف الملف الشخصي"}
+                          >
+                            <Trash2 size={18} />
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
+              <button 
+                onClick={() => {
+                  setName('');
+                  setEmail('');
+                  setPin('');
+                  setErrors({ name: '', email: '', pin: '' });
+                  setMode('manual-login');
+                }} 
+                className="btn btn-secondary" 
+                style={{ 
+                  padding: '0.85rem', 
+                  width: '100%', 
+                  borderColor: 'var(--accent-primary)', 
+                  color: 'var(--accent-primary)', 
+                  background: 'transparent',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '8px'
+                }}
+              >
+                <KeyRound size={18} /> {isEn ? "Log In to Existing Profile" : "تسجيل الدخول لحساب موجود"}
+              </button>
+
               <button onClick={() => setMode('register')} className="btn btn-primary" style={{ padding: '0.85rem', width: '100%' }}>
                 <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}><PlusCircle size={18} /> {isEn ? "Create New Profile" : "إنشاء ملف شخصي جديد"}</span>
               </button>
+              {renderSocialLogin()}
             </div>
-          ) : (
+          ) : mode === 'register' ? (
             <form onSubmit={handleSubmit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
               <div style={{ textAlign: isEn ? 'left' : 'right' }}>
                 <label htmlFor="firstName" style={{ display: 'block', marginBottom: '0.4rem', fontWeight: '500', color: 'var(--text-primary)', fontSize: '0.9rem' }}>
@@ -189,25 +1033,23 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
 
               <div style={{ textAlign: isEn ? 'left' : 'right' }}>
                 <label htmlFor="pin" style={{ display: 'block', marginBottom: '0.4rem', fontWeight: '500', color: 'var(--text-primary)', fontSize: '0.9rem' }}>
-                  {isEn ? "4-Digit Session PIN" : "رمز قفل الجلسة (4 أرقام)"}
+                  {isEn ? "Session PIN / Code (4-5 characters)" : "رمز قفل الجلسة (4-5 خانات)"}
                 </label>
                 <input
                   id="pin"
                   type="password"
-                  pattern="[0-9]*"
-                  inputMode="numeric"
                   className="input-field"
-                  placeholder="****"
+                  placeholder="•••••"
                   value={pin}
                   onChange={(e) => {
-                    const val = e.target.value.replace(/\D/g, '');
-                    if (val.length <= 4) {
+                    const val = e.target.value.replace(/[^a-zA-Z0-9]/g, '');
+                    if (val.length <= 5) {
                       setPin(val);
                       if(errors.pin) setErrors({...errors, pin: ''});
                     }
                   }}
                   dir="ltr"
-                  maxLength={4}
+                  maxLength={5}
                   style={{ width: '100%', fontSize: '1.2rem', padding: '0.8rem 1rem', letterSpacing: '0.5rem', textAlign: 'center' }}
                 />
                 {errors.pin && <p style={{ color: 'var(--accent-red)', fontSize: '0.875rem', marginTop: '0.5rem' }}>{errors.pin}</p>}
@@ -216,84 +1058,137 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
               <button type="submit" className="btn btn-primary" style={{ marginTop: '0.5rem', width: '100%', padding: '0.85rem', fontSize: '1.05rem', background: '#0f172a', color: '#fff' }}>
                 {isEn ? "Save my profile (in this browser)" : "حفظ ملفي الشخصي (في هذا المتصفح)"}
               </button>
-              {users && users.length > 0 && (
+              {activeProfiles.length > 0 ? (
                 <button type="button" onClick={() => setMode('login')} className="btn btn-secondary" style={{ marginTop: '0.5rem', width: '100%', padding: '0.85rem' }}>
-                  {isEn ? "Back to Login" : "العودة لتسجيل الدخول"}
+                  {isEn ? "Back to Login Options" : "العودة لخيارات الدخول"}
+                </button>
+              ) : (
+                <button 
+                  type="button" 
+                  onClick={() => {
+                    setName('');
+                    setEmail('');
+                    setPin('');
+                    setErrors({ name: '', email: '', pin: '' });
+                    setMode('manual-login');
+                  }} 
+                  className="btn btn-secondary" 
+                  style={{ 
+                    marginTop: '0.5rem', 
+                    width: '100%', 
+                    padding: '0.85rem',
+                    borderColor: 'var(--accent-primary)', 
+                    color: 'var(--accent-primary)', 
+                    background: 'transparent',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '8px'
+                  }}
+                >
+                  <KeyRound size={18} /> {isEn ? "Log In to Existing Account" : "تسجيل الدخول لحساب موجود"}
                 </button>
               )}
-              <button type="button" onClick={onDemoSelect} className="btn btn-secondary" style={{ marginTop: '0.5rem', width: '100%', padding: '0.85rem', color: 'var(--accent-make)', borderColor: 'var(--accent-make)' }}>
-                <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}><Sparkles size={18} /> {isEn ? "View Interactive Demo" : "تصفح نسخة تجريبية (Demo) مليئة بالأرقام"}</span>
-              </button>
-              
+              {renderSocialLogin()}
               <p style={{ textAlign: 'center', fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: '0.5rem' }}>
                 {isEn ? "Your data stays in this browser only. Don't clear cookies, or your information will be lost." : "بياناتك تُحفظ في هذا المتصفح فقط. لا تقم بمسح الكوكيز لتجنب فقدان معلوماتك."}
               </p>
             </form>
+          ) : (
+            <form onSubmit={handleManualLoginSubmit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              <div style={{ textAlign: isEn ? 'left' : 'right' }}>
+                <label htmlFor="manualName" style={{ display: 'block', marginBottom: '0.4rem', fontWeight: '500', color: 'var(--text-primary)', fontSize: '0.9rem' }}>
+                  {isEn ? "Username / Profile Name" : "اسم المستخدم"}
+                </label>
+                <input
+                  id="manualName"
+                  type="text"
+                  className="input-field"
+                  placeholder={isEn ? "Enter your username" : "أدخل اسم المستخدم"}
+                  value={name}
+                  onChange={(e) => {
+                    setName(e.target.value);
+                    if(errors.name) setErrors({...errors, name: ''});
+                  }}
+                  dir={isEn ? 'ltr' : 'rtl'}
+                  autoComplete="username"
+                  maxLength={50}
+                  style={{ width: '100%', fontSize: '0.95rem', padding: '0.8rem 1rem' }}
+                  autoFocus
+                />
+                {errors.name && <p style={{ color: 'var(--accent-red)', fontSize: '0.875rem', marginTop: '0.5rem' }}>{errors.name}</p>}
+              </div>
+
+              <div style={{ textAlign: isEn ? 'left' : 'right' }}>
+                <label htmlFor="manualEmail" style={{ display: 'block', marginBottom: '0.4rem', fontWeight: '500', color: 'var(--text-primary)', fontSize: '0.9rem' }}>
+                  {name.trim().toLowerCase() === 'user' 
+                    ? (isEn ? "Demo Password" : "كلمة مرور الحساب التجريبي") 
+                    : (isEn ? "Email Address / Password" : "البريد الإلكتروني / كلمة المرور")}
+                </label>
+                <input
+                  id="manualEmail"
+                  type={name.trim().toLowerCase() === 'user' ? "password" : "email"}
+                  className="input-field"
+                  placeholder={name.trim().toLowerCase() === 'user' ? "1234" : "example@email.com"}
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    if(errors.email) setErrors({...errors, email: ''});
+                  }}
+                  dir="ltr"
+                  autoComplete={name.trim().toLowerCase() === 'user' ? "current-password" : "email"}
+                  maxLength={50}
+                  style={{ width: '100%', fontSize: '0.95rem', padding: '0.8rem 1rem' }}
+                />
+                {errors.email && <p style={{ color: 'var(--accent-red)', fontSize: '0.875rem', marginTop: '0.5rem' }}>{errors.email}</p>}
+              </div>
+
+              {name.trim().toLowerCase() !== 'user' && (
+                <div style={{ textAlign: isEn ? 'left' : 'right' }}>
+                  <label htmlFor="manualPin" style={{ display: 'block', marginBottom: '0.4rem', fontWeight: '500', color: 'var(--text-primary)', fontSize: '0.9rem' }}>
+                    {isEn ? "Login PIN/Code (4-5 characters)" : "رمز قفل الجلسة (4-5 خانات)"}
+                  </label>
+                  <input
+                    id="manualPin"
+                    type="password"
+                    className="input-field"
+                    placeholder="•••••"
+                    value={pin}
+                    onChange={(e) => {
+                      const val = e.target.value.replace(/[^a-zA-Z0-9]/g, '');
+                      if (val.length <= 5) {
+                        setPin(val);
+                        if(errors.pin) setErrors({...errors, pin: ''});
+                      }
+                    }}
+                    dir="ltr"
+                    maxLength={5}
+                    style={{ width: '100%', fontSize: '1.2rem', padding: '0.8rem 1rem', letterSpacing: '0.5rem', textAlign: 'center' }}
+                  />
+                  {errors.pin && <p style={{ color: 'var(--accent-red)', fontSize: '0.875rem', marginTop: '0.5rem' }}>{errors.pin}</p>}
+                </div>
+              )}
+
+              <button type="submit" className="btn btn-primary" style={{ marginTop: '0.5rem', width: '100%', padding: '0.85rem', fontSize: '1.05rem', background: '#0f172a', color: '#fff' }}>
+                {isEn ? "Log In" : "تسجيل الدخول"}
+              </button>
+              
+              <button 
+                type="button" 
+                onClick={() => {
+                  resetForm();
+                  setMode('login');
+                }} 
+                className="btn btn-secondary" 
+                style={{ marginTop: '0.5rem', width: '100%', padding: '0.85rem' }}
+              >
+                {isEn ? "Back to Login Options" : "العودة لخيارات الدخول"}
+              </button>
+            </form>
           )}
+          {renderFooterLinks()}
         </div>
+        {renderModals()}
       </div>
     );
-  }
-
-  const currentSlide = slides[step === 0 ? 0 : step - 1];
-
-  return (
-    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}>
-      <style>{`
-        @keyframes floatUpDown {
-          0%, 100% { transform: translateY(0px) rotate(0deg); }
-          50% { transform: translateY(-15px) rotate(3deg); }
-        }
-        .splash-icon {
-          font-size: 8rem;
-          filter: drop-shadow(0 20px 30px rgba(0,0,0,0.15));
-          animation: floatUpDown 4s ease-in-out infinite;
-        }
-      `}</style>
-
-      <div style={{ position: 'absolute', top: '1.5rem', right: '1.5rem', display: 'flex', gap: '0.5rem', zIndex: 10 }}>
-        <button tabIndex="0" aria-label={isEn ? "Toggle Theme" : "تبديل المظهر"} onClick={toggleTheme} style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border)', padding: '0.4rem 0.8rem', borderRadius: '20px', cursor: 'pointer', color: 'var(--text-primary)', fontSize: '1rem' }}>
-          {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
-        </button>
-        <button tabIndex="0" aria-label={isEn ? "Toggle Language" : "تغيير اللغة"} onClick={toggleLanguage} style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border)', padding: '0.4rem 1rem', borderRadius: '20px', cursor: 'pointer', color: 'var(--text-primary)', fontSize: '0.85rem' }}>
-           {isEn ? 'عربي' : 'English'}
-        </button>
-      </div>
-
-      <div className="animate-fade-in-up" key={step} style={{ background: currentSlide.bgColor, width: '100%', maxWidth: '420px', height: '680px', borderRadius: '32px', overflow: 'hidden', display: 'flex', flexDirection: 'column', position: 'relative', boxShadow: '0 20px 40px rgba(0,0,0,0.2)', border: '1px solid rgba(255,255,255,0.1)' }}>
-           
-           <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative' }}>
-               <div className="splash-icon">
-                  {currentSlide.icon}
-               </div>
-               
-               <div style={{ position: 'absolute', top: '1.5rem', left: '1.5rem', fontWeight: 'bold', fontSize: '1.2rem', color: currentSlide.accent, display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>
-                  Finance OS
-               </div>
-           </div>
-
-           <div style={{ background: 'var(--bg-panel)', height: '42%', borderTopLeftRadius: '32px', borderTopRightRadius: '32px', padding: '2.5rem 2rem 2rem 2rem', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', borderTop: '1px solid rgba(255,255,255,0.05)' }}>
-                
-                <div style={{ textAlign: 'center' }}>
-                    <h2 style={{ fontSize: '1.35rem', fontWeight: '800', color: 'var(--text-primary)', marginBottom: '1rem', lineHeight: 1.3 }}>{currentSlide.title}</h2>
-                    <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>{currentSlide.desc}</p>
-                </div>
-
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', alignItems: 'center' }}>
-                    <div style={{ display: 'flex', gap: '8px' }}>
-                        {[0, 1, 2].map(idx => (
-                            <div key={idx} style={{ width: step === idx ? '24px' : '8px', height: '8px', borderRadius: '4px', background: step === idx ? currentSlide.accent : 'var(--border)', transition: 'all 0.3s ease' }} />
-                        ))}
-                    </div>
-
-                    <button onClick={() => { if (step === 3) setStep(0); else setStep(step + 1); }} style={{ width: '100%', background: currentSlide.accent, color: '#fff', padding: '1.1rem', borderRadius: '16px', fontWeight: 'bold', fontSize: '1rem', cursor: 'pointer', border: 'none', transition: 'all 0.2s', boxShadow: `0 8px 20px ${currentSlide.accent}40` }}>
-                        {isEn ? (step === 3 ? 'Back to Registration' : 'Continue') : (step === 3 ? 'العودة للتسجيل' : 'المتابعة')}
-                    </button>
-                </div>
-
-           </div>
-      </div>
-    </div>
-  );
 }

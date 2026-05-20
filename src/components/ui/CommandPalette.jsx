@@ -35,7 +35,12 @@ export default function CommandPalette() {
       if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
         e.preventDefault();
         setIsOpen(prev => {
-          return !prev;
+          const next = !prev;
+          if (next) {
+            setQuery('');
+            setSelectedIndex(0);
+          }
+          return next;
         });
       }
       
@@ -49,14 +54,8 @@ export default function CommandPalette() {
   useEffect(() => {
     if (isOpen && inputRef.current) {
       inputRef.current.focus();
-      setQuery('');
-      setSelectedIndex(0);
     }
   }, [isOpen]);
-
-  useEffect(() => {
-    setSelectedIndex(0);
-  }, [query]);
 
   const handleExecute = (path) => {
     navigate(path);
@@ -91,7 +90,7 @@ export default function CommandPalette() {
           <input 
             ref={inputRef}
             value={query}
-            onChange={e => setQuery(e.target.value)}
+            onChange={e => { setQuery(e.target.value); setSelectedIndex(0); }}
             onKeyDown={handleKeyDown}
             placeholder={isEn ? "Search tools, exercises, and actions... (Press Esc to close)" : "ابحث عن أدوات، تحليلات، أو قرارات... (اضغط Esc للإغلاق)"}
             style={{ flex: 1, background: 'transparent', border: 'none', color: 'var(--text-primary)', fontSize: '1.1rem', outline: 'none' }}

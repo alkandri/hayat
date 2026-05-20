@@ -4,6 +4,18 @@ import { useFinanceData } from '../../context/FinanceContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { formatCurrency } from '../../utils/financeMath';
 
+const CustomTooltip = ({ active, payload, currencySymbol }) => {
+  if (active && payload && payload.length) {
+    return (
+      <div className="glass-panel" style={{ padding: '0.75rem', border: '1px solid var(--border)', fontSize: '0.85rem' }}>
+        <p style={{ color: payload[0].payload.color, fontWeight: 'bold', marginBottom: '0.25rem' }}>{payload[0].name}</p>
+        <p style={{ color: 'var(--text-primary)', direction: 'ltr' }}>{formatCurrency(payload[0].value, currencySymbol)}</p>
+      </div>
+    );
+  }
+  return null;
+};
+
 export default function AssetAllocationChart() {
   const { financialData } = useFinanceData();
   const { lang } = useLanguage();
@@ -38,17 +50,7 @@ export default function AssetAllocationChart() {
     );
   }
 
-  const CustomTooltip = ({ active, payload }) => {
-    if (active && payload && payload.length) {
-      return (
-        <div className="glass-panel" style={{ padding: '0.75rem', border: '1px solid var(--border)', fontSize: '0.85rem' }}>
-          <p style={{ color: payload[0].payload.color, fontWeight: 'bold', marginBottom: '0.25rem' }}>{payload[0].name}</p>
-          <p style={{ color: 'var(--text-primary)', direction: 'ltr' }}>{formatCurrency(payload[0].value, financialData?.settings?.currencySymbol)}</p>
-        </div>
-      );
-    }
-    return null;
-  };
+
 
   return (
     <div style={{ width: '100%', height: '300px', minWidth: 0, minHeight: 300 }}>
@@ -68,7 +70,7 @@ export default function AssetAllocationChart() {
               <Cell key={`cell-${index}`} fill={entry.color} />
             ))}
           </Pie>
-          <Tooltip content={<CustomTooltip />} />
+          <Tooltip content={<CustomTooltip currencySymbol={financialData?.settings?.currencySymbol} />} />
           <Legend verticalAlign="bottom" height={36} iconType="circle" wrapperStyle={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }} />
         </PieChart>
       </ResponsiveContainer>

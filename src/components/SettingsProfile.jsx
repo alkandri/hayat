@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { useFinanceData } from '../context/FinanceContext';
 import { useLanguage } from '../context/LanguageContext';
 import { useToast } from '../context/ToastContext';
@@ -20,8 +20,59 @@ const COUNTRIES_CURRENCIES = [
   { country_en: 'Oman', country_ar: 'عمان', currency: 'riyals', sym: 'OMR' }
 ];
 
+const SliderWithTooltip = ({ min, max, value, onChange, color = 'var(--accent-protect)', isEn }) => {
+  const [dragging, setDragging] = useState(false);
+  const rawPct = ((value - min) / (max - min)) * 100;
+  const pct = isEn ? rawPct : 100 - rawPct;
+  return (
+    <div style={{ position: 'relative', paddingTop: '2rem', marginTop: '0.25rem' }}>
+      <div style={{
+        position: 'absolute',
+        top: 0,
+        left: `calc(${pct}% - 18px)`,
+        background: color,
+        color: '#fff',
+        borderRadius: '8px',
+        padding: '2px 8px',
+        fontSize: '0.82rem',
+        fontWeight: 'bold',
+        pointerEvents: 'none',
+        transition: dragging ? 'none' : 'left 0.1s ease',
+        boxShadow: '0 2px 8px rgba(0,0,0,0.25)',
+        whiteSpace: 'nowrap',
+        zIndex: 2
+      }}>
+        {value}
+        <div style={{
+          position: 'absolute',
+          bottom: '-5px',
+          left: '50%',
+          transform: 'translateX(-50%)',
+          width: 0,
+          height: 0,
+          borderLeft: '5px solid transparent',
+          borderRight: '5px solid transparent',
+          borderTop: `5px solid ${color}`
+        }} />
+      </div>
+      <input
+        type="range"
+        min={min}
+        max={max}
+        value={value}
+        onMouseDown={() => setDragging(true)}
+        onMouseUp={() => setDragging(false)}
+        onTouchStart={() => setDragging(true)}
+        onTouchEnd={() => setDragging(false)}
+        onChange={e => onChange(Number(e.target.value))}
+        style={{ width: '100%', accentColor: color }}
+      />
+    </div>
+  );
+};
+
 export default function SettingsProfile() {
-  const { financialData, updateExerciseData, exportData, importData } = useFinanceData();
+  const { financialData, updateExerciseData, exportData, importData, clearFinancialData, loadDemoFinancialData } = useFinanceData();
   const { lang } = useLanguage();
   const { addToast } = useToast();
   const { currentUser } = useAuth();
@@ -52,7 +103,8 @@ export default function SettingsProfile() {
     otherTax: 0,
     hasTaxes: false,
     isProfileComplete: false,
-    lockTimeout: 3
+    lockTimeout: 3,
+    sidebarPinned: false
   };
 
   const p = financialData?.settings && financialData.settings.isProfileComplete !== undefined ? financialData.settings : defaultProfile;
@@ -87,7 +139,7 @@ export default function SettingsProfile() {
           if (data && data[pairKey] && data[pairKey].bid) {
             rateVsUsd = Number(data[pairKey].bid);
           }
-        } catch (e) {
+        } catch {
           console.warn("Primary FX API failed, trying fallback...");
         }
 
@@ -193,59 +245,7 @@ export default function SettingsProfile() {
   }).length;
   const pct = Math.round((pfilled / reqFields.length) * 100);
 
-  // Slider with live tooltip
-  const SliderWithTooltip = useCallback(({ min, max, value, onChange, color = 'var(--accent-protect)' }) => {
-    const [dragging, setDragging] = useState(false);
-    const rawPct = ((value - min) / (max - min)) * 100;
-    // In RTL the slider thumb goes right→left, so we flip the percentage
-    const pct = isEn ? rawPct : 100 - rawPct;
-    return (
-      <div style={{ position: 'relative', paddingTop: '2rem', marginTop: '0.25rem' }}>
-        {/* Tooltip bubble */}
-        <div style={{
-          position: 'absolute',
-          top: 0,
-          left: `calc(${pct}% - 18px)`,
-          background: color,
-          color: '#fff',
-          borderRadius: '8px',
-          padding: '2px 8px',
-          fontSize: '0.82rem',
-          fontWeight: 'bold',
-          pointerEvents: 'none',
-          transition: dragging ? 'none' : 'left 0.1s ease',
-          boxShadow: '0 2px 8px rgba(0,0,0,0.25)',
-          whiteSpace: 'nowrap',
-          zIndex: 2
-        }}>
-          {value}
-          <div style={{
-            position: 'absolute',
-            bottom: '-5px',
-            left: '50%',
-            transform: 'translateX(-50%)',
-            width: 0,
-            height: 0,
-            borderLeft: '5px solid transparent',
-            borderRight: '5px solid transparent',
-            borderTop: `5px solid ${color}`
-          }} />
-        </div>
-        <input
-          type="range"
-          min={min}
-          max={max}
-          value={value}
-          onMouseDown={() => setDragging(true)}
-          onMouseUp={() => setDragging(false)}
-          onTouchStart={() => setDragging(true)}
-          onTouchEnd={() => setDragging(false)}
-          onChange={e => onChange(Number(e.target.value))}
-          style={{ width: '100%', accentColor: color }}
-        />
-      </div>
-    );
-  }, [isEn]);
+
 
   return (
     <div className="center-content" style={{ paddingBottom: '4rem', textAlign: isEn ? 'left' : 'right' }}>
@@ -368,7 +368,7 @@ export default function SettingsProfile() {
                   <span>{isEn ? 'Screen Lock Timeout (Minutes)' : 'مدة قفل الشاشة (بالدقائق)'}</span>
                   <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{isEn ? '1 - 15' : '1 - 15'}</span>
                 </label>
-                <SliderWithTooltip min={1} max={15} value={form.lockTimeout || 3} onChange={v => setSettings('lockTimeout', v)} color="var(--accent-protect)" />
+                <SliderWithTooltip min={1} max={15} value={form.lockTimeout || 3} onChange={v => setSettings('lockTimeout', v)} color="var(--accent-protect)" isEn={isEn} />
              </div>
           </div>
 
@@ -449,14 +449,14 @@ export default function SettingsProfile() {
                  <span>{isEn ? 'Current age' : 'العمر الحالي'}</span>
                  <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{isEn ? `${18}–${80}` : `${18}–${80}`}</span>
                </label>
-               <SliderWithTooltip min={18} max={80} value={form.age} onChange={v => setSettings('age', v)} />
+               <SliderWithTooltip min={18} max={80} value={form.age} onChange={v => setSettings('age', v)} isEn={isEn} />
              </div>
              <div style={{ marginBottom: '1.5rem' }}>
                <label style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-secondary)', marginBottom: '0.25rem' }}>
                  <span>{isEn ? 'Target retirement age' : 'سن التقاعد المستهدف'}</span>
                  <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{isEn ? `${40}–${90}` : `${40}–${90}`}</span>
                </label>
-               <SliderWithTooltip min={40} max={90} value={form.retirementAge} onChange={v => setSettings('retirementAge', v)} color="var(--accent-save)" />
+               <SliderWithTooltip min={40} max={90} value={form.retirementAge} onChange={v => setSettings('retirementAge', v)} color="var(--accent-save)" isEn={isEn} />
              </div>
              <div>
                <label className="form-label">{isEn ? 'Expected investment return (%)' : 'عائد الاستثمار السنوي المتوقع (%)'}</label>
@@ -590,6 +590,77 @@ export default function SettingsProfile() {
              <div>
                <label className="form-label">{isEn ? 'Dependents' : 'المعالين (للإنفاق)'}</label>
                <input className="input-field" type="number" min="0" step="1" value={form.dependents} onChange={e => setSettings('dependents', Number(e.target.value))} />
+             </div>
+          </div>
+          
+          {/* UI Preferences */}
+          <div className="glass-panel" style={{ padding: '1.5rem' }}>
+             <h4 style={{ color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '1rem', borderBottom: '1px solid var(--border)', paddingBottom: '0.5rem' }}>
+               {isEn ? 'Display Preferences' : 'تفضيلات العرض'}
+             </h4>
+             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+               <span style={{ fontSize: '0.9rem', color: 'var(--text-primary)' }}>{isEn ? 'Pin Sidebar by Default' : 'تثبيت القائمة الجانبية افتراضياً'}</span>
+               <label style={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }}>
+                 <div tabIndex={0} role="button"
+                   onClick={() => setSettings('sidebarPinned', !form.sidebarPinned)}
+                   style={{
+                     width: '42px', height: '24px', borderRadius: '12px', position: 'relative', cursor: 'pointer',
+                     background: form.sidebarPinned ? 'var(--accent-save)' : 'var(--border)',
+                     transition: 'background 0.3s ease',
+                     boxShadow: form.sidebarPinned ? '0 0 8px rgba(62,207,142,0.4)' : 'none'
+                   }}
+                 >
+                   <div style={{
+                     position: 'absolute', top: '3px',
+                     left: form.sidebarPinned ? '21px' : '3px',
+                     width: '18px', height: '18px', borderRadius: '50%',
+                     background: '#fff',
+                     transition: 'left 0.3s ease',
+                     boxShadow: '0 1px 4px rgba(0,0,0,0.3)'
+                   }} />
+                 </div>
+               </label>
+             </div>
+             <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                {isEn ? 'When disabled, the sidebar will be slim to maximize space for charts.' : 'عند الإيقاف، ستكون القائمة نحيفة لتوفير مساحة أكبر للرسوم البيانية.'}
+             </p>
+          </div>
+
+          {/* Data Controls Card */}
+          <div className="glass-panel" style={{ padding: '1.5rem' }}>
+             <h4 style={{ color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '1rem', borderBottom: '1px solid var(--border)', paddingBottom: '0.5rem' }}>
+               {isEn ? 'Data Management' : 'إدارة البيانات'}
+             </h4>
+             <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '1.5rem' }}>
+                {isEn ? 'Quickly initialize template numbers or wipe all your account data.' : 'تعبئة سريعة لأرقام تجريبية أو مسح جميع بيانات الحساب.'}
+             </p>
+             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                <button 
+                  className="btn-secondary" 
+                  onClick={() => {
+                    if (window.confirm(isEn ? 'Wipe all data and start empty? This cannot be undone.' : 'هل تريد مسح كافة البيانات والبدء من الصفر؟ لا يمكن التراجع عن هذا الإجراء.')) {
+                      clearFinancialData();
+                      addToast(isEn ? 'Profile data cleared' : 'تم مسح وإعادة تعيين البيانات', 'info');
+                      window.location.reload();
+                    }
+                  }} 
+                  style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', padding: '0.6rem', background: 'rgba(244,63,94,0.1)', color: 'var(--danger)', border: '1px solid rgba(244,63,94,0.3)', borderRadius: '12px', cursor: 'pointer', fontWeight: 'bold' }}
+                >
+                  {isEn ? 'Clear All Data' : 'مسح كافة البيانات'}
+                </button>
+                <button 
+                  className="btn-secondary" 
+                  onClick={() => {
+                    if (window.confirm(isEn ? 'Load sample demo data? This will overwrite your current numbers.' : 'هل تريد تحميل البيانات التجريبية؟ سيؤدي ذلك لمسح وتجاوز أرقامك الحالية.')) {
+                      loadDemoFinancialData();
+                      addToast(isEn ? 'Demo data loaded successfully' : 'تم تحميل البيانات التجريبية بنجاح', 'success');
+                      window.location.reload();
+                    }
+                  }} 
+                  style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', padding: '0.6rem', background: 'rgba(16,185,129,0.1)', color: 'var(--accent-save)', border: '1px solid rgba(16,185,129,0.3)', borderRadius: '12px', cursor: 'pointer', fontWeight: 'bold' }}
+                >
+                  {isEn ? 'Load Demo Template' : 'تحميل النموذج التجريبي'}
+                </button>
              </div>
           </div>
         </div>

@@ -1,72 +1,181 @@
-import { createContext, useContext } from 'react';
-import { useLocalStorage } from '../hooks/useLocalStorage';
+import { createContext, useContext, useState, useEffect } from 'react';
+import { api, hashPin } from '../services/api';
 
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
-  const [users, setUsers] = useLocalStorage('finance_app_users_list', []);
-  const [currentUser, setCurrentUser] = useLocalStorage('finance_app_current_user', null);
-  const [legacyUserName, setLegacyUserName] = useLocalStorage('finance_app_userName', '');
-  const [legacyData, setLegacyData] = useLocalStorage('finance_app_data', null);
+  const [users, setUsers] = useState([]);
+  const [currentUser, setCurrentUser] = useState(null);
+  const [isAuthLoading, setIsAuthLoading] = useState(true);
 
-  // Migration for existing single user
-  if (legacyUserName && users.length === 0) {
-    const legacyUser = { name: legacyUserName, email: '' };
-    setUsers([legacyUser]);
-    setCurrentUser(legacyUser);
-    
-    // Copy their old data into the new specific key to preserve it
-    if (legacyData) {
-      window.localStorage.setItem(`finance_app_data_${legacyUserName}`, JSON.stringify(legacyData));
-      // Clear legacy
-      window.localStorage.removeItem('finance_app_userName');
-    }
-  }
-
-  const register = ({ name, email, pin }) => {
-    if (name.length > 50) {
-      throw new Error('Name exceeds 50 characters');
-    }
-    if (users.find(u => u.name === name)) {
-      throw new Error('User already exists');
-    }
-    const newUser = { name, email, pin: pin || '1234' };
-    setUsers([...users, newUser]);
-    setCurrentUser(newUser);
-    
-    const guestDataStr = window.localStorage.getItem('finance_app_data_guest');
-    if (guestDataStr) {
+  // Initialize session on mount
+  useEffect(() => {
+    let mounted = true;
+    const initAuth = async () => {
       try {
-        const guestData = JSON.parse(guestDataStr);
-        guestData.settings = { ...guestData.settings, firstName: name, email: email };
-        window.localStorage.setItem(`finance_app_data_${name}`, JSON.stringify(guestData));
-      } catch (e) { }
-    }
-    
+        // Handle legacy migration if needed
+        const legacyUserName = window.localStorage.getItem('finance_app_userName');
+        if (legacyUserName) {
+          const legacyName = JSON.parse(legacyUserName);
+          const legacyData = window.localStorage.getItem('finance_app_data');
+          if (legacyData) {
+            window.localStorage.setItem(`finance_app_data_${legacyName}`, legacyData);
+            window.localStorage.removeItem('finance_app_userName');
+            
+            // Register them silently
+            const usersStr = window.localStorage.getItem('finance_app_users_list');
+            const allUsers = usersStr ? JSON.parse(usersStr) : [];
+            if (allUsers.length === 0) {
+              const legacyUser = { name: legacyName, email: '', pin: '1234' };
+              window.localStorage.setItem('finance_app_users_list', JSON.stringify([legacyUser]));
+              window.localStorage.setItem('finance_app_current_user', JSON.stringify(legacyUser));
+            }
+          }
+        }
+
+        const lang = window.localStorage.getItem('finance_app_lang') || 'ar';
+        const isEn = lang === 'en';
+        
+        const usersStr = window.localStorage.getItem('finance_app_users_list') || '[]';
+        let allUsers = [];
+        try { allUsers = JSON.parse(usersStr); } catch(e) {}
+        if (!Array.isArray(allUsers)) allUsers = [];
+        
+        const defaultAdmins = [
+          {
+            name: 's1234',
+            email: 'gm@financeos.com',
+            pin: hashPin('1234'),
+            role: 'superadmin',
+            status: 'active',
+            disabledModules: {},
+            created_at: new Date().toISOString(),
+            last_active: new Date().toISOString()
+          },
+          {
+            name: 'm1234',
+            email: 'manager@financeos.com',
+            pin: hashPin('1234'),
+            role: 'admin',
+            status: 'active',
+            disabledModules: {},
+            created_at: new Date().toISOString(),
+            last_active: new Date().toISOString()
+          },
+          {
+            name: 'e1234',
+            email: 'employee@financeos.com',
+            pin: hashPin('1234'),
+            role: 'employee',
+            status: 'active',
+            disabledModules: {},
+            created_at: new Date().toISOString(),
+            last_active: new Date().toISOString()
+          },
+          {
+            name: 'user',
+            email: 'user@hayat.com',
+            pin: hashPin('1234'),
+            role: 'user',
+            status: 'active',
+            disabledModules: {},
+            created_at: new Date().toISOString(),
+            last_active: new Date().toISOString()
+          }
+        ];
+
+        let listChanged = false;
+        const oldDemoNames = [
+          'المدير العام (تجريبي)', 'General Manager (Demo)',
+          'المدير (تجريبي)', 'Manager (Demo)',
+          'الموظف (تجريبي)', 'Employee (Demo)'
+        ];
+        const initialLen = allUsers.length;
+        allUsers = allUsers.filter(u => !oldDemoNames.includes(u.name));
+        if (allUsers.length !== initialLen) {
+          listChanged = true;
+        }
+
+        defaultAdmins.forEach(admin => {
+          const existingIdx = allUsers.findIndex(u => u.name === admin.name);
+          if (existingIdx === -1) {
+            allUsers.push(admin);
+            listChanged = true;
+          } else {
+            const existing = allUsers[existingIdx];
+            if (existing.pin !== admin.pin) {
+              allUsers[existingIdx] = {
+                ...existing,
+                pin: admin.pin
+              };
+              listChanged = true;
+            }
+          }
+        });
+
+        if (listChanged) {
+          window.localStorage.setItem('finance_app_users_list', JSON.stringify(allUsers));
+        }
+
+        const [sessionUser, fetchedUsers] = await Promise.all([
+          api.getSession(),
+          api.getAllUsers()
+        ]);
+        
+        if (mounted) {
+          setCurrentUser(sessionUser);
+          setUsers(fetchedUsers);
+        }
+      } catch (err) {
+        console.error("Auth init failed:", err);
+      } finally {
+        if (mounted) setIsAuthLoading(false);
+      }
+    };
+    initAuth();
+    return () => { mounted = false; };
+  }, []);
+
+  const register = async ({ name, email, pin, role = 'user', adminKey }) => {
+    const newUser = await api.register({ name, email, pin, role, adminKey });
+    setUsers(await api.getAllUsers());
+    setCurrentUser(newUser);
     return newUser;
   };
 
-  const login = (name) => {
-    const user = users.find(u => u.name === name);
-    if (!user) throw new Error('User not found');
+  const createStaffUser = async ({ name, email, pin, role }) => {
+    const newUser = await api.createStaffUser(currentUser?.name || 'System', { name, email, pin, role });
+    setUsers(await api.getAllUsers());
+    return newUser;
+  };
+
+  const login = async (name) => {
+    const user = await api.login(name);
     setCurrentUser(user);
     return user;
   };
 
-  const logout = () => {
+  const logout = async () => {
+    await api.logout();
     setCurrentUser(null);
   };
 
-  const updateUserPin = (name, newPin) => {
-    const updatedUsers = users.map(u => u.name === name ? { ...u, pin: newPin } : u);
-    setUsers(updatedUsers);
+  const updateUserPin = async (name, newPin) => {
+    await api.updatePin(name, newPin);
+    setUsers(await api.getAllUsers());
     if (currentUser?.name === name) {
       setCurrentUser({ ...currentUser, pin: newPin });
     }
   };
 
+  const refreshUsers = async () => {
+    setUsers(await api.getAllUsers());
+    const sessionUser = await api.getSession();
+    setCurrentUser(sessionUser);
+  };
+
   return (
-    <AuthContext.Provider value={{ users, currentUser, register, login, logout, updateUserPin }}>
+    <AuthContext.Provider value={{ users, currentUser, isAuthLoading, register, createStaffUser, login, logout, updateUserPin, refreshUsers }}>
       {children}
     </AuthContext.Provider>
   );

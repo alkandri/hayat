@@ -122,8 +122,20 @@ export default function TaxAndDreams() {
                     <span style={{ color: 'var(--accent-green)' }}>{isEn ? 'Net Wealth (0% Taxes):' : 'ثروتك الصافية (دون ضرائب 0%):'}</span>
                     <strong style={{ color: 'var(--accent-green)' }}>{formatCurrency(fvNoTax)} {currencySymbol}</strong>
                   </div>
-                  <div style={{ width: '100%', height: '10px', background: 'var(--glass-bg)', borderRadius: '5px', overflow: 'hidden' }}>
-                    <div style={{ width: '100%', height: '100%', background: 'var(--accent-green)' }}></div>
+                  <div style={{ 
+                    width: '100%', 
+                    height: '14px', 
+                    background: 'rgba(0, 0, 0, 0.25)', 
+                    borderRadius: '20px', 
+                    overflow: 'hidden',
+                    border: '1px solid rgba(255, 255, 255, 0.05)'
+                  }}>
+                    <div style={{ 
+                      width: '100%', 
+                      height: '100%', 
+                      background: 'linear-gradient(90deg, var(--accent-green), #059669)',
+                      borderRadius: '20px'
+                    }}></div>
                   </div>
                 </div>
 
@@ -132,8 +144,20 @@ export default function TaxAndDreams() {
                     <span style={{ color: 'var(--text-secondary)' }}>{isEn ? `Remaining Wealth (After ${state.taxRate}% Tax):` : `ثروتك المتبقية (بعد ${state.taxRate}% ضريبة):`}</span>
                     <strong style={{ color: hasTax ? 'var(--text-primary)' : 'var(--text-secondary)' }}>{formatCurrency(fvWithTax)} {currencySymbol}</strong>
                   </div>
-                  <div style={{ width: '100%', height: '10px', background: 'var(--glass-bg)', borderRadius: '5px', overflow: 'hidden' }}>
-                    <div style={{ width: `${(fvWithTax/fvNoTax)*100}%`, height: '100%', background: 'var(--accent-blue)' }}></div>
+                  <div style={{ 
+                    width: '100%', 
+                    height: '14px', 
+                    background: 'rgba(0, 0, 0, 0.25)', 
+                    borderRadius: '20px', 
+                    overflow: 'hidden',
+                    border: '1px solid rgba(255, 255, 255, 0.05)'
+                  }}>
+                    <div style={{ 
+                      width: `${(fvWithTax/fvNoTax)*100}%`, 
+                      height: '100%', 
+                      background: 'linear-gradient(90deg, var(--accent-blue), #2563eb)',
+                      borderRadius: '20px'
+                    }}></div>
                   </div>
                 </div>
 

@@ -22,6 +22,21 @@ export default function MortgageCalculator() {
   
   const [amortView, setAmortView] = useState('yearly');
 
+  // Sync external data injection to local state
+  useEffect(() => {
+    if (data && Object.keys(data).length > 0) {
+      if (data.price !== undefined && data.price !== price) setPrice(data.price);
+      if (data.down !== undefined && data.down !== down) setDown(data.down);
+      if (data.rate !== undefined && data.rate !== rate) setRate(data.rate);
+      if (data.term !== undefined && data.term !== term) setTerm(data.term);
+      if (data.varRate !== undefined && data.varRate !== varRate) setVarRate(data.varRate);
+    }
+    if (annualIncome !== undefined && annualIncome !== income) {
+      setIncome(annualIncome);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data.price, data.down, data.rate, data.term, data.varRate, annualIncome]);
+
   useEffect(() => {
     updateExerciseData('mortgageCalc', {
       price, down, rate, term, varRate

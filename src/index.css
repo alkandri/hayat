@@ -1,32 +1,39 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Tajawal:wght@300;400;500;700;800&display=swap');
 
 :root {
-  /* M3 Dark Theme (Default) */
-  --md-sys-color-primary: #34d399;
-  --md-sys-color-on-primary: #003825;
+  /* M3 Dark Theme (Default - Mint Green Finance) */
+  --md-sys-color-primary: #55d6a3;
+  --md-sys-color-on-primary: #003824;
   --md-sys-color-primary-container: #005238;
-  --md-sys-color-on-primary-container: #6ee7b7;
+  --md-sys-color-on-primary-container: #74f3be;
   
-  --md-sys-color-secondary: #fbbf24;
-  --md-sys-color-on-secondary: #412d00;
-  --md-sys-color-secondary-container: #5e4200;
-  --md-sys-color-on-secondary-container: #fde68a;
+  --md-sys-color-secondary: #ffb870;
+  --md-sys-color-on-secondary: #4a2800;
+  --md-sys-color-secondary-container: #693c00;
+  --md-sys-color-on-secondary-container: #ffdcbf;
 
-  --md-sys-color-error: #f87171;
-  --md-sys-color-on-error: #410002;
+  --md-sys-color-error: #ffb4ab;
+  --md-sys-color-on-error: #690005;
+  --md-sys-color-error-container: #93000a;
+  --md-sys-color-on-error-container: #ffdad6;
   
-  --md-sys-color-background: #0f172a;
-  --md-sys-color-on-background: #e2e8f0;
+  /* M3 Tonal Surfaces (Dark) */
+  --md-sys-color-background: #141218;
+  --md-sys-color-on-background: #e6e0e9;
   
-  --md-sys-color-surface: #0f172a;
-  --md-sys-color-surface-dim: #0f172a;
-  --md-sys-color-surface-container: #1e293b;
-  --md-sys-color-surface-container-high: #334155;
-  --md-sys-color-on-surface: #f8fafc;
-  --md-sys-color-on-surface-variant: #cbd5e1;
+  --md-sys-color-surface: #141218;
+  --md-sys-color-surface-dim: #141218;
+  --md-sys-color-surface-container-lowest: #0f0d13;
+  --md-sys-color-surface-container-low: #1d1b20;
+  --md-sys-color-surface-container: #211f26;
+  --md-sys-color-surface-container-high: #2b2930;
+  --md-sys-color-surface-container-highest: #36343b;
   
-  --md-sys-color-outline: #64748b;
-  --md-sys-color-outline-variant: #334155;
+  --md-sys-color-on-surface: #e6e0e9;
+  --md-sys-color-on-surface-variant: #cac4d0;
+  
+  --md-sys-color-outline: #938f99;
+  --md-sys-color-outline-variant: #49454f;
 
   /* Aliasing old variables to M3 */
   --bg-primary: var(--md-sys-color-background);
@@ -39,21 +46,21 @@
   --text-muted: var(--md-sys-color-outline);
   
   --accent-gold: var(--md-sys-color-secondary);
-  --accent-teal: #2dd4bf;
+  --accent-teal: #4cdade;
   --accent-green: var(--md-sys-color-primary);
   --accent-red: var(--md-sys-color-error);
-  --accent-blue: #38bdf8;
+  --accent-blue: #7fcfff;
   
   --accent-save: var(--md-sys-color-primary);
-  --accent-protect: #60a5fa;
+  --accent-protect: #aec6ff;
   --accent-make: var(--md-sys-color-secondary);
-  --accent-dash: #a78bfa;
+  --accent-dash: #d0bcff;
   
   --save: var(--accent-save);
   --protect: var(--accent-protect);
   --make: var(--accent-make);
   --dash: var(--accent-dash);
-  --danger: var(--accent-red);
+  --danger: var(--md-sys-color-error);
   
   --font-display: 'Inter', sans-serif;
   --font-mono: monospace;
@@ -72,10 +79,10 @@
   --radius: var(--md-sys-shape-corner-large);
   --radius-sm: var(--md-sys-shape-corner-medium);
   
-  /* M3 Elevation */
-  --md-sys-elevation-1: 0px 1px 2px 0px rgba(0,0,0,0.3), 0px 1px 3px 1px rgba(0,0,0,0.15);
-  --md-sys-elevation-2: 0px 1px 2px 0px rgba(0,0,0,0.3), 0px 2px 6px 2px rgba(0,0,0,0.15);
-  --md-sys-elevation-3: 0px 1px 3px 0px rgba(0,0,0,0.3), 0px 4px 8px 3px rgba(0,0,0,0.15);
+  /* M3 Elevation (Tonal) */
+  --md-sys-elevation-1: 0 4px 12px rgba(0, 0, 0, 0.15);
+  --md-sys-elevation-2: 0 8px 24px rgba(0, 0, 0, 0.25);
+  --md-sys-elevation-3: 0 12px 36px rgba(0, 0, 0, 0.35);
   
   --glass-bg: var(--md-sys-color-surface-container);
   --glass-border: var(--md-sys-color-outline-variant);
@@ -85,31 +92,39 @@
 }
 
 :root[data-theme='light'] {
-  --md-sys-color-primary: #059669;
+  /* M3 Light Theme */
+  --md-sys-color-primary: #006c4c;
   --md-sys-color-on-primary: #ffffff;
-  --md-sys-color-primary-container: #a7f3d0;
-  --md-sys-color-on-primary-container: #022c22;
+  --md-sys-color-primary-container: #74f3be;
+  --md-sys-color-on-primary-container: #002114;
   
-  --md-sys-color-secondary: #d97706;
+  --md-sys-color-secondary: #8c5000;
   --md-sys-color-on-secondary: #ffffff;
-  --md-sys-color-secondary-container: #fef3c7;
-  --md-sys-color-on-secondary-container: #451a03;
+  --md-sys-color-secondary-container: #ffdcbf;
+  --md-sys-color-on-secondary-container: #2d1600;
 
   --md-sys-color-error: #ba1a1a;
   --md-sys-color-on-error: #ffffff;
+  --md-sys-color-error-container: #ffdad6;
+  --md-sys-color-on-error-container: #410002;
   
-  --md-sys-color-background: #f8fafc;
-  --md-sys-color-on-background: #0f172a;
+  /* M3 Tonal Surfaces (Light) */
+  --md-sys-color-background: #fef7ff;
+  --md-sys-color-on-background: #1d1b20;
   
-  --md-sys-color-surface: #f8fafc;
-  --md-sys-color-surface-dim: #e2e8f0;
-  --md-sys-color-surface-container: #ffffff;
-  --md-sys-color-surface-container-high: #f1f5f9;
-  --md-sys-color-on-surface: #0f172a;
-  --md-sys-color-on-surface-variant: #475569;
+  --md-sys-color-surface: #fef7ff;
+  --md-sys-color-surface-dim: #ded8e1;
+  --md-sys-color-surface-container-lowest: #ffffff;
+  --md-sys-color-surface-container-low: #f7f2fa;
+  --md-sys-color-surface-container: #f3edf7;
+  --md-sys-color-surface-container-high: #ece6f0;
+  --md-sys-color-surface-container-highest: #e6e0e9;
   
-  --md-sys-color-outline: #74777f;
-  --md-sys-color-outline-variant: #c4c6d0;
+  --md-sys-color-on-surface: #1d1b20;
+  --md-sys-color-on-surface-variant: #49454f;
+  
+  --md-sys-color-outline: #79747e;
+  --md-sys-color-outline-variant: #cac4d0;
   
   --bg-primary: var(--md-sys-color-background);
   --bg-secondary: var(--md-sys-color-surface-container);
@@ -121,15 +136,15 @@
   --text-muted: var(--md-sys-color-outline);
   
   --accent-gold: var(--md-sys-color-secondary);
-  --accent-teal: #0d9488;
+  --accent-teal: #006a6c;
   --accent-green: var(--md-sys-color-primary); 
   --accent-red: var(--md-sys-color-error);
-  --accent-blue: #0284c7;
+  --accent-blue: #0061a4;
   
   --accent-save: var(--md-sys-color-primary);
-  --accent-protect: #2563eb;
+  --accent-protect: #2a5eb6;
   --accent-make: var(--md-sys-color-secondary);
-  --accent-dash: #7c3aed;
+  --accent-dash: #6750a4;
   
   --save: var(--accent-save);
   --protect: var(--accent-protect);
@@ -143,7 +158,10 @@
   
   --glass-bg: var(--md-sys-color-surface-container);
   --glass-border: var(--md-sys-color-outline-variant);
-  --glass-shadow: 0px 1px 2px 0px rgba(0,0,0,0.1), 0px 1px 3px 1px rgba(0,0,0,0.05);
+  --glass-shadow: var(--md-sys-elevation-1);
+  --md-sys-elevation-1: 0 4px 12px rgba(0, 0, 0, 0.03);
+  --md-sys-elevation-2: 0 8px 24px rgba(0, 0, 0, 0.05);
+  --md-sys-elevation-3: 0 12px 36px rgba(0, 0, 0, 0.08);
 }
 
 :root[data-theme='executive'] {
@@ -206,6 +224,9 @@
   --glass-bg: rgba(20, 20, 20, 0.85);
   --glass-border: rgba(212, 175, 55, 0.2); /* Gold tinted borders */
   --glass-shadow: 0px 4px 20px rgba(0, 0, 0, 0.5);
+  --md-sys-elevation-1: 0 4px 16px rgba(0, 0, 0, 0.3);
+  --md-sys-elevation-2: 0 8px 32px rgba(0, 0, 0, 0.4);
+  --md-sys-elevation-3: 0 12px 48px rgba(0, 0, 0, 0.5);
 }
 
 
@@ -218,6 +239,7 @@
 body {
   font-family: 'Tajawal', 'Inter', sans-serif;
   font-variant-numeric: tabular-nums;
+  font-size: 1.05rem;
   background-color: var(--md-sys-color-background);
   color: var(--md-sys-color-on-background);
   min-height: 100vh;
@@ -241,7 +263,6 @@ p {
   line-height: 1.6;
 }
 
-/* Standardized M3 Elevated Card */
 .glass-panel {
   background: var(--md-sys-color-surface-container);
   border: 1px solid var(--md-sys-color-outline-variant);
@@ -252,6 +273,14 @@ p {
 
 .glass-panel:hover {
   box-shadow: var(--md-sys-elevation-2);
+}
+
+/* Sidebar specific overrides for M3 Rail */
+.desktop-sidebar {
+  will-change: width, box-shadow, padding;
+}
+.desktop-sidebar::-webkit-scrollbar {
+  width: 4px; /* Thinner scrollbar for sidebar */
 }
 
 /* Beautiful Inputs -> M3 Outlined Text Field */
@@ -528,6 +557,10 @@ input[type="number"] {
     max-width: 100% !important;
   }
 
+  .btn-text-mobile-hide {
+    display: none !important;
+  }
+
   /* Sidebar tweaks for mobile handled via flex-direction in MainLayout, 
      but standardizing some panel bounds here */
   .custom-scroll {
@@ -594,4 +627,23 @@ input[type="number"] {
 }
 
 @media screen { .print-only { display: none !important; } }
+
+/* Contact & Support Center Premium Styles */
+.interactive-card {
+  transition: transform 0.2s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.interactive-card:hover {
+  transform: translateY(-2px) scale(1.01);
+  box-shadow: var(--md-sys-elevation-2);
+  border-color: rgba(255, 255, 255, 0.15) !important;
+  background: rgba(255, 255, 255, 0.03) !important;
+}
+
+@media (max-width: 768px) {
+  .contact-grid-layout {
+    grid-template-columns: 1fr !important;
+    gap: 1.5rem !important;
+  }
+}
 

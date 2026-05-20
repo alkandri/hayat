@@ -6,7 +6,8 @@ import {
   ShieldCheck, NotebookText, Building, ScrollText, Droplet,
   ShoppingBasket, ClipboardList, LayoutDashboard, 
   FlaskConical, Terminal, BookOpen, ChevronDown, Map, Circle,
-  Wallet, Shield, LineChart, Target, Sparkles, Menu, Settings, Sun, Moon, Eye, EyeOff
+  Wallet, Shield, LineChart, Target, Sparkles, Menu, Settings, Sun, Moon, Eye, EyeOff,
+  MessageSquare
 } from 'lucide-react';
 import Exercise1 from '../exercises/MakeMoneyModule/MakeMoney';
 import IncomeStatement from '../exercises/Exercise2_3/IncomeStatement';
@@ -58,16 +59,23 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useFinanceData } from '../../context/FinanceContext';
 import { useTheme } from '../../context/ThemeContext';
 import { useToast } from '../../context/ToastContext';
+import { useAuth } from '../../context/AuthContext';
+import AdminControlPanel from './AdminControlPanel';
+import ModuleGuard from '../ui/ModuleGuard';
 import PageTransitionWrapper from '../ui/PageTransitionWrapper';
 import ProTag from '../ui/ProTag';
 import OnboardingTour from '../ui/OnboardingTour';
+import KeyboardShortcutsModal from '../ui/KeyboardShortcutsModal';
 import HayatAICopilot from '../ui/HayatAICopilot';
 import HelpCenter from '../ui/HelpCenter';
+import ContactCenter from '../ui/ContactCenter';
 
 const NotFound = () => {
   const { lang } = useLanguage();
+  const { currentUser } = useAuth();
   const isEn = lang === 'en';
   const navigate = useNavigate();
+  const isStaff = currentUser && ['superadmin', 'admin', 'employee'].includes(currentUser.role);
   return (
     <div className="center-content animate-fade-in-up" style={{ textAlign: 'center', padding: '6rem 2rem' }}>
       <div style={{ marginBottom: '1rem', color: 'var(--text-muted)' }}><Map size={64} strokeWidth={1.5} /></div>
@@ -77,8 +85,14 @@ const NotFound = () => {
       <p style={{ color: 'var(--text-secondary)', marginBottom: '2.5rem', fontSize: '1.1rem' }}>
         {isEn ? 'The section you are looking for does not exist or has been moved.' : 'القسم الذي تبحث عنه غير موجود أو تم نقله.'}
       </p>
-      <button onClick={() => navigate('/')} className="btn btn-primary" style={{ padding: '0.75rem 2rem', fontSize: '1rem' }}>
-        {isEn ? 'Return to Dashboard' : 'العودة لمركز القيادة'}
+      <button 
+        onClick={() => navigate(isStaff ? '/control-panel' : '/')} 
+        className="btn btn-primary" 
+        style={{ padding: '0.75rem 2rem', fontSize: '1rem' }}
+      >
+        {isEn 
+          ? (isStaff ? 'Return to Control Panel' : 'Return to Dashboard') 
+          : (isStaff ? 'العودة للوحة التحكم' : 'العودة لمركز القيادة')}
       </button>
     </div>
   );
@@ -89,10 +103,48 @@ export default function MainLayout({ navMode, userName }) {
   const { financialData, privacyMode, togglePrivacyMode } = useFinanceData();
   const { theme, toggleTheme } = useTheme();
   const { addToast } = useToast();
+  const { currentUser } = useAuth();
   const isEn = lang === 'en';
   const navigate = useNavigate();
   const location = useLocation();
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const isStaff = currentUser && ['superadmin', 'admin', 'employee'].includes(currentUser.role);
+  
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => {
+    const isPinned = financialData?.settings?.sidebarPinned ?? true;
+    return !isPinned;
+  });
+
+  const [showShortcuts, setShowShortcuts] = useState(false);
+  const [tourActive, setTourActive] = useState(() => {
+    const completed = localStorage.getItem('hayat_tour_completed') === 'true';
+    return !completed && location.pathname === '/';
+  });
+
+  const handleCloseTour = () => {
+    localStorage.setItem('hayat_tour_completed', 'true');
+    setTourActive(false);
+  };
+
+  useEffect(() => {
+    const handleReplayTour = () => {
+      if (location.pathname !== '/') {
+        navigate('/');
+      }
+      setTimeout(() => {
+        setTourActive(true);
+      }, 300);
+    };
+
+    window.addEventListener('replay-tour', handleReplayTour);
+    return () => window.removeEventListener('replay-tour', handleReplayTour);
+  }, [location.pathname, navigate]);
+
+  useEffect(() => {
+    if (financialData?.settings?.sidebarPinned !== undefined) {
+      setIsSidebarCollapsed(!financialData.settings.sidebarPinned);
+    }
+  }, [financialData?.settings?.sidebarPinned]);
+
   const [collapsedSections, setCollapsedSections] = useState({
     overview: false,
     save: true,
@@ -118,10 +170,13 @@ export default function MainLayout({ navMode, userName }) {
   }, [location.pathname]);
 
   useEffect(() => {
+    window.scrollTo(0, 0);
     if (location.pathname === '/') {
       const savedPos = sessionStorage.getItem('dashboardScrollPos');
       if (savedPos && mainRef.current) {
         mainRef.current.scrollTop = parseInt(savedPos, 10);
+      } else if (mainRef.current) {
+        mainRef.current.scrollTop = 0;
       }
     } else {
       if (mainRef.current) {
@@ -130,17 +185,57 @@ export default function MainLayout({ navMode, userName }) {
     }
   }, [location.pathname]);
 
+  // Staff redirect guard: if a non-staff user goes to /control-panel, redirect them to dashboard '/'
+  useEffect(() => {
+    if (currentUser && !isStaff) {
+      if (location.pathname === '/control-panel') {
+        navigate('/', { replace: true });
+      }
+    }
+  }, [currentUser, isStaff, location.pathname, navigate]);
+
   const toggleSection = (section) => {
     setCollapsedSections(prev => ({ ...prev, [section]: !prev[section] }));
   };
 
-  // Panic Shortcut
+  // Global Keydown & Navigation Shortcuts
   useEffect(() => {
     const handleKeyDown = (e) => {
-      // Ignore if user is typing in an input or textarea
-      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      // Ignore if user is typing in an input, textarea, or contentEditable element
+      const activeEl = document.activeElement;
+      if (activeEl && (
+        activeEl.tagName === 'INPUT' || 
+        activeEl.tagName === 'TEXTAREA' || 
+        activeEl.isContentEditable
+      )) {
+        // Allow escaping focus
+        if (e.key === 'Escape') {
+          activeEl.blur();
+        }
+        return;
+      }
 
-      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'p') {
+      if (e.key === '?' || e.key === '؟') {
+        e.preventDefault();
+        setShowShortcuts(prev => !prev);
+      } else if (e.key === 'Escape' || e.key === 'Esc') {
+        setShowShortcuts(false);
+      } else if (e.key.toLowerCase() === 'd') {
+        e.preventDefault();
+        navigate('/');
+      } else if (e.key.toLowerCase() === 'i') {
+        e.preventDefault();
+        navigate('/income-statement');
+      } else if (e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        navigate('/settings');
+      } else if (e.key.toLowerCase() === 'c') {
+        e.preventDefault();
+        navigate('/contact-center');
+      } else if (e.key.toLowerCase() === 't') {
+        e.preventDefault();
+        toggleTheme();
+      } else if (e.key.toLowerCase() === 'p') {
         e.preventDefault();
         togglePrivacyMode();
       }
@@ -148,7 +243,7 @@ export default function MainLayout({ navMode, userName }) {
     
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [togglePrivacyMode]);
+  }, [navigate, toggleTheme, togglePrivacyMode]);
 
   // Removed forced redirect to allow free navigation
 
@@ -184,6 +279,7 @@ export default function MainLayout({ navMode, userName }) {
     { id: 400, path: '/terminal', title: isEn ? 'Pro Terminal (Soon)' : 'منصة التداول (قريباً)', component: <TerminalAppPlaceholder /> },
     { id: 300, path: '/what-if', title: isEn ? 'AI Lab' : 'المحاكي', component: <WhatIfSimulator /> },
     { id: 500, path: '/advisors', title: isEn ? 'Advisors' : 'المستشارين', component: <AdvisorMarketplace /> },
+    { id: 250, path: '/contact-center', title: isEn ? 'Support & AI' : 'الدعم والتواصل', component: <ContactCenter /> },
     { id: 200, path: '/help-center', title: isEn ? 'Help & Glossary' : 'المساعدة والمصطلحات', component: <HelpCenter /> },
     { id: 102, path: '/settings', title: t('exTitles.settings'), component: <SettingsProfile /> },
   ];
@@ -194,7 +290,30 @@ export default function MainLayout({ navMode, userName }) {
     { id: 600, path: '/offers', title: isEn ? 'Exclusive Offers' : 'عروض حصرية', component: <FinancialMarketplace /> }
   ];
 
-  const allPages = [...core, ...exercises, ...bonusTools, ...topTools];
+  const allPages = isStaff
+    ? [
+        { id: 999, path: '/control-panel', title: isEn ? 'Control Panel' : 'لوحة التحكم', component: <AdminControlPanel /> },
+        { id: 102, path: '/settings', title: t('exTitles.settings'), component: <SettingsProfile /> }
+      ]
+    : [
+        ...core,
+        ...exercises,
+        ...bonusTools,
+        ...topTools,
+        { id: 999, path: '/control-panel', title: isEn ? 'Control Panel' : 'لوحة التحكم', component: <AdminControlPanel /> }
+      ].map(page => {
+        let moduleId = page.path.replace(/^\//, '');
+        if (moduleId === 'what-if') moduleId = 'simulator';
+        
+        const bypassList = ['control-panel', '', 'settings', 'help-center', 'contact-center'];
+        if (bypassList.includes(moduleId)) {
+          return page;
+        }
+        return {
+          ...page,
+          component: <ModuleGuard moduleId={moduleId}>{page.component}</ModuleGuard>
+        };
+      });
 
   const renderSectionHeader = (id, text, color) => {
     if (isSidebarCollapsed) return null;
@@ -239,6 +358,10 @@ export default function MainLayout({ navMode, userName }) {
             'success'
           );
         }
+        window.scrollTo(0, 0);
+        if (mainRef.current) {
+          mainRef.current.scrollTop = 0;
+        }
       }}
       className={({ isActive }) => `sidebar-nav-item ${isActive ? 'active' : ''}`}
       aria-current={({ isActive }) => isActive ? 'page' : undefined}
@@ -258,7 +381,7 @@ export default function MainLayout({ navMode, userName }) {
         <>
           <div style={{
             background: isSmall ? 'transparent' : (isActive ? activeColor : 'var(--bg-secondary)'),
-            color: isSmall ? (isActive ? activeColor : 'var(--text-secondary)') : (isActive && activeColor === 'var(--accent-save)' ? '#000' : '#fff'),
+            color: isSmall ? (isActive ? activeColor : 'var(--text-secondary)') : (isActive ? (theme !== 'light' ? '#000' : '#fff') : 'var(--text-secondary)'),
             width: isSmall && !isSidebarCollapsed ? 'auto' : '28px', height: isSmall && !isSidebarCollapsed ? 'auto' : '28px', borderRadius: '8px',
             display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: isSmall && !isSidebarCollapsed ? '0.6rem' : '0.8rem',
             fontWeight: 'bold', flexShrink: 0
@@ -266,8 +389,22 @@ export default function MainLayout({ navMode, userName }) {
             {emoji}
           </div>
           {!isSidebarCollapsed && (
-            <span style={{ fontSize: isSmall ? '0.85rem' : '0.95rem', fontWeight: isActive ? 'bold' : 'normal', flex: 1, textAlign: isEn ? 'left' : 'right', lineHeight: '1.4', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              {title}
+            <span style={{ 
+              fontSize: isSmall ? '0.85rem' : '0.95rem', 
+              fontWeight: isActive ? 'bold' : 'normal', 
+              flex: 1, 
+              textAlign: isEn ? 'left' : 'right', 
+              lineHeight: '1.4', 
+              display: 'flex', 
+              alignItems: 'center', 
+              gap: '0.5rem',
+              whiteSpace: 'normal'
+            }}>
+              <span style={{
+                flex: 1
+              }} title={title}>
+                {title}
+              </span>
               {isPro && <ProTag />}
             </span>
           )}
@@ -287,72 +424,147 @@ export default function MainLayout({ navMode, userName }) {
   if (navMode === 'admin' || navMode === 'sidebar') {
     return (
       <div style={{ display: 'flex', gap: '2rem', height: '80vh', marginTop: '1rem', flexDirection: isEn ? 'row-reverse' : 'row' }}>
-        <aside className="glass-panel custom-scroll desktop-sidebar" style={{
+        <aside className="glass-panel desktop-sidebar" style={{
           width: isSidebarCollapsed ? '70px' : '280px',
           transition: 'width 0.3s ease, padding 0.3s ease',
           flexShrink: 0, display: 'flex', flexDirection: 'column',
-          padding: isSidebarCollapsed ? '1.5rem 0.5rem' : '1.5rem',
-          overflowY: 'auto', overflowX: 'hidden'
+          padding: isSidebarCollapsed ? '1rem 0.5rem' : '1.5rem',
+          overflow: 'hidden'
         }}>
-          <div style={{ display: 'flex', justifyContent: isSidebarCollapsed ? 'center' : 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-            {!isSidebarCollapsed && <h3 style={{ margin: 0, color: 'var(--accent-gold)', textAlign: isEn ? 'left' : 'right' }}>{t('sidebarTitle')}</h3>}
+          {/* FIXED HEADER */}
+          <div style={{ display: 'flex', justifyContent: isSidebarCollapsed ? 'center' : 'space-between', alignItems: 'center', marginBottom: '1.5rem', flexShrink: 0 }}>
+            {!isSidebarCollapsed && <h3 style={{ margin: 0, color: 'var(--accent-gold)', textAlign: isEn ? 'left' : 'right', fontSize: '1.15rem' }}>{t('sidebarTitle')}</h3>}
             <button
               onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
               className="btn btn-secondary"
               style={{ padding: '0.4rem', border: 'none', background: 'transparent', color: 'var(--text-secondary)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
               title={isSidebarCollapsed ? (isEn ? "Expand" : "توسيع") : (isEn ? "Collapse" : "طي")}
             >
-              {isSidebarCollapsed ? <Menu size={20} /> : (isEn ? <Menu size={20} /> : <Menu size={20} />)}
+              <Menu size={20} />
             </button>
           </div>
-          <div style={{ flex: 1, paddingRight: (isEn || isSidebarCollapsed) ? '0' : '0.5rem', paddingLeft: (!isEn || isSidebarCollapsed) ? '0' : '0.5rem' }}>
 
-            {renderSectionHeader('overview', isEn ? 'Overview' : 'نظرة عامة', 'var(--text-secondary)')}
-            {(!collapsedSections.overview || isSidebarCollapsed) && (
+          {/* SCROLLABLE MAIN CONTENT */}
+          <div className="custom-scroll" style={{ 
+            flex: 1, 
+            overflowY: 'auto', 
+            overflowX: 'hidden',
+            paddingRight: (isEn || isSidebarCollapsed) ? '0' : '0.5rem', 
+            paddingLeft: (!isEn || isSidebarCollapsed) ? '0' : '0.5rem',
+            marginBottom: '1rem'
+          }}>
+            {isStaff ? (
               <>
-                {renderSidebarLink('/', t('exTitles.dash'), <LayoutDashboard size={18} />, 'var(--accent-dash)', 'rgba(183, 148, 244, 0.1)')}
-                {renderSidebarLink('/what-if', isEn ? 'AI What-If Lab' : 'مختبر القرارات (AI)', <FlaskConical size={18} />, 'var(--accent-blue)', 'rgba(56, 189, 248, 0.1)', false, true)}
-                {renderSidebarLink('/terminal', isEn ? 'Pro Terminal (Soon)' : 'منصة التداول (قريباً)', <Terminal size={18} />, '#e69d00', 'rgba(230, 157, 0, 0.1)', false, true)}
-                {renderSidebarLink('/help-center', isEn ? 'Help & Glossary' : 'المساعدة والمصطلحات', <BookOpen size={18} />, 'var(--accent-save)', 'rgba(62, 207, 142, 0.1)')}
+                {renderSectionHeader('overview', isEn ? 'Administration' : 'الإدارة العامة', 'var(--accent-gold)')}
+                {renderSidebarLink('/control-panel', isEn ? 'Control Panel' : 'لوحة التحكم', <Shield size={18} />, 'var(--accent-gold)', 'rgba(204, 164, 59, 0.1)')}
+              </>
+            ) : (
+              <>
+                {renderSectionHeader('overview', isEn ? 'Overview' : 'نظرة عامة', 'var(--text-secondary)')}
+                {(!collapsedSections.overview || isSidebarCollapsed) && (
+                  <>
+                    {renderSidebarLink('/', t('exTitles.dash'), <LayoutDashboard size={18} />, 'var(--accent-dash)', 'rgba(183, 148, 244, 0.1)')}
+                    {renderSidebarLink('/what-if', isEn ? 'AI What-If Lab' : 'مختبر القرارات (AI)', <FlaskConical size={18} />, 'var(--accent-blue)', 'rgba(56, 189, 248, 0.1)', false, true)}
+                    {renderSidebarLink('/terminal', isEn ? 'Pro Terminal (Soon)' : 'منصة التداول (قريباً)', <Terminal size={18} />, '#e69d00', 'rgba(230, 157, 0, 0.1)', false, true)}
+                    {renderSidebarLink('/help-center', isEn ? 'Help & Glossary' : 'المساعدة والمصطلحات', <BookOpen size={18} />, 'var(--accent-save)', 'rgba(62, 207, 142, 0.1)')}
+                  </>
+                )}
+
+                {renderSectionHeader('save', <><Wallet size={16} /> {isEn ? 'Save Money' : 'وفر المال (Save)'}</>, 'var(--accent-save)')}
+                {(!collapsedSections.save || isSidebarCollapsed) && exercises.filter(ex => [2, 5, 14].includes(ex.id)).map(ex =>
+                  <div key={ex.id}>{renderSidebarLink(ex.path, ex.title, getIconForId(ex.id), 'var(--accent-save)', 'rgba(62, 207, 142, 0.1)', true)}</div>
+                )}
+
+                {renderSectionHeader('protect', <><Shield size={16} /> {isEn ? 'Protect Money' : 'احمِ المال (Protect)'}</>, 'var(--accent-protect)')}
+                {(!collapsedSections.protect || isSidebarCollapsed) && exercises.filter(ex => [8, 9, 16, 13, 15].includes(ex.id)).map(ex =>
+                  <div key={ex.id}>{renderSidebarLink(ex.path, ex.title, getIconForId(ex.id), 'var(--accent-protect)', 'rgba(99, 179, 237, 0.1)', true)}</div>
+                )}
+
+                {renderSectionHeader('make', <><LineChart size={16} /> {isEn ? 'Make Money' : 'تنمية الأموال'}</>, 'var(--accent-make)')}
+                {(!collapsedSections.make || isSidebarCollapsed) && exercises.filter(ex => [1, 18, 19, 20, 21, 23, 24, 26].includes(ex.id)).map(ex =>
+                  <div key={ex.id}>{renderSidebarLink(ex.path, ex.title, getIconForId(ex.id), 'var(--accent-make)', 'rgba(246, 173, 85, 0.1)', true, ex.id === 26)}</div>
+                )}
+
+                {renderSectionHeader('future', <><Target size={16} /> {isEn ? 'Future & Links' : 'الطموحات والروابط'}</>, 'var(--text-primary)')}
+                {(!collapsedSections.future || isSidebarCollapsed) && exercises.filter(ex => [11, 12, 6, 7, 25].includes(ex.id)).map(ex =>
+                  <div key={ex.id}>{renderSidebarLink(ex.path, ex.title, getIconForId(ex.id), 'var(--text-primary)', 'rgba(255, 255, 255, 0.1)', true)}</div>
+                )}
+
+                {renderSectionHeader('bonus', <><Sparkles size={16} /> {t('bonusNav')}</>, 'var(--accent-gold)')}
+                {(!collapsedSections.bonus || isSidebarCollapsed) && bonusTools.map((bt) =>
+                  <div key={bt.id}>{renderSidebarLink(bt.path, bt.title, <Sparkles size={16} />, 'var(--accent-gold)', 'rgba(59, 130, 246, 0.1)', false, bt.id === 600)}</div>
+                )}
               </>
             )}
-
-            {renderSectionHeader('save', <><Wallet size={16} /> {isEn ? 'Save Money' : 'وفر المال (Save)'}</>, 'var(--accent-save)')}
-            {(!collapsedSections.save || isSidebarCollapsed) && exercises.filter(ex => [2, 5, 14].includes(ex.id)).map(ex =>
-              <div key={ex.id}>{renderSidebarLink(ex.path, ex.title, getIconForId(ex.id), 'var(--accent-save)', 'rgba(62, 207, 142, 0.1)', true)}</div>
-            )}
-
-            {renderSectionHeader('protect', <><Shield size={16} /> {isEn ? 'Protect Money' : 'احمِ المال (Protect)'}</>, 'var(--accent-protect)')}
-            {(!collapsedSections.protect || isSidebarCollapsed) && exercises.filter(ex => [8, 9, 16, 13, 15].includes(ex.id)).map(ex =>
-              <div key={ex.id}>{renderSidebarLink(ex.path, ex.title, getIconForId(ex.id), 'var(--accent-protect)', 'rgba(99, 179, 237, 0.1)', true)}</div>
-            )}
-
-            {renderSectionHeader('make', <><LineChart size={16} /> {isEn ? 'Make Money' : 'تنمية الأموال'}</>, 'var(--accent-make)')}
-            {(!collapsedSections.make || isSidebarCollapsed) && exercises.filter(ex => [1, 18, 19, 20, 21, 23, 24, 26].includes(ex.id)).map(ex =>
-              <div key={ex.id}>{renderSidebarLink(ex.path, ex.title, getIconForId(ex.id), 'var(--accent-make)', 'rgba(246, 173, 85, 0.1)', true, ex.id === 26)}</div>
-            )}
-
-            {renderSectionHeader('future', <><Target size={16} /> {isEn ? 'Future & Links' : 'الطموحات والروابط'}</>, 'var(--text-primary)')}
-            {(!collapsedSections.future || isSidebarCollapsed) && exercises.filter(ex => [11, 12, 6, 7, 25].includes(ex.id)).map(ex =>
-              <div key={ex.id}>{renderSidebarLink(ex.path, ex.title, getIconForId(ex.id), 'var(--text-primary)', 'rgba(255, 255, 255, 0.1)', true)}</div>
-            )}
-
-            {renderSectionHeader('bonus', <><Sparkles size={16} /> {t('bonusNav')}</>, 'var(--accent-gold)')}
-            {(!collapsedSections.bonus || isSidebarCollapsed) && bonusTools.map((bt) =>
-              <div key={bt.id}>{renderSidebarLink(bt.path, bt.title, <Sparkles size={16} />, 'var(--accent-gold)', 'rgba(59, 130, 246, 0.1)', false, bt.id === 600)}</div>
-            )}
-
           </div>
-          <div style={{ display: 'flex', flexDirection: isSidebarCollapsed ? 'column' : 'row', gap: '0.5rem', justifyContent: 'center', alignItems: 'center', marginTop: '1rem', paddingTop: '1rem', borderTop: '1px solid var(--border)' }}>
-             <button onClick={togglePrivacyMode} className="btn btn-secondary" style={{ padding: '0.5rem', borderRadius: '50%', width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer' }} title={isEn ? "Privacy Mode" : "وضع الخصوصية"}>
+
+          {/* FIXED FOOTER */}
+          <div data-tour="step-footer" style={{ display: 'flex', flexDirection: isSidebarCollapsed ? 'column' : 'row', gap: '0.5rem', justifyContent: 'center', alignItems: 'center', marginTop: 'auto', paddingTop: '1rem', borderTop: '1px solid var(--border)', flexShrink: 0 }}>
+             <button 
+                onClick={() => {
+                  togglePrivacyMode();
+                  window.scrollTo(0, 0);
+                  if (mainRef.current) mainRef.current.scrollTop = 0;
+                }} 
+                className="btn btn-secondary" 
+                style={{ padding: '0.5rem', borderRadius: '50%', width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer' }} 
+                title={isEn ? "Privacy Mode" : "وضع الخصوصية"}
+              >
                <div style={{ pointerEvents: 'none', display: 'flex' }}>{privacyMode ? <EyeOff size={18} /> : <Eye size={18} />}</div>
              </button>
-             <button onClick={() => navigate('/settings')} className="btn btn-secondary" style={{ padding: '0.5rem', borderRadius: '50%', width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer' }} title={isEn ? "Settings" : "الإعدادات"}>
+             <button 
+                onClick={() => {
+                  navigate('/settings');
+                  window.scrollTo(0, 0);
+                  if (mainRef.current) mainRef.current.scrollTop = 0;
+                }} 
+                className="btn btn-secondary" 
+                style={{ padding: '0.5rem', borderRadius: '50%', width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer' }} 
+                title={isEn ? "Settings" : "الإعدادات"}
+              >
                <div style={{ pointerEvents: 'none', display: 'flex' }}><Settings size={18} /></div>
              </button>
-             <button onClick={toggleTheme} className="btn btn-secondary" style={{ padding: '0.5rem', borderRadius: '50%', width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer' }} title={isEn ? "Toggle Theme" : "تبديل المظهر"}>
+             <button 
+                onClick={() => {
+                  toggleTheme();
+                  window.scrollTo(0, 0);
+                  if (mainRef.current) mainRef.current.scrollTop = 0;
+                }} 
+                className="btn btn-secondary" 
+                style={{ padding: '0.5rem', borderRadius: '50%', width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer' }} 
+                title={isEn ? "Toggle Theme" : "تبديل المظهر"}
+              >
                <div style={{ pointerEvents: 'none', display: 'flex' }}>{theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}</div>
              </button>
+             <NavLink 
+               to="/contact-center" 
+               onClick={() => {
+                 window.scrollTo(0, 0);
+                 if (mainRef.current) mainRef.current.scrollTop = 0;
+               }}
+               style={({ isActive }) => ({ 
+                 padding: '0.5rem', 
+                 borderRadius: '50%', 
+                 width: '40px', 
+                 height: '40px', 
+                 display: 'flex', 
+                 alignItems: 'center', 
+                 justifyContent: 'center', 
+                 color: isActive ? 'var(--accent-green)' : 'var(--text-primary)', 
+                 background: isActive ? 'rgba(16, 185, 129, 0.15)' : undefined,
+                 border: isActive ? '1.5px solid var(--accent-green)' : undefined,
+                 zIndex: 10, 
+                 cursor: 'pointer',
+                 transition: 'all 0.2s ease',
+                 textDecoration: 'none'
+               })} 
+               className="btn btn-secondary"
+               title={isEn ? "Support & AI" : "الدعم والتواصل"}
+             >
+               <div style={{ pointerEvents: 'none', display: 'flex' }}>
+                 <MessageSquare size={18} />
+               </div>
+             </NavLink>
           </div>
         </aside>
 
@@ -368,29 +580,32 @@ export default function MainLayout({ navMode, userName }) {
         </main>
 
         {/* MOBILE BOTTOM TAB BAR */}
-        <div className="mobile-tab-bar" style={{ direction: isEn ? 'ltr' : 'rtl' }}>
-          <NavLink to="/" style={({ isActive }) => ({ background: 'transparent', border: 'none', color: isActive ? 'var(--accent-dash)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', textDecoration: 'none' })}>
-            <LayoutDashboard size={24} />
-            <span style={{ fontSize: '0.65rem', fontWeight: location.pathname === '/' ? 'bold' : 'normal' }}>{isEn ? 'Dash' : 'الرئيسية'}</span>
-          </NavLink>
-          <NavLink to="/analytics" style={({ isActive }) => ({ background: 'transparent', border: 'none', color: isActive ? 'var(--accent-save)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', textDecoration: 'none' })}>
-            <Wallet size={24} />
-            <span style={{ fontSize: '0.65rem', fontWeight: location.pathname === '/analytics' ? 'bold' : 'normal' }}>{isEn ? 'Save' : 'توفير'}</span>
-          </NavLink>
-          <NavLink to="/protection-audit" style={({ isActive }) => ({ background: 'transparent', border: 'none', color: isActive ? 'var(--accent-protect)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', textDecoration: 'none' })}>
-            <ShieldCheck size={24} />
-            <span style={{ fontSize: '0.65rem', fontWeight: location.pathname === '/protection-audit' ? 'bold' : 'normal' }}>{isEn ? 'Protect' : 'حماية'}</span>
-          </NavLink>
-          <NavLink to="/portfolio-journal" style={({ isActive }) => ({ background: 'transparent', border: 'none', color: isActive ? 'var(--accent-make)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', textDecoration: 'none' })}>
-            <LineChart size={24} />
-            <span style={{ fontSize: '0.65rem', fontWeight: location.pathname === '/portfolio-journal' ? 'bold' : 'normal' }}>{isEn ? 'Invest' : 'استثمار'}</span>
-          </NavLink>
-          <NavLink to="/settings" style={({ isActive }) => ({ background: 'transparent', border: 'none', color: isActive ? 'var(--text-primary)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', textDecoration: 'none' })}>
-            <Settings size={24} />
-            <span style={{ fontSize: '0.65rem', fontWeight: location.pathname === '/settings' ? 'bold' : 'normal' }}>{isEn ? 'Settings' : 'إعدادات'}</span>
-          </NavLink>
-        </div>
-
+        {!isStaff && (
+          <div className="mobile-tab-bar" style={{ direction: isEn ? 'ltr' : 'rtl' }}>
+            <NavLink to="/" onClick={() => { window.scrollTo(0, 0); if (mainRef.current) mainRef.current.scrollTop = 0; }} style={({ isActive }) => ({ background: 'transparent', border: 'none', color: isActive ? 'var(--accent-dash)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', textDecoration: 'none' })}>
+              <LayoutDashboard size={24} />
+              <span style={{ fontSize: '0.65rem', fontWeight: location.pathname === '/' ? 'bold' : 'normal' }}>{isEn ? 'Dash' : 'الرئيسية'}</span>
+            </NavLink>
+            <NavLink to="/analytics" onClick={() => { window.scrollTo(0, 0); if (mainRef.current) mainRef.current.scrollTop = 0; }} style={({ isActive }) => ({ background: 'transparent', border: 'none', color: isActive ? 'var(--accent-save)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', textDecoration: 'none' })}>
+              <Wallet size={24} />
+              <span style={{ fontSize: '0.65rem', fontWeight: location.pathname === '/analytics' ? 'bold' : 'normal' }}>{isEn ? 'Save' : 'توفير'}</span>
+            </NavLink>
+            <NavLink to="/protection-audit" onClick={() => { window.scrollTo(0, 0); if (mainRef.current) mainRef.current.scrollTop = 0; }} style={({ isActive }) => ({ background: 'transparent', border: 'none', color: isActive ? 'var(--accent-protect)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', textDecoration: 'none' })}>
+              <ShieldCheck size={24} />
+              <span style={{ fontSize: '0.65rem', fontWeight: location.pathname === '/protection-audit' ? 'bold' : 'normal' }}>{isEn ? 'Protect' : 'حماية'}</span>
+            </NavLink>
+            <NavLink to="/portfolio-journal" onClick={() => { window.scrollTo(0, 0); if (mainRef.current) mainRef.current.scrollTop = 0; }} style={({ isActive }) => ({ background: 'transparent', border: 'none', color: isActive ? 'var(--accent-make)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', textDecoration: 'none' })}>
+              <LineChart size={24} />
+              <span style={{ fontSize: '0.65rem', fontWeight: location.pathname === '/portfolio-journal' ? 'bold' : 'normal' }}>{isEn ? 'Invest' : 'استثمار'}</span>
+            </NavLink>
+            <NavLink to="/settings" onClick={() => { window.scrollTo(0, 0); if (mainRef.current) mainRef.current.scrollTop = 0; }} style={({ isActive }) => ({ background: 'transparent', border: 'none', color: isActive ? 'var(--text-primary)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', textDecoration: 'none' })}>
+              <Settings size={24} />
+              <span style={{ fontSize: '0.65rem', fontWeight: location.pathname === '/settings' ? 'bold' : 'normal' }}>{isEn ? 'Settings' : 'إعدادات'}</span>
+            </NavLink>
+          </div>
+        )}
+        <OnboardingTour active={tourActive} onClose={handleCloseTour} />
+        <KeyboardShortcutsModal isOpen={showShortcuts} onClose={() => setShowShortcuts(false)} />
       </div>
     );
   }
@@ -444,7 +659,8 @@ export default function MainLayout({ navMode, userName }) {
         </button>
       </div>
 
-      <OnboardingTour />
+      <OnboardingTour active={tourActive} onClose={handleCloseTour} />
+      <KeyboardShortcutsModal isOpen={showShortcuts} onClose={() => setShowShortcuts(false)} />
     </div>
   );
 }

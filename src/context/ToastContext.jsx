@@ -31,13 +31,14 @@ export function ToastProvider({ children }) {
       <div style={{
         position: 'fixed',
         bottom: '80px', // Above bottom tab bar if it exists
-        left: '50%',
-        transform: 'translateX(-50%)',
+        left: 0,
+        right: 0,
         zIndex: 9999,
         display: 'flex',
         flexDirection: 'column',
         gap: '10px',
         alignItems: 'center',
+        justifyContent: 'center',
         pointerEvents: 'none'
       }}>
         {toasts.map((toast) => (

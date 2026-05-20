@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import CryptoJS from "crypto-js";
 
 // Secret key for local encryption
@@ -8,7 +8,7 @@ export function useLocalStorage(key, initialValue, encrypt = true) {
   const shouldEncrypt = encrypt && key.startsWith('finance_app_data');
 
   // Get from local storage then parse stored json or return initialValue
-  const readValue = () => {
+  const readValue = useCallback(() => {
     if (typeof window === "undefined") {
       return initialValue;
     }
@@ -28,7 +28,7 @@ export function useLocalStorage(key, initialValue, encrypt = true) {
           if (decryptedString) {
             return JSON.parse(decryptedString);
           }
-        } catch (decErr) {
+        } catch {
           // Might not be encrypted yet (legacy data), fall through to normal parse
         }
       }
@@ -43,13 +43,13 @@ export function useLocalStorage(key, initialValue, encrypt = true) {
       }
       return initialValue;
     }
-  };
+  }, [key, initialValue, shouldEncrypt]);
 
   const [storedValue, setStoredValue] = useState(readValue);
 
   useEffect(() => {
     setStoredValue(readValue());
-  }, [key]);
+  }, [key, readValue]);
 
   // Return a wrapped version of useState's setter function that persists the new value to localStorage.
   const setValue = (value) => {
@@ -96,8 +96,7 @@ export function useLocalStorage(key, initialValue, encrypt = true) {
       window.removeEventListener("local-storage", handleStorageChange);
       clearInterval(interval);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [key, readValue]);
 
   return [storedValue, setValue];
 }

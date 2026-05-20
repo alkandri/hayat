@@ -105,7 +105,7 @@ export default function GoalsWidget() {
       generated.push({
         name: isEn ? 'Big Dream' : 'صندوق الأحلام الفلكية',
         target: td.dreamCost,
-        current: 0, // We don't track current dream savings explicitly
+        current: 0,
         icon: 'Plane',
         color: '#f59e0b'
       });
@@ -145,8 +145,22 @@ export default function GoalsWidget() {
               </div>
             </div>
             
-            <div style={{ height: '8px', background: 'var(--bg-input)', borderRadius: '4px', overflow: 'hidden', marginBottom: '0.5rem', transform: isEn ? 'none' : 'scaleX(-1)' }}>
-              <div style={{ height: '100%', width: `${progress}%`, background: goal.color || 'var(--accent-protect)', transition: 'width 1s ease' }}></div>
+            <div style={{ 
+              height: '14px', 
+              background: 'rgba(0, 0, 0, 0.25)', 
+              borderRadius: '20px', 
+              overflow: 'hidden', 
+              marginBottom: '0.75rem', 
+              transform: isEn ? 'none' : 'scaleX(-1)',
+              border: '1px solid rgba(255, 255, 255, 0.05)'
+            }}>
+              <div style={{ 
+                height: '100%', 
+                width: `${progress}%`, 
+                background: `linear-gradient(90deg, ${goal.color || 'var(--accent-protect)'}, ${goal.color ? goal.color + 'bb' : 'var(--accent-protect-hover)'})`, 
+                transition: 'width 1s cubic-bezier(0.4, 0, 0.2, 1)',
+                borderRadius: '20px'
+              }}></div>
             </div>
             
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: 'var(--text-muted)', flexDirection: isEn ? 'row' : 'row-reverse' }}>
