@@ -4,7 +4,7 @@ import { useLocalStorage } from '../hooks/useLocalStorage';
 const ThemeContext = createContext();
 
 export const ThemeProvider = ({ children }) => {
-  const [theme, setTheme] = useLocalStorage('finance_app_theme', 'dark');
+  const [theme, setTheme] = useLocalStorage('finance_app_theme', 'light');
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -13,7 +13,7 @@ export const ThemeProvider = ({ children }) => {
   const toggleTheme = () => {
     setTheme(prev => {
       const themes = ['light', 'dark', 'executive'];
-      const currentIndex = themes.indexOf(prev) !== -1 ? themes.indexOf(prev) : 1;
+      const currentIndex = themes.indexOf(prev) !== -1 ? themes.indexOf(prev) : 0;
       const newTheme = themes[(currentIndex + 1) % themes.length];
       document.documentElement.setAttribute('data-theme', newTheme);
       return newTheme;

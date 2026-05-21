@@ -57,11 +57,10 @@ export default function OnboardingTour({ active, onClose }) {
   useEffect(() => {
     if (!active) return;
     
-    const updateSpotlight = () => {
+    const updateSpotlight = (shouldScroll = false) => {
       const step = steps[currentStep];
       if (!step || !step.target) {
         setSpotlightStyle(null);
-        // Position popover in the center
         setPopoverStyle({
           position: 'fixed',
           top: '50%',
@@ -76,12 +75,28 @@ export default function OnboardingTour({ active, onClose }) {
 
       const element = document.querySelector(step.target);
       if (element) {
-        // Scroll element into view if needed
-        element.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        if (shouldScroll) {
+          element.scrollIntoView({ block: 'center', behavior: 'auto' });
+        }
         
-        // Wait briefly for scroll to finish
-        setTimeout(() => {
+        const calculatePosition = () => {
           const rect = element.getBoundingClientRect();
+          
+          if (rect.width === 0 || rect.height === 0) {
+            // Target is hidden or not rendered fully yet, fallback to center
+            setSpotlightStyle(null);
+            setPopoverStyle({
+              position: 'fixed',
+              top: '50%',
+              left: '50%',
+              transform: 'translate(-50%, -50%)',
+              zIndex: 10001,
+              width: '380px',
+              maxWidth: '90vw'
+            });
+            return;
+          }
+
           const padding = 10;
           setSpotlightStyle({
             top: `${rect.top - padding}px`,
@@ -94,18 +109,29 @@ export default function OnboardingTour({ active, onClose }) {
           });
 
           // Position popover relative to element
-          const popWidth = 360;
+          const popWidth = Math.min(360, window.innerWidth - 40);
+          const popHeight = popoverRef.current ? popoverRef.current.offsetHeight : 240;
           let popLeft = rect.left + rect.width / 2 - popWidth / 2;
           let popTop = rect.bottom + 15;
 
-          // Adjust boundaries
+          // Adjust boundaries vertically to avoid screen clipping
+          if (popTop + popHeight > window.innerHeight - 20) {
+            // Try putting it above the element
+            if (rect.top - popHeight - 15 > 20) {
+              popTop = rect.top - popHeight - 15;
+            } else {
+              // Position inside the viewport limits
+              popTop = Math.max(20, window.innerHeight - popHeight - 20);
+            }
+          }
+          if (popTop < 20) {
+            popTop = 20;
+          }
+
+          // Adjust boundaries horizontally
           if (popLeft < 20) popLeft = 20;
           if (popLeft + popWidth > window.innerWidth - 20) {
             popLeft = window.innerWidth - popWidth - 20;
-          }
-
-          if (popTop + 200 > window.innerHeight) {
-            popTop = rect.top - 220; // Show above
           }
 
           setPopoverStyle({
@@ -113,9 +139,17 @@ export default function OnboardingTour({ active, onClose }) {
             top: `${popTop}px`,
             left: `${popLeft}px`,
             width: `${popWidth}px`,
+            transform: 'none',
             zIndex: 10001
           });
-        }, 150);
+        };
+
+        if (shouldScroll) {
+          // Allow reflow to stabilize
+          setTimeout(calculatePosition, 50);
+        } else {
+          calculatePosition();
+        }
       } else {
         // Fallback if target not found on current page/view
         setSpotlightStyle(null);
@@ -131,9 +165,18 @@ export default function OnboardingTour({ active, onClose }) {
       }
     };
 
-    updateSpotlight();
-    window.addEventListener('resize', updateSpotlight);
-    return () => window.removeEventListener('resize', updateSpotlight);
+    // Scroll and update position on step change
+    updateSpotlight(true);
+
+    const handleUpdateOnly = () => updateSpotlight(false);
+
+    window.addEventListener('resize', handleUpdateOnly);
+    document.addEventListener('scroll', handleUpdateOnly, { capture: true });
+    
+    return () => {
+      window.removeEventListener('resize', handleUpdateOnly);
+      document.removeEventListener('scroll', handleUpdateOnly, { capture: true });
+    };
   }, [active, currentStep]);
 
   if (!active) return null;
@@ -210,7 +253,7 @@ export default function OnboardingTour({ active, onClose }) {
             {isEn ? "Skip" : "تخطي"}
           </button>
 
-          <div style={{ display: 'flex', gap: '0.5rem', flexDirection: isEn ? 'row' : 'row-reverse' }}>
+          <div style={{ display: 'flex', gap: '0.5rem', flexDirection: 'row' }}>
             {currentStep > 0 && (
               <button 
                 onClick={handleBack} 

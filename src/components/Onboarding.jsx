@@ -24,15 +24,10 @@ const AppleIcon = () => (
 
 export default function Onboarding({ onComplete, onDemoSelect }) {
   const { lang, toggleLanguage } = useLanguage();
-  const { theme, toggleTheme, setTheme } = useTheme();
+  const { theme, toggleTheme, setSpecificTheme } = useTheme();
   const { users, register, login, refreshUsers } = useAuth();
   const { addToast } = useToast();
   const isEn = lang === 'en';
-  
-  // Force light mode on mount
-  useEffect(() => {
-    if (setTheme) setTheme('light');
-  }, [setTheme]);
 
   const activeProfiles = users ? users.filter(u => !u.hideFromLogin && !['superadmin', 'admin', 'employee'].includes(u.role) && u.name !== 'حمد (تجريبي)' && u.name !== 'Hamad (Demo)') : [];
 
