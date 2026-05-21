@@ -282,10 +282,7 @@ export default function SelfAssessment() {
         return;
       }
       const script = document.createElement('script');
-      script.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
-      script.integrity = 'sha512-GsLlZN/3F2ErC5IfS5QtgpiJtWd63OOp8N81CwIyapG+I5WdWajuWDgxrUXgLkhklRe192utV3EzCoPbLK31g==';
-      script.crossOrigin = 'anonymous';
-      script.referrerPolicy = 'no-referrer';
+      script.src = '/html2pdf.bundle.min.js';
       script.onload = () => {
         resolve(window.html2pdf);
       };
