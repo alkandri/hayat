@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useFinanceData } from '../../../context/FinanceContext';
+import { useFinanceData, isDemoUser } from '../../../context/FinanceContext';
 import { useLanguage } from '../../../context/LanguageContext';
 import { useToast } from '../../../context/ToastContext';
 import { 
@@ -17,10 +17,11 @@ export default function MakeMoney() {
   const [activeTab, setActiveTab] = useState('tvm');
 
   const settings = financialData?.settings || {};
+  const isDemo = isDemoUser(settings.firstName);
   const currency = settings.currencySymbol || '';
-  const currentAge = settings.age || 30;
-  const retireAge = settings.retirementAge || 60;
-  const defReturn = settings.investReturn || 9.5;
+  const currentAge = settings.age !== undefined && settings.age !== null ? settings.age : (isDemo ? 30 : 0);
+  const retireAge = settings.retirementAge !== undefined && settings.retirementAge !== null ? settings.retirementAge : (isDemo ? 60 : 0);
+  const defReturn = settings.investReturn !== undefined && settings.investReturn !== null ? settings.investReturn : (isDemo ? 9.5 : 0);
 
   const expSt = financialData?.incomeStatement?.expenses || {};
   const mExp = Object.values(expSt).reduce((s, v) => s + (Number(v)||0), 0) || (financialData?.exercise3?.totalExpenses) || 0;
@@ -36,33 +37,38 @@ export default function MakeMoney() {
   const mSavings = mIncome - mExp;
 
   // TVM STATES
-  const [t1Args, setT1Args] = useState({ daily: 0, rate: 9.5, years: 40, couple: 1 });
-  const [t2Args, setT2Args] = useState({ item: '', cost: 0, rate: 9, years: 7 });
-  const [t3Args, setT3Args] = useState({ rate: 9.5, amount: 0 });
-  const [t6Args, setT6Args] = useState({ rent: 0, rate: 8, years: 30 });
+  const [t1Args, setT1Args] = useState({ daily: 0, rate: isDemo ? 9.5 : 0, years: isDemo ? 40 : 0, couple: 1 });
+  const [t2Args, setT2Args] = useState({ item: '', cost: 0, rate: isDemo ? 9 : 0, years: isDemo ? 7 : 0 });
+  const [t3Args, setT3Args] = useState({ rate: isDemo ? 9.5 : 0, amount: 0 });
+  const [t6Args, setT6Args] = useState({ rent: 0, rate: isDemo ? 8 : 0, years: isDemo ? 30 : 0 });
 
   // COMPOUND STATES
-  const [ciArgs, setCiArgs] = useState({ principal: 0, monthly: Math.max(0, mSavings), rate: defReturn, years: Math.max(10, retireAge - currentAge), freq: 12, tax: 0, reinvest: true });
+  const [ciArgs, setCiArgs] = useState({ principal: 0, monthly: isDemo ? Math.max(0, mSavings) : 0, rate: defReturn, years: isDemo ? Math.max(10, retireAge - currentAge) : 0, freq: 12, tax: 0, reinvest: true });
   const [scenarioA, setScenarioA] = useState(null);
   const [excelTip, setExcelTip] = useState(null);
 
   // FEES STATES
-  const [feeArgs, setFeeArgs] = useState({ monthly: 0, rate: 9.5, mf: 2.5, etf: 0.09, years: 30 });
+  const [feeArgs, setFeeArgs] = useState({ monthly: 0, rate: isDemo ? 9.5 : 0, mf: isDemo ? 2.5 : 0, etf: isDemo ? 0.09 : 0, years: isDemo ? 30 : 0 });
 
   // MORTGAGE STATES
-  const [mArgs, setMArgs] = useState({ price: "400000", down: "100000", rate: "5.0", term: "30", varRate: "8.0", income: String(mIncome*12) });
+  const [mArgs, setMArgs] = useState({ price: isDemo ? "400000" : "0", down: isDemo ? "100000" : "0", rate: isDemo ? "5.0" : "0", term: "30", varRate: isDemo ? "8.0" : "0", income: isDemo ? String(mIncome*12) : "0" });
 
   // RETIREMENT STATES
-  const [rArgs, setRArgs] = useState({ monthlyNeed: 0, rate: defReturn, years: Math.max(10, retireAge - currentAge), tax: 0, current: 0, monthlySavings: Math.max(0, mSavings), inflation: 3 });
+  const [rArgs, setRArgs] = useState({ monthlyNeed: 0, rate: defReturn, years: isDemo ? Math.max(10, retireAge - currentAge) : 0, tax: 0, current: 0, monthlySavings: isDemo ? Math.max(0, mSavings) : 0, inflation: isDemo ? 3 : 0 });
 
   // PORTFOLIO STATES
   // HELPERS
   const fvAnnuity = (pmt, rAnnual, years, freq) => {
+    if (years <= 0 || freq <= 0) return 0;
     const r = rAnnual / 100 / freq; const n = years * freq;
     return r===0 ? pmt*n : pmt * (Math.pow(1+r, n) - 1) / r;
   };
-  const fvLump = (pv, rAnnual, years) => pv * Math.pow(1 + rAnnual/100, years);
+  const fvLump = (pv, rAnnual, years) => {
+    if (years <= 0) return pv;
+    return pv * Math.pow(1 + rAnnual/100, years);
+  };
   const mortgagePayment = (loan, rAnnual, years) => {
+    if (years <= 0 || loan <= 0) return 0;
     const r = rAnnual / 100 / 12; const n = years * 12;
     return r===0 ? loan/n : loan * r * Math.pow(1+r, n) / (Math.pow(1+r, n) - 1);
   };
@@ -267,6 +273,10 @@ export default function MakeMoney() {
     const rawFV25 = fvPrin25 + fvContrib25;
 
     const handleReverseCalc = () => {
+      if (ciArgs.years <= 0) {
+        addToast(isEn ? 'Please set investment years to a value greater than 0 first.' : 'يرجى تحديد سنوات الاستثمار بقيمة أكبر من 0 أولاً.', 'warning');
+        return;
+      }
       const target = prompt(isEn ? 'What is your target final wealth? (e.g. 1000000)' : 'ما هو هدفك المالي (المبلغ النهائي المطلوب تحقيقه)؟ مثلاً: 1000000');
       if (!target || isNaN(target)) return;
       const FV = Number(target);
@@ -686,7 +696,7 @@ export default function MakeMoney() {
     
     const surplus = projectedSavings - nestEgg;
     const deficitToCover = Math.max(0, nestEgg - projectedSavings);
-    const extraPmt = rPer === 0 ? deficitToCover / n : deficitToCover * rPer / (Math.pow(1 + rPer, n) - 1);
+    const extraPmt = n <= 0 ? 0 : (rPer === 0 ? deficitToCover / n : deficitToCover * rPer / (Math.pow(1 + rPer, n) - 1));
 
     const riskyPct = Math.max(0, 110 - currentAge);
     const safePct = 100 - riskyPct;

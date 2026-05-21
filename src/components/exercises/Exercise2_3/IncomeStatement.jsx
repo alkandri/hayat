@@ -153,13 +153,23 @@ export default function IncomeStatement() {
   const cSum = (sec) => custom[sec].reduce((s, i) => s + (Number(i.value) || 0), 0);
   const cImpSum = (sec) => custom[sec].reduce((s, i) => s + (Number(i.impValue) || 0), 0);
 
+  const getExpensesTotals = (expensesData, isImproved = false) => {
+    const sumFn = isImproved ? cImpSum : cSum;
+    const tax = (expensesData.fedTax||0) + (expensesData.stateTax||0) + (expensesData.ssTax||0) + (expensesData.hcTax||0) + (expensesData.otherTax||0) + sumFn('expTaxes');
+    const housing = (expensesData.rent||0) + (expensesData.mortgage||0) + (expensesData.utilities||0) + (expensesData.water||0) + (expensesData.cable||0) + (expensesData.homeIns||0) + (expensesData.propTax||0) + (expensesData.homeMaint||0) + (expensesData.furniture||0) + sumFn('expHousing');
+    const car = (expensesData.carIns||0) + (expensesData.carMaint||0) + (expensesData.carPmt||0) + (expensesData.gas||0) + (expensesData.parking||0) + (expensesData.transit||0) + (expensesData.transportOther||0) + sumFn('expCar');
+    const food = (expensesData.groceries||0) + (expensesData.dining||0) + (expensesData.coffee||0) + (expensesData.otherFood||0) + sumFn('expFood');
+    const other = (expensesData.otherLoans||0) + (expensesData.daycare||0) + (expensesData.mobile||0) + (expensesData.hobbies||0) + (expensesData.clothing||0) + (expensesData.healthIns||0) + (expensesData.gym||0) + (expensesData.internet||0) + (expensesData.streaming||0) + (expensesData.otherExp1||0) + sumFn('expOther');
+    return { tax, housing, car, food, other, total: tax + housing + car + food + other };
+  };
+
   // Sync back to context
   useEffect(() => {
     const totalInc = Object.values(incArgs).reduce((s, v) => s + (Number(v)||0), 0) + cSum('incJob') + cSum('incOther');
-    const totalExp = Object.values(expArgs).reduce((s, v) => s + (Number(v)||0), 0) + ['expTaxes','expHousing','expCar','expFood','expOther'].reduce((s,k) => s + cSum(k), 0);
+    const { total: totalExp } = getExpensesTotals(expArgs, false);
     
     const impTotalInc = Object.values(impIncArgs).reduce((s, v) => s + (Number(v)||0), 0) + cImpSum('incJob') + cImpSum('incOther');
-    const impTotalExp = Object.values(impExpArgs).reduce((s, v) => s + (Number(v)||0), 0) + ['expTaxes','expHousing','expCar','expFood','expOther'].reduce((s,k) => s + cImpSum(k), 0);
+    const { total: impTotalExp } = getExpensesTotals(impExpArgs, true);
 
     updateExerciseData('incomeStatement', { income: incArgs, expenses: expArgs, improvedIncome: impIncArgs, improvedExpenses: impExpArgs, custom, targetTotalIncome: impTotalInc, targetTotalExpenses: impTotalExp });
     updateExerciseData('exercise2', { totalIncome: totalInc });
@@ -190,35 +200,33 @@ export default function IncomeStatement() {
   const otherIncTotal = (incArgs.dividends||0) + (incArgs.interest||0) + (incArgs.rental||0) + (incArgs.freelance||0) + (incArgs.other1||0) + cSum('incOther');
   const totalIncome  = jobTotal + otherIncTotal;
 
-  const trueTotalExp = Object.values(expArgs).reduce((s, v) => s + (Number(v)||0), 0) + ['expTaxes','expHousing','expCar','expFood','expOther'].reduce((s,k) => s + cSum(k), 0);
-
-  const taxTotal     = (expArgs.fedTax||0) + (expArgs.stateTax||0) + (expArgs.ssTax||0) + (expArgs.hcTax||0) + (expArgs.otherTax||0) + cSum('expTaxes');
-  const housingTotal = (expArgs.rent||0) + (expArgs.mortgage||0) + (expArgs.utilities||0) + (expArgs.water||0) + (expArgs.cable||0) + (expArgs.homeIns||0) + (expArgs.propTax||0) + (expArgs.homeMaint||0) + (expArgs.furniture||0) + cSum('expHousing');
-  const carTotal     = (expArgs.carIns||0) + (expArgs.carMaint||0) + (expArgs.carPmt||0) + (expArgs.gas||0) + (expArgs.parking||0) + (expArgs.transit||0) + (expArgs.transportOther||0) + cSum('expCar');
-  const foodTotal    = (expArgs.groceries||0) + (expArgs.dining||0) + (expArgs.coffee||0) + (expArgs.otherFood||0) + cSum('expFood');
-  const otherExpTotal = trueTotalExp - taxTotal - housingTotal - carTotal - foodTotal;
-  const totalExpenses = trueTotalExp;
+  const currentExp = getExpensesTotals(expArgs, false);
+  const taxTotal     = currentExp.tax;
+  const housingTotal = currentExp.housing;
+  const carTotal     = currentExp.car;
+  const foodTotal    = currentExp.food;
+  const otherExpTotal = currentExp.other;
+  const totalExpenses = currentExp.total;
   const totalSavings = totalIncome - totalExpenses;
   const savingsRate  = totalIncome > 0 ? (totalSavings / totalIncome) * 100 : 0;
   
   const housingRatio = totalIncome > 0 ? (housingTotal / totalIncome) * 100 : 0;
-  const debtTotal = (expArgs.carPmt||0) + (expArgs.otherLoans||0);
+  const debtTotal = expArgs.otherLoans||0;
   const debtRatio = totalIncome > 0 ? (debtTotal / totalIncome) * 100 : 0;
-  const impDebtTotal = (impExpArgs.carPmt||0) + (impExpArgs.otherLoans||0);
+  const impDebtTotal = impExpArgs.otherLoans||0;
 
   // Totals - Improved
   const impJobTotal    = (impIncArgs.salary||0) + (impIncArgs.commissions||0) + (impIncArgs.jobOther1||0) + (impIncArgs.jobOther2||0) + cImpSum('incJob');
   const impOtherIncTotal = (impIncArgs.dividends||0) + (impIncArgs.interest||0) + (impIncArgs.rental||0) + (impIncArgs.freelance||0) + (impIncArgs.other1||0) + cImpSum('incOther');
   const impTotalIncome  = impJobTotal + impOtherIncTotal;
 
-  const trueImpTotalExp = Object.values(impExpArgs).reduce((s, v) => s + (Number(v)||0), 0) + ['expTaxes','expHousing','expCar','expFood','expOther'].reduce((s,k) => s + cImpSum(k), 0);
-
-  const impTaxTotal     = (impExpArgs.fedTax||0) + (impExpArgs.stateTax||0) + (impExpArgs.ssTax||0) + (impExpArgs.hcTax||0) + (impExpArgs.otherTax||0) + cImpSum('expTaxes');
-  const impHousingTotal = (impExpArgs.rent||0) + (impExpArgs.mortgage||0) + (impExpArgs.utilities||0) + (impExpArgs.water||0) + (impExpArgs.cable||0) + (impExpArgs.homeIns||0) + (impExpArgs.propTax||0) + (impExpArgs.homeMaint||0) + (impExpArgs.furniture||0) + cImpSum('expHousing');
-  const impCarTotal     = (impExpArgs.carIns||0) + (impExpArgs.carMaint||0) + (impExpArgs.carPmt||0) + (impExpArgs.gas||0) + (impExpArgs.parking||0) + (impExpArgs.transit||0) + (impExpArgs.transportOther||0) + cImpSum('expCar');
-  const impFoodTotal    = (impExpArgs.groceries||0) + (impExpArgs.dining||0) + (impExpArgs.coffee||0) + (impExpArgs.otherFood||0) + cImpSum('expFood');
-  const impOtherExpTotal = trueImpTotalExp - impTaxTotal - impHousingTotal - impCarTotal - impFoodTotal;
-  const impTotalExpenses = trueImpTotalExp;
+  const improvedExp = getExpensesTotals(impExpArgs, true);
+  const impTaxTotal     = improvedExp.tax;
+  const impHousingTotal = improvedExp.housing;
+  const impCarTotal     = improvedExp.car;
+  const impFoodTotal    = improvedExp.food;
+  const impOtherExpTotal = improvedExp.other;
+  const impTotalExpenses = improvedExp.total;
   const impTotalSavings = impTotalIncome - impTotalExpenses;
   const impSavingsRate  = impTotalIncome > 0 ? (impTotalSavings / impTotalIncome) * 100 : 0;
 

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useFinanceData } from '../../../context/FinanceContext';
+import { useFinanceData, isDemoUser } from '../../../context/FinanceContext';
 import { useLanguage } from '../../../context/LanguageContext';
 import { useToast } from '../../../context/ToastContext';
 import { GraduationCap, AlertTriangle, CheckCircle2 } from 'lucide-react';
@@ -9,12 +9,13 @@ export default function EducationPlanner() {
   const { addToast } = useToast();
   const isEn = lang === 'en';
   const settings = financialData?.settings || {};
+  const isDemo = isDemoUser(settings.firstName);
   
   const initialData = financialData?.education || {};
 
   // Compatibility with old data structure (which wasn't an array)
   const defaultState = Array.isArray(initialData.children) ? initialData : {
-    children: [
+    children: isDemo ? [
       { 
         id: Date.now(), 
         name: '', 
@@ -23,7 +24,7 @@ export default function EducationPlanner() {
         yearsToCollege: initialData.yearsToCollege || 10, 
         expectedReturn: initialData.expectedReturn || 9.5 
       }
-    ]
+    ] : []
   };
 
   const [state, setState] = useState(defaultState);
@@ -47,7 +48,21 @@ export default function EducationPlanner() {
       ...prev,
       children: [
         ...prev.children,
-        { id: Date.now(), name: '', goalCost: 40000, monthlySavings: 100, yearsToCollege: 15, expectedReturn: 9.5 }
+        isDemo ? { 
+          id: Date.now(), 
+          name: '', 
+          goalCost: 40000, 
+          monthlySavings: 100, 
+          yearsToCollege: 15, 
+          expectedReturn: 9.5 
+        } : {
+          id: Date.now(), 
+          name: '', 
+          goalCost: 0, 
+          monthlySavings: 0, 
+          yearsToCollege: 0, 
+          expectedReturn: 0 
+        }
       ]
     }));
     addToast(isEn ? 'Child profile added' : 'تم إضافة طفل بنجاح', 'success');

@@ -1,16 +1,17 @@
 import { useState, useEffect } from 'react';
-import { useFinanceData } from '../../../context/FinanceContext';
+import { useFinanceData, isDemoUser } from '../../../context/FinanceContext';
 import { Car } from 'lucide-react';
 
 export default function Ex1LandCruiserInteractive() {
   const { financialData, updateExerciseData } = useFinanceData();
   const settings = financialData?.settings || {};
   const exercise1 = financialData?.exercise1 || {};
+  const isDemo = isDemoUser(settings.firstName);
   
-  const [itemName, setItemName] = useState(exercise1.ex2_item || 'سيارة Land Cruiser');
-  const [cost, setCost] = useState(exercise1.ex2_cost || 32000);
-  const [years, setYears] = useState(exercise1.ex2_years || 7);
-  const [returnRate, setReturnRate] = useState(exercise1.ex2_rate || 9.0);
+  const [itemName, setItemName] = useState(exercise1.ex2_item !== undefined && exercise1.ex2_item !== null ? exercise1.ex2_item : (isDemo ? 'سيارة Land Cruiser' : ''));
+  const [cost, setCost] = useState(exercise1.ex2_cost !== undefined && exercise1.ex2_cost !== null ? exercise1.ex2_cost : (isDemo ? 32000 : 0));
+  const [years, setYears] = useState(exercise1.ex2_years !== undefined && exercise1.ex2_years !== null ? exercise1.ex2_years : (isDemo ? 7 : 0));
+  const [returnRate, setReturnRate] = useState(exercise1.ex2_rate !== undefined && exercise1.ex2_rate !== null ? exercise1.ex2_rate : (isDemo ? 9.0 : 0));
 
   useEffect(() => {
     updateExerciseData('exercise1', {

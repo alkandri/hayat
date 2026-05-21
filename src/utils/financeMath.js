@@ -5,6 +5,7 @@
 export function fvAnnuity(pmt, rAnnual, years, freq = 12) {
   const r = rAnnual / 100 / freq;
   const n = years * freq;
+  if (n <= 0) return 0;
   if (r === 0) return pmt * n;
   return pmt * (Math.pow(1 + r, n) - 1) / r;
 }
@@ -14,6 +15,7 @@ export function fvAnnuity(pmt, rAnnual, years, freq = 12) {
  * FV = PV * (1 + r)^n
  */
 export function fvLump(pv, rAnnual, years) {
+  if (years <= 0) return pv;
   return pv * Math.pow(1 + rAnnual / 100, years);
 }
 
@@ -23,6 +25,7 @@ export function fvLump(pv, rAnnual, years) {
 export function pmtForFV(fv, rAnnual, years, freq = 12) {
   const r = rAnnual / 100 / freq;
   const n = years * freq;
+  if (n <= 0) return 0;
   if (r === 0) return fv / n;
   return fv * r / (Math.pow(1 + r, n) - 1);
 }
@@ -33,6 +36,7 @@ export function pmtForFV(fv, rAnnual, years, freq = 12) {
 export function mortgagePayment(loan, rAnnual, years) {
   const r = rAnnual / 100 / 12;
   const n = years * 12;
+  if (n <= 0) return 0;
   if (r === 0) return loan / n;
   return loan * r * Math.pow(1 + r, n) / (Math.pow(1 + r, n) - 1);
 }

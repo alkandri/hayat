@@ -29,6 +29,7 @@ import ReitsDiscovery from '../exercises/Exercise23/ReitsDiscovery';
 import Diversification from '../exercises/Exercise24/Diversification';
 import MakeChecklist from '../exercises/Exercise25/MakeChecklist';
 import TimeMachine from '../exercises/Exercise26/TimeMachine';
+import SelfAssessment from '../exercises/SelfAssessment';
 import DebtDestroyer from '../exercises/Exercise9/DebtDestroyer';
 import TickerHelp from '../exercises/BonusTools/TickerHelp';
 import WhatIfSimulator from '../exercises/Simulator/WhatIfSimulator';
@@ -273,6 +274,7 @@ export default function MainLayout({ navMode, userName }) {
     { id: 24, path: '/diversification', title: t('exTitles.e24'), component: <Diversification /> },
     { id: 25, path: '/make-checklist', title: t('exTitles.e25'), component: <MakeChecklist userName={userName} /> },
     { id: 26, path: '/time-machine', title: isEn ? 'Time Machine' : 'آلة الزمن المالي', component: <TimeMachine /> },
+    { id: 27, path: '/self-assessment', title: t('selfAssessment.title'), component: <SelfAssessment /> },
   ];
 
   const topTools = [
@@ -464,6 +466,7 @@ export default function MainLayout({ navMode, userName }) {
                 {(!collapsedSections.overview || isSidebarCollapsed) && (
                   <>
                     {renderSidebarLink('/', t('exTitles.dash'), <LayoutDashboard size={18} />, 'var(--accent-dash)', 'rgba(183, 148, 244, 0.1)')}
+                    {renderSidebarLink('/self-assessment', t('selfAssessment.title'), <ClipboardList size={18} />, 'var(--accent-gold)', 'rgba(204, 164, 59, 0.1)')}
                     {renderSidebarLink('/what-if', isEn ? 'AI What-If Lab' : 'مختبر القرارات (AI)', <FlaskConical size={18} />, 'var(--accent-blue)', 'rgba(56, 189, 248, 0.1)', false, true)}
                     {renderSidebarLink('/terminal', isEn ? 'Pro Terminal (Soon)' : 'منصة التداول (قريباً)', <Terminal size={18} />, '#e69d00', 'rgba(230, 157, 0, 0.1)', false, true)}
                     {renderSidebarLink('/help-center', isEn ? 'Help & Glossary' : 'المساعدة والمصطلحات', <BookOpen size={18} />, 'var(--accent-save)', 'rgba(62, 207, 142, 0.1)')}

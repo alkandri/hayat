@@ -46,7 +46,7 @@ const MetricGauge = ({ title, currentVal, targetVal, threshold, textGood, textBa
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
           <span style={{ width: '4px', height: '12px', background: 'var(--accent-gold)' }}></span>
-          <span style={{ color: 'var(--text-secondary)' }}>{isEn ? `Global Limit:` : `الحد العالمي:`} <strong dir="ltr" style={{ color: 'var(--accent-gold)' }}>{threshold.toFixed(1)}%</strong></span>
+          <span style={{ color: 'var(--text-secondary)' }}>{isEn ? (invertIdeal ? 'Global Limit:' : 'Global Minimum:') : (invertIdeal ? 'الحد العالمي:' : 'الحد الأدنى العالمي:') } <strong dir="ltr" style={{ color: 'var(--accent-gold)' }}>{threshold.toFixed(1)}%</strong></span>
         </div>
       </div>
 
@@ -84,9 +84,9 @@ export default function Ex4Analytics() {
   const currentExpenses = Object.values(dExp).reduce((a, b) => a + (Number(b)||0), 0) + ['expTaxes','expHousing','expCar','expFood','expOther'].reduce((s,k) => s + cSum(k), 0);
   
   const houseExp = (dExp.rent||0) + (dExp.mortgage||0) + (dExp.utilities||0) + (dExp.water||0) + (dExp.cable||0) + (dExp.homeIns||0) + (dExp.propTax||0) + (dExp.homeMaint||0) + cSum('expHousing');
-  const debtExp = (dExp.carPmt||0) + (dExp.otherLoans||0) + (dExp.studentLoans||0) + (dExp.ccInterest||0) + (dExp.otherDebt||0);
+  const debtExp = (dExp.otherLoans||0) + (dExp.studentLoans||0) + (dExp.ccInterest||0) + (dExp.otherDebt||0);
   const foodExp = (dExp.groceries||0) + (dExp.dining||0) + (dExp.coffee||0) + (dExp.otherFood||0) + cSum('expFood');
-  const carExp = (dExp.carIns||0) + (dExp.carMaint||0) + (dExp.gas||0) + (dExp.parking||0) + (dExp.transit||0) + (dExp.transportOther||0) + cSum('expCar');
+  const carExp = (dExp.carPmt||0) + (dExp.carIns||0) + (dExp.carMaint||0) + (dExp.gas||0) + (dExp.parking||0) + (dExp.transit||0) + (dExp.transportOther||0) + cSum('expCar');
   const taxExp = (dExp.fedTax||0) + (dExp.stateTax||0) + (dExp.ssTax||0) + (dExp.hcTax||0) + (dExp.otherTax||0) + cSum('expTaxes');
   const otherExp = (dExp.daycare||0) + (dExp.mobile||0) + (dExp.hobbies||0) + (dExp.clothing||0) + (dExp.pharmacy||0) + (dExp.otherExp1||0) + cSum('expOther');
 
@@ -166,8 +166,8 @@ export default function Ex4Analytics() {
           targetVal={targetSavingsRate}
           threshold={10}
           invertIdeal={false}
-          textGood={isEn ? "Great! You save more than 10%. Keep building wealth." : "رائع! أنت تدخر أكثر من 10% من دخلك. هذا هو الطريق الصحيح لبناء الثروة."}
-          textBad={isEn ? `Your savings rate is ${currentSavingsRate.toFixed(1)}%. The golden rule suggests saving at least 10%.` : `معدل ادخارك الحالي هو ${currentSavingsRate.toFixed(1)}%. القاعدة الذهبية تنصح بادخار 10% على الأقل لتأمين مستقبلك.`}
+          textGood={isEn ? "Great! You save more than 20%. Keep building wealth." : "رائع! أنت تدخر أكثر من 20% من دخلك. هذا هو الطريق الصحيح لبناء الثروة."}
+          textBad={isEn ? `Your savings rate is ${currentSavingsRate.toFixed(1)}%. The golden rule suggests saving at least 20%.` : `معدل ادخارك الحالي هو ${currentSavingsRate.toFixed(1)}%. القاعدة الذهبية تنصح بادخار 20% على الأقل لتأمين مستقبلك.`}
           isEn={isEn}
         />
 

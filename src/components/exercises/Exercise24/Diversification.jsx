@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useFinanceData } from '../../../context/FinanceContext';
+import { useFinanceData, isDemoUser } from '../../../context/FinanceContext';
 import { useLanguage } from '../../../context/LanguageContext';
 import { Scale, CheckCircle2, AlertTriangle, CircleDot } from 'lucide-react';
 export default function Diversification() {
@@ -7,13 +7,21 @@ export default function Diversification() {
   const { lang } = useLanguage();
   const isEn = lang === 'en';
 
-  const initialData = financialData?.diversificationRadar || {
+  const settings = financialData?.settings || {};
+  const isDemo = isDemoUser(settings.firstName);
+
+  const defaultInitial = isDemo ? {
     allocations: { stocks: 60, bonds: 20, reits: 10, commodities: 5, cash: 5 },
+    rules: { r1: false, r2: false, r3: false, r4: false, r5: false, r6: false, r7: false, r8: false, r9: false, r10: false }
+  } : {
+    allocations: { stocks: 0, bonds: 0, reits: 0, commodities: 0, cash: 0 },
     rules: { r1: false, r2: false, r3: false, r4: false, r5: false, r6: false, r7: false, r8: false, r9: false, r10: false }
   };
 
-  const [allocations, setAllocations] = useState(initialData.allocations);
-  const [rules, setRules] = useState(initialData.rules);
+  const initialData = financialData?.diversificationRadar || defaultInitial;
+
+  const [allocations, setAllocations] = useState(initialData.allocations || defaultInitial.allocations);
+  const [rules, setRules] = useState(initialData.rules || defaultInitial.rules);
 
   useEffect(() => {
     updateExerciseData('diversificationRadar', { allocations, rules });

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useFinanceData } from '../../../context/FinanceContext';
+import { useFinanceData, isDemoUser } from '../../../context/FinanceContext';
 import { useLanguage } from '../../../context/LanguageContext';
 import { fvAnnuity, formatCurrency } from '../../../utils/financeMath';
 import GrowthChart from '../../ui/GrowthChart';
@@ -12,17 +12,38 @@ export default function FeeImpact() {
 
   const settings = financialData?.settings || {};
   const data = financialData?.feeImpact || {};
+  const isDemo = isDemoUser(settings.firstName);
 
   // Default savings if none is provided
   const exp = financialData?.exercise3?.totalExpenses || 0;
   const inc = financialData?.exercise3?.totalIncome || 0;
   const mSavings = Math.max(0, inc - exp);
 
-  const [monthly, setMonthly] = useState(data.monthlySavings || mSavings || 300);
-  const [returnRate, setReturnRate] = useState(data.expectedReturn || settings.investReturn || 9.5);
-  const [mfFee, setMfFee] = useState(data.annualFee || 2.5);
-  const [etfFee, setEtfFee] = useState(data.etfFee || 0.09);
-  const [years, setYears] = useState(data.years || 30);
+  const [monthly, setMonthly] = useState(
+    data.monthlySavings !== undefined 
+      ? data.monthlySavings 
+      : (mSavings || (isDemo ? 300 : 0))
+  );
+  const [returnRate, setReturnRate] = useState(
+    data.expectedReturn !== undefined 
+      ? data.expectedReturn 
+      : (settings.investReturn || (isDemo ? 9.5 : 0))
+  );
+  const [mfFee, setMfFee] = useState(
+    data.annualFee !== undefined 
+      ? data.annualFee 
+      : (isDemo ? 2.5 : 0)
+  );
+  const [etfFee, setEtfFee] = useState(
+    data.etfFee !== undefined 
+      ? data.etfFee 
+      : (isDemo ? 0.09 : 0)
+  );
+  const [years, setYears] = useState(
+    data.years !== undefined 
+      ? data.years 
+      : (isDemo ? 30 : 0)
+  );
 
   useEffect(() => {
     updateExerciseData('feeImpact', {
@@ -100,7 +121,7 @@ export default function FeeImpact() {
               <span>{isEn ? 'Investment Horizon (Years)' : 'أفق الاستثمار (سنوات)'}</span>
               <span style={{ color: 'var(--danger)' }}>{years}</span>
             </label>
-            <input type="range" min="1" max="60" value={years} onChange={e => setYears(Number(e.target.value))} style={{ width: '100%' }} />
+            <input type="range" min="0" max="60" value={years} onChange={e => setYears(Number(e.target.value))} style={{ width: '100%' }} />
           </div>
         </div>
 

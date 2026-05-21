@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../../context/LanguageContext';
-import { useFinanceData } from '../../../context/FinanceContext';
+import { useFinanceData, isDemoUser } from '../../../context/FinanceContext';
 import { formatCurrency, formatNum } from '../../../utils/financeMath';
 import { Flame, Plus, Trash2, TrendingDown, Target, Save, CheckCircle, ArrowRight, ArrowLeft } from 'lucide-react';
 import { useToast } from '../../../context/ToastContext';
@@ -15,14 +15,23 @@ export default function DebtDestroyer() {
   
   const settings = financialData?.settings || {};
   const currency = settings.currencySymbol || 'KWD';
+  const isDemo = isDemoUser(settings.firstName);
   
   // Load debts from context if they exist, else initialize
-  const existingDebts = financialData?.debtDestroyer?.debts || [];
-  const [debts, setDebts] = useState(existingDebts.length > 0 ? existingDebts : [
+  const existingDebts = financialData?.debtDestroyer?.debts;
+  const defaultDebts = isDemo ? [
     { id: 1, name: isEn ? 'Credit Card A' : 'بطاقة ائتمان', balance: 1500, rate: 18, minPayment: 50 },
     { id: 2, name: isEn ? 'Car Loan' : 'قرض سيارة', balance: 8000, rate: 5, minPayment: 200 }
-  ]);
-  const [extraPayment, setExtraPayment] = useState(financialData?.debtDestroyer?.extraPayment || 100);
+  ] : [];
+  
+  const [debts, setDebts] = useState(existingDebts !== undefined ? existingDebts : defaultDebts);
+  
+  const defaultExtraPayment = isDemo ? 100 : 0;
+  const [extraPayment, setExtraPayment] = useState(
+    financialData?.debtDestroyer?.extraPayment !== undefined 
+      ? financialData.debtDestroyer.extraPayment 
+      : defaultExtraPayment
+  );
 
   const handleAddDebt = () => {
     setDebts([...debts, { id: Date.now(), name: '', balance: 0, rate: 0, minPayment: 0 }]);

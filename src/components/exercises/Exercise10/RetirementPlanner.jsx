@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useFinanceData } from '../../../context/FinanceContext';
+import { useFinanceData, isDemoUser } from '../../../context/FinanceContext';
 import { useLanguage } from '../../../context/LanguageContext';
 import { fvLump, fvAnnuity, pmtForFV, formatCurrency } from '../../../utils/financeMath';
 import GrowthChart, { LegendItem } from '../../ui/GrowthChart';
@@ -14,23 +14,24 @@ export default function RetirementPlanner() {
   const data = financialData?.retirement || {};
   const expData = financialData?.exercise3 || {};
   const bsData = financialData?.balanceSheet || {};
+  const isDemo = isDemoUser(settings.firstName);
 
   // Prefill baseline
-  const currentAge = settings.age || 30;
-  const retireAge = settings.retirementAge || 60;
-  const yrsToRetire = Math.max(1, retireAge - currentAge);
+  const currentAge = settings.age !== undefined && settings.age !== null ? settings.age : (isDemo ? 30 : 0);
+  const retireAge = settings.retirementAge !== undefined && settings.retirementAge !== null ? settings.retirementAge : (isDemo ? 60 : 0);
+  const yrsToRetire = Math.max(0, retireAge - currentAge);
   const mExp = expData.totalExpenses || settings.monthlyExpenses || 0;
-  const defaultRetExp = Math.round(mExp * 0.75); // 75% rule
+  const defaultRetExp = isDemo ? Math.round(mExp * 0.75) : 0; // 75% rule
   
   // Try to find retirement assets if available
   const currentRetirementSavings = Number(bsData.assets?.retirement || 0) + Number(bsData.assets?.stocks || 0);
 
-  const [expNeeded, setExpNeeded] = useState(data.monthlyExp || defaultRetExp);
-  const [returnRate, setReturnRate] = useState(data.returnRate || settings.investReturn || 9.5);
-  const [years, setYears] = useState(data.years || yrsToRetire);
-  const [taxRate, setTaxRate] = useState(data.taxRate || 25);
+  const [expNeeded, setExpNeeded] = useState(data.monthlyExp !== undefined ? data.monthlyExp : defaultRetExp);
+  const [returnRate, setReturnRate] = useState(data.returnRate !== undefined ? data.returnRate : (settings.investReturn || (isDemo ? 9.5 : 0)));
+  const [years, setYears] = useState(data.years !== undefined ? data.years : yrsToRetire);
+  const [taxRate, setTaxRate] = useState(data.taxRate !== undefined ? data.taxRate : (isDemo ? 25 : 0));
   const [currentSavings, setCurrentSavings] = useState(data.currentSavings !== undefined ? data.currentSavings : currentRetirementSavings);
-  const [inflation, setInflation] = useState(data.inflation || 3);
+  const [inflation, setInflation] = useState(data.inflation !== undefined ? data.inflation : (isDemo ? 3 : 0));
 
   useEffect(() => {
     updateExerciseData('retirement', {
@@ -111,7 +112,7 @@ export default function RetirementPlanner() {
               <span>{isEn ? 'Years Until Retire' : 'السنوات للوصول'}</span>
               <span style={{ color: 'var(--accent-make)' }}>{years}</span>
             </label>
-            <input type="range" min="1" max="60" value={years} onChange={e => setYears(Number(e.target.value))} style={{ width: '100%' }} />
+            <input type="range" min="0" max="60" value={years} onChange={e => setYears(Number(e.target.value))} style={{ width: '100%' }} />
           </div>
           <div>
             <label className="input-label">{isEn ? 'Current Retirement Savings' : 'رصيد المدخرات والأسهم الحالي'}</label>

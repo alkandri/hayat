@@ -5,6 +5,12 @@ import { api } from '../services/api';
 
 const FinanceContext = createContext(null);
 
+export const isDemoUser = (uName) => {
+  if (!uName) return true; // guest/logged out
+  const lower = uName.toLowerCase();
+  return ['hamad (demo)', 'حمد (تجريبي)', 'demo user', 'guest', 'ضيف', 'user'].includes(lower) || lower.includes('demo') || lower.includes('تجريب');
+};
+
 export const EMPTY_DATA = {
     settings: { 
       isProfileComplete: false,
@@ -15,15 +21,15 @@ export const EMPTY_DATA = {
       currency: 'دينار',
       currencySymbol: 'KWD',
       fxRate: 0.30173,
-      age: 30,
-      retirementAge: 60,
-      investReturn: 9.5,
+      age: 0,
+      retirementAge: 0,
+      investReturn: 0,
       risk: 'moderate',
       monthlyExpenses: 0,
       lifeInsurance: 0,
       dependents: 0,
-      primaryGoal: 'retirement',
-      taxDeadline: 'December 31',
+      primaryGoal: '',
+      taxDeadline: '',
       eduProgram: '',
       fedTax: 0,
       stateTax: 0,
@@ -31,7 +37,7 @@ export const EMPTY_DATA = {
       otherTax: 0,
       isProUser: false
     },
-    exercise1: { dailyCoffeeCost: 0, yearsToSave: 40, expectedReturnRate: 9.5, ex2_item: '', ex2_cost: 0, ex2_years: 0, ex2_rate: 0 },
+    exercise1: { dailyCoffeeCost: 0, yearsToSave: 0, expectedReturnRate: 0, ex2_item: '', ex2_cost: 0, ex2_years: 0, ex2_rate: 0 },
     exercise2: { incomeSources: [] },
     exercise3: { expenses: [], totalIncome: 0, totalExpenses: 0 },
     incomeStatement: { 
@@ -47,13 +53,13 @@ export const EMPTY_DATA = {
       assets: { checking: 0, savings: 0, money_market: 0, cash: 0, ret_acct: 0, inv_acct: 0, edu_sav: 0, home_val: 0, rental_prop: 0, car_val: 0, collectibles: 0, ins_val: 0, owed_to_you: 0, oa1: 0, oa2: 0 },
       liabilities: { mortg_bal: 0, heloc: 0, car_loan: 0, student_loan: 0, cc1: 0, cc2: 0, cc3: 0, pers_loan: 0, fam_loans: 0, tax_owed: 0, ol1: 0, ol2: 0 },
       life_ins_payout: 0,
-      efTarget: 6,
+      efTarget: 0,
       foreignAssets: []
     },
     riskManagement: { lifeInsurancePayout: 0 },
-    retirement: { currentAge: 30, retirementAge: 60, monthlySavings: 100, expectedReturn: 9.5 },
-    education: { goalCost: 40000, monthlySavings: 150, yearsToCollege: 10, expectedReturn: 9.5 },
-    taxAndDreams: { taxRate: 0, annualSavings: 16000, years: 30, expectedReturn: 12.5, dreamCost: 65000000, dreamYears: 50, dreamReturn: 17, dreamTaxRate: 0 },
+    retirement: { currentAge: 0, retirementAge: 0, monthlySavings: 0, expectedReturn: 0 },
+    education: { goalCost: 0, monthlySavings: 0, yearsToCollege: 0, expectedReturn: 0 },
+    taxAndDreams: { taxRate: 0, annualSavings: 0, years: 0, expectedReturn: 0, dreamCost: 0, dreamYears: 0, dreamReturn: 0, dreamTaxRate: 0 },
     docOrganizer: { yearsLog: {} },
     annualTracker: { months: {} },
     bankComparison: [
@@ -64,7 +70,7 @@ export const EMPTY_DATA = {
       { id: 5, name: 'CBK', q1: '', q2: '', q3: '', q4: '', q5: '', q6: '', q7: '', q8: '', q9: '', q10: '', q11: '', q12: '' }
     ],
     protectionAudit: { completedTasks: [] },
-    feeImpact: { monthlySavings: 300, years: 50, expectedReturn: 8, annualFee: 3 },
+    feeImpact: { monthlySavings: 0, years: 0, expectedReturn: 0, annualFee: 0 },
     portfolioJournal: { entries: [] },
     stockValuations: {
       valueStocks: [ { id: 1, ticker: '', name: '', price: '', divYield: '', pb: '', peTrail: '', peFwd: '', growth: '' } ],
@@ -72,14 +78,15 @@ export const EMPTY_DATA = {
     },
     bondsDiscovery: { answers: { q1: '', q2: '', q3: '', q4: '', q5: '', q6: '' } },
     commoditiesDiscovery: { answers: { q1: '', q2: '', q3: '', q4: '', q5: '', q6: '' } },
-    mortgageCalc: { scenarios: { s1: { size: 200000, rate: 5, years: 30, perYear: 12 }, s2: { size: 200000, rate: 8, years: 30, perYear: 12 }, s3: { size: 200000, rate: 4, years: 30, perYear: 12 } }, q3Answer: '' },
+    mortgageCalc: { scenarios: { s1: { size: 0, rate: 0, years: 0, perYear: 12 }, s2: { size: 0, rate: 0, years: 0, perYear: 12 }, s3: { size: 0, rate: 0, years: 0, perYear: 12 } }, q3Answer: '' },
     reitsDiscovery: { answers: { q1: '', q2: '', q3: '', q4: '', q5: '', q6: '' } },
-    diversificationRadar: { allocations: { stocks: 60, bonds: 20, reits: 10, commodities: 5, cash: 5 }, rules: { r1: false, r2: false, r3: false, r4: false, r5: false, r6: false, r7: false, r8: false, r9: false, r10: false } },
+    diversificationRadar: { allocations: { stocks: 0, bonds: 0, reits: 0, commodities: 0, cash: 0 }, rules: { r1: false, r2: false, r3: false, r4: false, r5: false, r6: false, r7: false, r8: false, r9: false, r10: false } },
     makeChecklist: { items: { q1: { s: 'na', c: '' }, q2: { s: 'na', c: '' }, q3: { s: 'na', c: '' }, q4: { s: 'na', c: '' }, q5: { s: 'na', c: '' }, q6: { s: 'na', c: '' }, q7: { s: 'na', c: '' }, q8: { s: 'na', c: '' }, q9: { s: 'na', c: '' }, q10: { s: 'na', c: '' } } },
     mileageTracker: { trips: [] },
-    simulatorData: { assetCost: 30000, downPayment: 5000, interestRate: 5, years: 5, enabled: false },
+    simulatorData: { assetCost: 0, downPayment: 0, interestRate: 0, years: 0, enabled: false },
     history: [],
-    goals: []
+    goals: [],
+    selfAssessment: null
 };
 
 export const DEMO_DATA = {
@@ -95,7 +102,7 @@ export const DEMO_DATA = {
       age: 34,
       retirementAge: 55,
       investReturn: 10,
-      risk: 'aggressive',
+      risk: 'moderate',
       monthlyExpenses: 1250,
       lifeInsurance: 0,
       dependents: 2,
@@ -164,7 +171,13 @@ export const DEMO_DATA = {
     goals: [
       { id: 'g1', name: 'Emergency Fund', target: 10000, current: 8000, targetDate: '2025-12-01', icon: 'ShieldCheck', color: '#10b981' },
       { id: 'g2', name: 'House Downpayment', target: 50000, current: 15000, targetDate: '2028-06-01', icon: 'Home', color: '#3b82f6' }
-    ]
+    ],
+    selfAssessment: {
+      score: 45,
+      responses: { q1: 'a2', q2: 'a2', q3: 'a2', q4: 'a3', q5: 'a3', q6: 'a2', q7: 'a2' },
+      completedAt: '2026-05-21T12:00:00.000Z',
+      persona: 'builder'
+    }
 };
 
 export const getEmptyData = (lang) => {
@@ -250,7 +263,8 @@ export const FinanceProvider = ({ children }) => {
     }
   })();
   const userName = currentUser?.name || '';
-  const initialData = getDemoData(initialLang);
+  const isDemo = isDemoUser(userName);
+  const initialData = isDemo ? getDemoData(initialLang) : getEmptyData(initialLang);
   const storageKey = currentUser ? `finance_app_data_${currentUser.name}` : 'finance_app_data_guest';
 
   const [financialData, setFinancialData] = useState(initialData);
@@ -269,10 +283,10 @@ export const FinanceProvider = ({ children }) => {
         let data = await api.getFinancialData(uName);
         
         if (data === null) {
-          data = getDemoData(initialLang);
+          data = isDemoUser(uName) ? getDemoData(initialLang) : getEmptyData(initialLang);
           await api.saveFinancialData(uName, data);
         } else {
-          const isDemo = uName && (['hamad (demo)', 'حمد (تجريبي)', 'demo user', 'guest', 'ضيف', 'user'].includes(uName.toLowerCase()) || uName.toLowerCase().includes('demo') || uName.includes('تجريب'));
+          const isDemo = isDemoUser(uName);
           if (isDemo) {
             const dInc = data?.incomeStatement?.income || {};
             const mIncome = Object.values(dInc).reduce((a, b) => a + (Number(b)||0), 0);
@@ -284,7 +298,7 @@ export const FinanceProvider = ({ children }) => {
         }
 
         if (mounted) {
-          setFinancialData(data || getDemoData(initialLang));
+          setFinancialData(data || (isDemoUser(uName) ? getDemoData(initialLang) : getEmptyData(initialLang)));
         }
       } catch (err) {
         console.error('Failed to load financial data', err);

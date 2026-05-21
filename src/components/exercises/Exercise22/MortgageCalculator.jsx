@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useFinanceData } from '../../../context/FinanceContext';
+import { useFinanceData, isDemoUser } from '../../../context/FinanceContext';
 import { useLanguage } from '../../../context/LanguageContext';
 import { mortgagePayment, formatCurrency } from '../../../utils/financeMath';
 import { Home, CheckCircle2, AlertTriangle } from 'lucide-react';
@@ -9,15 +9,18 @@ export default function MortgageCalculator() {
   const { lang } = useLanguage();
   const isEn = lang === 'en';
 
+  const settings = financialData?.settings || {};
+  const isDemo = isDemoUser(settings.firstName);
+
   const data = financialData?.mortgageCalc || {};
   const incomeStr = financialData?.exercise2?.totalIncome || 0;
   const annualIncome = incomeStr * 12;
 
-  const [price, setPrice] = useState(data.price || 400000);
-  const [down, setDown] = useState(data.down || 100000);
-  const [rate, setRate] = useState(data.rate || 5);
-  const [term, setTerm] = useState(data.term || 30);
-  const [varRate, setVarRate] = useState(data.varRate || 8);
+  const [price, setPrice] = useState(data.price !== undefined ? data.price : (isDemo ? 400000 : 0));
+  const [down, setDown] = useState(data.down !== undefined ? data.down : (isDemo ? 100000 : 0));
+  const [rate, setRate] = useState(data.rate !== undefined ? data.rate : (isDemo ? 5 : 0));
+  const [term, setTerm] = useState(data.term !== undefined ? data.term : 30);
+  const [varRate, setVarRate] = useState(data.varRate !== undefined ? data.varRate : (isDemo ? 8 : 0));
   const [income, setIncome] = useState(annualIncome || 0);
   
   const [amortView, setAmortView] = useState('yearly');

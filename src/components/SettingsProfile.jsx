@@ -22,7 +22,10 @@ const COUNTRIES_CURRENCIES = [
 
 const SliderWithTooltip = ({ min, max, value, onChange, color = 'var(--accent-protect)', isEn }) => {
   const [dragging, setDragging] = useState(false);
-  const rawPct = ((value - min) / (max - min)) * 100;
+  const isZero = value === 0 || value === null || value === undefined;
+  const displayVal = isZero ? '—' : value;
+  const effectiveValForPct = isZero ? min : value;
+  const rawPct = ((effectiveValForPct - min) / (max - min)) * 100;
   const pct = isEn ? rawPct : 100 - rawPct;
   return (
     <div style={{ position: 'relative', paddingTop: '2rem', marginTop: '0.25rem' }}>
@@ -42,7 +45,7 @@ const SliderWithTooltip = ({ min, max, value, onChange, color = 'var(--accent-pr
         whiteSpace: 'nowrap',
         zIndex: 2
       }}>
-        {value}
+        {displayVal}
         <div style={{
           position: 'absolute',
           bottom: '-5px',
@@ -59,7 +62,7 @@ const SliderWithTooltip = ({ min, max, value, onChange, color = 'var(--accent-pr
         type="range"
         min={min}
         max={max}
-        value={value}
+        value={effectiveValForPct}
         onMouseDown={() => setDragging(true)}
         onMouseUp={() => setDragging(false)}
         onTouchStart={() => setDragging(true)}
@@ -87,14 +90,14 @@ export default function SettingsProfile() {
     currency: 'dinars',
     currencySymbol: 'KWD',
     fxRate: 0.30173,
-    age: 30,
-    retirementAge: 60,
-    investReturn: 9.5,
+    age: 0,
+    retirementAge: 0,
+    investReturn: 0,
     risk: 'moderate',
     monthlyExpenses: 0,
     lifeInsurance: 0,
     dependents: 0,
-    primaryGoal: 'retirement',
+    primaryGoal: '',
     taxDeadline: '',
     eduProgram: '',
     fedTax: 0,

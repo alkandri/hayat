@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useFinanceData } from '../../../context/FinanceContext';
+import { useFinanceData, isDemoUser } from '../../../context/FinanceContext';
 import { useLanguage } from '../../../context/LanguageContext';
 import { Landmark, Plane } from 'lucide-react';
 export default function TaxAndDreams() {
@@ -8,8 +8,9 @@ export default function TaxAndDreams() {
   const isEn = lang === 'en';
 
   const settings = financialData?.settings || {};
+  const isDemo = isDemoUser(settings.firstName);
   
-  const initialData = financialData?.taxAndDreams || {
+  const defaultValues = isDemo ? {
     taxRate: 0, 
     annualSavings: 16000,
     years: 30,
@@ -18,7 +19,18 @@ export default function TaxAndDreams() {
     dreamYears: 50,
     dreamReturn: 17,
     dreamTaxRate: 0
+  } : {
+    taxRate: 0, 
+    annualSavings: 0,
+    years: 0,
+    expectedReturn: 0,
+    dreamCost: 0,
+    dreamYears: 0,
+    dreamReturn: 0,
+    dreamTaxRate: 0
   };
+
+  const initialData = financialData?.taxAndDreams || defaultValues;
 
   const [state, setState] = useState(initialData);
 

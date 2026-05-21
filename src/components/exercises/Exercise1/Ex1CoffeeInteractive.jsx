@@ -1,16 +1,17 @@
 import { useState, useEffect } from 'react';
-import { useFinanceData } from '../../../context/FinanceContext';
+import { useFinanceData, isDemoUser } from '../../../context/FinanceContext';
 
 export default function Ex1CoffeeInteractive() {
   const { financialData, updateExerciseData } = useFinanceData();
   const settings = financialData?.settings || {};
   const exercise1 = financialData?.exercise1 || {};
+  const isDemo = isDemoUser(settings.firstName);
 
-  const yearsToRetirement = parseInt(settings.retirementAge) - parseInt(settings.currentAge);
+  const yearsToRetirement = Math.max(0, parseInt(settings.retirementAge || 0) - parseInt(settings.age || 0));
   
-  const [dailyCost, setDailyCost] = useState(exercise1.dailyCoffeeCost || 0);
-  const [returnRate, setReturnRate] = useState(exercise1.expectedReturnRate || 9.5);
-  const [years, setYears] = useState(exercise1.yearsToSave || yearsToRetirement);
+  const [dailyCost, setDailyCost] = useState(exercise1.dailyCoffeeCost !== undefined && exercise1.dailyCoffeeCost !== null ? exercise1.dailyCoffeeCost : 0);
+  const [returnRate, setReturnRate] = useState(exercise1.expectedReturnRate !== undefined && exercise1.expectedReturnRate !== null ? exercise1.expectedReturnRate : (isDemo ? 9.5 : 0));
+  const [years, setYears] = useState(exercise1.yearsToSave !== undefined && exercise1.yearsToSave !== null ? exercise1.yearsToSave : (isDemo ? (yearsToRetirement || 20) : 0));
 
   useEffect(() => {
     updateExerciseData('exercise1', {
@@ -110,10 +111,4 @@ export default function Ex1CoffeeInteractive() {
             </div>
           </div>
 
-        </div>
-
-      </div>
-
-    </div>
-  );
-}
+        <

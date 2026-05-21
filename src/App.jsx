@@ -282,26 +282,27 @@ function App() {
           display: 'flex', 
           justifyContent: 'space-between', 
           alignItems: 'center',
-          marginBottom: '2rem',
-          paddingBottom: '1rem',
+          marginBottom: '1rem',
+          paddingTop: '0.25rem',
+          paddingBottom: '0.5rem',
           borderBottom: '1px solid var(--glass-border)',
           flexDirection: 'row'
         }}>
-          <h2 style={{ fontSize: '1.25rem', color: 'var(--accent-green)' }}>
+          <h2 style={{ fontSize: '1.15rem', color: 'var(--accent-green)', margin: 0, padding: 0, display: 'flex', alignItems: 'center' }}>
             {getSmartGreeting()}
           </h2>
           <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexDirection: 'row' }}>
-            <button tabIndex="0" aria-label={lang === 'en' ? "Change Language" : "تغيير اللغة"} onClick={toggleLanguage} onKeyDown={(e) => { if(e.key === 'Enter') toggleLanguage(); }} className="btn btn-secondary" style={{ padding: '0.5rem 1rem', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '0.35rem', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer' }}>
+            <button tabIndex="0" aria-label={lang === 'en' ? "Change Language" : "تغيير اللغة"} onClick={toggleLanguage} onKeyDown={(e) => { if(e.key === 'Enter') toggleLanguage(); }} className="btn btn-secondary" style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '0.35rem', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer' }}>
               <div style={{ pointerEvents: 'none', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
                 {lang === 'ar' ? 'English' : 'العربية'} <Globe size={14} />
               </div>
             </button>
             {(userName === 'مستخدم تجريبي' || userName === 'Demo User' || userName === 'حمد (تجريبي)' || userName === 'Hamad (Demo)') && (
-              <button onClick={handleStartJourney} className="btn btn-primary" style={{ padding: '0.5rem 1rem', fontSize: '0.85rem', background: 'var(--accent-gold)', borderColor: 'var(--accent-gold)', color: '#000', display: 'flex', alignItems: 'center', gap: '0.35rem', cursor: 'pointer' }}>
-                 <Rocket size={16} /> {lang === 'en' ? 'Start My Journey' : 'بدء رحلتي الحقيقية'}
+              <button onClick={handleStartJourney} className="btn btn-primary" style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem', background: 'var(--accent-gold)', borderColor: 'var(--accent-gold)', color: '#000', display: 'flex', alignItems: 'center', gap: '0.35rem', cursor: 'pointer' }}>
+                 <Rocket size={14} /> {lang === 'en' ? 'Start My Journey' : 'بدء رحلتي الحقيقية'}
               </button>
             )}
-            <button onClick={logout} className="btn btn-secondary" style={{ padding: '0.5rem 1rem', fontSize: '0.85rem', color: 'var(--accent-red)', borderColor: 'var(--accent-red)', zIndex: 10, cursor: 'pointer' }} title={lang === 'en' ? "Logout" : "تسجيل الخروج"}>
+            <button onClick={logout} className="btn btn-secondary" style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem', color: 'var(--accent-red)', borderColor: 'var(--accent-red)', zIndex: 10, cursor: 'pointer' }} title={lang === 'en' ? "Logout" : "تسجيل الخروج"}>
               <div style={{ pointerEvents: 'none' }}>{lang === 'en' ? 'Logout' : 'خروج'}</div>
             </button>
           </div>

@@ -286,6 +286,112 @@ export default function Dashboard() {
         </div>
       )}
 
+      {/* SELF ASSESSMENT CTA BANNER */}
+      {(() => {
+        const sa = financialData?.selfAssessment;
+        if (!sa) {
+          return (
+            <div className="glass-panel animate-fade-in-up" style={{
+              padding: '1.5rem 2rem',
+              marginBottom: '0.5rem',
+              background: 'linear-gradient(135deg, rgba(212, 175, 55, 0.08), rgba(212, 175, 55, 0.01))',
+              border: '1.5px solid rgba(212, 175, 55, 0.3)',
+              borderRadius: 'var(--radius)',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: '1.5rem',
+              flexDirection: isEn ? 'row' : 'row-reverse'
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flex: 1, flexDirection: isEn ? 'row' : 'row-reverse', textAlign: isEn ? 'left' : 'right' }}>
+                <div style={{ color: 'var(--accent-gold)', background: 'rgba(212, 175, 55, 0.15)', padding: '0.75rem', borderRadius: '12px', display: 'flex', flexShrink: 0 }}>
+                  <ClipboardList size={28} />
+                </div>
+                <div>
+                  <h3 style={{ color: 'var(--text-primary)', marginBottom: '0.25rem', fontSize: '1.15rem', display: 'flex', alignItems: 'center', gap: '0.5rem', flexDirection: isEn ? 'row' : 'row-reverse' }}>
+                    <Sparkles size={16} color="var(--accent-gold)" />
+                    {isEn ? 'Uncover Your Financial Persona' : 'اكتشف شخصيتك وسلوكك المالي'}
+                  </h3>
+                  <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', margin: 0, lineHeight: 1.5 }}>
+                    {isEn 
+                      ? 'Take our fast self-assessment to evaluate your habits and unlock custom recommendation paths.'
+                      : 'أكمل التقييم الذاتي المالي السريع لتشخيص نقاط القوة والضعف لديك وتفعيل التوصيات الذكية.'}
+                  </p>
+                </div>
+              </div>
+              <button 
+                className="btn btn-primary"
+                onClick={() => navigate('/self-assessment')}
+                style={{
+                  padding: '0.8rem 1.8rem',
+                  fontSize: '0.95rem',
+                  background: 'var(--accent-gold)',
+                  color: '#000',
+                  fontWeight: 'bold',
+                  border: 'none',
+                  whiteSpace: 'nowrap'
+                }}
+              >
+                {isEn ? 'Start Assessment' : 'ابدأ التقييم الآن'}
+              </button>
+            </div>
+          );
+        }
+
+        const pTheme = sa.persona === 'master' 
+          ? { color: 'var(--accent-gold)', bg: 'rgba(212, 175, 55, 0.15)', border: 'rgba(212, 175, 55, 0.3)', label: isEn ? 'Financial Master' : 'مستشار مالي محترف' }
+          : sa.persona === 'builder'
+          ? { color: 'var(--accent-blue)', bg: 'rgba(56, 189, 248, 0.15)', border: 'rgba(56, 189, 248, 0.3)', label: isEn ? 'Balanced Builder' : 'باني متزن' }
+          : { color: 'var(--accent-make)', bg: 'rgba(246, 173, 85, 0.15)', border: 'rgba(246, 173, 85, 0.3)', label: isEn ? 'Beginner Planner' : 'مخطط مبتدئ' };
+
+        return (
+          <div className="glass-panel animate-fade-in-up" style={{
+            padding: '1.5rem 2rem',
+            marginBottom: '0.5rem',
+            background: `linear-gradient(135deg, ${pTheme.bg}, rgba(255,255,255,0.01))`,
+            border: `1.5px solid ${pTheme.border}`,
+            borderRadius: 'var(--radius)',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: '1.5rem',
+            flexDirection: isEn ? 'row' : 'row-reverse'
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flex: 1, flexDirection: isEn ? 'row' : 'row-reverse', textAlign: isEn ? 'left' : 'right' }}>
+              <div style={{ color: pTheme.color, background: pTheme.bg, padding: '0.75rem', borderRadius: '12px', display: 'flex', flexShrink: 0 }}>
+                <Trophy size={28} />
+              </div>
+              <div>
+                <h3 style={{ color: 'var(--text-primary)', marginBottom: '0.25rem', fontSize: '1.15rem' }}>
+                  {isEn ? 'Your Financial Diagnosis: ' : 'تشخيصك المالي: '}
+                  <span style={{ color: pTheme.color, fontWeight: 'bold' }}>{pTheme.label}</span>
+                </h3>
+                <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', margin: 0, lineHeight: 1.5 }}>
+                  {isEn 
+                    ? `You scored ${sa.score}/70 points. Track your recommendations to optimize your wealth growth plan.`
+                    : `أحرزت درجة ${sa.score} من 70. تتبع التوصيات المخصصة لك في صفحة التقييم لرفع الكفاءة.`}
+                </p>
+              </div>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexDirection: isEn ? 'row' : 'row-reverse' }}>
+              <button 
+                className="btn btn-secondary"
+                onClick={() => navigate('/self-assessment')}
+                style={{
+                  padding: '0.8rem 1.5rem',
+                  fontSize: '0.95rem',
+                  whiteSpace: 'nowrap'
+                }}
+              >
+                {isEn ? 'View Analysis' : 'عرض التحليل المالي'}
+              </button>
+            </div>
+          </div>
+        );
+      })()}
+
       {/* SURPLUS PREDICTION CARD (AI FEATURE) */}
       {mSavings > 0 && (
         <div className="glass-panel animate-fade-in-up" style={{ padding: '1.5rem', marginBottom: '0.5rem', background: 'linear-gradient(135deg, rgba(52,211,153,0.1), rgba(16,185,129,0.02))', border: '1px solid var(--save)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', flexDirection: isEn ? 'row-reverse' : 'row' }}>

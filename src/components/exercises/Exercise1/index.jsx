@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useFinanceData } from '../../../context/FinanceContext';
+import { useFinanceData, isDemoUser } from '../../../context/FinanceContext';
 import { useLanguage } from '../../../context/LanguageContext';
 import { fvAnnuity, fvLump, pmtForFV, formatCurrency } from '../../../utils/financeMath';
 import GrowthChart, { LegendItem } from '../../ui/GrowthChart';
@@ -21,33 +21,34 @@ export default function Exercise1() {
 
   const settings = financialData?.settings || {};
   const data = financialData?.exercise1 || {};
+  const isDemo = isDemoUser(settings.firstName);
 
   // Example 1: Coffee
-  const [e1Daily, setE1Daily] = useState(data.dailyCoffeeCost || 2.5);
-  const [e1Rate, setE1Rate] = useState(data.expectedReturnRate || settings.investReturn || 9.5);
-  const [e1Years, setE1Years] = useState(data.yearsToSave || 40);
+  const [e1Daily, setE1Daily] = useState(data.dailyCoffeeCost !== undefined && data.dailyCoffeeCost !== null ? data.dailyCoffeeCost : 0);
+  const [e1Rate, setE1Rate] = useState(data.expectedReturnRate !== undefined && data.expectedReturnRate !== null ? data.expectedReturnRate : (settings.investReturn !== undefined && settings.investReturn !== null && settings.investReturn !== 0 ? settings.investReturn : (isDemo ? 9.5 : 0)));
+  const [e1Years, setE1Years] = useState(data.yearsToSave !== undefined && data.yearsToSave !== null ? data.yearsToSave : (isDemo ? 40 : 0));
   const [e1Couple, setE1Couple] = useState(1);
 
   // Example 2: Land Cruiser (Opportunity Cost)
-  const [e2Item, setE2Item] = useState(data.ex2_item || 'سيارة Land Cruiser');
-  const [e2Cost, setE2Cost] = useState(data.ex2_cost || 32000);
-  const [e2Years, setE2Years] = useState(data.ex2_years || 7);
-  const [e2Rate, setE2Rate] = useState(data.ex2_rate || 9.0);
+  const [e2Item, setE2Item] = useState(data.ex2_item !== undefined && data.ex2_item !== null ? data.ex2_item : (isDemo ? (isEn ? 'Land Cruiser' : 'سيارة Land Cruiser') : ''));
+  const [e2Cost, setE2Cost] = useState(data.ex2_cost !== undefined && data.ex2_cost !== null ? data.ex2_cost : (isDemo ? 32000 : 0));
+  const [e2Years, setE2Years] = useState(data.ex2_years !== undefined && data.ex2_years !== null ? data.ex2_years : (isDemo ? 7 : 0));
+  const [e2Rate, setE2Rate] = useState(data.ex2_rate !== undefined && data.ex2_rate !== null ? data.ex2_rate : (isDemo ? 9.0 : 0));
 
   // Example 3: Rule of 72
-  const [e3Rate, setE3Rate] = useState(settings.investReturn || 9.5);
-  const [e3Amount, setE3Amount] = useState(10000);
+  const [e3Rate, setE3Rate] = useState(settings.investReturn !== undefined && settings.investReturn !== null && settings.investReturn !== 0 ? settings.investReturn : (isDemo ? 9.5 : 0));
+  const [e3Amount, setE3Amount] = useState(isDemo ? 10000 : 0);
 
   // Example 4: Target Goal (e.g. 1M)
-  const [e4Target, setE4Target] = useState(1000000);
-  const [e4Rate, setE4Rate] = useState(settings.investReturn || 9.5);
-  const [e4Years, setE4Years] = useState(35);
+  const [e4Target, setE4Target] = useState(isDemo ? 1000000 : 0);
+  const [e4Rate, setE4Rate] = useState(settings.investReturn !== undefined && settings.investReturn !== null && settings.investReturn !== 0 ? settings.investReturn : (isDemo ? 9.5 : 0));
+  const [e4Years, setE4Years] = useState(isDemo ? 35 : 0);
 
   // Example 5: Charity
-  const [e5Target, setE5Target] = useState(1000000000);
-  const [e5Rate, setE5Rate] = useState(15);
-  const [e5Years, setE5Years] = useState(60);
-  const charityName = settings.charity || (isEn ? 'Your favorite charity' : 'الجمعية الخيرية المفضلة');
+  const [e5Target, setE5Target] = useState(isDemo ? 1000000000 : 0);
+  const [e5Rate, setE5Rate] = useState(isDemo ? 15 : 0);
+  const [e5Years, setE5Years] = useState(isDemo ? 60 : 0);
+  const charityName = settings.charity || (isDemo ? (isEn ? 'Direct Aid' : 'جمعية العون المباشر') : '');
 
   // Example 6: Rent vs Buy
   const [e6Rent, setE6Rent] = useState(600);
