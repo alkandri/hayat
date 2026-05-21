@@ -37,6 +37,18 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
   const [pin, setPin] = useState('');
   const [errors, setErrors] = useState({ name: '', email: '', pin: '' });
   const [mode, setMode] = useState('landing');
+  const [modeInitialized, setModeInitialized] = useState(false);
+
+  useEffect(() => {
+    if (!modeInitialized && users) {
+      if (activeProfiles.length > 0) {
+        setMode('login');
+      } else {
+        setMode('register');
+      }
+      setModeInitialized(true);
+    }
+  }, [users, modeInitialized, activeProfiles.length]);
 
   // Support Modal State
   const [showSupportModal, setShowSupportModal] = useState(false);

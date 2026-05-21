@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import Onboarding from './components/Onboarding';
+import OnboardingSlides from './components/ui/OnboardingSlides';
 import MainLayout from './components/layout/MainLayout';
 import CommandPalette from './components/ui/CommandPalette';
 import MobileBlocker from './components/ui/MobileBlocker';
@@ -84,7 +85,20 @@ function App() {
   const navigate = useNavigate();
   const location = useLocation();
   const [showConfirm, setShowConfirm] = useState(false);
+  const [slidesCompleted, setSlidesCompleted] = useState(() => {
+    if (!userName) return false;
+    return window.localStorage.getItem(`hayat_slides_completed_${userName}`) === 'true';
+  });
   
+  // Update slides completed state when user changes
+  useEffect(() => {
+    if (userName) {
+      setSlidesCompleted(window.localStorage.getItem(`hayat_slides_completed_${userName}`) === 'true');
+    } else {
+      setSlidesCompleted(false);
+    }
+  }, [userName]);
+
   // Scroll to top on route changes for better UX
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -137,6 +151,9 @@ function App() {
     window.localStorage.setItem('finance_app_current_user', JSON.stringify(demoUserObj));
     window.localStorage.setItem(`finance_app_data_${demoName}`, JSON.stringify(demoData));
     window.localStorage.setItem(`finance_app_navMode_${demoName}`, JSON.stringify('sidebar'));
+    
+    // Always force the slideshow to appear when starting the interactive demo
+    window.localStorage.removeItem('hayat_slides_completed_user');
     
     window.localStorage.removeItem('finance_app_userName');
     window.localStorage.removeItem('finance_app_data_guest');
@@ -195,6 +212,18 @@ function App() {
             {lang === 'en' ? 'Logout & Exit' : 'تسجيل الخروج والرجوع'}
           </button>
         </div>
+      );
+    }
+    
+    if (!slidesCompleted) {
+      return (
+        <OnboardingSlides 
+          userName={userName} 
+          onComplete={() => {
+            window.localStorage.setItem(`hayat_slides_completed_${userName}`, 'true');
+            setSlidesCompleted(true);
+          }} 
+        />
       );
     }
     
