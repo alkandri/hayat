@@ -273,12 +273,12 @@ export default function BalanceSheet() {
 
           {tA > 0 && (
             <div className="animate-fade-in-up" style={{ padding: '1.5rem', display: 'flex', alignItems: 'center', gap: '1.5rem', background: 'rgba(255,255,255,0.01)', borderBottom: '1px solid var(--border)' }}>
-              <div style={{ width: '100px', height: '100px', flexShrink: 0, borderRadius: '50%', background: `conic-gradient(var(--accent-green) 0% ${(liq/tA)*100}%, var(--accent-save) ${(liq/tA)*100}% ${((liq+inv)/tA)*100}%, var(--accent-make) ${((liq+inv)/tA)*100}% ${((liq+inv+re)/tA)*100}%, var(--text-muted) ${((liq+inv+re)/tA)*100}% 100%)`, boxShadow: '0 4px 10px rgba(0,0,0,0.3)', border: '4px solid var(--bg-card)' }}></div>
+              <div style={{ width: '100px', height: '100px', flexShrink: 0, borderRadius: '50%', background: `conic-gradient(var(--accent-green) 0% ${(liq/tA)*100}%, var(--accent-blue) ${(liq/tA)*100}% ${((liq+inv)/tA)*100}%, var(--accent-gold) ${((liq+inv)/tA)*100}% ${((liq+inv+re)/tA)*100}%, var(--accent-dash) ${((liq+inv+re)/tA)*100}% 100%)`, boxShadow: '0 4px 10px rgba(0,0,0,0.3)', border: '4px solid var(--bg-card)' }}></div>
               <div style={{ flex: 1, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem', fontSize: '0.75rem' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><div style={{ width:'10px', height:'10px', borderRadius:'2px', background:'var(--accent-green)' }}></div> {isEn?'Liquid':'السيولة'} ({((liq/tA)*100).toFixed(0)}%)</div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><div style={{ width:'10px', height:'10px', borderRadius:'2px', background:'var(--accent-save)' }}></div> {isEn?'Invests':'الاستثمارات'} ({((inv/tA)*100).toFixed(0)}%)</div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><div style={{ width:'10px', height:'10px', borderRadius:'2px', background:'var(--accent-make)' }}></div> {isEn?'Real Est.':'العقار'} ({((re/tA)*100).toFixed(0)}%)</div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><div style={{ width:'10px', height:'10px', borderRadius:'2px', background:'var(--text-muted)' }}></div> {isEn?'Others':'ممتلكات أخرى'} ({((pp/tA)*100).toFixed(0)}%)</div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><div style={{ width:'10px', height:'10px', borderRadius:'2px', background:'var(--accent-blue)' }}></div> {isEn?'Invests':'الاستثمارات'} ({((inv/tA)*100).toFixed(0)}%)</div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><div style={{ width:'10px', height:'10px', borderRadius:'2px', background:'var(--accent-gold)' }}></div> {isEn?'Real Est.':'العقار'} ({((re/tA)*100).toFixed(0)}%)</div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><div style={{ width:'10px', height:'10px', borderRadius:'2px', background:'var(--accent-dash)' }}></div> {isEn?'Others':'ممتلكات أخرى'} ({((pp/tA)*100).toFixed(0)}%)</div>
               </div>
             </div>
           )}
@@ -548,19 +548,19 @@ export default function BalanceSheet() {
           
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><span style={{ width: '12px', height: '12px', borderRadius: '50%', background: '#63b3ed' }}></span><span style={{ fontSize: '0.85rem' }}>{isEn ? 'Liquid Assets' : 'السيولة'}</span></div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><span style={{ width: '12px', height: '12px', borderRadius: '50%', background: 'var(--accent-green)' }}></span><span style={{ fontSize: '0.85rem' }}>{isEn ? 'Liquid Assets' : 'السيولة'}</span></div>
               <strong style={{ fontSize: '0.85rem' }}>{tA > 0 ? ((liq/tA)*100).toFixed(1) : 0}%</strong>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><span style={{ width: '12px', height: '12px', borderRadius: '50%', background: '#48bb78' }}></span><span style={{ fontSize: '0.85rem' }}>{isEn ? 'Investments' : 'الاستثمارات'}</span></div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><span style={{ width: '12px', height: '12px', borderRadius: '50%', background: 'var(--accent-blue)' }}></span><span style={{ fontSize: '0.85rem' }}>{isEn ? 'Investments' : 'الاستثمارات'}</span></div>
               <strong style={{ fontSize: '0.85rem' }}>{tA > 0 ? ((inv/tA)*100).toFixed(1) : 0}%</strong>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><span style={{ width: '12px', height: '12px', borderRadius: '50%', background: '#ed8936' }}></span><span style={{ fontSize: '0.85rem' }}>{isEn ? 'Real Estate' : 'العقار'}</span></div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><span style={{ width: '12px', height: '12px', borderRadius: '50%', background: 'var(--accent-gold)' }}></span><span style={{ fontSize: '0.85rem' }}>{isEn ? 'Real Estate' : 'العقار'}</span></div>
               <strong style={{ fontSize: '0.85rem' }}>{tA > 0 ? ((re/tA)*100).toFixed(1) : 0}%</strong>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><span style={{ width: '12px', height: '12px', borderRadius: '50%', background: '#9f7aea' }}></span><span style={{ fontSize: '0.85rem' }}>{isEn ? 'Personal Property' : 'ممتلكات عينية'}</span></div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><span style={{ width: '12px', height: '12px', borderRadius: '50%', background: 'var(--accent-dash)' }}></span><span style={{ fontSize: '0.85rem' }}>{isEn ? 'Personal Property' : 'ممتلكات عينية'}</span></div>
               <strong style={{ fontSize: '0.85rem' }}>{tA > 0 ? ((pp/tA)*100).toFixed(1) : 0}%</strong>
             </div>
           </div>
@@ -569,10 +569,10 @@ export default function BalanceSheet() {
         <div style={{ 
           width: '200px', height: '200px', borderRadius: '50%', 
           background: tA > 0 ? `conic-gradient(
-            #63b3ed 0% ${(liq/tA)*100}%, 
-            #48bb78 ${(liq/tA)*100}% ${((liq+inv)/tA)*100}%, 
-            #ed8936 ${((liq+inv)/tA)*100}% ${((liq+inv+re)/tA)*100}%, 
-            #9f7aea ${((liq+inv+re)/tA)*100}% 100%
+            var(--accent-green) 0% ${(liq/tA)*100}%, 
+            var(--accent-blue) ${(liq/tA)*100}% ${((liq+inv)/tA)*100}%, 
+            var(--accent-gold) ${((liq+inv)/tA)*100}% ${((liq+inv+re)/tA)*100}%, 
+            var(--accent-dash) ${((liq+inv+re)/tA)*100}% 100%
           )` : 'rgba(255,255,255,0.05)',
           boxShadow: '0 10px 25px -5px rgba(0,0,0,0.3), inset 0 0 20px rgba(0,0,0,0.5)',
           border: '4px solid var(--bg-primary)'

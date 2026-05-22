@@ -120,7 +120,7 @@ export default function GamificationWidget() {
           <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexDirection: isEn ? 'row' : 'row-reverse' }}>
             <div style={{ 
               width: '54px', height: '54px', borderRadius: '50%', background: 'var(--accent-gold)', 
-              display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#000',
+              display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-on-gold)',
               boxShadow: '0 0 15px rgba(230,157,0,0.4)', border: '2px solid rgba(255,255,255,0.2)'
             }}>
               <Trophy size={26} />

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Smartphone, Monitor } from 'lucide-react';
+import { Smartphone, Tablet, Monitor } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 
 export default function MobileBlocker() {
@@ -9,36 +9,26 @@ export default function MobileBlocker() {
 
   useEffect(() => {
     const checkMobile = () => {
-      // 1. Standard viewport width check
-      if (window.innerWidth <= 768) {
-        setIsMobile(true);
-        return;
-      }
-
-      // 2. Standard mobile userAgent check
-      const isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobi/i.test(navigator.userAgent);
-      if (isMobileUA) {
-        setIsMobile(true);
-        return;
-      }
-
-      // 3. Desktop Mode Request detection (Fakes User-Agent but retains touch/screen specs)
-      const hasTouch = (navigator.maxTouchPoints && navigator.maxTouchPoints > 1) || 'ontouchstart' in window;
+      const ua = navigator.userAgent.toLowerCase();
       
-      // iPad/iPhone requesting desktop site on Safari (reports platform 'MacIntel' but has touch points)
-      const isiOSDesktopMode = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+      // 1. If it's explicitly a tablet/iPad, it is allowed (not blocked)
+      const isTabletUA = /ipad|tablet|playbook|silk/i.test(ua) || 
+                         (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); // iPad in Desktop mode
 
-      // Android requesting desktop site on Chrome/Firefox (reports platform 'Linux' but has touch screen and small mobile screen specs)
-      const isAndroidDesktopMode = (navigator.userAgent.includes('Linux') || (navigator.platform && navigator.platform.includes('Linux'))) && 
-                                   hasTouch && 
-                                   Math.min(screen.width, screen.height) <= 1024;
+      if (isTabletUA) {
+        setIsMobile(false);
+        return;
+      }
 
-      // General touch device with mobile/tablet physical screens (excluding Windows NT touch laptops)
-      const isSmallTouchDevice = hasTouch && 
-                                 Math.min(screen.width, screen.height) <= 1024 && 
-                                 !navigator.userAgent.includes('Windows NT');
+      // 2. Check for mobile phones
+      const isMobileUA = /iphone|ipod|blackberry|iemobile|opera mini/i.test(ua) ||
+                         (/android/i.test(ua) && /mobile/i.test(ua)) ||
+                         /mobi/i.test(ua);
 
-      if (isiOSDesktopMode || isAndroidDesktopMode || isSmallTouchDevice) {
+      // 3. Viewport width check (mobile phones are typically < 600px wide, tablets are >= 600px)
+      const isSmallScreen = window.innerWidth < 600 || Math.min(window.screen.width, window.screen.height) < 550;
+
+      if (isMobileUA || isSmallScreen) {
         setIsMobile(true);
       } else {
         setIsMobile(false);
@@ -113,19 +103,23 @@ export default function MobileBlocker() {
         boxShadow: '0 20px 40px rgba(0,0,0,0.2)'
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '2rem' }}>
-          <Smartphone size={48} color="var(--text-muted)" />
-          <div style={{ fontSize: '1.5rem', color: 'var(--text-muted)' }}>→</div>
-          <Monitor size={56} color="var(--accent-blue)" />
+          <Smartphone size={40} color="var(--text-muted)" />
+          <div style={{ fontSize: '1.2rem', color: 'var(--text-muted)' }}>→</div>
+          <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+            <Tablet size={44} color="var(--accent-blue)" />
+            <span style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>/</span>
+            <Monitor size={48} color="var(--accent-blue)" />
+          </div>
         </div>
         
-        <h2 style={{ fontSize: '1.5rem', color: 'var(--text-primary)', marginBottom: '1rem' }}>
-          {isEn ? 'Desktop Only Experience' : 'متاح للكمبيوتر الشخصي فقط'}
+        <h2 style={{ fontSize: '1.4rem', color: 'var(--text-primary)', marginBottom: '1rem' }}>
+          {isEn ? 'Optimized for iPad & PC Only' : 'متاح للأجهزة اللوحية والكمبيوتر فقط'}
         </h2>
         
-        <p style={{ color: 'var(--text-secondary)', lineHeight: '1.6', fontSize: '1.05rem', marginBottom: '1.5rem' }}>
+        <p style={{ color: 'var(--text-secondary)', lineHeight: '1.6', fontSize: '1rem', marginBottom: '1.5rem' }}>
           {isEn 
-            ? 'For the best financial analysis experience, please open this platform on your desktop or laptop. We are currently developing our mobile app!' 
-            : 'عذراً، يرجى فتح الموقع من جهاز الكمبيوتر الشخصي لضمان أفضل تجربة لتحليل بياناتك المالية. لا يمكن تصفح الموقع من الموبايل حالياً إلى أن ننتهي من تطوير التطبيق.'}
+            ? 'For the best financial analysis experience, please open this platform on your iPad, tablet, desktop, or laptop. We are currently developing our mobile app!' 
+            : 'عذراً، يرجى فتح الموقع من جهاز آيباد، تابلت، أو كمبيوتر لضمان أفضل تجربة لتحليل بياناتك المالية. لا يمكن تصفح الموقع من الهواتف المحمولة حالياً.'}
         </p>
       </div>
     </div>

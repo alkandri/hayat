@@ -16,6 +16,22 @@ const CustomTooltip = ({ active, payload, currencySymbol }) => {
   return null;
 };
 
+const renderCustomizedLabel = ({ x, y, name, percent, textAnchor }) => {
+  if (percent === 0) return null;
+  return (
+    <text 
+      x={x} 
+      y={y} 
+      fill="var(--text-primary)" 
+      textAnchor={textAnchor} 
+      dominantBaseline="central"
+      style={{ fontSize: '0.75rem', fontWeight: 'bold' }}
+    >
+      {`${name} (${(percent * 100).toFixed(0)}%)`}
+    </text>
+  );
+};
+
 export default function AssetAllocationChart() {
   const { financialData } = useFinanceData();
   const { lang } = useLanguage();
@@ -36,10 +52,10 @@ export default function AssetAllocationChart() {
   const other = (assets.car_val || 0) + (assets.collectibles || 0) + (assets.owed_to_you || 0) + getCustomTotal('personal');
 
   const data = [
-    { name: isEn ? 'Cash' : 'نقد', value: cash, color: '#34d399' },
-    { name: isEn ? 'Investments' : 'استثمارات', value: investments, color: '#38bdf8' },
-    { name: isEn ? 'Real Estate' : 'عقار', value: realEstate, color: '#fbbf24' },
-    { name: isEn ? 'Other' : 'أخرى', value: other, color: '#a78bfa' }
+    { name: isEn ? 'Cash' : 'نقد', value: cash, color: 'var(--accent-green)' },
+    { name: isEn ? 'Investments' : 'استثمارات', value: investments, color: 'var(--accent-blue)' },
+    { name: isEn ? 'Real Estate' : 'عقار', value: realEstate, color: 'var(--accent-gold)' },
+    { name: isEn ? 'Other' : 'أخرى', value: other, color: 'var(--accent-dash)' }
   ].filter(d => d.value > 0);
 
   if (data.length === 0) {
@@ -50,18 +66,16 @@ export default function AssetAllocationChart() {
     );
   }
 
-
-
   return (
     <div style={{ width: '100%', height: '300px', minWidth: 0, minHeight: 300 }}>
       <ResponsiveContainer width="99%" height="100%">
-        <PieChart>
+        <PieChart margin={{ top: 10, right: 10, left: 10, bottom: 10 }}>
           <Pie
             data={data}
             cx="50%"
             cy="50%"
-            innerRadius={60}
-            outerRadius={90}
+            innerRadius={45}
+            outerRadius={75}
             paddingAngle={5}
             dataKey="value"
             stroke="none"
@@ -71,7 +85,17 @@ export default function AssetAllocationChart() {
             ))}
           </Pie>
           <Tooltip content={<CustomTooltip currencySymbol={financialData?.settings?.currencySymbol} />} />
-          <Legend verticalAlign="bottom" height={36} iconType="circle" wrapperStyle={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }} />
+          <Legend 
+            verticalAlign="bottom" 
+            height={36} 
+            iconType="circle" 
+            formatter={(value, entry) => {
+              const val = entry.payload.value;
+              const total = data.reduce((s, d) => s + d.value, 0);
+              const pct = total > 0 ? ((val / total) * 100).toFixed(0) : 0;
+              return <span style={{ color: 'var(--text-secondary)', fontSize: '0.85rem' }}>{value} ({pct}%)</span>;
+            }}
+          />
         </PieChart>
       </ResponsiveContainer>
     </div>

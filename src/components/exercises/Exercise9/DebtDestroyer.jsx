@@ -158,12 +158,25 @@ export default function DebtDestroyer() {
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', maxHeight: '500px', overflowY: 'auto', paddingRight: '0.5rem' }} className="custom-scroll">
             {sortedDebts.map((d, index) => (
-              <div key={d.id} style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', background: 'var(--bg-card)', padding: '1rem', borderRadius: 'var(--radius)', border: '1px solid var(--glass-border)', position: 'relative' }}>
-                <div style={{ position: 'absolute', top: '-10px', left: isEn ? '-10px' : 'auto', right: isEn ? 'auto' : '-10px', background: index === 0 ? 'var(--danger)' : 'var(--bg-input)', color: '#fff', width: '24px', height: '24px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.8rem', fontWeight: 'bold' }}>
-                  {index + 1}
-                </div>
+              <div key={d.id} style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', background: 'var(--bg-card)', padding: '1rem', borderRadius: 'var(--radius)', border: '1px solid var(--glass-border)' }}>
                 
-                <div style={{ display: 'flex', gap: '0.5rem' }}>
+                <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                  <div style={{ 
+                    background: index === 0 ? 'var(--danger)' : 'var(--bg-input)', 
+                    color: index === 0 ? '#fff' : 'var(--text-secondary)', 
+                    border: `1px solid ${index === 0 ? 'var(--danger)' : 'var(--border)'}`,
+                    width: '24px', 
+                    height: '24px', 
+                    borderRadius: '50%', 
+                    display: 'flex', 
+                    alignItems: 'center', 
+                    justifyContent: 'center', 
+                    fontSize: '0.8rem', 
+                    fontWeight: 'bold',
+                    flexShrink: 0 
+                  }}>
+                    {index + 1}
+                  </div>
                   <input type="text" className="input-field" placeholder={isEn ? "Debt Name" : "اسم الدين"} value={d.name} onChange={(e) => handleUpdate(d.id, 'name', e.target.value)} style={{ flex: 1, padding: '0.5rem' }} />
                   <button className="btn btn-secondary" onClick={() => handleRemove(d.id)} style={{ padding: '0.5rem', borderColor: 'transparent', color: 'var(--text-muted)' }}><Trash2 size={16} /></button>
                 </div>

@@ -2,6 +2,109 @@ import { useState, useEffect } from 'react';
 import { useFinanceData, isDemoUser } from '../../../context/FinanceContext';
 import { useLanguage } from '../../../context/LanguageContext';
 import { Scale, CheckCircle2, AlertTriangle, CircleDot } from 'lucide-react';
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from 'recharts';
+
+const templates = [
+  {
+    id: 'custom',
+    nameEn: 'Custom Portfolio (Manual)',
+    nameAr: 'محفظة مخصصة (إدخال يدوي)',
+    allocations: null
+  },
+  {
+    id: 'balancedGrowth',
+    nameEn: 'Balanced Growth',
+    nameAr: 'نمو متوازن',
+    allocations: { stocks: 60, bonds: 20, reits: 10, commodities: 5, cash: 5 }
+  },
+  {
+    id: 'conservative',
+    nameEn: 'Conservative',
+    nameAr: 'محفظة محافظه / دفاعية',
+    allocations: { stocks: 25, bonds: 55, reits: 5, commodities: 5, cash: 10 }
+  },
+  {
+    id: 'aggressiveGrowth',
+    nameEn: 'Aggressive Growth',
+    nameAr: 'نمو عالي / جريئة',
+    allocations: { stocks: 85, bonds: 5, reits: 5, commodities: 3, cash: 2 }
+  },
+  {
+    id: 'allWeather',
+    nameEn: 'All Weather Portfolio',
+    nameAr: 'محفظة جميع الفصول',
+    allocations: { stocks: 30, bonds: 55, reits: 0, commodities: 15, cash: 0 }
+  },
+  {
+    id: 'endowmentYale',
+    nameEn: 'Endowment Model (Yale)',
+    nameAr: 'محفظة الوقف (نموذج ييل)',
+    allocations: { stocks: 30, bonds: 15, reits: 20, commodities: 35, cash: 0 }
+  }
+];
+
+const findMatchingTemplate = (currentAllocations) => {
+  if (!currentAllocations) return 'custom';
+  const match = templates.find(t => {
+    if (!t.allocations) return false;
+    return (
+      Number(t.allocations.stocks) === Number(currentAllocations.stocks) &&
+      Number(t.allocations.bonds) === Number(currentAllocations.bonds) &&
+      Number(t.allocations.reits) === Number(currentAllocations.reits) &&
+      Number(t.allocations.commodities) === Number(currentAllocations.commodities) &&
+      Number(t.allocations.cash) === Number(currentAllocations.cash)
+    );
+  });
+  return match ? match.id : 'custom';
+};
+
+const CustomTooltip = ({ active, payload }) => {
+  if (active && payload && payload.length) {
+    const data = payload[0].payload;
+    return (
+      <div style={{
+        background: 'var(--md-sys-color-surface-container-highest, rgba(30, 30, 40, 0.95))',
+        border: '1px solid var(--border)',
+        padding: '0.75rem 1rem',
+        borderRadius: '8px',
+        boxShadow: 'var(--md-sys-elevation-2)',
+        backdropFilter: 'blur(10px)',
+        color: 'var(--text-primary)'
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 'bold' }}>
+          <span style={{ display: 'inline-block', width: '10px', height: '10px', borderRadius: '50%', background: data.color }} />
+          <span>{data.name}</span>
+        </div>
+        <div style={{ marginTop: '4px', fontSize: '1.1rem', color: 'var(--accent-gold)' }}>
+          {data.value}%
+        </div>
+      </div>
+    );
+  }
+  return null;
+};
+
+const renderLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, value, name }) => {
+  if (!value) return null;
+  const RADIAN = Math.PI / 180;
+  const radius = outerRadius + 18;
+  const x = cx + radius * Math.cos(-midAngle * RADIAN);
+  const y = cy + radius * Math.sin(-midAngle * RADIAN);
+  
+  return (
+    <text 
+      x={x} 
+      y={y} 
+      fill="var(--text-primary)" 
+      textAnchor={x > cx ? 'start' : 'end'} 
+      dominantBaseline="central"
+      style={{ fontSize: '0.75rem', fontWeight: 600, fontFamily: 'Tajawal, sans-serif' }}
+    >
+      {`${name} (${value}%)`}
+    </text>
+  );
+};
+
 export default function Diversification() {
   const { financialData, updateExerciseData } = useFinanceData();
   const { lang } = useLanguage();
@@ -10,11 +113,8 @@ export default function Diversification() {
   const settings = financialData?.settings || {};
   const isDemo = isDemoUser(settings.firstName);
 
-  const defaultInitial = isDemo ? {
+  const defaultInitial = {
     allocations: { stocks: 60, bonds: 20, reits: 10, commodities: 5, cash: 5 },
-    rules: { r1: false, r2: false, r3: false, r4: false, r5: false, r6: false, r7: false, r8: false, r9: false, r10: false }
-  } : {
-    allocations: { stocks: 0, bonds: 0, reits: 0, commodities: 0, cash: 0 },
     rules: { r1: false, r2: false, r3: false, r4: false, r5: false, r6: false, r7: false, r8: false, r9: false, r10: false }
   };
 
@@ -22,6 +122,9 @@ export default function Diversification() {
 
   const [allocations, setAllocations] = useState(initialData.allocations || defaultInitial.allocations);
   const [rules, setRules] = useState(initialData.rules || defaultInitial.rules);
+  const [selectedTemplate, setSelectedTemplate] = useState(() => {
+    return findMatchingTemplate(initialData.allocations);
+  });
 
   useEffect(() => {
     updateExerciseData('diversificationRadar', { allocations, rules });
@@ -29,7 +132,18 @@ export default function Diversification() {
   }, [allocations, rules]);
 
   const handleAllocationChange = (type, value) => {
-    setAllocations(prev => ({ ...prev, [type]: Number(value) }));
+    const val = Number(value);
+    const newAllocations = { ...allocations, [type]: val };
+    setAllocations(newAllocations);
+    setSelectedTemplate(findMatchingTemplate(newAllocations));
+  };
+
+  const handleTemplateChange = (templateId) => {
+    setSelectedTemplate(templateId);
+    const template = templates.find(t => t.id === templateId);
+    if (template && template.allocations) {
+      setAllocations(template.allocations);
+    }
   };
 
   const handleRuleToggle = (id) => {
@@ -89,29 +203,146 @@ export default function Diversification() {
              </span>
            </h3>
 
-           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '1rem' }}>
-             {[
-               { id: 'stocks', label: isEn ? 'Stocks' : 'الأسهم (Stocks)', color: 'var(--accent-blue)' },
-               { id: 'bonds', label: isEn ? 'Bonds' : 'السندات (Bonds)', color: 'var(--accent-primary)' },
-               { id: 'reits', label: isEn ? 'REITs' : 'عقارات (REITs)', color: 'var(--accent-green)' },
-               { id: 'commodities', label: isEn ? 'Commodities' : 'السلع (Commodities)', color: 'var(--accent-orange)' },
-               { id: 'cash', label: isEn ? 'Cash' : 'كاش (Cash)', color: 'var(--text-secondary)' },
-             ].map(item => (
-                <div key={item.id} style={{ background: 'var(--bg-secondary)', padding: '1rem', borderRadius: '8px', borderLeft: isEn ? `4px solid ${item.color}` : 'none', borderRight: isEn ? 'none' : `4px solid ${item.color}` }}>
-                  <label style={{ display: 'block', color: 'var(--text-primary)', fontSize: '0.9rem', marginBottom: '0.5rem' }}>{item.label}</label>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                    <input 
-                      type="number" min="0" 
-                      className="input-field" 
-                      value={allocations[item.id]} 
-                      onChange={e => handleAllocationChange(item.id, e.target.value)}
-                      style={{ padding: '0.5rem', fontSize: '1.1rem', width: '100%', textAlign: 'center' }}
-                    />
-                    <span style={{ color: 'var(--text-secondary)' }}>%</span>
-                  </div>
-                </div>
-             ))}
-           </div>
+           {(() => {
+             const pieData = [
+               { name: isEn ? 'Stocks' : 'الأسهم', value: Number(allocations.stocks), color: 'var(--accent-blue)' },
+               { name: isEn ? 'Bonds' : 'السندات', value: Number(allocations.bonds), color: 'var(--accent-primary)' },
+               { name: isEn ? 'REITs' : 'العقارات', value: Number(allocations.reits), color: 'var(--accent-green)' },
+               { name: isEn ? 'Commodities' : 'السلع', value: Number(allocations.commodities), color: 'var(--accent-orange)' },
+               { name: isEn ? 'Cash' : 'النقد', value: Number(allocations.cash), color: 'var(--text-muted)' },
+             ].filter(item => item.value > 0);
+
+             return (
+               <div style={{ 
+                 display: 'grid', 
+                 gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', 
+                 gap: '2rem', 
+                 alignItems: 'start' 
+               }}>
+                 {/* Column 1: Controls & Inputs */}
+                 <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+                   {/* Predefined Portfolio Templates Dropdown */}
+                   <div style={{ 
+                     display: 'flex', 
+                     flexDirection: 'column', 
+                     gap: '0.5rem', 
+                     background: 'rgba(255, 255, 255, 0.02)',
+                     padding: '1rem',
+                     borderRadius: '8px',
+                     border: '1px solid var(--border)'
+                   }}>
+                     <label style={{ fontSize: '0.85rem', fontWeight: 'bold', color: 'var(--text-secondary)' }}>
+                       {isEn ? 'Portfolio Strategy / Template:' : 'استراتيجية / نموذج المحفظة الاستثمارية:'}
+                     </label>
+                     <select
+                       value={selectedTemplate}
+                       onChange={(e) => handleTemplateChange(e.target.value)}
+                       style={{
+                         width: '100%',
+                         padding: '0.6rem 1rem',
+                         background: 'var(--bg-input, rgba(0, 0, 0, 0.2))',
+                         border: '1px solid var(--border)',
+                         borderRadius: '6px',
+                         color: 'var(--text-primary)',
+                         fontSize: '0.95rem',
+                         outline: 'none',
+                         cursor: 'pointer',
+                         transition: 'border-color 0.2s',
+                       }}
+                       onFocus={(e) => e.target.style.borderColor = 'var(--accent-primary)'}
+                       onBlur={(e) => e.target.style.borderColor = 'var(--border)'}
+                     >
+                       {templates.map(t => (
+                         <option key={t.id} value={t.id} style={{ background: 'var(--bg-card, #1e293b)', color: 'var(--text-primary)' }}>
+                           {isEn ? t.nameEn : t.nameAr}
+                         </option>
+                       ))}
+                     </select>
+                   </div>
+
+                   {/* Inputs Grid */}
+                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '1rem' }}>
+                     {[
+                       { id: 'stocks', label: isEn ? 'Stocks' : 'الأسهم (Stocks)', color: 'var(--accent-blue)' },
+                       { id: 'bonds', label: isEn ? 'Bonds' : 'السندات (Bonds)', color: 'var(--accent-primary)' },
+                       { id: 'reits', label: isEn ? 'REITs' : 'عقارات (REITs)', color: 'var(--accent-green)' },
+                       { id: 'commodities', label: isEn ? 'Commodities' : 'السلع (Commodities)', color: 'var(--accent-orange)' },
+                       { id: 'cash', label: isEn ? 'Cash' : 'كاش (Cash)', color: 'var(--text-secondary)' },
+                     ].map(item => (
+                        <div key={item.id} style={{ background: 'var(--bg-secondary)', padding: '1rem', borderRadius: isEn ? '0 8px 8px 0' : '8px 0 0 8px', borderLeft: isEn ? `4px solid ${item.color}` : 'none', borderRight: isEn ? 'none' : `4px solid ${item.color}` }}>
+                          <label style={{ display: 'block', color: 'var(--text-primary)', fontSize: '0.9rem', marginBottom: '0.5rem' }}>{item.label}</label>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                            <input 
+                              type="number" min="0" 
+                              className="input-field" 
+                              value={allocations[item.id]} 
+                              onChange={e => handleAllocationChange(item.id, e.target.value)}
+                              style={{ padding: '0.5rem', fontSize: '1.1rem', width: '100%', textAlign: 'center' }}
+                            />
+                            <span style={{ color: 'var(--text-secondary)' }}>%</span>
+                          </div>
+                        </div>
+                     ))}
+                   </div>
+                 </div>
+
+                 {/* Column 2: Pie Chart Visualization */}
+                 <div style={{ 
+                   display: 'flex', 
+                   flexDirection: 'column', 
+                   alignItems: 'center', 
+                   justifyContent: 'center', 
+                   background: 'rgba(255, 255, 255, 0.01)',
+                   padding: '1.5rem',
+                   borderRadius: '12px',
+                   border: '1px solid var(--border)',
+                   alignSelf: 'stretch',
+                   minHeight: '280px'
+                 }}>
+                   <h4 style={{ margin: 0, marginBottom: '1rem', fontSize: '1rem', color: 'var(--text-secondary)', textAlign: 'center' }}>
+                     {isEn ? 'Visual Target Allocation' : 'التوزيع البصري للمحفظة'}
+                   </h4>
+                   {pieData.length > 0 ? (
+                     <div style={{ width: '100%', height: '240px', position: 'relative' }}>
+                       <ResponsiveContainer width="100%" height="100%">
+                         <PieChart>
+                           <Pie
+                             data={pieData}
+                             cx="50%"
+                             cy="50%"
+                             innerRadius={45}
+                             outerRadius={65}
+                             paddingAngle={3}
+                             dataKey="value"
+                           >
+                             {pieData.map((entry, index) => (
+                               <Cell key={`cell-${index}`} fill={entry.color} />
+                             ))}
+                           </Pie>
+                           <Tooltip content={<CustomTooltip />} />
+                           <Legend 
+                              formatter={(value, entry) => (
+                                <span style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', fontFamily: 'Tajawal, sans-serif' }}>
+                                  {value} ({entry.payload.value}%)
+                                </span>
+                              )}
+                              wrapperStyle={{
+                                fontSize: '0.85rem',
+                                marginTop: '10px'
+                              }}
+                            />
+                         </PieChart>
+                       </ResponsiveContainer>
+                     </div>
+                   ) : (
+                     <div style={{ color: 'var(--text-muted)', fontSize: '0.95rem', margin: 'auto', textAlign: 'center', padding: '2rem' }}>
+                       {isEn ? 'Please allocate percentages to see the chart' : 'الرجاء إدخال نسب مئوية لعرض الرسم البياني'}
+                     </div>
+                   )}
+                 </div>
+               </div>
+             );
+           })()}
         </div>
 
         {/* 10 GOLDEN RULES RADAR */}

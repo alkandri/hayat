@@ -944,7 +944,7 @@ export default function AdminControlPanel() {
                             alignItems: 'center',
                             gap: '6px',
                             background: 'var(--accent-gold, #cca43b)',
-                            color: '#000',
+                            color: 'var(--text-on-gold)',
                             border: 'none',
                             fontWeight: 'bold',
                             cursor: 'pointer'
@@ -2299,7 +2299,7 @@ export default function AdminControlPanel() {
                   padding: '0.6rem 2rem', 
                   borderRadius: '8px', 
                   background: 'var(--accent-gold, #cca43b)', 
-                  color: '#000', 
+                  color: 'var(--text-on-gold)', 
                   border: 'none', 
                   fontWeight: 'bold',
                   cursor: createStaffLoading ? 'not-allowed' : 'pointer',

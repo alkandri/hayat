@@ -146,7 +146,7 @@ export default function RecommendationsWidget({ metrics }) {
           style={{ 
             padding: '0.8rem 1.2rem', 
             background: 'var(--accent-gold)', 
-            color: '#000', 
+            color: 'var(--text-on-gold)', 
             border: 'none', 
             fontWeight: 'bold', 
             display: 'flex', 

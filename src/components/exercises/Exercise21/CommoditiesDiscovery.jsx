@@ -62,7 +62,7 @@ export default function CommoditiesDiscovery() {
            </h3>
            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1rem' }}>
              {commodityETFs.map(bond => (
-               <div key={bond.symbol} className="glass-panel" style={{ padding: '1rem', borderLeft: isEn ? 'none' : '4px solid var(--accent-orange)', borderRight: isEn ? '4px solid var(--accent-orange)' : 'none', display: 'flex', alignItems: 'center', gap: '1rem' }}>
+               <div key={bond.symbol} className="glass-panel" style={{ padding: '1rem', borderLeft: isEn ? '4px solid var(--accent-orange)' : 'none', borderRight: isEn ? 'none' : '4px solid var(--accent-orange)', borderRadius: isEn ? '0 12px 12px 0' : '12px 0 0 12px', display: 'flex', alignItems: 'center', gap: '1rem' }}>
                  <div style={{ background: 'var(--bg-primary)', padding: '0.5rem 1rem', borderRadius: '8px', fontWeight: 'bold', letterSpacing: '2px', color: 'var(--text-primary)' }}>
                    {bond.symbol}
                  </div>

@@ -136,7 +136,7 @@ export default function ModuleGuard({ moduleId, children }) {
             padding: '0.75rem 2rem', 
             fontSize: '0.9rem', 
             background: lockType === 'global' ? 'var(--accent-gold)' : 'var(--accent-primary)',
-            color: '#000',
+            color: lockType === 'global' ? 'var(--text-on-gold)' : 'var(--text-on-primary)',
             fontWeight: '600'
           }}
         >

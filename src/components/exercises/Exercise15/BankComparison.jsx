@@ -219,7 +219,7 @@ export default function BankComparison() {
               </p>
               <button 
                 className="btn btn-primary" 
-                style={{ background: 'var(--accent-gold)', color: '#000', fontWeight: 'bold' }}
+                style={{ background: 'var(--accent-gold)', color: 'var(--text-on-gold)', fontWeight: 'bold' }}
                 onClick={() => window.open('https://example.com/affiliate-link', '_blank')}
               >
                 {isEn ? 'Open Account Now (Partner)' : 'افتح حسابك الآن (شريك معتمد)'}

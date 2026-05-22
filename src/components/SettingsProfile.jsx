@@ -232,8 +232,8 @@ export default function SettingsProfile() {
 
   // Completion %
   const reqFields = ['firstName', 'country', 'currency', 'age', 'retirementAge', 'investReturn', 'monthlyExpenses'];
-  const pfilled = reqFields.filter(f => {
-    if (form[f] === '' || form[f] === 0 || form[f] === undefined) return false;
+  const settingsFilled = reqFields.filter(f => {
+    if (form[f] === '' || form[f] === 0 || form[f] === undefined || form[f] === null) return false;
     if (financialData?.settings?.isProfileComplete) return true;
     
     // Ignore default values so progress starts at 0%
@@ -246,7 +246,31 @@ export default function SettingsProfile() {
     
     return true;
   }).length;
-  const pct = Math.round((pfilled / reqFields.length) * 100);
+
+  const incData = financialData?.incomeStatement || {};
+  const incBase = incData.income || {};
+  const customIncJob = incData.custom?.incJob || [];
+  const customIncOther = incData.custom?.incOther || [];
+  const hasIncome = Object.values(incBase).some(v => Number(v) > 0) ||
+                    customIncJob.some(i => Number(i.value) > 0) ||
+                    customIncOther.some(i => Number(i.value) > 0);
+  const incomeFilled = hasIncome ? 10 : 0;
+
+  const bsData = financialData?.balanceSheet || {};
+  const bsAssets = bsData.assets || {};
+  const bsLiabs = bsData.liabilities || {};
+  const customA = bsData.customAssets || [];
+  const customL = bsData.customLiabs || [];
+  const foreignA = bsData.foreignAssets || [];
+  const hasAssets = Object.values(bsAssets).some(v => Number(v) > 0) ||
+                    customA.some(i => Number(i.amount) > 0) ||
+                    foreignA.some(i => Number(i.amount) > 0);
+  const hasLiabilities = Object.values(bsLiabs).some(v => Number(v) > 0) ||
+                         customL.some(i => Number(i.amount) > 0);
+  const hasExtra = Number(bsData.life_ins_payout) > 0 || (bsData.efTarget !== undefined && Number(bsData.efTarget) > 0 && bsData.efTarget !== 6);
+  const bsFilled = (hasAssets || hasLiabilities || hasExtra) ? 22 : 0;
+
+  const pct = Math.round(((settingsFilled + incomeFilled + bsFilled) / 39) * 100);
 
 
 

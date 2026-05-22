@@ -78,7 +78,7 @@ export default function AdvisorMarketplace() {
               </div>
 
               <div style={{ marginTop: 'auto', display: 'flex', gap: '0.5rem', flexDirection: isEn ? 'row' : 'row-reverse' }}>
-                <button className="btn btn-primary" style={{ flex: 1, background: 'var(--accent-gold)', color: '#000', border: 'none', display: 'flex', gap: '0.5rem' }} onClick={() => alert(isEn ? 'Feature coming soon!' : 'الميزة قادمة قريباً!')}>
+                <button className="btn btn-primary" style={{ flex: 1, background: 'var(--accent-gold)', color: 'var(--text-on-gold)', border: 'none', display: 'flex', gap: '0.5rem', alignItems: 'center', justifyContent: 'center' }} onClick={() => alert(isEn ? 'Feature coming soon!' : 'الميزة قادمة قريباً!')}>
                   <CalendarCheck size={16} /> {isEn ? `Book (${advisor.price})` : `احجز (${advisor.price})`}
                 </button>
                 <button className="btn btn-secondary" style={{ padding: '0.6rem', border: '1px solid var(--border)' }} onClick={() => alert(isEn ? 'Feature coming soon!' : 'الميزة قادمة قريباً!')}>

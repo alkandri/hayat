@@ -327,7 +327,7 @@ export default function Dashboard() {
                   padding: '0.8rem 1.8rem',
                   fontSize: '0.95rem',
                   background: 'var(--accent-gold)',
-                  color: '#000',
+                  color: 'var(--text-on-gold)',
                   fontWeight: 'bold',
                   border: 'none',
                   whiteSpace: 'nowrap'

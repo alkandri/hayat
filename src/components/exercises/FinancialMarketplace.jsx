@@ -52,7 +52,7 @@ export default function FinancialMarketplace() {
               <div style={{ padding: '0.75rem', background: 'rgba(52, 211, 153, 0.1)', borderRadius: '12px', color: 'var(--accent-save)' }}>
                 <Building size={24} />
               </div>
-              <span style={{ background: 'var(--accent-save)', color: '#000', padding: '0.2rem 0.6rem', borderRadius: '100px', fontSize: '0.75rem', fontWeight: 'bold' }}>
+              <span style={{ background: 'var(--accent-save)', color: 'var(--text-on-save)', padding: '0.2rem 0.6rem', borderRadius: '100px', fontSize: '0.75rem', fontWeight: 'bold' }}>
                 {isEn ? 'High Match' : 'تطابق عالي'}
               </span>
             </div>

@@ -551,7 +551,7 @@ export default function SelfAssessment() {
                 gap: '0.75rem',
                 borderRadius: '12px',
                 background: 'var(--accent-gold)',
-                color: '#000',
+                color: 'var(--text-on-gold)',
                 cursor: 'pointer',
                 border: 'none',
                 transition: 'transform 0.2s ease, filter 0.2s ease'
@@ -559,7 +559,7 @@ export default function SelfAssessment() {
               onMouseEnter={(e) => e.currentTarget.style.filter = 'brightness(1.1)'}
               onMouseLeave={(e) => e.currentTarget.style.filter = 'none'}
             >
-              <Play size={18} fill="#000" />
+              <Play size={18} fill="var(--text-on-gold)" />
               <span>{t('selfAssessment.resumeBtn')}</span>
             </button>
           </div>
@@ -1134,7 +1134,7 @@ export default function SelfAssessment() {
                   gap: '0.5rem',
                   opacity: !isAnswered ? 0.5 : 1,
                   background: 'var(--accent-gold)',
-                  color: '#000',
+                  color: 'var(--text-on-gold)',
                   fontWeight: 'bold',
                   borderRadius: '12px'
                 }}
@@ -1173,7 +1173,7 @@ export default function SelfAssessment() {
                     alignItems: 'center', 
                     gap: '0.5rem',
                     background: 'var(--accent-gold)',
-                    color: '#000',
+                    color: 'var(--text-on-gold)',
                     fontWeight: 'bold',
                     borderRadius: '12px'
                   }}

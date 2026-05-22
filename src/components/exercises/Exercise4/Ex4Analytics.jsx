@@ -88,7 +88,7 @@ export default function Ex4Analytics() {
   const foodExp = (dExp.groceries||0) + (dExp.dining||0) + (dExp.coffee||0) + (dExp.otherFood||0) + cSum('expFood');
   const carExp = (dExp.carPmt||0) + (dExp.carIns||0) + (dExp.carMaint||0) + (dExp.gas||0) + (dExp.parking||0) + (dExp.transit||0) + (dExp.transportOther||0) + cSum('expCar');
   const taxExp = (dExp.fedTax||0) + (dExp.stateTax||0) + (dExp.ssTax||0) + (dExp.hcTax||0) + (dExp.otherTax||0) + cSum('expTaxes');
-  const otherExp = (dExp.daycare||0) + (dExp.mobile||0) + (dExp.hobbies||0) + (dExp.clothing||0) + (dExp.pharmacy||0) + (dExp.otherExp1||0) + cSum('expOther');
+  const otherExp = (dExp.daycare||0) + (dExp.mobile||0) + (dExp.hobbies||0) + (dExp.clothing||0) + (dExp.healthIns||0) + (dExp.gym||0) + (dExp.internet||0) + (dExp.streaming||0) + (dExp.pharmacy||0) + (dExp.otherExp1||0) + cSum('expOther');
 
   // We don't have "target" budget anymore, so target defaults to the recommended targets
   // 1. Savings Rate

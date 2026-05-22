@@ -103,10 +103,20 @@ function App() {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [location.pathname]);
-  const { isDataLoading } = useFinanceData();
+  const { isDataLoading, financialData } = useFinanceData();
   const { lang, toggleLanguage } = useLanguage();
   const { addToast } = useToast();
   const isEn = lang === 'en';
+
+  const [currentTime, setCurrentTime] = useState(() => new Date());
+
+  useEffect(() => {
+    if (!userName) return;
+    const interval = setInterval(() => {
+      setCurrentTime(new Date());
+    }, 60000);
+    return () => clearInterval(interval);
+  }, [userName]);
   
   const handleStartJourney = () => {
     setShowConfirm(true);
@@ -237,13 +247,41 @@ function App() {
 
   // Smart Greeting Logic
   const getSmartGreeting = () => {
-    const hour = new Date().getHours();
     const isEn = lang === 'en';
     let displayUser = userName;
     
     // Normalize demo user name
     if (['حمد (تجريبي)', 'مستخدم تجريبي', 'Demo User', 'Hamad (Demo)'].includes(userName)) {
       displayUser = isEn ? 'Hamad (Demo)' : 'حمد (تجريبي)';
+    }
+
+    const country = financialData?.settings?.country || 'Kuwait';
+    const timeZoneMap = {
+      'Kuwait': 'Asia/Kuwait',
+      'Saudi Arabia': 'Asia/Riyadh',
+      'UAE': 'Asia/Dubai',
+      'Qatar': 'Asia/Qatar',
+      'Bahrain': 'Asia/Bahrain',
+      'Oman': 'Asia/Muscat',
+      'Egypt': 'Africa/Cairo',
+      'UK': 'Europe/London',
+      'Europe': 'Europe/Paris',
+      'USA': 'America/New_York'
+    };
+    const timeZone = timeZoneMap[country];
+
+    let hour = currentTime.getHours();
+    if (timeZone) {
+      try {
+        const formatter = new Intl.DateTimeFormat('en-US', {
+          hour: 'numeric',
+          hour12: false,
+          timeZone: timeZone
+        });
+        hour = parseInt(formatter.format(currentTime), 10);
+      } catch (e) {
+        console.error("Failed to get time in timezone:", timeZone, e);
+      }
     }
 
     if (hour >= 5 && hour < 12) {
@@ -256,14 +294,21 @@ function App() {
     } else if (hour >= 12 && hour < 17) {
       return (
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
-          {isEn ? `Good Afternoon, ${displayUser}` : `مساك الله بالخير يا ${displayUser}`}
+          {isEn ? `Good Afternoon, ${displayUser}` : `أهلاً بك يا ${displayUser}`}
           <Coffee size={20} strokeWidth={2} />
+        </span>
+      );
+    } else if (hour >= 17 && hour < 22) {
+      return (
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
+          {isEn ? `Good Evening, ${displayUser}` : `مساك الله بالخير يا ${displayUser}`}
+          <MoonStar size={20} strokeWidth={2} />
         </span>
       );
     } else {
       return (
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
-          {isEn ? `Good Evening, ${displayUser}` : `مساء الخير يا ${displayUser}`}
+          {isEn ? `Good Night, ${displayUser}` : `طابت ليلتك يا ${displayUser}`}
           <MoonStar size={20} strokeWidth={2} />
         </span>
       );
@@ -298,7 +343,7 @@ function App() {
               </div>
             </button>
             {(userName === 'مستخدم تجريبي' || userName === 'Demo User' || userName === 'حمد (تجريبي)' || userName === 'Hamad (Demo)') && (
-              <button onClick={handleStartJourney} className="btn btn-primary" style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem', background: 'var(--accent-gold)', borderColor: 'var(--accent-gold)', color: '#000', display: 'flex', alignItems: 'center', gap: '0.35rem', cursor: 'pointer' }}>
+              <button onClick={handleStartJourney} className="btn btn-primary" style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem', background: 'var(--accent-gold)', borderColor: 'var(--accent-gold)', color: 'var(--text-on-gold)', display: 'flex', alignItems: 'center', gap: '0.35rem', cursor: 'pointer' }}>
                  <Rocket size={14} /> {lang === 'en' ? 'Start My Journey' : 'بدء رحلتي الحقيقية'}
               </button>
             )}

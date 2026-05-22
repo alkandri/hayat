@@ -125,7 +125,7 @@ export default function EducationPlanner() {
                  <h4 style={{ color: 'var(--text-primary)', fontSize: '1.2rem', marginBottom: '0.5rem' }}>{isEn ? 'No children profiles yet' : 'لم تقم بإضافة أبناء بعد'}</h4>
                  <p style={{ maxWidth: '400px', margin: '0 auto', lineHeight: 1.6 }}>{isEn ? 'Start planning your children\'s future by adding their profiles here to calculate required college savings.' : 'ابدأ التخطيط لمستقبل أبنائك الجامعي، أضف طفلك الأول هنا لنحسب لك الخطة المطلوبة لضمان تعليمه.'}</p>
                </div>
-               <button onClick={handleAddChild} className="btn btn-primary" style={{ padding: '0.8rem 2rem', fontSize: '1.1rem', borderRadius: '50px', background: 'var(--accent-blue)', color: '#000' }}>
+               <button onClick={handleAddChild} className="btn btn-primary" style={{ padding: '0.8rem 2rem', fontSize: '1.1rem', borderRadius: '50px', background: 'var(--accent-blue)', color: 'var(--text-on-blue)' }}>
                  <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>+ {isEn ? 'Add First Child' : 'إضافة طفلك الأول'} <GraduationCap size={18} /></span>
                </button>
              </div>

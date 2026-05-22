@@ -1062,7 +1062,7 @@ ${userName}`;
                 <button 
                   type="submit" 
                   className="btn btn-primary" 
-                  style={{ width: '100%', padding: '0.75rem', background: 'var(--accent-gold)', borderColor: 'var(--accent-gold)', color: '#000', fontWeight: 'bold', borderRadius: '12px' }}
+                  style={{ width: '100%', padding: '0.75rem', background: 'var(--accent-gold)', borderColor: 'var(--accent-gold)', color: 'var(--text-on-gold)', fontWeight: 'bold', borderRadius: '12px' }}
                 >
                   {isEn ? 'Confirm Booking' : 'تأكيد موعد الجلسة'}
                 </button>

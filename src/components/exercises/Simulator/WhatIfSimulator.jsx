@@ -2,8 +2,8 @@ import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useFinanceData } from '../../../context/FinanceContext';
 import { useLanguage } from '../../../context/LanguageContext';
-import { FlaskConical, Settings, TrendingUp, AlertTriangle, CheckCircle, ArrowLeft, ArrowRight, Home, Briefcase, Zap, LineChart } from 'lucide-react';
-import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceLine } from 'recharts';
+import { FlaskConical, Settings, TrendingUp, AlertTriangle, CheckCircle, ArrowLeft, ArrowRight, Home, Briefcase, Zap, LineChart, BookOpen, Lightbulb } from 'lucide-react';
+import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceLine, CartesianGrid } from 'recharts';
 
 export default function WhatIfSimulator() {
   const navigate = useNavigate();
@@ -117,13 +117,64 @@ export default function WhatIfSimulator() {
          simulated: Math.round(nwSim),
          simCash: Math.round(simCash)
        });
-    }
-    return data;
+     }
+     return data;
   }, [scenario, cost, down, rate, years, incomeBoost, investRatio, shockMonths, mSavingsOrig, startNw, mExpensesOrig, cashAssets]);
 
   // Derived Results for UI
   const monthlyPayment = scenario === 'purchase' ? (rate === 0 ? (cost - down)/(years*12 || 1) : ((cost - down) * (rate/100/12)) / (1 - Math.pow(1 + rate/100/12, -(years*12)))) : 0;
   const newSavings = scenario === 'purchase' ? mSavingsOrig - monthlyPayment : (scenario === 'income' ? mSavingsOrig + incomeBoost : mSavingsOrig);
+  
+  const lastPoint = chartData[chartData.length - 1] || { baseline: 0, simulated: 0 };
+  const baselineNW = lastPoint.baseline;
+  const simulatedNW = lastPoint.simulated;
+  const nwImpact = simulatedNW - baselineNW;
+  const nwImpactPercent = baselineNW !== 0 ? (nwImpact / Math.abs(baselineNW)) * 100 : 0;
+
+  const netImpactColor = nwImpact > 0 ? 'var(--save)' : nwImpact < 0 ? 'var(--danger)' : 'var(--text-muted)';
+  const netImpactBg = nwImpact > 0 ? 'rgba(16, 185, 129, 0.05)' : nwImpact < 0 ? 'rgba(239, 68, 68, 0.05)' : 'rgba(255, 255, 255, 0.02)';
+
+  // Bilingual narrative configurations
+  const narratives = {
+    purchase: {
+      eduTitle: isEn ? 'The Cost of Ownership & Depreciation' : 'تكلفة الامتلاك واستهلاك القيمة',
+      eduDesc: isEn 
+        ? 'Major purchases, especially when financed, carry both immediate and long-term costs. Beyond the interest payments, assets like vehicles or electronics depreciate rapidly over time, which drags down your net worth compared to investing those funds.'
+        : 'المشتريات الكبيرة، خاصة عند تمويلها، تحمل تكاليف فورية وطويلة الأجل. فبالإضافة إلى فوائد التمويل، تنخفض قيمة الأصول (كالسيارات أو الأجهزة) بمرور الوقت، مما يقلل صافي ثروتك مقارنة باستثمار تلك المبالغ.',
+      tipTitle: isEn ? 'Actionable Advice' : 'نصيحة عملية',
+      tipDesc: newSavings < 0
+        ? (isEn 
+            ? 'Avoid financing this asset under these terms. Consider a larger down payment, a longer payment term, or choosing a less expensive model to keep your monthly savings positive.'
+            : 'تجنب تمويل هذا الأصل بهذه الشروط. فكّر في زيادة الدفعة الأولى، أو إطالة مدة السداد، أو اختيار موديل أقل تكلفة للحفاظ على فائض نقدي شهري إيجابي.')
+        : (isEn
+            ? 'Since your cash flow remains positive, you can afford this purchase. However, to minimize the 10-year wealth impact, try to pay off the financing early or look for lower interest rate options.'
+            : 'بما أن تدفقك النقدي لا يزال إيجابياً، يمكنك تحمل هذه التكلفة. ومع ذلك، لتقليل الأثر على ثروتك، حاول سداد التمويل مبكراً أو ابحث عن خيارات مرابحة بنسبة أقل.')
+    },
+    income: {
+      eduTitle: isEn ? 'The Power of Compounding & Savings Rate' : 'قوة الفائدة المركبة ومعدل الادخار',
+      eduDesc: isEn
+        ? "An income boost is a powerful tool for wealth creation, but its true impact depends on the 'saving rate' and compounding returns. By investing a portion of the extra income, compound interest exponentially multiplies your wealth over a 10-year horizon."
+        : 'زيادة الدخل هي أداة قوية لبناء الثروة، ولكن أثرها الحقيقي يعتمد على نسبة الادخار والعوائد المركبة. استثمار جزء من الدخل الإضافي يتيح للأرباح المركبة مضاعفة ثروتك بشكل كبير خلال 10 سنوات.',
+      tipTitle: isEn ? 'Actionable Advice' : 'نصيحة عملية',
+      tipDesc: isEn
+        ? 'Directing your income boost to investments accelerates your path to financial independence. Tip: Automate transferring at least 50% of any income increase directly into diversified investment accounts.'
+        : 'توجيه زيادة الدخل نحو الاستثمار يسرّع طريقك نحو الاستقلال المالي. نصيحة: قم بأتمتة تحويل 50% على الأقل من أي زيادة في الدخل مباشرةً إلى حسابات استثمارية متنوعة.'
+    },
+    shock: {
+      eduTitle: isEn ? 'Liquidity vs. Net Worth' : 'السيولة مقابل صافي الثروة',
+      eduDesc: isEn
+        ? 'Economic shocks test your financial resilience and liquidity. Having cash reserves prevents you from being forced to sell investments at a loss or taking on high-interest debt when income halts, preserving your long-term net worth.'
+        : 'الأزمات الاقتصادية تختبر مرونتك المالية وسيولتك. وجود احتياطي نقدي يمنعك من الاضطرار لبيع استثماراتك بخسارة أو تحمل ديون مرتفعة التكلفة عند انقطاع الدخل، مما يحمي ثروتك على المدى الطويل.',
+      tipTitle: isEn ? 'Actionable Advice' : 'نصيحة عملية',
+      tipDesc: (chartData.findIndex(d => d.simCash < 0) !== -1 && chartData.findIndex(d => d.simCash < 0) < shockMonths)
+        ? (isEn
+            ? 'This simulation shows a critical liquidity gap. Tip: You need to build a larger cash reserve (ideally 3-6 months of expenses) and outline a plan to cut non-essential expenses immediately during an emergency.'
+            : 'توضح هذه المحاكاة فجوة سيولة حرجة. نصيحة: أنت بحاجة لبناء احتياطي نقدي أكبر (يفضل مصروفات 3-6 أشهر) ووضع خطة فورية لخفض المصاريف غير الضرورية عند الأزمات.')
+        : (isEn
+            ? 'Great job! Your current emergency reserve is robust. Tip: Keep maintaining this buffer, but periodically review it as your monthly living expenses grow to ensure you remain fully covered.'
+            : 'عمل رائع! احتياطي الطوارئ الحالي لديك قوي. نصيحة: استمر في الحفاظ عليه، وقم بمراجعته بشكل دوري مع نمو مصروفاتك الشهرية لضمان التغطية الكاملة.')
+    }
+  }[scenario];
   
   let aiConclusion = null;
   if (scenario === 'purchase') {
@@ -191,7 +242,7 @@ export default function WhatIfSimulator() {
          </button>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1.5fr)', gap: '2rem' }}>
+      <div className="simulator-grid">
         
         {/* Controls */}
         <div className="glass-panel" style={{ padding: '2rem' }}>
@@ -276,32 +327,98 @@ export default function WhatIfSimulator() {
         {/* Results */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
            
+           {/* Comparison Metrics Card */}
+           <div className="glass-panel animate-fade-in-up" style={{
+             padding: '1.5rem',
+             background: 'linear-gradient(135deg, var(--bg-card) 0%, rgba(255,255,255,0.01) 100%)',
+             border: '1px solid var(--border)',
+             display: 'grid',
+             gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+             gap: '1.5rem'
+           }}>
+             {/* Baseline NW */}
+             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+               <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                 {isEn ? 'Baseline Net Worth (10 Yrs)' : 'صافي الثروة المتوقع (١٠ سنوات)'}
+               </span>
+               <span style={{ fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--text-secondary)' }}>
+                 {fmtC(baselineNW)}
+               </span>
+             </div>
+
+             {/* Simulated NW */}
+             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+               <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                 {isEn ? 'Simulated Net Worth (10 Yrs)' : 'صافي الثروة بالسيناريو (١٠ سنوات)'}
+               </span>
+               <span style={{ fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--text-primary)' }}>
+                 {fmtC(simulatedNW)}
+               </span>
+             </div>
+
+             {/* Wealth Impact */}
+             <div style={{ 
+               display: 'flex', 
+               flexDirection: 'column', 
+               gap: '0.25rem',
+               padding: '0.75rem 1rem',
+               borderRadius: '8px',
+               background: netImpactBg,
+               border: `1px solid ${nwImpact !== 0 ? netImpactColor : 'var(--border)'}`
+             }}>
+               <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                 {isEn ? 'Net Wealth Impact' : 'الأثر على الثروة'}
+               </span>
+               <span style={{ fontSize: '1.4rem', fontWeight: 'bold', color: netImpactColor, display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+                 {nwImpact > 0 ? '+' : ''}{fmtC(nwImpact)}
+                 {baselineNW !== 0 && (
+                   <span style={{ fontSize: '0.9rem', fontWeight: 'normal', opacity: 0.85 }}>
+                     ({nwImpact > 0 ? '+' : ''}{nwImpactPercent.toFixed(1)}%)
+                   </span>
+                 )}
+               </span>
+             </div>
+           </div>
+
            <div className="glass-panel" style={{ padding: '1.5rem', flex: 1, display: 'flex', flexDirection: 'column' }}>
               <h3 style={{ fontSize: '1rem', color: 'var(--text-primary)', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                 <LineChart size={20} color="var(--accent-make)" /> {isEn ? '10-Year Net Worth Projection' : 'توقع صافي الثروة (10 سنوات)'}
               </h3>
               
               <div style={{ flex: 1, minHeight: '300px', width: '100%', direction: 'ltr' }}>
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
-                    <defs>
-                      <linearGradient id="colorBase" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="var(--text-muted)" stopOpacity={0.2}/>
-                        <stop offset="95%" stopColor="var(--text-muted)" stopOpacity={0}/>
-                      </linearGradient>
-                      <linearGradient id="colorSim" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor={scenario === 'shock' ? 'var(--danger)' : 'var(--accent-make)'} stopOpacity={0.4}/>
-                        <stop offset="95%" stopColor={scenario === 'shock' ? 'var(--danger)' : 'var(--accent-make)'} stopOpacity={0}/>
-                      </linearGradient>
-                    </defs>
-                    <XAxis dataKey="month" tick={{ fill: 'var(--text-muted)', fontSize: 12 }} minTickGap={30} />
-                    <YAxis tick={{ fill: 'var(--text-muted)', fontSize: 12 }} tickFormatter={(val) => `${val/1000}k`} />
-                    <Tooltip content={renderTooltip} />
-                    <Area type="monotone" dataKey="baseline" stroke="var(--text-muted)" strokeWidth={2} strokeDasharray="5 5" fillOpacity={1} fill="url(#colorBase)" />
-                    <Area type="monotone" dataKey="simulated" stroke={scenario === 'shock' ? 'var(--danger)' : 'var(--accent-make)'} strokeWidth={3} fillOpacity={1} fill="url(#colorSim)" />
-                    {scenario === 'shock' && <ReferenceLine y={0} stroke="red" strokeDasharray="3 3" label="Zero Net Worth" />}
-                  </AreaChart>
-                </ResponsiveContainer>
+                 <ResponsiveContainer width="100%" height="100%">
+                   <AreaChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
+                     <defs>
+                       <linearGradient id="colorBase" x1="0" y1="0" x2="0" y2="1">
+                         <stop offset="5%" stopColor="var(--text-muted)" stopOpacity={0.2}/>
+                         <stop offset="95%" stopColor="var(--text-muted)" stopOpacity={0}/>
+                       </linearGradient>
+                       <linearGradient id="colorSim" x1="0" y1="0" x2="0" y2="1">
+                         <stop offset="5%" stopColor={scenario === 'shock' ? 'var(--danger)' : 'var(--accent-make)'} stopOpacity={0.4}/>
+                         <stop offset="95%" stopColor={scenario === 'shock' ? 'var(--danger)' : 'var(--accent-make)'} stopOpacity={0}/>
+                       </linearGradient>
+                     </defs>
+                     <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" opacity={0.15} />
+                     <XAxis 
+                       dataKey="month" 
+                       tick={{ fill: 'var(--text-muted)', fontSize: 12 }} 
+                       minTickGap={20}
+                       tickFormatter={(val) => val % 12 === 0 ? (isEn ? `Yr ${val/12}` : `سنة ${val/12}`) : ''}
+                     />
+                     <YAxis 
+                       tick={{ fill: 'var(--text-muted)', fontSize: 12 }} 
+                       tickFormatter={(val) => {
+                         if (val >= 1e6 || val <= -1e6) return `${(val/1e6).toFixed(1)}M ${currency}`;
+                         if (val >= 1e3 || val <= -1e3) return `${(val/1e3).toFixed(0)}k ${currency}`;
+                         return `${val} ${currency}`;
+                       }} 
+                     />
+                     <Tooltip content={renderTooltip} />
+                     <Area type="monotone" dataKey="baseline" stroke="var(--text-muted)" strokeWidth={2} strokeDasharray="5 5" fillOpacity={1} fill="url(#colorBase)" />
+                     <Area type="monotone" dataKey="simulated" stroke={scenario === 'shock' ? 'var(--danger)' : 'var(--accent-make)'} strokeWidth={3} fillOpacity={1} fill="url(#colorSim)" />
+                     {scenario === 'shock' && <ReferenceLine y={0} stroke="red" strokeDasharray="3 3" label="Zero Net Worth" />}
+                   </AreaChart>
+                 </ResponsiveContainer>
               </div>
 
               <div style={{ display: 'flex', justifyContent: 'center', gap: '2rem', marginTop: '1rem' }}>
@@ -316,26 +433,93 @@ export default function WhatIfSimulator() {
               </div>
            </div>
 
-           {/* AI Conclusion */}
-           {aiConclusion && (
-             <div className="glass-panel animate-fade-in-up" style={{ 
-               padding: '1.5rem', 
-               borderLeft: `4px solid ${aiConclusion.type === 'danger' ? 'var(--danger)' : (aiConclusion.type === 'warn' ? 'var(--accent-gold)' : 'var(--save)')}`,
-               display: 'flex', alignItems: 'flex-start', gap: '1rem',
-               background: `linear-gradient(to right, ${aiConclusion.type === 'danger' ? 'rgba(239,68,68,0.05)' : (aiConclusion.type === 'warn' ? 'rgba(212,175,55,0.05)' : 'rgba(16,185,129,0.05)')}, transparent)`
-             }}>
-                <div style={{ 
-                  color: aiConclusion.type === 'danger' ? 'var(--danger)' : (aiConclusion.type === 'warn' ? 'var(--accent-gold)' : 'var(--save)'),
-                  padding: '0.5rem', background: 'rgba(255,255,255,0.05)', borderRadius: '50%'
+           {/* AI Advisor Panel (combining Conclusion, Education, and Actionable Insight) */}
+           <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              
+              {/* 1. Impact Alert (original aiConclusion) */}
+              {aiConclusion && (
+                <div className="glass-panel animate-fade-in-up" style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '1rem',
+                  padding: '1.25rem',
+                  border: `1px solid ${aiConclusion.type === 'danger' ? 'var(--danger)' : (aiConclusion.type === 'warn' ? 'var(--accent-dash)' : 'var(--save)')}`,
+                  background: `linear-gradient(to right, ${aiConclusion.type === 'danger' ? 'rgba(239,68,68,0.08)' : (aiConclusion.type === 'warn' ? 'rgba(59,130,246,0.08)' : 'rgba(16,185,129,0.08)')}, transparent)`,
+                  borderRadius: '12px'
                 }}>
-                  {aiConclusion.icon}
+                   <div style={{ 
+                     color: aiConclusion.type === 'danger' ? 'var(--danger)' : (aiConclusion.type === 'warn' ? 'var(--accent-dash)' : 'var(--save)'),
+                     padding: '0.5rem', background: 'rgba(255,255,255,0.05)', borderRadius: '50%',
+                     display: 'flex', alignItems: 'center', justifyContent: 'center'
+                   }}>
+                     {aiConclusion.icon}
+                   </div>
+                   <div>
+                      <h4 style={{ color: 'var(--text-primary)', marginBottom: '0.25rem', fontSize: '1rem', fontWeight: 'bold' }}>{aiConclusion.title}</h4>
+                      <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', margin: 0, lineHeight: 1.5 }}>{aiConclusion.desc}</p>
+                   </div>
                 </div>
-                <div>
-                   <h4 style={{ color: 'var(--text-primary)', marginBottom: '0.5rem', fontSize: '1.1rem' }}>{aiConclusion.title}</h4>
-                   <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem', margin: 0, lineHeight: 1.5 }}>{aiConclusion.desc}</p>
+              )}
+
+              {/* 2. Educational & Actionable Insights Box */}
+              {narratives && (
+                <div className="glass-panel animate-fade-in-up" style={{
+                  padding: '1.5rem',
+                  border: '1px solid var(--border)',
+                  background: 'var(--bg-card)',
+                  borderRadius: '12px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '1.25rem'
+                }}>
+                  <h4 style={{ fontSize: '1rem', fontWeight: 'bold', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem', margin: 0 }}>
+                    <Zap size={18} color="var(--accent-dash)" />
+                    {isEn ? 'AI Advisor Insights' : 'تحليل المستشار الذكي'}
+                  </h4>
+
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1.25rem' }}>
+                    {/* Educational Narrative */}
+                    <div style={{
+                      background: 'rgba(255,255,255,0.02)',
+                      border: '1px solid rgba(255,255,255,0.05)',
+                      borderRadius: '8px',
+                      padding: '1rem',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '0.5rem'
+                    }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--accent-dash)' }}>
+                        <BookOpen size={16} />
+                        <span style={{ fontWeight: 'bold', fontSize: '0.85rem' }}>{narratives.eduTitle}</span>
+                      </div>
+                      <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: '1.4', margin: 0 }}>
+                        {narratives.eduDesc}
+                      </p>
+                    </div>
+
+                    {/* Actionable Advice */}
+                    <div style={{
+                      background: 'rgba(255,255,255,0.02)',
+                      border: '1px solid rgba(255,255,255,0.05)',
+                      borderRadius: '8px',
+                      padding: '1rem',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '0.5rem'
+                    }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--save)' }}>
+                        <Lightbulb size={16} />
+                        <span style={{ fontWeight: 'bold', fontSize: '0.85rem' }}>{narratives.tipTitle}</span>
+                      </div>
+                      <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: '1.4', margin: 0 }}>
+                        {narratives.tipDesc}
+                      </p>
+                    </div>
+                  </div>
                 </div>
-             </div>
-           )}
+              )}
+
+           </div>
 
         </div>
       </div>

@@ -558,7 +558,7 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
                         width: '100%', 
                         padding: '0.85rem', 
                         background: 'var(--accent-primary)', 
-                        color: '#000', 
+                        color: 'var(--text-on-primary)', 
                         fontWeight: 'bold', 
                         borderRadius: '12px',
                         cursor: 'pointer',
@@ -736,7 +736,7 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
                   <button 
                     type="submit" 
                     className="btn btn-primary" 
-                    style={{ flex: 1, borderRadius: '12px', background: 'var(--accent-primary)', color: '#000', fontWeight: 'bold' }}
+                    style={{ flex: 1, borderRadius: '12px', background: 'var(--accent-primary)', color: 'var(--text-on-primary)', fontWeight: 'bold' }}
                   >
                     {isEn ? "Verify" : "تحقق وافتح"}
                   </button>

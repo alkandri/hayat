@@ -46,7 +46,7 @@ const TerminalAppPlaceholder = () => {
       <h2 style={{ fontSize: '2.5rem', color: 'var(--text-primary)', marginBottom: '1rem', fontFamily: 'var(--font-display)' }}>
         {isEn ? 'Pro Terminal' : 'منصة التداول'}
       </h2>
-      <div style={{ display: 'inline-block', background: 'var(--accent-gold)', color: '#000', padding: '0.5rem 1rem', borderRadius: '100px', fontWeight: 'bold', fontSize: '1.2rem', marginBottom: '2rem' }}>
+      <div style={{ display: 'inline-block', background: 'var(--accent-gold)', color: 'var(--text-on-gold)', padding: '0.5rem 1rem', borderRadius: '100px', fontWeight: 'bold', fontSize: '1.2rem', marginBottom: '2rem' }}>
         {isEn ? 'Coming Soon' : 'قريباً'}
       </div>
       <p style={{ color: 'var(--text-secondary)', maxWidth: '600px', margin: '0 auto', fontSize: '1.1rem', lineHeight: '1.6' }}>

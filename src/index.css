@@ -50,6 +50,8 @@
   --accent-green: var(--md-sys-color-primary);
   --accent-red: var(--md-sys-color-error);
   --accent-blue: #7fcfff;
+  --accent-primary: var(--md-sys-color-primary);
+  --accent-orange: #ff9f43;
   
   --accent-save: var(--md-sys-color-primary);
   --accent-protect: #aec6ff;
@@ -61,6 +63,19 @@
   --make: var(--accent-make);
   --dash: var(--accent-dash);
   --danger: var(--md-sys-color-error);
+
+  /* Dynamic contrast colors for text on colored backgrounds */
+  --text-on-primary: var(--md-sys-color-on-primary);
+  --text-on-secondary: var(--md-sys-color-on-secondary);
+  --text-on-gold: var(--md-sys-color-on-secondary);
+  --text-on-make: var(--md-sys-color-on-secondary);
+  --text-on-save: var(--md-sys-color-on-primary);
+  --text-on-blue: #00325b;
+  --text-on-protect: #001e30;
+  --text-on-dash: #21005d;
+  --text-on-orange: #2d1600;
+  --text-on-teal: #003738;
+  --text-on-red: var(--md-sys-color-on-error);
   
   --font-display: 'Inter', sans-serif;
   --font-mono: monospace;
@@ -140,6 +155,8 @@
   --accent-green: var(--md-sys-color-primary); 
   --accent-red: var(--md-sys-color-error);
   --accent-blue: #0061a4;
+  --accent-primary: var(--md-sys-color-primary);
+  --accent-orange: #d97706;
   
   --accent-save: var(--md-sys-color-primary);
   --accent-protect: #2a5eb6;
@@ -151,6 +168,19 @@
   --make: var(--accent-make);
   --dash: var(--accent-dash);
   --danger: var(--accent-red);
+
+  /* Dynamic contrast colors for text on colored backgrounds */
+  --text-on-primary: var(--md-sys-color-on-primary);
+  --text-on-secondary: var(--md-sys-color-on-secondary);
+  --text-on-gold: var(--md-sys-color-on-secondary);
+  --text-on-make: var(--md-sys-color-on-secondary);
+  --text-on-save: var(--md-sys-color-on-primary);
+  --text-on-blue: #ffffff;
+  --text-on-protect: #ffffff;
+  --text-on-dash: #ffffff;
+  --text-on-orange: #ffffff;
+  --text-on-teal: #ffffff;
+  --text-on-red: var(--md-sys-color-on-error);
   
   --bg-card: var(--md-sys-color-surface-container);
   --bg-hover: var(--md-sys-color-surface-container-high);
@@ -205,6 +235,8 @@
   --accent-green: var(--md-sys-color-primary); 
   --accent-red: var(--md-sys-color-error);
   --accent-blue: #3b82f6;
+  --accent-primary: var(--md-sys-color-primary);
+  --accent-orange: #f59e0b;
   
   --accent-save: var(--md-sys-color-primary);
   --accent-protect: #737373; /* Sophisticated gray */
@@ -216,6 +248,19 @@
   --make: var(--accent-make);
   --dash: var(--accent-dash);
   --danger: var(--accent-red);
+
+  /* Dynamic contrast colors for text on colored backgrounds */
+  --text-on-primary: var(--md-sys-color-on-primary);
+  --text-on-secondary: var(--md-sys-color-on-secondary);
+  --text-on-gold: var(--md-sys-color-on-primary); /* gold primary: on-primary is black */
+  --text-on-make: #000000; /* gold-yellow make: text should be black */
+  --text-on-save: var(--md-sys-color-on-primary);
+  --text-on-blue: #ffffff;
+  --text-on-protect: #ffffff;
+  --text-on-dash: #000000;
+  --text-on-orange: #000000;
+  --text-on-teal: #000000;
+  --text-on-red: var(--md-sys-color-on-error);
   
   --bg-card: var(--md-sys-color-surface-container);
   --bg-hover: var(--md-sys-color-surface-container-high);
@@ -676,4 +721,17 @@ input[type="number"] {
   animation: pulseGold 2s infinite;
 }
 
+/* Simulator Grid Responsiveness */
+.simulator-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.8fr);
+  gap: 2rem;
+  align-items: start;
+}
 
+@media (max-width: 1024px) {
+  .simulator-grid {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+}

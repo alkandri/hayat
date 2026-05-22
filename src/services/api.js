@@ -11,6 +11,7 @@
  */
 
 import CryptoJS from 'crypto-js';
+import { terminologyDb } from './terminologyDb';
 
 const NETWORK_DELAY_MS = 300;
 const SECRET_KEY = "hayat_finance_local_secret_key";
@@ -414,5 +415,33 @@ export const api = {
     const finalString = CryptoJS.AES.encrypt(jsonString, SECRET_KEY).toString();
     window.localStorage.setItem(`finance_app_data_${userName}`, finalString);
     return data;
+  },
+
+  // --- Glossary & Terminology Service ---
+  async getGlossaryTerms() {
+    await delay(NETWORK_DELAY_MS);
+    return terminologyDb;
+  },
+
+  async getGlossaryTermById(id) {
+    await delay(NETWORK_DELAY_MS);
+    return terminologyDb.find(item => item.id === id) || null;
+  },
+
+  async searchGlossaryTerms(query) {
+    await delay(NETWORK_DELAY_MS);
+    if (!query) return terminologyDb;
+    const s = query.toLowerCase();
+    return terminologyDb.filter(item => {
+      const matchAr = item.termAr.toLowerCase().includes(s) || 
+                      item.definitionAr.toLowerCase().includes(s) || 
+                      (item.whyItMattersAr && item.whyItMattersAr.toLowerCase().includes(s)) ||
+                      (item.howToUseAr && item.howToUseAr.toLowerCase().includes(s));
+      const matchEn = item.termEn.toLowerCase().includes(s) || 
+                      item.definitionEn.toLowerCase().includes(s) ||
+                      (item.whyItMattersEn && item.whyItMattersEn.toLowerCase().includes(s)) ||
+                      (item.howToUseEn && item.howToUseEn.toLowerCase().includes(s));
+      return matchAr || matchEn;
+    });
   }
 };
