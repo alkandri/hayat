@@ -180,6 +180,57 @@ export const DEMO_DATA = {
     }
 };
 
+export const consolidateFinancialData = (data) => {
+  if (!data) return data;
+  
+  if (data.incomeStatement) {
+    const inc = data.incomeStatement.income || {};
+    const exp = data.incomeStatement.expenses || {};
+    const impInc = data.incomeStatement.improvedIncome || inc;
+    const impExp = data.incomeStatement.improvedExpenses || exp;
+    
+    if (exp.water > 0 || exp.internet > 0 || exp.streaming > 0) {
+      data.incomeStatement.expenses = {
+        ...exp,
+        utilities: (Number(exp.utilities) || 0) + (Number(exp.water) || 0),
+        cable: (Number(exp.cable) || 0) + (Number(exp.internet) || 0) + (Number(exp.streaming) || 0),
+        water: 0,
+        internet: 0,
+        streaming: 0
+      };
+    }
+    
+    if (impExp.water > 0 || impExp.internet > 0 || impExp.streaming > 0) {
+      data.incomeStatement.improvedExpenses = {
+        ...impExp,
+        utilities: (Number(impExp.utilities) || 0) + (Number(impExp.water) || 0),
+        cable: (Number(impExp.cable) || 0) + (Number(impExp.internet) || 0) + (Number(impExp.streaming) || 0),
+        water: 0,
+        internet: 0,
+        streaming: 0
+      };
+    }
+  }
+
+  if (data.annualTracker && data.annualTracker.months) {
+    Object.keys(data.annualTracker.months).forEach(monthId => {
+      const mData = data.annualTracker.months[monthId] || {};
+      if (mData.water > 0 || mData.internet > 0 || mData.streaming > 0) {
+        data.annualTracker.months[monthId] = {
+          ...mData,
+          utilities: (Number(mData.utilities) || 0) + (Number(mData.water) || 0),
+          cable: (Number(mData.cable) || 0) + (Number(mData.internet) || 0) + (Number(mData.streaming) || 0),
+          water: 0,
+          internet: 0,
+          streaming: 0
+        };
+      }
+    });
+  }
+  
+  return data;
+};
+
 export const getEmptyData = (lang) => {
   const isEn = lang === 'en';
   return {
@@ -227,7 +278,7 @@ export const getDemoData = (lang) => {
     ], totalIncome: 4000, totalExpenses: 1595 },
     incomeStatement: { 
       income: { salary: 3200, rental: 450, freelance: 350, commissions: 0, jobOther1: 0, jobOther2: 0, dividends: 0, interest: 0, other1: 0, other2: 0 },
-      expenses: { rent: 800, carPmt: 250, groceries: 200, dining: 150, mobile: 30, internet: 30, streaming: 15, childAct: 80, gas: 40, fedTax: 0, stateTax: 0, ssTax: 0, hcTax: 0, otherTax: 0, carIns: 0, carMaint: 0, parking: 0, transit: 0, transportOther: 0, allowance: 0, babySupplies: 0, daycare: 0, childSupport: 0, giftsKids: 0, computer: 0, commOther: 0, otherLoans: 0, studentLoans: 0, ccInterest: 0, otherDebt: 0, booksEdu: 0, tuition: 0, otherEdu: 0, movies: 0, hobbies: 0, magazines: 0, coffee: 0, otherFood: 0, atmFees: 0, lateFees: 0, advisorFee: 0, otherFees: 0, donations: 0, gifts: 0, healthIns: 0, dentalIns: 0, doctor: 0, pharmacy: 0, gym: 0, lifeIns: 0, mortgage: 0, utilities: 0, water: 0, cable: 0, homeIns: 0, propTax: 0, homeMaint: 0, furniture: 0, haircut: 0, laundry: 0, spa: 0, petFood: 0, petVet: 0, clothing: 0, electronics: 0, apps: 0, sporting: 0, hotel: 0, flights: 0, travelActivities: 0, otherExp1: 0, otherExp2: 0 }
+      expenses: { rent: 800, carPmt: 250, groceries: 200, dining: 150, mobile: 30, internet: 0, streaming: 0, childAct: 80, gas: 40, fedTax: 0, stateTax: 0, ssTax: 0, hcTax: 0, otherTax: 0, carIns: 0, carMaint: 0, parking: 0, transit: 0, transportOther: 0, allowance: 0, babySupplies: 0, daycare: 0, childSupport: 0, giftsKids: 0, computer: 0, commOther: 0, otherLoans: 0, studentLoans: 0, ccInterest: 0, otherDebt: 0, booksEdu: 0, tuition: 0, otherEdu: 0, movies: 0, hobbies: 0, magazines: 0, coffee: 0, otherFood: 0, atmFees: 0, lateFees: 0, advisorFee: 0, otherFees: 0, donations: 0, gifts: 0, healthIns: 0, dentalIns: 0, doctor: 0, pharmacy: 0, gym: 0, lifeIns: 0, mortgage: 0, utilities: 0, water: 0, cable: 45, homeIns: 0, propTax: 0, homeMaint: 0, furniture: 0, haircut: 0, laundry: 0, spa: 0, petFood: 0, petVet: 0, clothing: 0, electronics: 0, apps: 0, sporting: 0, hotel: 0, flights: 0, travelActivities: 0, otherExp1: 0, otherExp2: 0 }
     },
     budget: {
       current: { salary: 3200, bonus: 0, otherIncome: 800, rent: 800, utilities: 60, food: 350, entertainment: 150, debt: 250 },
@@ -264,7 +315,7 @@ export const FinanceProvider = ({ children }) => {
   })();
   const userName = currentUser?.name || '';
   const isDemo = isDemoUser(userName);
-  const initialData = isDemo ? getDemoData(initialLang) : getEmptyData(initialLang);
+  const initialData = consolidateFinancialData(isDemo ? getDemoData(initialLang) : getEmptyData(initialLang));
   const storageKey = currentUser ? `finance_app_data_${currentUser.name}` : 'finance_app_data_guest';
 
   const [financialData, setFinancialData] = useState(initialData);
@@ -284,21 +335,23 @@ export const FinanceProvider = ({ children }) => {
         
         if (data === null) {
           data = isDemoUser(uName) ? getDemoData(initialLang) : getEmptyData(initialLang);
+          data = consolidateFinancialData(data);
           await api.saveFinancialData(uName, data);
         } else {
-          const isDemo = isDemoUser(uName);
-          if (isDemo) {
+          data = consolidateFinancialData(data);
+          const isDemoUserFlag = isDemoUser(uName);
+          if (isDemoUserFlag) {
             const dInc = data?.incomeStatement?.income || {};
             const mIncome = Object.values(dInc).reduce((a, b) => a + (Number(b)||0), 0);
             if (mIncome === 0) {
-              data = getDemoData(initialLang);
+              data = consolidateFinancialData(getDemoData(initialLang));
               await api.saveFinancialData(uName, data);
             }
           }
         }
 
         if (mounted) {
-          setFinancialData(data || (isDemoUser(uName) ? getDemoData(initialLang) : getEmptyData(initialLang)));
+          setFinancialData(data);
         }
       } catch (err) {
         console.error('Failed to load financial data', err);
@@ -365,13 +418,13 @@ export const FinanceProvider = ({ children }) => {
   };
 
   const clearFinancialData = () => {
-    const newData = getEmptyData(initialLang);
+    const newData = consolidateFinancialData(getEmptyData(initialLang));
     setFinancialData(newData);
     saveInBackground(newData);
   };
 
   const loadDemoFinancialData = () => {
-    const newData = getDemoData(initialLang);
+    const newData = consolidateFinancialData(getDemoData(initialLang));
     setFinancialData(newData);
     saveInBackground(newData);
   };
@@ -393,7 +446,8 @@ export const FinanceProvider = ({ children }) => {
     try {
       const parsed = JSON.parse(jsonData);
       if (parsed && typeof parsed === 'object') {
-        setFinancialData({ ...EMPTY_DATA, ...parsed });
+        const consolidated = consolidateFinancialData(parsed);
+        setFinancialData({ ...EMPTY_DATA, ...consolidated });
         return true;
       }
     } catch (e) {

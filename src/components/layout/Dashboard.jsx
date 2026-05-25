@@ -18,12 +18,20 @@ import ExportPdfButton from '../ui/ExportPdfButton';
 import GamificationWidget from '../ui/GamificationWidget';
 import AiInsightsTicker from '../ui/AiInsightsTicker';
 import RecommendationsWidget from '../ui/RecommendationsWidget';
-const RatioCard = ({ title, val, target, isBad = false, isNeutral = false, customVal = null, tooltipText }) => {
+import GlobalBenchmarksWidget from '../ui/GlobalBenchmarksWidget';
+const RatioCard = ({ title, val, target, isBad = false, isWarn = false, isNeutral = false, customVal = null, tooltipText }) => {
   const vTxt = customVal !== null ? customVal : formatPct(val);
+  const textColor = isNeutral 
+    ? 'var(--text-muted)' 
+    : isBad 
+      ? 'var(--danger)' 
+      : isWarn 
+        ? 'var(--accent-gold)' 
+        : 'var(--text-primary)';
   return (
     <div title={tooltipText} style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: '12px 8px', textAlign: 'center', minHeight: '108px', display: 'flex', flexDirection: 'column', justifyContent: 'center', transition: 'transform 0.2s, box-shadow 0.2s', cursor: 'help' }}>
       <div style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)', fontWeight: 'bold', marginBottom: '0.4rem', lineHeight: 1.3 }}>{title}</div>
-      <div style={{ fontSize: '1.45rem', fontWeight: 800, fontVariantNumeric: 'tabular-nums', direction: 'ltr', color: isNeutral ? 'var(--text-muted)' : isBad ? 'var(--danger)' : 'var(--text-primary)', marginBottom: '0.2rem' }}>{vTxt}</div>
+      <div style={{ fontSize: '1.45rem', fontWeight: 800, fontVariantNumeric: 'tabular-nums', direction: 'ltr', color: textColor, marginBottom: '0.2rem' }}>{vTxt}</div>
       <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', direction: 'ltr' }}>{target}</div>
     </div>
   );
@@ -52,15 +60,21 @@ export default function Dashboard() {
   const dInc = financialData?.incomeStatement?.income || {};
   const dExp = financialData?.incomeStatement?.expenses || {};
   const hhMult = isHousehold ? 2 : 1;
-  const mIncome = Object.values(dInc).reduce((a, b) => a + (Number(b)||0), 0) * hhMult;
-  const mExpenses = Object.values(dExp).reduce((a, b) => a + (Number(b)||0), 0) * hhMult;
+  const cSum = (sec) => (financialData?.incomeStatement?.custom?.[sec] || []).reduce((s, i) => s + (Number(i.value) || 0), 0) * hhMult;
+
+  const rawIncome = (Object.values(dInc).reduce((a, b) => a + (Number(b)||0), 0) + (financialData?.incomeStatement?.custom?.incJob || []).reduce((s, i) => s + (Number(i.value) || 0), 0) + (financialData?.incomeStatement?.custom?.incOther || []).reduce((s, i) => s + (Number(i.value) || 0), 0)) * hhMult;
+  const taxSum = ((dExp.fedTax||0) + (dExp.stateTax||0) + (dExp.ssTax||0) + (dExp.hcTax||0) + (dExp.otherTax||0)) * hhMult + cSum('expTaxes');
+  const mIncome = Math.max(0, rawIncome - taxSum);
+
+  const baseExpenses = Object.values(dExp).reduce((a, b) => a + (Number(b)||0), 0) * hhMult;
+  const customExpSum = cSum('expHousing') + cSum('expCar') + cSum('expFood') + cSum('expOther') + cSum('expTaxes');
+  const mExpenses = Math.max(0, baseExpenses + customExpSum - taxSum);
+
   const mSavings = mIncome - mExpenses;
   const savRate = mIncome > 0 ? (mSavings / mIncome) * 100 : null;
 
   // Specific expenses
-  const cSum = (sec) => (financialData?.incomeStatement?.custom?.[sec] || []).reduce((s, i) => s + (Number(i.value) || 0), 0) * hhMult;
-  
-  const houseExp = ((dExp.rent||0) + (dExp.mortgage||0) + (dExp.utilities||0) + (dExp.water||0) + (dExp.cable||0) + (dExp.homeIns||0) + (dExp.propTax||0) + (dExp.homeMaint||0) + (dExp.furniture||0)) * hhMult + cSum('expHousing');
+  const houseExp = ((dExp.rent||0) + (dExp.mortgage||0) + (dExp.utilities||0) + (dExp.cable||0) + (dExp.homeIns||0) + (dExp.propTax||0) + (dExp.homeMaint||0) + (dExp.furniture||0)) * hhMult + cSum('expHousing');
   const debtExp = ((dExp.carPmt||0) + (dExp.otherLoans||0) + (dExp.studentLoans||0) + (dExp.ccInterest||0) + (dExp.otherDebt||0)) * hhMult + cSum('expCar');
   const houseRatio = mIncome > 0 ? (houseExp / mIncome) * 100 : null;
   const debtRatio = mIncome > 0 ? (debtExp / mIncome) * 100 : null;
@@ -81,6 +95,13 @@ export default function Dashboard() {
   const dte = netWorth > 0 ? (totalLiab / netWorth) * 100 : null;
   const liquid = ((assets.checking||0) + (assets.savings||0) + (assets.cash||0) + (assets.money_market||0)) * hhMult;
   const efMonths = mExpenses > 0 ? liquid / mExpenses : null;
+
+  // Wealth Building metrics
+  const monthlyInvested = (Number(financialData?.retirement?.monthlySavings || 0) + Number(financialData?.education?.monthlySavings || 0) + Number(financialData?.feeImpact?.monthlySavings || 0)) * hhMult;
+  const investRate = mSavings > 0 ? Math.min(100, (monthlyInvested / mSavings) * 100) : 0;
+  const passiveInc = ((Number(dInc.rental) || 0) + (Number(dInc.dividends) || 0) + (Number(dInc.interest) || 0)) * hhMult;
+  const passiveCover = mExpenses > 0 ? (passiveInc / mExpenses) * 100 : 0;
+  const totalDti = mIncome > 0 ? (((debtExp || 0) + (Number(dExp.mortgage || 0) * hhMult)) / mIncome) * 100 : 0;
 
   // FI logic
   const fiNum = mExpenses > 0 ? mExpenses * 12 * 25 : null;
@@ -180,8 +201,7 @@ export default function Dashboard() {
   const rawTopExp = [
     { name: isEn ? 'Housing & Utils' : 'السكن والمرافق', v: houseExp },
     { name: isEn ? 'Debt & Auto' : 'أقساط والتزامات وسيارة', v: debtExp },
-    { name: isEn ? 'Food & Dining' : 'الطعام والمطاعم', v: (dExp.groceries||0) + (dExp.dining||0) + (dExp.coffee||0) },
-    { name: isEn ? 'Taxes' : 'الضرائب والاستقطاعات', v: (dExp.fedTax||0) + (dExp.stateTax||0) + (dExp.ssTax||0) }
+    { name: isEn ? 'Food & Dining' : 'الطعام والمطاعم', v: ((dExp.groceries||0) + (dExp.dining||0) + (dExp.coffee||0)) * hhMult + cSum('expFood') }
   ].filter(i => i.v > 0).sort((a,b) => b.v - a.v);
 
   return (
@@ -575,13 +595,16 @@ export default function Dashboard() {
 
       {/* Ratios Row */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '1rem' }}>
-        <RatioCard title={isEn ? "Savings Rate" : "نسبة الادخار"} val={savRate} target={isEn ? "Target 20%+" : "المستهدف 20%+"} isBad={savRate !== null && savRate < 20} tooltipText={isEn ? "(Income - Expenses) / Income" : "(الدخل - المصروفات) ÷ الدخل"} />
-        <RatioCard title={isEn ? "Housing Ratio" : "عبء السكن"} val={houseRatio} target={isEn ? "Target <28%" : "المستهدف <28%"} isBad={houseRatio > 30} tooltipText={isEn ? "Housing Costs / Income" : "تكاليف السكن ÷ الدخل"} />
-        <RatioCard title={isEn ? "Debt-to-Income (DTI)" : "نسبة الدين للدخل (DTI)"} val={debtRatio} target={isEn ? "Target <36%" : "المستهدف <36%"} isBad={debtRatio > 36} tooltipText={isEn ? "Debt Payments / Income" : "أقساط الديون ÷ الدخل"} />
+        <RatioCard title={isEn ? "Savings Rate" : "نسبة الادخار"} val={savRate} target={isEn ? "Target 20% | Limit 10%" : "المستهدف 20% | حد 10%"} isBad={savRate !== null && savRate < 10} isWarn={savRate !== null && savRate >= 10 && savRate < 20} tooltipText={isEn ? "(Income - Expenses) / Income. Global Limit is 10%." : "(الدخل - المصروفات) ÷ الدخل. الحد العالمي الأدنى هو 10%."} />
+        <RatioCard title={isEn ? "Housing Burden" : "عبء السكن"} val={houseRatio} target={isEn ? "Target <28% | Limit 30%" : "المستهدف <28% | حد 30%"} isBad={houseRatio > 30} isWarn={houseRatio > 28 && houseRatio <= 30} tooltipText={isEn ? "Housing Costs / Income. Rule of 28% or 30%." : "تكاليف السكن ÷ الدخل. قاعدة الـ 28% أو 30%."} />
+        <RatioCard title={isEn ? "Debt Drain (DTI)" : "استنزاف الديون (DTI)"} val={debtRatio} target={isEn ? "Target <10% | Limit 15%" : "المستهدف <10% | حد 15%"} isBad={debtRatio > 15} isWarn={debtRatio > 10 && debtRatio <= 15} tooltipText={isEn ? "Debt Payments / Income. Global Limit is 15%." : "أقساط الديون ÷ الدخل. الحد العالمي الأقصى هو 15%."} />
         <RatioCard title={isEn ? "Life Ins. Cover" : "تغطية التأمين"} val={null} customVal={lifeInsRatio !== null ? `${formatNum(lifeInsRatio, 1)}×` : '—'} target={isEn ? "Target 10.0×" : "المستهدف 10.0×"} isNeutral={lifeInsRatio === null || lifeInsRatio >= 10} isBad={lifeInsRatio !== null && lifeInsRatio < 5} tooltipText={isEn ? "Life Insurance / Annual Income" : "مبلغ التأمين ÷ الدخل السنوي"} />
         <RatioCard title={isEn ? "FI Progress" : "الاستقلال المالي"} val={fiPct} target={isEn ? "Target 100%" : "المستهدف 100%"} isNeutral={true} tooltipText={isEn ? "Net Worth / FI Target (25x Expenses)" : "صافي الثروة ÷ هدف الاستقلال (25 ضعف المصروفات)"} />
         <RatioCard title={isEn ? "Retire Horizon" : "سنوات التقاعد"} val={null} target={isEn ? `${formatNum(Math.max(0, 60 - currentAge))} Years` : `${formatNum(Math.max(0, 60 - currentAge))} سنة`} isNeutral={true} tooltipText={isEn ? "Years remaining to age 60" : "السنوات المتبقية لسن 60"} />
       </div>
+
+      {/* GLOBAL BENCHMARKS ANALYSIS */}
+      <GlobalBenchmarksWidget savRate={savRate} houseRatio={houseRatio} debtRatio={debtRatio} efMonths={efMonths} liquid={liquid} netWorth={netWorth} investRate={investRate} passiveCover={passiveCover} totalDti={totalDti} />
 
       {/* Analytics Matrix */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1.5rem' }}>
@@ -672,9 +695,6 @@ export default function Dashboard() {
         </div>
 
       </div>
-
-
-
     </div>
   );
 }

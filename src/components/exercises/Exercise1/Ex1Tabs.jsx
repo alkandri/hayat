@@ -35,7 +35,7 @@ export default function Ex1Tabs() {
              onClick={() => setActiveTab(tab.id)}
              style={{
                background: activeTab === tab.id ? 'var(--accent-green)' : 'transparent',
-               color: activeTab === tab.id ? '#000' : 'var(--text-primary)',
+               color: activeTab === tab.id ? 'var(--text-on-save)' : 'var(--text-primary)',
                border: '1px solid',
                borderColor: activeTab === tab.id ? 'var(--accent-green)' : 'var(--glass-border)',
                padding: '0.75rem 1.5rem',

@@ -281,6 +281,16 @@
   padding: 0;
 }
 
+html {
+  font-size: 112.5%; /* 18px base for optimal readability across Tajawal/Inter fonts */
+}
+
+@media (max-width: 768px) {
+  html {
+    font-size: 106.25%; /* 17px base for mobile screens to fit content comfortably */
+  }
+}
+
 body {
   font-family: 'Tajawal', 'Inter', sans-serif;
   font-variant-numeric: tabular-nums;
@@ -477,6 +487,15 @@ input[type="number"] {
 
 .animate-fade-in-up {
   animation: fadeInUp 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.animate-spin {
+  animation: spin 1s linear infinite;
 }
 
 .opacity-0 {

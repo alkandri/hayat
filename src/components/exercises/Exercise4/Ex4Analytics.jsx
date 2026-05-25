@@ -80,15 +80,18 @@ export default function Ex4Analytics() {
   const dExp = financialData?.incomeStatement?.expenses || {};
   const cSum = (sec) => (financialData?.incomeStatement?.custom?.[sec] || []).reduce((s, i) => s + (Number(i.value) || 0), 0);
   
-  const currentIncome = Object.values(dInc).reduce((a, b) => a + (Number(b)||0), 0) + cSum('incJob') + cSum('incOther');
-  const currentExpenses = Object.values(dExp).reduce((a, b) => a + (Number(b)||0), 0) + ['expTaxes','expHousing','expCar','expFood','expOther'].reduce((s,k) => s + cSum(k), 0);
+  const taxExp = (dExp.fedTax||0) + (dExp.stateTax||0) + (dExp.ssTax||0) + (dExp.hcTax||0) + (dExp.otherTax||0) + cSum('expTaxes');
+  const rawIncome = Object.values(dInc).reduce((a, b) => a + (Number(b)||0), 0) + cSum('incJob') + cSum('incOther');
+  const currentIncome = Math.max(0, rawIncome - taxExp);
+
+  const rawExpenses = Object.values(dExp).reduce((a, b) => a + (Number(b)||0), 0) + ['expTaxes','expHousing','expCar','expFood','expOther'].reduce((s,k) => s + cSum(k), 0);
+  const currentExpenses = Math.max(0, rawExpenses - taxExp);
   
-  const houseExp = (dExp.rent||0) + (dExp.mortgage||0) + (dExp.utilities||0) + (dExp.water||0) + (dExp.cable||0) + (dExp.homeIns||0) + (dExp.propTax||0) + (dExp.homeMaint||0) + cSum('expHousing');
+  const houseExp = (dExp.rent||0) + (dExp.mortgage||0) + (dExp.utilities||0) + (dExp.cable||0) + (dExp.homeIns||0) + (dExp.propTax||0) + (dExp.homeMaint||0) + cSum('expHousing');
   const debtExp = (dExp.otherLoans||0) + (dExp.studentLoans||0) + (dExp.ccInterest||0) + (dExp.otherDebt||0);
   const foodExp = (dExp.groceries||0) + (dExp.dining||0) + (dExp.coffee||0) + (dExp.otherFood||0) + cSum('expFood');
   const carExp = (dExp.carPmt||0) + (dExp.carIns||0) + (dExp.carMaint||0) + (dExp.gas||0) + (dExp.parking||0) + (dExp.transit||0) + (dExp.transportOther||0) + cSum('expCar');
-  const taxExp = (dExp.fedTax||0) + (dExp.stateTax||0) + (dExp.ssTax||0) + (dExp.hcTax||0) + (dExp.otherTax||0) + cSum('expTaxes');
-  const otherExp = (dExp.daycare||0) + (dExp.mobile||0) + (dExp.hobbies||0) + (dExp.clothing||0) + (dExp.healthIns||0) + (dExp.gym||0) + (dExp.internet||0) + (dExp.streaming||0) + (dExp.pharmacy||0) + (dExp.otherExp1||0) + cSum('expOther');
+  const otherExp = (dExp.daycare||0) + (dExp.mobile||0) + (dExp.hobbies||0) + (dExp.clothing||0) + (dExp.healthIns||0) + (dExp.gym||0) + (dExp.pharmacy||0) + (dExp.otherExp1||0) + cSum('expOther');
 
   // We don't have "target" budget anymore, so target defaults to the recommended targets
   // 1. Savings Rate

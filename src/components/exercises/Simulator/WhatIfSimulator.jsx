@@ -385,8 +385,8 @@ export default function WhatIfSimulator() {
                 <LineChart size={20} color="var(--accent-make)" /> {isEn ? '10-Year Net Worth Projection' : 'توقع صافي الثروة (10 سنوات)'}
               </h3>
               
-              <div style={{ flex: 1, minHeight: '300px', width: '100%', direction: 'ltr' }}>
-                 <ResponsiveContainer width="100%" height="100%">
+              <div style={{ width: '100%', height: '350px', minHeight: 350, direction: 'ltr' }}>
+                 <ResponsiveContainer width="99%" height="100%">
                    <AreaChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                      <defs>
                        <linearGradient id="colorBase" x1="0" y1="0" x2="0" y2="1">

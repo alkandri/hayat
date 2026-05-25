@@ -447,7 +447,7 @@ export default function MakeMoney() {
                       <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>{isEn ? 'Monthly Contribution (The Wealth Engine)' : 'الادخار الشهري المستمر (المحرك الأساسي للثروة)'} <Info size={14} /></span>
                       <div className="tooltip-text">{isEn ? 'The fixed amount you plan to add to the account every month.' : 'المبلغ الثابت الذي تلتزم بإيداعه في المحفظة الاستثمارية كل شهر بانتظام.'}</div>
                     </label>
-                    <button onClick={handleReverseCalc} style={{ background: 'var(--accent-make)', color: '#0a0b0f', border: 'none', padding: '2px 8px', borderRadius: '12px', fontSize: '0.7rem', cursor: 'pointer', fontWeight: 'bold' }}>
+                    <button onClick={handleReverseCalc} style={{ background: 'var(--accent-make)', color: 'var(--text-on-make)', border: 'none', padding: '2px 8px', borderRadius: '12px', fontSize: '0.7rem', cursor: 'pointer', fontWeight: 'bold' }}>
                       <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}><Target size={14} /> {isEn ? 'Calculate for me' : 'احسب لي كم أدخر؟'}</span>
                     </button>
                   </div>
@@ -642,7 +642,7 @@ export default function MakeMoney() {
              </div>
 
              <div style={{ position: 'absolute', left: `${age25X}%`, top: `${100 - (rawFV25/(maxVal||1))*100}%`, transform: 'translate(-50%, -100%)', display: 'flex', flexDirection: 'column', alignItems: 'center', pointerEvents: 'none' }}>
-                 <div style={{ fontSize: '0.75rem', color: '#0a0b0f', background: 'var(--accent-save)', padding: '2px 8px', borderRadius: '12px', fontWeight: 'bold', marginBottom: '4px', whiteSpace: 'nowrap' }}>{isEn ? 'Age 25' : 'سن 25'}</div>
+                 <div style={{ fontSize: '0.75rem', color: 'var(--text-on-save)', background: 'var(--accent-save)', padding: '2px 8px', borderRadius: '12px', fontWeight: 'bold', marginBottom: '4px', whiteSpace: 'nowrap' }}>{isEn ? 'Age 25' : 'سن 25'}</div>
                  <div style={{ width: '12px', height: '12px', borderRadius: '50%', background: 'var(--accent-save)', border: '3px solid var(--bg-card)', transform: 'translateY(6px)' }}></div>
              </div>
           </div>
@@ -873,19 +873,19 @@ export default function MakeMoney() {
       </div>
 
       <div style={{ display: 'flex', gap: '0.5rem', background: 'var(--bg-card)', padding: '0.5rem', borderRadius: 'var(--radius)', overflowX: 'auto', border: '1px solid var(--border)' }}>
-        <button onClick={() => setActiveTab('tvm')} style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '0.75rem 1.5rem', borderRadius: 'var(--radius-sm)', background: activeTab === 'tvm' ? 'var(--accent-make)' : 'transparent', color: activeTab === 'tvm' ? '#0a0b0f' : 'var(--text-secondary)', fontWeight: activeTab === 'tvm' ? 'bold' : 'normal', border: 'none', cursor: 'pointer', flexShrink: 0, transition: '0.2s' }}>
+        <button onClick={() => setActiveTab('tvm')} style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '0.75rem 1.5rem', borderRadius: 'var(--radius-sm)', background: activeTab === 'tvm' ? 'var(--accent-make)' : 'transparent', color: activeTab === 'tvm' ? 'var(--text-on-make)' : 'var(--text-secondary)', fontWeight: activeTab === 'tvm' ? 'bold' : 'normal', border: 'none', cursor: 'pointer', flexShrink: 0, transition: '0.2s' }}>
           <Clock size={18} /> {isEn ? 'Time Value' : 'القيمة الزمنية'}
         </button>
-        <button onClick={() => setActiveTab('compound')} style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '0.75rem 1.5rem', borderRadius: 'var(--radius-sm)', background: activeTab === 'compound' ? 'var(--accent-make)' : 'transparent', color: activeTab === 'compound' ? '#0a0b0f' : 'var(--text-secondary)', fontWeight: activeTab === 'compound' ? 'bold' : 'normal', border: 'none', cursor: 'pointer', flexShrink: 0, transition: '0.2s' }}>
+        <button onClick={() => setActiveTab('compound')} style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '0.75rem 1.5rem', borderRadius: 'var(--radius-sm)', background: activeTab === 'compound' ? 'var(--accent-make)' : 'transparent', color: activeTab === 'compound' ? 'var(--text-on-make)' : 'var(--text-secondary)', fontWeight: activeTab === 'compound' ? 'bold' : 'normal', border: 'none', cursor: 'pointer', flexShrink: 0, transition: '0.2s' }}>
           <TrendingUp size={18} /> {isEn ? 'Compound Interest' : 'الفائدة المركبة'}
         </button>
-        <button onClick={() => setActiveTab('fees')} style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '0.75rem 1.5rem', borderRadius: 'var(--radius-sm)', background: activeTab === 'fees' ? 'var(--accent-make)' : 'transparent', color: activeTab === 'fees' ? '#0a0b0f' : 'var(--text-secondary)', fontWeight: activeTab === 'fees' ? 'bold' : 'normal', border: 'none', cursor: 'pointer', flexShrink: 0, transition: '0.2s' }}>
+        <button onClick={() => setActiveTab('fees')} style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '0.75rem 1.5rem', borderRadius: 'var(--radius-sm)', background: activeTab === 'fees' ? 'var(--accent-make)' : 'transparent', color: activeTab === 'fees' ? 'var(--text-on-make)' : 'var(--text-secondary)', fontWeight: activeTab === 'fees' ? 'bold' : 'normal', border: 'none', cursor: 'pointer', flexShrink: 0, transition: '0.2s' }}>
           <AlertTriangle size={18} /> {isEn ? 'Fee Damage' : 'مقبرة الرسوم'}
         </button>
-        <button onClick={() => setActiveTab('mortgage')} style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '0.75rem 1.5rem', borderRadius: 'var(--radius-sm)', background: activeTab === 'mortgage' ? 'var(--accent-make)' : 'transparent', color: activeTab === 'mortgage' ? '#0a0b0f' : 'var(--text-secondary)', fontWeight: activeTab === 'mortgage' ? 'bold' : 'normal', border: 'none', cursor: 'pointer', flexShrink: 0, transition: '0.2s' }}>
+        <button onClick={() => setActiveTab('mortgage')} style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '0.75rem 1.5rem', borderRadius: 'var(--radius-sm)', background: activeTab === 'mortgage' ? 'var(--accent-make)' : 'transparent', color: activeTab === 'mortgage' ? 'var(--text-on-make)' : 'var(--text-secondary)', fontWeight: activeTab === 'mortgage' ? 'bold' : 'normal', border: 'none', cursor: 'pointer', flexShrink: 0, transition: '0.2s' }}>
           <Home size={18} /> {isEn ? 'Mortgage' : 'العقار'}
         </button>
-        <button onClick={() => setActiveTab('retirement')} style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '0.75rem 1.5rem', borderRadius: 'var(--radius-sm)', background: activeTab === 'retirement' ? 'var(--accent-make)' : 'transparent', color: activeTab === 'retirement' ? '#0a0b0f' : 'var(--text-secondary)', fontWeight: activeTab === 'retirement' ? 'bold' : 'normal', border: 'none', cursor: 'pointer', flexShrink: 0, transition: '0.2s' }}>
+        <button onClick={() => setActiveTab('retirement')} style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '0.75rem 1.5rem', borderRadius: 'var(--radius-sm)', background: activeTab === 'retirement' ? 'var(--accent-make)' : 'transparent', color: activeTab === 'retirement' ? 'var(--text-on-make)' : 'var(--text-secondary)', fontWeight: activeTab === 'retirement' ? 'bold' : 'normal', border: 'none', cursor: 'pointer', flexShrink: 0, transition: '0.2s' }}>
           <Target size={18} /> {isEn ? 'Retirement' : 'خطة التقاعد'}
         </button>
       </div>

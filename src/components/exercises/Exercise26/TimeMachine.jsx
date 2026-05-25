@@ -52,6 +52,18 @@ export default function TimeMachine() {
   const maxTotal = calculateData.length > 0 ? calculateData[calculateData.length - 1].total : 1;
   const finalData = calculateData.length > 0 ? calculateData[calculateData.length - 1] : { total: 0, interest: 0, principal: 0 };
 
+  const simulatedTotalAt8 = useMemo(() => {
+    let total = Number(principal);
+    const r = 0.08;
+    const m = Number(monthly);
+    for (let y = 1; y <= years; y++) {
+      for (let i = 0; i < 12; i++) {
+        total = total * (1 + r / 12) + m;
+      }
+    }
+    return total;
+  }, [principal, monthly, years]);
+
   return (
     <div className="animate-fade-in-up screen-container" style={{ maxWidth: '1200px' }}>
       
@@ -216,6 +228,89 @@ export default function TimeMachine() {
           </div>
 
         </div>
+      </div>
+
+      {/* Dynamic Explanation */}
+      <div className="glass-panel animate-fade-in" style={{ marginTop: '2rem', padding: '1.5rem', background: 'rgba(56, 189, 248, 0.05)', borderColor: 'rgba(56, 189, 248, 0.2)' }}>
+        <h4 style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--accent-blue)', marginBottom: '0.75rem', fontSize: '1.1rem' }}>
+          <Sparkles size={20} />
+          {isEn ? 'Smart Read of Your Time Machine' : '💡 قراءة ذكية لآلة الزمن الخاصة بك'}
+        </h4>
+        <p style={{ color: 'var(--text-primary)', lineHeight: '1.7', fontSize: '1rem', margin: 0 }}>
+          {isEn ? (
+            <>
+              In <strong>{years} years</strong>, you will deposit a total of <strong>{formatCurrency(finalData.principal, currency)}</strong> from your own savings. Thanks to the magic of compounding (at <strong>{rate}%</strong>), your invested funds will work on your behalf to generate net profits of <strong style={{ color: 'var(--accent-make)' }}>{formatCurrency(finalData.interest, currency)}</strong> without any extra effort, bringing your total future wealth to <strong style={{ color: 'var(--accent-save)' }}>{formatCurrency(finalData.total, currency)}</strong>. This means that profits alone will make up about <strong>{((finalData.interest / finalData.total) * 100).toFixed(0)}%</strong> of your future wealth!
+            </>
+          ) : (
+            <>
+              في غضون <strong>{years} سنة</strong>، ستقوم بإيداع مبالغ إجمالية من تعبك الخاص تعادل <strong>{formatCurrency(finalData.principal, currency)}</strong>. بفضل سحر العائد التراكمي (<strong>{rate}%</strong>)، فإن أموالك المستثمرة ستعمل بالنيابة عنك لتوليد أرباح صافية بقيمة <strong style={{ color: 'var(--accent-make)' }}>{formatCurrency(finalData.interest, currency)}</strong> دون أي جهد إضافي منك، لتبلغ ثروتك الإجمالية <strong style={{ color: 'var(--accent-save)' }}>{formatCurrency(finalData.total, currency)}</strong>. هذا يعني أن الأرباح وحدها شكّلت حوالي <strong>{((finalData.interest / finalData.total) * 100).toFixed(0)}%</strong> من إجمالي ثروتك المستقبلية!
+            </>
+          )}
+        </p>
+      </div>
+
+      {/* Smart Tip */}
+      <div className="glass-panel animate-fade-in" style={{ marginTop: '1.5rem', padding: '1.5rem', background: rate < 8 ? 'rgba(16, 185, 129, 0.05)' : 'rgba(246, 173, 85, 0.05)', borderColor: rate < 8 ? 'rgba(16, 185, 129, 0.2)' : 'rgba(246, 173, 85, 0.2)' }}>
+        <h4 style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: rate < 8 ? 'var(--accent-save)' : 'var(--accent-gold)', marginBottom: '0.75rem', fontSize: '1.1rem' }}>
+          <TrendingUp size={20} />
+          {rate < 8 ? (
+            isEn ? '🚀 Double Your Time Power' : '🚀 ضاعف قوتك الزمنية'
+          ) : (
+            isEn ? '🚀 Excellent Investment Return Target' : '🚀 هدف استثماري ممتاز'
+          )}
+        </h4>
+        <p style={{ color: 'var(--text-primary)', lineHeight: '1.7', fontSize: '0.95rem', margin: 0 }}>
+          {rate < 8 ? (
+            isEn ? (
+              <>
+                You are currently expecting a return of <strong>{rate}%</strong>. Did you know that if you raise your return target to <strong>8%</strong> (by investing in balanced index funds) while keeping the same contributions, your future value would jump from <strong>{formatCurrency(finalData.total, currency)}</strong> to <strong>{formatCurrency(simulatedTotalAt8, currency)}</strong>? Try adjusting the Expected Return slider to see the difference!
+              </>
+            ) : (
+              <>
+                أنت تستخدم حالياً عائداً متوقعاً بنسبة <strong>{rate}%</strong>. هل تعلم أنه إذا قمت برفع العائد إلى <strong>8%</strong> (عبر استثمار متوازن في صناديق المؤشرات) مع الحفاظ على نفس مدخراتك، فإن قيمتك المستقبلية ستقفز من <strong>{formatCurrency(finalData.total, currency)}</strong> إلى <strong>{formatCurrency(simulatedTotalAt8, currency)}</strong>؟ جرب تحريك مؤشر العائد الآن وشاهد الفرق السحري!
+              </>
+            )
+          ) : (
+            isEn ? (
+              <>
+                Great job! You are targeting an excellent return of <strong>{rate}%</strong>, which aligns with long-term historical stock market returns (~8-10% for the S&P 500). Keep maintaining this long-term investment perspective!
+              </>
+            ) : (
+              <>
+                أحسنت! أنت تستهدف عائداً ممتازاً بنسبة <strong>{rate}%</strong> يتماشى مع عوائد الأسواق العالمية ومؤشر S&P 500 على المدى الطويل (8-10% تاريخياً). استمر في الحفاظ على هذا المنظور الاستثماري بعيد المدى!
+              </>
+            )
+          )}
+        </p>
+      </div>
+
+      {/* Educational Guide */}
+      <div className="glass-panel" style={{ marginTop: '1.5rem', padding: '2rem', background: 'rgba(255, 255, 255, 0.02)' }}>
+        <h4 style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--text-primary)', marginBottom: '1rem', fontSize: '1.25rem', borderBottom: '1px solid var(--border)', paddingBottom: '0.5rem' }}>
+          {isEn ? '❓ How does the Compound Time Machine work?' : '❓ كيف تعمل آلة الزمن التراكمية؟'}
+        </h4>
+        <p style={{ color: 'var(--text-secondary)', lineHeight: '1.8', fontSize: '0.95rem', marginBottom: '1rem' }}>
+          {isEn ? (
+            <>
+              Compound interest is what Albert Einstein called the <strong>"Eighth Wonder of the World"</strong>. When you invest, you earn profits. In the following year, you do not just earn profits on your original capital, but you earn profits on the cumulative sum of <strong>(Capital + Previous Profits)</strong>.
+            </>
+          ) : (
+            <>
+              الفائدة التراكمية هي ما أسماه ألبرت أينشتاين <strong>"الأعجوبة الثامنة في العالم"</strong>. عندما تستثمر، فإنك تحقق أرباحاً. في السنة التالية، أنت لا تجني أرباحاً على رأس مالك الأصلي فقط، بل تجني أرباحاً على <strong>(رأس المال + الأرباح السابقة)</strong>.
+            </>
+          )}
+        </p>
+        <p style={{ color: 'var(--text-secondary)', lineHeight: '1.8', fontSize: '0.95rem', margin: 0 }}>
+          {isEn ? (
+            <>
+              The secret lies in the time curve: in the early years (from Year 1 to 5) you will notice that growth is slow and the curve is low, but after Year 10 and 15, the curve takes off vertically in an exponential fashion (<strong>Exponential Growth</strong>) because profits start generating massive profits on their own.
+            </>
+          ) : (
+            <>
+              السر يكمن في منحنى الوقت: في السنوات الأولى (من السنة 1 إلى 5) ستلاحظ أن النمو بطيء والمنحنى منخفض، ولكن بعد السنة 10 و 15، ينطلق المنحنى بشكل عمودي أسي (<strong>Exponential Growth</strong>) لأن الأرباح تبدأ بتوليد أرباح ضخمة بشكل ذاتي.
+            </>
+          )}
+        </p>
       </div>
       
     </div>

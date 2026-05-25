@@ -156,10 +156,10 @@ export default function IncomeStatement() {
   const getExpensesTotals = (expensesData, isImproved = false) => {
     const sumFn = isImproved ? cImpSum : cSum;
     const tax = (expensesData.fedTax||0) + (expensesData.stateTax||0) + (expensesData.ssTax||0) + (expensesData.hcTax||0) + (expensesData.otherTax||0) + sumFn('expTaxes');
-    const housing = (expensesData.rent||0) + (expensesData.mortgage||0) + (expensesData.utilities||0) + (expensesData.water||0) + (expensesData.cable||0) + (expensesData.homeIns||0) + (expensesData.propTax||0) + (expensesData.homeMaint||0) + (expensesData.furniture||0) + sumFn('expHousing');
+    const housing = (expensesData.rent||0) + (expensesData.mortgage||0) + (expensesData.utilities||0) + (expensesData.cable||0) + (expensesData.homeIns||0) + (expensesData.propTax||0) + (expensesData.homeMaint||0) + (expensesData.furniture||0) + sumFn('expHousing');
     const car = (expensesData.carIns||0) + (expensesData.carMaint||0) + (expensesData.carPmt||0) + (expensesData.gas||0) + (expensesData.parking||0) + (expensesData.transit||0) + (expensesData.transportOther||0) + sumFn('expCar');
     const food = (expensesData.groceries||0) + (expensesData.dining||0) + (expensesData.coffee||0) + (expensesData.otherFood||0) + sumFn('expFood');
-    const other = (expensesData.otherLoans||0) + (expensesData.daycare||0) + (expensesData.mobile||0) + (expensesData.hobbies||0) + (expensesData.clothing||0) + (expensesData.healthIns||0) + (expensesData.gym||0) + (expensesData.internet||0) + (expensesData.streaming||0) + (expensesData.otherExp1||0) + sumFn('expOther');
+    const other = (expensesData.otherLoans||0) + (expensesData.daycare||0) + (expensesData.mobile||0) + (expensesData.hobbies||0) + (expensesData.clothing||0) + (expensesData.healthIns||0) + (expensesData.gym||0) + (expensesData.otherExp1||0) + sumFn('expOther');
     return { tax, housing, car, food, other, total: tax + housing + car + food + other };
   };
 
@@ -388,18 +388,11 @@ export default function IncomeStatement() {
           <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderTop: 'none', borderRadius: '0 0 var(--radius) var(--radius)' }}>
             <ColumnHeaders isEn={isEn} />
             
-            <GroupHeader isEn={isEn} title={isEn ? "Taxes & Deductions" : "الاستقطاعات الحكومية الإلزامية"} onAdd={() => addCustom('expTaxes')} />
-            <Row {...rowProps} isExp label={isEn ? "Income Tax" : "استقطاعات عامة / ضرائب"} name="fedTax" val={expArgs.fedTax} impVal={impExpArgs.fedTax} onChange={hExp} onImpChange={hImpExp} />
-            <Row {...rowProps} isExp label={isEn ? "Social Security" : "التأمينات الاجتماعية (التقاعد)"} name="ssTax" val={expArgs.ssTax} impVal={impExpArgs.ssTax} onChange={hExp} onImpChange={hImpExp} />
-            {custom.expTaxes.map(i => <CustomRow key={i.id} item={i} {...rowProps} isExp onLabel={v => updCustom('expTaxes', i.id, 'label', v)} onNote={v => updCustom('expTaxes', i.id, 'note', v)} onValue={v => updCustom('expTaxes', i.id, 'value', v)} onImpValue={v => updCustom('expTaxes', i.id, 'impValue', v)} onRemove={() => delCustom('expTaxes', i.id)} />)}
-            <Subtotal {...rowProps} formatCurrency={formatCurrency} isExp label={isEn ? "Total Taxes" : "إجمالي الاستقطاعات الحتمية"} val={taxTotal} impVal={impTaxTotal} />
-
             <GroupHeader isEn={isEn} title={isEn ? "Housing (Ideal < 28%)" : "السكن (يفضّل أن لا تتجاوز 28%)"} onAdd={() => addCustom('expHousing')} />
             <Row {...rowProps} isExp label={isEn ? "Rent" : "إيجار السكن"} name="rent" val={expArgs.rent} impVal={impExpArgs.rent} onChange={hExp} onImpChange={hImpExp} />
             <Row {...rowProps} isExp label={isEn ? "Mortgage" : "قسط التمويل العقاري"} name="mortgage" val={expArgs.mortgage} impVal={impExpArgs.mortgage} onChange={hExp} onImpChange={hImpExp} />
-            <Row {...rowProps} isExp label={isEn ? "Utilities (Gas, Elec)" : "فواتير السكن (كهرباء وماء)"} name="utilities" val={expArgs.utilities} impVal={impExpArgs.utilities} onChange={hExp} onImpChange={hImpExp} />
-            <Row {...rowProps} isExp label={isEn ? "Water / Trash" : "مياه ونفايات"} name="water" val={expArgs.water} impVal={impExpArgs.water} onChange={hExp} onImpChange={hImpExp} />
-            <Row {...rowProps} isExp label={isEn ? "Cable / Internet" : "إنترنت السكن واشتراكات"} name="cable" val={expArgs.cable} impVal={impExpArgs.cable} onChange={hExp} onImpChange={hImpExp} />
+            <Row {...rowProps} isExp label={isEn ? "Basic Utilities (Elec, Water, Waste)" : "🚰 المرافق الأساسية (كهرباء، ماء، نفايات)"} name="utilities" val={expArgs.utilities} impVal={impExpArgs.utilities} onChange={hExp} onImpChange={hImpExp} />
+            <Row {...rowProps} isExp label={isEn ? "Home Internet & Telecoms (Fixed, Streaming)" : "🌐 إنترنت السكن والاتصالات (ثابت، شبكة، واشتراكات)"} name="cable" val={expArgs.cable} impVal={impExpArgs.cable} onChange={hExp} onImpChange={hImpExp} />
             <Row {...rowProps} isExp label={isEn ? "Home Insurance" : "تأمين المنزل"} name="homeIns" val={expArgs.homeIns} impVal={impExpArgs.homeIns} onChange={hExp} onImpChange={hImpExp} />
             <Row {...rowProps} isExp label={isEn ? "Property Tax" : "ضريبة عقارية"} name="propTax" val={expArgs.propTax} impVal={impExpArgs.propTax} onChange={hExp} onImpChange={hImpExp} />
             <Row {...rowProps} isExp label={isEn ? "Home Maintenance" : "صيانة المنزل والأثاث"} name="homeMaint" val={expArgs.homeMaint} impVal={impExpArgs.homeMaint} onChange={hExp} onImpChange={hImpExp} />
@@ -427,8 +420,6 @@ export default function IncomeStatement() {
             <Row {...rowProps} isExp label={isEn ? "Shopping" : "التسوق والملابس والتجميل"} name="clothing" val={expArgs.clothing} impVal={impExpArgs.clothing} onChange={hExp} onImpChange={hImpExp} />
             <Row {...rowProps} isExp label={isEn ? "Health & Medical" : "تأمين صحي / أدوية"} name="healthIns" val={expArgs.healthIns} impVal={impExpArgs.healthIns} onChange={hExp} onImpChange={hImpExp} />
             <Row {...rowProps} isExp label={isEn ? "Gym & Fitness" : "النادي الصحي"} name="gym" val={expArgs.gym} impVal={impExpArgs.gym} onChange={hExp} onImpChange={hImpExp} />
-            <Row {...rowProps} isExp label={isEn ? "Home Internet" : "إنترنت المنزل الثابت"} name="internet" val={expArgs.internet} impVal={impExpArgs.internet} onChange={hExp} onImpChange={hImpExp} />
-            <Row {...rowProps} isExp label={isEn ? "Entertainment & Digital Subscriptions" : "الترفيه والاشتراكات الرقمية"} name="streaming" val={expArgs.streaming} impVal={impExpArgs.streaming} onChange={hExp} onImpChange={hImpExp} />
             <Row {...rowProps} isExp label={isEn ? "Other Costs" : "مصروفات متفرقة"} name="otherExp1" val={expArgs.otherExp1} impVal={impExpArgs.otherExp1} onChange={hExp} onImpChange={hImpExp} />
             {custom.expOther.map(i => <CustomRow key={i.id} item={i} {...rowProps} isExp onLabel={v => updCustom('expOther', i.id, 'label', v)} onNote={v => updCustom('expOther', i.id, 'note', v)} onValue={v => updCustom('expOther', i.id, 'value', v)} onImpValue={v => updCustom('expOther', i.id, 'impValue', v)} onRemove={() => delCustom('expOther', i.id)} />)}
             <Subtotal {...rowProps} formatCurrency={formatCurrency} isExp label={isEn ? "Total Other" : "إجمالي المتنوعات"} val={otherExpTotal} impVal={impOtherExpTotal} />

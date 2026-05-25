@@ -365,24 +365,83 @@ export default function HelpCenter() {
             <SkeletonCard />
           </>
         ) : filteredItems.length === 0 ? (
-          // No results found view
-          <div className="glass-panel" style={{ textAlign: 'center', padding: '4rem 2rem', color: 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem', border: '1px dashed var(--border)' }}>
-            <div style={{ fontSize: '2.5rem' }}>🔍</div>
-            <h3 style={{ margin: 0, color: 'var(--text-primary)' }}>
-              {isEn ? 'No results matched your search' : 'لا توجد نتائج مطابقة لبحثك'}
-            </h3>
-            <p style={{ margin: 0, fontSize: '0.95rem' }}>
+          // Investopedia Search Fallback View
+          <div 
+            className="glass-panel animate-fade-in-up" 
+            style={{ 
+              textAlign: 'center', 
+              padding: '3rem 2rem', 
+              color: 'var(--text-secondary)', 
+              display: 'flex', 
+              flexDirection: 'column', 
+              alignItems: 'center', 
+              gap: '1.5rem', 
+              border: '1px solid var(--accent-gold)', 
+              background: 'linear-gradient(135deg, rgba(230,157,0,0.05), rgba(230,157,0,0.01))',
+              boxShadow: 'var(--md-sys-elevation-2)'
+            }}
+          >
+            <div style={{ 
+              width: '60px', 
+              height: '60px', 
+              borderRadius: '50%', 
+              background: 'rgba(230,157,0,0.1)', 
+              color: 'var(--accent-gold)', 
+              display: 'flex', 
+              alignItems: 'center', 
+              justifyContent: 'center',
+              boxShadow: '0 0 15px rgba(230,157,0,0.15)'
+            }}>
+              <BookOpen size={30} />
+            </div>
+            
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+              <h3 style={{ margin: 0, color: 'var(--text-primary)', fontSize: '1.4rem', fontFamily: 'var(--font-display)' }}>
+                {isEn ? 'Term Not Found Locally' : 'المصطلح غير موجود محلياً'}
+              </h3>
+              <p style={{ margin: '0 auto', fontSize: '0.95rem', maxWidth: '600px', lineHeight: '1.6', color: 'var(--text-muted)' }}>
+                {isEn 
+                  ? "Our local glossary is continuously expanding. Since Investopedia contains over 32,000 financial and economic terms, you can search for this term directly in the world's largest financial encyclopedia:" 
+                  : "قاموسنا المالي قيد التحديث المستمر. وبما أن موقع 'انفستوبيديا (Investopedia)' يحتوي على أكثر من 32,000 مصطلح مالي واقتصادي كأكبر موسوعة عالمية، يمكنك البحث عن هذا المصطلح هناك مباشرة:"}
+              </p>
+            </div>
+
+            <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', justifyContent: 'center', width: '100%' }}>
+              <a 
+                href={`https://www.investopedia.com/search?q=${encodeURIComponent(searchTerm)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-primary"
+                style={{ 
+                  background: 'var(--accent-gold)', 
+                  color: 'var(--text-on-gold)', 
+                  border: 'none',
+                  textDecoration: 'none',
+                  padding: '0.75rem 2rem',
+                  fontSize: '0.95rem',
+                  fontWeight: 'bold',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.5rem',
+                  boxShadow: '0 4px 15px rgba(230,157,0,0.2)'
+                }}
+              >
+                {isEn ? `Search "${searchTerm}" on Investopedia 🌐` : `ابحث عن "${searchTerm}" في انفستوبيديا 🌐`}
+              </a>
+              <button 
+                onClick={handleClearSearch}
+                className="btn btn-secondary" 
+                style={{ padding: '0.75rem 1.5rem', fontSize: '0.95rem' }}
+              >
+                {isEn ? 'Clear Search' : 'مسح البحث'}
+              </button>
+            </div>
+            
+            <div style={{ borderTop: '1px solid var(--border)', width: '100%', paddingTop: '1rem', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
               {isEn 
-                ? 'Try checking spelling or type simpler terms. You can also click the popular tags above.' 
-                : 'تأكد من كتابة الكلمة بشكل صحيح، أو اضغط على إحدى الكلمات الشائعة أعلاه.'}
-            </p>
-            <button 
-              onClick={handleClearSearch}
-              className="btn btn-secondary" 
-              style={{ marginTop: '0.5rem', padding: '0.5rem 1.5rem', fontSize: '0.85rem' }}
-            >
-              {isEn ? 'Reset Search' : 'إعادة ضبط البحث'}
-            </button>
+                ? "Or explore our comprehensive list of common terms by clearing the search query." 
+                : "أو استعرض قائمتنا الشاملة للمصطلحات الشائعة عبر مسح حقل البحث."}
+            </div>
           </div>
         ) : (
           // Glossary terms mapping

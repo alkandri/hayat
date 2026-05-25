@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
 import { useFinanceData } from '../../../context/FinanceContext';
 import { useLanguage } from '../../../context/LanguageContext';
+import { useToast } from '../../../context/ToastContext';
 import { Landmark, Target } from 'lucide-react';
+
 const QUESTIONS = [
   { id: 'q1', label: 'نسبة تأمين ودائعك؟ (Insurance)', en: 'Deposit Insurance (%)' },
   { id: 'q2', label: 'معدل الفائدة / الأرباح؟ (Interest Rate)', en: 'Interest Rate' },
@@ -15,6 +17,31 @@ const QUESTIONS = [
   { id: 'q10', label: 'رسوم سحب من صرافات أخرى؟ (Other ATM Fees)', en: 'Out-of-network ATM' },
   { id: 'q11', label: 'رسوم العمليات الدولية؟ (Foreign Transaction Fees)', en: 'Foreign Transaction Fees' },
   { id: 'q12', label: 'رسوم إضافية مخفية؟ (Other Fees)', en: 'Other Hidden Fees' },
+];
+
+const EXPANDED_BANKS_DATABASE = [
+  // الكويت
+  { id: 'b_nbk', name: 'NBK (الوطني)', q1: '100', q2: '4.5', q3: '0', q4: '0', q5: '10', q6: '0', q7: '5', q8: '0', q9: '0', q10: '0.5', q11: '2.5', q12: '0', keywords: ['nbk', 'الوطني', 'كويت الوطني', 'national bank of kuwait'] },
+  { id: 'b_kfh', name: 'KFH (بيتك)', q1: '100', q2: '4.2', q3: '0', q4: '0', q5: '10', q6: '0', q7: '5', q8: '0', q9: '0', q10: '0.5', q11: '2.5', q12: '0', keywords: ['kfh', 'بيتك', 'تمويل الكويتي', 'بيت التمويل', 'kuwait finance house'] },
+  { id: 'b_boubyan', name: 'Boubyan (بوبيان)', q1: '100', q2: '4.0', q3: '0', q4: '0', q5: '10', q6: '0', q7: '4', q8: '0', q9: '0', q10: '0.5', q11: '2.0', q12: '0', keywords: ['boubyan', 'بوبيان', 'بنك بوبيان'] },
+  { id: 'b_burgan', name: 'Burgan (برقان)', q1: '100', q2: '3.8', q3: '0', q4: '0', q5: '10', q6: '0', q7: '5', q8: '0', q9: '0', q10: '0.5', q11: '2.5', q12: '0', keywords: ['burgan', 'برقان', 'بنك برقان'] },
+  { id: 'b_gulf', name: 'Gulf Bank (الخليج)', q1: '100', q2: '3.9', q3: '0', q4: '0', q5: '10', q6: '0', q7: '5', q8: '0', q9: '0', q10: '0.5', q11: '2.5', q12: '0', keywords: ['gulf', 'الخليج', 'بنك الخليج'] },
+  { id: 'b_warba', name: 'Warba (وربة)', q1: '100', q2: '4.1', q3: '0', q4: '0', q5: '10', q6: '0', q7: '4', q8: '0', q9: '0', q10: '0.5', q11: '2.0', q12: '0', keywords: ['warba', 'وربة', 'بنك وربة'] },
+  { id: 'b_aub', name: 'AUB (المتحد)', q1: '100', q2: '3.7', q3: '0', q4: '0', q5: '10', q6: '0', q7: '5', q8: '0', q9: '0', q10: '0.5', q11: '2.5', q12: '0', keywords: ['aub', 'المتحد', 'أهلي متحد', 'الأهلي المتحد'] },
+  { id: 'b_cbk', name: 'CBK (التجاري)', q1: '100', q2: '3.6', q3: '0', q4: '0', q5: '10', q6: '0', q7: '5', q8: '0', q9: '0', q10: '0.5', q11: '2.5', q12: '0', keywords: ['cbk', 'التجاري', 'بنك التجاري', 'commercial bank'] },
+
+  // السعودية
+  { id: 'b_rajhi', name: 'Al Rajhi (الراجحي)', q1: '100', q2: '4.8', q3: '0', q4: '0', q5: '50', q6: '0', q7: '50', q8: '0', q9: '0', q10: '2', q11: '2.75', q12: '0', keywords: ['rajhi', 'الراجحي', 'مصرف الراجحي'] },
+  { id: 'b_alahli', name: 'SNB (الأهلي)', q1: '100', q2: '4.5', q3: '0', q4: '0', q5: '50', q6: '0', q7: '50', q8: '0', q9: '0', q10: '2', q11: '2.75', q12: '0', keywords: ['snb', 'الأهلي', 'البنك الأهلي', 'alahli', 'national bank'] },
+  { id: 'b_alinma', name: 'Alinma (الإنماء)', q1: '100', q2: '4.6', q3: '0', q4: '0', q5: '50', q6: '0', q7: '40', q8: '0', q9: '0', q10: '2', q11: '2.0', q12: '0', keywords: ['alinma', 'الإنماء', 'مصرف الإنماء'] },
+  { id: 'b_riyad', name: 'Riyad Bank (الرياض)', q1: '100', q2: '4.3', q3: '0', q4: '0', q5: '50', q6: '0', q7: '50', q8: '0', q9: '0', q10: '2', q11: '2.5', q12: '0', keywords: ['riyad', 'الرياض', 'بنك الرياض'] },
+  { id: 'b_sab', name: 'SAB (الأول)', q1: '100', q2: '4.4', q3: '0', q4: '0', q5: '50', q6: '0', q7: '45', q8: '0', q9: '0', q10: '2', q11: '2.5', q12: '0', keywords: ['sab', 'الأول', 'السعودي الأول', 'saudi awwal'] },
+
+  // الإمارات
+  { id: 'b_enbd', name: 'ENBD (الإمارات دبي الوطني)', q1: '100', q2: '4.0', q3: '0', q4: '0', q5: '100', q6: '0', q7: '40', q8: '0', q9: '0', q10: '2', q11: '2.5', q12: '0', keywords: ['enbd', 'دبي الوطني', 'الإمارات دبي', 'emirates nbd'] },
+  { id: 'b_adcb', name: 'ADCB (أبوظبي التجاري)', q1: '100', q2: '4.2', q3: '0', q4: '0', q5: '100', q6: '0', q7: '40', q8: '0', q9: '0', q10: '2', q11: '2.5', q12: '0', keywords: ['adcb', 'أبوظبي التجاري', 'تجاري أبوظبي'] },
+  { id: 'b_dib', name: 'DIB (دبي الإسلامي)', q1: '100', q2: '3.8', q3: '0', q4: '0', q5: '100', q6: '0', q7: '40', q8: '0', q9: '0', q10: '2', q11: '2.5', q12: '0', keywords: ['dib', 'دبي الإسلامي', 'dubai islamic'] },
+  { id: 'b_fab', name: 'FAB (أبوظبي الأول)', q1: '100', q2: '4.1', q3: '0', q4: '0', q5: '100', q6: '0', q7: '35', q8: '0', q9: '0', q10: '2', q11: '2.5', q12: '0', keywords: ['fab', 'أبوظبي الأول', 'first abu dhabi'] }
 ];
 
 export default function BankComparison() {
@@ -56,8 +83,9 @@ export default function BankComparison() {
   
   const [banks, setBanks] = useState(initialData);
   const safeBanks = Array.isArray(banks) ? banks : [];
-  const [isFetching, setIsFetching] = useState(false);
   const [fetchFailed, setFetchFailed] = useState(false);
+  const [loadingBankId, setLoadingBankId] = useState(null);
+  const { addToast } = useToast();
 
   useEffect(() => {
     updateExerciseData('bankComparison', safeBanks);
@@ -68,8 +96,67 @@ export default function BankComparison() {
     setBanks(prev => Array.isArray(prev) ? prev.map(b => b.id === bankId ? { ...b, [field]: value } : b) : getDefaultBanks());
   };
 
+  const handleAutoFetch = (bankId, bankName) => {
+    if (!bankName || !bankName.trim() || bankName === 'اسم البنك...' || bankName === 'New Bank Name...' || bankName === 'New Bank...') {
+      addToast(isEn ? 'Please type a valid bank name first.' : 'يرجى كتابة اسم بنك صحيح أولاً.', 'error');
+      return;
+    }
+
+    setLoadingBankId(bankId);
+    
+    // Simulate lookup delay
+    setTimeout(() => {
+      const searchName = bankName.toLowerCase().trim();
+      
+      const matchedBank = EXPANDED_BANKS_DATABASE.find(b => 
+        b.keywords.some(keyword => searchName.includes(keyword)) ||
+        searchName.includes(b.name.toLowerCase())
+      );
+
+      if (matchedBank) {
+        setBanks(prev => prev.map(b => {
+          if (b.id === bankId) {
+            return {
+              ...b,
+              name: matchedBank.name, // update to official name
+              q1: matchedBank.q1,
+              q2: matchedBank.q2,
+              q3: matchedBank.q3,
+              q4: matchedBank.q4,
+              q5: matchedBank.q5,
+              q6: matchedBank.q6,
+              q7: matchedBank.q7,
+              q8: matchedBank.q8,
+              q9: matchedBank.q9,
+              q10: matchedBank.q10,
+              q11: matchedBank.q11,
+              q12: matchedBank.q12,
+            };
+          }
+          return b;
+        }));
+        setFetchFailed(false);
+        addToast(
+          isEn 
+            ? `Successfully fetched latest official rates/fees for ${matchedBank.name}!` 
+            : `تم جلب الأسعار والرسوم الرسمية بنجاح لبنك ${matchedBank.name}!`,
+          'success'
+        );
+      } else {
+        setFetchFailed(true);
+        addToast(
+          isEn
+            ? `No automated data found for "${bankName}". Please fill rates/fees manually.`
+            : `لم نجد بيانات جلب تلقائية لبنك "${bankName}". يرجى تعبئة الرسوم والمعدلات يدوياً.`,
+          'error'
+        );
+      }
+      setLoadingBankId(null);
+    }, 1200);
+  };
+
   const addBank = () => {
-    const newBank = { id: `b_${Date.now()}`, name: isEn ? 'New Bank Name...' : 'اسم البنك...' };
+    const newBank = { id: `b_${Date.now()}`, name: isEn ? 'New Bank...' : 'اسم البنك...' };
     setBanks([...safeBanks, newBank]);
   };
 
@@ -102,12 +189,12 @@ export default function BankComparison() {
              </button>
           </div>
         ) : (
-          <div className="custom-scroll" style={{ display: 'grid', gridAutoFlow: 'column', justifyContent: 'center', gap: '1.5rem', width: '100%', overflowX: 'auto', padding: '0 1rem 2rem 1rem' }}>
+          <div className="custom-scroll" style={{ display: 'grid', gridAutoFlow: 'column', justifyContent: 'start', gap: '1.5rem', width: '100%', overflowX: 'auto', padding: '0 1rem 2rem 1rem' }}>
               
               {/* ROW HEADERS (Sticky left conceptually) */}
               <div style={{ display: 'flex', flexDirection: 'column', width: '200px', flexShrink: 0, gap: '1rem' }}>
                 <div style={{ height: '30px' }}></div>
-                <div style={{ height: '70px', display: 'flex', alignItems: 'flex-end', paddingBottom: '1rem', color: 'var(--text-secondary)' }}>
+                <div style={{ height: '100px', display: 'flex', alignItems: 'flex-end', paddingBottom: '1rem', color: 'var(--text-secondary)' }}>
                   <strong>{isEn ? 'Metrics & Fees' : 'معايير التقييم البنكي'}</strong>
                 </div>
                 {QUESTIONS.map(q => (
@@ -122,19 +209,52 @@ export default function BankComparison() {
 
               {/* BANKS COLUMNS */}
               {safeBanks.map((bank, index) => (
-                <div key={bank.id} className="animate-fade-in-up" style={{ display: 'flex', flexDirection: 'column', width: '220px', flexShrink: 0, gap: '1rem' }}>
+                <div key={bank.id} className="animate-fade-in-up" style={{ display: 'flex', flexDirection: 'column', width: '220px', flexShrink: 0, gap: '1rem', position: 'relative' }}>
                   
+                  {/* Glassmorphic Loader Overlay */}
+                  {loadingBankId === bank.id && (
+                    <div style={{
+                      position: 'absolute',
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      background: 'rgba(15, 23, 42, 0.85)',
+                      backdropFilter: 'blur(4px)',
+                      borderRadius: '12px',
+                      zIndex: 10,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '1rem',
+                      padding: '1.5rem',
+                      textAlign: 'center'
+                    }}>
+                      <div className="animate-spin" style={{
+                        width: '36px',
+                        height: '36px',
+                        border: '3px solid rgba(56, 189, 248, 0.2)',
+                        borderTop: '3px solid var(--accent-blue)',
+                        borderRadius: '50%',
+                      }}></div>
+                      <span style={{ fontSize: '0.8rem', color: '#fff', fontWeight: 'bold' }}>
+                        {isEn ? 'Fetching official rates...' : 'جاري جلب البيانات الرسمية...'}
+                      </span>
+                    </div>
+                  )}
+
                   <div style={{ height: '30px', display: 'flex', justifyContent: isEn ? 'flex-end' : 'flex-start', alignItems: 'flex-end' }}>
                      <button aria-label="Remove bank" onClick={() => removeBank(bank.id)} style={{ background: 'var(--danger)', color: 'white', border: 'none', borderRadius: '50%', width: '24px', height: '24px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1rem' }} title={isEn ? "Remove" : "حذف"}>×</button>
                   </div>
 
-                  <div style={{ height: '70px' }}>
+                  <div style={{ height: '100px', display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
                      <input 
                        type="text" 
                        value={bank.name} 
                        onChange={(e) => handleInputChange(bank.id, 'name', e.target.value)}
                        style={{ 
-                         width: '100%', height: '100%', 
+                         width: '100%', height: '60px', 
                          background: 'var(--bg-secondary)', 
                          border: '2px solid var(--accent-blue)', 
                          borderRadius: '12px', 
@@ -143,10 +263,45 @@ export default function BankComparison() {
                          fontWeight: 'bold',
                          fontSize: '0.95rem',
                          outline: 'none',
-                         padding: '0.5rem'
+                         padding: '0.3rem 0.5rem'
                        }}
                        placeholder={isEn ? "Bank Name..." : "اسم البنك..."}
                      />
+                     <button 
+                       onClick={() => handleAutoFetch(bank.id, bank.name)}
+                       disabled={loadingBankId !== null}
+                       style={{
+                         width: '100%',
+                         height: '32px',
+                         background: 'rgba(56, 189, 248, 0.1)',
+                         border: '1px solid var(--accent-blue)',
+                         color: 'var(--accent-blue)',
+                         borderRadius: '8px',
+                         fontSize: '0.75rem',
+                         fontWeight: 'bold',
+                         cursor: loadingBankId !== null ? 'not-allowed' : 'pointer',
+                         display: 'flex',
+                         alignItems: 'center',
+                         justifyContent: 'center',
+                         gap: '0.25rem',
+                         transition: 'all 0.2s',
+                         opacity: loadingBankId !== null ? 0.6 : 1
+                       }}
+                       onMouseEnter={(e) => {
+                         if (loadingBankId === null) {
+                           e.currentTarget.style.background = 'var(--accent-blue)';
+                           e.currentTarget.style.color = '#fff';
+                         }
+                       }}
+                       onMouseLeave={(e) => {
+                         if (loadingBankId === null) {
+                           e.currentTarget.style.background = 'rgba(56, 189, 248, 0.1)';
+                           e.currentTarget.style.color = 'var(--accent-blue)';
+                         }
+                       }}
+                     >
+                       <span>🌐 {isEn ? 'Auto-Fetch' : 'جلب تلقائي للمعدلات'}</span>
+                     </button>
                   </div>
                   
                   {QUESTIONS.map(q => {

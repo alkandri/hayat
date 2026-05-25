@@ -14,33 +14,33 @@ const CATEGORIES = [
   { id: 'incJob', isIncome: true, name: 'Job Income', ar: 'الدخل الوظيفي', fields: ['salary', 'commissions', 'jobOther1', 'jobOther2'], customKey: 'incJob' },
   { id: 'incOther', isIncome: true, name: 'Other Income', ar: 'دخل إضافي', fields: ['dividends', 'interest', 'rental', 'freelance', 'other1', 'other2'], customKey: 'incOther' },
   { id: 'expTaxes', isIncome: false, name: 'Taxes', ar: 'الاستقطاعات', fields: ['fedTax', 'stateTax', 'ssTax', 'hcTax', 'otherTax'], customKey: 'expTaxes' },
-  { id: 'expHousing', isIncome: false, name: 'Housing', ar: 'السكن', fields: ['rent', 'mortgage', 'utilities', 'water', 'cable', 'homeIns', 'propTax', 'homeMaint', 'furniture'], customKey: 'expHousing' },
+  { id: 'expHousing', isIncome: false, name: 'Housing', ar: 'السكن', fields: ['rent', 'mortgage', 'utilities', 'cable', 'homeIns', 'propTax', 'homeMaint', 'furniture'], customKey: 'expHousing' },
   { id: 'expCar', isIncome: false, name: 'Transport', ar: 'المواصلات', fields: ['carPmt', 'carIns', 'carMaint', 'gas', 'parking', 'transit', 'transportOther'], customKey: 'expCar' },
   { id: 'expFood', isIncome: false, name: 'Food', ar: 'الطعام', fields: ['groceries', 'dining', 'coffee', 'otherFood'], customKey: 'expFood' },
   { id: 'expDebt', isIncome: false, name: 'Debt', ar: 'الديون', fields: ['otherLoans', 'studentLoans', 'ccInterest', 'otherDebt'], customKey: 'expDebt' },
-  { id: 'expOther', isIncome: false, name: 'Other', ar: 'أخرى', fields: ['daycare', 'mobile', 'internet', 'hobbies', 'clothing', 'pharmacy', 'otherExp1', 'otherExp2', 'booksEdu', 'tuition', 'otherEdu', 'movies', 'streaming', 'magazines', 'atmFees', 'lateFees', 'advisorFee', 'otherFees', 'donations', 'gifts', 'healthIns', 'dentalIns', 'doctor', 'gym', 'lifeIns', 'haircut', 'laundry', 'spa', 'petFood', 'petVet', 'electronics', 'apps', 'sporting', 'hotel', 'flights', 'travelActivities'], customKey: 'expOther' }
+  { id: 'expOther', isIncome: false, name: 'Other', ar: 'أخرى', fields: ['daycare', 'mobile', 'hobbies', 'clothing', 'pharmacy', 'otherExp1', 'otherExp2', 'booksEdu', 'tuition', 'otherEdu', 'movies', 'magazines', 'atmFees', 'lateFees', 'advisorFee', 'otherFees', 'donations', 'gifts', 'healthIns', 'dentalIns', 'doctor', 'gym', 'lifeIns', 'haircut', 'laundry', 'spa', 'petFood', 'petVet', 'electronics', 'apps', 'sporting', 'hotel', 'flights', 'travelActivities'], customKey: 'expOther' }
 ];
 
 const EN_FIELD_NAMES = {
   salary: 'Salary', commissions: 'Commissions', jobOther1: 'Other Job 1', jobOther2: 'Other Job 2',
   dividends: 'Dividends', interest: 'Interest', rental: 'Rental', freelance: 'Freelance', other1: 'Other 1', other2: 'Other 2',
   fedTax: 'Federal Tax', stateTax: 'State Tax', ssTax: 'Social Security', hcTax: 'Health Care Tax', otherTax: 'Other Tax',
-  rent: 'Rent', mortgage: 'Mortgage', utilities: 'Utilities', water: 'Water', cable: 'Cable', homeIns: 'Home Insurance', propTax: 'Property Tax', homeMaint: 'Home Maintenance', furniture: 'Furniture',
+  rent: 'Rent', mortgage: 'Mortgage', utilities: 'Basic Utilities (Elec, Water, Waste)', cable: 'Home Internet & Telecoms (Fixed, Streaming)', homeIns: 'Home Insurance', propTax: 'Property Tax', homeMaint: 'Home Maintenance', furniture: 'Furniture',
   carPmt: 'Car Payment', carIns: 'Car Insurance', carMaint: 'Car Maintenance', gas: 'Gas', parking: 'Parking', transit: 'Transit', transportOther: 'Other Transport',
   groceries: 'Groceries', dining: 'Dining', coffee: 'Coffee', otherFood: 'Other Food',
   otherLoans: 'Other Loans', studentLoans: 'Student Loans', ccInterest: 'Credit Card Interest', otherDebt: 'Other Debt',
-  daycare: 'Daycare', mobile: 'Mobile Plans & Data', internet: 'Home Internet', hobbies: 'Hobbies & Leisure', clothing: 'Clothing', pharmacy: 'Pharmacy', otherExp1: 'Other 1', otherExp2: 'Other 2', booksEdu: 'Books/Edu', tuition: 'Tuition', otherEdu: 'Other Edu', movies: 'Movies', streaming: 'Entertainment & Digital Subscriptions', magazines: 'Magazines', atmFees: 'ATM Fees', lateFees: 'Late Fees', advisorFee: 'Advisor Fee', otherFees: 'Other Fees', donations: 'Donations', gifts: 'Gifts', healthIns: 'Health Insurance', dentalIns: 'Dental Insurance', doctor: 'Doctor', gym: 'Gym', lifeIns: 'Life Insurance', haircut: 'Haircut', laundry: 'Laundry', spa: 'Spa', petFood: 'Pet Food', petVet: 'Pet Vet', electronics: 'Electronics', apps: 'Apps', sporting: 'Sporting', hotel: 'Hotel', flights: 'Flights', travelActivities: 'Travel Activities'
+  daycare: 'Daycare', mobile: 'Mobile Plans & Data', hobbies: 'Hobbies & Leisure', clothing: 'Clothing', pharmacy: 'Pharmacy', otherExp1: 'Other 1', otherExp2: 'Other 2', booksEdu: 'Books/Edu', tuition: 'Tuition', otherEdu: 'Other Edu', movies: 'Movies', magazines: 'Magazines', atmFees: 'ATM Fees', lateFees: 'Late Fees', advisorFee: 'Advisor Fee', otherFees: 'Other Fees', donations: 'Donations', gifts: 'Gifts', healthIns: 'Health Insurance', dentalIns: 'Dental Insurance', doctor: 'Doctor', gym: 'Gym', lifeIns: 'Life Insurance', haircut: 'Haircut', laundry: 'Laundry', spa: 'Spa', petFood: 'Pet Food', petVet: 'Pet Vet', electronics: 'Electronics', apps: 'Apps', sporting: 'Sporting', hotel: 'Hotel', flights: 'Flights', travelActivities: 'Travel Activities'
 };
 
 const AR_FIELD_NAMES = {
   salary: 'الراتب', commissions: 'عمولات', jobOther1: 'دخل وظيفي 1', jobOther2: 'دخل وظيفي 2',
   dividends: 'أرباح موزعة', interest: 'فوائد', rental: 'إيجارات', freelance: 'عمل حر', other1: 'أخرى 1', other2: 'أخرى 2',
   fedTax: 'ضريبة دخل', stateTax: 'ضريبة دولة', ssTax: 'تأمينات', hcTax: 'رعاية صحية', otherTax: 'ضرائب أخرى',
-  rent: 'إيجار السكن', mortgage: 'قسط عقاري', utilities: 'فواتير (كهرباء)', water: 'ماء', cable: 'إنترنت وتلفاز', homeIns: 'تأمين السكن', propTax: 'ضريبة عقار', homeMaint: 'صيانة', furniture: 'أثاث',
+  rent: 'إيجار السكن', mortgage: 'قسط عقاري', utilities: 'المرافق الأساسية (كهرباء، ماء، نفايات)', cable: 'إنترنت السكن والاتصالات (ثابت، شبكة، واشتراكات)', homeIns: 'تأمين السكن', propTax: 'ضريبة عقار', homeMaint: 'صيانة', furniture: 'أثاث',
   carPmt: 'قسط سيارة', carIns: 'تأمين سيارة', carMaint: 'صيانة سيارة', gas: 'وقود', parking: 'مواقف', transit: 'مواصلات عامة', transportOther: 'مواصلات أخرى',
   groceries: 'مقاضي الجمعية', dining: 'مطاعم', coffee: 'قهوة', otherFood: 'طعام آخر',
   otherLoans: 'قروض أخرى', studentLoans: 'قروض دراسية', ccInterest: 'فوائد بطاقات', otherDebt: 'ديون أخرى',
-  daycare: 'حضانة', mobile: 'باقات الموبايل والبيانات', internet: 'إنترنت المنزل الثابت', hobbies: 'الهوايات والترفيه', clothing: 'ملابس', pharmacy: 'صيدلية', otherExp1: 'أخرى 1', otherExp2: 'أخرى 2', booksEdu: 'كتب', tuition: 'رسوم دراسية', otherEdu: 'تعليم آخر', movies: 'سينما', streaming: 'الترفيه والاشتراكات الرقمية', magazines: 'مجلات', atmFees: 'رسوم صراف', lateFees: 'غرامات', advisorFee: 'رسوم مستشار', otherFees: 'رسوم أخرى', donations: 'تبرعات', gifts: 'هدايا', healthIns: 'تأمين صحي', dentalIns: 'تأمين أسنان', doctor: 'طبيب', gym: 'نادي رياضي', lifeIns: 'تأمين حياة', haircut: 'حلاقة/صالون', laundry: 'مصبغة', spa: 'عناية شخصية', petFood: 'طعام حيوانات', petVet: 'بيطري', electronics: 'إلكترونيات', apps: 'تطبيقات', sporting: 'رياضة', hotel: 'فنادق', flights: 'طيران', travelActivities: 'أنشطة سفر'
+  daycare: 'حضانة', mobile: 'باقات الموبايل والبيانات', hobbies: 'الهوايات والترفيه', clothing: 'ملابس', pharmacy: 'صيدلية', otherExp1: 'أخرى 1', otherExp2: 'أخرى 2', booksEdu: 'كتب', tuition: 'رسوم دراسية', otherEdu: 'تعليم آخر', movies: 'سينما', magazines: 'مجلات', atmFees: 'رسوم صراف', lateFees: 'غرامات', advisorFee: 'رسوم مستشار', otherFees: 'رسوم أخرى', donations: 'تبرعات', gifts: 'هدايا', healthIns: 'تأمين صحي', dentalIns: 'تأمين أسنان', doctor: 'طبيب', gym: 'نادي رياضي', lifeIns: 'تأمين حياة', haircut: 'حلاقة/صالون', laundry: 'مصبغة', spa: 'عناية شخصية', petFood: 'طعام حيوانات', petVet: 'بيطري', electronics: 'إلكترونيات', apps: 'تطبيقات', sporting: 'رياضة', hotel: 'فنادق', flights: 'طيران', travelActivities: 'أنشطة سفر'
 };
 
 export default function AnnualTracker() {
@@ -86,6 +86,32 @@ export default function AnnualTracker() {
       }
     }
   };
+
+  useEffect(() => {
+    // Merge actual months consolidated fields to prevent data loss
+    let modified = false;
+    const newMonths = { ...state.months };
+    
+    Object.keys(newMonths).forEach(monthId => {
+      const mData = newMonths[monthId] || {};
+      if (mData.water > 0 || mData.internet > 0 || mData.streaming > 0) {
+        newMonths[monthId] = {
+          ...mData,
+          utilities: (Number(mData.utilities) || 0) + (Number(mData.water) || 0),
+          cable: (Number(mData.cable) || 0) + (Number(mData.internet) || 0) + (Number(mData.streaming) || 0),
+          water: 0,
+          internet: 0,
+          streaming: 0
+        };
+        modified = true;
+      }
+    });
+    
+    if (modified) {
+      setState(prev => ({ ...prev, months: newMonths }));
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     updateExerciseData('annualTracker', state);

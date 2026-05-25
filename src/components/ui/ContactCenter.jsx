@@ -130,7 +130,7 @@ export default function ContactCenter() {
     const totalIncome = Object.values(inc).reduce((s, v) => s + (Number(v) || 0), 0) + cSum('incJob') + cSum('incOther');
     
     const expArgs = financialData?.incomeStatement?.expenses || {};
-    const housing = (Number(expArgs.rent) || 0) + (Number(expArgs.mortgage) || 0) + (Number(expArgs.utilities) || 0) + (Number(expArgs.water) || 0) + (Number(expArgs.cable) || 0) + (Number(expArgs.homeIns) || 0) + (Number(expArgs.propTax) || 0) + (Number(expArgs.homeMaint) || 0) + (Number(expArgs.furniture) || 0) + cSum('expHousing');
+    const housing = (Number(expArgs.rent) || 0) + (Number(expArgs.mortgage) || 0) + (Number(expArgs.utilities) || 0) + (Number(expArgs.cable) || 0) + (Number(expArgs.homeIns) || 0) + (Number(expArgs.propTax) || 0) + (Number(expArgs.homeMaint) || 0) + (Number(expArgs.furniture) || 0) + cSum('expHousing');
     const food = (Number(expArgs.groceries) || 0) + (Number(expArgs.dining) || 0) + (Number(expArgs.coffee) || 0) + (Number(expArgs.otherFood) || 0) + cSum('expFood');
     const transport = (Number(expArgs.carIns) || 0) + (Number(expArgs.carMaint) || 0) + (Number(expArgs.carPmt) || 0) + (Number(expArgs.gas) || 0) + (Number(expArgs.parking) || 0) + (Number(expArgs.transit) || 0) + (Number(expArgs.transportOther) || 0) + cSum('expCar');
     const debtPay = (Number(expArgs.otherLoans) || 0) + (Number(expArgs.studentLoans) || 0) + (Number(expArgs.ccInterest) || 0) + (Number(expArgs.otherDebt) || 0);
