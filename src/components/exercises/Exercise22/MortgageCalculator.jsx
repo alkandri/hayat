@@ -112,7 +112,7 @@ export default function MortgageCalculator() {
         </div>
       </div>
 
-      <div className="glass-panel" style={{ padding: '2rem', borderRight: isEn ? 'none' : '3px solid var(--accent-blue)', borderLeft: isEn ? '3px solid var(--accent-blue)' : 'none' }}>
+      <div className="glass-panel accent-blue" style={{ padding: '2rem' }}>
         <h3 style={{ fontSize: '1.25rem', color: 'var(--text-primary)', marginBottom: '0.5rem', display: 'flex', gap: '8px', alignItems: 'center' }}>
           <Home size={24} /> <span>{isEn ? 'Exercise #22 — Mortgage Calculator' : 'تمرين #22 — حاسبة الرهن العقاري العملاقة'}</span>
         </h3>

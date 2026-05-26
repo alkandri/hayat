@@ -754,3 +754,46 @@ input[type="number"] {
     gap: 1.5rem;
   }
 }
+
+/* Premium Accent Indicators for Glass Panels */
+.glass-panel.accent-make,
+.glass-panel.accent-save,
+.glass-panel.accent-protect,
+.glass-panel.accent-gold,
+.glass-panel.accent-danger,
+.glass-panel.accent-blue,
+.glass-panel.accent-orange,
+.glass-panel.accent-green,
+.glass-panel.accent-secondary {
+  position: relative;
+  overflow: hidden;
+}
+
+.glass-panel[class*="accent-"]::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  inset-inline-start: 0;
+  transition: width 0.25s cubic-bezier(0.2, 0, 0, 1), opacity 0.25s ease;
+  opacity: 0.85;
+  z-index: 1;
+}
+
+.glass-panel.accent-make::before { background: var(--accent-make); }
+.glass-panel.accent-save::before { background: var(--accent-save); }
+.glass-panel.accent-protect::before { background: var(--accent-protect); }
+.glass-panel.accent-gold::before { background: var(--accent-gold); }
+.glass-panel.accent-danger::before { background: var(--danger); }
+.glass-panel.accent-blue::before { background: var(--accent-blue); }
+.glass-panel.accent-orange::before { background: var(--accent-orange); }
+.glass-panel.accent-green::before { background: var(--accent-green); }
+.glass-panel.accent-secondary::before { background: var(--text-secondary); }
+
+/* Premium hover micro-animation */
+.glass-panel[class*="accent-"]:hover::before {
+  width: 6px;
+  opacity: 1;
+}
+

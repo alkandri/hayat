@@ -1750,12 +1750,10 @@ export default function SelfAssessment() {
                       </div>
 
                       {/* Educational Insight in Review */}
-                      <div style={{ 
+                      <div className="glass-panel accent-gold" style={{ 
                         fontSize: '0.82rem', 
                         color: 'var(--text-secondary)', 
                         padding: '0.5rem 0.75rem',
-                        borderLeft: isEn ? '3px solid var(--accent-gold)' : 'none',
-                        borderRight: isEn ? 'none' : '3px solid var(--accent-gold)',
                         background: 'rgba(255, 255, 255, 0.01)',
                         marginTop: '0.25rem',
                         textAlign: isEn ? 'left' : 'right'

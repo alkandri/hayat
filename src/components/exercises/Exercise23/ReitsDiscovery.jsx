@@ -62,7 +62,7 @@ export default function ReitsDiscovery() {
            </h3>
            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1rem' }}>
              {reitETFs.map(bond => (
-               <div key={bond.symbol} className="glass-panel" style={{ padding: '1rem', borderLeft: isEn ? '4px solid var(--accent-green)' : 'none', borderRight: isEn ? 'none' : '4px solid var(--accent-green)', borderRadius: isEn ? '0 12px 12px 0' : '12px 0 0 12px', display: 'flex', alignItems: 'center', gap: '1rem' }}>
+               <div key={bond.symbol} className="glass-panel accent-green" style={{ padding: '1rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
                  <div style={{ background: 'var(--bg-primary)', padding: '0.5rem 1rem', borderRadius: '8px', fontWeight: 'bold', letterSpacing: '2px', color: 'var(--text-primary)' }}>
                    {bond.symbol}
                  </div>
@@ -111,7 +111,7 @@ export default function ReitsDiscovery() {
                            placeholder={isEn ? "Write your answer here..." : "اكتب إجابتك هنا..."}
                            value={answers[q.id]}
                            onChange={e => handleChange(q.id, e.target.value)}
-                           style={{ resize: 'vertical', borderLeft: isEn ? '2px solid var(--accent-green)' : 'none', borderRight: isEn ? 'none' : '2px solid var(--accent-green)' }}
+                           style={{ resize: 'vertical' }}
                          />
                       </div>
                    </div>

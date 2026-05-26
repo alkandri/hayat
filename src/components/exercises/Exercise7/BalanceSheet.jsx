@@ -265,8 +265,8 @@ export default function BalanceSheet() {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(350px, 1fr))', gap: '1.5rem' }}>
         
         {/* ASSETS */}
-        <div className="glass-panel" style={{ overflow: 'hidden' }}>
-          <div style={{ padding: '1rem 1.25rem', borderBottom: '1px solid var(--border)', borderRight: isEn ? 'none' : '3px solid var(--accent-protect)', borderLeft: isEn ? '3px solid var(--accent-protect)' : 'none', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div className="glass-panel accent-protect" style={{ overflow: 'hidden' }}>
+          <div style={{ padding: '1rem 1.25rem', borderBottom: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div style={{ fontFamily: 'var(--font-display)', fontSize: '1rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Package size={18} /> {isEn ? 'What You Own (Assets)' : 'ما تملكه (الأصول والممتلكات)'}</div>
             <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 'bold', color: 'var(--accent-protect)' }}>{formatCurrency(tA, '')}</div>
           </div>
@@ -374,8 +374,8 @@ export default function BalanceSheet() {
         </div>
 
         {/* LIABILITIES */}
-        <div className="glass-panel" style={{ overflow: 'hidden' }}>
-          <div style={{ padding: '1rem 1.25rem', borderBottom: '1px solid var(--border)', borderRight: isEn ? 'none' : '3px solid var(--danger)', borderLeft: isEn ? '3px solid var(--danger)' : 'none', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div className="glass-panel accent-danger" style={{ overflow: 'hidden' }}>
+          <div style={{ padding: '1rem 1.25rem', borderBottom: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div style={{ fontFamily: 'var(--font-display)', fontSize: '1rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '0.5rem' }}><CreditCard size={18} /> {isEn ? 'What You Owe (Liabilities)' : 'ما تدين به (الالتزامات)'}</div>
             <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 'bold', color: 'var(--danger)' }}>{formatCurrency(tL, '')}</div>
           </div>

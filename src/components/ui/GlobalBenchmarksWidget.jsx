@@ -37,11 +37,44 @@ export default function GlobalBenchmarksWidget({ savRate, houseRatio, debtRatio,
     if (val === null || val === undefined) return null;
     
     const { status, text, color, badgeBg, iconStatus } = evalFn(val);
-    const pctFill = Math.min(100, Math.max(0, (val / maxVal) * 100));
-    
-    // Ticks positions in percentage on the bar
-    const targetPos = (target / maxVal) * 100;
-    const limitPos = (limit / maxVal) * 100;
+    const pointerPos = Math.min(100, Math.max(0, (val / maxVal) * 100));
+
+    // Dynamic segments calculation with premium solid colors (emerald, amber, red, slate)
+    let segments = [];
+    const titleClean = title.trim();
+    const isLiquidity = titleClean === 'Current Liquidity Ratio' || titleClean === 'مؤشر السيولة السريعة';
+    const isPassiveCover = titleClean === 'Passive Income Cover' || titleClean === 'مؤشر حرية الدخل السلبي';
+
+    if (isLiquidity) {
+      // 0-10: Red, 10-15: Yellow, 15-25: Green, 25-40: Yellow (Cash Drag)
+      segments = [
+        { color: '#ef4444', width: (10 / maxVal) * 100 },
+        { color: '#f59e0b', width: ((15 - 10) / maxVal) * 100 },
+        { color: '#10b981', width: ((25 - 15) / maxVal) * 100 },
+        { color: '#f59e0b', width: ((maxVal - 25) / maxVal) * 100 }
+      ];
+    } else if (isPassiveCover) {
+      // 0-10: Gray/Muted, 10-100: Yellow, 100-120: Green
+      segments = [
+        { color: '#475569', width: (10 / maxVal) * 100 },
+        { color: '#f59e0b', width: ((100 - 10) / maxVal) * 100 },
+        { color: '#10b981', width: ((maxVal - 100) / maxVal) * 100 }
+      ];
+    } else if (isLowerBetter) {
+      // Lower is better (DTI, Housing)
+      segments = [
+        { color: '#10b981', width: (target / maxVal) * 100 },
+        { color: '#f59e0b', width: ((limit - target) / maxVal) * 100 },
+        { color: '#ef4444', width: ((maxVal - limit) / maxVal) * 100 }
+      ];
+    } else {
+      // Higher is better (Savings Rate, Emergency Fund)
+      segments = [
+        { color: '#ef4444', width: (limit / maxVal) * 100 },
+        { color: '#f59e0b', width: ((target - limit) / maxVal) * 100 },
+        { color: '#10b981', width: ((maxVal - target) / maxVal) * 100 }
+      ];
+    }
 
     const formattedValue = isMonths 
       ? (isEn ? `${formatNum(val, 1)} Months` : `${formatNum(val, 1)} أشهر`)
@@ -101,59 +134,81 @@ export default function GlobalBenchmarksWidget({ savRate, houseRatio, debtRatio,
           </div>
         </div>
 
-        {/* Progress Bar & Markers */}
-        <div style={{ position: 'relative', marginTop: '1.8rem', paddingBottom: '1.6rem' }}>
-          {/* Main Bar Track */}
-          <div style={{ height: '8px', background: 'rgba(255, 255, 255, 0.05)', borderRadius: '10px', overflow: 'hidden', border: '1px solid rgba(255, 255, 255, 0.02)' }}>
-            <div 
-              style={{ 
-                height: '100%', 
-                width: `${pctFill}%`, 
-                background: color, 
-                transition: 'width 1.5s cubic-bezier(0.4, 0, 0.2, 1)',
-                borderRadius: '10px'
-              }}
-            />
+        {/* Progress Bar & Markers - forced LTR for numerical direction correctness */}
+        <div style={{ position: 'relative', marginTop: '1rem', paddingBottom: '0.5rem', paddingTop: '0.5rem', direction: 'ltr' }}>
+          {/* Main Segmented Bar Track */}
+          <div style={{ height: '12px', background: 'rgba(255, 255, 255, 0.05)', borderRadius: '10px', display: 'flex', overflow: 'hidden', border: '1px solid rgba(255, 255, 255, 0.02)' }}>
+            {segments.map((seg, idx) => (
+              <div 
+                key={idx}
+                style={{ 
+                  height: '100%', 
+                  width: `${seg.width}%`, 
+                  background: seg.color
+                }}
+              />
+            ))}
           </div>
 
-          {/* Tick Marks & Labels */}
-          {/* Target marker - Positioned ABOVE the track to avoid overlap */}
+          {/* Pointer showing current value position */}
           <div 
             style={{ 
               position: 'absolute', 
-              [isEn ? 'left' : 'right']: `${targetPos}%`, 
-              bottom: '4px', 
-              transform: isEn ? 'translateX(-50%)' : 'translateX(50%)', 
-              display: 'flex', 
-              flexDirection: 'column-reverse', 
-              alignItems: 'center',
-              zIndex: 10
-            }}
-          >
-            <div style={{ width: '2px', height: '10px', background: 'var(--text-muted)' }} />
-            <span style={{ fontSize: '0.75rem', fontWeight: '500', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', marginBottom: '3px', whiteSpace: 'nowrap' }}>
-              {isEn ? `Target ${targetText}` : `المستهدف ${targetText}`}
-            </span>
-          </div>
-
-          {/* Limit marker - Positioned BELOW the track */}
-          <div 
-            style={{ 
-              position: 'absolute', 
-              [isEn ? 'left' : 'right']: `${limitPos}%`, 
-              top: '4px', 
-              transform: isEn ? 'translateX(-50%)' : 'translateX(50%)', 
+              left: `${pointerPos}%`, 
+              top: '50%', 
+              transform: 'translate(-50%, -50%)', 
               display: 'flex', 
               flexDirection: 'column', 
               alignItems: 'center',
               zIndex: 10
             }}
           >
-            <div style={{ width: '2px', height: '10px', background: 'var(--danger)' }} />
-            <span style={{ fontSize: '0.75rem', fontWeight: '500', color: 'var(--danger)', fontFamily: 'var(--font-mono)', marginTop: '3px', whiteSpace: 'nowrap' }}>
-              {isEn ? `Limit ${limitText}` : `الحد ${limitText}`}
-            </span>
+            {/* Premium vertical white capsule pointer with subtle outer boundary glow */}
+            <div 
+              style={{ 
+                width: '6px', 
+                height: '20px', 
+                background: '#ffffff', 
+                borderRadius: '99px', 
+                boxShadow: '0 2px 6px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.25)' 
+              }} 
+            />
           </div>
+        </div>
+
+        {/* Legend pills below the bar - forced LTR to align badge order with numbers */}
+        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', justifyContent: 'space-between', fontSize: '0.78rem', color: 'var(--text-secondary)', direction: 'ltr', marginBottom: '0.25rem' }}>
+          {(() => {
+            const limitBadge = (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '4px', background: 'rgba(239, 68, 68, 0.1)', color: '#ef4444', padding: '2px 8px', borderRadius: '4px', fontWeight: 'bold' }}>
+                <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#ef4444' }} />
+                <span>{isEn ? `Limit: ${limitText}` : `الحد: ${limitText}`}</span>
+              </div>
+            );
+
+            const targetBadge = (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '4px', background: 'rgba(16, 185, 129, 0.1)', color: '#10b981', padding: '2px 8px', borderRadius: '4px', fontWeight: 'bold' }}>
+                <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#10b981' }} />
+                <span>{isEn ? `Target: ${targetText}` : `المستهدف: ${targetText}`}</span>
+              </div>
+            );
+
+            if (target < limit) {
+              return (
+                <>
+                  {targetBadge}
+                  {limitBadge}
+                </>
+              );
+            } else {
+              return (
+                <>
+                  {limitBadge}
+                  {targetBadge}
+                </>
+              );
+            }
+          })()}
         </div>
 
         {/* Dynamic Evaluation Msg */}

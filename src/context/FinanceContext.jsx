@@ -271,8 +271,8 @@ export const getDemoData = (lang) => {
       {id: 2, name: isEn ? 'Car Loan' : 'أقساط السيارة', amount: 250, category: 'Debt', type: 'Fixed'},
       {id: 3, name: isEn ? 'Groceries' : 'مقاضي الجمعية والمنزل', amount: 200, category: 'Food', type: 'Variable'},
       {id: 4, name: isEn ? 'Dining & Coffee' : 'المطاعم والقهوة', amount: 150, category: 'Food', type: 'Variable'},
-      {id: 5, name: isEn ? 'Utilities & Internet' : 'الكهرباء والإنترنت', amount: 60, category: 'Utilities', type: 'Fixed'},
-      {id: 6, name: isEn ? 'Streaming Services' : 'اشتراكات ترفيهية', amount: 15, category: 'Entertainment', type: 'Fixed'},
+      {id: 5, name: isEn ? 'Core Utilities' : 'المرافق الأساسية', amount: 60, category: 'Utilities', type: 'Fixed'},
+      {id: 6, name: isEn ? 'Home Internet & Subscriptions' : 'الإنترنت المنزلي والاشتراكات', amount: 15, category: 'Entertainment', type: 'Fixed'},
       {id: 7, name: isEn ? 'Kids Activities' : 'ألعاب وأنشطة الأطفال', amount: 80, category: 'Childcare', type: 'Variable'},
       {id: 8, name: isEn ? 'Fuel & Car Maint.' : 'وقود وصيانة السيارة', amount: 40, category: 'Transportation', type: 'Variable'}
     ], totalIncome: 4000, totalExpenses: 1595 },

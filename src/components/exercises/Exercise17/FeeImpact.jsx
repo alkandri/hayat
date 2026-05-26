@@ -91,7 +91,7 @@ export default function FeeImpact() {
         </div>
       </div>
 
-      <div className="glass-panel" style={{ padding: '2rem', borderRight: isEn ? 'none' : '3px solid var(--danger)', borderLeft: isEn ? '3px solid var(--danger)' : 'none' }}>
+      <div className="glass-panel accent-danger" style={{ padding: '2rem' }}>
         <h3 style={{ fontSize: '1.25rem', color: 'var(--text-primary)', marginBottom: '0.5rem', display: 'flex', gap: '8px', alignItems: 'center' }}>
           <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Banknote size={24} /> {isEn ? 'Fee Impact Calculator' : 'آلة حساب أضرار الرسوم الخفية'}</span>
         </h3>
@@ -158,7 +158,7 @@ export default function FeeImpact() {
         </GrowthChart>
       </div>
 
-      <div className="glass-panel" style={{ padding: '2rem', borderRight: isEn ? 'none' : '3px solid var(--accent-save)', borderLeft: isEn ? '3px solid var(--accent-save)' : 'none' }}>
+      <div className="glass-panel accent-save" style={{ padding: '2rem' }}>
         <h3 style={{ fontSize: '1.1rem', color: 'var(--text-primary)', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}><CheckCircle2 size={20} /> {isEn ? 'Low-Fee ETF Reference Guide' : 'دليل صناديق المؤشرات المنخفضة الرسوم'}</h3>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem' }}>
           <GuideCard title="Vanguard" fee="0.04%" desc={isEn ? "S&P 500 index (VTI/VOO)" : "أشهر صندوق مؤشرات (VOO)"} color="var(--accent-save)" />

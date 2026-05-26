@@ -93,15 +93,7 @@ export default function MakeMoney() {
         </div>
 
         {/* T1 */}
-        <div className="glass-panel" style={{
-          padding: '1.5rem',
-          borderLeft: isEn ? '3px solid var(--accent-make)' : 'none',
-          borderRight: isEn ? 'none' : '3px solid var(--accent-make)',
-          borderTopLeftRadius: isEn ? 0 : 'var(--radius)',
-          borderBottomLeftRadius: isEn ? 0 : 'var(--radius)',
-          borderTopRightRadius: isEn ? 'var(--radius)' : 0,
-          borderBottomRightRadius: isEn ? 'var(--radius)' : 0
-        }}>
+        <div className="glass-panel accent-make" style={{ padding: '1.5rem' }}>
           <h4 style={{ fontSize: '1.1rem', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Coffee size={18} /> {isEn ? 'Example 1 — Daily Habit Savings' : 'المثال 1 — مدخرات العادات اليومية (قهوة، سجائر)'}</h4>
           <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '1.5rem' }}>{isEn ? 'How much will you save by eliminating one daily expense and investing it instead?' : 'كم ستوفر وتجني إذا تخليت عن عادة يومية واحدة واستثمرت قيمتها؟'}</div>
           
@@ -136,15 +128,7 @@ export default function MakeMoney() {
         </div>
 
         {/* T2 */}
-        <div className="glass-panel" style={{
-          padding: '1.5rem',
-          borderLeft: isEn ? '3px solid var(--accent-make)' : 'none',
-          borderRight: isEn ? 'none' : '3px solid var(--accent-make)',
-          borderTopLeftRadius: isEn ? 0 : 'var(--radius)',
-          borderBottomLeftRadius: isEn ? 0 : 'var(--radius)',
-          borderTopRightRadius: isEn ? 'var(--radius)' : 0,
-          borderBottomRightRadius: isEn ? 'var(--radius)' : 0
-        }}>
+        <div className="glass-panel accent-make" style={{ padding: '1.5rem' }}>
           <h4 style={{ fontSize: '1.1rem', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Car size={18} /> {isEn ? 'Example 2 — Opportunity Cost' : 'المثال 2 — التكلفة البديلة لمشترياتك'}</h4>
           <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '1.5rem' }}>{isEn ? 'What is that expensive purchase REALLY costing you if you invested the money instead?' : 'كم تكلفك مشترياتك حقاً لو استثمرت قيمتها بدلاً من الصرف؟'}</div>
           
@@ -173,15 +157,7 @@ export default function MakeMoney() {
 
         {/* T3 & T6 */}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
-          <div className="glass-panel" style={{
-            padding: '1.5rem',
-            borderLeft: isEn ? '3px solid var(--accent-make)' : 'none',
-            borderRight: isEn ? 'none' : '3px solid var(--accent-make)',
-            borderTopLeftRadius: isEn ? 0 : 'var(--radius)',
-            borderBottomLeftRadius: isEn ? 0 : 'var(--radius)',
-            borderTopRightRadius: isEn ? 'var(--radius)' : 0,
-            borderBottomRightRadius: isEn ? 'var(--radius)' : 0
-          }}>
+          <div className="glass-panel accent-make" style={{ padding: '1.5rem' }}>
             <h4 className="tooltip-container" style={{ fontSize: '1rem', marginBottom: '0.5rem', color: 'var(--text-primary)' }}>
               <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}><X size={16} /> {isEn ? 'The Rule of 72' : 'قاعدة الـ 72 لمضاعفة المال'} <Info size={14} /></span>
               <div className="tooltip-text">{isEn ? 'Rule of 72: A quick mathematical shortcut. Divide 72 by your expected annual return rate, and you get the approximate number of years it takes for your investment to double.' : 'قاعدة 72: اختصار رياضي لحساب سرعة مضاعفة المال. بقسمة الرقم 72 على نسبة الأرباح السنوية، ستحصل على عدد السنوات اللازمة ليتضاعف مبلغك الاستثماري مرتين.'}</div>
@@ -191,15 +167,7 @@ export default function MakeMoney() {
             <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.8rem', fontWeight: 'bold', color: 'var(--accent-make)', marginTop: '0.5rem' }}>{formatNum(t3Yrs, 1)} {isEn ? 'Years' : 'سنوات'}</div>
           </div>
           
-          <div className="glass-panel" style={{
-            padding: '1.5rem',
-            borderLeft: isEn ? '3px solid var(--accent-make)' : 'none',
-            borderRight: isEn ? 'none' : '3px solid var(--accent-make)',
-            borderTopLeftRadius: isEn ? 0 : 'var(--radius)',
-            borderBottomLeftRadius: isEn ? 0 : 'var(--radius)',
-            borderTopRightRadius: isEn ? 'var(--radius)' : 0,
-            borderBottomRightRadius: isEn ? 'var(--radius)' : 0
-          }}>
+          <div className="glass-panel accent-make" style={{ padding: '1.5rem' }}>
             <h4 style={{ fontSize: '1rem', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Home size={18} /> {isEn ? 'The True Cost of Renting' : 'الكلفة الحقيقية للإيجار'}</h4>
             <div style={{ marginBottom: '1rem', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{isEn ? 'Opportunity cost of throwing away rent over 30 years.' : 'قيمة الإيجار الضائعة كفرصة استثمار خلال 30 سنة.'}</div>
             <input type="number" min="0" value={t6Args.rent === 0 ? '' : t6Args.rent} onChange={e=>setT6Args({...t6Args, rent: Number(e.target.value)})} style={{ width:'100%', padding:'0.5rem', background:'var(--bg-input)', border:'1px solid var(--border)', borderRadius:'var(--radius-sm)', color:'var(--text-primary)' }}/>
@@ -382,14 +350,8 @@ export default function MakeMoney() {
       <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
         
         {/* FI TRACKER */}
-        <div className="glass-panel" style={{
+        <div className="glass-panel accent-save" style={{
           padding: '1.5rem',
-          borderLeft: isEn ? '3px solid var(--accent-save)' : 'none',
-          borderRight: isEn ? 'none' : '3px solid var(--accent-save)',
-          borderTopLeftRadius: isEn ? 0 : 'var(--radius)',
-          borderBottomLeftRadius: isEn ? 0 : 'var(--radius)',
-          borderTopRightRadius: isEn ? 'var(--radius)' : 0,
-          borderBottomRightRadius: isEn ? 'var(--radius)' : 0,
           background: 'linear-gradient(135deg, rgba(62,207,142,0.05), transparent)'
         }}>
           <h3 className="tooltip-container" style={{ fontSize: '1.2rem', marginBottom: '0.5rem', color: 'var(--text-primary)' }}>
@@ -661,15 +623,7 @@ export default function MakeMoney() {
     const pctLost = fvETF > 0 ? (lost / fvETF) * 100 : 0;
 
     return (
-      <div className="glass-panel" style={{
-        padding: '2rem',
-        borderLeft: isEn ? '3px solid var(--danger)' : 'none',
-        borderRight: isEn ? 'none' : '3px solid var(--danger)',
-        borderTopLeftRadius: isEn ? 0 : 'var(--radius)',
-        borderBottomLeftRadius: isEn ? 0 : 'var(--radius)',
-        borderTopRightRadius: isEn ? 'var(--radius)' : 0,
-        borderBottomRightRadius: isEn ? 'var(--radius)' : 0
-      }}>
+      <div className="glass-panel accent-danger" style={{ padding: '2rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
           <h3 style={{ fontSize: '1.2rem', color: 'var(--text-primary)', margin: 0, display: 'flex', alignItems: 'center', gap: '0.5rem' }}><AlertTriangle size={20} /> {isEn ? 'The Graveyard of Fees (Mutual Funds vs ETFs)' : 'مقبرة الرسوم (صناديق الاستثمار المشتركة ضد ETF)'}</h3>
           <button onClick={() => setExcelTip(isEn ? 'An extra 2% fee seems small today, but it will confiscate half your future wealth. Always invest in low-cost index funds (ETFs).' : 'رسوم 2% إضافية تبدو صغيرة اليوم، لكنها ستصادر نصف ثروتك المستقبلية. استثمر في صناديق المؤشرات المنخفضة التكلفة (ETFs).')} style={{ background: 'transparent', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center' }} title={isEn ? "Excel Tip" : "نصيحة الإكسل"} aria-label={isEn ? "Show tip" : "عرض النصيحة"}><Info size={20} className="text-accent-make" /></button>
@@ -718,15 +672,7 @@ export default function MakeMoney() {
     const intVar = totalVar - loan;
 
     return (
-      <div className="glass-panel" style={{
-        padding: '2rem',
-        borderLeft: isEn ? '3px solid var(--accent-make)' : 'none',
-        borderRight: isEn ? 'none' : '3px solid var(--accent-make)',
-        borderTopLeftRadius: isEn ? 0 : 'var(--radius)',
-        borderBottomLeftRadius: isEn ? 0 : 'var(--radius)',
-        borderTopRightRadius: isEn ? 'var(--radius)' : 0,
-        borderBottomRightRadius: isEn ? 'var(--radius)' : 0
-      }}>
+      <div className="glass-panel accent-make" style={{ padding: '2rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
           <h3 style={{ fontSize: '1.2rem', color: 'var(--text-primary)', margin: 0, display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Home size={20} /> {isEn ? 'Mortgage Calculator' : 'حاسبة الرهن العقاري وتكلفة الديون'}</h3>
           <button onClick={() => setExcelTip(isEn ? 'Never let the bank fool you with a low variable rate at first. Always stress-test the worst-case scenario and ensure your mortgage is under 30% of your income.' : 'لا تدع البنك يخدعك بالفائدة المتغيرة المنخفضة في البداية. احسب دائماً السيناريو الأسوأ وتأكد أن قسطك العقاري لا يتجاوز 30% من دخلك.')} style={{ background: 'transparent', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center' }} title={isEn ? "Excel Tip" : "نصيحة الإكسل"} aria-label={isEn ? "Show tip" : "عرض النصيحة"}><Info size={20} className="text-accent-make" /></button>
@@ -792,7 +738,7 @@ export default function MakeMoney() {
              </div>
 
              <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-               <div style={{ background: 'var(--bg-card)', borderRadius: 'var(--radius-sm)', padding: '1rem', border: '1px solid var(--border)', textAlign: 'center' }}>
+               <div className="glass-panel" style={{ padding: '1rem', textAlign: 'center' }}>
                   <div className="tooltip-container" style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
                     <span style={{ display: 'flex', alignItems: 'center', gap: '4px', justifyContent: 'center' }}>{isEn ? 'Nest Egg Needed (300× Rule)' : 'الثروة المستهدفة للتقاعد (قاعدة الـ 300)'} <Info size={14} /></span>
                     <div className="tooltip-text">{isEn ? 'Multiply your monthly retirement expenses by 300. This is the estimated total capital you need to retire safely.' : 'اضرب مصروفك الشهري الذي ترغب به في التقاعد بـ 300 لتحصل على رأس المال التقريبي الكافي لتعيش على عوائده.'}</div>
@@ -822,15 +768,7 @@ export default function MakeMoney() {
            </div>
         </div>
 
-        <div className="glass-panel" style={{
-          padding: '2rem',
-          borderLeft: isEn ? '3px solid var(--accent-protect)' : 'none',
-          borderRight: isEn ? 'none' : '3px solid var(--accent-protect)',
-          borderTopLeftRadius: isEn ? 0 : 'var(--radius)',
-          borderBottomLeftRadius: isEn ? 0 : 'var(--radius)',
-          borderTopRightRadius: isEn ? 'var(--radius)' : 0,
-          borderBottomRightRadius: isEn ? 'var(--radius)' : 0
-        }}>
+        <div className="glass-panel accent-protect" style={{ padding: '2rem' }}>
            <h4 className="tooltip-container" style={{ fontSize: '1.1rem', marginBottom: '1rem', color: 'var(--text-primary)' }}>
              <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><TrendingUp size={20} /> {isEn ? 'Portfolio Allocation (110 Minus Age)' : 'توزيع المحفظة (قاعدة 110 ناقص عمرك)'} <Info size={16} /></span>
              <div className="tooltip-text">{isEn ? 'A rule of thumb for asset allocation. 110 minus your age is the percentage of your portfolio you should keep in stocks, and the remainder in safer assets like bonds.' : 'معيار لتوزيع الأصول حسب المخاطرة العمرية. اطرح عمرك من 110، والنتيجة هي نسبة الأسهم (أعلى مخاطرة)، والباقي في الملاذات الآمنة (سندات).'}</div>

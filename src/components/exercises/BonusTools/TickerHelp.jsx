@@ -268,7 +268,7 @@ export default function TickerHelp() {
       </header>
 
       {/* 1. Header & Live Example Box */}
-      <div className="glass-panel" style={{ padding: '1.5rem', marginBottom: '2rem', borderLeft: isEn ? '4px solid var(--accent-gold)' : 'none', borderRight: !isEn ? '4px solid var(--accent-gold)' : 'none', background: 'linear-gradient(to right, rgba(236,201,75,0.05), transparent)' }}>
+      <div className="glass-panel accent-gold" style={{ padding: '1.5rem', marginBottom: '2rem', background: 'linear-gradient(to right, rgba(236,201,75,0.05), transparent)' }}>
         <h3 style={{ fontSize: '1.1rem', color: 'var(--text-primary)', marginBottom: '0.75rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
           <Sparkles size={18} color="var(--accent-gold)" />
           {isEn ? 'How the Search Formula Works' : '🌐 دليل ملحقات رموز البورصة الدولية'}

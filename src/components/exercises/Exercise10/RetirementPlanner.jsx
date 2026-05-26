@@ -89,7 +89,7 @@ export default function RetirementPlanner() {
         </div>
       </div>
 
-      <div className="glass-panel" style={{ padding: '2rem', borderRight: isEn ? 'none' : '3px solid var(--accent-make)', borderLeft: isEn ? '3px solid var(--accent-make)' : 'none' }}>
+      <div className="glass-panel accent-make" style={{ padding: '2rem' }}>
         <h3 style={{ fontSize: '1.25rem', color: 'var(--text-primary)', marginBottom: '0.5rem', display: 'flex', gap: '8px', alignItems: 'center' }}>
           <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Target size={24} /> {isEn ? 'Exercise #10 — How Much Do You Need to Retire?' : 'تمرين #10 — ما هو حجم الثروة (عش التقاعد) لتحقيق الهدف؟'}</span>
         </h3>
@@ -191,7 +191,7 @@ export default function RetirementPlanner() {
         </GrowthChart>
       </div>
 
-      <div className="glass-panel" style={{ padding: '2rem', borderRight: isEn ? 'none' : '3px solid var(--accent-protect)', borderLeft: isEn ? '3px solid var(--accent-protect)' : 'none' }}>
+      <div className="glass-panel accent-protect" style={{ padding: '2rem' }}>
         <h3 style={{ fontSize: '1.25rem', color: 'var(--text-primary)', marginBottom: '0.5rem', display: 'flex', gap: '8px', alignItems: 'center' }}>
           <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><PieChart size={24} /> {isEn ? 'Portfolio Allocation — 110 Minus Your Age Rule' : 'توزيع الأصول — خطة استراتيجية (110 - عمرك)'}</span>
         </h3>

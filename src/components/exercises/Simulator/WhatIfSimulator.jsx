@@ -337,21 +337,21 @@ export default function WhatIfSimulator() {
              gap: '1.5rem'
            }}>
              {/* Baseline NW */}
-             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem', alignItems: 'flex-start' }}>
                <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
                  {isEn ? 'Baseline Net Worth (10 Yrs)' : 'صافي الثروة المتوقع (١٠ سنوات)'}
                </span>
-               <span style={{ fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--text-secondary)' }}>
+               <span style={{ fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--text-secondary)', direction: 'ltr', display: 'inline-block', whiteSpace: 'nowrap' }}>
                  {fmtC(baselineNW)}
                </span>
              </div>
 
              {/* Simulated NW */}
-             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem', alignItems: 'flex-start' }}>
                <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
                  {isEn ? 'Simulated Net Worth (10 Yrs)' : 'صافي الثروة بالسيناريو (١٠ سنوات)'}
                </span>
-               <span style={{ fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--text-primary)' }}>
+               <span style={{ fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--text-primary)', direction: 'ltr', display: 'inline-block', whiteSpace: 'nowrap' }}>
                  {fmtC(simulatedNW)}
                </span>
              </div>
@@ -364,19 +364,38 @@ export default function WhatIfSimulator() {
                padding: '0.75rem 1rem',
                borderRadius: '8px',
                background: netImpactBg,
-               border: `1px solid ${nwImpact !== 0 ? netImpactColor : 'var(--border)'}`
+               border: `1px solid ${nwImpact !== 0 ? netImpactColor : 'var(--border)'}`,
+               alignItems: 'flex-start'
              }}>
                <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
                  {isEn ? 'Net Wealth Impact' : 'الأثر على الثروة'}
                </span>
-               <span style={{ fontSize: '1.4rem', fontWeight: 'bold', color: netImpactColor, display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-                 {nwImpact > 0 ? '+' : ''}{fmtC(nwImpact)}
-                 {baselineNW !== 0 && (
-                   <span style={{ fontSize: '0.9rem', fontWeight: 'normal', opacity: 0.85 }}>
-                     ({nwImpact > 0 ? '+' : ''}{nwImpactPercent.toFixed(1)}%)
-                   </span>
-                 )}
-               </span>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', alignItems: 'flex-start', marginTop: '0.25rem' }}>
+                  {/* Currency value - forced LTR to prevent sign jumping in RTL */}
+                  <span style={{ fontSize: '1.4rem', fontWeight: '900', color: netImpactColor, direction: 'ltr', display: 'inline-block', whiteSpace: 'nowrap' }}>
+                    {nwImpact > 0 ? '+' : ''}{fmtC(nwImpact)}
+                  </span>
+                  
+                  {/* Percentage change badge */}
+                  {baselineNW !== 0 && nwImpact !== 0 && (
+                    <div style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '4px',
+                      padding: '0.25rem 0.5rem',
+                      borderRadius: '6px',
+                      fontSize: '0.75rem',
+                      fontWeight: 'bold',
+                      color: '#ffffff',
+                      backgroundColor: netImpactColor,
+                      boxShadow: `0 2px 6px ${netImpactColor}20`,
+                      direction: 'ltr'
+                    }}>
+                      <span>{nwImpact > 0 ? '▲' : '▼'}</span>
+                      <span>{Math.abs(nwImpactPercent).toFixed(1)}%</span>
+                    </div>
+                  )}
+                </div>
              </div>
            </div>
 

@@ -710,7 +710,7 @@ export default function StockValuations() {
                       const isLoading = loadingStocks[stock.id];
 
                       return (
-                        <div key={stock.id} className="glass-panel hover-glow" style={{ padding: '1.5rem', borderLeft: isEn ? '4px solid var(--accent-green)' : 'none', borderRight: isEn ? 'none' : '4px solid var(--accent-green)', borderRadius: isEn ? '0 12px 12px 0' : '12px 0 0 12px', position: 'relative', display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+                        <div key={stock.id} className="glass-panel hover-glow accent-green" style={{ padding: '1.5rem', position: 'relative', display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
                            {state.valueStocks.length > 1 && (
                              <button aria-label={isEn ? "Remove stock" : "حذف السهم"} onClick={() => handleRemoveStock('valueStocks', stock.id)} style={{ position: 'absolute', top: '12px', left: isEn ? 'auto' : '12px', right: isEn ? '12px' : 'auto', background: 'transparent', border: 'none', color: 'var(--accent-red)', cursor: 'pointer', fontSize: '1.2rem', transition: 'transform 0.2s' }} onMouseEnter={e => e.target.style.transform = 'scale(1.2)'} onMouseLeave={e => e.target.style.transform = 'scale(1)'}>×</button>
                            )}
@@ -903,7 +903,7 @@ export default function StockValuations() {
                       const isLoading = loadingStocks[stock.id];
 
                       return (
-                        <div key={stock.id} className="glass-panel hover-glow" style={{ padding: '1.5rem', borderLeft: isEn ? '4px solid var(--accent-blue)' : 'none', borderRight: isEn ? 'none' : '4px solid var(--accent-blue)', borderRadius: isEn ? '0 12px 12px 0' : '12px 0 0 12px', position: 'relative', display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+                        <div key={stock.id} className="glass-panel hover-glow accent-blue" style={{ padding: '1.5rem', position: 'relative', display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
                            {state.growthStocks.length > 1 && (
                              <button aria-label={isEn ? "Remove stock" : "حذف السهم"} onClick={() => handleRemoveStock('growthStocks', stock.id)} style={{ position: 'absolute', top: '12px', left: isEn ? 'auto' : '12px', right: isEn ? '12px' : 'auto', background: 'transparent', border: 'none', color: 'var(--accent-red)', cursor: 'pointer', fontSize: '1.2rem', transition: 'transform 0.2s' }} onMouseEnter={e => e.target.style.transform = 'scale(1.2)'} onMouseLeave={e => e.target.style.transform = 'scale(1)'}>×</button>
                            )}
