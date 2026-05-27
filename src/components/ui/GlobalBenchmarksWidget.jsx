@@ -35,69 +35,132 @@ export default function GlobalBenchmarksWidget({ savRate, houseRatio, debtRatio,
     isMonths = false
   }) => {
     if (val === null || val === undefined) return null;
-    
+
+    const isAr = !isEn;
     const { status, text, color, badgeBg, iconStatus } = evalFn(val);
     const pointerPos = Math.min(100, Math.max(0, (val / maxVal) * 100));
 
-    // Dynamic segments calculation with premium solid colors (emerald, amber, red, slate)
+    // Premium Color Palette
+    const colorRisk = '#d31510';    // Red
+    const colorSevere = '#e59f00';  // Orange/Amber
+    const colorPrime = '#00a325';   // Green
+    const colorUltimate = '#004b87';// Blue
+    const colorElite = '#7e0095';   // Purple
+
+    // 5 Unified Segments
     let segments = [];
+    let boundaries = [];
+
     const titleClean = title.trim();
     const isLiquidity = titleClean === 'Current Liquidity Ratio' || titleClean === 'مؤشر السيولة السريعة';
     const isPassiveCover = titleClean === 'Passive Income Cover' || titleClean === 'مؤشر حرية الدخل السلبي';
+    const isEmergency = titleClean === 'Emergency Fund Coverage' || titleClean === 'مؤشر صندوق الطوارئ';
+    const isInvest = titleClean === 'Investment Rate' || titleClean === 'مؤشر كفاءة الاستثمار';
+    const isSavings = titleClean === 'Savings Rate' || titleClean === 'معدل الادخار';
 
-    if (isLiquidity) {
-      // 0-10: Red, 10-15: Yellow, 15-25: Green, 25-40: Yellow (Cash Drag)
+    if (isEmergency) {
+      boundaries = [0, 1, 3, 6, 9, 12];
       segments = [
-        { color: '#ef4444', width: (10 / maxVal) * 100 },
-        { color: '#f59e0b', width: ((15 - 10) / maxVal) * 100 },
-        { color: '#10b981', width: ((25 - 15) / maxVal) * 100 },
-        { color: '#f59e0b', width: ((maxVal - 25) / maxVal) * 100 }
+        { width: (1 / 12) * 100, color: colorRisk },
+        { width: (2 / 12) * 100, color: colorSevere },
+        { width: (3 / 12) * 100, color: colorPrime },
+        { width: (3 / 12) * 100, color: colorUltimate },
+        { width: (3 / 12) * 100, color: colorElite }
+      ];
+    } else if (isLiquidity) {
+      boundaries = [0, 5, 10, 15, 25, 40];
+      segments = [
+        { width: (5 / 40) * 100, color: colorRisk },
+        { width: (5 / 40) * 100, color: colorSevere },
+        { width: (5 / 40) * 100, color: colorPrime },
+        { width: (10 / 40) * 100, color: colorUltimate },
+        { width: (15 / 40) * 100, color: colorElite }
+      ];
+    } else if (isInvest) {
+      boundaries = [0, 25, 50, 70, 85, 100];
+      segments = [
+        { width: (25 / 100) * 100, color: colorRisk },
+        { width: (25 / 100) * 100, color: colorSevere },
+        { width: (20 / 100) * 100, color: colorPrime },
+        { width: (15 / 100) * 100, color: colorUltimate },
+        { width: (15 / 100) * 100, color: colorElite }
       ];
     } else if (isPassiveCover) {
-      // 0-10: Gray/Muted, 10-100: Yellow, 100-120: Green
+      boundaries = [0, 10, 30, 50, 100, 120];
       segments = [
-        { color: '#475569', width: (10 / maxVal) * 100 },
-        { color: '#f59e0b', width: ((100 - 10) / maxVal) * 100 },
-        { color: '#10b981', width: ((maxVal - 100) / maxVal) * 100 }
+        { width: (10 / 120) * 100, color: colorRisk },
+        { width: (20 / 120) * 100, color: colorSevere },
+        { width: (20 / 120) * 100, color: colorPrime },
+        { width: (50 / 120) * 100, color: colorUltimate },
+        { width: (20 / 120) * 100, color: colorElite }
+      ];
+    } else if (isSavings) {
+      boundaries = [0, 10, 15, 20, 30, 60];
+      segments = [
+        { width: (10 / 60) * 100, color: colorRisk },
+        { width: (5 / 60) * 100, color: colorSevere },
+        { width: (5 / 60) * 100, color: colorPrime },
+        { width: (10 / 60) * 100, color: colorUltimate },
+        { width: (30 / 60) * 100, color: colorElite }
       ];
     } else if (isLowerBetter) {
-      // Lower is better (DTI, Housing)
-      segments = [
-        { color: '#10b981', width: (target / maxVal) * 100 },
-        { color: '#f59e0b', width: ((limit - target) / maxVal) * 100 },
-        { color: '#ef4444', width: ((maxVal - limit) / maxVal) * 100 }
-      ];
+      // Lower is better (DTI, Housing Burden, Debt Drain)
+      // Boundaries and ranges are same, but segment colors are reversed: Elite (Purple) -> Risk (Red)
+      if (titleClean === 'Total Debt-to-Income (DTI)' || titleClean === 'إجمالي التزامات الدخل الشامل (DTI)' || titleClean === 'عبء السكن' || titleClean === 'Housing Burden') {
+        boundaries = [0, 20, 28, 35, 45, 60];
+        segments = [
+          { width: (20 / 60) * 100, color: colorElite },
+          { width: (8 / 60) * 100, color: colorUltimate },
+          { width: (7 / 60) * 100, color: colorPrime },
+          { width: (10 / 60) * 100, color: colorSevere },
+          { width: (15 / 60) * 100, color: colorRisk }
+        ];
+      } else {
+        // Debt Drain (max 40)
+        boundaries = [0, 5, 10, 15, 25, 40];
+        segments = [
+          { width: (5 / 40) * 100, color: colorElite },
+          { width: (5 / 40) * 100, color: colorUltimate },
+          { width: (5 / 40) * 100, color: colorPrime },
+          { width: (10 / 40) * 100, color: colorSevere },
+          { width: (15 / 40) * 100, color: colorRisk }
+        ];
+      }
     } else {
-      // Higher is better (Savings Rate, Emergency Fund)
+      // General Higher is Better
+      boundaries = [0, 20, 40, 60, 80, 100];
       segments = [
-        { color: '#ef4444', width: (limit / maxVal) * 100 },
-        { color: '#f59e0b', width: ((target - limit) / maxVal) * 100 },
-        { color: '#10b981', width: ((maxVal - target) / maxVal) * 100 }
+        { width: 20, color: colorRisk },
+        { width: 20, color: colorSevere },
+        { width: 20, color: colorPrime },
+        { width: 20, color: colorUltimate },
+        { width: 20, color: colorElite }
       ];
     }
 
-    const formattedValue = isMonths 
-      ? (isEn ? `${formatNum(val, 1)} Months` : `${formatNum(val, 1)} أشهر`)
+    // Language Direction Mirroring
+    // If Arabic (RTL), reverse the segment colors and boundary ticks visually
+    const displaySegments = isAr ? [...segments].reverse() : segments;
+    const displayBoundaries = isAr ? [...boundaries].reverse() : boundaries;
+
+    const formattedValue = isMonths
+      ? (isEn ? `${formatNum(val, 1)} Mo` : `${formatNum(val, 1)} شهر`)
       : formatPct(val);
 
-    const targetText = isMonths 
-      ? (isEn ? `${target} mo` : `${target} أشهر`)
-      : `${target}%`;
-
-    const limitText = isMonths 
-      ? (isEn ? `${limit} mo` : `${limit} أشهر`)
-      : `${limit}%`;
+    const maxValText = isMonths
+      ? (isEn ? `${maxVal} Mo` : `${maxVal} شهر`)
+      : `${maxVal}%`;
 
     return (
-      <div 
-        style={{ 
-          background: 'var(--bg-card)', 
-          border: '1px solid var(--border)', 
-          borderRadius: 'var(--radius)', 
-          padding: '1.25rem',
+      <div
+        style={{
+          background: 'var(--bg-card)',
+          border: '1px solid var(--border)',
+          borderRadius: 'var(--radius)',
+          padding: '1.5rem',
           display: 'flex',
           flexDirection: 'column',
-          gap: '0.75rem',
+          gap: '1rem',
           boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
           position: 'relative',
           transition: 'transform 0.2s ease'
@@ -109,23 +172,45 @@ export default function GlobalBenchmarksWidget({ savRate, houseRatio, debtRatio,
             <div style={{ color: color, display: 'flex' }}>{icon}</div>
             <span style={{ fontWeight: 'bold', fontSize: '1rem', color: 'var(--text-primary)' }}>{title}</span>
           </div>
-          
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexDirection: isEn ? 'row' : 'row-reverse' }}>
-            <span style={{ fontSize: '1.3rem', fontWeight: 800, fontFamily: 'var(--font-mono)', color: color, direction: 'ltr' }}>
-              {formattedValue}
-            </span>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexDirection: isEn ? 'row' : 'row-reverse' }}>
             <span 
               style={{ 
-                fontSize: '0.8rem', 
-                fontWeight: 'bold', 
-                background: badgeBg, 
+                fontSize: '1rem', 
+                fontWeight: 800, 
+                fontFamily: 'var(--font-mono)', 
                 color: color, 
-                padding: '0.25rem 0.6rem', 
-                borderRadius: '100px', 
-                display: 'flex', 
-                alignItems: 'center', 
+                display: 'flex',
+                alignItems: 'center',
                 gap: '0.25rem',
-                flexDirection: isEn ? 'row' : 'row-reverse' 
+                flexDirection: 'row'
+              }}
+            >
+              {isMonths ? (
+                <>
+                  <span dir="ltr">{formatNum(val, 1)} / {maxVal}</span>
+                  <span style={{ fontSize: '0.9rem', fontWeight: 'bold', marginLeft: isEn ? '2px' : '0', marginRight: isEn ? '0' : '2px' }}>
+                    {isEn ? 'Mo' : 'شهر'}
+                  </span>
+                </>
+              ) : (
+                <span dir="ltr">{formatPct(val)} / {maxVal}%</span>
+              )}
+            </span>
+            <span
+              style={{
+                fontSize: '0.8rem',
+                fontWeight: '900',
+                textTransform: 'uppercase',
+                letterSpacing: '0.05em',
+                background: badgeBg,
+                color: color,
+                padding: '0.25rem 0.6rem',
+                borderRadius: '4px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.25rem',
+                flexDirection: isEn ? 'row' : 'row-reverse'
               }}
             >
               {iconStatus}
@@ -134,81 +219,129 @@ export default function GlobalBenchmarksWidget({ savRate, houseRatio, debtRatio,
           </div>
         </div>
 
-        {/* Progress Bar & Markers - forced LTR for numerical direction correctness */}
-        <div style={{ position: 'relative', marginTop: '1rem', paddingBottom: '0.5rem', paddingTop: '0.5rem', direction: 'ltr' }}>
-          {/* Main Segmented Bar Track */}
-          <div style={{ height: '12px', background: 'rgba(255, 255, 255, 0.05)', borderRadius: '10px', display: 'flex', overflow: 'hidden', border: '1px solid rgba(255, 255, 255, 0.02)' }}>
-            {segments.map((seg, idx) => (
-              <div 
+        {/* Thicker segmented bar and custom pointer track */}
+        <div style={{ position: 'relative', marginTop: '2.25rem', marginBottom: '1.75rem', direction: 'ltr' }}>
+          {/* Main Segmented Bar Track - Thicker (24px) */}
+          <div style={{ height: '24px', background: 'rgba(255, 255, 255, 0.05)', borderRadius: '12px', display: 'flex', overflow: 'hidden', gap: '2px', border: '1px solid rgba(255, 255, 255, 0.02)' }}>
+            {displaySegments.map((seg, idx) => (
+              <div
                 key={idx}
-                style={{ 
-                  height: '100%', 
-                  width: `${seg.width}%`, 
-                  background: seg.color
+                style={{
+                  height: '100%',
+                  width: `${seg.width}%`,
+                  background: seg.color,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: '#ffffff',
+                  fontSize: '0.7rem',
+                  fontWeight: 'bold',
+                  textShadow: '0 1px 2px rgba(0,0,0,0.5)'
                 }}
-              />
+              >
+                {seg.width > 7 && `${Math.round(seg.width)}%`}
+              </div>
             ))}
           </div>
 
-          {/* Pointer showing current value position */}
-          <div 
-            style={{ 
-              position: 'absolute', 
-              left: `${pointerPos}%`, 
-              top: '50%', 
-              transform: 'translate(-50%, -50%)', 
-              display: 'flex', 
-              flexDirection: 'column', 
-              alignItems: 'center',
-              zIndex: 10
+          {/* Vertical dashed line pointer pointing to current value */}
+          <div
+            style={{
+              position: 'absolute',
+              left: isAr ? 'auto' : `${pointerPos}%`,
+              right: isAr ? `${pointerPos}%` : 'auto',
+              top: '-12px',
+              height: '36px',
+              width: '2px',
+              borderLeft: `2px dashed ${color}`,
+              zIndex: 10,
+              pointerEvents: 'none',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center'
             }}
           >
-            {/* Premium vertical white capsule pointer with subtle outer boundary glow */}
-            <div 
-              style={{ 
-                width: '6px', 
-                height: '20px', 
-                background: '#ffffff', 
-                borderRadius: '99px', 
-                boxShadow: '0 2px 6px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.25)' 
-              }} 
-            />
+            {/* Small circle pinpoint on the line, centered vertically in the 24px bar */}
+            <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: color, border: '2px solid #fff', marginTop: '20px', transform: 'translateX(-50%)' }} />
+          </div>
+
+          {/* Current Value shown in a premium badge above the bar, perfectly aligned without overflow */}
+          <span
+            style={{
+              position: 'absolute',
+              top: '-36px',
+              left: isAr ? 'auto' : `${pointerPos}%`,
+              right: isAr ? `${pointerPos}%` : 'auto',
+              transform: isAr ? `translateX(${pointerPos}%)` : `translateX(-${pointerPos}%)`,
+              fontSize: '0.85rem',
+              fontWeight: '800',
+              color: color,
+              fontFamily: 'var(--font-mono)',
+              whiteSpace: 'nowrap',
+              background: 'var(--bg-card)',
+              border: `1.5px solid ${color}`,
+              padding: '2px 8px',
+              borderRadius: '12px',
+              boxShadow: '0 2px 6px rgba(0,0,0,0.15)',
+              zIndex: 12
+            }}
+          >
+            {formattedValue}
+          </span>
+
+          {/* Boundary Tick Labels below the bar */}
+          <div style={{ position: 'absolute', left: 0, right: 0, top: '28px', height: '14px', pointerEvents: 'none' }}>
+            {displayBoundaries.map((bVal, idx) => {
+              // Position along the bar (0 to 100)
+              const rawPos = (bVal / maxVal) * 100;
+              const pos = isAr ? 100 - rawPos : rawPos;
+
+              let transform = 'translateX(-50%)';
+              if (pos === 0) transform = 'translateX(0)';
+              if (pos === 100) transform = 'translateX(-100%)';
+
+              return (
+                <span
+                  key={idx}
+                  style={{
+                    position: 'absolute',
+                    left: `${pos}%`,
+                    transform: transform,
+                    fontSize: '0.72rem',
+                    color: 'var(--text-muted)',
+                    fontWeight: 'bold',
+                    fontFamily: 'var(--font-mono)'
+                  }}
+                >
+                  {bVal}
+                </span>
+              );
+            })}
           </div>
         </div>
 
-        {/* Legend pills below the bar - forced LTR to align badge order with numbers */}
-        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', justifyContent: 'space-between', fontSize: '0.78rem', color: 'var(--text-secondary)', direction: 'ltr', marginBottom: '0.25rem' }}>
-          {(() => {
-            const limitBadge = (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '4px', background: 'rgba(239, 68, 68, 0.1)', color: '#ef4444', padding: '2px 8px', borderRadius: '4px', fontWeight: 'bold' }}>
-                <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#ef4444' }} />
-                <span>{isEn ? `Limit: ${limitText}` : `الحد: ${limitText}`}</span>
-              </div>
-            );
-
-            const targetBadge = (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '4px', background: 'rgba(16, 185, 129, 0.1)', color: '#10b981', padding: '2px 8px', borderRadius: '4px', fontWeight: 'bold' }}>
-                <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#10b981' }} />
-                <span>{isEn ? `Target: ${targetText}` : `المستهدف: ${targetText}`}</span>
-              </div>
-            );
-
-            if (target < limit) {
-              return (
-                <>
-                  {targetBadge}
-                  {limitBadge}
-                </>
-              );
-            } else {
-              return (
-                <>
-                  {limitBadge}
-                  {targetBadge}
-                </>
-              );
-            }
-          })()}
+        {/* Legend dots */}
+        <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', justifyContent: 'center', fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '0.25rem', flexDirection: isEn ? 'row' : 'row-reverse' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+            <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: colorRisk }} />
+            <span>{isEn ? 'Risk' : 'خطر'}</span>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+            <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: colorSevere }} />
+            <span>{isEn ? 'Severe' : 'حرج'}</span>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+            <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: colorPrime }} />
+            <span>{isEn ? 'Prime' : 'جيد'}</span>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+            <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: colorUltimate }} />
+            <span>{isEn ? 'Ultimate' : 'فائق'}</span>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+            <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: colorElite }} />
+            <span>{isEn ? 'Elite' : 'نخبة'}</span>
+          </div>
         </div>
 
         {/* Dynamic Evaluation Msg */}
@@ -220,37 +353,57 @@ export default function GlobalBenchmarksWidget({ savRate, houseRatio, debtRatio,
     );
   };
 
-  // Evaluation Rules
+  // Evaluation Rules - 5 Tier Scale Mapping
   const evalEmergencyFund = (val) => {
-    if (val >= 6) {
+    if (val >= 9) {
       return {
-        status: isEn ? 'Excellent' : 'أمان ممتاز',
+        status: isEn ? 'ELITE' : 'نخبة',
         iconStatus: <CheckCircle2 size={12} />,
-        color: 'var(--save)',
-        badgeBg: 'rgba(16, 185, 129, 0.1)',
+        color: '#7e0095',
+        badgeBg: 'rgba(126, 0, 149, 0.1)',
         text: isEn 
-          ? `Very strong indicator. Your emergency fund coverage exceeds 6 months of fixed expenses, giving you high financial security and protection from unexpected shocks.`
-          : `مؤشر قوي جداً. تغطية صندوق الطوارئ لديك تتجاوز 6 أشهر من المصاريف الثابتة، مما يمنحك أماناً مالياً عالياً ويحميك من الصدمات المفاجئة.`
+          ? `Exceptional safety. Your emergency fund covers 9+ months of fixed expenses, placing you in the elite financial security tier.`
+          : `أمان مالي استثنائي. يتجاوز صندوق الطوارئ لديك 9 أشهر من المصاريف، مما يمنحك استقراراً مالياً فائق القوة.`
+      };
+    } else if (val >= 6) {
+      return {
+        status: isEn ? 'ULTIMATE' : 'فائق',
+        iconStatus: <CheckCircle2 size={12} />,
+        color: '#004b87',
+        badgeBg: 'rgba(0, 75, 135, 0.1)',
+        text: isEn 
+          ? `Very strong coverage. Your emergency fund coverage exceeds 6 months of expenses, giving you high financial security.`
+          : `تغطية قوية جداً. يتجاوز صندوق الطوارئ 6 أشهر من المصاريف الثابتة، مما يمنحك أماناً مالياً ممتازاً.`
       };
     } else if (val >= 3) {
       return {
-        status: isEn ? 'Acceptable' : 'أمان مقبول',
-        iconStatus: <AlertTriangle size={12} />,
-        color: 'var(--accent-gold)',
-        badgeBg: 'rgba(230, 157, 0, 0.1)',
+        status: isEn ? 'PRIME' : 'جيد',
+        iconStatus: <CheckCircle2 size={12} />,
+        color: '#00a325',
+        badgeBg: 'rgba(0, 163, 37, 0.1)',
         text: isEn
-          ? `Moderate performance. Emergency fund covers the minimum global limit (3 months) but hasn't reached the target (6 months). We recommend increasing liquid savings for extra security.`
-          : `أداء معتدل. صندوق الطوارئ يغطي الحد العالمي الأدنى (3 أشهر)، لكنه لم يصل بعد للمستهدف (6 أشهر). يفضل زيادة المدخرات السائلة لزيادة الأمان.`
+          ? `Healthy buffer. Emergency fund covers the minimum limit (3 months) but hasn't reached the target (6 months). Try to save more.`
+          : `احتياطي جيد. يغطي صندوق الطوارئ الحد الأدنى (3 أشهر) لكنه لم يصل للمستهدف (6 أشهر). يفضل زيادته للأمان.`
+      };
+    } else if (val >= 1) {
+      return {
+        status: isEn ? 'SEVERE' : 'حرج',
+        iconStatus: <AlertTriangle size={12} />,
+        color: '#e59f00',
+        badgeBg: 'rgba(229, 159, 0, 0.1)',
+        text: isEn
+          ? `Critical buffer. Emergency fund covers only 1 to 3 months of expenses. You are vulnerable to sudden shocks.`
+          : `احتياطي حرج. صندوق الطوارئ يغطي من شهر إلى 3 أشهر فقط. أنت عرضة للصدمات والالتزامات الطارئة.`
       };
     } else {
       return {
-        status: isEn ? 'Critical Risk' : 'خطر مرتفع',
+        status: isEn ? 'RISK' : 'خطر',
         iconStatus: <AlertCircle size={12} />,
-        color: 'var(--danger)',
-        badgeBg: 'rgba(239, 68, 68, 0.1)',
+        color: '#d31510',
+        badgeBg: 'rgba(211, 21, 16, 0.1)',
         text: isEn
-          ? `Weak and risky indicator. Emergency fund covers less than 3 months of expenses; you need to build a financial safety buffer urgently to avoid debt during emergencies.`
-          : `مؤشر ضعيف ويشكل خطورة. صندوق الطوارئ يغطي أقل من 3 أشهر من مصاريفك؛ تحتاج إلى بناء وسادة أمان مالي بشكل طارئ لتجنب الديون في الأزمات.`
+          ? `Extremely weak safety. Emergency fund covers less than 1 month of expenses; build a buffer urgently to avoid debt.`
+          : `مؤشر خطر للغاية. صندوق الطوارئ يغطي أقل من شهر واحد من مصاريفك؛ تحتاج لبناء وسادة أمان مالي بشكل عاجل لتجنب الديون.`
       };
     }
   };
@@ -258,10 +411,10 @@ export default function GlobalBenchmarksWidget({ savRate, houseRatio, debtRatio,
   const evalLiquidityRatio = (val) => {
     if (netWorth <= 0) {
       return {
-        status: isEn ? 'Negative Wealth' : 'ثروة سالبة',
+        status: isEn ? 'RISK' : 'خطر ثروة',
         iconStatus: <AlertCircle size={12} />,
-        color: 'var(--danger)',
-        badgeBg: 'rgba(239, 68, 68, 0.1)',
+        color: '#d31510',
+        badgeBg: 'rgba(211, 21, 16, 0.1)',
         text: isEn
           ? `Net worth is negative or zero. Focus on reducing debt and liabilities to start building actual net worth.`
           : `صافي ثروتك بالسالب أو صفر حالياً. ركز على التخلص من الالتزامات لبدء بناء ثروة حقيقية.`
@@ -269,77 +422,107 @@ export default function GlobalBenchmarksWidget({ savRate, houseRatio, debtRatio,
     }
     if (val >= 15 && val <= 25) {
       return {
-        status: isEn ? 'Balanced' : 'سيولة متزنة',
+        status: isEn ? 'ELITE' : 'نخبة',
         iconStatus: <CheckCircle2 size={12} />,
-        color: 'var(--save)',
-        badgeBg: 'rgba(16, 185, 129, 0.1)',
+        color: '#7e0095',
+        badgeBg: 'rgba(126, 0, 149, 0.1)',
         text: isEn
-          ? `Optimal ratio. Your liquid assets represent between 15% and 20% of your net worth, achieving an excellent balance between safety/liquidity and investing the rest for returns.`
-          : `نسبة مثالية. أصولك السائلة تمثل بين 15% إلى 20% من ثروتك، مما يحقق التوازن الممتاز بين الأمان وسرعة الاستجابة وبين استثمار باقي الثروة لتحقيق عوائد.`
+          ? `Optimal ratio. Your liquid assets represent between 15% and 25% of your net worth, achieving an excellent balance.`
+          : `نسبة مثالية. تمثل أصولك السائلة بين 15% إلى 25% من ثروتك، محققة التوازن الأكمل بين الأمان وعوائد الاستثمار.`
       };
-    } else if (val > 25) {
+    } else if (val > 25 && val <= 35) {
       return {
-        status: isEn ? 'High Cash Drag' : 'سيولة مفرطة',
-        iconStatus: <AlertTriangle size={12} />,
-        color: 'var(--accent-gold)',
-        badgeBg: 'rgba(230, 157, 0, 0.1)',
+        status: isEn ? 'ULTIMATE' : 'فائق سيولة',
+        iconStatus: <CheckCircle2 size={12} />,
+        color: '#004b87',
+        badgeBg: 'rgba(0, 75, 135, 0.1)',
         text: isEn
-          ? `Excessive liquidity (exceeding 25%). Keeping a very high percentage of cash reduces your wealth growth due to inflation; consider investing part of the surplus.`
-          : `سيولة مفرطة (تتجاوز 25%). الاحتفاظ بنسبة عالية جداً من الكاش يقلل من نمو ثروتك بسبب التضخم؛ فكر في استثمار جزء من الفائض المالي.`
+          ? `High liquidity. Good safety buffer but minor cash drag. You could invest a bit more for higher returns.`
+          : `سيولة فائقة. أمان ممتاز مع وجود تراجع طفيف في استغلال الكاش (Cash Drag). يمكنك استثمار جزء بسيط لزيادة العوائد.`
+      };
+    } else if (val > 35) {
+      return {
+        status: isEn ? 'PRIME' : 'سيولة مفرطة',
+        iconStatus: <AlertTriangle size={12} />,
+        color: '#00a325',
+        badgeBg: 'rgba(0, 163, 37, 0.1)',
+        text: isEn
+          ? `Excessive cash drag. Keeping a very high percentage of cash reduces growth due to inflation. Consider investing the surplus.`
+          : `سيولة مفرطة جداً. الاحتفاظ بنسبة عالية من الكاش يضر بنمو ثروتك بسبب التضخم؛ فكر في استثمار الفائض.`
       };
     } else if (val >= 10 && val < 15) {
       return {
-        status: isEn ? 'Moderate' : 'مقبول',
+        status: isEn ? 'SEVERE' : 'حرج سيولة',
         iconStatus: <AlertTriangle size={12} />,
-        color: 'var(--accent-gold)',
-        badgeBg: 'rgba(230, 157, 0, 0.1)',
+        color: '#e59f00',
+        badgeBg: 'rgba(229, 159, 0, 0.1)',
         text: isEn
-          ? `Moderate performance. Liquidity is acceptable and covers the minimum (10%) but is below the target (15%). Consider boosting cash slightly for safety.`
-          : `أداء معتدل. السيولة مقبولة وتغطي الحد الأدنى (10%)، ولكنها تقل عن الهدف المخطط (15%). فكر في تعزيز الكاش قليلاً للأمان.`
+          ? `Moderate performance. Liquidity covers the minimum but is below target. Consider boosting cash slightly.`
+          : `مستوى حرج نسبي. السيولة تغطي الحد الأدنى لكنها دون المستهدف. فكر في زيادة النقد المتاح للأمان.`
       };
     } else {
       return {
-        status: isEn ? 'Illiquid Wealth' : 'سيولة حرجة',
+        status: isEn ? 'RISK' : 'خطر سيولة',
         iconStatus: <AlertCircle size={12} />,
-        color: 'var(--danger)',
-        badgeBg: 'rgba(239, 68, 68, 0.1)',
+        color: '#d31510',
+        badgeBg: 'rgba(211, 21, 16, 0.1)',
         text: isEn
-          ? `Low liquidity, falling below the minimum (10%). Your wealth is tied up in non-liquid assets (like real estate or long-term investments), which could cause a cash deficit when liquidity is needed.`
-          : `سيولة منخفضة وتخطي للحد الأدنى (10%). ثروتك مجمدة في أصول غير سائلة (كالعقارات أو الاستثمارات طويلة الأجل)، مما قد يسبب عجزاً نقدياً عند الحاجة للسيولة.`
+          ? `Low liquidity. Your wealth is tied up in non-liquid assets, which could cause a cash deficit when needed.`
+          : `سيولة منخفضة وخطرة. ثروتك مجمدة في أصول غير سائلة، مما قد يسبب عجزاً نقدياً فورياً عند حدوث أي طارئ.`
       };
     }
   };
 
   const evalInvestmentRate = (val) => {
-    if (val >= 70) {
+    if (val >= 85) {
       return {
-        status: isEn ? 'High Efficiency' : 'كفاءة ممتازة',
+        status: isEn ? 'ELITE' : 'نخبة',
         iconStatus: <CheckCircle2 size={12} />,
-        color: 'var(--save)',
-        badgeBg: 'rgba(16, 185, 129, 0.1)',
+        color: '#7e0095',
+        badgeBg: 'rgba(126, 0, 149, 0.1)',
         text: isEn
-          ? `Strong indicator. You are investing 70% or more of your savings, accelerating your wealth growth and fighting inflation effectively.`
-          : `مؤشر قوي. تقوم باستثمار 70% أو أكثر من مدخراتك بنجاح، مما يعجل بنمو ثروتك ويحارب التضخم بفعالية.`
+          ? `Elite efficiency. You are investing over 85% of your savings, accelerating your path to financial freedom.`
+          : `كفاءة نخبة فائقة. تقوم باستثمار أكثر من 85% من مدخراتك، مما يسرّع خطواتك نحو الاستقلال المالي بشكل مذهل.`
+      };
+    } else if (val >= 70) {
+      return {
+        status: isEn ? 'ULTIMATE' : 'فائق',
+        iconStatus: <CheckCircle2 size={12} />,
+        color: '#004b87',
+        badgeBg: 'rgba(0, 75, 135, 0.1)',
+        text: isEn
+          ? `Strong indicator. You are investing 70% or more of your savings, compounding your wealth effectively.`
+          : `مؤشر قوي وممتاز. تستثمر 70% أو أكثر من مدخراتك بنجاح، مما يعظم نمو ثروتك ويحارب التضخم بفعالية.`
       };
     } else if (val >= 50) {
       return {
-        status: isEn ? 'Moderate' : 'كفاءة معتدلة',
-        iconStatus: <AlertTriangle size={12} />,
-        color: 'var(--accent-gold)',
-        badgeBg: 'rgba(230, 157, 0, 0.1)',
+        status: isEn ? 'PRIME' : 'جيد',
+        iconStatus: <CheckCircle2 size={12} />,
+        color: '#00a325',
+        badgeBg: 'rgba(0, 163, 37, 0.1)',
         text: isEn
-          ? `Moderate performance. Your investment rate covers the minimum global limit (50%) but is below the target (70%). Try to increase invested amounts to maximize benefits.`
-          : `أداء معتدل. استثمارك لمدخراتك يغطي الحد العالمي الأدنى (50%)، ولكنه يقل عن المستهدف (70%). حاول رفع المبالغ المستثمرة لتعظيم الفائدة.`
+          ? `Moderate performance. Your investment rate covers the minimum limit (50%) but is below the target (70%).`
+          : `أداء جيد. استثمارك يغطي الحد العالمي الأدنى (50%)، ولكنه يقل عن المستهدف (70%). حاول رفع النسبة.`
+      };
+    } else if (val >= 25) {
+      return {
+        status: isEn ? 'SEVERE' : 'حرج',
+        iconStatus: <AlertTriangle size={12} />,
+        color: '#e59f00',
+        badgeBg: 'rgba(229, 159, 0, 0.1)',
+        text: isEn
+          ? `Low investment. Only 25% to 50% of savings goes to investments; the rest is losing value to inflation.`
+          : `ادخار خامل. 25% إلى 50% فقط من مدخراتك يذهب للاستثمار؛ الباقي يفقد قيمته الشرائية تدريجياً بسبب التضخم.`
       };
     } else {
       return {
-        status: isEn ? 'Low Investment' : 'ادخار خامل',
+        status: isEn ? 'RISK' : 'خطر',
         iconStatus: <AlertCircle size={12} />,
-        color: 'var(--danger)',
-        badgeBg: 'rgba(239, 68, 68, 0.1)',
+        color: '#d31510',
+        badgeBg: 'rgba(211, 21, 16, 0.1)',
         text: isEn
-          ? `Weak indicator. Less than 50% of your savings goes into investments; this means a large portion of your savings remains in cash without growing, reducing long-term wealth building efficiency.`
-          : `مؤشر ضعيف. أقل من 50% من مدخراتك يذهب للاستثمار؛ هذا يعني بقاء جزء كبير من مدخراتك نقداً دون نمو، مما يقلل من كفاءة بناء ثروتك على المدى الطويل.`
+          ? `Weak indicator. Less than 25% of your savings goes into investments; this critically slows down wealth building.`
+          : `مؤشر ضعيف وخطر. أقل من 25% من مدخراتك يذهب للاستثمار؛ هذا يعيق بناء ثروتك على المدى الطويل بشكل كامل.`
       };
     }
   };
@@ -347,159 +530,269 @@ export default function GlobalBenchmarksWidget({ savRate, houseRatio, debtRatio,
   const evalPassiveCover = (val) => {
     if (val >= 100) {
       return {
-        status: isEn ? 'Financial Freedom' : 'حرية مالية تامة',
+        status: isEn ? 'ELITE' : 'نخبة',
         iconStatus: <Flame size={12} className="animate-pulse" />,
-        color: 'var(--save)',
-        badgeBg: 'rgba(16, 185, 129, 0.1)',
+        color: '#7e0095',
+        badgeBg: 'rgba(126, 0, 149, 0.1)',
         text: isEn
-          ? `Complete Financial Independence! Your passive investment returns cover 100% or more of your expenses; you have achieved financial freedom and no longer need a salary.`
-          : `الاستقلال المالي التام! عوائدك الاستثمارية تغطي 100% أو أكثر من مصاريفك؛ لقد حققت الحرية المالية ولم تعد بحاجة للراتب الوظيفي لتغطية حياتك.`
+          ? `Financial Independence! Your passive investment returns cover 100% or more of your expenses; you no longer need a salary.`
+          : `الاستقلال المالي التام! عوائدك الاستثمارية تغطي 100% أو أكثر من مصاريفك؛ لقد حققت الحرية المالية التامة.`
       };
     } else if (val >= 50) {
       return {
-        status: isEn ? 'Halfway Free' : 'حرية جزئية متقدمة',
+        status: isEn ? 'ULTIMATE' : 'فائق',
         iconStatus: <CheckCircle2 size={12} />,
-        color: 'var(--accent-gold)',
-        badgeBg: 'rgba(230, 157, 0, 0.1)',
+        color: '#004b87',
+        badgeBg: 'rgba(0, 75, 135, 0.1)',
         text: isEn
-          ? `Advanced partial financial freedom. Your investments cover more than half of your living expenses, giving you huge flexibility and choices in your career.`
-          : `حرية مالية جزئية متقدمة. استثماراتك تغطي أكثر من نصف مصاريفك المعيشية، مما يمنحك مرونة هائلة وخيارات واسعة في حياتك المهنية.`
+          ? `Advanced coverage. Your passive returns cover 50% to 100% of your expenses, offering immense career flexibility.`
+          : `حرية مالية جزئية متقدمة. استثماراتك تغطي من 50% إلى 100% من مصاريفك المعيشية، مما يمنحك مرونة هائلة.`
+      };
+    } else if (val >= 30) {
+      return {
+        status: isEn ? 'PRIME' : 'جيد',
+        iconStatus: <CheckCircle2 size={12} />,
+        color: '#00a325',
+        badgeBg: 'rgba(0, 163, 37, 0.1)',
+        text: isEn
+          ? `Solid progress. Passive cover is between 30% and 50%. Keep growing your portfolio to increase this buffer.`
+          : `بداية قوية. عوائدك تغطي 30% إلى 50% من مصاريفك. استمر في تعزيز محفظتك لزيادة هذه النسبة.`
       };
     } else if (val >= 10) {
       return {
-        status: isEn ? 'Growing Cover' : 'تغطية متنامية',
+        status: isEn ? 'SEVERE' : 'حرج',
         iconStatus: <AlertTriangle size={12} />,
-        color: 'var(--accent-gold)',
-        badgeBg: 'rgba(230, 157, 0, 0.1)',
+        color: '#e59f00',
+        badgeBg: 'rgba(229, 159, 0, 0.1)',
         text: isEn
-          ? `Good promising start. Your investment returns cover a portion of your expenses (between 10% and 50%). Keep growing your assets to increase the coverage.`
-          : `بداية جيدة ومبشرة. عوائد استثماراتك تغطي جزءاً من مصاريفك (بين 10% إلى 50%). استمر في تنمية أصولك لزيادة نسبة التغطية.`
+          ? `Early stage. Passive income covers 10% to 30% of expenses. Keep investing to accelerate growth.`
+          : `مستوى متواضع. عوائدك الاستثمارية تغطي 10% إلى 30% فقط. ركز على التراكم لبناء دخل سلبي محسوس.`
       };
     } else {
       return {
-        status: isEn ? 'Early Stage' : 'مؤشر مبكر',
+        status: isEn ? 'RISK' : 'خطر',
         iconStatus: <AlertCircle size={12} />,
-        color: 'var(--text-muted)',
-        badgeBg: 'rgba(255, 255, 255, 0.05)',
+        color: '#d31510',
+        badgeBg: 'rgba(211, 21, 16, 0.1)',
         text: isEn
-          ? `Early-stage indicator. Your investment returns cover less than 10% of your expenses. Focus on building and expanding your income-generating portfolio to feel the financial impact.`
-          : `مؤشر في بداياته. عوائدك الاستثمارية تغطي أقل من 10% من مصاريفك. ركز على بناء وتوسيع محفظتك الاستثمارية المدرة للدخل لتشعر بالأثر المالي.`
+          ? `Critically low. Passive returns cover less than 10% of expenses. Focus on building core assets first.`
+          : `تغطية ضعيفة جداً (أقل من 10%). ركز على بناء الأصول الأساسية لتبدأ في جني ثمار الدخل السلبي.`
       };
     }
   };
 
   const evalTotalDti = (val) => {
-    if (val <= 30) {
+    if (val <= 20) {
       return {
-        status: isEn ? 'Excellent' : 'أداء ممتاز',
+        status: isEn ? 'ELITE' : 'نخبة',
         iconStatus: <CheckCircle2 size={12} />,
-        color: 'var(--save)',
-        badgeBg: 'rgba(16, 185, 129, 0.1)',
+        color: '#7e0095',
+        badgeBg: 'rgba(126, 0, 149, 0.1)',
         text: isEn
-          ? `Excellent performance. Your total DTI is below the target (30%), giving you an excellent credit standing and high capacity for safe borrowing if needed.`
-          : `أداء متزامن وممتاز. إجمالي التزامات دخلك الشامل تحت المستهدف (30%)، مما يمنحك تصنيفاً ائتمانياً ممتازاً وقدرة عالية على الاقتراض الآمن عند الحاجة.`
+          ? `Elite debt management. Your DTI is under 20%, giving you superb borrowing capacity and low financial risk.`
+          : `إدارة ديون فائقة. التزاماتك تحت 20% من دخلك، مما يمنحك تصنيفاً ائتمانياً ممتازاً ومخاطر شبه معدومة.`
+      };
+    } else if (val <= 30) {
+      return {
+        status: isEn ? 'ULTIMATE' : 'فائق',
+        iconStatus: <CheckCircle2 size={12} />,
+        color: '#004b87',
+        badgeBg: 'rgba(0, 75, 135, 0.1)',
+        text: isEn
+          ? `Excellent ratio. Total DTI is under 30%. You have strong credit standing and comfortable income headroom.`
+          : `أداء ممتاز ومتزن. إجمالي التزامات الدخل تحت 30%، مما يوفر لك مساحة آمنة ومريحة في ميزانيتك.`
       };
     } else if (val <= 36) {
       return {
-        status: isEn ? 'Acceptable' : 'تحذير خفيف',
-        iconStatus: <AlertTriangle size={12} />,
-        color: 'var(--accent-gold)',
-        badgeBg: 'rgba(230, 157, 0, 0.1)',
+        status: isEn ? 'PRIME' : 'جيد',
+        iconStatus: <CheckCircle2 size={12} />,
+        color: '#00a325',
+        badgeBg: 'rgba(0, 163, 37, 0.1)',
         text: isEn
-          ? `Light warning. Your total DTI is between 30% and 36%. You are in the yellow zone; avoid taking extra liabilities so you don't approach the bank red lines.`
-          : `تحذير خفيف. إجمالي التزامات دخلك الشامل بين 30% إلى 36%. تقع في المنطقة الصفراء؛ تجنب أخذ التزامات إضافية لكي لا تقترب من الحدود الحمراء للمصارف.`
+          ? `Acceptable limits. DTI is between 30% and 36%. Avoid taking on new debt to stay out of bank red lines.`
+          : `حدود مقبولة. نسبة الالتزامات بين 30% إلى 36%. تجنب الاقتراض الإضافي لكي لا تدخل نطاق الخطورة.`
+      };
+    } else if (val <= 45) {
+      return {
+        status: isEn ? 'SEVERE' : 'حرج',
+        iconStatus: <AlertTriangle size={12} />,
+        color: '#e59f00',
+        badgeBg: 'rgba(229, 159, 0, 0.1)',
+        text: isEn
+          ? `Severe DTI load (36% to 45%). Your income is heavily consumed by debt; prioritize early loan payoffs.`
+          : `مستوى حرج ومقلق (36% إلى 45%). تبتلع الأقساط جزءاً كبيراً من دخلك؛ ركز على خطط السداد المبكر.`
       };
     } else {
       return {
-        status: isEn ? 'High Risk' : 'خطر مرتفع',
+        status: isEn ? 'RISK' : 'خطر',
         iconStatus: <AlertCircle size={12} />,
-        color: 'var(--danger)',
-        badgeBg: 'rgba(239, 68, 68, 0.1)',
+        color: '#d31510',
+        badgeBg: 'rgba(211, 21, 16, 0.1)',
         text: isEn
-          ? `Dangerous indicator, exceeding the global limit (36%). Your debt obligations swallow a large portion of your income; this critically increases financial risk and prevents saving.`
-          : `مؤشر خطر وتخطي للحد العالمي (36%). التزاماتك تبتلع جزءاً كبيراً من دخلك؛ هذا يزيد المخاطر المالية بشكل حرج ويمنعك من الادخار والاستثمار.`
+          ? `Dangerous debt level exceeding 45%. You are at high financial risk and unable to build wealth.`
+          : `مستوى خطر للغاية وتجاوز للحد الآمن (تعدى 45%). الالتزامات تلتهم معظم الدخل، مما يعيق الادخار تماماً.`
       };
     }
   };
 
   const evalSavings = (val) => {
-    if (val >= 20) {
+    if (val >= 30) {
       return {
-        status: isEn ? 'Very Strong' : 'قوي جداً',
+        status: isEn ? 'ELITE' : 'نخبة',
         iconStatus: <CheckCircle2 size={12} />,
-        color: 'var(--save)',
-        badgeBg: 'rgba(16, 185, 129, 0.1)',
-        text: isEn 
-          ? `Very strong indicator. Exceeding the target (20%) and global limit (10%) provides huge financial flexibility that accelerates your path to financial independence.`
-          : `مؤشر قوي جداً. تخطي المستهدف (20%) والحد العالمي (10%) يعطي مرونة مالية ضخمة تسهم في تسريع الوصول للاستقلال المالي.`
+        color: '#7e0095',
+        badgeBg: 'rgba(126, 0, 149, 0.1)',
+        text: isEn
+          ? `Elite builder. Saving over 30% of income guarantees hyper-fast progress toward your wealth goals.`
+          : `أداء ادخاري فائق (نخبة). ادخار أكثر من 30% من دخلك يضعك في المسار السريع جداً لبناء الثروة.`
+      };
+    } else if (val >= 20) {
+      return {
+        status: isEn ? 'ULTIMATE' : 'فائق',
+        iconStatus: <CheckCircle2 size={12} />,
+        color: '#004b87',
+        badgeBg: 'rgba(0, 75, 135, 0.1)',
+        text: isEn
+          ? `Very strong builder. Exceeding 20% provides excellent buffer and flexibility for investment.`
+          : `مؤشر قوي جداً وممتاز. تجاوز نسبة 20% يمنحك مرونة مالية ضخمة تسهم في تعجيل أهدافك الاستثمارية.`
+      };
+    } else if (val >= 15) {
+      return {
+        status: isEn ? 'PRIME' : 'جيد',
+        iconStatus: <CheckCircle2 size={12} />,
+        color: '#00a325',
+        badgeBg: 'rgba(0, 163, 37, 0.1)',
+        text: isEn
+          ? `Good progress. You exceed the 15% healthy minimum but can optimize further to reach the 20% target.`
+          : `معدل جيد ومقبول. لقد تجاوزت الحد المقبول (15%)، لكن حاول تعزيز النسبة لتصل لمستهدفك (20%).`
       };
     } else if (val >= 10) {
       return {
-        status: isEn ? 'Moderate' : 'أداء معتدل',
+        status: isEn ? 'SEVERE' : 'حرج',
         iconStatus: <AlertTriangle size={12} />,
-        color: 'var(--accent-gold)',
-        badgeBg: 'rgba(230, 157, 0, 0.1)',
+        color: '#e59f00',
+        badgeBg: 'rgba(229, 159, 0, 0.1)',
         text: isEn
-          ? `Moderate performance. You have exceeded the minimum global limit (10%), but you are still below the target (20%). Try to increase savings to enhance financial flexibility.`
-          : `أداء معتدل. لقد تجاوزت الحد العالمي الأدنى (10%)، ولكنك لا تزال دون المستهدف (20%). ينصح بزيادة الادخار لتعزيز مرونتك المالية.`
+          ? `Critical savings rate (10% to 15%). You have minimum protection; review expenses to boost savings.`
+          : `مستوى حرج نسبي (10% إلى 15%). يوفر لك حماية دنيا فقط؛ يوصى بمراجعة بنود مصروفاتك فوراً.`
       };
     } else {
       return {
-        status: isEn ? 'Needs Action' : 'يحتاج اهتماماً',
+        status: isEn ? 'RISK' : 'خطر',
         iconStatus: <AlertCircle size={12} />,
-        color: 'var(--danger)',
-        badgeBg: 'rgba(239, 68, 68, 0.1)',
+        color: '#d31510',
+        badgeBg: 'rgba(211, 21, 16, 0.1)',
         text: isEn
-          ? `Weak indicator needing intervention. Your savings rate is below the global limit (10%) and target (20%); we recommend reviewing your expenses immediately to reduce spending.`
-          : `مؤشر ضعيف ويحتاج تدخل. نسبة ادخارك تحت الحد العالمي (10%) والمستهدف (20%)؛ ينصح بمراجعة فئات مصروفاتك فوراً لتقليل الصرف وزيادة الادخار.`
+          ? `Dangerous savings rate under 10%. Review your fixed and variable costs immediately to avoid debt.`
+          : `معدل ادخار ضعيف ويشكل خطورة (تحت 10%). راجع مصروفاتك فوراً لتقليل النفقات وتفادي الأزمات.`
       };
     }
   };
 
   const evalHousing = (val) => {
-    if (val <= 30) {
+    if (val <= 20) {
       return {
-        status: isEn ? 'Optimal' : 'مثالي',
+        status: isEn ? 'ELITE' : 'نخبة',
         iconStatus: <CheckCircle2 size={12} />,
-        color: 'var(--save)',
-        badgeBg: 'rgba(16, 185, 129, 0.1)',
+        color: '#7e0095',
+        badgeBg: 'rgba(126, 0, 149, 0.1)',
         text: isEn
-          ? `Low and ideal ratio (known global rule of 28% or 30%). This means housing does not represent pressure on your income, leaving sufficient space for savings and investment.`
-          : `النسبة منخفضة ومثالية (الحد العالمي المعروف بقاعدة الـ 28% أو 30%). هذا يعني أن السكن لا يمثل ضغطاً على الدخل، مما يترك مساحة كافية للادخار والاستثمار.`
+          ? `Elite housing efficiency. Housing consumes under 20% of income, maximizing your investment capacity.`
+          : `عبء سكن منخفض ومثالي (تحت 20%). يوفر لك تدفقات نقدية ممتازة لتوجيهها للادخار والاستثمار.`
+      };
+    } else if (val <= 28) {
+      return {
+        status: isEn ? 'ULTIMATE' : 'فائق',
+        iconStatus: <CheckCircle2 size={12} />,
+        color: '#004b87',
+        badgeBg: 'rgba(0, 75, 135, 0.1)',
+        text: isEn
+          ? `Optimal housing ratio (under 28%). Housing costs are well within globally recommended healthy limits.`
+          : `نسبة مثالية ومستهدفة (تحت 28%). تكاليف السكن ضمن النطاق العالمي الآمن ولا تشكل ضغطاً على ميزانيتك.`
+      };
+    } else if (val <= 35) {
+      return {
+        status: isEn ? 'PRIME' : 'جيد',
+        iconStatus: <CheckCircle2 size={12} />,
+        color: '#00a325',
+        badgeBg: 'rgba(0, 163, 37, 0.1)',
+        text: isEn
+          ? `Acceptable burden (28% to 35%). Housing does not create pressure, but keep an eye on extra utility bills.`
+          : `عبء مقبول ومعتدل (28% إلى 35%). لا يمثل السكن ضغطاً شديداً، ولكن يفضل محاولة ترشيد النفقات الأخرى.`
+      };
+    } else if (val <= 45) {
+      return {
+        status: isEn ? 'SEVERE' : 'حرج',
+        iconStatus: <AlertTriangle size={12} />,
+        color: '#e59f00',
+        badgeBg: 'rgba(229, 159, 0, 0.1)',
+        text: isEn
+          ? `Severe housing burden (35% to 45%). High rent or mortgage consumes too much income, hurting investments.`
+          : `عبء سكن مرتفع ومقلق (35% إلى 45%). يستهلك السكن حصة كبيرة من الدخل ويؤثر على قدرتك الاستثمارية.`
       };
     } else {
       return {
-        status: isEn ? 'High Burden' : 'عبء مرتفع',
+        status: isEn ? 'RISK' : 'خطر سكن',
         iconStatus: <AlertCircle size={12} />,
-        color: 'var(--danger)',
-        badgeBg: 'rgba(239, 68, 68, 0.1)',
+        color: '#d31510',
+        badgeBg: 'rgba(211, 21, 16, 0.1)',
         text: isEn
-          ? `High ratio exceeding the global limit (28% or 30% rule). Housing represents pressure on your income, reducing room for savings and investment.`
-          : `النسبة مرتفعة وتتخطى الحد العالمي (قاعدة الـ 28% أو 30%). السكن يمثل ضغطاً على دخلك ويقلص المساحة المتاحة للادخار والاستثمار.`
+          ? `Critical housing cost consuming over 45% of income. You are housing-poor; consider downscaling.`
+          : `تكلفة سكن خطرة للغاية (تتجاوز 45% من الدخل). تعاني من تضخم تكلفة السكن وعليك البحث عن خيار بديل.`
       };
     }
   };
 
   const evalDebt = (val) => {
-    if (val <= 15) {
+    if (val <= 5) {
       return {
-        status: isEn ? 'Excellent' : 'أداء ممتاز',
+        status: isEn ? 'ELITE' : 'نخبة',
         iconStatus: <CheckCircle2 size={12} />,
-        color: 'var(--save)',
-        badgeBg: 'rgba(16, 185, 129, 0.1)',
+        color: '#7e0095',
+        badgeBg: 'rgba(126, 0, 149, 0.1)',
         text: isEn
-          ? `Excellent performance. Staying far from the global limit (15%) reduces financial risks and provides the monetary space needed for investment expansion.`
-          : `أداء ممتاز. البقاء بعيداً عن الحد العالمي (15%) يقلل من المخاطر المالية ويوفر السياسة النقدية اللازمة للتوسع الاستثماري.`
+          ? `Elite debt status. Your consumer debt drain is under 5%, leaving you highly solvent and safe.`
+          : `وضع ديون ممتاز وشبه منعدم (تحت 5%). تتمتع بملاءة مالية عالية جداً ومرونة كاملة لإدارة نقودك.`
+      };
+    } else if (val <= 10) {
+      return {
+        status: isEn ? 'ULTIMATE' : 'فائق',
+        iconStatus: <CheckCircle2 size={12} />,
+        color: '#004b87',
+        badgeBg: 'rgba(0, 75, 135, 0.1)',
+        text: isEn
+          ? `Very low debt drain. Staying under 10% ensures consumer loans do not choke your monthly cash flow.`
+          : `استنزاف ديون منخفض جداً (تحت 10%). يضمن لك عدم تأثير القروض الاستهلاكية على تدفقك النقدي.`
+      };
+    } else if (val <= 15) {
+      return {
+        status: isEn ? 'PRIME' : 'جيد',
+        iconStatus: <CheckCircle2 size={12} />,
+        color: '#00a325',
+        badgeBg: 'rgba(0, 163, 37, 0.1)',
+        text: isEn
+          ? `Acceptable limits. Debt drain is below the 15% global red line. Avoid any credit card balances.`
+          : `حدود مقبولة وجيدة. يقل استنزاف الديون عن الحد الأقصى (15%). تجنب مراكمة أي فوائد ائتمانية.`
+      };
+    } else if (val <= 25) {
+      return {
+        status: isEn ? 'SEVERE' : 'حرج',
+        iconStatus: <AlertTriangle size={12} />,
+        color: '#e59f00',
+        badgeBg: 'rgba(229, 159, 0, 0.1)',
+        text: isEn
+          ? `Critical debt drain (15% to 25%). Loan repayments are putting noticeable drag on your budget.`
+          : `استنزاف حرج للديون (15% إلى 25%). أقساط القروض تضغط بشكل ملموس على ميزانيتك الشهرية.`
       };
     } else {
       return {
-        status: isEn ? 'High Risk' : 'مخاطر مرتفعة',
+        status: isEn ? 'RISK' : 'خطر ديون',
         iconStatus: <AlertCircle size={12} />,
-        color: 'var(--danger)',
-        badgeBg: 'rgba(239, 68, 68, 0.1)',
+        color: '#d31510',
+        badgeBg: 'rgba(211, 21, 16, 0.1)',
         text: isEn
-          ? `High debt burden exceeding the global limit (15%). This increases financial risk and drains liquidity that could be directed to savings and investment.`
-          : `عبء التزامات مرتفع وتخطي للحد العالمي (15%). هذا يزيد المخاطر المالية ويستنزف السيولة التي كان يمكن توجيهها للادخار والاستثمار.`
+          ? `Dangerous debt level exceeding 25%. You are at extreme risk of insolvency; seek debt consolidation.`
+          : `مستوى ديون استهلاكية خطير للغاية (يتخطى 25%). يهدد ملاءتك المالية؛ ركز فوراً على خطة التخلص من الديون.`
       };
     }
   };

@@ -135,29 +135,79 @@ export default function Dashboard() {
     }
   }, [score]);
 
-  const scoreColor = speedVal >= 800 ? 'var(--accent-save)' : speedVal >= 600 ? 'var(--accent-protect)' : speedVal >= 400 ? 'var(--accent-make)' : 'var(--danger)';
-  const getNeedleAngle = (val) => {
-    if (val <= 250) {
-      return -90 + (val / 250) * 59.8;
-    } else if (val <= 500) {
-      return -30.2 + ((val - 250) / 250) * 30.2;
-    } else if (val <= 750) {
-      return 0 + ((val - 500) / 250) * 30.2;
+  const scoreColor = speedVal >= 850 ? '#7e0095' : speedVal >= 700 ? '#004b87' : speedVal >= 550 ? '#00a325' : speedVal >= 400 ? '#e59f00' : '#d31510';
+  const needleAngle = -90 + (speedVal / 1000) * 180;
+
+  const getGradeDetails = (s) => {
+    if (s >= 850) {
+      return {
+        label: isEn ? 'ELITE' : 'نخبة',
+        color: '#7e0095',
+        bg: 'rgba(126, 0, 149, 0.05)',
+        border: '#7e0095',
+        icon: <Trophy size={18} style={{ color: '#7e0095' }} />,
+        title: <span style={{display: 'flex', alignItems: 'center', gap: '0.3rem', justifyContent: 'center'}}><Trophy size={18} /> Elite</span>,
+        arTitle: <span style={{display: 'flex', alignItems: 'center', gap: '0.3rem', justifyContent: 'center'}}><Trophy size={18} /> نخبة</span>,
+        desc: isEn ? 'Elite saver. Your financial health is exceptional.' : 'وضع مالي فائق القوة والمثالية! استمر.'
+      };
+    } else if (s >= 700) {
+      return {
+        label: isEn ? 'ULTIMATE' : 'فائق',
+        color: '#004b87',
+        bg: 'rgba(0, 75, 135, 0.05)',
+        border: '#004b87',
+        icon: <Star size={18} style={{ color: '#004b87' }} />,
+        title: <span style={{display: 'flex', alignItems: 'center', gap: '0.3rem', justifyContent: 'center'}}><Star size={18} /> Excellent</span>,
+        arTitle: <span style={{display: 'flex', alignItems: 'center', gap: '0.3rem', justifyContent: 'center'}}><Star size={18} /> ممتاز</span>,
+        desc: isEn ? 'Strong fundamentals. You are on track.' : 'أساسات صلبة جداً، أنت في المسار الصحيح للثروة.'
+      };
+    } else if (s >= 550) {
+      return {
+        label: isEn ? 'PRIME' : 'جيد',
+        color: '#00a325',
+        bg: 'rgba(0, 163, 37, 0.05)',
+        border: '#00a325',
+        icon: <ThumbsUp size={18} style={{ color: '#00a325' }} />,
+        title: <span style={{display: 'flex', alignItems: 'center', gap: '0.3rem', justifyContent: 'center'}}><ThumbsUp size={18} /> Good</span>,
+        arTitle: <span style={{display: 'flex', alignItems: 'center', gap: '0.3rem', justifyContent: 'center'}}><ThumbsUp size={18} /> جيد</span>,
+        desc: isEn ? 'Solid progress. Focus on improving your weakest ratio.' : 'وضعك سليم، لكن حاول التركيز على نقاط ضعفك.'
+      };
+    } else if (s >= 400) {
+      return {
+        label: isEn ? 'SEVERE' : 'مقبول',
+        color: '#e59f00',
+        bg: 'rgba(229, 159, 0, 0.05)',
+        border: '#e59f00',
+        icon: <TrendingUp size={18} style={{ color: '#e59f00' }} />,
+        title: <span style={{display: 'flex', alignItems: 'center', gap: '0.3rem', justifyContent: 'center'}}><TrendingUp size={18} /> Fair</span>,
+        arTitle: <span style={{display: 'flex', alignItems: 'center', gap: '0.3rem', justifyContent: 'center'}}><TrendingUp size={18} /> مقبول</span>,
+        desc: isEn ? 'Review your savings rate and emergency fund.' : 'هناك اختلالات واضحة، يجب تحسين معدل الادخار.'
+      };
+    } else if (s >= 250) {
+      return {
+        label: isEn ? 'RISK' : 'حرج',
+        color: '#d31510',
+        bg: 'rgba(211, 21, 16, 0.05)',
+        border: '#d31510',
+        icon: <AlertTriangle size={18} style={{ color: '#d31510' }} />,
+        title: <span style={{display: 'flex', alignItems: 'center', gap: '0.3rem', justifyContent: 'center'}}><AlertTriangle size={18} /> Needs Work</span>,
+        arTitle: <span style={{display: 'flex', alignItems: 'center', gap: '0.3rem', justifyContent: 'center'}}><AlertTriangle size={18} /> يحتاج تدخلاً</span>,
+        desc: isEn ? 'Key ratios below target. Prioritize debt reduction.' : 'مؤشرات خطرة. ركز فوراً على سداد الديون.'
+      };
     } else {
-      return 30.2 + ((val - 750) / 250) * 59.8;
+      return {
+        label: isEn ? 'RISK' : 'خطر',
+        color: '#d31510',
+        bg: 'rgba(211, 21, 16, 0.05)',
+        border: '#d31510',
+        icon: <AlertCircle size={18} style={{ color: '#d31510' }} />,
+        title: <span style={{display: 'flex', alignItems: 'center', gap: '0.3rem', justifyContent: 'center'}}><AlertCircle size={18} /> Critical</span>,
+        arTitle: <span style={{display: 'flex', alignItems: 'center', gap: '0.3rem', justifyContent: 'center'}}><AlertCircle size={18} /> خطر غرق</span>,
+        desc: isEn ? 'Immediate action needed. Start saving now.' : 'أنت في منطقة الخطر. ابدأ بتكوين صندوق طوارئ فوراً.'
+      };
     }
   };
-  const needleAngle = getNeedleAngle(speedVal);
-
-  const getGrade = (s) => {
-    if (s >= 850) return { title: <span style={{display: 'flex', alignItems: 'center', gap: '0.3rem', justifyContent: 'center'}}><Trophy size={18} /> Outstanding</span>, arTitle: <span style={{display: 'flex', alignItems: 'center', gap: '0.3rem', justifyContent: 'center'}}><Trophy size={18} /> امتياز</span>, desc: isEn ? 'Elite saver. Your financial health is exceptional.' : 'وضع مالي فائق القوة والمثالية! استمر.' };
-    if (s >= 700) return { title: <span style={{display: 'flex', alignItems: 'center', gap: '0.3rem', justifyContent: 'center'}}><Star size={18} /> Excellent</span>, arTitle: <span style={{display: 'flex', alignItems: 'center', gap: '0.3rem', justifyContent: 'center'}}><Star size={18} /> ممتاز</span>, desc: isEn ? 'Strong fundamentals. You are on track.' : 'أساسات صلبة جداً، أنت في المسار الصحيح للثروة.' };
-    if (s >= 550) return { title: <span style={{display: 'flex', alignItems: 'center', gap: '0.3rem', justifyContent: 'center'}}><ThumbsUp size={18} /> Good</span>, arTitle: <span style={{display: 'flex', alignItems: 'center', gap: '0.3rem', justifyContent: 'center'}}><ThumbsUp size={18} /> جيد</span>, desc: isEn ? 'Solid progress. Focus on improving your weakest ratio.' : 'وضعك سليم، لكن حاول التركيز على نقاط ضعفك.' };
-    if (s >= 400) return { title: <span style={{display: 'flex', alignItems: 'center', gap: '0.3rem', justifyContent: 'center'}}><TrendingUp size={18} /> Fair</span>, arTitle: <span style={{display: 'flex', alignItems: 'center', gap: '0.3rem', justifyContent: 'center'}}><TrendingUp size={18} /> مقبول</span>, desc: isEn ? 'Review your savings rate and emergency fund.' : 'هناك اختلالات واضحة، يجب تحسين معدل الادخار.' };
-    if (s >= 250) return { title: <span style={{display: 'flex', alignItems: 'center', gap: '0.3rem', justifyContent: 'center'}}><AlertTriangle size={18} /> Needs Work</span>, arTitle: <span style={{display: 'flex', alignItems: 'center', gap: '0.3rem', justifyContent: 'center'}}><AlertTriangle size={18} /> يحتاج تدخلاً</span>, desc: isEn ? 'Key ratios below target. Prioritize debt reduction.' : 'مؤشرات خطرة. ركز فوراً على سداد الديون.' };
-    return { title: <span style={{display: 'flex', alignItems: 'center', gap: '0.3rem', justifyContent: 'center'}}><AlertCircle size={18} /> Critical</span>, arTitle: <span style={{display: 'flex', alignItems: 'center', gap: '0.3rem', justifyContent: 'center'}}><AlertCircle size={18} /> خطر غرق</span>, desc: isEn ? 'Immediate action needed. Start saving now.' : 'أنت في منطقة الخطر. ابدأ بتكوين صندوق طوارئ فوراً.' };
-  };
-  const grade = getGrade(speedVal);
+  const grade = getGradeDetails(speedVal);
   
 
 
@@ -449,43 +499,114 @@ export default function Dashboard() {
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 320px) minmax(0, 1fr)', gap: '1.5rem' }}>
         
         {/* Speedometer */}
-          <div data-tour="step-speedometer" className="glass-panel" style={{ padding: '2rem 1.5rem', textAlign: 'center', position: 'relative', overflow: 'hidden', height: '100%', display: 'flex', flexDirection: 'column' }}>
-            <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '4px', background: 'linear-gradient(90deg, var(--danger), var(--make), var(--save), var(--dash))' }}></div>
-            <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-muted)', fontWeight: 'bold', marginBottom: '1rem' }}>{isEn ? 'Financial Health Score' : 'مؤشر الصحة المالية'}</div>
+          <div data-tour="step-speedometer" className="glass-panel" style={{ padding: '2rem 1.5rem', textAlign: 'center', position: 'relative', overflow: 'hidden', height: '100%', display: 'flex', flexDirection: 'column', gap: '1rem', alignItems: 'center' }}>
+            <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '4px', background: 'linear-gradient(90deg, #d31510, #e59f00, #00a325, #004b87, #7e0095)' }}></div>
+            <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-muted)', fontWeight: 'bold' }}>{isEn ? 'Financial Health Score' : 'مؤشر الصحة المالية'}</div>
             
-             <svg viewBox="-20 -15 325 175" style={{ width: '100%', maxWidth: '310px', margin: '0 auto', display: 'block' }}>
-              <path d="M 30 140 A 110 110 0 0 1 80 37" fill="none" stroke="var(--bg-input)" strokeWidth="22" strokeLinecap="round"/>
-              <path d="M 80 37 A 110 110 0 0 1 140 20" fill="none" stroke="var(--bg-input)" strokeWidth="22" strokeLinecap="round"/>
-              <path d="M 140 20 A 110 110 0 0 1 200 37" fill="none" stroke="var(--bg-input)" strokeWidth="22" strokeLinecap="round"/>
-              <path d="M 200 37 A 110 110 0 0 1 250 140" fill="none" stroke="var(--bg-input)" strokeWidth="22" strokeLinecap="round"/>
+            <svg viewBox="-20 -15 325 175" style={{ width: '100%', maxWidth: '310px', margin: '0 auto', display: 'block' }}>
+              {/* Background inactive track */}
+              <path d="M 30 140 A 110 110 0 0 1 250 140" fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth="22" strokeLinecap="round" />
               
-              <path d="M 30 140 A 110 110 0 0 1 80 37" fill="none" stroke="var(--danger)" strokeWidth="22" strokeLinecap="round" strokeDasharray={`${Math.max(0, Math.min(250, speedVal))/250 * 120.4} 1000`} style={{ transition: 'stroke-dasharray 1s ease' }} />
-              <path d="M 80 37 A 110 110 0 0 1 140 20" fill="none" stroke="var(--make)" strokeWidth="22" strokeLinecap="round" strokeDasharray={`${Math.max(0, Math.min(250, speedVal-250))/250 * 63.2} 1000`} style={{ transition: 'stroke-dasharray 1s ease 0.2s' }} />
-              <path d="M 140 20 A 110 110 0 0 1 200 37" fill="none" stroke="var(--protect)" strokeWidth="22" strokeLinecap="round" strokeDasharray={`${Math.max(0, Math.min(250, speedVal-500))/250 * 63.2} 1000`} style={{ transition: 'stroke-dasharray 1s ease 0.4s' }} />
-              <path d="M 200 37 A 110 110 0 0 1 250 140" fill="none" stroke="var(--save)" strokeWidth="22" strokeLinecap="round" strokeDasharray={`${Math.max(0, Math.min(250, speedVal-750))/250 * 120.4} 1000`} style={{ transition: 'stroke-dasharray 1s ease 0.6s' }} />
+              {/* 5 Colored segments with gaps */}
+              {(() => {
+                const isAr = !isEn;
+                const paths = [
+                  { d: "M 30 140 A 110 110 0 0 1 47.5 80.4", ltrColor: '#d31510', rtlColor: '#7e0095' },
+                  { d: "M 51.9 74.1 A 110 110 0 0 1 101.7 36.9", ltrColor: '#e59f00', rtlColor: '#004b87' },
+                  { d: "M 108.9 34.5 A 110 110 0 0 1 171.1 34.5", ltrColor: '#00a325', rtlColor: '#00a325' },
+                  { d: "M 178.3 36.9 A 110 110 0 0 1 228.1 74.1", ltrColor: '#004b87', rtlColor: '#e59f00' },
+                  { d: "M 232.5 80.4 A 110 110 0 0 1 250 140", ltrColor: '#7e0095', rtlColor: '#d31510' }
+                ];
+                
+                return paths.map((p, idx) => (
+                  <path
+                    key={idx}
+                    d={p.d}
+                    fill="none"
+                    stroke={isAr ? p.rtlColor : p.ltrColor}
+                    strokeWidth="22"
+                    strokeLinecap="round"
+                  />
+                ));
+              })()}
 
-              <line x1="140" y1="140" x2="140" y2="40" stroke="var(--text-primary)" strokeWidth="4" strokeLinecap="round" style={{ transition: 'transform 1.4s cubic-bezier(0.34, 1.56, 0.64, 1)', transformOrigin: '140px 140px', transform: `rotate(${needleAngle}deg)` }} />
-              <circle cx="140" cy="140" r="8" fill="var(--bg-card)" stroke="var(--text-primary)" strokeWidth="2"/>
+              {/* Needle pivot and needle line */}
+              <line 
+                x1="140" 
+                y1="140" 
+                x2="140" 
+                y2="40" 
+                stroke="var(--text-primary)" 
+                strokeWidth="4" 
+                strokeLinecap="round" 
+                style={{ 
+                  transition: 'transform 1.4s cubic-bezier(0.34, 1.56, 0.64, 1)', 
+                  transformOrigin: '140px 140px', 
+                  transform: `rotate(${!isEn ? -needleAngle : needleAngle}deg)` 
+                }} 
+              />
+              <circle cx="140" cy="140" r="10" fill="#1f2937" stroke="var(--text-primary)" strokeWidth="3"/>
+              <circle cx="140" cy="140" r="3" fill="#ffffff" />
               
-              <text x="-5" y="144" fontFamily="var(--font-mono)" fontSize="12" fontWeight="bold" fill="var(--text-secondary)" textAnchor="middle">0</text>
-              <text x="36" y="32" fontFamily="var(--font-mono)" fontSize="12" fontWeight="bold" fill="var(--text-secondary)" textAnchor="middle">250</text>
-              <text x="140" y="-4" fontFamily="var(--font-mono)" fontSize="12" fontWeight="bold" fill="var(--text-secondary)" textAnchor="middle">500</text>
-              <text x="244" y="32" fontFamily="var(--font-mono)" fontSize="12" fontWeight="bold" fill="var(--text-secondary)" textAnchor="middle">750</text>
-              <text x="285" y="144" fontFamily="var(--font-mono)" fontSize="12" fontWeight="bold" fill="var(--text-secondary)" textAnchor="middle">1000</text>
+              {/* Mirrored values under scale ticks */}
+              <text x="-5" y="144" fontFamily="var(--font-mono)" fontSize="11" fontWeight="bold" fill="var(--text-secondary)" textAnchor="middle">{!isEn ? 1000 : 0}</text>
+              <text x="36" y="32" fontFamily="var(--font-mono)" fontSize="11" fontWeight="bold" fill="var(--text-secondary)" textAnchor="middle">{!isEn ? 750 : 250}</text>
+              <text x="140" y="-4" fontFamily="var(--font-mono)" fontSize="11" fontWeight="bold" fill="var(--text-secondary)" textAnchor="middle">500</text>
+              <text x="244" y="32" fontFamily="var(--font-mono)" fontSize="11" fontWeight="bold" fill="var(--text-secondary)" textAnchor="middle">{!isEn ? 250 : 750}</text>
+              <text x="285" y="144" fontFamily="var(--font-mono)" fontSize="11" fontWeight="bold" fill="var(--text-secondary)" textAnchor="middle">{!isEn ? 0 : 1000}</text>
             </svg>
 
-            <div style={{ fontFamily: 'var(--font-display)', fontSize: '3.5rem', fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1, marginTop: '-0.5rem' }}>{score !== null ? formatNum(speedVal) : '—'}</div>
-            <div style={{ fontSize: '1rem', fontWeight: 'bold', color: scoreColor, marginTop: '0.25rem' }}>{score !== null ? (isEn ? grade.title : grade.arTitle) : (isEn ? 'No Data Yet' : 'لا توجد بيانات')}</div>
+            {/* Score display */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem', marginTop: '-0.5rem' }}>
+              <div style={{ fontFamily: 'var(--font-display)', fontSize: '3.75rem', fontWeight: 900, color: 'var(--text-primary)', lineHeight: 1 }}>
+                {score !== null ? formatNum(speedVal) : '—'}
+              </div>
+              <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', fontWeight: 'bold' }}>
+                {isEn 
+                  ? `is your financial health score as of ${(() => {
+                      const today = new Date();
+                      return `${String(today.getDate()).padStart(2, '0')}/${String(today.getMonth() + 1).padStart(2, '0')}/${today.getFullYear()}`;
+                    })()}`
+                  : `هو تقييم صحتك المالية كما في ${(() => {
+                      const today = new Date();
+                      return `${String(today.getDate()).padStart(2, '0')}/${String(today.getMonth() + 1).padStart(2, '0')}/${today.getFullYear()}`;
+                    })()}`
+                }
+              </div>
+            </div>
+
+            {/* Standing outline badge */}
+            {score !== null && (
+              <div 
+                style={{ 
+                  border: `1.5px solid ${grade.border}`, 
+                  background: grade.bg, 
+                  color: grade.color, 
+                  borderRadius: '8px', 
+                  padding: '0.5rem 1.5rem', 
+                  fontSize: '0.9rem', 
+                  fontWeight: '900', 
+                  letterSpacing: '0.05em',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.5rem',
+                  marginTop: '0.5rem',
+                  boxShadow: '0 2px 8px rgba(0,0,0,0.05)'
+                }}
+              >
+                {isEn ? 'YOUR STANDING IS' : 'تصنيفك المالي هو'} {grade.label}
+              </div>
+            )}
             
             {score !== null && speedVal < 1000 && (
               <div style={{
-                background: 'rgba(16,185,129,0.06)',
-                border: '1px dashed var(--accent-save)',
+                background: 'rgba(255, 255, 255, 0.02)',
+                border: '1px dashed var(--border)',
                 borderRadius: '8px',
                 padding: '0.4rem 0.6rem',
                 fontSize: '0.8rem',
                 color: 'var(--text-secondary)',
-                marginTop: '0.5rem',
+                marginTop: '0.25rem',
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '0.35rem',
@@ -500,7 +621,7 @@ export default function Dashboard() {
                 </span>
               </div>
             )}
-            <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: 'auto', paddingTop: '1rem', lineHeight: 1.5 }}>
+            <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: 'auto', paddingTop: '0.75rem', lineHeight: 1.5 }}>
               {score !== null ? grade.desc : (isEn ? 'Complete the Income Statement and Balance Sheet to generate your score.' : 'يرجى إكمال قائمة الدخل والميزانية لصدور مؤشر صحتك.')}
             </div>
           </div>
