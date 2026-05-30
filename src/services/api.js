@@ -16,10 +16,10 @@ import glossaryV2 from './glossary_v2.json';
 const NETWORK_DELAY_MS = 300;
 const SECRET_KEY = "hayat_finance_local_secret_key";
 
-// PIN hashing infrastructure - currently returns plaintext during development.
-// For production launch: change return to CryptoJS.SHA256(pin).toString();
+// PIN hashing infrastructure - SHA-256 Hashing for security.
 export const hashPin = (pin) => {
-  return pin;
+  if (!pin) return '';
+  return CryptoJS.SHA256(pin).toString();
 };
 
 // Helper to simulate network latency

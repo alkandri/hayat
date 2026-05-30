@@ -1,7 +1,7 @@
 import React from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useFinanceData } from '../../context/FinanceContext';
-import { Trophy, Star, Target, ShieldCheck, Zap, Globe, Hourglass, Landmark, ShieldAlert } from 'lucide-react';
+import { Trophy, Star, Target, ShieldCheck, Zap, Globe, Hourglass, Landmark, ShieldAlert, Lock } from 'lucide-react';
 
 export default function GamificationWidget() {
   const { lang } = useLanguage();
@@ -116,13 +116,16 @@ export default function GamificationWidget() {
       <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
         
         {/* Top Header Row */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', flexDirection: isEn ? 'row' : 'row-reverse' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexDirection: isEn ? 'row' : 'row-reverse' }}>
-            <div style={{ 
-              width: '54px', height: '54px', borderRadius: '50%', background: 'var(--accent-gold)', 
-              display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-on-gold)',
-              boxShadow: '0 0 15px rgba(230,157,0,0.4)', border: '2px solid rgba(255,255,255,0.2)'
-            }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', flexDirection: 'row' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexDirection: 'row' }}>
+            <div 
+              className="animate-pulse-gold"
+              style={{ 
+                width: '54px', height: '54px', borderRadius: '50%', background: 'var(--accent-gold)', 
+                display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-on-gold)',
+                border: '2px solid rgba(255,255,255,0.2)'
+              }}
+            >
               <Trophy size={26} />
             </div>
             <div style={{ textAlign: isEn ? 'left' : 'right' }}>
@@ -137,7 +140,7 @@ export default function GamificationWidget() {
 
           {/* Progress Bar */}
           <div style={{ flex: 1, minWidth: '240px', display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: 'var(--text-muted)', flexDirection: isEn ? 'row' : 'row-reverse' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: 'var(--text-muted)', flexDirection: 'row' }}>
               <span>{isEn ? 'XP Progress to next level' : 'التقدم للمستوى التالي'}</span>
               <span>{Math.round(progress)}%</span>
             </div>
@@ -152,6 +155,7 @@ export default function GamificationWidget() {
                 height: '100%', 
                 width: `${progress}%`, 
                 background: 'linear-gradient(90deg, var(--accent-gold), #ffc107)',
+                boxShadow: '0 0 8px var(--accent-gold)',
                 transition: 'width 1s ease-in-out',
                 borderRadius: '20px'
               }} />
@@ -172,8 +176,12 @@ export default function GamificationWidget() {
               <div 
                 key={badge.id}
                 title={`${badge.title}: ${badge.desc}`}
+                className="hover-card-highlight"
                 style={{
-                  background: badge.unlocked ? 'rgba(230,157,0,0.07)' : 'rgba(255,255,255,0.01)',
+                  position: 'relative',
+                  background: badge.unlocked 
+                    ? 'linear-gradient(135deg, rgba(230,157,0,0.12), rgba(230,157,0,0.03))' 
+                    : 'rgba(255,255,255,0.02)',
                   border: badge.unlocked ? '1px solid var(--accent-gold)' : '1px solid var(--border)',
                   borderRadius: '12px',
                   padding: '0.75rem',
@@ -182,10 +190,29 @@ export default function GamificationWidget() {
                   flexDirection: 'column',
                   alignItems: 'center',
                   gap: '0.4rem',
-                  opacity: badge.unlocked ? 1 : 0.45,
-                  transition: 'all 0.3s ease'
+                  opacity: badge.unlocked ? 1 : 0.5,
+                  cursor: 'default'
                 }}
               >
+                {/* Locked indicator badge */}
+                {!badge.unlocked && (
+                  <div style={{
+                    position: 'absolute',
+                    top: '8px',
+                    insetInlineEnd: '8px',
+                    width: '18px',
+                    height: '18px',
+                    borderRadius: '50%',
+                    background: 'rgba(255, 255, 255, 0.08)',
+                    border: '1px solid var(--border)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    color: 'var(--text-muted)'
+                  }}>
+                    <Lock size={9} />
+                  </div>
+                )}
                 <div 
                   style={{
                     width: '40px',
@@ -195,7 +222,8 @@ export default function GamificationWidget() {
                     color: badge.unlocked ? '#000' : 'var(--text-muted)',
                     display: 'flex',
                     alignItems: 'center',
-                    justifyContent: 'center'
+                    justifyContent: 'center',
+                    boxShadow: badge.unlocked ? '0 0 10px rgba(230,157,0,0.3)' : 'none'
                   }}
                 >
                   {badge.icon}

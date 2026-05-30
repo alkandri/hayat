@@ -62,7 +62,7 @@ export function formatNum(n, decimals = 0) {
 export function formatPct(n, decimals = 1) {
   if (n === null || n === undefined || !isFinite(n)) return '—';
   const pctSym = '%';
-  return `${new Intl.NumberFormat('en-US', { numberingSystem: 'latn', style: 'decimal', maximumFractionDigits: decimals }).format(n)}${pctSym}`;
+  return `\u200E${new Intl.NumberFormat('en-US', { numberingSystem: 'latn', style: 'decimal', maximumFractionDigits: decimals }).format(n)}${pctSym}`;
 }
 
 export function formatCurrency(n, curSymbol = '') {

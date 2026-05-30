@@ -31,19 +31,41 @@ export default function PinScreen({ onUnlock }) {
     currentUser.name.includes('تجريب')
   );
 
+  const verifyAndSetPin = useCallback((newPin) => {
+    setPin(newPin);
+    setError(false);
+
+    if (newPin.length === expectedLength && cooldownTime === 0) {
+      if (isMatch(newPin)) {
+        setFailedAttempts(0);
+        setTimeout(onUnlock, 150);
+      } else {
+        setFailedAttempts(prev => {
+          const newAttempts = prev + 1;
+          if (newAttempts >= 5) {
+            setCooldownTime(30);
+          }
+          return newAttempts;
+        });
+        setTimeout(() => {
+          setError(true);
+          setPin('');
+        }, 300);
+      }
+    }
+  }, [expectedLength, cooldownTime, isMatch, onUnlock]);
+
   const handleKeyPress = useCallback((num) => {
     if (cooldownTime > 0) return;
     if (pin.length < expectedLength) {
-      setPin(prev => prev + num);
-      setError(false);
+      verifyAndSetPin(pin + num);
     }
-  }, [cooldownTime, pin.length, expectedLength]);
+  }, [cooldownTime, pin, expectedLength, verifyAndSetPin]);
 
   const handleBackspace = useCallback(() => {
     if (cooldownTime > 0) return;
-    setPin(prev => prev.slice(0, -1));
-    setError(false);
-  }, [cooldownTime]);
+    verifyAndSetPin(pin.slice(0, -1));
+  }, [cooldownTime, pin, verifyAndSetPin]);
 
   const handleSubmit = useCallback((e) => {
     e?.preventDefault();
@@ -87,29 +109,6 @@ export default function PinScreen({ onUnlock }) {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [pin, expectedLength, handleBackspace, handleSubmit]);
 
-  // Auto-submit when correct length is entered
-  useEffect(() => {
-    if (pin.length === expectedLength && cooldownTime === 0) {
-      if (isMatch(pin)) {
-        setFailedAttempts(0);
-        setTimeout(onUnlock, 150);
-      } else {
-        setFailedAttempts(prev => {
-          const newAttempts = prev + 1;
-          if (newAttempts >= 5) {
-            setCooldownTime(30);
-          }
-          return newAttempts;
-        });
-        setTimeout(() => {
-          setError(true);
-          setPin('');
-        }, 300);
-      }
-    }
-   
-  }, [pin, cooldownTime, expectedLength, isMatch, onUnlock]);
-
   // Cooldown timer
   useEffect(() => {
     let timer;
@@ -148,8 +147,7 @@ export default function PinScreen({ onUnlock }) {
         onChange={(e) => {
           const val = e.target.value.replace(/[^a-zA-Z0-9]/g, '');
           if (val.length <= expectedLength) {
-            setPin(val);
-            setError(false);
+            verifyAndSetPin(val);
           }
         }}
         style={{

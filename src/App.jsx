@@ -1,9 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useLocalStorage } from './hooks/useLocalStorage';
-import Onboarding from './components/Onboarding';
-import OnboardingSlides from './components/ui/OnboardingSlides';
-import MainLayout from './components/layout/MainLayout';
+
+const Onboarding = lazy(() => import('./components/Onboarding'));
+const OnboardingSlides = lazy(() => import('./components/ui/OnboardingSlides'));
+const MainLayout = lazy(() => import('./components/layout/MainLayout'));
+
 import CommandPalette from './components/ui/CommandPalette';
 import MobileBlocker from './components/ui/MobileBlocker';
 import { useFinanceData, EMPTY_DATA, DEMO_DATA, getDemoData } from './context/FinanceContext';
@@ -85,19 +87,16 @@ function App() {
   const navigate = useNavigate();
   const location = useLocation();
   const [showConfirm, setShowConfirm] = useState(false);
+  const [prevUserName, setPrevUserName] = useState(userName);
   const [slidesCompleted, setSlidesCompleted] = useState(() => {
     if (!userName) return false;
     return window.localStorage.getItem(`hayat_slides_completed_${userName}`) === 'true';
   });
   
-  // Update slides completed state when user changes
-  useEffect(() => {
-    if (userName) {
-      setSlidesCompleted(window.localStorage.getItem(`hayat_slides_completed_${userName}`) === 'true');
-    } else {
-      setSlidesCompleted(false);
-    }
-  }, [userName]);
+  if (userName !== prevUserName) {
+    setPrevUserName(userName);
+    setSlidesCompleted(userName ? window.localStorage.getItem(`hayat_slides_completed_${userName}`) === 'true' : false);
+  }
 
   // Scroll to top on route changes for better UX
   useEffect(() => {
@@ -127,6 +126,9 @@ function App() {
     const name = window.prompt(lang === 'en' ? "Enter your real name:" : "أدخل اسمك الحقيقي لبدء رحلتك:");
     if (name && name.trim() !== '') {
       try {
+        if (userName) {
+          localStorage.removeItem(`finance_app_data_${userName}`);
+        }
         localStorage.removeItem('finance_app_data_حمد (تجريبي)');
         localStorage.removeItem('finance_app_data_Demo User');
         localStorage.removeItem('finance_app_data_Hamad (Demo)');
@@ -342,7 +344,7 @@ function App() {
                 {lang === 'ar' ? 'English' : 'العربية'} <Globe size={14} />
               </div>
             </button>
-            {(userName === 'مستخدم تجريبي' || userName === 'Demo User' || userName === 'حمد (تجريبي)' || userName === 'Hamad (Demo)') && (
+            {isDemoUser && (
               <button onClick={handleStartJourney} className="btn btn-primary" style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem', background: 'var(--accent-gold)', borderColor: 'var(--accent-gold)', color: 'var(--text-on-gold)', display: 'flex', alignItems: 'center', gap: '0.35rem', cursor: 'pointer' }}>
                  <Rocket size={14} /> {lang === 'en' ? 'Start My Journey' : 'بدء رحلتي الحقيقية'}
               </button>
@@ -354,7 +356,9 @@ function App() {
         </header>
       )}
 
-      {renderContent()}
+      <Suspense fallback={<GlobalLoader isEn={isEn} />}>
+        {renderContent()}
+      </Suspense>
 
       {showConfirm && (
         <div style={{

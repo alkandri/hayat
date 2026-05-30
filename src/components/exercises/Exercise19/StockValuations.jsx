@@ -705,7 +705,7 @@ export default function StockValuations() {
                 </div>
                 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-                   {state.valueStocks.map((stock, i) => {
+                   {state.valueStocks.map((stock) => {
                       const analysis = calculateStockScore(stock, false);
                       const isLoading = loadingStocks[stock.id];
 
@@ -898,7 +898,7 @@ export default function StockValuations() {
                 </div>
                 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-                   {state.growthStocks.map((stock, i) => {
+                   {state.growthStocks.map((stock) => {
                       const analysis = calculateStockScore(stock, true);
                       const isLoading = loadingStocks[stock.id];
 

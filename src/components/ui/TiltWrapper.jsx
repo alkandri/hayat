@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useRef, useState } from 'react';
 
 export default function TiltWrapper({ children, style, className }) {
   const tiltRef = useRef(null);

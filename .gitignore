@@ -25,3 +25,12 @@ dist-ssr
 
 temp_bb_terminal/
 .vercel
+
+# Temporary dev files
+merged_output.txt
+extracted.txt
+build_output.txt
+test.json
+test_output.json
+*.zip
+BB-Terminal-Backup/

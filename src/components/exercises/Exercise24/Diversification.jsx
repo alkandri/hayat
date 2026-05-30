@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useFinanceData, isDemoUser } from '../../../context/FinanceContext';
+import { useFinanceData } from '../../../context/FinanceContext';
 import { useLanguage } from '../../../context/LanguageContext';
 import { Scale, CheckCircle2, AlertTriangle, CircleDot } from 'lucide-react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from 'recharts';
@@ -84,34 +84,14 @@ const CustomTooltip = ({ active, payload }) => {
   return null;
 };
 
-const renderLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, value, name }) => {
-  if (!value) return null;
-  const RADIAN = Math.PI / 180;
-  const radius = outerRadius + 18;
-  const x = cx + radius * Math.cos(-midAngle * RADIAN);
-  const y = cy + radius * Math.sin(-midAngle * RADIAN);
-  
-  return (
-    <text 
-      x={x} 
-      y={y} 
-      fill="var(--text-primary)" 
-      textAnchor={x > cx ? 'start' : 'end'} 
-      dominantBaseline="central"
-      style={{ fontSize: '0.75rem', fontWeight: 600, fontFamily: 'Tajawal, sans-serif' }}
-    >
-      {`${name} (${value}%)`}
-    </text>
-  );
-};
+
 
 export default function Diversification() {
   const { financialData, updateExerciseData } = useFinanceData();
   const { lang } = useLanguage();
   const isEn = lang === 'en';
 
-  const settings = financialData?.settings || {};
-  const isDemo = isDemoUser(settings.firstName);
+
 
   const defaultInitial = {
     allocations: { stocks: 60, bonds: 20, reits: 10, commodities: 5, cash: 5 },

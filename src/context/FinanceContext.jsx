@@ -184,9 +184,7 @@ export const consolidateFinancialData = (data) => {
   if (!data) return data;
   
   if (data.incomeStatement) {
-    const inc = data.incomeStatement.income || {};
     const exp = data.incomeStatement.expenses || {};
-    const impInc = data.incomeStatement.improvedIncome || inc;
     const impExp = data.incomeStatement.improvedExpenses || exp;
     
     if (exp.water > 0 || exp.internet > 0 || exp.streaming > 0) {
@@ -316,7 +314,6 @@ export const FinanceProvider = ({ children }) => {
   const userName = currentUser?.name || '';
   const isDemo = isDemoUser(userName);
   const initialData = consolidateFinancialData(isDemo ? getDemoData(initialLang) : getEmptyData(initialLang));
-  const storageKey = currentUser ? `finance_app_data_${currentUser.name}` : 'finance_app_data_guest';
 
   const [financialData, setFinancialData] = useState(initialData);
   const [isDataLoading, setIsDataLoading] = useState(true);
@@ -450,7 +447,7 @@ export const FinanceProvider = ({ children }) => {
         setFinancialData({ ...EMPTY_DATA, ...consolidated });
         return true;
       }
-    } catch (e) {
+    } catch {
       console.error("Invalid JSON file");
       return false;
     }

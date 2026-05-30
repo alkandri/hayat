@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import { useFinanceData } from '../../context/FinanceContext';
@@ -26,12 +26,50 @@ export default function ContactCenter() {
     message: ''
   });
 
+  const [prevUser, setPrevUser] = useState(currentUser);
+  if (currentUser !== prevUser) {
+    setPrevUser(currentUser);
+    if (currentUser) {
+      setFormData(prev => ({
+        ...prev,
+        name: currentUser.name,
+        email: currentUser.email || prev.email
+      }));
+    }
+  }
+
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
 
   // AI Chat Assistant State
   const [chatInput, setChatInput] = useState('');
-  const [chatMessages, setChatMessages] = useState([]);
+  const [chatMessages, setChatMessages] = useState(() => [
+    {
+      sender: 'ai',
+      text: isEn 
+        ? `Hello ${currentUser?.name || 'there'}! I am Hayat's AI Financial Copilot. I can analyze your financial numbers, draft professional support tickets, or guide you to relevant tools. What would you like to discuss today?`
+        : `مرحباً بك يا ${currentUser?.name || 'صديقي'}! أنا مساعد حياة الذكي للاستشارات والدعم الفني. يمكنني تحليل مؤشراتك المالية، صياغة التذاكر باحترافية، أو إرشادك للأداة المناسبة. ما الذي ترغب بمناقشته اليوم؟`,
+      timestamp: new Date()
+    }
+  ]);
+
+  const [prevChatLang, setPrevChatLang] = useState(lang);
+  const [prevChatUser, setPrevChatUser] = useState(currentUser);
+
+  if (lang !== prevChatLang || currentUser !== prevChatUser) {
+    setPrevChatLang(lang);
+    setPrevChatUser(currentUser);
+    setChatMessages([
+      {
+        sender: 'ai',
+        text: isEn 
+          ? `Hello ${currentUser?.name || 'there'}! I am Hayat's AI Financial Copilot. I can analyze your financial numbers, draft professional support tickets, or guide you to relevant tools. What would you like to discuss today?`
+          : `مرحباً بك يا ${currentUser?.name || 'صديقي'}! أنا مساعد حياة الذكي للاستشارات والدعم الفني. يمكنني تحليل مؤشراتك المالية، صياغة التذاكر باحترافية، أو إرشادك للأداة المناسبة. ما الذي ترغب بمناقشته اليوم؟`,
+        timestamp: new Date()
+      }
+    ]);
+  }
+
   const [isAiTyping, setIsAiTyping] = useState(false);
   const [isDrafting, setIsDrafting] = useState(false);
   const chatContainerRef = useRef(null);
@@ -43,31 +81,44 @@ export default function ContactCenter() {
   const [bookingSuccess, setBookingSuccess] = useState(false);
 
   // Real-time keyword suggestion widget for Support Form message field
-  const [formAiSuggestion, setFormAiSuggestion] = useState(null);
-
-  // Pre-fill profile info
-  useEffect(() => {
-    if (currentUser) {
-      setFormData(prev => ({
-        ...prev,
-        name: currentUser.name,
-        email: currentUser.email || prev.email
-      }));
+  const formAiSuggestion = useMemo(() => {
+    const text = formData.message.toLowerCase();
+    if (text.length < 10) {
+      return null;
     }
-  }, [currentUser]);
 
-  // Reset/Initialize Chat when Language or User changes
-  useEffect(() => {
-    setChatMessages([
-      {
-        sender: 'ai',
-        text: isEn 
-          ? `Hello ${currentUser?.name || 'there'}! I am Hayat's AI Financial Copilot. I can analyze your financial numbers, draft professional support tickets, or guide you to relevant tools. What would you like to discuss today?`
-          : `مرحباً بك يا ${currentUser?.name || 'صديقي'}! أنا مساعد حياة الذكي للاستشارات والدعم الفني. يمكنني تحليل مؤشراتك المالية، صياغة التذاكر باحترافية، أو إرشادك للأداة المناسبة. ما الذي ترغب بمناقشته اليوم؟`,
-        timestamp: new Date()
-      }
-    ]);
-  }, [isEn, currentUser]);
+    if (text.includes('ميزانية') || text.includes('مصاريف') || text.includes('دخل') || text.includes('budget') || text.includes('expense') || text.includes('income')) {
+      return {
+        title: isEn ? 'Recommended Tool: Income Statement' : 'الأداة الموصى بها: قائمة الدخل والمصروفات',
+        desc: isEn 
+          ? 'Track and optimize your cashflow directly in the Income Statement module.'
+          : 'تتبع تفاصيل تدفقك النقدي بدقة في صفحة "قائمة الدخل والمصروفات".',
+        linkText: isEn ? 'Go to Income Statement' : 'انتقل لقائمة الدخل',
+        path: '/income-statement'
+      };
+    }
+    if (text.includes('استثمار') || text.includes('سهم') || text.includes('صناديق') || text.includes('invest') || text.includes('stock') || text.includes('portfolio') || text.includes('reit')) {
+      return {
+        title: isEn ? 'Recommended Tool: Diversification Radar' : 'الأداة الموصى بها: رادار توزيع الأصول',
+        desc: isEn 
+          ? 'Check out our Asset Diversification Radar to see if your portfolio matches your risk profile.'
+          : 'نوصيك بزيارة "رادار توزيع الأصول" لمطابقة محفظتك مع مستوى المخاطرة الخاص بك.',
+        linkText: isEn ? 'Go to Diversification' : 'انتقل لرادار التوزيع',
+        path: '/diversification'
+      };
+    }
+    if (text.includes('قرض') || text.includes('ديون') || text.includes('debt') || text.includes('loan') || text.includes('credit')) {
+      return {
+        title: isEn ? 'Recommended Tool: Debt Destroyer' : 'الأداة الموصى بها: مُدمّر الديون',
+        desc: isEn 
+          ? 'Use our Debt Destroyer tool to simulate the best repayment strategies (Snowball vs. Avalanche).'
+          : 'ستساعدك أداة "مدمر الديون" على حساب خطة السداد الأمثل (طريقة كرة الثلج أو الانهيار الجليدي).',
+        linkText: isEn ? 'Go to Debt Destroyer' : 'انتقل لمدمر الديون',
+        path: '/debt-destroyer'
+      };
+    }
+    return null;
+  }, [formData.message, isEn]);
 
   // Autoscroll chat container
   useEffect(() => {
@@ -75,46 +126,6 @@ export default function ContactCenter() {
       chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
     }
   }, [chatMessages, isAiTyping]);
-
-  // Dynamic suggestion widget for Support Form typing
-  useEffect(() => {
-    const text = formData.message.toLowerCase();
-    if (text.length < 10) {
-      setFormAiSuggestion(null);
-      return;
-    }
-
-    if (text.includes('ميزانية') || text.includes('مصاريف') || text.includes('دخل') || text.includes('budget') || text.includes('expense') || text.includes('income')) {
-      setFormAiSuggestion({
-        title: isEn ? 'Recommended Tool: Income Statement' : 'الأداة الموصى بها: قائمة الدخل والمصروفات',
-        desc: isEn 
-          ? 'Track and optimize your cashflow directly in the Income Statement module.'
-          : 'تتبع تفاصيل تدفقك النقدي بدقة في صفحة "قائمة الدخل والمصروفات".',
-        linkText: isEn ? 'Go to Income Statement' : 'انتقل لقائمة الدخل',
-        path: '/income-statement'
-      });
-    } else if (text.includes('استثمار') || text.includes('سهم') || text.includes('صناديق') || text.includes('invest') || text.includes('stock') || text.includes('portfolio') || text.includes('reit')) {
-      setFormAiSuggestion({
-        title: isEn ? 'Recommended Tool: Diversification Radar' : 'الأداة الموصى بها: رادار توزيع الأصول',
-        desc: isEn 
-          ? 'Check out our Asset Diversification Radar to see if your portfolio matches your risk profile.'
-          : 'نوصيك بزيارة "رادار توزيع الأصول" لمطابقة محفظتك مع مستوى المخاطرة الخاص بك.',
-        linkText: isEn ? 'Go to Diversification' : 'انتقل لرادار التوزيع',
-        path: '/diversification'
-      });
-    } else if (text.includes('قرض') || text.includes('ديون') || text.includes('debt') || text.includes('loan') || text.includes('credit')) {
-      setFormAiSuggestion({
-        title: isEn ? 'Recommended Tool: Debt Destroyer' : 'الأداة الموصى بها: مُدمّر الديون',
-        desc: isEn 
-          ? 'Use our Debt Destroyer tool to simulate the best repayment strategies (Snowball vs. Avalanche).'
-          : 'ستساعدك أداة "مدمر الديون" على حساب خطة السداد الأمثل (طريقة كرة الثلج أو الانهيار الجليدي).',
-        linkText: isEn ? 'Go to Debt Destroyer' : 'انتقل لمدمر الديون',
-        path: '/debt-destroyer'
-      });
-    } else {
-      setFormAiSuggestion(null);
-    }
-  }, [formData.message, isEn]);
 
   // AI responses generator using financialData context
   const generateAiResponse = (messageText) => {
@@ -126,22 +137,16 @@ export default function ContactCenter() {
     const custom = financialData?.incomeStatement?.custom || {};
     const cSum = (sec) => custom[sec]?.reduce((s, i) => s + (Number(i.value) || 0), 0) || 0;
     
-    const salary = Number(inc.salary) || 0;
     const totalIncome = Object.values(inc).reduce((s, v) => s + (Number(v) || 0), 0) + cSum('incJob') + cSum('incOther');
     
     const expArgs = financialData?.incomeStatement?.expenses || {};
     const housing = (Number(expArgs.rent) || 0) + (Number(expArgs.mortgage) || 0) + (Number(expArgs.utilities) || 0) + (Number(expArgs.cable) || 0) + (Number(expArgs.homeIns) || 0) + (Number(expArgs.propTax) || 0) + (Number(expArgs.homeMaint) || 0) + (Number(expArgs.furniture) || 0) + cSum('expHousing');
     const food = (Number(expArgs.groceries) || 0) + (Number(expArgs.dining) || 0) + (Number(expArgs.coffee) || 0) + (Number(expArgs.otherFood) || 0) + cSum('expFood');
-    const transport = (Number(expArgs.carIns) || 0) + (Number(expArgs.carMaint) || 0) + (Number(expArgs.carPmt) || 0) + (Number(expArgs.gas) || 0) + (Number(expArgs.parking) || 0) + (Number(expArgs.transit) || 0) + (Number(expArgs.transportOther) || 0) + cSum('expCar');
-    const debtPay = (Number(expArgs.otherLoans) || 0) + (Number(expArgs.studentLoans) || 0) + (Number(expArgs.ccInterest) || 0) + (Number(expArgs.otherDebt) || 0);
-    const tax = (Number(expArgs.fedTax) || 0) + (Number(expArgs.stateTax) || 0) + (Number(expArgs.ssTax) || 0) + (Number(expArgs.hcTax) || 0) + (Number(expArgs.otherTax) || 0) + cSum('expTaxes');
     
     const totalExpenses = Object.values(expArgs).reduce((s, v) => s + (Number(v) || 0), 0) + ['expTaxes', 'expHousing', 'expCar', 'expFood', 'expOther'].reduce((s, k) => s + cSum(k), 0);
     
     const netCashflow = totalIncome - totalExpenses;
     const savings = netCashflow > 0 ? netCashflow : 0;
-    const investment = 0; // Not explicitly tracked as monthly expense, but reflected in asset accumulation
-    const otherExp = totalExpenses - housing - food - transport - debtPay - tax;
     
     const totalAssets = Object.values(financialData?.balanceSheet?.assets || {}).reduce((a, b) => a + (Number(b) || 0), 0);
     const totalLiabilities = Object.values(financialData?.balanceSheet?.liabilities || {}).reduce((a, b) => a + (Number(b) || 0), 0);

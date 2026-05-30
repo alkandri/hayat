@@ -45,11 +45,13 @@ export function useLocalStorage(key, initialValue, encrypt = true) {
     }
   }, [key, initialValue, shouldEncrypt]);
 
+  const [prevKey, setPrevKey] = useState(key);
   const [storedValue, setStoredValue] = useState(readValue);
 
-  useEffect(() => {
+  if (key !== prevKey) {
+    setPrevKey(key);
     setStoredValue(readValue());
-  }, [key, readValue]);
+  }
 
   // Return a wrapped version of useState's setter function that persists the new value to localStorage.
   const setValue = (value) => {

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { X, ArrowRight, ArrowLeft, Play } from 'lucide-react';
 
@@ -10,13 +10,15 @@ export default function OnboardingTour({ active, onClose }) {
   const [popoverStyle, setPopoverStyle] = useState({});
   const popoverRef = useRef(null);
 
-  useEffect(() => {
+  const [prevActive, setPrevActive] = useState(active);
+  if (active !== prevActive) {
+    setPrevActive(active);
     if (active) {
       setCurrentStep(0);
     }
-  }, [active]);
+  }
 
-  const steps = [
+  const steps = useMemo(() => [
     {
       target: null,
       title: isEn ? "Welcome to Hayat!" : "مرحباً بك في منصة حياة!",
@@ -52,7 +54,7 @@ export default function OnboardingTour({ active, onClose }) {
         ? "Toggle light/dark theme, enable privacy mode (which hides all dollar amounts), manage system settings, or contact our support team and AI copilot." 
         : "بدل المظهر، فعل وضع الخصوصية (الذي يخفي الأرقام والعملات)، تحكم بالإعدادات، أو تواصل مع الدعم الفني والمساعد المالي.",
     }
-  ];
+  ], [isEn]);
 
   useEffect(() => {
     if (!active) return;
@@ -177,7 +179,7 @@ export default function OnboardingTour({ active, onClose }) {
       window.removeEventListener('resize', handleUpdateOnly);
       document.removeEventListener('scroll', handleUpdateOnly, { capture: true });
     };
-  }, [active, currentStep]);
+  }, [active, currentStep, steps]);
 
   if (!active) return null;
 

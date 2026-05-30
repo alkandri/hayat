@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useFinanceData } from '../../context/FinanceContext';
 import { useLanguage } from '../../context/LanguageContext';
@@ -9,16 +9,34 @@ import AnimatedCounter from '../ui/AnimatedCounter';
 import { 
   Lock, Brain, Printer, PlusCircle, Scale, FlaskConical, Bot, Sparkles, 
   RefreshCcw, AlertTriangle, AlertCircle, Home, CreditCard, TrendingUp,
-  Trophy, Star, ThumbsUp, PartyPopper, Rocket, ClipboardList, Banknote, CheckCircle2, Target, Info, MessageSquare
+  Trophy, Star, ThumbsUp, PartyPopper, Rocket, ClipboardList, Banknote, CheckCircle2, Target, Info, MessageSquare, Loader2
 } from 'lucide-react';
-import AssetAllocationChart from '../ui/AssetAllocationChart';
-import HistoricalChart from '../ui/HistoricalChart';
-import GoalsWidget from '../ui/GoalsWidget';
 import ExportPdfButton from '../ui/ExportPdfButton';
-import GamificationWidget from '../ui/GamificationWidget';
-import AiInsightsTicker from '../ui/AiInsightsTicker';
-import RecommendationsWidget from '../ui/RecommendationsWidget';
-import GlobalBenchmarksWidget from '../ui/GlobalBenchmarksWidget';
+
+const AssetAllocationChart = lazy(() => import('../ui/AssetAllocationChart'));
+const HistoricalChart = lazy(() => import('../ui/HistoricalChart'));
+const GoalsWidget = lazy(() => import('../ui/GoalsWidget'));
+const GamificationWidget = lazy(() => import('../ui/GamificationWidget'));
+const AiInsightsTicker = lazy(() => import('../ui/AiInsightsTicker'));
+const RecommendationsWidget = lazy(() => import('../ui/RecommendationsWidget'));
+const GlobalBenchmarksWidget = lazy(() => import('../ui/GlobalBenchmarksWidget'));
+
+const WidgetSkeleton = ({ height = '150px' }) => (
+  <div 
+    className="glass-panel animate-pulse" 
+    style={{ 
+      height, 
+      width: '100%', 
+      display: 'flex', 
+      alignItems: 'center', 
+      justifyContent: 'center', 
+      background: 'var(--glass-bg)',
+      border: '1px solid var(--glass-border)'
+    }}
+  >
+    <Loader2 className="animate-spin" size={24} style={{ color: 'var(--accent-green)' }} />
+  </div>
+);
 const RatioCard = ({ title, val, target, isBad = false, isWarn = false, isNeutral = false, customVal = null, tooltipText }) => {
   const vTxt = customVal !== null ? customVal : formatPct(val);
   const textColor = isNeutral 
@@ -39,7 +57,7 @@ const RatioCard = ({ title, val, target, isBad = false, isWarn = false, isNeutra
 
 export default function Dashboard() {
   const { financialData, updateFinancialData } = useFinanceData();
-  const { lang, t } = useLanguage();
+  const { lang } = useLanguage();
   const { addToast } = useToast();
   const { currentUser } = useAuth();
   const navigate = useNavigate();
@@ -135,7 +153,6 @@ export default function Dashboard() {
     }
   }, [score]);
 
-  const scoreColor = speedVal >= 850 ? '#7e0095' : speedVal >= 700 ? '#004b87' : speedVal >= 550 ? '#00a325' : speedVal >= 400 ? '#e59f00' : '#d31510';
   const needleAngle = -90 + (speedVal / 1000) * 180;
 
   const getGradeDetails = (s) => {
@@ -281,7 +298,9 @@ export default function Dashboard() {
       )}
 
       {/* AI INSIGHTS TICKER */}
-      <AiInsightsTicker />
+      <Suspense fallback={<WidgetSkeleton height="42px" />}>
+        <AiInsightsTicker />
+      </Suspense>
 
       {/* HEADER SECTION */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem', flexWrap: 'wrap', gap: '0.5rem' }}>
@@ -315,21 +334,21 @@ export default function Dashboard() {
       </div>
 
       {/* QUICK ACTIONS WIDGET */}
-      <div className="no-print animate-fade-in-up" style={{ display: 'flex', gap: '0.75rem', overflowX: 'auto', paddingBottom: '0.5rem', marginBottom: '1rem', scrollbarWidth: 'none', flexDirection: isEn ? 'row' : 'row-reverse' }}>
-        <button onClick={() => navigate('/income-statement')} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'var(--bg-card)', border: '1px solid var(--glass-border)', padding: '0.75rem 1.25rem', borderRadius: '100px', color: 'var(--text-primary)', cursor: 'pointer', transition: '0.2s', flexDirection: isEn ? 'row' : 'row-reverse', boxShadow: '0 2px 8px rgba(0,0,0,0.1)' }} onMouseOver={e => e.currentTarget.style.transform = 'translateY(-2px)'} onMouseOut={e => e.currentTarget.style.transform = 'translateY(0)'}>
+      <div className="no-print animate-fade-in-up" style={{ display: 'flex', gap: '0.75rem', overflowX: 'auto', paddingBottom: '0.5rem', marginBottom: '1rem', scrollbarWidth: 'none', flexDirection: 'row' }}>
+        <button onClick={() => navigate('/income-statement')} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'var(--bg-card)', border: '1px solid var(--glass-border)', padding: '0.75rem 1.25rem', borderRadius: '100px', color: 'var(--text-primary)', cursor: 'pointer', transition: '0.2s', flexDirection: 'row', boxShadow: '0 2px 8px rgba(0,0,0,0.1)' }} onMouseOver={e => e.currentTarget.style.transform = 'translateY(-2px)'} onMouseOut={e => e.currentTarget.style.transform = 'translateY(0)'}>
           <span style={{ display: 'flex', alignItems: 'center', color: 'var(--accent-save)' }}><PlusCircle size={18} /></span>
           <span style={{ fontWeight: 'bold', fontSize: '0.9rem' }}>{isEn ? 'Update Income' : 'تحديث الدخل'}</span>
         </button>
-        <button onClick={() => navigate('/debt-destroyer')} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'var(--bg-card)', border: '1px solid var(--glass-border)', padding: '0.75rem 1.25rem', borderRadius: '100px', color: 'var(--text-primary)', cursor: 'pointer', transition: '0.2s', flexDirection: isEn ? 'row' : 'row-reverse', boxShadow: '0 2px 8px rgba(0,0,0,0.1)' }} onMouseOver={e => e.currentTarget.style.transform = 'translateY(-2px)'} onMouseOut={e => e.currentTarget.style.transform = 'translateY(0)'}>
+        <button onClick={() => navigate('/debt-destroyer')} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'var(--bg-card)', border: '1px solid var(--glass-border)', padding: '0.75rem 1.25rem', borderRadius: '100px', color: 'var(--text-primary)', cursor: 'pointer', transition: '0.2s', flexDirection: 'row', boxShadow: '0 2px 8px rgba(0,0,0,0.1)' }} onMouseOver={e => e.currentTarget.style.transform = 'translateY(-2px)'} onMouseOut={e => e.currentTarget.style.transform = 'translateY(0)'}>
           <span style={{ display: 'flex', alignItems: 'center', color: 'var(--accent-make)' }}><Scale size={18} /></span>
           <span style={{ fontWeight: 'bold', fontSize: '0.9rem' }}>{isEn ? 'Update Balance' : 'تحديث الديون'}</span>
         </button>
 
-        <button onClick={() => navigate('/time-machine')} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'var(--bg-card)', border: '1px solid var(--glass-border)', padding: '0.75rem 1.25rem', borderRadius: '100px', color: 'var(--text-primary)', cursor: 'pointer', transition: '0.2s', flexDirection: isEn ? 'row' : 'row-reverse', boxShadow: '0 2px 8px rgba(0,0,0,0.1)' }} onMouseOver={e => e.currentTarget.style.transform = 'translateY(-2px)'} onMouseOut={e => e.currentTarget.style.transform = 'translateY(0)'}>
+        <button onClick={() => navigate('/time-machine')} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'var(--bg-card)', border: '1px solid var(--glass-border)', padding: '0.75rem 1.25rem', borderRadius: '100px', color: 'var(--text-primary)', cursor: 'pointer', transition: '0.2s', flexDirection: 'row', boxShadow: '0 2px 8px rgba(0,0,0,0.1)' }} onMouseOver={e => e.currentTarget.style.transform = 'translateY(-2px)'} onMouseOut={e => e.currentTarget.style.transform = 'translateY(0)'}>
           <span style={{ display: 'flex', alignItems: 'center', color: 'var(--accent-protect)' }}><RefreshCcw size={18} /></span>
           <span style={{ fontWeight: 'bold', fontSize: '0.9rem' }}>{isEn ? 'Time Machine' : 'آلة الزمن'}</span>
         </button>
-        <button onClick={() => navigate('/contact-center')} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'var(--bg-card)', border: '1px solid var(--glass-border)', padding: '0.75rem 1.25rem', borderRadius: '100px', color: 'var(--text-primary)', cursor: 'pointer', transition: '0.2s', flexDirection: isEn ? 'row' : 'row-reverse', boxShadow: '0 2px 8px rgba(0,0,0,0.1)' }} onMouseOver={e => e.currentTarget.style.transform = 'translateY(-2px)'} onMouseOut={e => e.currentTarget.style.transform = 'translateY(0)'}>
+        <button onClick={() => navigate('/contact-center')} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'var(--bg-card)', border: '1px solid var(--glass-border)', padding: '0.75rem 1.25rem', borderRadius: '100px', color: 'var(--text-primary)', cursor: 'pointer', transition: '0.2s', flexDirection: 'row', boxShadow: '0 2px 8px rgba(0,0,0,0.1)' }} onMouseOver={e => e.currentTarget.style.transform = 'translateY(-2px)'} onMouseOut={e => e.currentTarget.style.transform = 'translateY(0)'}>
           <span style={{ display: 'flex', alignItems: 'center', color: 'var(--accent-green)' }}><MessageSquare size={18} /></span>
           <span style={{ fontWeight: 'bold', fontSize: '0.9rem' }}>{isEn ? 'Support & AI' : 'الدعم والتواصل'}</span>
         </button>
@@ -339,7 +358,7 @@ export default function Dashboard() {
             addToast(isHousehold ? (isEn ? 'Household mode disabled' : 'تم إيقاف وضع الأسرة') : (isEn ? 'Household mode active' : 'تم تفعيل وضع الأسرة المدمج'), 'success');
           }} 
           title={isEn ? 'Household mode doubles your income and expenses to simulate a joint family budget.' : 'يقوم وضع الأسرة بمضاعفة أرقامك المالية لمحاكاة ميزانية مشتركة مع شريك حياتك.'}
-          style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: isHousehold ? 'var(--accent-blue)' : 'var(--bg-card)', border: '1px solid var(--glass-border)', padding: '0.75rem 1.25rem', borderRadius: '100px', color: isHousehold ? '#fff' : 'var(--text-primary)', cursor: 'pointer', transition: '0.2s', flexDirection: isEn ? 'row' : 'row-reverse', boxShadow: '0 2px 8px rgba(0,0,0,0.1)' }} 
+          style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: isHousehold ? 'var(--accent-blue)' : 'var(--bg-card)', border: '1px solid var(--glass-border)', padding: '0.75rem 1.25rem', borderRadius: '100px', color: isHousehold ? '#fff' : 'var(--text-primary)', cursor: 'pointer', transition: '0.2s', flexDirection: 'row', boxShadow: '0 2px 8px rgba(0,0,0,0.1)' }} 
           onMouseOver={e => e.currentTarget.style.transform = 'translateY(-2px)'} 
           onMouseOut={e => e.currentTarget.style.transform = 'translateY(0)'}
         >
@@ -350,7 +369,7 @@ export default function Dashboard() {
       </div>
 
       {isHousehold && (
-        <div className="animate-fade-in-up" style={{ padding: '0.75rem 1rem', background: 'rgba(56, 189, 248, 0.1)', border: '1px solid var(--accent-blue)', borderRadius: '8px', color: 'var(--text-secondary)', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: '-0.5rem', marginBottom: '1rem', flexDirection: isEn ? 'row' : 'row-reverse' }}>
+        <div className="animate-fade-in-up" style={{ padding: '0.75rem 1rem', background: 'rgba(56, 189, 248, 0.1)', border: '1px solid var(--accent-blue)', borderRadius: '8px', color: 'var(--text-secondary)', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: '-0.5rem', marginBottom: '1rem', flexDirection: 'row' }}>
           <Info size={16} style={{ color: 'var(--accent-blue)', flexShrink: 0 }} />
           <span>{isEn ? 'Household Mode is active: Your income and expenses are doubled to simulate a joint spousal budget and its effect on your net worth trajectory.' : 'وضع الأسرة مفعل: يتم الآن مضاعفة أرقام الدخل والمصروفات لمحاكاة ميزانية مشتركة مع شريك حياتك ورؤية تأثيرها المباشر على نمو ثروتك.'}</span>
         </div>
@@ -372,14 +391,14 @@ export default function Dashboard() {
               alignItems: 'center',
               flexWrap: 'wrap',
               gap: '1.5rem',
-              flexDirection: isEn ? 'row' : 'row-reverse'
+              flexDirection: 'row'
             }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flex: 1, flexDirection: isEn ? 'row' : 'row-reverse', textAlign: isEn ? 'left' : 'right' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flex: 1, flexDirection: 'row', textAlign: 'start' }}>
                 <div style={{ color: 'var(--accent-gold)', background: 'rgba(212, 175, 55, 0.15)', padding: '0.75rem', borderRadius: '12px', display: 'flex', flexShrink: 0 }}>
                   <ClipboardList size={28} />
                 </div>
                 <div>
-                  <h3 style={{ color: 'var(--text-primary)', marginBottom: '0.25rem', fontSize: '1.15rem', display: 'flex', alignItems: 'center', gap: '0.5rem', flexDirection: isEn ? 'row' : 'row-reverse' }}>
+                  <h3 style={{ color: 'var(--text-primary)', marginBottom: '0.25rem', fontSize: '1.15rem', display: 'flex', alignItems: 'center', gap: '0.5rem', flexDirection: 'row' }}>
                     <Sparkles size={16} color="var(--accent-gold)" />
                     {isEn ? 'Uncover Your Financial Persona' : 'اكتشف شخصيتك وسلوكك المالي'}
                   </h3>
@@ -427,9 +446,9 @@ export default function Dashboard() {
             alignItems: 'center',
             flexWrap: 'wrap',
             gap: '1.5rem',
-            flexDirection: isEn ? 'row' : 'row-reverse'
+            flexDirection: 'row'
           }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flex: 1, flexDirection: isEn ? 'row' : 'row-reverse', textAlign: isEn ? 'left' : 'right' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flex: 1, flexDirection: 'row', textAlign: 'start' }}>
               <div style={{ color: pTheme.color, background: pTheme.bg, padding: '0.75rem', borderRadius: '12px', display: 'flex', flexShrink: 0 }}>
                 <Trophy size={28} />
               </div>
@@ -445,7 +464,7 @@ export default function Dashboard() {
                 </p>
               </div>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexDirection: isEn ? 'row' : 'row-reverse' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexDirection: 'row' }}>
               <button 
                 className="btn btn-secondary"
                 onClick={() => navigate('/self-assessment')}
@@ -464,10 +483,10 @@ export default function Dashboard() {
 
       {/* SURPLUS PREDICTION CARD (AI FEATURE) */}
       {mSavings > 0 && (
-        <div className="glass-panel animate-fade-in-up" style={{ padding: '1.5rem', marginBottom: '0.5rem', background: 'linear-gradient(135deg, rgba(52,211,153,0.1), rgba(16,185,129,0.02))', border: '1px solid var(--save)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', flexDirection: isEn ? 'row-reverse' : 'row' }}>
-           <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexDirection: isEn ? 'row-reverse' : 'row' }}>
+        <div className="glass-panel animate-fade-in-up" style={{ padding: '1.5rem', marginBottom: '0.5rem', background: 'linear-gradient(135deg, rgba(52,211,153,0.1), rgba(16,185,129,0.02))', border: '1px solid var(--save)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', flexDirection: 'row' }}>
+           <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexDirection: 'row' }}>
              <div style={{ flexShrink: 0, color: 'var(--save)', background: 'rgba(52,211,153,0.2)', padding: '0.75rem', borderRadius: '12px' }}><Bot size={32} /></div>
-             <div style={{ textAlign: isEn ? 'left' : 'right' }}>
+             <div style={{ textAlign: 'start' }}>
                <h3 style={{ color: 'var(--text-primary)', marginBottom: '0.25rem', fontSize: '1.1rem' }}>{isEn ? 'Projected Monthly Surplus' : 'الفائض الشهري المتوقع'}</h3>
                <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', margin: 0, lineHeight: 1.5 }}>
                  {isEn ? `You're on track to have a surplus of ` : `بناءً على سلوكك وحساباتك، نتوقع فائضاً بقيمة `}
@@ -490,10 +509,14 @@ export default function Dashboard() {
       )}
 
       {/* RECOMMENDATIONS WIDGET */}
-      <RecommendationsWidget metrics={{ savRate, debtRatio, efMonths, lifeInsRatio, solvency, totalLiab, totalAssets, netWorth }} />
+      <Suspense fallback={<WidgetSkeleton height="150px" />}>
+        <RecommendationsWidget metrics={{ savRate, debtRatio, efMonths, lifeInsRatio, solvency, totalLiab, totalAssets, netWorth }} />
+      </Suspense>
 
       {/* GAMIFICATION WIDGET */}
-      <GamificationWidget />
+      <Suspense fallback={<WidgetSkeleton height="100px" />}>
+        <GamificationWidget />
+      </Suspense>
 
       {/* HERO ROW */}
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 320px) minmax(0, 1fr)', gap: '1.5rem' }}>
@@ -645,7 +668,7 @@ export default function Dashboard() {
               </div>
             </div>
             <AnimatedCounter 
-              value={showUSD ? netWorth * fxRate : netWorth} 
+              value={showUSD ? netWorth / fxRate : netWorth} 
               formatCurrencyFn={formatCurrency} 
               currency={showUSD ? 'USD' : currency} 
               isDanger={netWorth < 0} 
@@ -655,12 +678,12 @@ export default function Dashboard() {
             <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap', marginTop: '1.5rem', flex: 1 }}>
               <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '1rem', textAlign: 'center', minWidth: '100px' }}>
                 <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{isEn ? 'Total Assets' : 'إجمالي الأصول'}</div>
-                <AnimatedCounter value={showUSD ? totalAssets * fxRate : totalAssets} formatCurrencyFn={formatCurrency} currency={showUSD ? 'USD' : currency} isDanger={false} style={{ fontSize: '1.25rem', color: 'var(--protect)' }} />
+                <AnimatedCounter value={showUSD ? totalAssets / fxRate : totalAssets} formatCurrencyFn={formatCurrency} currency={showUSD ? 'USD' : currency} isDanger={false} style={{ fontSize: '1.25rem', color: 'var(--protect)' }} />
               </div>
               <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.5rem', color: 'var(--text-muted)' }}>−</div>
               <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '1rem', textAlign: 'center', minWidth: '100px' }}>
                 <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{isEn ? 'Total Liabilities' : 'إجمالي الالتزامات'}</div>
-                <AnimatedCounter value={showUSD ? totalLiab * fxRate : totalLiab} formatCurrencyFn={formatCurrency} currency={showUSD ? 'USD' : currency} isDanger={true} style={{ fontSize: '1.25rem' }} />
+                <AnimatedCounter value={showUSD ? totalLiab / fxRate : totalLiab} formatCurrencyFn={formatCurrency} currency={showUSD ? 'USD' : currency} isDanger={true} style={{ fontSize: '1.25rem' }} />
               </div>
             </div>
 
@@ -716,16 +739,18 @@ export default function Dashboard() {
 
       {/* Ratios Row */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '1rem' }}>
-        <RatioCard title={isEn ? "Savings Rate" : "نسبة الادخار"} val={savRate} target={isEn ? "Target 20% | Limit 10%" : "المستهدف 20% | حد 10%"} isBad={savRate !== null && savRate < 10} isWarn={savRate !== null && savRate >= 10 && savRate < 20} tooltipText={isEn ? "(Income - Expenses) / Income. Global Limit is 10%." : "(الدخل - المصروفات) ÷ الدخل. الحد العالمي الأدنى هو 10%."} />
-        <RatioCard title={isEn ? "Housing Burden" : "عبء السكن"} val={houseRatio} target={isEn ? "Target <28% | Limit 30%" : "المستهدف <28% | حد 30%"} isBad={houseRatio > 30} isWarn={houseRatio > 28 && houseRatio <= 30} tooltipText={isEn ? "Housing Costs / Income. Rule of 28% or 30%." : "تكاليف السكن ÷ الدخل. قاعدة الـ 28% أو 30%."} />
-        <RatioCard title={isEn ? "Debt Drain (DTI)" : "استنزاف الديون (DTI)"} val={debtRatio} target={isEn ? "Target <10% | Limit 15%" : "المستهدف <10% | حد 15%"} isBad={debtRatio > 15} isWarn={debtRatio > 10 && debtRatio <= 15} tooltipText={isEn ? "Debt Payments / Income. Global Limit is 15%." : "أقساط الديون ÷ الدخل. الحد العالمي الأقصى هو 15%."} />
+        <RatioCard title={isEn ? "Savings Rate" : "نسبة الادخار"} val={savRate} target={isEn ? "Target 20% | Limit 10%" : "المستهدف \u200E20% | حد \u200E10%"} isBad={savRate !== null && savRate < 10} isWarn={savRate !== null && savRate >= 10 && savRate < 20} tooltipText={isEn ? "(Income - Expenses) / Income. Global Limit is 10%." : "(الدخل - المصروفات) ÷ الدخل. الحد العالمي الأدنى هو \u200E10%."} />
+        <RatioCard title={isEn ? "Housing Burden" : "عبء السكن"} val={houseRatio} target={isEn ? "Target <28% | Limit 30%" : "المستهدف <\u200E28% | حد \u200E30%"} isBad={houseRatio > 30} isWarn={houseRatio > 28 && houseRatio <= 30} tooltipText={isEn ? "Housing Costs / Income. Rule of 28% or 30%." : "تكاليف السكن ÷ الدخل. قاعدة الـ \u200E28% أو \u200E30%."} />
+        <RatioCard title={isEn ? "Debt Drain (DTI)" : "استنزاف الديون (DTI)"} val={debtRatio} target={isEn ? "Target <10% | Limit 15%" : "المستهدف <\u200E10% | حد \u200E15%"} isBad={debtRatio > 15} isWarn={debtRatio > 10 && debtRatio <= 15} tooltipText={isEn ? "Debt Payments / Income. Global Limit is 15%." : "أقساط الديون ÷ الدخل. الحد العالمي الأقصى هو \u200E15%."} />
         <RatioCard title={isEn ? "Life Ins. Cover" : "تغطية التأمين"} val={null} customVal={lifeInsRatio !== null ? `${formatNum(lifeInsRatio, 1)}×` : '—'} target={isEn ? "Target 10.0×" : "المستهدف 10.0×"} isNeutral={lifeInsRatio === null || lifeInsRatio >= 10} isBad={lifeInsRatio !== null && lifeInsRatio < 5} tooltipText={isEn ? "Life Insurance / Annual Income" : "مبلغ التأمين ÷ الدخل السنوي"} />
-        <RatioCard title={isEn ? "FI Progress" : "الاستقلال المالي"} val={fiPct} target={isEn ? "Target 100%" : "المستهدف 100%"} isNeutral={true} tooltipText={isEn ? "Net Worth / FI Target (25x Expenses)" : "صافي الثروة ÷ هدف الاستقلال (25 ضعف المصروفات)"} />
+        <RatioCard title={isEn ? "FI Progress" : "الاستقلال المالي"} val={fiPct} target={isEn ? "Target 100%" : "المستهدف \u200E100%"} isNeutral={true} tooltipText={isEn ? "Net Worth / FI Target (25x Expenses)" : "صافي الثروة ÷ هدف الاستقلال (25 ضعف المصروفات)"} />
         <RatioCard title={isEn ? "Retire Horizon" : "سنوات التقاعد"} val={null} target={isEn ? `${formatNum(Math.max(0, 60 - currentAge))} Years` : `${formatNum(Math.max(0, 60 - currentAge))} سنة`} isNeutral={true} tooltipText={isEn ? "Years remaining to age 60" : "السنوات المتبقية لسن 60"} />
       </div>
 
       {/* GLOBAL BENCHMARKS ANALYSIS */}
-      <GlobalBenchmarksWidget savRate={savRate} houseRatio={houseRatio} debtRatio={debtRatio} efMonths={efMonths} liquid={liquid} netWorth={netWorth} investRate={investRate} passiveCover={passiveCover} totalDti={totalDti} />
+      <Suspense fallback={<WidgetSkeleton height="350px" />}>
+        <GlobalBenchmarksWidget savRate={savRate} houseRatio={houseRatio} debtRatio={debtRatio} efMonths={efMonths} liquid={liquid} netWorth={netWorth} investRate={investRate} passiveCover={passiveCover} totalDti={totalDti} />
+      </Suspense>
 
       {/* Analytics Matrix */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1.5rem' }}>
@@ -764,8 +789,8 @@ export default function Dashboard() {
               rawTopExp.map((te, i) => {
                 const w = Math.min(100, (te.v / mExpenses) * 100);
                 return (
-                  <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexDirection: isEn ? 'row' : 'row-reverse' }}>
-                    <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', width: '120px', flexShrink: 0, textAlign: isEn ? 'left' : 'right' }}>{te.name}</div>
+                  <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexDirection: 'row' }}>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', width: '120px', flexShrink: 0, textAlign: 'start' }}>{te.name}</div>
                     <div style={{ 
                       flex: 1, 
                       height: '14px', 
@@ -796,7 +821,9 @@ export default function Dashboard() {
           <h3 style={{ fontSize: '1rem', color: 'var(--text-primary)', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span style={{ display: 'flex', alignItems: 'center' }}><TrendingUp size={20} color="var(--accent-protect)" /></span> {isEn ? 'Asset Allocation' : 'توزيع الأصول'}
           </h3>
-          <AssetAllocationChart />
+          <Suspense fallback={<WidgetSkeleton height="280px" />}>
+            <AssetAllocationChart />
+          </Suspense>
         </div>
 
         {/* Historical Net Worth Tracker */}
@@ -804,7 +831,9 @@ export default function Dashboard() {
           <h3 style={{ fontSize: '1rem', color: 'var(--text-primary)', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span style={{ display: 'flex', alignItems: 'center' }}><TrendingUp size={20} color="var(--save)" /></span> {isEn ? 'Net Worth Growth History' : 'نمو صافي الثروة التاريخي'}
           </h3>
-          <HistoricalChart netWorth={netWorth} mSavings={mSavings} />
+          <Suspense fallback={<WidgetSkeleton height="300px" />}>
+            <HistoricalChart netWorth={netWorth} mSavings={mSavings} />
+          </Suspense>
         </div>
         
         {/* Financial Goals Widget */}
@@ -812,7 +841,9 @@ export default function Dashboard() {
           <h3 style={{ fontSize: '1rem', color: 'var(--text-primary)', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span style={{ display: 'flex', alignItems: 'center' }}><Target size={20} color="var(--accent-blue)" /></span> {isEn ? 'Financial Goals Progress' : 'متابعة الأهداف المالية'}
           </h3>
-          <GoalsWidget />
+          <Suspense fallback={<WidgetSkeleton height="250px" />}>
+            <GoalsWidget />
+          </Suspense>
         </div>
 
       </div>

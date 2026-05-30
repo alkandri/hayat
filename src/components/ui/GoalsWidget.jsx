@@ -133,8 +133,8 @@ export default function GoalsWidget() {
         
         return (
           <div key={idx} style={{ background: 'rgba(255,255,255,0.02)', padding: '1rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem', flexDirection: isEn ? 'row' : 'row-reverse' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: goal.color || 'var(--accent-protect)', flexDirection: isEn ? 'row' : 'row-reverse' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem', flexDirection: 'row' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: goal.color || 'var(--accent-protect)', flexDirection: 'row' }}>
                 <div style={{ background: 'rgba(255,255,255,0.1)', padding: '0.4rem', borderRadius: '50%', display: 'flex' }}>
                   {iconNode}
                 </div>
@@ -163,7 +163,7 @@ export default function GoalsWidget() {
               }}></div>
             </div>
             
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: 'var(--text-muted)', flexDirection: isEn ? 'row' : 'row-reverse' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: 'var(--text-muted)', flexDirection: 'row' }}>
               <span>{formatCurrency(goal.current, financialData?.settings?.currencySymbol)}</span>
               <span>{formatCurrency(goal.target, financialData?.settings?.currencySymbol)}</span>
             </div>

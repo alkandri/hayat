@@ -16,21 +16,7 @@ const CustomTooltip = ({ active, payload, currencySymbol }) => {
   return null;
 };
 
-const renderCustomizedLabel = ({ x, y, name, percent, textAnchor }) => {
-  if (percent === 0) return null;
-  return (
-    <text 
-      x={x} 
-      y={y} 
-      fill="var(--text-primary)" 
-      textAnchor={textAnchor} 
-      dominantBaseline="central"
-      style={{ fontSize: '0.75rem', fontWeight: 'bold' }}
-    >
-      {`${name} (${(percent * 100).toFixed(0)}%)`}
-    </text>
-  );
-};
+
 
 export default function AssetAllocationChart() {
   const { financialData } = useFinanceData();

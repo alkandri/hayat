@@ -219,7 +219,6 @@ export default function IncomeStatement() {
   const totalIncome  = jobTotal + otherIncTotal;
 
   const currentExp = getExpensesTotals(expArgs, false);
-  const taxTotal     = currentExp.tax;
   const housingTotal = currentExp.housing;
   const carTotal     = currentExp.car;
   const foodTotal    = currentExp.food;
@@ -239,7 +238,6 @@ export default function IncomeStatement() {
   const impTotalIncome  = impJobTotal + impOtherIncTotal;
 
   const improvedExp = getExpensesTotals(impExpArgs, true);
-  const impTaxTotal     = improvedExp.tax;
   const impHousingTotal = improvedExp.housing;
   const impCarTotal     = improvedExp.car;
   const impFoodTotal    = improvedExp.food;

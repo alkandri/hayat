@@ -283,6 +283,7 @@ export default function PortfolioJournal() {
     updateData();
     const interval = setInterval(updateData, 5000); // fetch every 5 seconds
     return () => clearInterval(interval);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [triggerFetch]);
 
   const handleChange = (type, id, field, value) => {
@@ -449,32 +450,13 @@ export default function PortfolioJournal() {
     return null;
   };
 
-  // Recharts Custom Label
-  const renderCustomizedLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, percent, name }) => {
-    const RADIAN = Math.PI / 180;
-    const radius = outerRadius + 25;
-    const x = cx + radius * Math.cos(-midAngle * RADIAN);
-    const y = cy + radius * Math.sin(-midAngle * RADIAN);
 
-    return (
-      <text 
-        x={x} 
-        y={y} 
-        fill="var(--text-primary)" 
-        textAnchor={x > cx ? 'start' : 'end'} 
-        dominantBaseline="central"
-        style={{ fontSize: '0.75rem', fontWeight: '500' }}
-      >
-        {`${name} (${(percent * 100).toFixed(1)}%)`}
-      </text>
-    );
-  };
 
   return (
     <div className="center-content" style={{ paddingBottom: '4rem' }}>
       <div className="animate-fade-in-up" style={{ width: '100%', maxWidth: '1200px', textAlign: isEn ? 'left' : 'right' }}>
         
-        <header style={{ marginBottom: '2rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', flexDirection: isEn ? 'row' : 'row-reverse' }}>
+        <header style={{ marginBottom: '2rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', flexDirection: 'row' }}>
           <div>
             <h2 style={{ fontSize: '2.5rem', color: 'var(--accent-make)', display: 'flex', alignItems: 'center', gap: '10px', justifyContent: isEn ? 'flex-start' : 'flex-end' }}>
               <PieChartIcon size={32} /> {isEn ? 'Portfolio & Radar' : 'المحفظة الاستثمارية والرادار'}
@@ -483,7 +465,7 @@ export default function PortfolioJournal() {
               {isEn ? 'Track your active holdings and watch listed stocks live.' : 'تتبع أرباحك وخسائرك اللحظية، وراقب الأسهم في الرادار قبل الشراء.'}
             </p>
           </div>
-          <div style={{ display: 'flex', gap: '10px', flexDirection: isEn ? 'row' : 'row-reverse' }}>
+          <div style={{ display: 'flex', gap: '10px', flexDirection: 'row' }}>
             <button onClick={() => setShowSuffixHelp(true)} className="btn-secondary" style={{ padding: '0.6rem 1.2rem', borderRadius: '50px', fontSize: '0.9rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
               <Globe size={16} /> {isEn ? 'Exchange Suffixes' : 'ملحقات البورصة'}
             </button>
@@ -494,7 +476,7 @@ export default function PortfolioJournal() {
         </header>
 
         {/* Portfolio Summary Hero */}
-        <div className="glass-panel" style={{ padding: '2rem', marginBottom: '2rem', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '2rem', flexDirection: isEn ? 'row' : 'row-reverse' }}>
+        <div className="glass-panel" style={{ padding: '2rem', marginBottom: '2rem', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '2rem', flexDirection: 'row' }}>
           <div style={{ textAlign: isEn ? 'left' : 'right' }}>
             <div style={{ color: 'var(--text-muted)', fontSize: '0.85rem', textTransform: 'uppercase', marginBottom: '0.5rem' }}>{isEn ? 'Total Portfolio Value' : 'إجمالي القيمة الحالية'}</div>
             <div style={{ fontSize: '3rem', fontWeight: 'bold', color: 'var(--text-primary)', fontFamily: 'var(--font-mono)' }}>
@@ -514,7 +496,7 @@ export default function PortfolioJournal() {
 
         {/* Current Holdings Section */}
         <div style={{ marginBottom: '3rem' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', flexDirection: isEn ? 'row' : 'row-reverse' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', flexDirection: 'row' }}>
              <h3 style={{ fontSize: '1.5rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Briefcase size={24} /> {isEn ? 'Current Holdings' : 'أسهم محفظتي الحالية'}</h3>
              {state.holdings.length > 0 && (
                 <button onClick={() => handleAdd('holdings')} className="btn" style={{ background: 'rgba(246, 173, 85, 0.1)', color: 'var(--accent-make)', border: '1px dashed var(--accent-make)', padding: '0.5rem 1rem' }}>
@@ -795,7 +777,7 @@ export default function PortfolioJournal() {
 
         {/* Radar Watchlist Section */}
         <div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', flexDirection: isEn ? 'row' : 'row-reverse' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', flexDirection: 'row' }}>
              <h3 style={{ fontSize: '1.5rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Radio size={24} /> {isEn ? 'Radar Watchlist' : 'رادار المراقبة'}</h3>
              {state.watchlist.length > 0 && (
                <button onClick={() => handleAdd('watchlist')} className="btn" style={{ background: 'rgba(56, 189, 248, 0.1)', color: 'var(--accent-blue)', border: '1px dashed var(--accent-blue)', padding: '0.5rem 1rem' }}>
@@ -828,7 +810,7 @@ export default function PortfolioJournal() {
                    <div key={watch.id} className="glass-panel animate-fade-in-up" style={{ padding: '1.5rem', position: 'relative', borderTop: isHit ? '4px solid var(--accent-green)' : '1px solid var(--glass-border)', flex: '1 1 300px', maxWidth: '400px', minWidth: '300px' }}>
                       <button aria-label={isEn ? "Remove from watchlist" : "حذف من الرادار"} onClick={() => handleRemove('watchlist', watch.id)} style={{ position: 'absolute', top: '10px', right: isEn ? '10px' : 'auto', left: isEn ? 'auto' : '10px', background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: '1.2rem' }}>✖</button>
                       
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', flexDirection: isEn ? 'row' : 'row-reverse' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', flexDirection: 'row' }}>
                           <div style={{ display: 'flex', flexDirection: 'column' }}>
                             <input className="input-field" value={watch.ticker} onChange={e => handleTickerChange('watchlist', watch.id, e.target.value)} onBlur={() => triggerImmediateFetch()} placeholder="TICKER" style={{ width: '120px', textTransform: 'uppercase', fontSize: '1.2rem', fontWeight: 'bold', padding: '0.5rem', background: 'transparent', border: 'none', borderBottom: '1px solid var(--border)', textAlign: isEn ? 'left' : 'right' }} />
                             {(() => {
@@ -864,7 +846,7 @@ export default function PortfolioJournal() {
 
                       <div style={{ marginBottom: '1.5rem' }}>
                          <label style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', marginBottom: '0.3rem', textAlign: isEn ? 'left' : 'right' }}>{isEn ? 'Target Buy Price' : 'سعر الشراء المستهدف'}</label>
-                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexDirection: isEn ? 'row' : 'row-reverse' }}>
+                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexDirection: 'row' }}>
                            <span style={{ color: 'var(--text-muted)' }}>{currencySymbol}</span>
                            <input 
                              type="number" 
@@ -983,7 +965,7 @@ export default function PortfolioJournal() {
             >
               ✖
             </button>
-            <h3 style={{ fontSize: '1.8rem', color: 'var(--accent-gold)', display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '1.5rem', justifyContent: isEn ? 'flex-start' : 'flex-end', flexDirection: isEn ? 'row' : 'row-reverse' }}>
+            <h3 style={{ fontSize: '1.8rem', color: 'var(--accent-gold)', display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '1.5rem', flexDirection: 'row' }}>
               <Globe size={28} /> {isEn ? 'Exchange Suffix Reference' : 'دليل ملحقات البورصات العالمية'}
             </h3>
             <p style={{ color: 'var(--text-secondary)', marginBottom: '1.5rem', fontSize: '0.95rem', lineHeight: '1.6' }}>

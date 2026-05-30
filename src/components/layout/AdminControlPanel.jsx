@@ -130,7 +130,7 @@ export default function AdminControlPanel() {
         setAdminKeyVal(key);
         // Pre-fill PIN field for inspection safety
       }
-    } catch (e) {
+    } catch {
       addToast(isEn ? 'Failed to load control panel data' : 'فشل تحميل بيانات لوحة التحكم', 'error');
     } finally {
       setLoading(false);
@@ -141,6 +141,7 @@ export default function AdminControlPanel() {
     if (currentUser && ['superadmin', 'admin', 'employee'].includes(currentUser.role)) {
       loadAdminData();
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentUser]);
 
   // Authorization Check
@@ -200,7 +201,7 @@ export default function AdminControlPanel() {
 
       addToast(isEn ? 'Global settings updated successfully' : 'تم تحديث الإعدادات العامة بنجاح', 'success');
       loadAdminData();
-    } catch (e) {
+    } catch {
       addToast(isEn ? 'Failed to update setting' : 'فشل تعديل الإعداد الإداري', 'error');
     }
   };
@@ -357,7 +358,7 @@ export default function AdminControlPanel() {
       await api.updateAdminKey(currentUser.name || currentUser.email, newKey);
       setAdminKeyVal(newKey);
       addToast(isEn ? 'Admin activation key updated successfully' : 'تم تحديث رمز التسجيل الإداري بنجاح', 'success');
-    } catch (e) {
+    } catch {
       addToast(isEn ? 'Failed to update key' : 'فشل تحديث رمز التسجيل', 'error');
     }
   };
@@ -386,7 +387,7 @@ export default function AdminControlPanel() {
       
       api.addAuditLog(currentUser.name || currentUser.email, 'BACKUP_DB', 'Exported local database backup file');
       addToast(isEn ? 'Backup exported successfully' : 'تم تصدير النسخة الاحتياطية لقاعدة البيانات بنجاح', 'success');
-    } catch (err) {
+    } catch {
       addToast(isEn ? 'Failed to export backup' : 'فشل تصدير النسخة الاحتياطية', 'error');
     }
   };
@@ -1084,7 +1085,7 @@ export default function AdminControlPanel() {
                                       primaryGoal: ''
                                     }
                                   });
-                                } catch (e) {
+                                } catch {
                                   addToast(isEn ? 'Failed to fetch financial data' : 'فشل تحميل بيانات المستخدم المالية', 'error');
                                 } finally {
                                   setInspectingLoading(false);

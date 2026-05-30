@@ -98,7 +98,7 @@ export default function TickerHelp() {
     return getSuggestions(aiInput);
   }, [aiInput, aiSelected]);
 
-  const handleCopy = (suffix, marketName) => {
+  const handleCopy = (suffix) => {
     navigator.clipboard.writeText(suffix);
     setCopiedId(suffix);
     addToast(
@@ -585,7 +585,6 @@ export default function TickerHelp() {
         </h2>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '1.25rem' }}>
           {PINNED_MARKETS.map(market => {
-            const displaySymbol = `${market.example}${market.s}`;
             return (
               <div key={market.id} className="glass-panel hover-effect" style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '1rem', background: 'rgba(255,255,255,0.01)' }}>
                 <div>

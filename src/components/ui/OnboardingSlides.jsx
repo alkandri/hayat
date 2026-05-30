@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { Banknote, ShieldAlert, TrendingUp, X } from 'lucide-react';
 
-export default function OnboardingSlides({ userName, onComplete }) {
+export default function OnboardingSlides({ onComplete }) {
   const { lang } = useLanguage();
   const isEn = lang === 'en';
   const isRTL = lang === 'ar';
@@ -116,45 +116,48 @@ export default function OnboardingSlides({ userName, onComplete }) {
           <X size={16} />
         </button>
 
-        {/* Icon container with background circle */}
-        <div style={{
-          width: '160px',
-          height: '160px',
-          background: `rgba(${currentSlide.accent === '#059669' ? '5, 150, 105' : currentSlide.accent === '#B45309' ? '180, 83, 9' : '2, 132, 199'}, 0.12)`,
-          borderRadius: '50%',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          marginBottom: '2rem',
-          marginTop: '1rem',
-          boxShadow: `0 8px 24px rgba(0,0,0,0.1)`,
-          transition: 'all 0.3s ease'
-        }}>
-          {currentSlide.icon}
+        {/* Animated Slide Content */}
+        <div key={step} className="animate-fade-in-up" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%' }}>
+          {/* Icon container with background circle */}
+          <div style={{
+            width: '160px',
+            height: '160px',
+            background: `rgba(${currentSlide.accent === '#059669' ? '5, 150, 105' : currentSlide.accent === '#B45309' ? '180, 83, 9' : '2, 132, 199'}, 0.12)`,
+            borderRadius: '50%',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            marginBottom: '2rem',
+            marginTop: '1rem',
+            boxShadow: `0 8px 24px rgba(0,0,0,0.1)`,
+            transition: 'all 0.3s ease'
+          }}>
+            {currentSlide.icon}
+          </div>
+
+          {/* Title */}
+          <h2 style={{
+            fontSize: '1.75rem',
+            fontWeight: '700',
+            marginBottom: '1rem',
+            color: 'var(--text-primary, #ffffff)',
+            fontFamily: 'var(--font-display)',
+            lineHeight: '1.3'
+          }}>
+            {currentSlide.title}
+          </h2>
+
+          {/* Description */}
+          <p style={{
+            fontSize: '1rem',
+            color: 'var(--text-secondary, #94a3b8)',
+            lineHeight: '1.6',
+            marginBottom: '2.5rem',
+            minHeight: '4.8rem' // Keep height consistent to prevent jumping
+          }}>
+            {currentSlide.desc}
+          </p>
         </div>
-
-        {/* Title */}
-        <h2 style={{
-          fontSize: '1.75rem',
-          fontWeight: '700',
-          marginBottom: '1rem',
-          color: 'var(--text-primary, #ffffff)',
-          fontFamily: 'var(--font-display)',
-          lineHeight: '1.3'
-        }}>
-          {currentSlide.title}
-        </h2>
-
-        {/* Description */}
-        <p style={{
-          fontSize: '1rem',
-          color: 'var(--text-secondary, #94a3b8)',
-          lineHeight: '1.6',
-          marginBottom: '2.5rem',
-          minHeight: '4.8rem' // Keep height consistent to prevent jumping
-        }}>
-          {currentSlide.desc}
-        </p>
 
         {/* Dot Indicators */}
         <div style={{

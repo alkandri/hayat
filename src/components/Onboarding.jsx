@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
@@ -24,34 +24,30 @@ const AppleIcon = () => (
 
 export default function Onboarding({ onComplete, onDemoSelect }) {
   const { lang, toggleLanguage } = useLanguage();
-  const { theme, toggleTheme, setSpecificTheme } = useTheme();
-  const { users, register, login, refreshUsers } = useAuth();
+  const { theme, toggleTheme } = useTheme();
+  const { users, refreshUsers } = useAuth();
   const { addToast } = useToast();
   const isEn = lang === 'en';
 
   const activeProfiles = users ? users.filter(u => !u.hideFromLogin && !['superadmin', 'admin', 'employee'].includes(u.role) && u.name !== 'حمد (تجريبي)' && u.name !== 'Hamad (Demo)') : [];
 
-  const [step, setStep] = useState(0);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [pin, setPin] = useState('');
   const [errors, setErrors] = useState({ name: '', email: '', pin: '' });
   const [mode, setMode] = useState('landing');
-  const [modeInitialized, setModeInitialized] = useState(false);
+  const [prevUsers, setPrevUsers] = useState(null);
 
-  useEffect(() => {
-    if (!modeInitialized && users) {
-      if (activeProfiles.length > 0) {
-        setMode('login');
-      } else {
-        setMode('register');
-      }
-      setModeInitialized(true);
+  if (users !== prevUsers) {
+    setPrevUsers(users);
+    if (users) {
+      setMode(activeProfiles.length > 0 ? 'login' : 'register');
     }
-  }, [users, modeInitialized, activeProfiles.length]);
+  }
 
   // Support Modal State
   const [showSupportModal, setShowSupportModal] = useState(false);
+  const [showFeaturesModal, setShowFeaturesModal] = useState(false);
   const [supportName, setSupportName] = useState('');
   const [supportContact, setSupportContact] = useState('');
   const [supportMsg, setSupportMsg] = useState('');
@@ -60,10 +56,6 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
 
   // Admin Portal & PIN Verification States
   const [showAdminModal, setShowAdminModal] = useState(false);
-  const [adminTab, setAdminTab] = useState('login'); // 'login' | 'register'
-  const [adminForm, setAdminForm] = useState({ name: '', email: '', pin: '', role: 'superadmin', adminKey: '' });
-  const [adminSubmitting, setAdminSubmitting] = useState(false);
-  const [adminErrors, setAdminErrors] = useState({ name: '', email: '', pin: '', adminKey: '' });
 
   const [selectedUserForPin, setSelectedUserForPin] = useState(null);
   const [pinVerificationInput, setPinVerificationInput] = useState('');
@@ -76,40 +68,14 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
     setErrors({ name: '', email: '', pin: '' });
   };
 
-  const slides = [
-    {
-      title: isEn ? "Your Finances, Made Effortless" : "أموالك، بجهد أقل بكثير",
-      desc: isEn ? "Track your income, budget smartly, and master your cashflow with just a few clicks. Money management without the stress." : "تتبع درجات دخلك، وتحكم بميزانيتك بطريقة ذكية وسلسة دون أي تعقيد. الإدارة المالية كما يجب أن تكون.",
-      icon: <Banknote size={100} color="#059669" />,
-      bgColor: "#A7F3D0",
-      accent: "#059669"
-    },
-    {
-      title: isEn ? "Manage Defenses. Simplify Life." : "إدارة حكيمة. حياة أبسط.",
-      desc: isEn ? "Uncover your net worth, destroy high-interest debt, and establish a bulletproof emergency fund. Your financial shield." : "اكتشف القيمة الحقيقية لصافي ثروتك، تخلص من ديونك المزعجة، وابنِ درعك المالي الحصين للطوارئ.",
-      icon: <ShieldAlert size={100} color="#B45309" />,
-      bgColor: "#FDE68A",
-      accent: "#B45309"
-    },
-    {
-      title: isEn ? "Spend Smart. Invest Easy." : "أنفق بذكاء. استثمر بأمان.",
-      desc: isEn ? "Calculate compound interest, target financial independence, and invest like the top 1%. Your ultimate wealth hub." : "استخدم حاسبات التقاعد الذكية، استفد من الفائدة المركبة، واستهدف استقلالك المالي بعيداً عن الرسوم المدمرة.",
-      icon: <TrendingUp size={100} color="#0284C7" />,
-      bgColor: "#BAE6FD",
-      accent: "#0284C7"
-    }
-  ];
+
   // --- Social Auth Infrastructure & Placeholders ---
   const handleGoogleAuth = async () => {
-    // Infrastructure placeholder for Google OAuth Login / Registration / Linking
-    // Will integrate with Google Identity Services SDK or Firebase Client Auth
-    console.log("Google Auth infrastructure hook called");
+    addToast(isEn ? 'Google Account authentication is coming soon!' : 'تسجيل الدخول الآمن بحساب قوقل سيتوفر قريباً!', 'info');
   };
 
   const handleAppleAuth = async () => {
-    // Infrastructure placeholder for Apple ID OAuth
-    // Will integrate with Sign in with Apple JS SDK
-    console.log("Apple ID Auth infrastructure hook called");
+    addToast(isEn ? 'Apple ID authentication is coming soon!' : 'تسجيل الدخول الآمن بحساب أبل سيتوفر قريباً!', 'info');
   };
 
   const renderSocialLogin = () => {
@@ -126,6 +92,7 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
         {/* Google Login Button */}
         <div 
           onClick={handleGoogleAuth}
+          className="hover-card-highlight"
           style={{ 
             display: 'flex', 
             alignItems: 'center', 
@@ -135,22 +102,20 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
             borderRadius: '12px', 
             border: '1px solid var(--border)', 
             background: 'var(--bg-panel)',
-            color: 'var(--text-secondary)',
+            color: 'var(--text-primary)',
             fontSize: '0.95rem',
             fontWeight: '600',
-            opacity: 0.6,
-            cursor: 'default',
-            userSelect: 'none',
-            pointerEvents: 'none'
+            cursor: 'pointer'
           }}
         >
           <GoogleIcon />
-          <span>{isEn ? "Google (Soon)" : "حساب قوقل (قريباً)"}</span>
+          <span>{isEn ? "Google Account" : "حساب قوقل"}</span>
         </div>
 
         {/* Apple ID Login Button */}
         <div 
           onClick={handleAppleAuth}
+          className="hover-card-highlight"
           style={{ 
             display: 'flex', 
             alignItems: 'center', 
@@ -160,17 +125,14 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
             borderRadius: '12px', 
             border: '1px solid var(--border)', 
             background: 'var(--bg-panel)',
-            color: 'var(--text-secondary)',
+            color: 'var(--text-primary)',
             fontSize: '0.95rem',
             fontWeight: '600',
-            opacity: 0.6,
-            cursor: 'default',
-            userSelect: 'none',
-            pointerEvents: 'none'
+            cursor: 'pointer'
           }}
         >
           <AppleIcon />
-          <span>{isEn ? "Apple ID (Soon)" : "حساب أبل (قريباً)"}</span>
+          <span>{isEn ? "Apple ID" : "حساب أبل"}</span>
         </div>
       </div>
     );
@@ -290,7 +252,7 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
 
         onComplete({ name: matchedUser.name, email: matchedUser.email || '', isNew: false });
         addToast(isEn ? 'Logged in successfully' : 'تم تسجيل الدخول بنجاح', 'success');
-      } catch (err) {
+      } catch {
         addToast(isEn ? 'Login failed' : 'فشل تسجيل الدخول', 'error');
       }
     }
@@ -327,10 +289,13 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
         textAlign: 'center',
         display: 'flex',
         justifyContent: 'center',
-        gap: '0.75rem',
-        flexWrap: 'wrap',
-        alignItems: 'center'
-      }}>
+        gap: '0.4rem',
+        flexWrap: 'nowrap',
+        overflowX: 'auto',
+        paddingBottom: '4px',
+        alignItems: 'center',
+        width: '100%'
+      }} className="custom-scroll">
         <button 
           type="button"
           onClick={() => {
@@ -342,66 +307,93 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
           }} 
           style={{ 
             background: 'rgba(59, 130, 246, 0.04)', 
-            border: '1px solid rgba(59, 130, 246, 0.25)', 
+            border: '1px solid rgba(59, 130, 246, 0.2)', 
             color: 'var(--accent-primary)', 
             cursor: 'pointer', 
-            fontSize: '0.825rem', 
+            fontSize: '0.775rem', 
             fontWeight: '600',
             display: 'inline-flex',
             alignItems: 'center',
-            gap: '6px',
-            padding: '0.45rem 0.9rem',
+            gap: '4px',
+            padding: '0.4rem 0.75rem',
             borderRadius: '50px',
-            transition: 'all 0.2s'
+            transition: 'all 0.2s',
+            whiteSpace: 'nowrap',
+            flexShrink: 0
           }}
         >
-          <MessageSquare size={14} />
-          {isEn ? "Contact Support" : "الدعم والتواصل"}
+          <MessageSquare size={12} />
+          {isEn ? "Support" : "الدعم والتواصل"}
         </button>
         <button 
           type="button"
           onClick={onDemoSelect} 
           style={{ 
             background: 'rgba(16, 185, 129, 0.04)', 
-            border: '1px solid rgba(16, 185, 129, 0.25)', 
+            border: '1px solid rgba(16, 185, 129, 0.2)', 
             color: 'var(--accent-make, #10b981)', 
             cursor: 'pointer', 
-            fontSize: '0.825rem', 
+            fontSize: '0.775rem', 
             fontWeight: '600',
             display: 'inline-flex',
             alignItems: 'center',
-            gap: '6px',
-            padding: '0.45rem 0.9rem',
+            gap: '4px',
+            padding: '0.4rem 0.75rem',
             borderRadius: '50px',
-            transition: 'all 0.2s'
+            transition: 'all 0.2s',
+            whiteSpace: 'nowrap',
+            flexShrink: 0
           }}
         >
-          <Sparkles size={14} />
-          {isEn ? "Interactive Demo" : "النسخة التجريبية (Demo)"}
+          <Sparkles size={12} />
+          {isEn ? "Interactive Demo" : "النسخة التجريبية"}
+        </button>
+        <button 
+          type="button"
+          onClick={() => setShowFeaturesModal(true)} 
+          style={{ 
+            background: 'rgba(167, 243, 208, 0.04)', 
+            border: '1px solid rgba(167, 243, 208, 0.2)', 
+            color: 'var(--accent-green, #10b981)', 
+            cursor: 'pointer', 
+            fontSize: '0.775rem', 
+            fontWeight: '600',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '4px',
+            padding: '0.4rem 0.75rem',
+            borderRadius: '50px',
+            transition: 'all 0.2s',
+            whiteSpace: 'nowrap',
+            flexShrink: 0
+          }}
+        >
+          <Sparkles size={12} />
+          {isEn ? "Features" : "مميزات الموقع"}
         </button>
         <button 
           type="button"
           onClick={() => {
-            setAdminForm({ name: '', email: '', pin: '', role: 'superadmin', adminKey: '' });
-            setAdminErrors({ name: '', email: '', pin: '', adminKey: '' });
             setShowAdminModal(true);
           }} 
           style={{ 
             background: 'rgba(204, 164, 59, 0.04)', 
-            border: '1px solid rgba(204, 164, 59, 0.25)', 
+            border: '1px solid rgba(204, 164, 59, 0.2)', 
             color: 'var(--accent-gold, #cca43b)', 
             cursor: 'pointer', 
-            fontSize: '0.825rem', 
+            fontSize: '0.775rem', 
             fontWeight: '600',
             display: 'inline-flex',
             alignItems: 'center',
-            gap: '6px',
-            padding: '0.45rem 0.9rem',
+            gap: '4px',
+            padding: '0.4rem 0.75rem',
             borderRadius: '50px',
-            transition: 'all 0.2s'
+            transition: 'all 0.2s',
+            whiteSpace: 'nowrap',
+            flexShrink: 0
           }}
         >
-          <KeyRound size={14} />
+          <KeyRound size={12} />
           {isEn ? "Admin Console" : "بوابة الإدارة"}
         </button>
       </div>
@@ -854,6 +846,150 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
             </div>
           </div>
         )}
+
+        {/* Platform Features Modal */}
+        {showFeaturesModal && (
+          <div style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(20, 18, 24, 0.85)',
+            backdropFilter: 'blur(8px)',
+            zIndex: 99999,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '1rem'
+          }}>
+            <div className="glass-panel animate-fade-in-up" style={{
+              background: 'var(--bg-card)',
+              border: '1px solid var(--border)',
+              borderRadius: '24px',
+              maxWidth: '520px',
+              width: '100%',
+              overflow: 'hidden',
+              boxShadow: 'var(--md-sys-elevation-4)',
+              display: 'flex',
+              flexDirection: 'column'
+            }}>
+              {/* Modal Header */}
+              <div style={{
+                padding: '1.25rem 1.5rem',
+                borderBottom: '1px solid var(--border)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                background: 'var(--md-sys-color-surface-container-high)'
+              }}>
+                <h3 style={{ margin: 0, fontSize: '1.15rem', color: 'var(--accent-gold)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <Sparkles size={18} color="var(--accent-gold)" />
+                  {isEn ? "Platform Features" : "مميزات المنصة"}
+                </h3>
+                <button 
+                  onClick={() => setShowFeaturesModal(false)}
+                  style={{ background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                >
+                  <X size={20} />
+                </button>
+              </div>
+
+              {/* Modal Body */}
+              <div style={{ padding: '1.5rem', maxHeight: '75vh', overflowY: 'auto', textAlign: isEn ? 'left' : 'right' }}>
+                <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', marginBottom: '1.5rem', lineHeight: '1.6' }}>
+                  {isEn 
+                    ? "Explore the advanced tools available in Hayat to organize, protect, and grow your financial future:" 
+                    : "استكشف الأدوات المتقدمة المتاحة في منصة حياة لتنظيم وحماية وتنمية مستقبلك المالي:"}
+                </p>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+                  {/* Feature 1 */}
+                  <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start', flexDirection: isEn ? 'row' : 'row-reverse' }}>
+                    <div style={{ padding: '8px', background: 'rgba(85, 214, 163, 0.1)', borderRadius: '10px', color: 'var(--accent-green)', flexShrink: 0 }}>
+                      <Banknote size={18} />
+                    </div>
+                    <div style={{ textAlign: isEn ? 'left' : 'right', flex: 1 }}>
+                      <h4 style={{ margin: '0 0 0.2rem 0', fontSize: '0.95rem', color: 'var(--text-primary)', fontWeight: '600' }}>
+                        {isEn ? "Cashflow & Budgeting" : "إدارة التدفقات النقدية والميزانية"}
+                      </h4>
+                      <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: '1.4' }}>
+                        {isEn 
+                          ? "Interactive income statements, dynamic expense graphs, and monthly/annual balance sheets."
+                          : "بيان دخل تفاعلي، تحليل تفصيلي للمصاريف، ومتابعة سنوية وشهرية ذكية للادخار."}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Feature 2 */}
+                  <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start', flexDirection: isEn ? 'row' : 'row-reverse' }}>
+                    <div style={{ padding: '8px', background: 'rgba(239, 68, 68, 0.1)', borderRadius: '10px', color: 'var(--accent-red)', flexShrink: 0 }}>
+                      <ShieldCheck size={18} />
+                    </div>
+                    <div style={{ textAlign: isEn ? 'left' : 'right', flex: 1 }}>
+                      <h4 style={{ margin: '0 0 0.2rem 0', fontSize: '0.95rem', color: 'var(--text-primary)', fontWeight: '600' }}>
+                        {isEn ? "Debt & Protection Audit" : "مدمّر الديون وتدقيق الحماية"}
+                      </h4>
+                      <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: '1.4' }}>
+                        {isEn 
+                          ? "Tailored debt snowball plans, bank comparisons, safety audits, and doc vaults."
+                          : "خطط سداد مخصصة (مدمّر الديون)، تدقيق ومقارنة الحسابات المصرفية، وتنظيم الأوراق الهامة."}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Feature 3 */}
+                  <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start', flexDirection: isEn ? 'row' : 'row-reverse' }}>
+                    <div style={{ padding: '8px', background: 'rgba(246, 173, 85, 0.1)', borderRadius: '10px', color: 'var(--accent-make)', flexShrink: 0 }}>
+                      <TrendingUp size={18} />
+                    </div>
+                    <div style={{ textAlign: isEn ? 'left' : 'right', flex: 1 }}>
+                      <h4 style={{ margin: '0 0 0.2rem 0', fontSize: '0.95rem', color: 'var(--text-primary)', fontWeight: '600' }}>
+                        {isEn ? "Investment & Portfolios" : "تنمية الاستثمارات والمحفظة"}
+                      </h4>
+                      <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: '1.4' }}>
+                        {isEn 
+                          ? "Analyze stock valuations, REITs, bonds, and measure assets diversification to minimize risks."
+                          : "تقييم القيمة العادلة للأسهم، سندات استثمارية، صناديق ريت العقارية، ونسب تنويع المحفظة."}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Feature 4 */}
+                  <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start', flexDirection: isEn ? 'row' : 'row-reverse' }}>
+                    <div style={{ padding: '8px', background: 'rgba(59, 130, 246, 0.1)', borderRadius: '10px', color: 'var(--accent-blue)', flexShrink: 0 }}>
+                      <Sparkles size={18} />
+                    </div>
+                    <div style={{ textAlign: isEn ? 'left' : 'right', flex: 1 }}>
+                      <h4 style={{ margin: '0 0 0.2rem 0', fontSize: '0.95rem', color: 'var(--text-primary)', fontWeight: '600' }}>
+                        {isEn ? "AI Lab & Time Machine" : "المحاكاة وآلة الزمن (AI)"}
+                      </h4>
+                      <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: '1.4' }}>
+                        {isEn 
+                          ? "Simulate complex financial scenarios with AI and see compounding growth or inflation effects."
+                          : "محاكاة القرارات المالية عبر الذكاء الاصطناعي، وتوقع نمو الثروة وتأثير التضخم عبر آلة الزمن."}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Modal Footer */}
+              <div style={{
+                padding: '1rem 1.5rem',
+                borderTop: '1px solid var(--border)',
+                background: 'var(--md-sys-color-surface-container-high)',
+                display: 'flex',
+                justifyContent: 'flex-end'
+              }}>
+                <button 
+                  onClick={() => setShowFeaturesModal(false)}
+                  className="btn btn-secondary"
+                  style={{ borderRadius: '12px', padding: '0.5rem 1.5rem' }}
+                >
+                  {isEn ? "Close" : "إغلاق"}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </>
     );
   };
@@ -899,29 +1035,61 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
                 <p style={{ marginBottom: '0.5rem', fontWeight: '500', color: 'var(--text-primary)' }}>
                   {isEn ? "Select your profile:" : "اختر ملفك الشخصي:"}
                 </p>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
                   {activeProfiles.map(u => {
                     const isDemo = u.name === 'حمد (تجريبي)' || u.name === 'Hamad (Demo)';
                     return (
-                      <div key={u.name} style={{ display: 'flex', gap: '0.5rem', width: '100%', alignItems: 'center' }}>
-                        <button 
+                      <div key={u.name} style={{ display: 'flex', gap: '0.5rem', width: '100%', alignItems: 'stretch' }}>
+                        <div 
                           onClick={() => handleLogin(u.name)} 
-                          className="btn btn-secondary" 
+                          className="hover-card-highlight" 
                           style={{ 
-                            padding: '1rem', 
+                            padding: '0.75rem 1.25rem', 
                             flex: 1, 
-                            textAlign: 'center', 
-                            fontSize: '1.1rem', 
                             background: 'var(--bg-panel)', 
-                            borderColor: 'var(--border)',
+                            border: '1px solid var(--border)',
+                            borderRadius: '16px',
                             display: 'flex',
                             alignItems: 'center',
-                            justifyContent: 'center',
-                            gap: '8px'
+                            justifyContent: 'space-between',
+                            cursor: 'pointer',
+                            flexDirection: isEn ? 'row' : 'row-reverse'
                           }}
                         >
-                          <User size={18} /> {u.name}
-                        </button>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexDirection: isEn ? 'row' : 'row-reverse' }}>
+                            <div style={{
+                              width: '42px',
+                              height: '42px',
+                              borderRadius: '50%',
+                              background: isDemo ? 'rgba(204, 164, 59, 0.12)' : 'rgba(85, 214, 163, 0.12)',
+                              color: isDemo ? 'var(--accent-gold, #cca43b)' : 'var(--accent-green, #10b981)',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              fontWeight: 'bold',
+                              fontSize: '1rem',
+                              flexShrink: 0
+                            }}>
+                              {u.name.charAt(0).toUpperCase()}
+                            </div>
+                            <div style={{ textAlign: isEn ? 'left' : 'right' }}>
+                              <div style={{ fontSize: '0.925rem', fontWeight: 'bold', color: 'var(--text-primary)' }}>{u.name}</div>
+                              <div style={{ fontSize: '0.725rem', color: 'var(--text-secondary)', marginTop: '2px' }}>{u.email || (isEn ? 'Local Profile' : 'ملف محلي')}</div>
+                            </div>
+                          </div>
+                          {isDemo && (
+                            <span style={{
+                              fontSize: '0.625rem',
+                              padding: '2px 8px',
+                              borderRadius: '100px',
+                              background: 'rgba(204, 164, 59, 0.15)',
+                              color: 'var(--accent-gold, #cca43b)',
+                              fontWeight: 'bold'
+                            }}>
+                              {isEn ? 'DEMO' : 'تجريبي'}
+                            </span>
+                          )}
+                        </div>
                         {!isDemo && (
                           <button
                             onClick={async (e) => {
@@ -937,22 +1105,31 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
                                 addToast(isEn ? 'Profile removed' : 'تم إزالة الملف الشخصي', 'success');
                               }
                             }}
-                            className="btn btn-secondary"
+                            className="btn"
                             style={{
-                              padding: '1rem',
-                              width: '50px',
+                              padding: 0,
+                              width: '48px',
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'center',
                               borderColor: 'rgba(239, 68, 68, 0.4)',
                               color: '#ef4444',
-                              background: 'rgba(239, 68, 68, 0.05)',
-                              borderRadius: '12px',
+                              background: 'rgba(239, 68, 68, 0.06)',
+                              border: '1px solid rgba(239, 68, 68, 0.15)',
+                              borderRadius: '16px',
                               cursor: 'pointer',
                               transition: 'all 0.2s',
                               flexShrink: 0
                             }}
                             title={isEn ? "Delete Profile" : "حذف الملف الشخصي"}
+                            onMouseOver={(e) => {
+                              e.currentTarget.style.background = 'rgba(239, 68, 68, 0.12)';
+                              e.currentTarget.style.borderColor = '#ef4444';
+                            }}
+                            onMouseOut={(e) => {
+                              e.currentTarget.style.background = 'rgba(239, 68, 68, 0.06)';
+                              e.currentTarget.style.borderColor = 'rgba(239, 68, 68, 0.15)';
+                            }}
                           >
                             <Trash2 size={18} />
                           </button>
@@ -992,7 +1169,7 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
               {renderSocialLogin()}
             </div>
           ) : mode === 'register' ? (
-            <form onSubmit={handleSubmit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+            <form onSubmit={handleSubmit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '1rem', width: '100%' }}>
               <div style={{ textAlign: isEn ? 'left' : 'right' }}>
                 <label htmlFor="firstName" style={{ display: 'block', marginBottom: '0.4rem', fontWeight: '500', color: 'var(--text-primary)', fontSize: '0.9rem' }}>
                   {isEn ? "First and Last Name" : "الاسم الأول والأخير"}

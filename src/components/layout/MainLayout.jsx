@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { Routes, Route, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import {
   Briefcase, Receipt, TrendingUp, Calendar, CheckSquare, Scale,
@@ -9,34 +9,34 @@ import {
   Wallet, Shield, LineChart, Target, Sparkles, Menu, Settings, Sun, Moon, Eye, EyeOff,
   MessageSquare
 } from 'lucide-react';
-import Exercise1 from '../exercises/MakeMoneyModule/MakeMoney';
-import IncomeStatement from '../exercises/Exercise2_3/IncomeStatement';
-import Ex4Analytics from '../exercises/Exercise4/Ex4Analytics';
-import Meeting from '../exercises/Exercise5/Meeting';
-import ChecklistVault from '../exercises/Exercise6/ChecklistVault';
-import BalanceSheet from '../exercises/Exercise7/BalanceSheet';
-import EducationPlanner from '../exercises/Exercise11/EducationPlanner';
-import TaxAndDreams from '../exercises/Exercise12/TaxAndDreams';
-import DocOrganizer from '../exercises/Exercise13/DocOrganizer';
-import AnnualTracker from '../exercises/Exercise14/AnnualTracker';
-import BankComparison from '../exercises/Exercise15/BankComparison';
-import ProtectionAudit from '../exercises/Exercise16/ProtectionAudit';
-import PortfolioJournal from '../exercises/Exercise18/PortfolioJournal';
-import StockValuations from '../exercises/Exercise19/StockValuations';
-import BondsDiscovery from '../exercises/Exercise20/BondsDiscovery';
-import CommoditiesDiscovery from '../exercises/Exercise21/CommoditiesDiscovery';
-import ReitsDiscovery from '../exercises/Exercise23/ReitsDiscovery';
-import Diversification from '../exercises/Exercise24/Diversification';
-import MakeChecklist from '../exercises/Exercise25/MakeChecklist';
-import TimeMachine from '../exercises/Exercise26/TimeMachine';
-import SelfAssessment from '../exercises/SelfAssessment';
-import DebtDestroyer from '../exercises/Exercise9/DebtDestroyer';
-import TickerHelp from '../exercises/BonusTools/TickerHelp';
-import WhatIfSimulator from '../exercises/Simulator/WhatIfSimulator';
-import AdvisorMarketplace from '../exercises/AdvisorMarketplace';
-import FinancialMarketplace from '../exercises/FinancialMarketplace';
-import Dashboard from './Dashboard';
-import SettingsProfile from '../SettingsProfile';
+const Exercise1 = lazy(() => import('../exercises/MakeMoneyModule/MakeMoney'));
+const IncomeStatement = lazy(() => import('../exercises/Exercise2_3/IncomeStatement'));
+const Ex4Analytics = lazy(() => import('../exercises/Exercise4/Ex4Analytics'));
+const Meeting = lazy(() => import('../exercises/Exercise5/Meeting'));
+const ChecklistVault = lazy(() => import('../exercises/Exercise6/ChecklistVault'));
+const BalanceSheet = lazy(() => import('../exercises/Exercise7/BalanceSheet'));
+const EducationPlanner = lazy(() => import('../exercises/Exercise11/EducationPlanner'));
+const TaxAndDreams = lazy(() => import('../exercises/Exercise12/TaxAndDreams'));
+const DocOrganizer = lazy(() => import('../exercises/Exercise13/DocOrganizer'));
+const AnnualTracker = lazy(() => import('../exercises/Exercise14/AnnualTracker'));
+const BankComparison = lazy(() => import('../exercises/Exercise15/BankComparison'));
+const ProtectionAudit = lazy(() => import('../exercises/Exercise16/ProtectionAudit'));
+const PortfolioJournal = lazy(() => import('../exercises/Exercise18/PortfolioJournal'));
+const StockValuations = lazy(() => import('../exercises/Exercise19/StockValuations'));
+const BondsDiscovery = lazy(() => import('../exercises/Exercise20/BondsDiscovery'));
+const CommoditiesDiscovery = lazy(() => import('../exercises/Exercise21/CommoditiesDiscovery'));
+const ReitsDiscovery = lazy(() => import('../exercises/Exercise23/ReitsDiscovery'));
+const Diversification = lazy(() => import('../exercises/Exercise24/Diversification'));
+const MakeChecklist = lazy(() => import('../exercises/Exercise25/MakeChecklist'));
+const TimeMachine = lazy(() => import('../exercises/Exercise26/TimeMachine'));
+const SelfAssessment = lazy(() => import('../exercises/SelfAssessment'));
+const DebtDestroyer = lazy(() => import('../exercises/Exercise9/DebtDestroyer'));
+const TickerHelp = lazy(() => import('../exercises/BonusTools/TickerHelp'));
+const WhatIfSimulator = lazy(() => import('../exercises/Simulator/WhatIfSimulator'));
+const AdvisorMarketplace = lazy(() => import('../exercises/AdvisorMarketplace'));
+const FinancialMarketplace = lazy(() => import('../exercises/FinancialMarketplace'));
+const Dashboard = lazy(() => import('./Dashboard'));
+const SettingsProfile = lazy(() => import('../SettingsProfile'));
 const TerminalAppPlaceholder = () => {
   const { lang } = useLanguage();
   const isEn = lang === 'en';
@@ -61,15 +61,15 @@ import { useFinanceData } from '../../context/FinanceContext';
 import { useTheme } from '../../context/ThemeContext';
 import { useToast } from '../../context/ToastContext';
 import { useAuth } from '../../context/AuthContext';
-import AdminControlPanel from './AdminControlPanel';
+const AdminControlPanel = lazy(() => import('./AdminControlPanel'));
 import ModuleGuard from '../ui/ModuleGuard';
 import PageTransitionWrapper from '../ui/PageTransitionWrapper';
 import ProTag from '../ui/ProTag';
 import OnboardingTour from '../ui/OnboardingTour';
 import KeyboardShortcutsModal from '../ui/KeyboardShortcutsModal';
 import HayatAICopilot from '../ui/HayatAICopilot';
-import HelpCenter from '../ui/HelpCenter';
-import ContactCenter from '../ui/ContactCenter';
+const HelpCenter = lazy(() => import('../ui/HelpCenter'));
+const ContactCenter = lazy(() => import('../ui/ContactCenter'));
 
 const NotFound = () => {
   const { lang } = useLanguage();
@@ -114,6 +114,14 @@ export default function MainLayout({ navMode, userName }) {
     const isPinned = financialData?.settings?.sidebarPinned ?? true;
     return !isPinned;
   });
+  const [prevSidebarPinned, setPrevSidebarPinned] = useState(financialData?.settings?.sidebarPinned);
+
+  if (financialData?.settings?.sidebarPinned !== prevSidebarPinned) {
+    setPrevSidebarPinned(financialData?.settings?.sidebarPinned);
+    if (financialData?.settings?.sidebarPinned !== undefined) {
+      setIsSidebarCollapsed(!financialData.settings.sidebarPinned);
+    }
+  }
 
   const [showShortcuts, setShowShortcuts] = useState(false);
   const [tourActive, setTourActive] = useState(() => {
@@ -139,12 +147,6 @@ export default function MainLayout({ navMode, userName }) {
     window.addEventListener('replay-tour', handleReplayTour);
     return () => window.removeEventListener('replay-tour', handleReplayTour);
   }, [location.pathname, navigate]);
-
-  useEffect(() => {
-    if (financialData?.settings?.sidebarPinned !== undefined) {
-      setIsSidebarCollapsed(!financialData.settings.sidebarPinned);
-    }
-  }, [financialData?.settings?.sidebarPinned]);
 
   const [collapsedSections, setCollapsedSections] = useState({
     overview: false,
@@ -353,7 +355,7 @@ export default function MainLayout({ navMode, userName }) {
   const renderSidebarLink = (path, title, emoji, activeColor, activeBg, isSmall = false, isPro = false) => (
     <NavLink
       to={path}
-      onClick={(e) => {
+      onClick={() => {
         if (isPro) {
           addToast(
             isEn ? 'Pro features are temporarily free right now!' : 'ميزات المحترفين (PRO) مجانية ومتاحة لك حالياً!',
@@ -573,12 +575,19 @@ export default function MainLayout({ navMode, userName }) {
 
         <main ref={mainRef} className="glass-panel custom-scroll main-content" style={{ flex: 1, padding: '2rem', overflowY: 'auto' }}>
           <PageTransitionWrapper>
-            <Routes>
-              {allPages.map(page => (
-                <Route key={page.path} path={page.path} element={page.component} />
-              ))}
-              <Route path="*" element={<NotFound />} />
-            </Routes>
+            <Suspense fallback={
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '300px', color: 'var(--text-primary)' }}>
+                <div className="animate-spin" style={{ width: '36px', height: '36px', border: '3px solid var(--border)', borderTopColor: 'var(--accent-gold, #cca43b)', borderRadius: '50%', marginBottom: '1rem' }} />
+                <span>{isEn ? 'Loading Module...' : 'جاري تحميل القسم...'}</span>
+              </div>
+            }>
+              <Routes>
+                {allPages.map(page => (
+                  <Route key={page.path} path={page.path} element={page.component} />
+                ))}
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </Suspense>
           </PageTransitionWrapper>
         </main>
 
@@ -621,12 +630,19 @@ export default function MainLayout({ navMode, userName }) {
 
       <div style={{ flex: 1 }}>
         <PageTransitionWrapper>
-          <Routes>
-            {allPages.map(page => (
-              <Route key={page.path} path={page.path} element={page.component} />
-            ))}
-            <Route path="*" element={<NotFound />} />
-          </Routes>
+          <Suspense fallback={
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '300px', color: 'var(--text-primary)' }}>
+              <div className="animate-spin" style={{ width: '36px', height: '36px', border: '3px solid var(--border)', borderTopColor: 'var(--accent-gold, #cca43b)', borderRadius: '50%', marginBottom: '1rem' }} />
+              <span>{isEn ? 'Loading Module...' : 'جاري تحميل القسم...'}</span>
+            </div>
+          }>
+            <Routes>
+              {allPages.map(page => (
+                <Route key={page.path} path={page.path} element={page.component} />
+              ))}
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </Suspense>
         </PageTransitionWrapper>
       </div>
 

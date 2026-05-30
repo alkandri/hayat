@@ -31,12 +31,12 @@ export const SecurityProvider = ({ children }) => {
     }
   }, [isLocked, INACTIVITY_LIMIT, isDemoUser]);
 
+  if (isDemoUser && isLocked) {
+    setIsLocked(false);
+  }
+
   useEffect(() => {
     if (isDemoUser) {
-      if (timeoutRef.current) {
-        clearTimeout(timeoutRef.current);
-      }
-      setIsLocked(false);
       return;
     }
 
@@ -52,7 +52,7 @@ export const SecurityProvider = ({ children }) => {
       events.forEach(event => document.removeEventListener(event, resetTimer));
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
     };
-  }, [isLocked, INACTIVITY_LIMIT, isDemoUser, resetTimer]);
+  }, [isDemoUser, resetTimer]);
 
   return (
     <SecurityContext.Provider value={{ isLocked, setIsLocked }}>

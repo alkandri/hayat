@@ -33,12 +33,9 @@ export const AuthProvider = ({ children }) => {
           }
         }
 
-        const lang = window.localStorage.getItem('finance_app_lang') || 'ar';
-        const isEn = lang === 'en';
-        
         const usersStr = window.localStorage.getItem('finance_app_users_list') || '[]';
         let allUsers = [];
-        try { allUsers = JSON.parse(usersStr); } catch(e) {}
+        try { allUsers = JSON.parse(usersStr); } catch { /* ignore parsing errors */ }
         if (!Array.isArray(allUsers)) allUsers = [];
         
         const defaultAdmins = [

@@ -208,7 +208,7 @@ export default function BankComparison() {
               </div>
 
               {/* BANKS COLUMNS */}
-              {safeBanks.map((bank, index) => (
+              {safeBanks.map((bank) => (
                 <div key={bank.id} className="animate-fade-in-up" style={{ display: 'flex', flexDirection: 'column', width: '220px', flexShrink: 0, gap: '1rem', position: 'relative' }}>
                   
                   {/* Glassmorphic Loader Overlay */}

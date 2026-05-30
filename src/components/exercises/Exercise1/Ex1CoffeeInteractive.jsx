@@ -110,5 +110,8 @@ export default function Ex1CoffeeInteractive() {
               <div style={{ fontSize: '1.1rem', color: 'var(--accent-gold)', marginTop: '0.25rem' }}>{formatCurrency(profitEarned)}</div>
             </div>
           </div>
-
-        <
+        </div>
+      </div>
+    </div>
+  );
+}

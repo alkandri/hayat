@@ -286,7 +286,7 @@ export default function SelfAssessment() {
       script.onload = () => {
         resolve(window.html2pdf);
       };
-      script.onerror = (e) => {
+      script.onerror = () => {
         reject(new Error('Failed to load html2pdf script'));
       };
       document.body.appendChild(script);

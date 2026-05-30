@@ -1,21 +1,22 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
-import { Sparkles, ArrowRight, ArrowLeft, Lightbulb, Wallet, Scale, Shield, Landmark } from 'lucide-react';
+import { 
+  Sparkles, ArrowRight, ArrowLeft, Lightbulb, Wallet, Scale, Shield, Landmark, ChevronLeft, ChevronRight 
+} from 'lucide-react';
 
 export default function RecommendationsWidget({ metrics }) {
   const { lang } = useLanguage();
   const navigate = useNavigate();
   const isEn = lang === 'en';
+  const [currentIndex, setCurrentIndex] = useState(0);
 
   const {
     savRate,
     debtRatio,
     efMonths,
     lifeInsRatio,
-    solvency,
     totalLiab,
-    totalAssets,
     netWorth
   } = metrics;
 
@@ -97,22 +98,64 @@ export default function RecommendationsWidget({ metrics }) {
     });
   }
 
-  // Pick the highest priority item (lowest priority value index)
-  const currentAction = recommendations[0];
+  const total = recommendations.length;
+  
+  // Safe bounds check in case the metric parameters change dynamically
+  const safeIndex = currentIndex >= total ? 0 : currentIndex;
+  const currentAction = recommendations[safeIndex];
+
+  const handleNext = () => {
+    setCurrentIndex((prev) => (prev + 1) % total);
+  };
+
+  const handlePrev = () => {
+    setCurrentIndex((prev) => (prev - 1 + total) % total);
+  };
 
   return (
     <div 
-      className="glass-panel animate-fade-in-up" 
+      className="glass-panel interactive-card" 
       style={{ 
         padding: '1.5rem', 
         marginBottom: '1.5rem', 
         border: '1px solid var(--accent-gold)', 
         background: 'linear-gradient(135deg, rgba(230,157,0,0.08), rgba(230,157,0,0.02))',
-        position: 'relative'
+        position: 'relative',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '1rem',
+        overflow: 'hidden'
       }}
     >
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', flexDirection: isEn ? 'row' : 'row-reverse' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexDirection: isEn ? 'row' : 'row-reverse', flex: 1, minWidth: '280px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', flexDirection: 'row' }}>
+        
+        {/* Navigation Arrow Left */}
+        {total > 1 && (
+          <button 
+            onClick={handlePrev}
+            style={{
+              background: 'rgba(255, 255, 255, 0.05)',
+              border: '1px solid var(--glass-border)',
+              borderRadius: '50%',
+              width: '32px',
+              height: '32px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+              color: 'var(--text-secondary)',
+              transition: 'all 0.2s',
+              outline: 'none',
+              zIndex: 10
+            }}
+            className="hover-effect"
+            title={isEn ? 'Previous' : 'السابق'}
+          >
+            {isEn ? <ChevronLeft size={16} /> : <ChevronRight size={16} />}
+          </button>
+        )}
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexDirection: 'row', flex: 1, minWidth: '280px', padding: '0 0.5rem' }}>
           <div 
             style={{ 
               width: '48px', 
@@ -122,15 +165,23 @@ export default function RecommendationsWidget({ metrics }) {
               display: 'flex', 
               alignItems: 'center', 
               justifyContent: 'center',
-              flexShrink: 0
+              flexShrink: 0,
+              boxShadow: `0 4px 12px ${currentAction.badgeColor}`
             }}
           >
             {currentAction.icon}
           </div>
-          <div style={{ textAlign: isEn ? 'left' : 'right' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.75rem', fontWeight: 'bold', color: 'var(--accent-gold)', textTransform: 'uppercase', letterSpacing: '0.05em', flexDirection: isEn ? 'row' : 'row-reverse' }}>
-              <Lightbulb size={12} />
-              {isEn ? "AI Next Best Action" : "الخطوة التالية الموصى بها ماليّاً"}
+          <div style={{ textAlign: isEn ? 'left' : 'right', flex: 1 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem', flexDirection: 'row' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.75rem', fontWeight: 'bold', color: 'var(--accent-gold)', textTransform: 'uppercase', letterSpacing: '0.05em', flexDirection: 'row' }}>
+                <Lightbulb size={12} />
+                {isEn ? "AI Next Best Action" : "الخطوة التالية الموصى بها ماليّاً"}
+              </div>
+              {total > 1 && (
+                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 'bold', fontFamily: 'var(--font-mono)' }}>
+                  {isEn ? `${safeIndex + 1} of ${total}` : `${safeIndex + 1} من ${total}`}
+                </span>
+              )}
             </div>
             <h3 style={{ margin: '0.2rem 0 0.4rem 0', fontSize: '1.1rem', fontWeight: 'bold', color: 'var(--text-primary)' }}>
               {currentAction.title}
@@ -141,6 +192,7 @@ export default function RecommendationsWidget({ metrics }) {
           </div>
         </div>
 
+        {/* Action Button */}
         <button 
           className="btn btn-primary"
           style={{ 
@@ -153,9 +205,7 @@ export default function RecommendationsWidget({ metrics }) {
             alignItems: 'center', 
             gap: '6px',
             fontSize: '0.85rem',
-            cursor: 'pointer',
-            marginLeft: isEn ? 'auto' : '0',
-            marginRight: isEn ? '0' : 'auto'
+            cursor: 'pointer'
           }}
           onClick={() => navigate(currentAction.path)}
         >
@@ -163,7 +213,60 @@ export default function RecommendationsWidget({ metrics }) {
           {currentAction.btnText}
           {isEn ? <ArrowRight size={14} /> : <ArrowLeft size={14} />}
         </button>
+
+        {/* Navigation Arrow Right */}
+        {total > 1 && (
+          <button 
+            onClick={handleNext}
+            style={{
+              background: 'rgba(255, 255, 255, 0.05)',
+              border: '1px solid var(--glass-border)',
+              borderRadius: '50%',
+              width: '32px',
+              height: '32px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+              color: 'var(--text-secondary)',
+              transition: 'all 0.2s',
+              outline: 'none',
+              zIndex: 10
+            }}
+            className="hover-effect"
+            title={isEn ? 'Next' : 'التالي'}
+          >
+            {isEn ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
+          </button>
+        )}
       </div>
+
+      {/* Bullet Pagination Indicators */}
+      {total > 1 && (
+        <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'center', alignItems: 'center', marginTop: '0.25rem' }}>
+          {recommendations.map((_, idx) => {
+            const isActive = idx === safeIndex;
+            return (
+              <button
+                key={idx}
+                onClick={() => setCurrentIndex(idx)}
+                style={{
+                  width: isActive ? '18px' : '8px',
+                  height: '8px',
+                  borderRadius: '4px',
+                  background: isActive ? 'var(--accent-gold)' : 'rgba(255, 255, 255, 0.15)',
+                  border: 'none',
+                  padding: 0,
+                  cursor: 'pointer',
+                  transition: 'all 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
+                  outline: 'none'
+                }}
+                title={isEn ? `Go to slide ${idx + 1}` : `الانتقال للشريحة ${idx + 1}`}
+              />
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

@@ -99,9 +99,9 @@
   --md-sys-elevation-2: 0 8px 24px rgba(0, 0, 0, 0.25);
   --md-sys-elevation-3: 0 12px 36px rgba(0, 0, 0, 0.35);
   
-  --glass-bg: var(--md-sys-color-surface-container);
-  --glass-border: var(--md-sys-color-outline-variant);
-  --glass-shadow: var(--md-sys-elevation-1);
+  --glass-bg: rgba(33, 31, 38, 0.5);
+  --glass-border: rgba(255, 255, 255, 0.06);
+  --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.25);
   
   --transition-smooth: all 0.2s cubic-bezier(0.2, 0, 0, 1);
 }
@@ -186,9 +186,9 @@
   --bg-hover: var(--md-sys-color-surface-container-high);
   --border: var(--md-sys-color-outline-variant);
   
-  --glass-bg: var(--md-sys-color-surface-container);
-  --glass-border: var(--md-sys-color-outline-variant);
-  --glass-shadow: var(--md-sys-elevation-1);
+  --glass-bg: rgba(243, 237, 247, 0.55);
+  --glass-border: rgba(0, 0, 0, 0.05);
+  --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.04);
   --md-sys-elevation-1: 0 4px 12px rgba(0, 0, 0, 0.03);
   --md-sys-elevation-2: 0 8px 24px rgba(0, 0, 0, 0.05);
   --md-sys-elevation-3: 0 12px 36px rgba(0, 0, 0, 0.08);
@@ -319,15 +319,21 @@ p {
 }
 
 .glass-panel {
-  background: var(--md-sys-color-surface-container);
-  border: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   border-radius: var(--md-sys-shape-corner-large); 
-  box-shadow: var(--md-sys-elevation-1);
   transition: var(--transition-smooth);
 }
 
 .glass-panel:hover {
-  box-shadow: var(--md-sys-elevation-2);
+  box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.35);
+}
+
+:root[data-theme='light'] .glass-panel:hover {
+  box-shadow: 0 12px 40px 0 rgba(31, 38, 135, 0.08);
 }
 
 /* Sidebar specific overrides for M3 Rail */
@@ -796,4 +802,32 @@ input[type="number"] {
   width: 6px;
   opacity: 1;
 }
+
+/* Premium card hover highlight */
+.hover-card-highlight {
+  transition: transform 0.2s cubic-bezier(0.2, 0, 0, 1), border-color 0.2s, box-shadow 0.2s, background-color 0.2s !important;
+}
+
+.hover-card-highlight:hover {
+  transform: translateY(-2px) scale(1.015);
+  border-color: var(--md-sys-color-primary) !important;
+  box-shadow: var(--md-sys-elevation-2) !important;
+  background-color: var(--bg-hover) !important;
+}
+
+/* Global interactive card style for premium tactile response */
+.interactive-card {
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s ease, border-color 0.3s ease !important;
+  cursor: pointer;
+}
+
+.interactive-card:hover {
+  transform: translateY(-4px) scale(1.005) !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25) !important;
+}
+
+:root[data-theme='light'] .interactive-card:hover {
+  box-shadow: 0 12px 30px rgba(31, 38, 135, 0.06) !important;
+}
+
 

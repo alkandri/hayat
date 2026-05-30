@@ -21,9 +21,7 @@ export function ToastProvider({ children }) {
     });
   }, []);
 
-  const removeToast = useCallback((id) => {
-    setToasts((prev) => prev.filter((toast) => toast.id !== id));
-  }, []);
+
 
   return (
     <ToastContext.Provider value={{ addToast }}>
@@ -46,9 +44,11 @@ export function ToastProvider({ children }) {
             key={toast.id} 
             className="animate-fade-in-up"
             style={{
-              background: toast.type === 'success' ? 'rgba(16, 185, 129, 0.9)' : 
-                          toast.type === 'error' ? 'rgba(239, 68, 68, 0.9)' : 
-                          'var(--bg-secondary)',
+              background: toast.type === 'success' ? 'rgba(16, 185, 129, 0.95)' : 
+                          toast.type === 'error' ? 'rgba(239, 68, 68, 0.95)' : 
+                          toast.type === 'warning' ? 'rgba(245, 158, 11, 0.95)' : 
+                          toast.type === 'info' ? 'rgba(59, 130, 246, 0.95)' : 
+                          'rgba(30, 41, 59, 0.95)',
               color: '#fff',
               padding: '12px 24px',
               borderRadius: '50px',
@@ -65,6 +65,8 @@ export function ToastProvider({ children }) {
           >
             {toast.type === 'success' && '✅ '}
             {toast.type === 'error' && '❌ '}
+            {toast.type === 'warning' && '⚠️ '}
+            {toast.type === 'info' && 'ℹ️ '}
             {toast.message}
           </div>
         ))}
