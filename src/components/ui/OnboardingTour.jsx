@@ -37,8 +37,8 @@ export default function OnboardingTour({ active, onClose }) {
       target: '[data-tour="step-networth"]',
       title: isEn ? "Net Worth Hub" : "صافي الثروة الخاص بك",
       content: isEn 
-        ? "Your assets minus your liabilities. Here you can track your absolute wealth, compare it in USD, or export a professional PDF snapshot of your numbers." 
-        : "أصولك ناقصاً التزاماتك. هنا يمكنك تتبع ثروتك المطلقة، مقارنتها بالدولار الأمريكي، أو تصدير لقطة PDF احترافية لبياناتك.",
+        ? "Your assets minus your liabilities. Here you can track your absolute wealth, or export a professional PDF snapshot of your numbers." 
+        : "أصولك ناقصاً التزاماتك. هنا يمكنك تتبع ثروتك المطلقة، أو تصدير لقطة PDF احترافية لبياناتك.",
     },
     {
       target: '[data-tour="step-gamification"]',

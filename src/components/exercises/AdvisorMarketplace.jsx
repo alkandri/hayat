@@ -1,9 +1,11 @@
 import React from 'react';
 import { useLanguage } from '../../context/LanguageContext';
+import { useToast } from '../../context/ToastContext';
 import { Star, MessageCircle, CalendarCheck, ShieldCheck } from 'lucide-react';
 
 export default function AdvisorMarketplace() {
   const { lang } = useLanguage();
+  const { addToast } = useToast();
   const isEn = lang === 'en';
 
   const advisors = [
@@ -78,10 +80,10 @@ export default function AdvisorMarketplace() {
               </div>
 
               <div style={{ marginTop: 'auto', display: 'flex', gap: '0.5rem', flexDirection: isEn ? 'row' : 'row-reverse' }}>
-                <button className="btn btn-primary" style={{ flex: 1, background: 'var(--accent-gold)', color: 'var(--text-on-gold)', border: 'none', display: 'flex', gap: '0.5rem', alignItems: 'center', justifyContent: 'center' }} onClick={() => alert(isEn ? 'Feature coming soon!' : 'الميزة قادمة قريباً!')}>
+                <button className="btn btn-primary" style={{ flex: 1, background: 'var(--accent-gold)', color: 'var(--text-on-gold)', border: 'none', display: 'flex', gap: '0.5rem', alignItems: 'center', justifyContent: 'center' }} onClick={() => addToast(isEn ? 'Feature coming soon!' : 'الميزة قادمة قريباً!', 'info')}>
                   <CalendarCheck size={16} /> {isEn ? `Book (${advisor.price})` : `احجز (${advisor.price})`}
                 </button>
-                <button className="btn btn-secondary" style={{ padding: '0.6rem', border: '1px solid var(--border)' }} onClick={() => alert(isEn ? 'Feature coming soon!' : 'الميزة قادمة قريباً!')}>
+                <button className="btn btn-secondary" style={{ padding: '0.6rem', border: '1px solid var(--border)' }} onClick={() => addToast(isEn ? 'Feature coming soon!' : 'الميزة قادمة قريباً!', 'info')}>
                   <MessageCircle size={18} />
                 </button>
               </div>

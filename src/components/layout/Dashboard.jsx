@@ -50,7 +50,7 @@ const RatioCard = ({ title, val, target, isBad = false, isWarn = false, isNeutra
     <div title={tooltipText} style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: '12px 8px', textAlign: 'center', minHeight: '108px', display: 'flex', flexDirection: 'column', justifyContent: 'center', transition: 'transform 0.2s, box-shadow 0.2s', cursor: 'help' }}>
       <div style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)', fontWeight: 'bold', marginBottom: '0.4rem', lineHeight: 1.3 }}>{title}</div>
       <div style={{ fontSize: '1.45rem', fontWeight: 800, fontVariantNumeric: 'tabular-nums', direction: 'ltr', color: textColor, marginBottom: '0.2rem' }}>{vTxt}</div>
-      <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', direction: 'ltr' }}>{target}</div>
+      <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', direction: 'inherit', whiteSpace: 'normal', wordBreak: 'break-word', lineHeight: 1.4 }}>{target}</div>
     </div>
   );
 };
@@ -526,7 +526,7 @@ export default function Dashboard() {
             <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '4px', background: 'linear-gradient(90deg, #d31510, #e59f00, #00a325, #004b87, #7e0095)' }}></div>
             <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-muted)', fontWeight: 'bold' }}>{isEn ? 'Financial Health Score' : 'مؤشر الصحة المالية'}</div>
             
-            <svg viewBox="-20 -15 325 175" style={{ width: '100%', maxWidth: '310px', margin: '0 auto', display: 'block' }}>
+            <svg viewBox="-20 -15 325 175" style={{ width: '100%', maxWidth: '310px', margin: '0 auto', display: 'block' }} title={isEn ? "Current Status: " + grade.label : "الوضع الحالي: " + grade.label}>
               {/* Background inactive track */}
               <path d="M 30 140 A 110 110 0 0 1 250 140" fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth="22" strokeLinecap="round" />
               

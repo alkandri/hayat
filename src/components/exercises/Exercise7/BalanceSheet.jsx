@@ -5,7 +5,8 @@ import { useToast } from '../../../context/ToastContext';
 import { formatCurrency } from '../../../utils/financeMath';
 import AnimatedCounter from '../../ui/AnimatedCounter';
 import { useNavigate } from 'react-router-dom';
-import { Package, CreditCard, Scale, Info, PieChart, ShieldAlert, CheckCircle, AlertTriangle, Bot } from 'lucide-react';
+import { Package, CreditCard, Scale, Info, PieChart as PieChartIcon, ShieldAlert, CheckCircle, AlertTriangle, Bot } from 'lucide-react';
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 
 const Row = ({ label, name, val, onChange, isLiab, pctBase, isEn, action }) => {
   const v = Number(val) || 0;
@@ -272,13 +273,47 @@ export default function BalanceSheet() {
           </div>
 
           {tA > 0 && (
-            <div className="animate-fade-in-up" style={{ padding: '1.5rem', display: 'flex', alignItems: 'center', gap: '1.5rem', background: 'rgba(255,255,255,0.01)', borderBottom: '1px solid var(--border)' }}>
-              <div style={{ width: '100px', height: '100px', flexShrink: 0, borderRadius: '50%', background: `conic-gradient(var(--accent-green) 0% ${(liq/tA)*100}%, var(--accent-blue) ${(liq/tA)*100}% ${((liq+inv)/tA)*100}%, var(--accent-gold) ${((liq+inv)/tA)*100}% ${((liq+inv+re)/tA)*100}%, var(--accent-dash) ${((liq+inv+re)/tA)*100}% 100%)`, boxShadow: '0 4px 10px rgba(0,0,0,0.3)', border: '4px solid var(--bg-card)' }}></div>
-              <div style={{ flex: 1, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem', fontSize: '0.75rem' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><div style={{ width:'10px', height:'10px', borderRadius:'2px', background:'var(--accent-green)' }}></div> {isEn?'Liquid':'السيولة'} ({((liq/tA)*100).toFixed(0)}%)</div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><div style={{ width:'10px', height:'10px', borderRadius:'2px', background:'var(--accent-blue)' }}></div> {isEn?'Invests':'الاستثمارات'} ({((inv/tA)*100).toFixed(0)}%)</div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><div style={{ width:'10px', height:'10px', borderRadius:'2px', background:'var(--accent-gold)' }}></div> {isEn?'Real Est.':'العقار'} ({((re/tA)*100).toFixed(0)}%)</div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><div style={{ width:'10px', height:'10px', borderRadius:'2px', background:'var(--accent-dash)' }}></div> {isEn?'Others':'ممتلكات أخرى'} ({((pp/tA)*100).toFixed(0)}%)</div>
+            <div className="animate-fade-in-up" style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1.5rem', background: 'rgba(255,255,255,0.01)', borderBottom: '1px solid var(--border)' }}>
+              <div style={{ width: '100%', height: '140px' }}>
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={[
+                        { name: isEn ? 'Liquid' : 'السيولة', value: liq, color: 'var(--accent-green)' },
+                        { name: isEn ? 'Invests' : 'الاستثمارات', value: inv, color: 'var(--accent-blue)' },
+                        { name: isEn ? 'Real Est.' : 'العقار', value: re, color: 'var(--accent-gold)' },
+                        { name: isEn ? 'Others' : 'أخرى', value: pp, color: 'var(--accent-dash)' }
+                      ].filter(d => d.value > 0)}
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={35}
+                      outerRadius={55}
+                      paddingAngle={2}
+                      dataKey="value"
+                      label={false}
+                    >
+                      {[
+                        { name: isEn ? 'Liquid' : 'السيولة', value: liq, color: 'var(--accent-green)' },
+                        { name: isEn ? 'Invests' : 'الاستثمارات', value: inv, color: 'var(--accent-blue)' },
+                        { name: isEn ? 'Real Est.' : 'العقار', value: re, color: 'var(--accent-gold)' },
+                        { name: isEn ? 'Others' : 'أخرى', value: pp, color: 'var(--accent-dash)' }
+                      ].filter(d => d.value > 0).map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={entry.color} stroke="var(--bg-card)" strokeWidth={2} />
+                      ))}
+                    </Pie>
+                    <Tooltip 
+                      formatter={(value) => formatCurrency(value, currency)}
+                      contentStyle={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: '8px', fontSize: '0.85rem' }}
+                      itemStyle={{ color: 'var(--text-primary)' }}
+                    />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+              <div style={{ width: '100%', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem', fontSize: '0.8rem', padding: '0 1rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><div style={{ width:'10px', height:'10px', borderRadius:'50%', background:'var(--accent-green)' }}></div> {isEn?'Liquid':'السيولة'} ({((liq/tA)*100).toFixed(0)}%)</div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><div style={{ width:'10px', height:'10px', borderRadius:'50%', background:'var(--accent-blue)' }}></div> {isEn?'Invests':'الاستثمارات'} ({((inv/tA)*100).toFixed(0)}%)</div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><div style={{ width:'10px', height:'10px', borderRadius:'50%', background:'var(--accent-gold)' }}></div> {isEn?'Real Est.':'العقار'} ({((re/tA)*100).toFixed(0)}%)</div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><div style={{ width:'10px', height:'10px', borderRadius:'50%', background:'var(--accent-dash)' }}></div> {isEn?'Others':'أخرى'} ({((pp/tA)*100).toFixed(0)}%)</div>
               </div>
             </div>
           )}
@@ -542,41 +577,71 @@ export default function BalanceSheet() {
 
       {/* ASSET ALLOCATION PIECHART */}
       <div className="glass-panel" style={{ padding: '2rem', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '3rem', justifyContent: 'center' }}>
-        <div style={{ textAlign: isEn ? 'left' : 'right', minWidth: '250px' }}>
-          <h3 style={{ fontSize: '1.2rem', marginBottom: '0.5rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}><PieChart size={20} /> {isEn ? 'Asset Allocation' : 'توزيع الأصول'}</h3>
+        <div style={{ textAlign: isEn ? 'left' : 'right', minWidth: '250px', flex: 1 }}>
+          <h3 style={{ fontSize: '1.2rem', marginBottom: '0.5rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}><PieChartIcon size={20} /> {isEn ? 'Asset Allocation' : 'توزيع الأصول'}</h3>
           <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '1.5rem' }}>{isEn ? 'See how your wealth is distributed across different asset classes.' : 'تعرف على نسبة تركز ثروتك في كل فئة من فئات الأصول.'}</p>
           
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><span style={{ width: '12px', height: '12px', borderRadius: '50%', background: 'var(--accent-green)' }}></span><span style={{ fontSize: '0.85rem' }}>{isEn ? 'Liquid Assets' : 'السيولة'}</span></div>
-              <strong style={{ fontSize: '0.85rem' }}>{tA > 0 ? ((liq/tA)*100).toFixed(1) : 0}%</strong>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><span style={{ width: '12px', height: '12px', borderRadius: '50%', background: 'var(--accent-green)' }}></span><span style={{ fontSize: '0.9rem' }}>{isEn ? 'Liquid Assets' : 'السيولة'}</span></div>
+              <strong style={{ fontSize: '0.9rem' }}>{tA > 0 ? ((liq/tA)*100).toFixed(1) : 0}%</strong>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><span style={{ width: '12px', height: '12px', borderRadius: '50%', background: 'var(--accent-blue)' }}></span><span style={{ fontSize: '0.85rem' }}>{isEn ? 'Investments' : 'الاستثمارات'}</span></div>
-              <strong style={{ fontSize: '0.85rem' }}>{tA > 0 ? ((inv/tA)*100).toFixed(1) : 0}%</strong>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><span style={{ width: '12px', height: '12px', borderRadius: '50%', background: 'var(--accent-blue)' }}></span><span style={{ fontSize: '0.9rem' }}>{isEn ? 'Investments' : 'الاستثمارات'}</span></div>
+              <strong style={{ fontSize: '0.9rem' }}>{tA > 0 ? ((inv/tA)*100).toFixed(1) : 0}%</strong>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><span style={{ width: '12px', height: '12px', borderRadius: '50%', background: 'var(--accent-gold)' }}></span><span style={{ fontSize: '0.85rem' }}>{isEn ? 'Real Estate' : 'العقار'}</span></div>
-              <strong style={{ fontSize: '0.85rem' }}>{tA > 0 ? ((re/tA)*100).toFixed(1) : 0}%</strong>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><span style={{ width: '12px', height: '12px', borderRadius: '50%', background: 'var(--accent-gold)' }}></span><span style={{ fontSize: '0.9rem' }}>{isEn ? 'Real Estate' : 'العقار'}</span></div>
+              <strong style={{ fontSize: '0.9rem' }}>{tA > 0 ? ((re/tA)*100).toFixed(1) : 0}%</strong>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><span style={{ width: '12px', height: '12px', borderRadius: '50%', background: 'var(--accent-dash)' }}></span><span style={{ fontSize: '0.85rem' }}>{isEn ? 'Personal Property' : 'ممتلكات عينية'}</span></div>
-              <strong style={{ fontSize: '0.85rem' }}>{tA > 0 ? ((pp/tA)*100).toFixed(1) : 0}%</strong>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><span style={{ width: '12px', height: '12px', borderRadius: '50%', background: 'var(--accent-dash)' }}></span><span style={{ fontSize: '0.9rem' }}>{isEn ? 'Personal Property' : 'ممتلكات عينية'}</span></div>
+              <strong style={{ fontSize: '0.9rem' }}>{tA > 0 ? ((pp/tA)*100).toFixed(1) : 0}%</strong>
             </div>
           </div>
         </div>
-
-        <div style={{ 
-          width: '200px', height: '200px', borderRadius: '50%', 
-          background: tA > 0 ? `conic-gradient(
-            var(--accent-green) 0% ${(liq/tA)*100}%, 
-            var(--accent-blue) ${(liq/tA)*100}% ${((liq+inv)/tA)*100}%, 
-            var(--accent-gold) ${((liq+inv)/tA)*100}% ${((liq+inv+re)/tA)*100}%, 
-            var(--accent-dash) ${((liq+inv+re)/tA)*100}% 100%
-          )` : 'rgba(255,255,255,0.05)',
-          boxShadow: '0 10px 25px -5px rgba(0,0,0,0.3), inset 0 0 20px rgba(0,0,0,0.5)',
-          border: '4px solid var(--bg-primary)'
-        }}></div>
+        
+        <div style={{ width: '100%', maxWidth: '250px', height: '250px', flex: 1 }}>
+          {tA > 0 ? (
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie
+                  data={[
+                    { name: isEn ? 'Liquid Assets' : 'السيولة', value: liq, color: 'var(--accent-green)' },
+                    { name: isEn ? 'Investments' : 'الاستثمارات', value: inv, color: 'var(--accent-blue)' },
+                    { name: isEn ? 'Real Estate' : 'العقار', value: re, color: 'var(--accent-gold)' },
+                    { name: isEn ? 'Personal Property' : 'ممتلكات عينية', value: pp, color: 'var(--accent-dash)' }
+                  ].filter(d => d.value > 0)}
+                  cx="50%"
+                  cy="50%"
+                  innerRadius={65}
+                  outerRadius={95}
+                  paddingAngle={2}
+                  dataKey="value"
+                  label={false}
+                >
+                  {[
+                    { name: isEn ? 'Liquid Assets' : 'السيولة', value: liq, color: 'var(--accent-green)' },
+                    { name: isEn ? 'Investments' : 'الاستثمارات', value: inv, color: 'var(--accent-blue)' },
+                    { name: isEn ? 'Real Estate' : 'العقار', value: re, color: 'var(--accent-gold)' },
+                    { name: isEn ? 'Personal Property' : 'ممتلكات عينية', value: pp, color: 'var(--accent-dash)' }
+                  ].filter(d => d.value > 0).map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={entry.color} stroke="var(--bg-primary)" strokeWidth={3} />
+                  ))}
+                </Pie>
+                <Tooltip 
+                  formatter={(value) => formatCurrency(value, currency)}
+                  contentStyle={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: '8px', fontSize: '0.85rem' }}
+                  itemStyle={{ color: 'var(--text-primary)' }}
+                />
+              </PieChart>
+            </ResponsiveContainer>
+          ) : (
+            <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)' }}>
+              {isEn ? 'Add assets to see allocation' : 'أضف أصولاً لرؤية التوزيع'}
+            </div>
+          )}
+        </div>
       </div>
 
       {/* EMERGENCY FUND TRACKER */}
@@ -588,7 +653,7 @@ export default function BalanceSheet() {
           
           <div style={{ background: 'rgba(255,255,255,0.03)', padding: '1.25rem', borderRadius: 'var(--radius)' }}>
             <div style={{ fontSize: '0.85rem', fontWeight: 'bold', marginBottom: '0.5rem', color: 'var(--text-primary)' }}>{isEn ? 'Lost Job Coverage' : 'سنوات النجاة (وفقد الوظيفة)'}</div>
-            <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--text-primary)' }}>{ljR !== null ? `${ljR.toFixed(1)} Years` : '—'}</div>
+            <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--text-primary)' }}>{ljR !== null ? `${ljR.toFixed(1)} ${isEn ? 'Years' : 'سنوات'}` : '—'}</div>
             <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
               <span style={{ color: ljR >= 1 ? 'var(--accent-protect)' : 'var(--danger)', fontWeight: 'bold' }}>
                 {ljR !== null ? (ljR >= 1 ? <CheckCircle size={14} style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: '4px' }} /> : <AlertTriangle size={14} style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: '4px' }} />) : ''}
@@ -600,7 +665,7 @@ export default function BalanceSheet() {
           <div style={{ background: 'rgba(255,255,255,0.03)', padding: '1.25rem', borderRadius: 'var(--radius)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
             <div>
               <div style={{ fontSize: '0.85rem', fontWeight: 'bold', marginBottom: '0.5rem', color: 'var(--text-primary)' }}>{isEn ? 'Catastrophe Coverage' : 'غطاء أمان الأسرة (Life Ins)'}</div>
-              <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--text-primary)', marginBottom: '0.5rem' }}>{liR !== null ? `${liR.toFixed(1)}x Years` : '—'}</div>
+              <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--text-primary)', marginBottom: '0.5rem' }}>{liR !== null ? `${liR.toFixed(1)}x ${isEn ? 'Years' : 'سنوات'}` : '—'}</div>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
               <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{isEn ? 'Your Life Insurance Payout:' : 'مبلغ تأمين الحياة المتوقع لك:'}</label>

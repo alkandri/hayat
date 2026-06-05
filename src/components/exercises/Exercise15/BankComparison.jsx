@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useFinanceData } from '../../../context/FinanceContext';
 import { useLanguage } from '../../../context/LanguageContext';
 import { useToast } from '../../../context/ToastContext';
-import { Landmark, Target } from 'lucide-react';
+import { Landmark, Target, Search } from 'lucide-react';
 
 const QUESTIONS = [
   { id: 'q1', label: 'نسبة تأمين ودائعك؟ (Insurance)', en: 'Deposit Insurance (%)' },
@@ -20,7 +20,7 @@ const QUESTIONS = [
 ];
 
 const EXPANDED_BANKS_DATABASE = [
-  // الكويت
+  // Kuwait
   { id: 'b_nbk', name: 'NBK (الوطني)', q1: '100', q2: '4.5', q3: '0', q4: '0', q5: '10', q6: '0', q7: '5', q8: '0', q9: '0', q10: '0.5', q11: '2.5', q12: '0', keywords: ['nbk', 'الوطني', 'كويت الوطني', 'national bank of kuwait'] },
   { id: 'b_kfh', name: 'KFH (بيتك)', q1: '100', q2: '4.2', q3: '0', q4: '0', q5: '10', q6: '0', q7: '5', q8: '0', q9: '0', q10: '0.5', q11: '2.5', q12: '0', keywords: ['kfh', 'بيتك', 'تمويل الكويتي', 'بيت التمويل', 'kuwait finance house'] },
   { id: 'b_boubyan', name: 'Boubyan (بوبيان)', q1: '100', q2: '4.0', q3: '0', q4: '0', q5: '10', q6: '0', q7: '4', q8: '0', q9: '0', q10: '0.5', q11: '2.0', q12: '0', keywords: ['boubyan', 'بوبيان', 'بنك بوبيان'] },
@@ -30,18 +30,43 @@ const EXPANDED_BANKS_DATABASE = [
   { id: 'b_aub', name: 'AUB (المتحد)', q1: '100', q2: '3.7', q3: '0', q4: '0', q5: '10', q6: '0', q7: '5', q8: '0', q9: '0', q10: '0.5', q11: '2.5', q12: '0', keywords: ['aub', 'المتحد', 'أهلي متحد', 'الأهلي المتحد'] },
   { id: 'b_cbk', name: 'CBK (التجاري)', q1: '100', q2: '3.6', q3: '0', q4: '0', q5: '10', q6: '0', q7: '5', q8: '0', q9: '0', q10: '0.5', q11: '2.5', q12: '0', keywords: ['cbk', 'التجاري', 'بنك التجاري', 'commercial bank'] },
 
-  // السعودية
+  // Saudi Arabia
   { id: 'b_rajhi', name: 'Al Rajhi (الراجحي)', q1: '100', q2: '4.8', q3: '0', q4: '0', q5: '50', q6: '0', q7: '50', q8: '0', q9: '0', q10: '2', q11: '2.75', q12: '0', keywords: ['rajhi', 'الراجحي', 'مصرف الراجحي'] },
   { id: 'b_alahli', name: 'SNB (الأهلي)', q1: '100', q2: '4.5', q3: '0', q4: '0', q5: '50', q6: '0', q7: '50', q8: '0', q9: '0', q10: '2', q11: '2.75', q12: '0', keywords: ['snb', 'الأهلي', 'البنك الأهلي', 'alahli', 'national bank'] },
   { id: 'b_alinma', name: 'Alinma (الإنماء)', q1: '100', q2: '4.6', q3: '0', q4: '0', q5: '50', q6: '0', q7: '40', q8: '0', q9: '0', q10: '2', q11: '2.0', q12: '0', keywords: ['alinma', 'الإنماء', 'مصرف الإنماء'] },
   { id: 'b_riyad', name: 'Riyad Bank (الرياض)', q1: '100', q2: '4.3', q3: '0', q4: '0', q5: '50', q6: '0', q7: '50', q8: '0', q9: '0', q10: '2', q11: '2.5', q12: '0', keywords: ['riyad', 'الرياض', 'بنك الرياض'] },
   { id: 'b_sab', name: 'SAB (الأول)', q1: '100', q2: '4.4', q3: '0', q4: '0', q5: '50', q6: '0', q7: '45', q8: '0', q9: '0', q10: '2', q11: '2.5', q12: '0', keywords: ['sab', 'الأول', 'السعودي الأول', 'saudi awwal'] },
+  { id: 'b_albilad', name: 'Bank Albilad (بنك البلاد)', q1: '100', q2: '4.2', q3: '0', q4: '0', q5: '50', q6: '0', q7: '40', q8: '0', q9: '0', q10: '2', q11: '2.2', q12: '0', keywords: ['albilad', 'البلاد', 'بنك البلاد'] },
+  { id: 'b_saib', name: 'SAIB (للاستثمار)', q1: '100', q2: '4.5', q3: '0', q4: '0', q5: '50', q6: '0', q7: '45', q8: '0', q9: '0', q10: '2', q11: '2.5', q12: '0', keywords: ['saib', 'الاستثمار', 'السعودي للاستثمار'] },
+  { id: 'b_anb', name: 'ANB (العربي الوطني)', q1: '100', q2: '4.1', q3: '0', q4: '0', q5: '50', q6: '0', q7: '50', q8: '0', q9: '0', q10: '2', q11: '2.5', q12: '0', keywords: ['anb', 'العربي', 'العربي الوطني'] },
 
-  // الإمارات
+  // UAE
   { id: 'b_enbd', name: 'ENBD (الإمارات دبي الوطني)', q1: '100', q2: '4.0', q3: '0', q4: '0', q5: '100', q6: '0', q7: '40', q8: '0', q9: '0', q10: '2', q11: '2.5', q12: '0', keywords: ['enbd', 'دبي الوطني', 'الإمارات دبي', 'emirates nbd'] },
   { id: 'b_adcb', name: 'ADCB (أبوظبي التجاري)', q1: '100', q2: '4.2', q3: '0', q4: '0', q5: '100', q6: '0', q7: '40', q8: '0', q9: '0', q10: '2', q11: '2.5', q12: '0', keywords: ['adcb', 'أبوظبي التجاري', 'تجاري أبوظبي'] },
   { id: 'b_dib', name: 'DIB (دبي الإسلامي)', q1: '100', q2: '3.8', q3: '0', q4: '0', q5: '100', q6: '0', q7: '40', q8: '0', q9: '0', q10: '2', q11: '2.5', q12: '0', keywords: ['dib', 'دبي الإسلامي', 'dubai islamic'] },
-  { id: 'b_fab', name: 'FAB (أبوظبي الأول)', q1: '100', q2: '4.1', q3: '0', q4: '0', q5: '100', q6: '0', q7: '35', q8: '0', q9: '0', q10: '2', q11: '2.5', q12: '0', keywords: ['fab', 'أبوظبي الأول', 'first abu dhabi'] }
+  { id: 'b_fab', name: 'FAB (أبوظبي الأول)', q1: '100', q2: '4.1', q3: '0', q4: '0', q5: '100', q6: '0', q7: '35', q8: '0', q9: '0', q10: '2', q11: '2.5', q12: '0', keywords: ['fab', 'أبوظبي الأول', 'first abu dhabi'] },
+  { id: 'b_mashreq', name: 'Mashreq (المشرق)', q1: '100', q2: '4.3', q3: '0', q4: '0', q5: '100', q6: '0', q7: '40', q8: '0', q9: '0', q10: '2', q11: '2.5', q12: '0', keywords: ['mashreq', 'المشرق', 'بنك المشرق'] },
+
+  // Qatar
+  { id: 'b_qnb', name: 'QNB (قطر الوطني)', q1: '100', q2: '4.5', q3: '0', q4: '0', q5: '50', q6: '0', q7: '30', q8: '0', q9: '0', q10: '1.5', q11: '2.5', q12: '0', keywords: ['qnb', 'قطر الوطني', 'بنك قطر الوطني'] },
+  { id: 'b_qib', name: 'QIB (قطر الإسلامي)', q1: '100', q2: '4.2', q3: '0', q4: '0', q5: '50', q6: '0', q7: '30', q8: '0', q9: '0', q10: '1.5', q11: '2.5', q12: '0', keywords: ['qib', 'قطر الإسلامي', 'مصرف قطر'] },
+
+  // Bahrain
+  { id: 'b_nbb', name: 'NBB (الوطني البحريني)', q1: '100', q2: '4.0', q3: '0', q4: '0', q5: '5', q6: '0', q7: '3', q8: '0', q9: '0', q10: '0.5', q11: '2.5', q12: '0', keywords: ['nbb', 'البحرين الوطني', 'بنك البحرين الوطني'] },
+  { id: 'b_bbk', name: 'BBK (البحرين والكويت)', q1: '100', q2: '4.2', q3: '0', q4: '0', q5: '5', q6: '0', q7: '3', q8: '0', q9: '0', q10: '0.5', q11: '2.5', q12: '0', keywords: ['bbk', 'البحرين والكويت', 'بنك البحرين'] },
+  
+  // Oman
+  { id: 'b_bankmuscat', name: 'Bank Muscat (مسقط)', q1: '100', q2: '4.3', q3: '0', q4: '0', q5: '10', q6: '0', q7: '5', q8: '0', q9: '0', q10: '1', q11: '2.5', q12: '0', keywords: ['muscat', 'مسقط', 'بنك مسقط'] },
+  
+  // Arab Banks
+  { id: 'b_nbe', name: 'NBE (الأهلي المصري)', q1: '100', q2: '18', q3: '0', q4: '0', q5: '100', q6: '0', q7: '200', q8: '0', q9: '0', q10: '5', q11: '10', q12: '0', keywords: ['nbe', 'الاهلي المصري', 'الأهلي المصري', 'national bank of egypt'] },
+  { id: 'b_cib', name: 'CIB (التجاري الدولي)', q1: '100', q2: '16', q3: '0', q4: '50', q5: '150', q6: '0', q7: '250', q8: '50', q9: '0', q10: '5', q11: '10', q12: '0', keywords: ['cib', 'التجاري الدولي', 'سي اي بي'] },
+
+  // International & Digital Banks
+  { id: 'b_chase', name: 'Chase Bank', q1: '100', q2: '0.01', q3: '3', q4: '12', q5: '34', q6: '0', q7: '50', q8: '12', q9: '0', q10: '3', q11: '3', q12: '0', keywords: ['chase', 'تشيس', 'jpmorgan'] },
+  { id: 'b_bofa', name: 'Bank of America', q1: '100', q2: '0.01', q3: '3', q4: '12', q5: '35', q6: '0', q7: '45', q8: '12', q9: '0', q10: '3', q11: '3', q12: '0', keywords: ['bofa', 'bank of america', 'بنك اوف امريكا'] },
+  { id: 'b_revolut', name: 'Revolut (Digital)', q1: '100', q2: '3.0', q3: '0', q4: '0', q5: '0', q6: '0', q7: '0', q8: '0', q9: '0', q10: '0', q11: '0', q12: '0', keywords: ['revolut', 'ريفولوت', 'digital bank'] },
+  { id: 'b_wise', name: 'Wise (Digital)', q1: '100', q2: '4.5', q3: '0', q4: '0', q5: '0', q6: '0', q7: '0', q8: '0', q9: '0', q10: '0', q11: '0', q12: '0', keywords: ['wise', 'وايز', 'transferwise'] }
 ];
 
 export default function BankComparison() {
@@ -85,6 +110,7 @@ export default function BankComparison() {
   const safeBanks = Array.isArray(banks) ? banks : [];
   const [fetchFailed, setFetchFailed] = useState(false);
   const [loadingBankId, setLoadingBankId] = useState(null);
+  const [focusedBankId, setFocusedBankId] = useState(null);
   const { addToast } = useToast();
 
   useEffect(() => {
@@ -238,8 +264,8 @@ export default function BankComparison() {
                         borderTop: '3px solid var(--accent-blue)',
                         borderRadius: '50%',
                       }}></div>
-                      <span style={{ fontSize: '0.8rem', color: '#fff', fontWeight: 'bold' }}>
-                        {isEn ? 'Fetching official rates...' : 'جاري جلب البيانات الرسمية...'}
+                      <span style={{ fontSize: '0.85rem', color: '#fff', fontWeight: 'bold' }}>
+                        {isEn ? 'Searching the Web for Bank Data...' : 'جاري البحث في الإنترنت واستخراج بيانات البنك...'}
                       </span>
                     </div>
                   )}
@@ -248,11 +274,19 @@ export default function BankComparison() {
                      <button aria-label="Remove bank" onClick={() => removeBank(bank.id)} style={{ background: 'var(--danger)', color: 'white', border: 'none', borderRadius: '50%', width: '24px', height: '24px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1rem' }} title={isEn ? "Remove" : "حذف"}>×</button>
                   </div>
 
-                  <div style={{ height: '100px', display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+                  <div style={{ height: '100px', display: 'flex', flexDirection: 'column', gap: '0.4rem', position: 'relative' }}>
                      <input 
                        type="text" 
                        value={bank.name} 
-                       onChange={(e) => handleInputChange(bank.id, 'name', e.target.value)}
+                       onChange={(e) => {
+                         handleInputChange(bank.id, 'name', e.target.value);
+                         setFocusedBankId(bank.id);
+                       }}
+                       onFocus={() => setFocusedBankId(bank.id)}
+                       onBlur={() => {
+                         // Delay hiding to allow click on suggestion
+                         setTimeout(() => { if (focusedBankId === bank.id) setFocusedBankId(null); }, 200);
+                       }}
                        style={{ 
                          width: '100%', height: '60px', 
                          background: 'var(--bg-secondary)', 
@@ -267,6 +301,30 @@ export default function BankComparison() {
                        }}
                        placeholder={isEn ? "Bank Name..." : "اسم البنك..."}
                      />
+                     
+                     {/* Auto Complete Dropdown */}
+                     {focusedBankId === bank.id && bank.name && bank.name !== 'اسم البنك...' && bank.name !== 'New Bank...' && (
+                       <div className="animate-fade-in-up custom-scroll" style={{ position: 'absolute', top: '65px', left: 0, right: 0, background: 'var(--bg-secondary)', border: '1px solid var(--border)', borderRadius: '12px', zIndex: 100, maxHeight: '200px', overflowY: 'auto', boxShadow: '0 10px 30px rgba(0,0,0,0.5)', textAlign: isEn ? 'left' : 'right' }}>
+                         {EXPANDED_BANKS_DATABASE.filter(b => b.name.toLowerCase().includes(bank.name.toLowerCase()) || b.keywords.some(k => k.toLowerCase().includes(bank.name.toLowerCase()))).map(b => (
+                           <div 
+                             key={b.id} 
+                             onClick={() => { 
+                               handleInputChange(bank.id, 'name', b.name); 
+                               setFocusedBankId(null); 
+                               handleAutoFetch(bank.id, b.name); 
+                             }} 
+                             style={{ padding: '0.8rem 1rem', cursor: 'pointer', borderBottom: '1px solid var(--border)', fontSize: '0.85rem', color: 'var(--text-primary)' }}
+                           >
+                             <Search size={12} style={{ margin: '0 0.4rem', color: 'var(--text-muted)' }} /> {b.name}
+                           </div>
+                         ))}
+                         {EXPANDED_BANKS_DATABASE.filter(b => b.name.toLowerCase().includes(bank.name.toLowerCase()) || b.keywords.some(k => k.toLowerCase().includes(bank.name.toLowerCase()))).length === 0 && (
+                           <div style={{ padding: '0.8rem 1rem', fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+                             {isEn ? 'Press Auto-Fetch to search the web...' : 'اضغط زر الجلب للبحث في الإنترنت...'}
+                           </div>
+                         )}
+                       </div>
+                     )}
                      <button 
                        onClick={() => handleAutoFetch(bank.id, bank.name)}
                        disabled={loadingBankId !== null}

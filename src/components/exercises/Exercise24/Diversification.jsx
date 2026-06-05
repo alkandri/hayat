@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useFinanceData } from '../../../context/FinanceContext';
 import { useLanguage } from '../../../context/LanguageContext';
-import { Scale, CheckCircle2, AlertTriangle, CircleDot } from 'lucide-react';
+import { Scale, CheckCircle2, AlertTriangle, CircleDot, Info } from 'lucide-react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from 'recharts';
 
 const templates = [
@@ -56,6 +56,33 @@ const findMatchingTemplate = (currentAllocations) => {
     );
   });
   return match ? match.id : 'custom';
+};
+
+const templateDescriptions = {
+  custom: {
+    en: "You have selected a custom allocation. Make sure to pass the 10 golden rules below to ensure proper diversification.",
+    ar: "توزيع مخصص لك بناءً على إدخالك اليدوي. يرجى التأكد من اجتيازك للقواعد الذهبية العشرة في الأسفل لضمان حماية محفظتك من الانهيارات."
+  },
+  balancedGrowth: {
+    en: "An allocation aimed at achieving good growth while maintaining a degree of safety. Suitable for moderate risk investors.",
+    ar: "توزيع يهدف إلى تحقيق نمو جيد مع الحفاظ على درجة من الأمان والموازنة. مناسب جداً للمستثمرين ذوي المخاطر المتوسطة."
+  },
+  conservative: {
+    en: "An allocation focused on capital preservation and minimizing risk through heavy reliance on bonds. Suitable for near-retirees.",
+    ar: "توزيع يركز على حماية رأس المال وتقليل المخاطر إلى الحد الأدنى عبر الاعتماد الأكبر على السندات. مناسب جداً للمتقاعدين وكبار السن."
+  },
+  aggressiveGrowth: {
+    en: "An allocation aiming for maximum growth while accepting very high risk and volatility. Suitable for young investors with a long time horizon.",
+    ar: "توزيع يهدف إلى تحقيق أقصى نمو ممكن مع تقبل مخاطر وتذبذبات عالية جداً. مناسب للشباب ذوي الأفق الزمني الطويل والقدرة العالية على تحمل المخاطر."
+  },
+  allWeather: {
+    en: "Ray Dalio's famous portfolio designed to weather all economic environments (inflation, deflation, recession, or growth) with minimal drawdowns.",
+    ar: "محفظة الملياردير (راي داليو) الشهيرة، المصممة خصيصاً للصمود في وجه جميع الدورات الاقتصادية (التضخم، الانكماش، الركود، أو النمو) بأقل قدر ممكن من التذبذب في الأزمات."
+  },
+  endowmentYale: {
+    en: "The Endowment Model (e.g., Yale University): Focuses heavily on alternative assets, real estate, and commodities to achieve high returns uncorrelated with stock market volatility. Excellent for trusts that don't need immediate liquidity.",
+    ar: "نموذج الوقف (مثل جامعة ييل): يركز على الأصول البديلة (العقارات والسلع) لتحقيق عوائد عالية غير مرتبطة بشكل مباشر بتقلبات أسواق الأسهم. ممتاز للمؤسسات أو الأوقاف التي لا تحتاج لسيولة نقدية (كاش) على المدى القريب، حيث يوفر تنويعاً فريداً وحماية ممتازة من التضخم."
+  }
 };
 
 const CustomTooltip = ({ active, payload }) => {
@@ -238,6 +265,23 @@ export default function Diversification() {
                          </option>
                        ))}
                      </select>
+
+                     {/* Strategy Info Box */}
+                     <div className="animate-fade-in-up" style={{ 
+                       marginTop: '0.75rem', 
+                       padding: '1rem', 
+                       background: 'var(--bg-primary)', 
+                       borderRadius: '8px', 
+                       borderLeft: isEn ? '3px solid var(--accent-blue)' : 'none', 
+                       borderRight: isEn ? 'none' : '3px solid var(--accent-blue)' 
+                     }}>
+                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--accent-blue)', marginBottom: '0.5rem', fontSize: '0.9rem', fontWeight: 'bold' }}>
+                         <Info size={16} /> {isEn ? 'Strategy Insights' : 'نبذة وتفسير للتوزيع'}
+                       </div>
+                       <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', lineHeight: '1.6', margin: 0 }}>
+                         {isEn ? templateDescriptions[selectedTemplate]?.en : templateDescriptions[selectedTemplate]?.ar}
+                       </p>
+                     </div>
                    </div>
 
                    {/* Inputs Grid */}

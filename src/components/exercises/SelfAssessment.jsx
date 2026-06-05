@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import { useFinanceData } from '../../context/FinanceContext';
 import { useTheme } from '../../context/ThemeContext';
+import { useToast } from '../../context/ToastContext';
 import confetti from 'canvas-confetti';
 import { 
   ResponsiveContainer, RadarChart, PolarGrid, 
@@ -44,6 +45,7 @@ export default function SelfAssessment() {
   const { lang, t } = useLanguage();
   const { financialData, updateFinancialData } = useFinanceData();
   const { theme } = useTheme();
+  const { addToast } = useToast();
   const isEn = lang === 'en';
 
   // Read saved self-assessment from local/simulate-cloud context
@@ -275,43 +277,102 @@ export default function SelfAssessment() {
     saveSessionToStorage(0, {}, 0, false, newAttempts);
   };
 
-  const loadHtml2Pdf = () => {
-    return new Promise((resolve, reject) => {
-      if (window.html2pdf) {
-        resolve(window.html2pdf);
-        return;
-      }
-      const script = document.createElement('script');
-      script.src = '/html2pdf.bundle.min.js';
-      script.onload = () => {
-        resolve(window.html2pdf);
-      };
-      script.onerror = () => {
-        reject(new Error('Failed to load html2pdf script'));
-      };
-      document.body.appendChild(script);
-    });
-  };
-
   const handleDownloadPDF = async () => {
     if (!results) return;
     setIsDownloadingPDF(true);
     try {
-      const html2pdf = await loadHtml2Pdf();
       const element = certificateRef.current;
+      if (!element) return;
       
-      const opt = {
-        margin:       0,
-        filename:     `Hayat_Financial_Certificate_${(userName || 'User').trim().replace(/\s+/g, '_')}.pdf`,
-        image:        { type: 'jpeg', quality: 0.98 },
-        html2canvas:  { scale: 2, useCORS: true, letterRendering: true },
-        jsPDF:        { unit: 'in', format: 'a4', orientation: 'landscape' }
-      };
+      const printWindow = window.open('', '_blank');
+      if (!printWindow) {
+        addToast(isEn ? 'Please allow popups to download the certificate.' : 'الرجاء السماح بالنوافذ المنبثقة لتحميل الشهادة.', 'error');
+        return;
+      }
       
-      await html2pdf().set(opt).from(element).save();
+      printWindow.document.write(`
+        <!DOCTYPE html>
+        <html dir="${isEn ? 'ltr' : 'rtl'}">
+        <head>
+          <title>${isEn ? 'Hayat Financial Certificate' : 'شهادة حياة للتمكين المالي'}</title>
+          <style>
+            @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@400;600;700&display=swap');
+            body { 
+              margin: 0; 
+              padding: 0; 
+              display: flex; 
+              justify-content: center; 
+              align-items: flex-start; 
+              min-height: 100vh;
+              background: #f4f4f6; 
+              font-family: ${isEn ? "'Inter', sans-serif" : "'Cairo', Arial, sans-serif"};
+            }
+            @media print {
+              @page { size: A4 landscape; margin: 0; }
+              body { -webkit-print-color-adjust: exact; print-color-adjust: exact; background: #fff; align-items: center; }
+              .no-print { display: none !important; }
+              .cert-wrapper { margin-top: 0 !important; }
+            }
+            /* Reset inline absolute positioning from the hidden container */
+            .cert-wrapper {
+              margin-top: 100px;
+              margin-bottom: 40px;
+              box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            }
+            .cert-wrapper > div {
+              position: relative !important;
+              left: auto !important;
+              top: auto !important;
+              transform: scale(0.95);
+              transform-origin: center center;
+            }
+            
+            .toolbar {
+              position: fixed; top: 0; left: 0; right: 0; 
+              background: #ffffff; padding: 15px 30px; 
+              display: flex; justify-content: space-between; align-items: center; 
+              box-shadow: 0 2px 10px rgba(0,0,0,0.05); z-index: 1000; 
+              border-bottom: 1px solid #e2e8f0;
+              direction: ${isEn ? 'ltr' : 'rtl'};
+            }
+            
+            .btn-print {
+              background: #d4af37; color: #fff; border: none; padding: 10px 24px; 
+              border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 0.95rem; 
+              display: flex; align-items: center; gap: 8px; font-family: inherit;
+              transition: all 0.2s ease;
+            }
+            .btn-print:hover {
+              background: #bfa030;
+              transform: translateY(-2px);
+            }
+          </style>
+        </head>
+        <body>
+          <div class="toolbar no-print">
+            <div>
+              <h3 style="margin: 0; color: #1a202c; font-size: 1.1rem;">${isEn ? 'Certificate Ready' : 'الشهادة جاهزة للعرض'}</h3>
+              <p style="margin: 5px 0 0 0; color: #718096; font-size: 0.85rem;">${isEn ? 'Click the button to save as PDF or print.' : 'اضغط على زر الطباعة أدناه لحفظ الشهادة كملف PDF أو لطباعتها ورقياً.'}</p>
+            </div>
+            <button class="btn-print" onclick="window.print()">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                <rect x="6" y="14" width="12" height="8"></rect>
+              </svg>
+              ${isEn ? 'Print / Save PDF' : 'طباعة / حفظ PDF'}
+            </button>
+          </div>
+          <div class="cert-wrapper">
+            ${element.outerHTML}
+          </div>
+        </body>
+        </html>
+      `);
+      printWindow.document.close();
     } catch (error) {
       console.error("Error creating certificate:", error);
-      alert(isEn ? 'Failed to download certificate. Please try again.' : 'فشل تحميل الشهادة. الرجاء المحاولة مرة أخرى.');
+      addToast(isEn ? 'Failed to download certificate. Please try again.' : 'فشل تحميل الشهادة. الرجاء المحاولة مرة أخرى.', 'error');
     } finally {
       setIsDownloadingPDF(false);
     }
@@ -1774,6 +1835,7 @@ export default function SelfAssessment() {
           <div style={{ position: 'absolute', left: '-9999px', top: '-9999px' }}>
             <div 
               ref={certificateRef} 
+              dir={isEn ? 'ltr' : 'rtl'}
               style={{
                 width: '1122px',
                 height: '793px',
@@ -1782,7 +1844,7 @@ export default function SelfAssessment() {
                 background: '#ffffff',
                 backgroundImage: 'radial-gradient(circle at center, #fbfbfb 0%, #f4f4f6 100%)',
                 color: '#1a202c',
-                fontFamily: "'Inter', 'Segoe UI', sans-serif",
+                fontFamily: isEn ? "'Inter', 'Segoe UI', sans-serif" : "Arial, 'Segoe UI', Tahoma, sans-serif",
                 position: 'relative',
                 display: 'flex',
                 flexDirection: 'column',

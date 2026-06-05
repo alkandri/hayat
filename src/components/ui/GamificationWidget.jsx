@@ -30,7 +30,8 @@ export default function GamificationWidget() {
       xp: 300,
       icon: <Zap size={22} />,
       title: isEn ? "Budget Builder" : "باني الميزانية",
-      desc: isEn ? "Log monthly income & expenses" : "تسجيل الدخل والمصروفات الشهرية"
+      desc: isEn ? "Log monthly income & expenses" : "تسجيل الدخل والمصروفات الشهرية",
+      unlockHint: isEn ? "Go to the Income Statement section and log your income and expenses." : "اذهب إلى قائمة الدخل وقم بتسجيل دخلك ومصروفاتك."
     },
     {
       id: 'wealth',
@@ -38,7 +39,8 @@ export default function GamificationWidget() {
       xp: 300,
       icon: <ShieldCheck size={22} />,
       title: isEn ? "Wealth Tracker" : "متتبع الثروة",
-      desc: isEn ? "Populate your assets & net worth" : "إدخال الأصول وصافي الثروة"
+      desc: isEn ? "Populate your assets & net worth" : "إدخال الأصول وصافي الثروة",
+      unlockHint: isEn ? "Go to the Balance Sheet and log your assets." : "اذهب إلى الميزانية العمومية وقم بتسجيل أصولك وممتلكاتك."
     },
     {
       id: 'debt',
@@ -46,7 +48,8 @@ export default function GamificationWidget() {
       xp: 400,
       icon: <Star size={22} />,
       title: isEn ? "Debt Conqueror" : "هازم الديون",
-      desc: isEn ? "Maintain zero financial liabilities" : "الخلو التام من الديون والالتزامات"
+      desc: isEn ? "Maintain zero financial liabilities" : "الخلو التام من الديون والالتزامات",
+      unlockHint: isEn ? "Go to Debt Destroyer and eliminate all your debts." : "اذهب إلى قسم هازم الديون وقم بتصفية جميع التزاماتك."
     },
     {
       id: 'investor',
@@ -54,7 +57,8 @@ export default function GamificationWidget() {
       xp: 300,
       icon: <Landmark size={22} />,
       title: isEn ? "Smart Investor" : "المستثمر الذكي",
-      desc: isEn ? "Diversify assets in investment channels" : "تنويع الأصول في قنوات الاستثمار"
+      desc: isEn ? "Diversify assets in investment channels" : "تنويع الأصول في قنوات الاستثمار",
+      unlockHint: isEn ? "Go to the Balance Sheet and add investment assets like Stocks or Real Estate." : "اذهب للميزانية العمومية وأضف أصولاً استثمارية مثل الأسهم أو العقارات."
     },
     {
       id: 'traveler',
@@ -62,7 +66,8 @@ export default function GamificationWidget() {
       xp: 200,
       icon: <Hourglass size={22} />,
       title: isEn ? "Time Traveler" : "مسافر عبر الزمن",
-      desc: isEn ? "Run a simulation in the AI What-If Lab" : "تشغيل محاكاة في مختبر القرارات"
+      desc: isEn ? "Run a simulation in the AI What-If Lab" : "تشغيل محاكاة في مختبر القرارات",
+      unlockHint: isEn ? "Go to the Time Machine (What-If Lab) and run a simulation." : "اذهب إلى آلة الزمن (مختبر القرارات) وقم بتشغيل محاكاة مالية."
     },
     {
       id: 'guardian',
@@ -70,7 +75,8 @@ export default function GamificationWidget() {
       xp: 200,
       icon: <Globe size={22} />,
       title: isEn ? "Security Guardian" : "حارس الأمان المالي",
-      desc: isEn ? "Verify and log insurance coverage" : "تسجيل مبالغ التغطية التأمينية"
+      desc: isEn ? "Verify and log insurance coverage" : "تسجيل مبالغ التغطية التأمينية",
+      unlockHint: isEn ? "Add Life Insurance coverage in the Settings or Balance Sheet." : "قم بإضافة تغطية تأمين على الحياة من الإعدادات أو الميزانية."
     }
   ];
 
@@ -175,7 +181,7 @@ export default function GamificationWidget() {
             {badges.map((badge) => (
               <div 
                 key={badge.id}
-                title={`${badge.title}: ${badge.desc}`}
+                title={badge.unlocked ? `${badge.title}: ${badge.desc}` : `${badge.title}: ${badge.desc}\n\n${isEn ? '💡 How to unlock:\n' : '💡 طريقة التفعيل:\n'}${badge.unlockHint}`}
                 className="hover-card-highlight"
                 style={{
                   position: 'relative',

@@ -8,6 +8,7 @@ const MainLayout = lazy(() => import('./components/layout/MainLayout'));
 
 import CommandPalette from './components/ui/CommandPalette';
 import MobileBlocker from './components/ui/MobileBlocker';
+import TopAIGuide from './components/ui/TopAIGuide';
 import { useFinanceData, EMPTY_DATA, DEMO_DATA, getDemoData } from './context/FinanceContext';
 import { useLanguage } from './context/LanguageContext';
 import { useAuth } from './context/AuthContext';
@@ -333,12 +334,18 @@ function App() {
           paddingTop: '0.25rem',
           paddingBottom: '0.5rem',
           borderBottom: '1px solid var(--glass-border)',
-          flexDirection: 'row'
+          flexDirection: 'row',
+          gap: '1rem'
         }}>
-          <h2 style={{ fontSize: '1.15rem', color: 'var(--accent-green)', margin: 0, padding: 0, display: 'flex', alignItems: 'center' }}>
+          <h2 style={{ fontSize: '1.15rem', color: 'var(--accent-green)', margin: 0, padding: 0, display: 'flex', alignItems: 'center', flexShrink: 0 }}>
             {getSmartGreeting()}
           </h2>
-          <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexDirection: 'row' }}>
+          
+          <div style={{ flex: 1, display: 'flex', justifyContent: 'center' }}>
+            <TopAIGuide />
+          </div>
+
+          <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexDirection: 'row', flexShrink: 0 }}>
             <button tabIndex="0" aria-label={lang === 'en' ? "Change Language" : "تغيير اللغة"} onClick={toggleLanguage} onKeyDown={(e) => { if(e.key === 'Enter') toggleLanguage(); }} className="btn btn-secondary" style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '0.35rem', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer' }}>
               <div style={{ pointerEvents: 'none', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
                 {lang === 'ar' ? 'English' : 'العربية'} <Globe size={14} />

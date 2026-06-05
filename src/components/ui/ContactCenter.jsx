@@ -158,13 +158,21 @@ export default function ContactCenter() {
     if (isEn) {
       if (text.includes('budget') || text.includes('saving') || text.includes('cashflow') || text.includes('optimize') || text.includes('ادخار') || text.includes('ميزانية') || text.includes('توفير')) {
         const savingsRate = totalIncome > 0 ? ((savings / totalIncome) * 100).toFixed(1) : 0;
+        let adviceEn = '';
+        if (savingsRate >= 40) {
+          adviceEn = `Your savings rate is outstanding at **${savingsRate}%**! Since your expenses are well-managed, you should focus entirely on growing this wealth. We highly recommend visiting the **Diversification Radar** to allocate this surplus efficiently based on your ${riskTolerance} risk profile.`;
+        } else if (savingsRate >= 20) {
+          adviceEn = `Your savings rate is healthy at **${savingsRate}%**. You are on the right track! You can try to optimize minor expenses, but your main focus should now shift toward consistent investing.`;
+        } else {
+          adviceEn = `Your savings rate is **${savingsRate}%**. We recommend striving for at least **20%** to hit your financial goals. Consider reviewing your largest expense categories (like Housing KWD ${housing.toLocaleString()} or Food KWD ${food.toLocaleString()}) to find optimization opportunities. You can use the **Income Statement** screen to adjust these numbers.`;
+        }
+        
         return {
           text: `Here is a custom budget analysis for you, **${userName}**:\n\n` +
                 `* **Monthly Income:** KWD ${totalIncome.toLocaleString()}\n` +
                 `* **Reported Savings:** KWD ${savings.toLocaleString()} (${savingsRate}% of income)\n` +
                 `* **Net Cashflow:** KWD ${netCashflow.toLocaleString()} ${netCashflow < 0 ? '⚠️ (Deficit)' : '✅ (Surplus)'}\n\n` +
-                `**AI Advice:** Your current savings rate is **${savingsRate}%**. We recommend striving for at least **20%** to hit your financial goals. ` +
-                `Consider reviewing your largest expense categories (like Housing KWD ${housing.toLocaleString()} or Food KWD ${food.toLocaleString()}) to find optimization opportunities. You can use the **Income Statement** screen to adjust these numbers.`,
+                `**AI Advice:** ${adviceEn}`,
           action: { type: 'apply_draft', category: 'budgeting', prompt: `Optimize my budget of KWD ${totalIncome} with current savings of KWD ${savings}.` }
         };
       }
@@ -205,13 +213,21 @@ export default function ContactCenter() {
       // Arabic responses
       if (text.includes('budget') || text.includes('saving') || text.includes('cashflow') || text.includes('optimize') || text.includes('ادخار') || text.includes('ميزانية') || text.includes('توفير')) {
         const savingsRate = totalIncome > 0 ? ((savings / totalIncome) * 100).toFixed(1) : 0;
+        let adviceAr = '';
+        if (savingsRate >= 40) {
+          adviceAr = `معدل ادخارك مذهل ويبلغ **${savingsRate}%**! بما أن مصروفاتك مُدارة باحترافية وتعتبر قليلة، نوصيك الآن بالتركيز كلياً على تنمية واستثمار هذا الفائض. انتقل إلى **رادار توزيع الأصول** لتوجيه هذه المدخرات في الأماكن الصحيحة.`;
+        } else if (savingsRate >= 20) {
+          adviceAr = `معدل ادخارك صحي وممتاز يبلغ **${savingsRate}%**! أنت على الطريق الصحيح. يمكنك تحسين بعض المصروفات البسيطة، ولكن تركيزك القادم يجب أن يكون على الاستثمار المستمر.`;
+        } else {
+          adviceAr = `معدل ادخارك الحالي هو **${savingsRate}%**. نوصي دائماً باستهداف معدل لا يقل عن **20%** لبناء الملاءة المالية بشكل آمن. نقترح عليك مراجعة بنود مصروفاتك الكبيرة مثل (السكن: ${housing.toLocaleString()} د.ك أو الطعام: ${food.toLocaleString()} د.ك) لإيجاد فرص للترشيد.`;
+        }
+
         return {
           text: `إليك تحليلاً مخصصاً لميزانيتك يا **${userName}**:\n\n` +
                 `* **الدخل الشهري الإجمالي:** ${totalIncome.toLocaleString()} د.ك\n` +
                 `* **الادخار الحالي:** ${savings.toLocaleString()} د.ك (${savingsRate}% من الدخل)\n` +
                 `* **التدفق النقدي الصافي:** ${netCashflow.toLocaleString()} د.ك ${netCashflow < 0 ? '⚠️ (عجز في الميزانية)' : '✅ (فائض مالي)'}\n\n` +
-                `**نصيحة الذكاء الاصطناعي:** معدل ادخارك الحالي هو **${savingsRate}%**. نوصي دائماً باستهداف معدل لا يقل عن **20%** لبناء الملاءة المالية والتقاعد بشكل آمن. ` +
-                `نقترح عليك مراجعة بنود مصروفاتك الكبيرة مثل (السكن: ${housing.toLocaleString()} د.ك أو الطعام: ${food.toLocaleString()} د.ك) لإيجاد فرص للترشيد. يمكنك استخدام صفحة **قائمة الدخل والمصروفات** لتعديل أرقامك.`,
+                `**نصيحة الذكاء الاصطناعي:** ${adviceAr}`,
           action: { type: 'apply_draft', category: 'budgeting', prompt: `تحسين ميزانيتي البالغة ${totalIncome} د.ك مع ادخار حالي يبلغ ${savings} د.ك.` }
         };
       }
@@ -1020,11 +1036,11 @@ ${userName}`;
             {bookingSuccess ? (
               <div style={{ textAlign: 'center', padding: '2rem 0', color: 'var(--accent-green)' }}>
                 <div style={{ marginBottom: '1rem' }}><ShieldCheck size={48} /></div>
-                <h4>{isEn ? 'Booking Confirmed!' : 'تم تأكيد الحجز بنجاح!'}</h4>
-                <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem' }}>
+                <h4>{isEn ? 'Booking Request Sent!' : 'تم إرسال طلب الحجز!'}</h4>
+                <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', lineHeight: 1.5 }}>
                   {isEn 
-                    ? `We have scheduled your call on ${bookingDate} at ${bookingTime}. Check your email for details.` 
-                    : `موعدك محجوز بتاريخ ${bookingDate} الساعة ${bookingTime}. تم إرسال رسالة تفصيلية لبريدك الإلكتروني.`}
+                    ? `We received your request for ${bookingDate} at ${bookingTime}. We will reply to you by email to secure the time.` 
+                    : `تلقينا طلبك لتاريخ ${bookingDate} الساعة ${bookingTime}. سوف نقوم بالرد عليك بالبريد الإلكتروني لضمان وتأكيد الوقت.`}
                 </p>
               </div>
             ) : (
@@ -1045,8 +1061,9 @@ ${userName}`;
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '0.4rem' }}>
-                    {isEn ? 'Select Time Slot' : 'اختر التوقيت'}
+                  <label style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '0.4rem' }}>
+                    <span>{isEn ? 'Select Time Slot' : 'اختر التوقيت'}</span>
+                    <span style={{ fontSize: '0.75rem', color: 'var(--accent-blue)', fontWeight: 'bold' }}>{isEn ? '(Weekends Available)' : '(متاح أيام العطل والويكند)'}</span>
                   </label>
                   <select 
                     required
@@ -1056,12 +1073,15 @@ ${userName}`;
                     style={{ width: '100%', background: 'var(--bg-panel)', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: '12px', padding: '0.75rem' }}
                   >
                     <option value="">{isEn ? '-- Select Time --' : '-- اختر ساعة اللقاء --'}</option>
-                    <option value="09:00 AM">09:00 AM (AST)</option>
-                    <option value="11:00 AM">11:00 AM (AST)</option>
-                    <option value="01:30 PM">01:30 PM (AST)</option>
-                    <option value="03:00 PM">03:00 PM (AST)</option>
-                    <option value="04:30 PM">04:30 PM (AST)</option>
+                    <option value="09:00 AM">09:00 AM (AST - UTC+3)</option>
+                    <option value="11:00 AM">11:00 AM (AST - UTC+3)</option>
+                    <option value="01:30 PM">01:30 PM (AST - UTC+3)</option>
+                    <option value="03:00 PM">03:00 PM (AST - UTC+3)</option>
+                    <option value="04:30 PM">04:30 PM (AST - UTC+3)</option>
                   </select>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.5rem', textAlign: isEn ? 'left' : 'right' }}>
+                    {isEn ? 'Timezone: Arabian Standard Time (AST) - UTC+3 (Makkah/Kuwait Time)' : 'المنطقة الزمنية: توقيت مكة المكرمة/الكويت القياسي العربي (AST - UTC+3)'}
+                  </div>
                 </div>
 
                 <button 

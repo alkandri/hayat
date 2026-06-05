@@ -119,6 +119,9 @@ export default function MakeMoney() {
                 <div className="tooltip-text">{isEn ? 'The final amount generated from your invested daily savings combined with compound interest.' : 'المبلغ النهائي الناتج من استثمار قيمة العادة اليومية لسنوات مع الفائدة المركبة.'}</div>
               </div>
               <div style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', fontWeight: 'bold', color: 'var(--accent-make)' }}>{formatCurrency(t1FV, currency)}</div>
+              <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: '0.5rem' }}>
+                {isEn ? `This cost over ${t1Args.years} years will save you this amount.` : `هذه التكلفة لمدة ${t1Args.years} سنوات سوف توفر لك هذا المبلغ.`}
+              </div>
               <div style={{ display: 'flex', gap: '1rem', marginTop: '1rem', fontSize: '0.8rem' }}>
                 <div><div style={{ color: 'var(--text-muted)' }}>{isEn ? 'Total Invested' : 'إجمالي ما دفعته'}</div><div>{formatCurrency(t1Inv, '')}</div></div>
                 <div><div style={{ color: 'var(--text-muted)' }}>{isEn ? 'Interest Earned' : 'الأرباح المتراكمة'}</div><div style={{ color: 'var(--accent-save)' }}>{formatCurrency(t1FV - t1Inv, '')}</div></div>
@@ -150,7 +153,9 @@ export default function MakeMoney() {
                 <div className="tooltip-text">{isEn ? 'The amount you gave up obtaining by choosing to buy this item instead of investing the cash.' : 'الثروة التي كان يمكنك الوصول إليها لو قمت باستثمار مال الغرض بدلاً من شرائه (Opportunity Cost).'}</div>
               </div>
               <div style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', fontWeight: 'bold', color: 'var(--accent-make)' }}>{formatCurrency(t2FV, currency)}</div>
-              <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: '0.5rem' }}>{isEn ? `The ${t2Args.item} practically costs you ${formatCurrency(t2FV, '')} of future wealth.` : `شراء ${t2Args.item} يكلفك عملياً ثروة ضائعة بقيمة ${formatCurrency(t2FV, '')}.`}</div>
+              <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: '0.5rem' }}>
+                {isEn ? `This cost over ${t2Args.years} years will save you this amount.` : `هذه التكلفة لمدة ${t2Args.years} سنوات سوف توفر لك هذا المبلغ.`}
+              </div>
             </div>
           </div>
         </div>
@@ -160,7 +165,7 @@ export default function MakeMoney() {
           <div className="glass-panel accent-make" style={{ padding: '1.5rem' }}>
             <h4 className="tooltip-container" style={{ fontSize: '1rem', marginBottom: '0.5rem', color: 'var(--text-primary)' }}>
               <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}><X size={16} /> {isEn ? 'The Rule of 72' : 'قاعدة الـ 72 لمضاعفة المال'} <Info size={14} /></span>
-              <div className="tooltip-text">{isEn ? 'Rule of 72: A quick mathematical shortcut. Divide 72 by your expected annual return rate, and you get the approximate number of years it takes for your investment to double.' : 'قاعدة 72: اختصار رياضي لحساب سرعة مضاعفة المال. بقسمة الرقم 72 على نسبة الأرباح السنوية، ستحصل على عدد السنوات اللازمة ليتضاعف مبلغك الاستثماري مرتين.'}</div>
+              <div className="tooltip-text" style={{ bottom: 'auto', top: '100%', marginTop: '8px' }}>{isEn ? 'Rule of 72: A quick mathematical shortcut. Divide 72 by your expected annual return rate, and you get the approximate number of years it takes for your investment to double.' : 'قاعدة 72: اختصار رياضي لحساب سرعة مضاعفة المال. بقسمة الرقم 72 على نسبة الأرباح السنوية، ستحصل على عدد السنوات اللازمة ليتضاعف مبلغك الاستثماري مرتين.'}</div>
             </h4>
             <div style={{ marginBottom: '1rem', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{isEn ? 'Years to double your money.' : 'سنوات اللازمة ليضاعف استثمارك الحالي نفسه.'}</div>
             <input type="number" min="0" value={t3Args.rate === 0 ? '' : t3Args.rate} onChange={e=>setT3Args({...t3Args, rate: Number(e.target.value)})} style={{ width:'100%', padding:'0.5rem', background:'var(--bg-input)', border:'1px solid var(--border)', borderRadius:'var(--radius-sm)', color:'var(--text-primary)' }}/>
@@ -168,10 +173,23 @@ export default function MakeMoney() {
           </div>
           
           <div className="glass-panel accent-make" style={{ padding: '1.5rem' }}>
-            <h4 style={{ fontSize: '1rem', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Home size={18} /> {isEn ? 'The True Cost of Renting' : 'الكلفة الحقيقية للإيجار'}</h4>
-            <div style={{ marginBottom: '1rem', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{isEn ? 'Opportunity cost of throwing away rent over 30 years.' : 'قيمة الإيجار الضائعة كفرصة استثمار خلال 30 سنة.'}</div>
-            <input type="number" min="0" value={t6Args.rent === 0 ? '' : t6Args.rent} onChange={e=>setT6Args({...t6Args, rent: Number(e.target.value)})} style={{ width:'100%', padding:'0.5rem', background:'var(--bg-input)', border:'1px solid var(--border)', borderRadius:'var(--radius-sm)', color:'var(--text-primary)' }}/>
-            <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.8rem', fontWeight: 'bold', color: 'var(--accent-make)', marginTop: '0.5rem' }}>{formatCurrency(t6FV, currency)}</div>
+            <h4 className="tooltip-container" style={{ fontSize: '1rem', marginBottom: '0.5rem', color: 'var(--text-primary)' }}>
+              <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}><Home size={18} /> {isEn ? 'Example 3 — The True Cost of Rent' : 'المثال 3 — الكلفة الحقيقية للإيجار'} <Info size={14} /></span>
+              <div className="tooltip-text" style={{ bottom: 'auto', top: '100%', marginTop: '8px' }}>{isEn ? 'Opportunity cost of throwing away rent over 30 years if invested instead.' : 'قيمة الإيجار الضائعة كفرصة استثمار خلال فترة الدفع لو تم استثمارها بدلاً من دفعها للإيجار.'}</div>
+            </h4>
+            <div style={{ marginBottom: '1rem', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{isEn ? 'What is rent costing your future wealth?' : 'ما هي الكلفة الحقيقية للإيجار على ثروتك المستقبلية؟'}</div>
+            <input type="number" min="0" value={t6Args.rent === 0 ? '' : t6Args.rent} onChange={e=>setT6Args({...t6Args, rent: Number(e.target.value)})} style={{ width:'100%', padding:'0.5rem', background:'var(--bg-input)', border:'1px solid var(--border)', borderRadius:'var(--radius-sm)', color:'var(--text-primary)' }} placeholder={isEn ? "Monthly Rent" : "الإيجار الشهري"}/>
+            
+            <div style={{ background: 'rgba(246,173,85,0.08)', border: '1px solid rgba(246,173,85,0.25)', borderRadius: 'var(--radius)', padding: '1.5rem', marginTop: '1rem' }}>
+              <div className="tooltip-container" style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
+                <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>{isEn ? 'Future Value of Rent' : 'القيمة المستقبلية للامتناع عن الإيجار'} <Info size={14} /></span>
+                <div className="tooltip-text" style={{ bottom: 'auto', top: '100%', marginTop: '8px' }}>{isEn ? 'The wealth you would have built if you invested the rent money instead.' : 'الثروة التي كانت ستبنى لو تم استثمار أموال الإيجار هذه.'}</div>
+              </div>
+              <div style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', fontWeight: 'bold', color: 'var(--accent-make)' }}>{formatCurrency(t6FV, currency)}</div>
+              <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: '0.5rem' }}>
+                {isEn ? `This cost over ${t6Args.years} years will save you this amount.` : `هذه التكلفة لمدة ${t6Args.years} سنوات سوف توفر لك هذا المبلغ.`}
+              </div>
+            </div>
           </div>
         </div>
 
@@ -771,7 +789,7 @@ export default function MakeMoney() {
         <div className="glass-panel accent-protect" style={{ padding: '2rem' }}>
            <h4 className="tooltip-container" style={{ fontSize: '1.1rem', marginBottom: '1rem', color: 'var(--text-primary)' }}>
              <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><TrendingUp size={20} /> {isEn ? 'Portfolio Allocation (110 Minus Age)' : 'توزيع المحفظة (قاعدة 110 ناقص عمرك)'} <Info size={16} /></span>
-             <div className="tooltip-text">{isEn ? 'A rule of thumb for asset allocation. 110 minus your age is the percentage of your portfolio you should keep in stocks, and the remainder in safer assets like bonds.' : 'معيار لتوزيع الأصول حسب المخاطرة العمرية. اطرح عمرك من 110، والنتيجة هي نسبة الأسهم (أعلى مخاطرة)، والباقي في الملاذات الآمنة (سندات).'}</div>
+             <div className="tooltip-text" style={{ bottom: 'auto', top: '100%', marginTop: '8px', zIndex: 100 }}>{isEn ? 'A rule of thumb for asset allocation. 110 minus your age is the percentage of your portfolio you should keep in stocks, and the remainder in safer assets like bonds.' : 'معيار لتوزيع الأصول حسب المخاطرة العمرية. اطرح عمرك من 110، والنتيجة هي نسبة الأسهم (أعلى مخاطرة)، والباقي في الملاذات الآمنة (سندات).'}</div>
            </h4>
            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
              <div style={{ background: 'var(--accent-make-dim)', borderRadius: 'var(--radius)', padding: '1.5rem' }}>

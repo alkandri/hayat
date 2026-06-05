@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useFinanceData, isDemoUser } from '../../../context/FinanceContext';
 import { useLanguage } from '../../../context/LanguageContext';
 import { mortgagePayment, formatCurrency } from '../../../utils/financeMath';
-import { Home, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { Home, CheckCircle2, AlertTriangle, Info } from 'lucide-react';
 
 export default function MortgageCalculator() {
   const { financialData, updateExerciseData } = useFinanceData();
@@ -154,9 +154,17 @@ export default function MortgageCalculator() {
 
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '1.5rem', marginBottom: '1.5rem' }}>
           <div style={{ background: 'rgba(62, 207, 142, 0.05)', borderRadius: 'var(--radius)', padding: '1.5rem', border: '1px solid rgba(62, 207, 142, 0.3)' }}>
-            <h4 style={{ color: 'var(--accent-save)', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '8px' }}><CheckCircle2 size={16} /> {isEn ? 'Fixed Rate Mortgage' : 'قرض النسبة الثابتة'}</h4>
+            <h4 className="tooltip-container" style={{ color: 'var(--accent-save)', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'help' }}>
+              <CheckCircle2 size={16} /> {isEn ? 'Fixed Rate Mortgage' : 'قرض النسبة الثابتة'} <Info size={14} color="var(--text-muted)" />
+              <div className="tooltip-text" style={{ bottom: 'auto', top: '100%', marginTop: '8px' }}>
+                {isEn ? 'A loan where the interest rate stays the same for the entire duration, protecting you from market shocks.' : 'قرض تظل فيه نسبة الفائدة ثابتة طوال فترة السداد، مما يحميك من تقلبات السوق المفاجئة ويعطيك استقراراً في ميزانيتك.'}
+              </div>
+            </h4>
             <div style={{ display: 'flex', justifyContent: 'space-between', padding: '0.5rem 0', borderBottom: '1px solid rgba(255,255,255,0.05)', fontSize: '0.85rem' }}>
-              <span style={{ color: 'var(--text-secondary)' }}>{isEn ? 'Loan Amount' : 'حجم القرض'}</span>
+              <span className="tooltip-container" style={{ color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                {isEn ? 'Loan Amount' : 'حجم القرض'} <Info size={12} />
+                <div className="tooltip-text" style={{ bottom: 'auto', top: '100%' }}>{isEn ? 'Purchase price minus your down payment.' : 'قيمة المنزل بعد خصم الدفعة المقدمة التي دفعتها نقداً.'}</div>
+              </span>
               <span style={{ fontWeight: 'bold' }}>{formatCurrency(loan, '')}</span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', padding: '0.5rem 0', borderBottom: '1px solid rgba(255,255,255,0.05)', fontSize: '0.85rem' }}>
@@ -174,9 +182,17 @@ export default function MortgageCalculator() {
           </div>
 
           <div style={{ background: 'rgba(252, 129, 129, 0.05)', borderRadius: 'var(--radius)', padding: '1.5rem', border: '1px solid rgba(252, 129, 129, 0.3)' }}>
-            <h4 style={{ color: 'var(--danger)', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '8px' }}><AlertTriangle size={16} /> {isEn ? 'Variable/ARM (Worst Case)' : 'النسبة المتغيرة (الخطر)'}</h4>
+            <h4 className="tooltip-container" style={{ color: 'var(--danger)', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'help' }}>
+              <AlertTriangle size={16} /> {isEn ? 'Variable/ARM (Worst Case)' : 'النسبة المتغيرة (الخطر)'} <Info size={14} color="var(--text-muted)" />
+              <div className="tooltip-text" style={{ bottom: 'auto', top: '100%', marginTop: '8px' }}>
+                {isEn ? 'A loan where the rate can increase unpredictably. This shows the worst-case scenario.' : 'قرض تتغير فيه الفائدة وقد ترتفع بشكل مفاجئ. هذا يحسب لك أسوأ سيناريو لتكون مستعداً للمخاطرة.'}
+              </div>
+            </h4>
             <div style={{ display: 'flex', justifyContent: 'space-between', padding: '0.5rem 0', borderBottom: '1px solid rgba(255,255,255,0.05)', fontSize: '0.85rem' }}>
-              <span style={{ color: 'var(--text-secondary)' }}>{isEn ? 'Loan Amount' : 'حجم القرض'}</span>
+              <span className="tooltip-container" style={{ color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                {isEn ? 'Loan Amount' : 'حجم القرض'} <Info size={12} />
+                <div className="tooltip-text" style={{ bottom: 'auto', top: '100%' }}>{isEn ? 'Purchase price minus your down payment.' : 'قيمة المنزل بعد خصم الدفعة المقدمة.'}</div>
+              </span>
               <span style={{ fontWeight: 'bold' }}>{formatCurrency(loan, '')}</span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', padding: '0.5rem 0', borderBottom: '1px solid rgba(255,255,255,0.05)', fontSize: '0.85rem' }}>
