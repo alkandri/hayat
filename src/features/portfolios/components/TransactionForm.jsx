@@ -117,27 +117,27 @@ export default function TransactionForm({ portfolios, onAdd, lang = "en" }) {
       <h3 className="mb-3 text-sm font-semibold text-slate-700">{t("addTransaction")}</h3>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <div className="col-span-2 md:col-span-1">
-          <label className={LabelClass}>{t("portfolio")}</Label>
+          <label className={LabelClass}>{t("portfolio")}</label>
           <select value={form.portfolioId} onChange={(e) => onPortfolioChange(e.target.value)} className={`${field} ${errClass("portfolioId")}`}>
             <option value="">{t("selectEllipsis")}</option>
             {portfolios.map((p) => (<option key={p.id} value={p.id}>{p.name} ({p.baseCurrency})</option>))}
           </select>
         </div>
         <div>
-          <label className={LabelClass}>{t("assetType")}</Label>
+          <label className={LabelClass}>{t("assetType")}</label>
           <select value={form.assetType} onChange={(e) => set("assetType", e.target.value)} className={`${field} border-slate-200`}>
             {ASSET_TYPES.map((ty) => (<option key={ty} value={ty}>{ty}</option>))}
           </select>
         </div>
         <div>
-          <label className={LabelClass}>{t("side")}</Label>
+          <label className={LabelClass}>{t("side")}</label>
           <select value={form.side} onChange={(e) => set("side", e.target.value)} className={`${field} border-slate-200`}>
             <option value="BUY">{t("sideBuy")}</option>
             <option value="SELL">{t("sideSell")}</option>
           </select>
         </div>
         <div>
-          <label className={LabelClass}>{t("ticker")}</Label>
+          <label className={LabelClass}>{t("ticker")}</label>
           <div className="flex gap-1">
             <input value={form.ticker} onChange={(e) => onTickerChange(e.target.value)} placeholder="AAPL, KFH.KW" className={`${field} ${errClass("ticker")} flex-1`} />
             <button type="button" onClick={() => runLookup(form.ticker)} disabled={!form.ticker.trim() || lookup.state === "loading"}
@@ -148,31 +148,31 @@ export default function TransactionForm({ portfolios, onAdd, lang = "en" }) {
           <VerifyBadge />
         </div>
         <div className="col-span-2">
-          <label className={LabelClass}>{t("assetName")} {lookup.msg && <span className="text-slate-400">· {lookup.msg}</span>}</Label>
+          <label className={LabelClass}>{t("assetName")} {lookup.msg && <span className="text-slate-400">· {lookup.msg}</span>}</label>
           <input value={form.assetName} onChange={(e) => set("assetName", e.target.value)} placeholder={t("autoFilled")} className={`${field} border-slate-200`} />
         </div>
         <div>
-          <label className={LabelClass}>{t("date")}</Label>
+          <label className={LabelClass}>{t("date")}</label>
           <input type="date" value={form.purchaseDate} onChange={(e) => set("purchaseDate", e.target.value)} className={`${field} border-slate-200`} />
         </div>
         <div>
-          <label className={LabelClass}>{t("quantity")}</Label>
+          <label className={LabelClass}>{t("quantity")}</label>
           <input type="number" step="any" value={form.quantity} onChange={(e) => set("quantity", e.target.value)} className={`${field} ${errClass("quantity")}`} />
         </div>
         <div>
-          <label className={LabelClass}>{t("price")}</Label>
+          <label className={LabelClass}>{t("price")}</label>
           <input type="number" step="any" value={form.purchasePrice} onChange={(e) => set("purchasePrice", e.target.value)} className={`${field} ${errClass("purchasePrice")}`} />
         </div>
         <div>
-          <label className={LabelClass}>{t("currency")}</Label>
+          <label className={LabelClass}>{t("currency")}</label>
           <input value={form.currency} onChange={(e) => set("currency", e.target.value.toUpperCase())} placeholder="USD" className={`${field} border-slate-200`} />
         </div>
         <div>
-          <label className={LabelClass}>{t("fxToBase")}</Label>
+          <label className={LabelClass}>{t("fxToBase")}</label>
           <input type="number" step="any" value={form.fxRate} onChange={(e) => set("fxRate", e.target.value)} className={`${field} ${errClass("fxRate")}`} />
         </div>
         <div>
-          <label className={LabelClass}>{t("fees")}</Label>
+          <label className={LabelClass}>{t("fees")}</label>
           <input type="number" step="any" value={form.fees} onChange={(e) => set("fees", e.target.value)} className={`${field} border-slate-200`} />
         </div>
       </div>
