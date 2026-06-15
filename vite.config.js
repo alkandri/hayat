@@ -3,11 +3,13 @@ import react from '@vitejs/plugin-react'
 import path from 'node:path'
 import { VitePWA } from 'vite-plugin-pwa'
 import { fileURLToPath } from 'node:url'
+import financeProxy from './finance-proxy.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
 export default defineConfig({
   plugins: [
+    financeProxy(),
     react(),
     VitePWA({
       registerType: 'autoUpdate',

@@ -1,0 +1,28 @@
+/* Dark/Executive Theme Overrides for MyPortfolios */
+:where(:root:not([data-theme="light"])) .portfolios-container .bg-white { background-color: var(--bg-card) !important; color: var(--text-primary) !important; }
+:where(:root:not([data-theme="light"])) .portfolios-container .bg-canvas { background-color: var(--bg-primary) !important; }
+:where(:root:not([data-theme="light"])) .portfolios-container [class*="bg-canvas/"] { background-color: color-mix(in srgb, var(--bg-primary) 82%, transparent) !important; }
+:where(:root:not([data-theme="light"])) .portfolios-container .bg-slate-50, 
+:where(:root:not([data-theme="light"])) .portfolios-container .bg-slate-100,
+:where(:root:not([data-theme="light"])) .portfolios-container .hover\:bg-slate-50:hover { background-color: var(--bg-hover) !important; color: var(--text-primary) !important; }
+:where(:root:not([data-theme="light"])) .portfolios-container .bg-violet-50 { background-color: rgba(139,92,246,0.16) !important; }
+:where(:root:not([data-theme="light"])) .portfolios-container .bg-emerald-50 { background-color: rgba(52,211,153,0.15) !important; }
+:where(:root:not([data-theme="light"])) .portfolios-container .bg-rose-50,
+:where(:root:not([data-theme="light"])) .portfolios-container .bg-red-50 { background-color: rgba(251,113,133,0.15) !important; }
+:where(:root:not([data-theme="light"])) .portfolios-container .bg-amber-50 { background-color: rgba(240,180,41,0.15) !important; }
+
+:where(:root:not([data-theme="light"])) .portfolios-container :is(.text-slate-900,.text-slate-800,.text-slate-700) { color: var(--text-primary) !important; }
+:where(:root:not([data-theme="light"])) .portfolios-container :is(.text-slate-600,.text-slate-500) { color: var(--text-secondary) !important; }
+:where(:root:not([data-theme="light"])) .portfolios-container :is(.text-slate-400,.text-slate-300) { color: var(--text-muted) !important; }
+
+:where(:root:not([data-theme="light"])) .portfolios-container :is(.border-slate-100,.border-slate-200) { border-color: var(--border) !important; }
+:where(:root:not([data-theme="light"])) .portfolios-container .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: var(--border) !important; }
+
+:where(:root:not([data-theme="light"])) .portfolios-container :is(input,select,textarea) { background-color: var(--bg-input) !important; color: var(--text-primary) !important; border-color: var(--border) !important; }
+
+:where(:root:not([data-theme="light"])) .portfolios-container .bg-violet-500 { background-color: var(--accent-gold) !important; color: var(--text-on-gold) !important; }
+:where(:root:not([data-theme="light"])) .portfolios-container .hover\:bg-violet-600:hover { filter: brightness(1.1); }
+
+/* Recharts overrides */
+:where(:root:not([data-theme="light"])) .portfolios-container .recharts-cartesian-axis-tick-value { fill: var(--text-muted) !important; }
+:where(:root:not([data-theme="light"])) .portfolios-container .recharts-cartesian-grid line { stroke: var(--border) !important; }

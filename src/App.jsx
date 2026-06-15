@@ -13,7 +13,7 @@ import { useFinanceData, EMPTY_DATA, DEMO_DATA, getDemoData } from './context/Fi
 import { useLanguage } from './context/LanguageContext';
 import { useAuth } from './context/AuthContext';
 import { useToast } from './context/ToastContext';
-import { Globe, Rocket, Sunrise, Coffee, MoonStar, KeyRound, Loader2, MessageSquare } from 'lucide-react';
+import { Globe, Rocket, Sunrise, Coffee, MoonStar, KeyRound, Loader2, MessageSquare, BookOpen } from 'lucide-react';
 import './index.css';
 
 const GlobalLoader = ({ isEn }) => (
@@ -346,6 +346,11 @@ function App() {
           </div>
 
           <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexDirection: 'row', flexShrink: 0 }}>
+            <button onClick={() => navigate('/help-center')} className="btn btn-secondary" style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '0.35rem', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer' }} title={lang === 'en' ? "Help & Glossary" : "المساعدة والمصطلحات"}>
+              <div style={{ pointerEvents: 'none', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                <BookOpen size={14} /> <span className="hide-on-mobile">{lang === 'en' ? 'Help' : 'المساعدة'}</span>
+              </div>
+            </button>
             <button tabIndex="0" aria-label={lang === 'en' ? "Change Language" : "تغيير اللغة"} onClick={toggleLanguage} onKeyDown={(e) => { if(e.key === 'Enter') toggleLanguage(); }} className="btn btn-secondary" style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '0.35rem', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer' }}>
               <div style={{ pointerEvents: 'none', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
                 {lang === 'ar' ? 'English' : 'العربية'} <Globe size={14} />

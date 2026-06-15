@@ -8,14 +8,14 @@ const translations = {
   ar: {
     sidebarTitle: 'إمبراطوريتك المالية',
     navMode: 'تصفح كـ',
-    btnDashboard: 'اللوحة الرئيسية',
+    btnDashboard: 'الصفحة الرئيسية',
     btnSettings: 'الإعدادات والمساعدة',
     btnSwitchLang: 'English',
     welcomeMsg: 'مرحباً',
     financeNav: 'التمارين المالية',
     bonusNav: 'أدوات مساعدة (Bonus)',
     exTitles: {
-      dash: 'اللوحة الرئيسية',
+      dash: 'الصفحة الرئيسية',
       settings: 'الإعدادات الشخصية',
       tutorial: 'البرنامج التعليمي',
       e1: 'تنمية واستثمار المال',
@@ -33,7 +33,7 @@ const translations = {
       e13: 'خزانة المستندات',
       e14: 'متتبع الميزانية السنوي',
       e15: 'مقارنة البنوك',
-      e16: 'درع الحماية (التدقيق)',
+      e16: 'صمام الأمان (التدقيق)',
       e17: 'مقبرة الرسوم (دمجة)',
       e18: 'سجل المحفظة',
       e19: 'تقييم الأسهم',
@@ -47,7 +47,7 @@ const translations = {
       bonus2: 'دليل رموز الأسواق العالمية'
     },
     selfAssessment: {
-      title: "الاختبار والتقييم الذاتي المالي",
+      title: "الاختبار والتقييم",
       subtitle: "قيّم مستواك المالي واكتشف شخصيتك وسلوكك الاستهلاكي والادخاري",
       startBtn: "ابدأ التقييم الآن",
       retakeBtn: "إعادة الاختبار",
@@ -56,7 +56,7 @@ const translations = {
       submitBtn: "عرض النتائج والتحليل المالي",
       scoreLabel: "درجتك الإجمالية",
       diagnosticsTitle: "التشخيص المالي وشخصيتك المالية",
-      recommendationsTitle: "توصيات ذكية مخصصة لك",
+      recommendationsTitle: "توصيات مخصصة لك",
       progressLabel: "السؤال {current} من {total}",
       categoryScore: "أدائك في قسم {category}",
       timerLabel: "الوقت المنقضي",
@@ -188,7 +188,7 @@ const translations = {
         },
         q13: {
           text: "ماذا يعني مفهوم 'توزيع الأصول' (Asset Allocation) من الناحية العملية عند بناء محفظتك الاستثمارية؟",
-          a1: "شراء 10 أسهم مختلفة لشركات متعددة ولكنها تعمل جميعاً في قطاع التكنولوجيا والذكاء الاصطناعي.",
+          a1: "شراء 10 أسهم مختلفة لشركات متعددة ولكنها تعمل جميعاً في قطاع التكنولوجيا والنظام الذكي.",
           a2: "توزيع رأس المال على فئات أصول مختلفة لا تتحرك تاريخياً في نفس الاتجاه في ذات الوقت (مثل: الأسهم النامية، العقارات المدرة للريع، المعادن الثمينة، النقد/الصكوك).",
           a3: "فتح حسابات استثمارية في 3 بنوك مختلفة وشراء نفس الأسهم القيادية بالضبط في كل منها.",
           feedback: {
@@ -458,7 +458,7 @@ const translations = {
         },
         q13: {
           text: "What does the concept of 'Asset Allocation' practically mean when building your portfolio?",
-          a1: "Purchasing 10 different stocks across multiple companies, but all operating within the technology and AI sector.",
+          a1: "Purchasing 10 different stocks across multiple companies, but all operating within the technology and Smart sector.",
           a2: "Distributing capital across different asset classes that historically do not move in the same direction at the same time (e.g., growth stocks, yield-generating real estate, precious metals, cash/sukuk).",
           a3: "Opening investment accounts in 3 different banks and purchasing the exact same blue-chip stocks in all of them.",
           feedback: {

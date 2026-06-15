@@ -79,7 +79,7 @@ export default function TimeMachine() {
           <Hourglass size={40} />
         </div>
         <h1 style={{ fontFamily: 'var(--font-display)', marginBottom: '1rem', color: 'var(--text-primary)' }}>
-          {isEn ? 'The Compound Time Machine' : 'آلة الزمن التراكمية'}
+          {isEn ? 'The Compound Time Machine' : 'المحاكي المالي المستقبلي'}
         </h1>
         <p style={{ color: 'var(--text-secondary)', fontSize: '1.2rem', maxWidth: '600px', margin: '0 auto' }}>
           {isEn 
@@ -234,7 +234,7 @@ export default function TimeMachine() {
       <div className="glass-panel animate-fade-in" style={{ marginTop: '2rem', padding: '1.5rem', background: 'rgba(56, 189, 248, 0.05)', borderColor: 'rgba(56, 189, 248, 0.2)' }}>
         <h4 style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--accent-blue)', marginBottom: '0.75rem', fontSize: '1.1rem' }}>
           <Sparkles size={20} />
-          {isEn ? 'Smart Read of Your Time Machine' : '💡 قراءة ذكية لآلة الزمن الخاصة بك'}
+          {isEn ? 'Smart Read of Your Time Machine' : '💡 قراءة ذكية للمحاكي المالي المستقبلي الخاص بك'}
         </h4>
         <p style={{ color: 'var(--text-primary)', lineHeight: '1.7', fontSize: '1rem', margin: 0 }}>
           {isEn ? (
@@ -287,7 +287,7 @@ export default function TimeMachine() {
       {/* Educational Guide */}
       <div className="glass-panel" style={{ marginTop: '1.5rem', padding: '2rem', background: 'rgba(255, 255, 255, 0.02)' }}>
         <h4 style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--text-primary)', marginBottom: '1rem', fontSize: '1.25rem', borderBottom: '1px solid var(--border)', paddingBottom: '0.5rem' }}>
-          {isEn ? '❓ How does the Compound Time Machine work?' : '❓ كيف تعمل آلة الزمن التراكمية؟'}
+          {isEn ? '❓ How does the Compound Time Machine work?' : '❓ كيف يعمل المحاكي المالي المستقبلي؟'}
         </h4>
         <p style={{ color: 'var(--text-secondary)', lineHeight: '1.8', fontSize: '0.95rem', marginBottom: '1rem' }}>
           {isEn ? (

@@ -10,7 +10,7 @@ export default function HayatAICopilot() {
   
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState([
-    { role: 'ai', text: isEn ? "Hi! I'm Hayat AI. I can analyze your portfolio and answer financial questions. How can I help?" : "أهلاً! أنا حياة للذكاء الاصطناعي. يمكنني تحليل محفظتك والإجابة على أسئلتك المالية. كيف أساعدك؟" }
+    { role: 'ai', text: isEn ? "Hi! I'm Hayat. I can analyze your portfolio and answer financial questions. How can I help?" : "أهلاً! أنا حياة للذكاء الاصطناعي. يمكنني تحليل محفظتك والإجابة على أسئلتك المالية. كيف أساعدك؟" }
   ]);
   const [inputValue, setInputValue] = useState('');
   const messagesEndRef = useRef(null);
@@ -35,8 +35,8 @@ export default function HayatAICopilot() {
         setMessages(prev => [...prev, {
           role: 'ai',
           text: isEn 
-            ? "🔒 Pro Feature: AI Copilot analysis is limited in the free version. Please upgrade to Pro for personalized portfolio insights!" 
-            : "🔒 ميزة برو: تحليل مساعد الذكاء الاصطناعي محدود في النسخة المجانية. يرجى الترقية للحصول على استشارات مخصصة!"
+            ? "🔒 Pro Feature: Smart Copilot analysis is limited in the free version. Please upgrade to Pro for personalized portfolio insights!" 
+            : "🔒 ميزة برو: تحليل مساعد النظام الذكي محدود في النسخة المجانية. يرجى الترقية للحصول على استشارات مخصصة!"
         }]);
       }, 800);
       return;
@@ -89,7 +89,7 @@ export default function HayatAICopilot() {
               <Sparkles color="#fff" size={20} />
             </div>
             <div>
-              <h3 style={{ margin: 0, fontSize: '1.1rem', color: 'var(--text-primary)' }}>{isEn ? 'Hayat AI Copilot' : 'مساعد حياة الذكي'}</h3>
+              <h3 style={{ margin: 0, fontSize: '1.1rem', color: 'var(--text-primary)' }}>{isEn ? 'Hayat Smart Copilot' : 'مساعد حياة الذكي'}</h3>
               <div style={{ fontSize: '0.8rem', color: 'var(--accent-green)' }}>{isEn ? 'Online' : 'متصل'}</div>
             </div>
           </div>

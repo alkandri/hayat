@@ -486,7 +486,7 @@ export default function AdminControlPanel() {
   );
 
   const modulesMetadata = [
-    { id: 'simulator', title: isEn ? 'AI Decision Lab' : 'مختبر القرارات (AI)' },
+    { id: 'simulator', title: isEn ? 'Smart Decision Lab' : 'مختبر القرارات ' },
     { id: 'terminal', title: isEn ? 'Pro Terminal' : 'منصة التداول' },
     { id: 'advisors', title: isEn ? 'Advisor Marketplace' : 'سوق المستشارين' },
     { id: 'exercises', title: isEn ? 'Interactive Exercises' : 'التمارين والمهام المالية' }
@@ -733,7 +733,7 @@ export default function AdminControlPanel() {
                       justifyContent: 'space-between'
                     }}>
                       <div>
-                        <h4 style={{ margin: 0, color: 'var(--text-primary)', fontSize: '1rem' }}>{isEn ? 'Lock AI What-If Simulator' : 'قفل مختبر القرارات (AI) العام'}</h4>
+                        <h4 style={{ margin: 0, color: 'var(--text-primary)', fontSize: '1rem' }}>{isEn ? 'Lock Smart What-If Simulator' : 'قفل مختبر القرارات  العام'}</h4>
                         <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{isEn ? 'Blocks access to the What-If simulation dashboard' : 'يعطل وصول المستخدمين العاديين للمحاكي المالي'}</span>
                       </div>
                       <button

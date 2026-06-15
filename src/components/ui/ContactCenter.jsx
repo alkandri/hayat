@@ -41,13 +41,13 @@ export default function ContactCenter() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
 
-  // AI Chat Assistant State
+  // Smart Chat Assistant State
   const [chatInput, setChatInput] = useState('');
   const [chatMessages, setChatMessages] = useState(() => [
     {
       sender: 'ai',
       text: isEn 
-        ? `Hello ${currentUser?.name || 'there'}! I am Hayat's AI Financial Copilot. I can analyze your financial numbers, draft professional support tickets, or guide you to relevant tools. What would you like to discuss today?`
+        ? `Hello ${currentUser?.name || 'there'}! I am Hayat's Smart Financial Copilot. I can analyze your financial numbers, draft professional support tickets, or guide you to relevant tools. What would you like to discuss today?`
         : `مرحباً بك يا ${currentUser?.name || 'صديقي'}! أنا مساعد حياة الذكي للاستشارات والدعم الفني. يمكنني تحليل مؤشراتك المالية، صياغة التذاكر باحترافية، أو إرشادك للأداة المناسبة. ما الذي ترغب بمناقشته اليوم؟`,
       timestamp: new Date()
     }
@@ -63,7 +63,7 @@ export default function ContactCenter() {
       {
         sender: 'ai',
         text: isEn 
-          ? `Hello ${currentUser?.name || 'there'}! I am Hayat's AI Financial Copilot. I can analyze your financial numbers, draft professional support tickets, or guide you to relevant tools. What would you like to discuss today?`
+          ? `Hello ${currentUser?.name || 'there'}! I am Hayat's Smart Financial Copilot. I can analyze your financial numbers, draft professional support tickets, or guide you to relevant tools. What would you like to discuss today?`
           : `مرحباً بك يا ${currentUser?.name || 'صديقي'}! أنا مساعد حياة الذكي للاستشارات والدعم الفني. يمكنني تحليل مؤشراتك المالية، صياغة التذاكر باحترافية، أو إرشادك للأداة المناسبة. ما الذي ترغب بمناقشته اليوم؟`,
         timestamp: new Date()
       }
@@ -127,7 +127,7 @@ export default function ContactCenter() {
     }
   }, [chatMessages, isAiTyping]);
 
-  // AI responses generator using financialData context
+  // Smart responses generator using financialData context
   const generateAiResponse = (messageText) => {
     const text = messageText.toLowerCase();
     const userName = currentUser?.name || (isEn ? 'Valued Member' : 'عضو حياة الموقر');
@@ -172,7 +172,7 @@ export default function ContactCenter() {
                 `* **Monthly Income:** KWD ${totalIncome.toLocaleString()}\n` +
                 `* **Reported Savings:** KWD ${savings.toLocaleString()} (${savingsRate}% of income)\n` +
                 `* **Net Cashflow:** KWD ${netCashflow.toLocaleString()} ${netCashflow < 0 ? '⚠️ (Deficit)' : '✅ (Surplus)'}\n\n` +
-                `**AI Advice:** ${adviceEn}`,
+                `**Smart Advice:** ${adviceEn}`,
           action: { type: 'apply_draft', category: 'budgeting', prompt: `Optimize my budget of KWD ${totalIncome} with current savings of KWD ${savings}.` }
         };
       }
@@ -184,7 +184,7 @@ export default function ContactCenter() {
                 `* **Total Liabilities:** KWD ${totalLiabilities.toLocaleString()}\n` +
                 `* **Total Assets:** KWD ${totalAssets.toLocaleString()}\n` +
                 `* **Debt-to-Asset Ratio:** ${debtToAsset}%\n\n` +
-                `**AI Advice:** Your debt-to-asset ratio is **${debtToAsset}%**. A ratio below **35%** is generally considered healthy. ` +
+                `**Smart Advice:** Your debt-to-asset ratio is **${debtToAsset}%**. A ratio below **35%** is generally considered healthy. ` +
                 `If your liabilities are high, we recommend visiting our **Debt Destroyer** module where you can compare the **Snowball method** (paying smallest debts first for psychological wins) vs. **Avalanche method** (paying highest interest rate first to save money).`,
           action: { type: 'apply_draft', category: 'debt', prompt: `Formulate a debt payoff plan for KWD ${totalLiabilities} in liabilities.` }
         };
@@ -196,7 +196,7 @@ export default function ContactCenter() {
                 `* **Net Worth:** KWD ${netWorth.toLocaleString()}\n` +
                 `* **Risk Tolerance:** ${riskTolerance.toUpperCase()}\n` +
                 `* **Primary Financial Goal:** ${primaryGoal.toUpperCase()}\n\n` +
-                `**AI Advice:** For a **${riskTolerance}** risk tolerance, a diversified portfolio is key. Check out the **Diversification Radar** on your sidebar. It will map your stocks, REITs, cash, and real estate assets to verify if they match your ideal target allocation.`,
+                `**Smart Advice:** For a **${riskTolerance}** risk tolerance, a diversified portfolio is key. Check out the **Diversification Radar** on your sidebar. It will map your stocks, REITs, cash, and real estate assets to verify if they match your ideal target allocation.`,
           action: { type: 'apply_draft', category: 'investments', prompt: `Create an investment allocation for a ${riskTolerance} risk profile.` }
         };
       }
@@ -227,7 +227,7 @@ export default function ContactCenter() {
                 `* **الدخل الشهري الإجمالي:** ${totalIncome.toLocaleString()} د.ك\n` +
                 `* **الادخار الحالي:** ${savings.toLocaleString()} د.ك (${savingsRate}% من الدخل)\n` +
                 `* **التدفق النقدي الصافي:** ${netCashflow.toLocaleString()} د.ك ${netCashflow < 0 ? '⚠️ (عجز في الميزانية)' : '✅ (فائض مالي)'}\n\n` +
-                `**نصيحة الذكاء الاصطناعي:** ${adviceAr}`,
+                `**نصيحة النظام الذكي:** ${adviceAr}`,
           action: { type: 'apply_draft', category: 'budgeting', prompt: `تحسين ميزانيتي البالغة ${totalIncome} د.ك مع ادخار حالي يبلغ ${savings} د.ك.` }
         };
       }
@@ -239,7 +239,7 @@ export default function ContactCenter() {
                 `* **إجمالي الديون/الالتزامات:** ${totalLiabilities.toLocaleString()} د.ك\n` +
                 `* **إجمالي الأصول:** ${totalAssets.toLocaleString()} د.ك\n` +
                 `* **نسبة الدين إلى الأصول:** ${debtToAsset}%\n\n` +
-                `**نصيحة الذكاء الاصطناعي:** نسبة الدين للأصول لديك هي **${debtToAsset}%**. تعتبر النسبة آمنة إذا كانت أقل من **35%**. ` +
+                `**نصيحة النظام الذكي:** نسبة الدين للأصول لديك هي **${debtToAsset}%**. تعتبر النسبة آمنة إذا كانت أقل من **35%**. ` +
                 `إذا كانت الالتزامات مرتفعة، ننصحك بالانتقال فوراً لصفحة **مُدمّر الديون**، حيث يمكنك محاكاة أفضل طرق السداد: **كرة الثلج** (التركيز على أصغر الديون أولاً لدافع معنوي) أو **الانهيار الجليدي** (التركيز على الديون ذات الفائدة الأعلى لتوفير المال).`,
           action: { type: 'apply_draft', category: 'debt', prompt: `خطتي لسداد الالتزامات البالغة ${totalLiabilities} د.ك.` }
         };
@@ -251,7 +251,7 @@ export default function ContactCenter() {
                 `* **صافي الثروة الحالي:** ${netWorth.toLocaleString()} د.ك\n` +
                 `* **مستوى تحمل المخاطر:** ${riskTolerance === 'high' ? 'مرتفع' : riskTolerance === 'low' ? 'منخفض' : 'متوسط'}\n` +
                 `* **الهدف المالي الرئيسي:** ${primaryGoal === 'retirement' ? 'التقاعد المبكر' : 'الحرية المالية'}\n\n` +
-                `**نصيحة الذكاء الاصطناعي:** لتحقيق نمو متوازن يناسب تحمل مخاطر **${riskTolerance === 'high' ? 'مرتفع' : riskTolerance === 'low' ? 'منخفض' : 'متوسط'}**، فإن التوزيع المتنوع للأصول هو سر النجاح. نقترح زيارة **رادار توزيع الأصول** في القائمة الجانبية للتأكد من مواءمة محفظتك الفعلية مع الأهداف الاستراتيجية.`,
+                `**نصيحة النظام الذكي:** لتحقيق نمو متوازن يناسب تحمل مخاطر **${riskTolerance === 'high' ? 'مرتفع' : riskTolerance === 'low' ? 'منخفض' : 'متوسط'}**، فإن التوزيع المتنوع للأصول هو سر النجاح. نقترح زيارة **رادار توزيع الأصول** في القائمة الجانبية للتأكد من مواءمة محفظتك الفعلية مع الأهداف الاستراتيجية.`,
           action: { type: 'apply_draft', category: 'investments', prompt: `صياغة توزيع استثماري مخصص لمستوى مخاطرة ${riskTolerance}.` }
         };
       }
@@ -276,7 +276,7 @@ export default function ContactCenter() {
     setChatInput('');
     setIsAiTyping(true);
 
-    // AI thinking delay
+    // Smart thinking delay
     setTimeout(() => {
       const response = generateAiResponse(text);
       const aiMsg = { 
@@ -333,7 +333,7 @@ ${userName}`;
         message: generatedText
       }));
       setIsDrafting(false);
-      addToast(isEn ? 'AI successfully drafted the ticket and filled the form!' : 'قام الذكاء الاصطناعي بصياغة التذكرة وتعبئة النموذج!', 'success');
+      addToast(isEn ? 'Smart successfully drafted the ticket and filled the form!' : 'قام النظام الذكي بصياغة التذكرة وتعبئة النموذج!', 'success');
       
       // Smooth scroll to form
       const element = document.getElementById('support-form-container');
@@ -595,11 +595,11 @@ ${userName}`;
           <MessageSquare size={28} />
         </div>
         <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '1.6rem', color: 'var(--text-primary)', marginBottom: '0.5rem' }}>
-          {isEn ? 'Contact & AI Support Center' : 'مركز التواصل والدعم الذكي'}
+          {isEn ? 'Contact & Smart Support Center' : 'مركز التواصل والدعم الذكي'}
         </h1>
         <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem', maxWidth: '650px', margin: '0 auto', lineHeight: '1.6' }}>
           {isEn 
-            ? 'Have a financial query or platform issue? Talk to our AI Co-Pilot, view real-time data insights, or connect with our certified advisors instantly.' 
+            ? 'Have a financial query or platform issue? Talk to our Smart Co-Pilot, view real-time data insights, or connect with our certified advisors instantly.' 
             : 'هل لديك استفسار مالي أو تواجه مشكلة؟ تحدث مع مساعدنا الذكي للبيانات والتحليلات، أو تواصل مباشرة مع فريق الدعم ومستشارينا الماليين.'}
         </p>
       </div>
@@ -696,7 +696,7 @@ ${userName}`;
                   />
                 </div>
 
-                {/* Form AI Suggestions Widget */}
+                {/* Form Smart Suggestions Widget */}
                 {formAiSuggestion && (
                   <div className="animate-fade-in-up" style={{ 
                     padding: '1.25rem', 
@@ -751,18 +751,18 @@ ${userName}`;
               </h4>
               <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.85rem', lineHeight: 1.4 }}>
                 {isEn 
-                  ? 'Our team operates Sun-Thu 8:00 AM to 5:00 PM (AST). AI assistance and ticket submission is available 24/7.'
-                  : 'يعمل فريقنا من الأحد للخميس، 8:00 صباحاً وحتى 5:00 مساءً. الذكاء الاصطناعي واستقبال التذاكر متاح 24/7.'}
+                  ? 'Our team operates Sun-Thu 8:00 AM to 5:00 PM (AST). Smart assistance and ticket submission is available 24/7.'
+                  : 'يعمل فريقنا من الأحد للخميس، 8:00 صباحاً وحتى 5:00 مساءً. النظام الذكي واستقبال التذاكر متاح 24/7.'}
               </p>
             </div>
           </div>
 
         </div>
 
-        {/* RIGHT COLUMN: INTERACTIVE AI CHAT COPILOT & CHANNELS */}
+        {/* RIGHT COLUMN: INTERACTIVE Smart CHAT COPILOT & CHANNELS */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
           
-          {/* AI Chat Co-Pilot Interface */}
+          {/* Smart Chat Co-Pilot Interface */}
           <div className="ai-chat-container">
             {/* Chat Header */}
             <div className="ai-chat-header">

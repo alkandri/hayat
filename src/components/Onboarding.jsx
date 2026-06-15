@@ -959,12 +959,12 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
                     </div>
                     <div style={{ textAlign: isEn ? 'left' : 'right', flex: 1 }}>
                       <h4 style={{ margin: '0 0 0.2rem 0', fontSize: '0.95rem', color: 'var(--text-primary)', fontWeight: '600' }}>
-                        {isEn ? "AI Lab & Time Machine" : "المحاكاة وآلة الزمن (AI)"}
+                        {isEn ? "Smart Lab & Time Machine" : "المحاكاة والمحاكي المالي المستقبلي "}
                       </h4>
                       <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: '1.4' }}>
                         {isEn 
-                          ? "Simulate complex financial scenarios with AI and see compounding growth or inflation effects."
-                          : "محاكاة القرارات المالية عبر الذكاء الاصطناعي، وتوقع نمو الثروة وتأثير التضخم عبر آلة الزمن."}
+                          ? "Simulate complex financial scenarios with Smart and see compounding growth or inflation effects."
+                          : "محاكاة القرارات المالية عبر النظام الذكي، وتوقع نمو الثروة وتأثير التضخم عبر المحاكي المالي المستقبلي."}
                       </p>
                     </div>
                   </div>

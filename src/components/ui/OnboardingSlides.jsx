@@ -10,8 +10,8 @@ export default function OnboardingSlides({ onComplete }) {
 
   const slides = [
     {
-      title: isEn ? "Your Finances, Made Effortless" : "أموالك، بجهد أقل بكثير",
-      desc: isEn ? "Track your income, budget smartly, and master your cashflow with just a few clicks. Money management without the stress." : "تتبع درجات دخلك، وتحكم بميزانيتك بطريقة ذكية وسلسة دون أي تعقيد. الإدارة المالية كما يجب أن تكون.",
+      title: isEn ? "Your Finances, Made Effortless" : "أموالك تحت سيطرتك… بسهولة وذكاء",
+      desc: isEn ? "Track your income, budget smartly, and master your cashflow with just a few clicks. Money management without the stress." : "تابع دخلك ومصروفاتك لحظة بلحظة. انطلق الآن نحو مستقبل مالي أكثر أمانًا واستقرارًا.",
       icon: <Banknote size={100} color="#059669" />,
       bgColor: "#A7F3D0",
       accent: "#059669"

@@ -32,8 +32,8 @@
   --md-sys-color-on-surface: #e6e0e9;
   --md-sys-color-on-surface-variant: #cac4d0;
   
-  --md-sys-color-outline: #938f99;
-  --md-sys-color-outline-variant: #49454f;
+  --md-sys-color-outline: #aea9b6;
+  --md-sys-color-outline-variant: #5a5661;
 
   /* Aliasing old variables to M3 */
   --bg-primary: var(--md-sys-color-background);
@@ -55,7 +55,7 @@
   
   --accent-save: var(--md-sys-color-primary);
   --accent-protect: #aec6ff;
-  --accent-make: var(--md-sys-color-secondary);
+  --accent-make: #fbbf24; /* Modern amber/gold */
   --accent-dash: #d0bcff;
   
   --save: var(--accent-save);
@@ -68,7 +68,7 @@
   --text-on-primary: var(--md-sys-color-on-primary);
   --text-on-secondary: var(--md-sys-color-on-secondary);
   --text-on-gold: var(--md-sys-color-on-secondary);
-  --text-on-make: var(--md-sys-color-on-secondary);
+  --text-on-make: #000000; /* Force dark text for bright amber */
   --text-on-save: var(--md-sys-color-on-primary);
   --text-on-blue: #00325b;
   --text-on-protect: #001e30;
@@ -160,7 +160,7 @@
   
   --accent-save: var(--md-sys-color-primary);
   --accent-protect: #2a5eb6;
-  --accent-make: var(--md-sys-color-secondary);
+  --accent-make: #f59e0b; /* Amber 500 for light mode */
   --accent-dash: #6750a4;
   
   --save: var(--accent-save);
@@ -173,7 +173,7 @@
   --text-on-primary: var(--md-sys-color-on-primary);
   --text-on-secondary: var(--md-sys-color-on-secondary);
   --text-on-gold: var(--md-sys-color-on-secondary);
-  --text-on-make: var(--md-sys-color-on-secondary);
+  --text-on-make: #000000; /* Force dark text for bright amber */
   --text-on-save: var(--md-sys-color-on-primary);
   --text-on-blue: #ffffff;
   --text-on-protect: #ffffff;

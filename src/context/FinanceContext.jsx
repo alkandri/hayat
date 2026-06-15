@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import { useAuth } from './AuthContext';
 import { api } from '../services/api';
@@ -361,17 +361,25 @@ export const FinanceProvider = ({ children }) => {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentUser]);
 
-  // Optimistic background save
-  const saveInBackground = async (newData) => {
-    setIsSaving(true);
-    try {
-      const userName = currentUser ? currentUser.name : 'guest';
-      await api.saveFinancialData(userName, newData);
-    } catch (err) {
-      console.error('Failed to save data', err);
-    } finally {
-      setIsSaving(false);
+  const saveTimeoutRef = useRef(null);
+
+  // Optimistic background save (debounced to prevent race conditions)
+  const saveInBackground = (newData) => {
+    if (saveTimeoutRef.current) {
+      clearTimeout(saveTimeoutRef.current);
     }
+    
+    setIsSaving(true);
+    saveTimeoutRef.current = setTimeout(async () => {
+      try {
+        const userName = currentUser ? currentUser.name : 'guest';
+        await api.saveFinancialData(userName, newData);
+      } catch (err) {
+        console.error('Failed to save data', err);
+      } finally {
+        setIsSaving(false);
+      }
+    }, 800);
   };
 
   const togglePrivacyMode = () => {

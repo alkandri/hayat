@@ -51,7 +51,7 @@ export default function OnboardingTour({ active, onClose }) {
       target: '[data-tour="step-footer"]',
       title: isEn ? "Quick Access Controls" : "أزرار التحكم السريع",
       content: isEn 
-        ? "Toggle light/dark theme, enable privacy mode (which hides all dollar amounts), manage system settings, or contact our support team and AI copilot." 
+        ? "Toggle light/dark theme, enable privacy mode (which hides all dollar amounts), manage system settings, or contact our support team and Smart Copilot." 
         : "بدل المظهر، فعل وضع الخصوصية (الذي يخفي الأرقام والعملات)، تحكم بالإعدادات، أو تواصل مع الدعم الفني والمساعد المالي.",
     }
   ], [isEn]);

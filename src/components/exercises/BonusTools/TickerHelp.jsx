@@ -39,7 +39,7 @@ const POPULAR_SEARCHES = [
   { term: 'قطر الوطني', termEn: 'qnb', symbol: 'QNBK.QA', nameAr: 'بنك قطر الوطني', nameEn: 'Qatar National Bank', market: 'بورصة قطر', marketEn: 'Qatar Stock Exchange', desc: 'أكبر مؤسسة مالية في الشرق الأوسط وأفريقيا' },
   { term: 'تيسلا', termEn: 'tesla', symbol: 'TSLA', nameAr: 'تيسلا موتورز', nameEn: 'Tesla Motors', market: 'بورصة ناسداك الأمريكية', marketEn: 'NASDAQ', desc: 'شركة السيارات الكهربائية الرائدة عالمياً' },
   { term: 'أبل', termEn: 'apple', symbol: 'AAPL', nameAr: 'أبل العالمية', nameEn: 'Apple Inc.', market: 'بورصة ناسداك الأمريكية', marketEn: 'NASDAQ', desc: 'صانعة هواتف الآيفون والتكنولوجيا' },
-  { term: 'مايكروسوفت', termEn: 'microsoft', symbol: 'MSFT', nameAr: 'مايكروسوفت', nameEn: 'Microsoft Corp.', market: 'بورصة ناسداك الأمريكية', marketEn: 'NASDAQ', desc: 'عملاق أنظمة التشغيل والذكاء الاصطناعي' }
+  { term: 'مايكروسوفت', termEn: 'microsoft', symbol: 'MSFT', nameAr: 'مايكروسوفت', nameEn: 'Microsoft Corp.', market: 'بورصة ناسداك الأمريكية', marketEn: 'NASDAQ', desc: 'عملاق أنظمة التشغيل والنظام الذكي' }
 ];
 
 export default function TickerHelp() {
@@ -52,7 +52,7 @@ export default function TickerHelp() {
   const [searchMode, setSearchMode] = useState('directory'); // 'directory' | 'ai'
   const [copiedId, setCopiedId] = useState(null);
   
-  // AI Gemini state
+  // Smart Gemini state
   const [aiInput, setAiInput] = useState('');
   const [aiResponse, setAiResponse] = useState(null);
   const [isAiLoading, setIsAiLoading] = useState(false);
@@ -127,7 +127,7 @@ export default function TickerHelp() {
         market: isEn ? item.marketEn : item.market,
         desc: item.desc,
         advice: isEn 
-          ? `Gemini AI: The correct symbol for ${item.nameEn} on Yahoo Finance is "${item.symbol}".` 
+          ? `Gemini: The correct symbol for ${item.nameEn} on Yahoo Finance is "${item.symbol}".` 
           : `تحليل Gemini: الرمز الصحيح لشركة ${item.nameAr} في ياهو فايننس هو "${item.symbol}".`
       });
       setIsAiLoading(false);
@@ -173,7 +173,7 @@ export default function TickerHelp() {
           market: isEn ? exactMatch.marketEn : exactMatch.market,
           desc: exactMatch.desc,
           advice: isEn 
-            ? `Gemini AI: The correct symbol for ${exactMatch.nameEn} on Yahoo Finance is "${exactMatch.symbol}".` 
+            ? `Gemini: The correct symbol for ${exactMatch.nameEn} on Yahoo Finance is "${exactMatch.symbol}".` 
             : `تحليل Gemini: الرمز الصحيح لشركة ${exactMatch.nameAr} في ياهو فايننس هو "${exactMatch.symbol}".`
         });
       } else {
@@ -244,7 +244,7 @@ export default function TickerHelp() {
           symbol: isUs ? mockTicker : `${mockTicker}${suggestedSuffix}`,
           market: isEn ? detectedMarketEn : detectedMarket,
           advice: isEn 
-            ? `Gemini AI Suggestion: If this asset is in ${detectedMarketEn}, format it as "[Ticker]${suggestedSuffix}". ${isUs ? 'US stocks do not require any suffix.' : `Remember, the suffix is "${suggestedSuffix}".`}`
+            ? `Gemini Suggestion: If this asset is in ${detectedMarketEn}, format it as "[Ticker]${suggestedSuffix}". ${isUs ? 'US stocks do not require any suffix.' : `Remember, the suffix is "${suggestedSuffix}".`}`
             : `توقع Gemini الذكي: إذا كان هذا السهم مدرجاً في ${detectedMarket}، يرجى كتابته بالصيغة: "[الرمز]${suggestedSuffix}". ${isUs ? 'علماً بأن الأسهم الأمريكية لا تتطلب أي ملحق.' : `الملحق المناسب هو "${suggestedSuffix}".`}`
         });
       }
@@ -330,7 +330,7 @@ export default function TickerHelp() {
             }}
           >
             <Cpu size={16} />
-            {isEn ? '🤖 AI Gemini Copilot' : '🤖 مساعد Gemini الذكي'}
+            {isEn ? '🤖 Smart Gemini Copilot' : '🤖 مساعد Gemini الذكي'}
           </button>
         </div>
 
@@ -420,7 +420,7 @@ export default function TickerHelp() {
             )}
           </div>
         ) : (
-          /* Gemini AI Search Form */
+          /* Gemini Search Form */
           <form onSubmit={handleAskGemini} style={{ display: 'flex', gap: '0.75rem', width: '100%' }}>
             <div style={{ position: 'relative', flex: 1, display: 'flex', alignItems: 'center' }}>
               <Sparkles size={18} style={{ position: 'absolute', left: isEn ? '1rem' : 'auto', right: isEn ? 'auto' : '1rem', color: 'var(--accent-gold)' }} />
@@ -440,7 +440,7 @@ export default function TickerHelp() {
                 }}
               />
 
-              {/* Suggestions Dropdown for AI Gemini */}
+              {/* Suggestions Dropdown for Smart Gemini */}
               {showAiSuggestions && aiSuggestions.length > 0 && (
                 <div 
                   style={{
@@ -528,12 +528,12 @@ export default function TickerHelp() {
         )}
       </div>
 
-      {/* AI RESULT DISPLAY (If searchMode is 'ai') */}
+      {/* Smart RESULT DISPLAY (If searchMode is 'ai') */}
       {searchMode === 'ai' && (
         <div style={{ marginBottom: '2.5rem' }}>
           {isAiLoading && (
             <div className="glass-panel animate-pulse" style={{ padding: '2rem', textAlign: 'center', background: 'rgba(255,255,255,0.01)' }}>
-              <span style={{ color: 'var(--text-secondary)' }}>🤖 {isEn ? 'Gemini AI is parsing ticker database and applying format algorithms...' : 'يقوم Gemini بتحليل قواعد البيانات والرموز للوصول للملحق المناسب...'}</span>
+              <span style={{ color: 'var(--text-secondary)' }}>🤖 {isEn ? 'Gemini is parsing ticker database and applying format algorithms...' : 'يقوم Gemini بتحليل قواعد البيانات والرموز للوصول للملحق المناسب...'}</span>
             </div>
           )}
 
@@ -542,7 +542,7 @@ export default function TickerHelp() {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '1rem' }}>
                 <div>
                   <div style={{ fontSize: '0.8rem', textTransform: 'uppercase', color: 'var(--accent-green)', fontWeight: 'bold', marginBottom: '0.25rem', letterSpacing: '0.05em' }}>
-                    {isEn ? '🤖 Gemini AI Analysis Result' : '🤖 تحليل Gemini للرمز والبورصة'}
+                    {isEn ? '🤖 Gemini Analysis Result' : '🤖 تحليل Gemini للرمز والبورصة'}
                   </div>
                   <h3 style={{ color: 'var(--text-primary)', margin: 0, fontSize: '1.4rem' }}>{aiResponse.name}</h3>
                   <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginTop: '0.25rem' }}>{aiResponse.market}</div>
@@ -579,7 +579,7 @@ export default function TickerHelp() {
           {!isAiLoading && !aiResponse && (
             <div className="glass-panel" style={{ padding: '2.5rem', textAlign: 'center', color: 'var(--text-secondary)' }}>
               <HelpCircle size={32} style={{ color: 'var(--text-muted)', marginBottom: '0.75rem' }} />
-              <div>{isEn ? 'Type a company name above and ask Gemini AI to find its Yahoo Finance symbol.' : 'اكتب اسم أي شركة أعلاه واضغط على اسأل المساعد ليقوم الذكاء الاصطناعي باستخراج رمزها وملحقها.'}</div>
+              <div>{isEn ? 'Type a company name above and ask Gemini to find its Yahoo Finance symbol.' : 'اكتب اسم أي شركة أعلاه واضغط على اسأل المساعد ليقوم النظام الذكي باستخراج رمزها وملحقها.'}</div>
             </div>
           )}
         </div>

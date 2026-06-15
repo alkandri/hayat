@@ -37,25 +37,8 @@ const AdvisorMarketplace = lazy(() => import('../exercises/AdvisorMarketplace'))
 const FinancialMarketplace = lazy(() => import('../exercises/FinancialMarketplace'));
 const Dashboard = lazy(() => import('./Dashboard'));
 const SettingsProfile = lazy(() => import('../SettingsProfile'));
-const TerminalAppPlaceholder = () => {
-  const { lang } = useLanguage();
-  const isEn = lang === 'en';
-  return (
-    <div className="center-content animate-fade-in-up" style={{ textAlign: 'center', padding: '6rem 2rem', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-      <div style={{ marginBottom: '1rem', color: 'var(--text-muted)' }}><Terminal size={64} strokeWidth={1.5} /></div>
-      <h2 style={{ fontSize: '2.5rem', color: 'var(--text-primary)', marginBottom: '1rem', fontFamily: 'var(--font-display)' }}>
-        {isEn ? 'Pro Terminal' : 'منصة التداول'}
-      </h2>
-      <div style={{ display: 'inline-block', background: 'var(--accent-gold)', color: 'var(--text-on-gold)', padding: '0.5rem 1rem', borderRadius: '100px', fontWeight: 'bold', fontSize: '1.2rem', marginBottom: '2rem' }}>
-        {isEn ? 'Coming Soon' : 'قريباً'}
-      </div>
-      <p style={{ color: 'var(--text-secondary)', maxWidth: '600px', margin: '0 auto', fontSize: '1.1rem', lineHeight: '1.6' }}>
-        {isEn ? 'We are currently upgrading our trading platform to provide you with the best tools and security. Stay tuned for the new release!' : 'نقوم حالياً بترقية منصة التداول لنوفر لكم أفضل الأدوات وأعلى مستويات الأمان. ترقبوا الإطلاق الجديد!'}
-      </p>
-    </div>
-  );
-};
-
+const TerminalAppPlaceholder = lazy(() => import('../../features/portfolios/MyPortfolios'));
+const AdvancedValuation = lazy(() => import('../../features/advanced-valuation/components/StockValuationPage'));
 import { useLanguage } from '../../context/LanguageContext';
 import { useFinanceData } from '../../context/FinanceContext';
 import { useTheme } from '../../context/ThemeContext';
@@ -261,7 +244,7 @@ export default function MainLayout({ navMode, userName }) {
     { id: 6, path: '/meeting', title: t('exTitles.e6'), component: <Meeting /> },
     { id: 7, path: '/smart-habits', title: t('exTitles.e7'), component: <ChecklistVault /> },
     { id: 8, path: '/balance-sheet', title: t('exTitles.e8'), component: <BalanceSheet /> },
-    { id: 9, path: '/debt-destroyer', title: isEn ? 'Debt Destroyer' : 'مُدمّر الديون', component: <DebtDestroyer /> },
+    { id: 9, path: '/debt-destroyer', title: isEn ? 'Debt Destroyer' : 'خطة سداد الديون', component: <DebtDestroyer /> },
     { id: 11, path: '/education-planner', title: t('exTitles.e11'), component: <EducationPlanner /> },
     { id: 12, path: '/tax-dreams', title: t('exTitles.e12'), component: <TaxAndDreams /> },
     { id: 13, path: '/doc-organizer', title: t('exTitles.e13'), component: <DocOrganizer /> },
@@ -275,15 +258,16 @@ export default function MainLayout({ navMode, userName }) {
     { id: 23, path: '/reits-discovery', title: t('exTitles.e23'), component: <ReitsDiscovery /> },
     { id: 24, path: '/diversification', title: t('exTitles.e24'), component: <Diversification /> },
     { id: 25, path: '/make-checklist', title: t('exTitles.e25'), component: <MakeChecklist userName={userName} /> },
-    { id: 26, path: '/time-machine', title: isEn ? 'Time Machine' : 'آلة الزمن المالي', component: <TimeMachine /> },
+    { id: 26, path: '/time-machine', title: isEn ? 'Time Machine' : 'المحاكي المالي المستقبلي', component: <TimeMachine /> },
     { id: 27, path: '/self-assessment', title: t('selfAssessment.title'), component: <SelfAssessment /> },
   ];
 
   const topTools = [
-    { id: 400, path: '/terminal', title: isEn ? 'Pro Terminal (Soon)' : 'منصة التداول (قريباً)', component: <TerminalAppPlaceholder /> },
-    { id: 300, path: '/what-if', title: isEn ? 'AI Lab' : 'المحاكي', component: <WhatIfSimulator /> },
+    { id: 400, path: '/terminal', title: isEn ? 'Pro Terminal' : 'منصة التداول (Pro)', component: <TerminalAppPlaceholder /> },
+    { id: 350, path: '/advanced-valuation', title: isEn ? 'DCF Valuation' : 'التقييم المتقدم للأسهم', component: <AdvancedValuation /> },
+    { id: 300, path: '/what-if', title: isEn ? 'Smart Lab' : 'المحاكي', component: <WhatIfSimulator /> },
     { id: 500, path: '/advisors', title: isEn ? 'Advisors' : 'المستشارين', component: <AdvisorMarketplace /> },
-    { id: 250, path: '/contact-center', title: isEn ? 'Support & AI' : 'الدعم والتواصل', component: <ContactCenter /> },
+    { id: 250, path: '/contact-center', title: isEn ? 'Smart Support' : 'الدعم والتواصل', component: <ContactCenter /> },
     { id: 200, path: '/help-center', title: isEn ? 'Help & Glossary' : 'المساعدة والمصطلحات', component: <HelpCenter /> },
     { id: 102, path: '/settings', title: t('exTitles.settings'), component: <SettingsProfile /> },
   ];
@@ -352,7 +336,7 @@ export default function MainLayout({ navMode, userName }) {
   };
 
   // Helper for rendering NavLink with less boilerplate
-  const renderSidebarLink = (path, title, emoji, activeColor, activeBg, isSmall = false, isPro = false) => (
+  const renderSidebarLink = (path, title, emoji, activeColor, activeBg, isSmall = false, isPro = false, customStyle = null) => (
     <NavLink
       to={path}
       onClick={() => {
@@ -377,7 +361,8 @@ export default function MainLayout({ navMode, userName }) {
         color: isActive ? activeColor : 'var(--text-secondary)',
         cursor: 'pointer', textAlign: isEn ? 'left' : 'right', transition: 'all 0.2s cubic-bezier(0.2, 0, 0, 1)', flexDirection: 'row',
         justifyContent: isSidebarCollapsed ? 'center' : 'flex-start',
-        textDecoration: 'none'
+        textDecoration: 'none',
+        ...(customStyle ? (typeof customStyle === 'function' ? customStyle(isActive) : customStyle) : {})
       })}
       title={isSidebarCollapsed ? title : undefined}
     >
@@ -469,9 +454,9 @@ export default function MainLayout({ navMode, userName }) {
                   <>
                     {renderSidebarLink('/', t('exTitles.dash'), <LayoutDashboard size={18} />, 'var(--accent-dash)', 'rgba(183, 148, 244, 0.1)')}
                     {renderSidebarLink('/self-assessment', t('selfAssessment.title'), <ClipboardList size={18} />, 'var(--accent-gold)', 'rgba(204, 164, 59, 0.1)')}
-                    {renderSidebarLink('/what-if', isEn ? 'AI What-If Lab' : 'مختبر القرارات (AI)', <FlaskConical size={18} />, 'var(--accent-blue)', 'rgba(56, 189, 248, 0.1)', false, true)}
-                    {renderSidebarLink('/terminal', isEn ? 'Pro Terminal (Soon)' : 'منصة التداول (قريباً)', <Terminal size={18} />, '#e69d00', 'rgba(230, 157, 0, 0.1)', false, true)}
-                    {renderSidebarLink('/help-center', isEn ? 'Help & Glossary' : 'المساعدة والمصطلحات', <BookOpen size={18} />, 'var(--accent-save)', 'rgba(62, 207, 142, 0.1)')}
+                    {renderSidebarLink('/what-if', isEn ? 'Smart What-If Lab' : 'مختبر القرارات', <FlaskConical size={18} />, 'var(--accent-blue)', 'rgba(56, 189, 248, 0.1)', false, true)}
+                    {renderSidebarLink('/terminal', isEn ? 'Pro Terminal' : 'منصة التداول (Pro)', <Terminal size={18} />, '#e69d00', 'rgba(230, 157, 0, 0.1)', false, true)}
+                    {renderSidebarLink('/advanced-valuation', isEn ? 'DCF Valuation' : 'التقييم المتقدم للأسهم', <LineChart size={18} />, 'var(--accent-make)', 'rgba(246, 173, 85, 0.1)', false, true)}
                   </>
                 )}
 
@@ -480,7 +465,7 @@ export default function MainLayout({ navMode, userName }) {
                   <div key={ex.id}>{renderSidebarLink(ex.path, ex.title, getIconForId(ex.id), 'var(--accent-save)', 'rgba(62, 207, 142, 0.1)', true)}</div>
                 )}
 
-                {renderSectionHeader('protect', <><Shield size={16} /> {isEn ? 'Protect Money' : 'احمِ المال (Protect)'}</>, 'var(--accent-protect)')}
+                {renderSectionHeader('protect', <><Shield size={16} /> {isEn ? 'Protect Money' : 'الأمان المالي'}</>, 'var(--accent-protect)')}
                 {(!collapsedSections.protect || isSidebarCollapsed) && exercises.filter(ex => [8, 9, 16, 13, 15].includes(ex.id)).map(ex =>
                   <div key={ex.id}>{renderSidebarLink(ex.path, ex.title, getIconForId(ex.id), 'var(--accent-protect)', 'rgba(99, 179, 237, 0.1)', true)}</div>
                 )}
@@ -491,9 +476,28 @@ export default function MainLayout({ navMode, userName }) {
                 )}
 
                 {renderSectionHeader('future', <><Target size={16} /> {isEn ? 'Future & Links' : 'الطموحات والروابط'}</>, 'var(--text-primary)')}
-                {(!collapsedSections.future || isSidebarCollapsed) && exercises.filter(ex => [11, 12, 6, 7, 25].includes(ex.id)).map(ex =>
-                  <div key={ex.id}>{renderSidebarLink(ex.path, ex.title, getIconForId(ex.id), 'var(--text-primary)', 'rgba(255, 255, 255, 0.1)', true)}</div>
-                )}
+                {(!collapsedSections.future || isSidebarCollapsed) && exercises.filter(ex => [11, 12, 6, 7, 25].includes(ex.id)).map(ex => {
+                  const isMeeting = ex.id === 6;
+                  return (
+                    <div key={ex.id}>
+                      {renderSidebarLink(
+                        ex.path, 
+                        ex.title, 
+                        getIconForId(ex.id), 
+                        isMeeting ? 'var(--accent-gold)' : 'var(--text-primary)', 
+                        isMeeting ? 'rgba(204, 164, 59, 0.2)' : 'rgba(255, 255, 255, 0.1)', 
+                        true, 
+                        false,
+                        isMeeting ? (isActive) => ({
+                          background: isActive ? 'rgba(204, 164, 59, 0.2)' : 'linear-gradient(90deg, rgba(204, 164, 59, 0.15) 0%, transparent 100%)',
+                          border: '1px solid rgba(204, 164, 59, 0.4)',
+                          boxShadow: '0 0 10px rgba(204, 164, 59, 0.15)',
+                          color: 'var(--accent-gold)'
+                        }) : null
+                      )}
+                    </div>
+                  );
+                })}
 
                 {renderSectionHeader('bonus', <><Sparkles size={16} /> {t('bonusNav')}</>, 'var(--accent-gold)')}
                 {(!collapsedSections.bonus || isSidebarCollapsed) && bonusTools.map((bt) =>
@@ -564,7 +568,7 @@ export default function MainLayout({ navMode, userName }) {
                  textDecoration: 'none'
                })} 
                className="btn btn-secondary"
-               title={isEn ? "Support & AI" : "الدعم والتواصل"}
+               title={isEn ? "Smart Support" : "الدعم والتواصل"}
              >
                <div style={{ pointerEvents: 'none', display: 'flex' }}>
                  <MessageSquare size={18} />

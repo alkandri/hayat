@@ -71,7 +71,7 @@ export default function DebtDestroyer() {
       months++;
       let freedUpMin = 0;
       
-      // Apply extra payment to the smallest debt
+      // Apply extra payment to the debts in order
       let extraToApply = extra;
 
       for (let i = 0; i < currentDebts.length; i++) {
@@ -79,20 +79,20 @@ export default function DebtDestroyer() {
         let interest = d.balance * ((d.rate / 100) / 12);
         totalInterestPaid += interest;
         
-        let payment = d.minPayment;
+        let payment = d.minPayment + extraToApply;
+        extraToApply = 0; // Consumed by this debt, any leftover will be given back
         
-        if (i === 0) {
-          // Add extra to the smallest debt
-          payment += extraToApply;
-        }
+        let totalRequired = d.balance + interest;
 
-        d.balance = d.balance + interest - payment;
-
-        if (d.balance <= 0) {
-          // Paid off! Roll over the min payment + any remaining extra to the next debt
-          freedUpMin += d.minPayment;
-          if (i === 0) extraToApply += Math.abs(d.balance); 
+        if (payment >= totalRequired) {
+          // Paid off!
+          let leftover = payment - totalRequired;
+          extraToApply += leftover; // Cascade remaining extra to the next debt in the same month
+          freedUpMin += d.minPayment; // Min payment is permanently freed up for next months
+          d.balance = 0; // Strictly prevent negative balance
           d.paidOff = true;
+        } else {
+          d.balance = totalRequired - payment;
         }
       }
 

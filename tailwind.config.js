@@ -2,6 +2,7 @@
 export default {
   content: [
     "./src/components/BBTerminal/**/*.{js,ts,jsx,tsx}",
+    "./src/features/portfolios/**/*.{js,ts,jsx,tsx}",
   ],
   theme: {
     extend: {
@@ -24,6 +25,7 @@ export default {
         ],
       },
       colors: {
+        canvas: "var(--bg-app, #f8f7f9)",
         term: {
           bg: "#0a0a0a",
           bg2: "#111111",
@@ -47,6 +49,8 @@ export default {
       },
       boxShadow: {
         panel: "0 0 0 1px rgba(255,140,0,0.05), 0 6px 20px -10px rgba(0,0,0,0.8)",
+        soft: "0 10px 40px -16px rgba(46, 41, 78, 0.18), 0 2px 8px -4px rgba(46, 41, 78, 0.06)",
+        "soft-lg": "0 30px 70px -20px rgba(46, 41, 78, 0.28)",
       },
     },
   },

@@ -26,6 +26,7 @@ export default function GlobalBenchmarksWidget({ savRate, houseRatio, debtRatio,
   // Helper to render metric status and progress bar
   const renderMetric = ({
     title,
+    tooltip,
     val,
     isLowerBetter,
     icon,
@@ -172,7 +173,10 @@ export default function GlobalBenchmarksWidget({ savRate, houseRatio, debtRatio,
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
             <div style={{ color: color, display: 'flex' }}>{icon}</div>
-            <span style={{ fontWeight: 'bold', fontSize: '1rem', color: 'var(--text-primary)' }}>{title}</span>
+            <span style={{ fontWeight: 'bold', fontSize: '1rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.3rem' }} title={tooltip}>
+              {title}
+              {tooltip && <Info size={14} style={{ color: 'var(--text-muted)' }} />}
+            </span>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
@@ -858,8 +862,8 @@ export default function GlobalBenchmarksWidget({ savRate, houseRatio, debtRatio,
           { id: 'all', label: isEn ? 'All' : 'الكل', count: 7 },
           { id: 'liquidity', label: isEn ? 'Liquidity & Safety' : 'الأمان والسيولة', count: 2 },
           { id: 'wealth', label: isEn ? 'Wealth Building' : 'بناء الثروة', count: 2 },
-          { id: 'leverage', label: isEn ? 'Leverage & Solvency' : 'الملاءة والديون', count: 1 },
-          { id: 'efficiency', label: isEn ? 'Efficiency' : 'الكفاءة التشغيلية', count: 3 }
+          { id: 'leverage', label: isEn ? 'Solvency & Debt Ratios' : 'الملاءة ونسبة الديون', count: 1 },
+          { id: 'efficiency', label: isEn ? 'Cash Flow & Savings' : 'التدفق النقدي والادخار', count: 3 }
         ].map((tab) => {
           const isActive = activeTab === tab.id;
           return (
@@ -970,6 +974,7 @@ export default function GlobalBenchmarksWidget({ savRate, houseRatio, debtRatio,
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.25rem' }}>
             {renderMetric({
               title: isEn ? 'Investment Rate' : 'مؤشر كفاءة الاستثمار',
+              tooltip: isEn ? '(Monthly Investments / Monthly Savings) - Measures how much of your savings is actually invested.' : '(الاستثمارات الشهرية ÷ الفائض الشهري) يقيس نسبة مدخراتك التي يتم استثمارها فعلياً بدلاً من تجميدها.',
               val: investRate,
               target: 70,
               limit: 50,
@@ -981,6 +986,7 @@ export default function GlobalBenchmarksWidget({ savRate, houseRatio, debtRatio,
             
             {renderMetric({
               title: isEn ? 'Passive Income Cover' : 'مؤشر حرية الدخل السلبي',
+              tooltip: isEn ? '(Passive Income / Monthly Expenses) - Measures how close you are to financial independence.' : '(الدخل السلبي ÷ المصروفات الشهرية) يوضح نسبة تغطية إيرادات استثماراتك لتكاليف معيشتك نحو الاستقلال المالي.',
               val: passiveCover,
               target: 100,
               limit: 10,
@@ -1008,7 +1014,7 @@ export default function GlobalBenchmarksWidget({ savRate, houseRatio, debtRatio,
         >
           <h3 style={{ fontSize: '1.2rem', color: 'var(--text-primary)', marginBottom: '1.25rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
             <Scale size={20} color="var(--accent-blue)" />
-            {isEn ? 'Third: Leverage & Solvency Indicators' : 'ثالثاً: مؤشرات الملاءة المالية والديون الشاملة (Leverage & Solvency)'}
+            {isEn ? 'Third: Solvency & Debt Ratios' : 'ثالثاً: مؤشرات الملاءة المالية ونسبة الديون (Solvency & Debt Ratios)'}
           </h3>
           
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.25rem' }}>
@@ -1041,7 +1047,7 @@ export default function GlobalBenchmarksWidget({ savRate, houseRatio, debtRatio,
         >
           <h3 style={{ fontSize: '1.2rem', color: 'var(--text-primary)', marginBottom: '1.25rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
             <TrendingUp size={20} color="var(--accent-protect)" />
-            {isEn ? 'Fourth: Operational Efficiency Indicators' : 'رابعاً: مؤشرات الكفاءة والتدفق النقدي (Operational Efficiency)'}
+            {isEn ? 'Fourth: Cash Flow Efficiency & Savings' : 'رابعاً: كفاءة التدفق النقدي والادخار (Cash Flow Efficiency & Savings)'}
           </h3>
           
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.25rem' }}>
@@ -1057,7 +1063,7 @@ export default function GlobalBenchmarksWidget({ savRate, houseRatio, debtRatio,
             })}
             
             {renderMetric({
-              title: isEn ? 'Housing Burden' : 'عبء السكن',
+              title: isEn ? 'Housing Burden' : 'السكن',
               val: houseRatio,
               target: 28,
               limit: 30,
@@ -1068,7 +1074,7 @@ export default function GlobalBenchmarksWidget({ savRate, houseRatio, debtRatio,
             })}
             
             {renderMetric({
-              title: isEn ? 'Debt Drain (DTI)' : 'استنزاف الديون (DTI)',
+              title: isEn ? 'Debt Drain (DTI)' : 'الديون (DTI)',
               val: debtRatio,
               target: 10,
               limit: 15,

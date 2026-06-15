@@ -1,0 +1,254 @@
+'use client';
+
+import React, { useCallback, useEffect, useRef } from 'react';
+import { useStockStore, useT } from '../store/useStockStore';
+import { useValuation } from '../hooks/useValuation';
+import { getStockByTicker } from '../lib/stocks';
+import { loadSession, saveSession } from '../lib/sessionStorage';
+import { useLanguage } from '../../../context/LanguageContext';
+import { useTheme } from '../../../context/ThemeContext';
+import { useFinanceData } from '../../../context/FinanceContext';
+import { SCENARIO_KEYS } from '../lib/calculator';
+import { PageHeader } from './PageHeader';
+import { KPIStrip } from './KPIStrip';
+import { StockSearch } from './StockSearch';
+import { AssumptionsEditor } from './AssumptionsEditor';
+import { ProjectionSection } from './ProjectionSection';
+import { CalculationSection } from './CalculationSection';
+import { TourModal } from './TourModal';
+import { GuidedTour } from './GuidedTour';
+import { MarginOfSafety } from './MarginOfSafety';
+import { SensitivityTable } from './SensitivityTable';
+import { NewsFeed } from './NewsFeed';
+import { ComparisonView } from './ComparisonView';
+
+interface StockValuationPageProps {
+  embedded?: boolean;
+}
+
+export const StockValuationPage: React.FC<StockValuationPageProps> = ({
+  embedded = false,
+}) => {
+  const t = useT();
+  const setShowTour      = useStockStore((s) => s.setShowTour);
+  const setTourStep      = useStockStore((s) => s.setTourStep);
+  const setSelectedStock = useStockStore((s) => s.setSelectedStock);
+  const setAssumptions   = useStockStore((s) => s.setAssumptions);
+  const setOverrideYear1 = useStockStore((s) => s.setOverrideYear1);
+  const setTheme         = useStockStore((s) => s.setTheme);
+  const setLang          = useStockStore((s) => s.setLang);
+  const togglePrivacy    = useStockStore((s) => s.togglePrivacy);
+  const setMarginOfSafety = useStockStore((s) => s.setMarginOfSafety);
+  const applyMarketMode  = useStockStore((s) => s.applyMarketMode);
+  const setSessionToast  = useStockStore((s) => s.setSessionToast);
+  const sessionToast     = useStockStore((s) => s.sessionToast);
+  const compareMode      = useStockStore((s) => s.compareMode);
+
+  // Snapshot of store fields needed for session saving
+  const selectedStock    = useStockStore((s) => s.selectedStock);
+  const assumptions      = useStockStore((s) => s.assumptions);
+  const overrideYear1    = useStockStore((s) => s.overrideYear1);
+  const theme            = useStockStore((s) => s.theme);
+  const lang             = useStockStore((s) => s.lang);
+  const isPrivacy        = useStockStore((s) => s.isPrivacy);
+  const marginOfSafety   = useStockStore((s) => s.marginOfSafety);
+  const marketMode       = useStockStore((s) => s.marketMode);
+
+  // Sync site currency from FinanceContext
+  const { financialData } = useFinanceData();
+  const siteCurrency = financialData?.settings?.currencySymbol || 'KWD';
+  const setSiteCurrency = useStockStore((s) => s.setSiteCurrency);
+
+  useEffect(() => {
+    setSiteCurrency(siteCurrency);
+  }, [siteCurrency, setSiteCurrency]);
+
+  const valuation = useValuation();
+  const sessionRestored = useRef(false);
+  const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Sync with global app contexts
+  const { lang: globalLang } = useLanguage();
+  const { theme: globalTheme } = useTheme();
+
+  useEffect(() => {
+    if (globalLang && globalLang !== lang) {
+      setLang(globalLang as any);
+    }
+  }, [globalLang, lang, setLang]);
+
+  useEffect(() => {
+    if (globalTheme && globalTheme !== theme) {
+      setTheme(globalTheme as any);
+    }
+  }, [globalTheme, theme, setTheme]);
+
+  // ── Feature 4: Session Restore (runs once on mount) ───────────────────────
+  useEffect(() => {
+    if (sessionRestored.current) return;
+    sessionRestored.current = true;
+
+    const session = loadSession();
+    if (!session) {
+      // Show welcome tour on first visit
+      if (!embedded && !localStorage.getItem('tour_seen')) {
+        setTourStep(0);
+      }
+      return;
+    }
+
+    // Restore theme + lang (side-effects apply to <html>)
+    setTheme(session.theme);
+    setLang(session.lang);
+    if (session.isPrivacy) togglePrivacy();
+    if (session.marginOfSafety !== 0) setMarginOfSafety(session.marginOfSafety);
+    if (session.marketMode !== 'normal') applyMarketMode(session.marketMode);
+
+    // Restore stock — getStockByTicker gives us the local DB entry (name, sector, etc.)
+    if (session.ticker) {
+      const stock = getStockByTicker(session.ticker);
+      if (stock) {
+        setSelectedStock(stock);
+        // Override the default assumptions with saved ones
+        setAssumptions(session.assumptions);
+        // Restore per-scenario Year-1 overrides
+        SCENARIO_KEYS.forEach((sk) => {
+          const val = session.overrideYear1[sk];
+          if (val != null) setOverrideYear1(sk, val);
+        });
+      }
+    }
+
+    // Toast notification
+    setSessionToast(t('session.restored'));
+    setTimeout(() => setSessionToast(null), 4000);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // ── Feature 4: Session Save (debounced, 800ms after last change) ──────────
+  const doSave = useCallback(() => {
+    saveSession({
+      ticker: selectedStock?.ticker ?? null,
+      assumptions,
+      overrideYear1,
+      theme,
+      lang,
+      isPrivacy,
+      marginOfSafety,
+      marketMode,
+      savedAt: Date.now(),
+    });
+  }, [selectedStock, assumptions, overrideYear1, theme, lang, isPrivacy, marginOfSafety, marketMode]);
+
+  useEffect(() => {
+    if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+    saveTimerRef.current = setTimeout(doSave, 800);
+    return () => { if (saveTimerRef.current) clearTimeout(saveTimerRef.current); };
+  }, [doSave]);
+
+  // ── PostMessage API (embed integration) ───────────────────────────────────
+  useEffect(() => {
+    if (!embedded) return;
+    const handler = (event: MessageEvent) => {
+      const { type } = event.data || {};
+      if (type === 'SET_STOCK') {
+        const stock = getStockByTicker(event.data.ticker);
+        if (stock) setSelectedStock(stock);
+      }
+      if (type === 'SET_THEME') setTheme(event.data.theme);
+      if (type === 'SET_LANGUAGE') setLang(event.data.lang);
+    };
+    window.addEventListener('message', handler);
+    return () => window.removeEventListener('message', handler);
+  }, [embedded, setSelectedStock, setTheme, setLang]);
+
+  // ── PostMessage: broadcast valuation result to parent ─────────────────────
+  useEffect(() => {
+    if (!embedded) return;
+    window.parent.postMessage(
+      {
+        type: 'VALUATION_COMPLETE',
+        data: {
+          estimatedPrice: Number(valuation.weightedPrice.toFixed(2)),
+          upside: Number(valuation.upside.toFixed(1)),
+        },
+      },
+      '*'
+    );
+  }, [embedded, valuation.weightedPrice, valuation.upside]);
+
+  return (
+    <>
+      {/* ── Session Toast ─────────────────────────────────────────────────── */}
+      {sessionToast && (
+        <div className="session-toast" role="status" aria-live="polite">
+          ✓ {sessionToast}
+        </div>
+      )}
+
+      {/* ── Guided Tour overlay (Feature 3) ──────────────────────────────── */}
+      <GuidedTour />
+
+      <main
+        id="valuation-content"
+        className="screen-container mx-auto flex flex-col gap-6 p-6 max-w-7xl"
+        style={{ paddingBlockEnd: embedded ? undefined : '6rem' }}
+      >
+        <PageHeader />
+
+        {/* ── Compare Mode (Feature 5) ────────────────────────────────────── */}
+        {compareMode ? (
+          <ComparisonView />
+        ) : (
+          <>
+            <div className="animate-fade-in-up stagger-1">
+              <KPIStrip />
+            </div>
+
+            {/* zIndex keeps search dropdown above later siblings */}
+            <div className="animate-fade-in-up stagger-2 relative" style={{ zIndex: 100 }} data-tour="search">
+              <StockSearch />
+            </div>
+
+            {/* News feed (Feature 7) — visible only when stock selected */}
+            <NewsFeed />
+
+            <div className="animate-fade-in-up stagger-2 relative" style={{ zIndex: 1 }}>
+              <AssumptionsEditor />
+            </div>
+
+            <div className="animate-fade-in-up stagger-3" data-tour="projection">
+              <ProjectionSection />
+            </div>
+
+            <div className="animate-fade-in-up stagger-3" data-tour="value">
+              <CalculationSection />
+            </div>
+
+            {/* Margin of Safety (Feature 9) */}
+            <MarginOfSafety />
+
+            {/* Sensitivity / What-If Table (Feature 6) */}
+            <SensitivityTable />
+
+            {/* Disclaimer */}
+            <p
+              style={{
+                color: 'var(--text-muted)',
+                fontSize: '0.8rem',
+                textAlign: 'center',
+              }}
+            >
+              {t('disclaimer')}
+            </p>
+          </>
+        )}
+
+        {/* Legacy tour modal (kept for backward compat; new GuidedTour replaces it) */}
+        <TourModal />
+      </main>
+    </>
+  );
+};
+
+export default StockValuationPage;

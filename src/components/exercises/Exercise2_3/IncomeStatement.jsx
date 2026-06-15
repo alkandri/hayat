@@ -197,7 +197,7 @@ export default function IncomeStatement() {
       });
       return nextCustom;
     });
-    addToast(isEn ? 'All current values copied to optimized targets!' : 'تم نسخ جميع القيم الحالية إلى الأهداف المحسنة!', 'success');
+    addToast(isEn ? 'All current values copied to target plan!' : 'تم نسخ جميع القيم الحالية إلى الأهداف المستهدفة!', 'success');
   };
 
   const handleClear = () => {
@@ -214,7 +214,7 @@ export default function IncomeStatement() {
   };
 
   // Totals - Current
-  const jobTotal    = (incArgs.salary||0) + (incArgs.commissions||0) + (incArgs.jobOther1||0) + (incArgs.jobOther2||0) + cSum('incJob') - (expArgs.ssTax||0);
+  const jobTotal    = (incArgs.salary||0) + (incArgs.commissions||0) + (incArgs.jobOther1||0) + (incArgs.jobOther2||0) + cSum('incJob');
   const otherIncTotal = (incArgs.dividends||0) + (incArgs.interest||0) + (incArgs.rental||0) + (incArgs.freelance||0) + (incArgs.other1||0) + cSum('incOther');
   const totalIncome  = jobTotal + otherIncTotal;
 
@@ -233,7 +233,7 @@ export default function IncomeStatement() {
   const impDebtTotal = impExpArgs.otherLoans||0;
 
   // Totals - Improved
-  const impJobTotal    = (impIncArgs.salary||0) + (impIncArgs.commissions||0) + (impIncArgs.jobOther1||0) + (impIncArgs.jobOther2||0) + cImpSum('incJob') - (impExpArgs.ssTax||0);
+  const impJobTotal    = (impIncArgs.salary||0) + (impIncArgs.commissions||0) + (impIncArgs.jobOther1||0) + (impIncArgs.jobOther2||0) + cImpSum('incJob');
   const impOtherIncTotal = (impIncArgs.dividends||0) + (impIncArgs.interest||0) + (impIncArgs.rental||0) + (impIncArgs.freelance||0) + (impIncArgs.other1||0) + cImpSum('incOther');
   const impTotalIncome  = impJobTotal + impOtherIncTotal;
 
@@ -301,7 +301,7 @@ export default function IncomeStatement() {
         </button>
         <button onClick={handleCopyCurrentToOptimized} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(62,207,142,0.1)', border: '1px solid rgba(62,207,142,0.3)', borderRadius: '12px', padding: '0.5rem 1.1rem', color: 'var(--accent-save)', cursor: 'pointer', fontSize: '0.9rem', fontWeight: 'bold' }} className="hover-effect">
           <Save size={16} />
-          {isEn ? 'Copy All Current to Optimized' : 'نسخ الميزانية الحالية إلى المحسنة'}
+          {isEn ? 'Copy All Current to Target' : 'نسخ الخطة الحالية إلى المستهدفة'}
         </button>
       </div>
 
@@ -319,7 +319,7 @@ export default function IncomeStatement() {
       {/* Summary Strip (Current vs Target) */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '1rem' }}>
         <div className="glass-panel accent-make" style={{ padding: '1.5rem', background: 'linear-gradient(to right, rgba(236,201,75,0.05), transparent)' }}>
-          <h3 style={{ marginBottom: '1rem', color: 'var(--text-primary)', fontSize: '1.1rem' }}>{isEn ? 'Current Budget' : 'الميزانية الحالية'}</h3>
+          <h3 style={{ marginBottom: '1rem', color: 'var(--text-primary)', fontSize: '1.1rem' }}>{isEn ? 'Current Plan' : 'الخطة الحالية'}</h3>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
             <span style={{ color: 'var(--text-muted)' }}>{isEn ? 'Income' : 'الدخل'}</span>
             <span style={{ color: 'var(--accent-save)', fontWeight: 'bold' }}>{formatCurrency(totalIncome)} {currency}</span>
@@ -335,7 +335,7 @@ export default function IncomeStatement() {
         </div>
 
         <div className="glass-panel accent-protect" style={{ padding: '1.5rem', background: 'linear-gradient(to right, rgba(66,153,225,0.05), transparent)' }}>
-          <h3 style={{ marginBottom: '1rem', color: 'var(--text-primary)', fontSize: '1.1rem' }}>{isEn ? 'Improved Budget' : 'الميزانية المحسنة'}</h3>
+          <h3 style={{ marginBottom: '1rem', color: 'var(--text-primary)', fontSize: '1.1rem' }}>{isEn ? 'Target Plan' : 'الخطة المستهدفة'}</h3>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
             <span style={{ color: 'var(--text-muted)' }}>{isEn ? 'Income' : 'الدخل'}</span>
             <span style={{ color: 'var(--accent-save)', fontWeight: 'bold' }}>{formatCurrency(impTotalIncome)} {currency}</span>
@@ -355,7 +355,7 @@ export default function IncomeStatement() {
       <div>
         <div tabIndex={0} role="button" className="glass-panel accent-save" onClick={() => setOpenInc(!openInc)} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1rem 1.25rem', borderRadius: openInc ? 'var(--radius) var(--radius) 0 0' : 'var(--radius)', cursor: 'pointer' }}>
           <div style={{ fontWeight: 'bold', display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-            <span style={{ display: 'flex', alignItems: 'center' }}><Wallet size={20} /></span> <span style={{ fontSize: '1.2rem' }}>{isEn ? 'Cash Inflow — Pre-Tax Income' : 'النقد الداخل — قائمة الدخل الشاملة'}</span>
+            <span style={{ display: 'flex', alignItems: 'center' }}><Wallet size={20} /></span> <span style={{ fontSize: '1.2rem' }}>{isEn ? 'Income' : 'الإيرادات (الدخل)'}</span>
           </div>
           <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
             <span style={{ transform: openInc ? 'rotate(180deg)' : 'rotate(0)' }}>▼</span>
@@ -366,17 +366,14 @@ export default function IncomeStatement() {
           <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderTop: 'none', borderRadius: '0 0 var(--radius) var(--radius)' }}>
             <ColumnHeaders isEn={isEn} />
             <GroupHeader isEn={isEn} title={isEn ? "Income from Your Job" : "الدخل الوظيفي والراتب"} onAdd={() => addCustom('incJob')} />
-            <Row {...rowProps} label={isEn ? "Salary" : "الراتب الشهري (قبل الخصومات)"} name="salary" val={incArgs.salary} impVal={impIncArgs.salary} onChange={hInc} onImpChange={hImpInc} />
-            <Row {...rowProps} label={isEn ? "Commissions" : "عمولات / مكافآت سنوية مقسمة على ١٢"} name="commissions" val={incArgs.commissions} impVal={impIncArgs.commissions} onChange={hInc} onImpChange={hImpInc} />
+            <Row {...rowProps} label={isEn ? "Net Salary" : "الراتب الشهري (صافي الراتب المستلم)"} name="salary" val={incArgs.salary} impVal={impIncArgs.salary} onChange={hInc} onImpChange={hImpInc} placeholder={isEn ? "Actual amount deposited" : "المبلغ الفعلي النازل بالحساب"} />
+            <Row {...rowProps} label={isEn ? "Commissions / Bonuses" : "عمولات / مكافآت سنوية مقسمة على ١٢"} name="commissions" val={incArgs.commissions} impVal={impIncArgs.commissions} onChange={hInc} onImpChange={hImpInc} />
             <Row {...rowProps} label={isEn ? "Other Job Income" : "دخل وظيفي إضافي"} name="jobOther1" val={incArgs.jobOther1} impVal={impIncArgs.jobOther1} onChange={hInc} onImpChange={hImpInc} />
             {custom.incJob.map(i => <CustomRow key={i.id} item={i} {...rowProps} onLabel={v => updCustom('incJob', i.id, 'label', v)} onNote={v => updCustom('incJob', i.id, 'note', v)} onValue={v => updCustom('incJob', i.id, 'value', v)} onImpValue={v => updCustom('incJob', i.id, 'impValue', v)} onRemove={() => delCustom('incJob', i.id)} />)}
-            <div style={{ padding: '6px 16px', fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 'bold', background: 'rgba(255,255,255,0.01)', borderBottom: '1px solid var(--border)' }}>
-              {isEn ? "Salary Deductions" : "استقطاعات الراتب"}
-            </div>
-            <Row {...rowProps} isExp label={isEn ? "Social Security (PIFSS)" : "التأمينات الاجتماعية (PIFSS)"} name="ssTax" val={expArgs.ssTax} impVal={impExpArgs.ssTax} onChange={hExp} onImpChange={hImpExp} placeholder={isEn ? "e.g. 10%" : "مثال: 10%"} />
+            
             <Subtotal {...rowProps} formatCurrency={formatCurrency} label={isEn ? "Total Job Income" : "إجمالي الدخل الوظيفي"} val={jobTotal} impVal={impJobTotal} />
 
-            <GroupHeader isEn={isEn} title={isEn ? "Income from Other Sources" : "المدخولات والاستثمارات الأخرى"} onAdd={() => addCustom('incOther')} />
+            <GroupHeader isEn={isEn} title={isEn ? "Income from Other Sources" : "إيرادات استثمارية أخرى"} onAdd={() => addCustom('incOther')} />
             <Row {...rowProps} label={isEn ? "Dividends" : "توزيعات أرباح مقتطعة شهرياً"} name="dividends" val={incArgs.dividends} impVal={impIncArgs.dividends} onChange={hInc} onImpChange={hImpInc} />
             <Row {...rowProps} label={isEn ? "Investments" : "فوائد / أرباح استثمارية"} name="interest" val={incArgs.interest} impVal={impIncArgs.interest} onChange={hInc} onImpChange={hImpInc} />
             <Row {...rowProps} label={isEn ? "Rental" : "عائد تأجير عقارات / ملحق / غرفة"} name="rental" val={incArgs.rental} impVal={impIncArgs.rental} onChange={hInc} onImpChange={hImpInc} />
@@ -401,7 +398,7 @@ export default function IncomeStatement() {
       <div>
         <div tabIndex={0} role="button" className="glass-panel accent-danger" onClick={() => setOpenExp(!openExp)} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1rem 1.25rem', borderRadius: openExp ? 'var(--radius) var(--radius) 0 0' : 'var(--radius)', cursor: 'pointer' }}>
           <div style={{ fontWeight: 'bold', display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-            <span style={{ display: 'flex', alignItems: 'center' }}><Banknote size={20} /></span> <span style={{ fontSize: '1.2rem' }}>{isEn ? 'Cash Outflow — Monthly Expenses' : 'النقد الخارج — قائمة المصروفات الشاملة'}</span>
+            <span style={{ display: 'flex', alignItems: 'center' }}><Banknote size={20} /></span> <span style={{ fontSize: '1.2rem' }}>{isEn ? 'Monthly Expenses' : 'تفاصيل المصروفات'}</span>
           </div>
           <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
             <span style={{ transform: openExp ? 'rotate(180deg)' : 'rotate(0)' }}>▼</span>
@@ -423,18 +420,18 @@ export default function IncomeStatement() {
             {custom.expHousing.map(i => <CustomRow key={i.id} item={i} {...rowProps} isExp onLabel={v => updCustom('expHousing', i.id, 'label', v)} onNote={v => updCustom('expHousing', i.id, 'note', v)} onValue={v => updCustom('expHousing', i.id, 'value', v)} onImpValue={v => updCustom('expHousing', i.id, 'impValue', v)} onRemove={() => delCustom('expHousing', i.id)} />)}
             <Subtotal {...rowProps} formatCurrency={formatCurrency} isExp warningThreshold={0.28} label={isEn ? "Total Housing" : "إجمالي منصرفات السكن"} val={housingTotal} impVal={impHousingTotal} />
 
-            <GroupHeader isEn={isEn} title={isEn ? "Car & Transportation" : "السيارات والمواصلات"} onAdd={() => addCustom('expCar')} />
+            <GroupHeader isEn={isEn} title={isEn ? "Car & Transportation" : "مصروفات التنقل والسيارات"} onAdd={() => addCustom('expCar')} />
             <Row {...rowProps} isExp label={isEn ? "Car Payment" : "قسط السيارة الشهري"} name="carPmt" val={expArgs.carPmt} impVal={impExpArgs.carPmt} onChange={hExp} onImpChange={hImpExp} />
             <Row {...rowProps} isExp label={isEn ? "Insurance & Maint." : "تأمين وصيانة السيارات"} name="carIns" val={expArgs.carIns} impVal={impExpArgs.carIns} onChange={hExp} onImpChange={hImpExp} />
             <Row {...rowProps} isExp label={isEn ? "Gas" : "وقود السيارات (بنزين)"} name="gas" val={expArgs.gas} impVal={impExpArgs.gas} onChange={hExp} onImpChange={hImpExp} />
             {custom.expCar.map(i => <CustomRow key={i.id} item={i} {...rowProps} isExp onLabel={v => updCustom('expCar', i.id, 'label', v)} onNote={v => updCustom('expCar', i.id, 'note', v)} onValue={v => updCustom('expCar', i.id, 'value', v)} onImpValue={v => updCustom('expCar', i.id, 'impValue', v)} onRemove={() => delCustom('expCar', i.id)} />)}
-            <Subtotal {...rowProps} formatCurrency={formatCurrency} isExp label={isEn ? "Total Transportation" : "إجمالي المواصلات والسيارة"} val={carTotal} impVal={impCarTotal} />
+            <Subtotal {...rowProps} formatCurrency={formatCurrency} isExp label={isEn ? "Total Transportation" : "إجمالي التنقل والسيارات"} val={carTotal} impVal={impCarTotal} />
 
-            <GroupHeader isEn={isEn} title={isEn ? "Food & Drinks" : "الطعام والمأكولات"} onAdd={() => addCustom('expFood')} />
+            <GroupHeader isEn={isEn} title={isEn ? "Food & Drinks" : "المأكولات والمطاعم"} onAdd={() => addCustom('expFood')} />
             <Row {...rowProps} isExp label={isEn ? "Groceries" : "أغراض الجمعية والبيت"} name="groceries" val={expArgs.groceries} impVal={impExpArgs.groceries} onChange={hExp} onImpChange={hImpExp} />
-            <Row {...rowProps} isExp label={isEn ? "Dining / Coffee" : "المطاعم والقهاوي"} name="dining" val={expArgs.dining} impVal={impExpArgs.dining} onChange={hExp} onImpChange={hImpExp} />
+            <Row {...rowProps} isExp label={isEn ? "Dining / Coffee" : "المطاعم والمقاهي"} name="dining" val={expArgs.dining} impVal={impExpArgs.dining} onChange={hExp} onImpChange={hImpExp} />
             {custom.expFood.map(i => <CustomRow key={i.id} item={i} {...rowProps} isExp onLabel={v => updCustom('expFood', i.id, 'label', v)} onNote={v => updCustom('expFood', i.id, 'note', v)} onValue={v => updCustom('expFood', i.id, 'value', v)} onImpValue={v => updCustom('expFood', i.id, 'impValue', v)} onRemove={() => delCustom('expFood', i.id)} />)}
-            <Subtotal {...rowProps} formatCurrency={formatCurrency} isExp label={isEn ? "Total Food" : "اجمالي الطعام والمأكولات"} val={foodTotal} impVal={impFoodTotal} />
+            <Subtotal {...rowProps} formatCurrency={formatCurrency} isExp label={isEn ? "Total Food" : "إجمالي مصروفات المأكولات والمطاعم"} val={foodTotal} impVal={impFoodTotal} />
 
             <GroupHeader isEn={isEn} title={isEn ? "Other Expense Categories" : "المصروفات الحياتية المتنوعة"} onAdd={() => addCustom('expOther')} />
             <Row {...rowProps} isExp label={isEn ? "Debt / Loans" : "بطاقات ائتمانية وأقساط"} name="otherLoans" val={expArgs.otherLoans} impVal={impExpArgs.otherLoans} onChange={hExp} onImpChange={hImpExp} />

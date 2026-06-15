@@ -120,7 +120,7 @@ export default function FinancialMarketplace() {
             </p>
             {isHighDebt && (
               <div style={{ background: 'rgba(230, 157, 0, 0.1)', color: 'var(--accent-gold)', padding: '0.5rem', borderRadius: '6px', fontSize: '0.8rem', marginTop: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <Sparkles size={14} /> {isEn ? 'AI Match: Based on your high debt ratio.' : 'تطابق ذكي: مقترح بناءً على ارتفاع نسبة ديونك.'}
+                <Sparkles size={14} /> {isEn ? 'Smart Match: Based on your high debt ratio.' : 'تطابق ذكي: مقترح بناءً على ارتفاع نسبة ديونك.'}
               </div>
             )}
             <button className="btn btn-secondary" style={{ width: '100%', marginTop: '1rem', border: isHighDebt ? '1px solid var(--accent-gold)' : '1px solid var(--border)', color: isHighDebt ? 'var(--accent-gold)' : 'var(--text-primary)' }}>

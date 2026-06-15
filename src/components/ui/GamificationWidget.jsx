@@ -29,7 +29,7 @@ export default function GamificationWidget() {
       unlocked: mIncome > 0 && mExpenses > 0,
       xp: 300,
       icon: <Zap size={22} />,
-      title: isEn ? "Budget Builder" : "باني الميزانية",
+      title: isEn ? "Budget Builder" : "الميزانية",
       desc: isEn ? "Log monthly income & expenses" : "تسجيل الدخل والمصروفات الشهرية",
       unlockHint: isEn ? "Go to the Income Statement section and log your income and expenses." : "اذهب إلى قائمة الدخل وقم بتسجيل دخلك ومصروفاتك."
     },
@@ -66,8 +66,8 @@ export default function GamificationWidget() {
       xp: 200,
       icon: <Hourglass size={22} />,
       title: isEn ? "Time Traveler" : "مسافر عبر الزمن",
-      desc: isEn ? "Run a simulation in the AI What-If Lab" : "تشغيل محاكاة في مختبر القرارات",
-      unlockHint: isEn ? "Go to the Time Machine (What-If Lab) and run a simulation." : "اذهب إلى آلة الزمن (مختبر القرارات) وقم بتشغيل محاكاة مالية."
+      desc: isEn ? "Run a simulation in the Smart What-If Lab" : "تشغيل محاكاة في مختبر القرارات",
+      unlockHint: isEn ? "Go to the Time Machine (What-If Lab) and run a simulation." : "اذهب إلى المحاكي المالي المستقبلي (مختبر القرارات) وقم بتشغيل محاكاة مالية."
     },
     {
       id: 'guardian',
@@ -99,7 +99,7 @@ export default function GamificationWidget() {
   const getLevelTitle = () => {
     switch(level) {
       case 1: return isEn ? 'Financial Novice' : 'مبتدئ مالي';
-      case 2: return isEn ? 'Budget Builder' : 'باني الميزانية';
+      case 2: return isEn ? 'Budget Builder' : 'الميزانية';
       case 3: return isEn ? 'Wealth Tracker' : 'متتبع الثروة';
       case 4: return isEn ? 'Capital Guard' : 'حامي رأس المال';
       case 5: return isEn ? 'Strategic Planner' : 'المخطط الاستراتيجي';

@@ -91,17 +91,35 @@ export default function Dashboard() {
   const mSavings = mIncome - mExpenses;
   const savRate = mIncome > 0 ? (mSavings / mIncome) * 100 : null;
 
-  // Specific expenses
-  const houseExp = ((dExp.rent||0) + (dExp.mortgage||0) + (dExp.utilities||0) + (dExp.cable||0) + (dExp.homeIns||0) + (dExp.propTax||0) + (dExp.homeMaint||0) + (dExp.furniture||0)) * hhMult + cSum('expHousing');
-  const debtExp = ((dExp.carPmt||0) + (dExp.otherLoans||0) + (dExp.studentLoans||0) + (dExp.ccInterest||0) + (dExp.otherDebt||0)) * hhMult + cSum('expCar');
-  const houseRatio = mIncome > 0 ? (houseExp / mIncome) * 100 : null;
-  const debtRatio = mIncome > 0 ? (debtExp / mIncome) * 100 : null;
-
   // Balance Sheet logic
   const bs = financialData?.balanceSheet || {};
   const assets = bs.assets || {};
   const liab = bs.liabilities || {};
   const foreignAssets = bs.foreignAssets || [];
+  
+  // Specific expenses (with fallback to Balance Sheet estimates if explicit payments are missing)
+  const lArgs = bs.liabilities || {};
+  const customLiabs = bs.customLiabs || [];
+  const getCustomSumL = (cat) => customLiabs.filter(c => c.category === cat || (!c.category && cat === 'other')).reduce((s, c) => s + (Number(c.amount)||0), 0);
+  
+  const estMortgage = ((Number(lArgs.mortg_bal)||0) + (Number(lArgs.heloc)||0) + getCustomSumL('mortgage')) * 0.006;
+  const estCar = ((Number(lArgs.car_loan)||0) + getCustomSumL('vehicle')) * 0.02;
+  const estCC = ((Number(lArgs.cc1)||0) + (Number(lArgs.cc2)||0) + (Number(lArgs.cc3)||0) + getCustomSumL('credit_cards')) * 0.03;
+  const estOther = ((Number(lArgs.pers_loan)||0) + (Number(lArgs.fam_loans)||0) + (Number(lArgs.tax_owed)||0) + getCustomSumL('other')) * 0.02;
+
+  const mortgagePmt = Number(dExp.mortgage) || estMortgage;
+  const houseExp = ((dExp.rent||0) + mortgagePmt + (dExp.utilities||0) + (dExp.cable||0) + (dExp.homeIns||0) + (dExp.propTax||0) + (dExp.homeMaint||0) + (dExp.furniture||0)) * hhMult + cSum('expHousing');
+  
+  const debtExp = (
+    (Number(dExp.carPmt) || estCar) +
+    (Number(dExp.otherLoans) || estOther) +
+    (Number(dExp.studentLoans) || 0) +
+    (Number(dExp.ccInterest) || estCC) +
+    (Number(dExp.otherDebt) || 0)
+  ) * hhMult + cSum('expCar');
+  
+  const houseRatio = mIncome > 0 ? (houseExp / mIncome) * 100 : null;
+  const debtRatio = mIncome > 0 ? (debtExp / mIncome) * 100 : null;
   
   const baseAssets = Object.values(assets).reduce((a, b) => a + (Number(b)||0), 0) * hhMult;
   const totalForeign = foreignAssets.reduce((sum, fa) => sum + ((Number(fa.amount)||0) * (Number(fa.fxRate)||1)), 0) * hhMult;
@@ -119,7 +137,7 @@ export default function Dashboard() {
   const investRate = mSavings > 0 ? Math.min(100, (monthlyInvested / mSavings) * 100) : 0;
   const passiveInc = ((Number(dInc.rental) || 0) + (Number(dInc.dividends) || 0) + (Number(dInc.interest) || 0)) * hhMult;
   const passiveCover = mExpenses > 0 ? (passiveInc / mExpenses) * 100 : 0;
-  const totalDti = mIncome > 0 ? (((debtExp || 0) + (Number(dExp.mortgage || 0) * hhMult)) / mIncome) * 100 : 0;
+  const totalDti = mIncome > 0 ? (((debtExp || 0) + (mortgagePmt * hhMult)) / mIncome) * 100 : null;
 
   // FI logic
   const fiNum = mExpenses > 0 ? mExpenses * 12 * 25 : null;
@@ -209,7 +227,7 @@ export default function Dashboard() {
         icon: <AlertTriangle size={18} style={{ color: '#d31510' }} />,
         title: <span style={{display: 'flex', alignItems: 'center', gap: '0.3rem', justifyContent: 'center'}}><AlertTriangle size={18} /> Needs Work</span>,
         arTitle: <span style={{display: 'flex', alignItems: 'center', gap: '0.3rem', justifyContent: 'center'}}><AlertTriangle size={18} /> يحتاج تدخلاً</span>,
-        desc: isEn ? 'Key ratios below target. Prioritize debt reduction.' : 'مؤشرات خطرة. ركز فوراً على سداد الديون.'
+        desc: isEn ? 'Key ratios below target. Prioritize debt reduction.' : 'مؤشرات خطرة. ركز فوراً على سداد الالتزامات.'
       };
     } else {
       return {
@@ -297,7 +315,7 @@ export default function Dashboard() {
         </div>
       )}
 
-      {/* AI INSIGHTS TICKER */}
+      {/* Financial InsightS TICKER */}
       <Suspense fallback={<WidgetSkeleton height="42px" />}>
         <AiInsightsTicker />
       </Suspense>
@@ -306,7 +324,7 @@ export default function Dashboard() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem', flexWrap: 'wrap', gap: '0.5rem' }}>
         <div>
            <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-             <Brain size={32} /> {isEn ? 'Command Center' : 'مركز القيادة (الداشبورد)'}
+             <Brain size={32} /> {isEn ? 'Command Center' : 'لوحة التحكم الرئيسية'}
            </h2>
            <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>{isEn ? 'Your financial brain. Everything connects here.' : 'عقلك المالي، حيث تصب جميع الأرقام من كل الأقسام.'}</p>
         </div>
@@ -341,16 +359,16 @@ export default function Dashboard() {
         </button>
         <button onClick={() => navigate('/debt-destroyer')} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'var(--bg-card)', border: '1px solid var(--glass-border)', padding: '0.75rem 1.25rem', borderRadius: '100px', color: 'var(--text-primary)', cursor: 'pointer', transition: '0.2s', flexDirection: 'row', boxShadow: '0 2px 8px rgba(0,0,0,0.1)' }} onMouseOver={e => e.currentTarget.style.transform = 'translateY(-2px)'} onMouseOut={e => e.currentTarget.style.transform = 'translateY(0)'}>
           <span style={{ display: 'flex', alignItems: 'center', color: 'var(--accent-make)' }}><Scale size={18} /></span>
-          <span style={{ fontWeight: 'bold', fontSize: '0.9rem' }}>{isEn ? 'Update Balance' : 'تحديث الديون'}</span>
+          <span style={{ fontWeight: 'bold', fontSize: '0.9rem' }}>{isEn ? 'Update Balance' : 'تحديث الالتزامات'}</span>
         </button>
 
         <button onClick={() => navigate('/time-machine')} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'var(--bg-card)', border: '1px solid var(--glass-border)', padding: '0.75rem 1.25rem', borderRadius: '100px', color: 'var(--text-primary)', cursor: 'pointer', transition: '0.2s', flexDirection: 'row', boxShadow: '0 2px 8px rgba(0,0,0,0.1)' }} onMouseOver={e => e.currentTarget.style.transform = 'translateY(-2px)'} onMouseOut={e => e.currentTarget.style.transform = 'translateY(0)'}>
           <span style={{ display: 'flex', alignItems: 'center', color: 'var(--accent-protect)' }}><RefreshCcw size={18} /></span>
-          <span style={{ fontWeight: 'bold', fontSize: '0.9rem' }}>{isEn ? 'Time Machine' : 'آلة الزمن'}</span>
+          <span style={{ fontWeight: 'bold', fontSize: '0.9rem' }}>{isEn ? 'Time Machine' : 'المحاكي المالي المستقبلي'}</span>
         </button>
         <button onClick={() => navigate('/contact-center')} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'var(--bg-card)', border: '1px solid var(--glass-border)', padding: '0.75rem 1.25rem', borderRadius: '100px', color: 'var(--text-primary)', cursor: 'pointer', transition: '0.2s', flexDirection: 'row', boxShadow: '0 2px 8px rgba(0,0,0,0.1)' }} onMouseOver={e => e.currentTarget.style.transform = 'translateY(-2px)'} onMouseOut={e => e.currentTarget.style.transform = 'translateY(0)'}>
           <span style={{ display: 'flex', alignItems: 'center', color: 'var(--accent-green)' }}><MessageSquare size={18} /></span>
-          <span style={{ fontWeight: 'bold', fontSize: '0.9rem' }}>{isEn ? 'Support & AI' : 'الدعم والتواصل'}</span>
+          <span style={{ fontWeight: 'bold', fontSize: '0.9rem' }}>{isEn ? 'Smart Support' : 'الدعم والتواصل'}</span>
         </button>
         <button 
           onClick={() => {
@@ -480,6 +498,63 @@ export default function Dashboard() {
           </div>
         );
       })()}
+
+      {/* FINANCIAL ADVISOR MEETING BANNER */}
+      <div className="glass-panel animate-fade-in-up" style={{
+        padding: '1.5rem 2rem',
+        marginBottom: '0.5rem',
+        background: 'linear-gradient(135deg, rgba(204, 164, 59, 0.12), rgba(204, 164, 59, 0.02))',
+        border: '1.5px solid rgba(204, 164, 59, 0.4)',
+        borderRadius: 'var(--radius)',
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        flexWrap: 'wrap',
+        gap: '1.5rem',
+        flexDirection: 'row',
+        boxShadow: '0 4px 20px rgba(204, 164, 59, 0.1)'
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem', flex: 1, flexDirection: 'row', textAlign: 'start' }}>
+          <div style={{ color: 'var(--accent-gold)', background: 'rgba(204, 164, 59, 0.2)', padding: '1rem', borderRadius: '50%', display: 'flex', flexShrink: 0, boxShadow: '0 0 15px rgba(204, 164, 59, 0.3)' }}>
+            <Star size={32} />
+          </div>
+          <div>
+            <h3 style={{ color: 'var(--text-primary)', marginBottom: '0.3rem', fontSize: '1.25rem', display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 'bold' }}>
+              {isEn ? 'Book Your Financial Advisory Session' : 'احجز جلستك الإرشادية مع المستشار المالي'}
+            </h3>
+            <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem', margin: 0, lineHeight: 1.5 }}>
+              {isEn 
+                ? 'Get personalized, 1-on-1 financial guidance tailored to your specific goals and numbers.'
+                : 'احصل على توجيه مالي احترافي مخصص لك 1-لـ-1 لتقييم خطتك المالية والإجابة على استفساراتك وتطوير أهدافك.'}
+            </p>
+          </div>
+        </div>
+        <button 
+          className="btn btn-primary"
+          onClick={() => navigate('/meeting')}
+          style={{
+            padding: '0.85rem 2rem',
+            fontSize: '1rem',
+            background: 'var(--accent-gold)',
+            color: 'var(--text-on-gold)',
+            fontWeight: 'bold',
+            border: 'none',
+            whiteSpace: 'nowrap',
+            boxShadow: '0 4px 15px rgba(204, 164, 59, 0.4)',
+            transition: 'transform 0.2s, box-shadow 0.2s'
+          }}
+          onMouseOver={e => {
+            e.currentTarget.style.transform = 'translateY(-2px)';
+            e.currentTarget.style.boxShadow = '0 6px 20px rgba(204, 164, 59, 0.6)';
+          }}
+          onMouseOut={e => {
+            e.currentTarget.style.transform = 'translateY(0)';
+            e.currentTarget.style.boxShadow = '0 4px 15px rgba(204, 164, 59, 0.4)';
+          }}
+        >
+          {isEn ? 'Schedule Meeting' : 'احجز موعدك الآن'}
+        </button>
+      </div>
 
       {/* SURPLUS PREDICTION CARD (AI FEATURE) */}
       {mSavings > 0 && (
@@ -655,7 +730,7 @@ export default function Dashboard() {
             
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.5rem' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-muted)', fontWeight: 'bold' }}>{isEn ? 'Your Net Worth — (Assets Minus Liabilities)' : 'صافي الثروة — (الأصول ناقصاً الالتزامات)'}</div>
+                <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-muted)', fontWeight: 'bold' }}>{isEn ? 'Your Net Worth — (Assets Minus Liabilities)' : 'صافي الأصول = الأصول - الالتزامات'}</div>
                 <div title={isEn ? "Verified match (NW = Assets - Liab)" : "تم التحقق (الأصول - الالتزامات)"} style={{ color: 'var(--accent-protect)', display: 'flex' }}><CheckCircle2 size={14} /></div>
               </div>
               <div className="no-print" style={{ display: 'flex', gap: '0.5rem' }}>
@@ -724,6 +799,7 @@ export default function Dashboard() {
                 <div style={{ fontSize: '0.78rem', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '0.2rem' }}>{isEn ? 'Solvency' : 'الملاءة'}</div>
                 <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.2rem', fontWeight: 'bold', color: 'var(--text-primary)' }}>{formatPct(solvency)}</div>
               </div>
+              <RatioCard title={isEn ? "Debt Burden" : "نسبة عبء الدين"} val={mIncome === 0 ? null : totalDti} target={isEn ? "Target: < 30%" : "المعيار: أقل من 30%"} isBad={totalDti > 40} isWarn={totalDti > 30} tooltipText={isEn ? "Monthly debt payments ÷ Monthly gross income" : "إجمالي أقساط الديون الشهرية ÷ إجمالي الدخل الشهري"} />
               <div>
                 <div style={{ fontSize: '0.78rem', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '0.2rem' }}>{isEn ? 'Debt/Equity' : 'الدين للملكية'}</div>
                 <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.2rem', fontWeight: 'bold', color: 'var(--text-primary)' }}>{formatPct(dte)}</div>
@@ -739,10 +815,10 @@ export default function Dashboard() {
 
       {/* Ratios Row */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '1rem' }}>
-        <RatioCard title={isEn ? "Savings Rate" : "نسبة الادخار"} val={savRate} target={isEn ? "Target 20% | Limit 10%" : "المستهدف \u200E20% | حد \u200E10%"} isBad={savRate !== null && savRate < 10} isWarn={savRate !== null && savRate >= 10 && savRate < 20} tooltipText={isEn ? "(Income - Expenses) / Income. Global Limit is 10%." : "(الدخل - المصروفات) ÷ الدخل. الحد العالمي الأدنى هو \u200E10%."} />
-        <RatioCard title={isEn ? "Housing Burden" : "عبء السكن"} val={houseRatio} target={isEn ? "Target <28% | Limit 30%" : "المستهدف <\u200E28% | حد \u200E30%"} isBad={houseRatio > 30} isWarn={houseRatio > 28 && houseRatio <= 30} tooltipText={isEn ? "Housing Costs / Income. Rule of 28% or 30%." : "تكاليف السكن ÷ الدخل. قاعدة الـ \u200E28% أو \u200E30%."} />
-        <RatioCard title={isEn ? "Debt Drain (DTI)" : "استنزاف الديون (DTI)"} val={debtRatio} target={isEn ? "Target <10% | Limit 15%" : "المستهدف <\u200E10% | حد \u200E15%"} isBad={debtRatio > 15} isWarn={debtRatio > 10 && debtRatio <= 15} tooltipText={isEn ? "Debt Payments / Income. Global Limit is 15%." : "أقساط الديون ÷ الدخل. الحد العالمي الأقصى هو \u200E15%."} />
-        <RatioCard title={isEn ? "Life Ins. Cover" : "تغطية التأمين"} val={null} customVal={lifeInsRatio !== null ? `${formatNum(lifeInsRatio, 1)}×` : '—'} target={isEn ? "Target 10.0×" : "المستهدف 10.0×"} isNeutral={lifeInsRatio === null || lifeInsRatio >= 10} isBad={lifeInsRatio !== null && lifeInsRatio < 5} tooltipText={isEn ? "Life Insurance / Annual Income" : "مبلغ التأمين ÷ الدخل السنوي"} />
+        <RatioCard title={isEn ? "Savings Rate" : "الادخار"} val={savRate} target={isEn ? "Target 20% | Limit 10%" : "المستهدف \u200E20% | حد \u200E10%"} isBad={savRate !== null && savRate < 10} isWarn={savRate !== null && savRate >= 10 && savRate < 20} tooltipText={isEn ? "(Income - Expenses) / Income. Global Limit is 10%." : "(الدخل - المصروفات) ÷ الدخل. الحد العالمي الأدنى هو \u200E10%."} />
+        <RatioCard title={isEn ? "Housing Burden" : "السكن"} val={houseRatio} target={isEn ? "Target <28% | Limit 30%" : "المستهدف <\u200E28% | حد \u200E30%"} isBad={houseRatio > 30} isWarn={houseRatio > 28 && houseRatio <= 30} tooltipText={isEn ? "Housing Costs / Income. Rule of 28% or 30%." : "تكاليف السكن ÷ الدخل. قاعدة الـ \u200E28% أو \u200E30%."} />
+        <RatioCard title={isEn ? "Debt Drain (DTI)" : "الالتزامات (DTI)"} val={debtRatio} target={isEn ? "Target <10% | Limit 15%" : "المستهدف <\u200E10% | حد \u200E15%"} isBad={debtRatio > 15} isWarn={debtRatio > 10 && debtRatio <= 15} tooltipText={isEn ? "Debt Payments / Income. Global Limit is 15%." : "أقساط الالتزامات ÷ الدخل. الحد العالمي الأقصى هو \u200E15%."} />
+        <RatioCard title={isEn ? "Life Ins. Cover" : "التأمين"} val={null} customVal={lifeInsRatio !== null ? `${formatNum(lifeInsRatio, 1)}×` : '—'} target={isEn ? "Target 10.0×" : "المستهدف 10.0×"} isNeutral={lifeInsRatio === null || lifeInsRatio >= 10} isBad={lifeInsRatio !== null && lifeInsRatio < 5} tooltipText={isEn ? "Life Insurance / Annual Income" : "مبلغ التأمين ÷ الدخل السنوي"} />
         <RatioCard title={isEn ? "FI Progress" : "الاستقلال المالي"} val={fiPct} target={isEn ? "Target 100%" : "المستهدف \u200E100%"} isNeutral={true} tooltipText={isEn ? "Net Worth / FI Target (25x Expenses)" : "صافي الثروة ÷ هدف الاستقلال (25 ضعف المصروفات)"} />
         <RatioCard title={isEn ? "Retire Horizon" : "سنوات التقاعد"} val={null} target={isEn ? `${formatNum(Math.max(0, 60 - currentAge))} Years` : `${formatNum(Math.max(0, 60 - currentAge))} سنة`} isNeutral={true} tooltipText={isEn ? "Years remaining to age 60" : "السنوات المتبقية لسن 60"} />
       </div>

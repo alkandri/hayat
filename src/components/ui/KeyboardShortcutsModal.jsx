@@ -13,7 +13,7 @@ export default function KeyboardShortcutsModal({ isOpen, onClose }) {
     { key: 'd', desc: isEn ? "Navigate to Command Center (Dashboard)" : "الانتقال إلى لوحة التحكم الرئيسية" },
     { key: 'i', desc: isEn ? "Navigate to Income & Expenses Statement" : "الانتقال إلى قائمة الدخل والمصروفات" },
     { key: 's', desc: isEn ? "Navigate to Profile & System Settings" : "الانتقال إلى الإعدادات الشخصية للملف" },
-    { key: 'c', desc: isEn ? "Navigate to Support & AI Copilot" : "الانتقال إلى صفحة الدعم الفني والتواصل" },
+    { key: 'c', desc: isEn ? "Navigate to Support & Smart Copilot" : "الانتقال إلى صفحة الدعم الفني والتواصل" },
     { key: 't', desc: isEn ? "Toggle theme (Dark / Light mode)" : "تبديل مظهر الموقع (داكن / مضيء)" },
     { key: 'p', desc: isEn ? "Toggle privacy mode (Hide dollar amounts)" : "تفعيل/إلغاء وضع الخصوصية (إخفاء العملات)" },
     { key: 'Esc', desc: isEn ? "Close dialog window" : "إغلاق هذه النافذة أو النوافذ النشطة" }

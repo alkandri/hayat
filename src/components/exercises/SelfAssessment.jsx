@@ -411,7 +411,7 @@ export default function SelfAssessment() {
     if (catScores.investing < 35) {
       recs.push({
         id: 'rec-invest1',
-        title: isEn ? 'AI What-If Lab' : 'مختبر القرارات الذكي (AI)',
+        title: isEn ? 'Smart What-If Lab' : 'مختبر القرارات الذكي ',
         desc: isEn 
           ? 'Simulate return rates and model compound interest timelines to project your targets.' 
           : 'حاكي معدلات العائد المتوقعة وسنوات النمو لرؤية مفعول سحر الفائدة التراكمية.',

@@ -175,7 +175,7 @@ export default function RecommendationsWidget({ metrics }) {
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem', flexDirection: 'row' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.75rem', fontWeight: 'bold', color: 'var(--accent-gold)', textTransform: 'uppercase', letterSpacing: '0.05em', flexDirection: 'row' }}>
                 <Lightbulb size={12} />
-                {isEn ? "AI Next Best Action" : "الخطوة التالية الموصى بها ماليّاً"}
+                {isEn ? "Smart Next Best Action" : "التوصيات"}
               </div>
               {total > 1 && (
                 <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 'bold', fontFamily: 'var(--font-mono)' }}>

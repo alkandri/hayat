@@ -29,8 +29,8 @@ const actionLabels = {
   'pifss-deductions': { en: 'Optimize Deductions', ar: 'راجع استقطاعات راتبك' },
   'dti-ratio': { en: 'Launch Debt Destroyer', ar: 'شغّل مدمر الديون' },
   'housing-kpi': { en: 'Audit Housing Costs', ar: 'راجع ميزانية السكن' },
-  'compound-interest': { en: 'Launch Time Machine', ar: 'افتح آلة الزمن المالي' },
-  'real-return': { en: 'Project Real Returns', ar: 'شغّل آلة الزمن المالي' },
+  'compound-interest': { en: 'Launch Time Machine', ar: 'افتح المحاكي المالي المستقبلي' },
+  'real-return': { en: 'Project Real Returns', ar: 'شغّل المحاكي المالي المستقبلي' },
   'etfs-reits': { en: 'Explore REITs & ETFs', ar: 'استكشف صناديق الريت' },
   'lifestyle-creep': { en: 'Audit Budget Habits', ar: 'راجع كشف الدخل والمصروفات' }
 };

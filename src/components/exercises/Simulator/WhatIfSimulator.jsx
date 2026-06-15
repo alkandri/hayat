@@ -224,7 +224,7 @@ export default function WhatIfSimulator() {
 
       <div>
         <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-          <FlaskConical size={32} color="var(--accent-dash)" /> {isEn ? 'AI What-If Lab' : 'مختبر القرارات (ماذا لو؟)'}
+          <FlaskConical size={32} color="var(--accent-dash)" /> {isEn ? 'Smart What-If Lab' : 'مختبر القرارات (ماذا لو؟)'}
         </h2>
         <p style={{ color: 'var(--text-secondary)' }}>{isEn ? 'Simulate life events and see the 10-year impact on your wealth.' : 'قم بمحاكاة القرارات والأحداث وشاهد تأثيرها على ثروتك خلال 10 سنوات.'}</p>
       </div>
@@ -452,7 +452,7 @@ export default function WhatIfSimulator() {
               </div>
            </div>
 
-           {/* AI Advisor Panel (combining Conclusion, Education, and Actionable Insight) */}
+           {/* Smart Advisor Panel (combining Conclusion, Education, and Actionable Insight) */}
            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
               
               {/* 1. Impact Alert (original aiConclusion) */}
@@ -493,7 +493,7 @@ export default function WhatIfSimulator() {
                 }}>
                   <h4 style={{ fontSize: '1rem', fontWeight: 'bold', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem', margin: 0 }}>
                     <Zap size={18} color="var(--accent-dash)" />
-                    {isEn ? 'AI Advisor Insights' : 'تحليل المستشار الذكي'}
+                    {isEn ? 'Smart Advisor Insights' : 'تحليل المستشار الذكي'}
                   </h4>
 
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1.25rem' }}>

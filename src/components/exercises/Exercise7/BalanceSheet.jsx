@@ -175,16 +175,17 @@ export default function BalanceSheet() {
   const nw = tA - tL;
 
   // Subtotals
-  const liq = (aArgs.checking||0) + (aArgs.savings||0) + (aArgs.money_market||0) + (aArgs.cash||0) + getCustomSumA('liquid');
-  const inv = (aArgs.ret_acct||0) + (aArgs.inv_acct||0) + (aArgs.edu_sav||0) + foreignSumA + getCustomSumA('invest');
-  const re = (aArgs.home_val||0) + (aArgs.rental_prop||0) + getCustomSumA('real_estate');
+  // Subtotals
+  const liq = (Number(aArgs.checking)||0) + (Number(aArgs.savings)||0) + (Number(aArgs.money_market)||0) + (Number(aArgs.cash)||0) + getCustomSumA('liquid');
+  const inv = (Number(aArgs.ret_acct)||0) + (Number(aArgs.inv_acct)||0) + (Number(aArgs.edu_sav)||0) + foreignSumA + getCustomSumA('invest');
+  const re = (Number(aArgs.home_val)||0) + (Number(aArgs.rental_prop)||0) + getCustomSumA('real_estate');
 
-  const pp = (aArgs.car_val||0) + (aArgs.collectibles||0) + (aArgs.owed_to_you||0) + getCustomSumA('personal');
+  const pp = (Number(aArgs.car_val)||0) + (Number(aArgs.collectibles)||0) + (Number(aArgs.owed_to_you)||0) + getCustomSumA('personal');
 
-  const morg = (lArgs.mortg_bal||0) + (lArgs.heloc||0) + getCustomSumL('mortgage');
-  const carD = (lArgs.car_loan||0) + getCustomSumL('vehicle');
-  const ccD = (lArgs.cc1||0) + (lArgs.cc2||0) + (lArgs.cc3||0) + getCustomSumL('credit_cards');
-  const othD = (lArgs.pers_loan||0) + (lArgs.fam_loans||0) + (lArgs.tax_owed||0) + getCustomSumL('other');
+  const morg = (Number(lArgs.mortg_bal)||0) + (Number(lArgs.heloc)||0) + getCustomSumL('mortgage');
+  const carD = (Number(lArgs.car_loan)||0) + getCustomSumL('vehicle');
+  const ccD = (Number(lArgs.cc1)||0) + (Number(lArgs.cc2)||0) + (Number(lArgs.cc3)||0) + getCustomSumL('credit_cards');
+  const othD = (Number(lArgs.pers_loan)||0) + (Number(lArgs.fam_loans)||0) + (Number(lArgs.tax_owed)||0) + getCustomSumL('other');
 
   // Income Statement data
   const expSt = financialData?.incomeStatement?.expenses || {};
@@ -192,14 +193,28 @@ export default function BalanceSheet() {
   const mExp = Object.values(expSt).reduce((s, v) => s + (Number(v)||0), 0) || (financialData?.exercise3?.totalExpenses) || 0;
   const mIncome = Object.values(incSt).reduce((s, v) => s + (Number(v)||0), 0) || (financialData?.exercise3?.totalIncome) || 0;
   
-  const mDebt = (expSt.carPmt||0) + (expSt.otherLoans||0) + (expSt.studentLoans||0) + (expSt.ccInterest||0) + (expSt.otherDebt||0) + (expSt.mortgage||0);
+  // Calculate estimated monthly payments from Balance Sheet liabilities as fallback
+  const estMortgage = ((Number(lArgs.mortg_bal)||0) + (Number(lArgs.heloc)||0) + getCustomSumL('mortgage')) * 0.006;
+  const estCar = ((Number(lArgs.car_loan)||0) + getCustomSumL('vehicle')) * 0.02;
+  const estCC = ((Number(lArgs.cc1)||0) + (Number(lArgs.cc2)||0) + (Number(lArgs.cc3)||0) + getCustomSumL('credit_cards')) * 0.03;
+  const estOther = ((Number(lArgs.pers_loan)||0) + (Number(lArgs.fam_loans)||0) + (Number(lArgs.tax_owed)||0) + getCustomSumL('other')) * 0.02;
+
+  const mDebt = (
+    (Number(expSt.mortgage) || estMortgage) +
+    (Number(expSt.carPmt) || estCar) +
+    (Number(expSt.ccInterest) || estCC) +
+    (Number(expSt.otherLoans) || estOther) +
+    (Number(expSt.studentLoans) || 0) +
+    (Number(expSt.otherDebt) || 0)
+  );
+  
   const mSavings = Math.max(0, mIncome - mExp);
-  const taxSum = (expSt.fedTax||0) + (expSt.stateTax||0) + (expSt.ssTax||0) + (expSt.hcTax||0) + (expSt.otherTax||0);
+  const taxSum = (Number(expSt.fedTax)||0) + (Number(expSt.stateTax)||0) + (Number(expSt.ssTax)||0) + (Number(expSt.hcTax)||0) + (Number(expSt.otherTax)||0);
   const annExpNoTax = (mExp - taxSum) * 12;
 
   // The Golden Six Ratios & Legacy
   const liqRatio = mExp > 0 ? (liq / mExp) : 0;
-  const dtiRatio = mIncome > 0 ? (mDebt / mIncome) * 100 : 0;
+  const dtiRatio = mIncome > 0 ? (mDebt / mIncome) * 100 : null;
   const savingsRatio = mIncome > 0 ? (mSavings / mIncome) * 100 : 0;
   const nwProgress = nw; 
   const solvRatio = tA > 0 ? (nw / tA) * 100 : 0;
@@ -268,7 +283,7 @@ export default function BalanceSheet() {
         {/* ASSETS */}
         <div className="glass-panel accent-protect" style={{ overflow: 'hidden' }}>
           <div style={{ padding: '1rem 1.25rem', borderBottom: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div style={{ fontFamily: 'var(--font-display)', fontSize: '1rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Package size={18} /> {isEn ? 'What You Own (Assets)' : 'ما تملكه (الأصول والممتلكات)'}</div>
+            <div style={{ fontFamily: 'var(--font-display)', fontSize: '1rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Package size={18} /> {isEn ? 'What You Own (Assets)' : 'إجمالي الأصول الكلية'}</div>
             <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 'bold', color: 'var(--accent-protect)' }}>{formatCurrency(tA, '')}</div>
           </div>
 
@@ -343,7 +358,7 @@ export default function BalanceSheet() {
             pctBase={tA} 
             action={
               <button 
-                title={isEn ? 'AI Valuer (Pro)' : 'مُقيّم الأصول (برو)'} 
+                title={isEn ? 'Smart Valuer (Pro)' : 'مُقيّم الأصول (برو)'} 
                 onClick={() => navigate('/stock-valuations')}
                 style={{ background: 'var(--accent-save)', color: '#fff', border: 'none', borderRadius: '4px', padding: '4px 8px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
               >
@@ -378,7 +393,7 @@ export default function BalanceSheet() {
           <GroupHeader title={isEn ? "Personal Property & Others" : "الممتلكات العينية وأخرى"} />
           <Row isEn={isEn} label={isEn ? 'Car(s) Resale Value' : 'قيمة السيارات السوقية حالياً'} name="car_val" val={aArgs.car_val} onChange={hA} pctBase={tA} />
           <Row isEn={isEn} label={isEn ? 'Collectibles / Gold' : 'مقتنيات ذهبية ومجوهرات'} name="collectibles" val={aArgs.collectibles} onChange={hA} pctBase={tA} />
-          <Row isEn={isEn} label={isEn ? 'Money Owed to You' : 'أموالك وديونك لدى الناس'} name="owed_to_you" val={aArgs.owed_to_you} onChange={hA} pctBase={tA} />
+          <Row isEn={isEn} label={isEn ? 'Money Owed to You' : 'مستحقات مالية لدى الغير (ذمم مدينة)'} name="owed_to_you" val={aArgs.owed_to_you} onChange={hA} pctBase={tA} />
           
           {customAssets.filter(c => c.category === 'personal' || !c.category).map(itm => (
             <CustomRow key={itm.id} itm={itm} val={itm.amount} onValChange={hCustomA} onLabelChange={handleCustomLabelA} onRemove={removeCustomA} pctBase={tA} isEn={isEn} />
@@ -411,12 +426,12 @@ export default function BalanceSheet() {
         {/* LIABILITIES */}
         <div className="glass-panel accent-danger" style={{ overflow: 'hidden' }}>
           <div style={{ padding: '1rem 1.25rem', borderBottom: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div style={{ fontFamily: 'var(--font-display)', fontSize: '1rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '0.5rem' }}><CreditCard size={18} /> {isEn ? 'What You Owe (Liabilities)' : 'ما تدين به (الالتزامات)'}</div>
+            <div style={{ fontFamily: 'var(--font-display)', fontSize: '1rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '0.5rem' }}><CreditCard size={18} /> {isEn ? 'What You Owe (Liabilities)' : 'إجمالي الالتزامات الكلية'}</div>
             <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 'bold', color: 'var(--danger)' }}>{formatCurrency(tL, '')}</div>
           </div>
 
           <GroupHeader title={isEn ? "Mortgage & Housing" : "القروض العقارية"} />
-          <Row isEn={isEn} isLiab label={isEn ? 'Outstanding Mortgage' : 'قسط البيت الإسكاني / الرهن العقاري'} name="mortg_bal" val={lArgs.mortg_bal} onChange={hL} pctBase={tL} />
+          <Row isEn={isEn} isLiab label={isEn ? 'Outstanding Mortgage' : 'رصيد القرض الإسكاني / العقاري (المتبقي)'} name="mortg_bal" val={lArgs.mortg_bal} onChange={hL} pctBase={tL} />
           <Row isEn={isEn} isLiab label={isEn ? 'Home Equity Line (HELOC)' : 'قرض بضمان العقار'} name="heloc" val={lArgs.heloc} onChange={hL} pctBase={tL} />
           {customLiabs.filter(c => c.category === 'mortgage').map(itm => (
             <CustomRow key={itm.id} isLiab itm={itm} val={itm.amount} onValChange={hCustomL} onLabelChange={handleCustomLabelL} onRemove={removeCustomL} pctBase={tL} isEn={isEn} />
@@ -510,9 +525,9 @@ export default function BalanceSheet() {
               <br/><span style={{ opacity: 0.8 }}>{isEn ? 'Measures debt pressure on your income.' : 'تحذر المستخدم إذا تجاوزت ديونه النسبة الآمنة من دخله.'}</span>
             </div>
           </div>
-          <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.75rem', fontWeight: 800, color: getDtiColor(dtiRatio) }}>{dtiRatio.toFixed(1)}%</div>
-          <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{isEn ? 'Total Monthly Debt ÷ Gross Monthly Income' : 'إجمالي الديون الشهرية ÷ إجمالي الدخل'}</div>
-          <div style={{ height: '6px', background: 'var(--bg-input)', borderRadius: '3px', margin: '0.75rem 0' }}><div style={{ height: '100%', width: `${Math.min(100, dtiRatio)}%`, background: getDtiColor(dtiRatio), borderRadius: '3px', transition: '0.5s' }}></div></div>
+          <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.75rem', fontWeight: 800, color: getDtiColor(dtiRatio) }}>{dtiRatio !== null ? dtiRatio.toFixed(1) + '%' : '—'}</div>
+          <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{isEn ? 'Total Monthly Debt ÷ Gross Monthly Income' : 'إجمالي الديون الشهرية ÷ إجمالي الدخل (يتطلب إدخال الدخل)'}</div>
+          <div style={{ height: '6px', background: 'var(--bg-input)', borderRadius: '3px', margin: '0.75rem 0' }}><div style={{ height: '100%', width: `${Math.min(100, dtiRatio || 0)}%`, background: getDtiColor(dtiRatio), borderRadius: '3px', transition: '0.5s' }}></div></div>
         </div>
 
         {/* 3. Savings Ratio */}
@@ -532,7 +547,7 @@ export default function BalanceSheet() {
         {/* 4. Net Worth Progress */}
         <div className="glass-panel" style={{ padding: '1.25rem', border: `1px solid ${nwProgress >= 0 ? 'var(--accent-save)' : 'var(--danger)'}33` }}>
           <div className="tooltip-container" style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)', fontWeight: 'bold', marginBottom: '0.5rem', cursor: 'help' }}>
-            <span style={{ display: 'flex', alignItems: 'center', gap: '4px', borderBottom: '1px dotted var(--text-muted)' }}>{isEn ? 'Net Worth Progress' : 'نمو الثروة'} <Info size={14} /></span>
+            <span style={{ display: 'flex', alignItems: 'center', gap: '4px', borderBottom: '1px dotted var(--text-muted)' }}>{isEn ? 'Net Worth' : 'صافي الثروة'} <Info size={14} /></span>
             <div className="tooltip-text" style={{ fontSize: '0.85rem' }}>
               <strong>{isEn ? 'Standard: Should trend upward annually' : 'المعيار: يجب أن تنمو وتصعد سنوياً'}</strong>
               <br/><span style={{ opacity: 0.8 }}>{isEn ? 'The true measure of your wealth.' : 'المقياس الحقيقي لثروتك ومدى تقدمك المالي.'}</span>

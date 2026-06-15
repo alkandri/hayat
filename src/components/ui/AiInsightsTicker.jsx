@@ -22,8 +22,8 @@ export default function AiInsightsTicker() {
     insights.push({
       icon: <Sparkles size={16} color="var(--accent-gold)" />,
       text: isEn 
-        ? "Welcome to Hayat! Start by adding your income to unlock AI insights."
-        : "مرحباً بك في حياة! ابدأ بإضافة دخلك لتفعيل تحليل الذكاء الاصطناعي."
+        ? "Welcome to Hayat! Start by adding your income to unlock Financial Insights."
+        : "مرحباً بك في حياة! ابدأ بإضافة دخلك لتفعيل التحليل المالي الذكي."
     });
   }
 
@@ -106,7 +106,7 @@ export default function AiInsightsTicker() {
         style={{ fontSize: '0.9rem', color: 'var(--text-primary)', fontWeight: '500', display: 'flex', alignItems: 'center', gap: '0.5rem' }}
       >
         <span style={{ color: 'var(--accent-gold)', fontSize: '0.75rem', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-          {isEn ? 'AI Insight:' : 'رؤية الذكاء الاصطناعي:'}
+          {isEn ? 'Financial Insight:' : 'الرؤية المالية:'}
         </span>
         {insights[currentInsight].text}
       </div>

@@ -16,7 +16,7 @@ export default function CommandPalette() {
     { id: 'dashboard', title: isEn ? 'Dashboard / Net Worth' : 'لوحة القيادة / صافي الثروة', path: '/' },
     { id: 'income', title: isEn ? 'Income & Expenses' : 'بيان الدخل والمصروفات', path: '/income-statement' },
     { id: 'balance', title: isEn ? 'Balance Sheet (Debts)' : 'الميزانية العمومية والديون', path: '/balance-sheet' },
-    { id: 'time-machine', title: isEn ? 'Compound Time Machine' : 'آلة الزمن المالي (سحر التراكم)', path: '/time-machine' },
+    { id: 'time-machine', title: isEn ? 'Compound Time Machine' : 'المحاكي المالي المستقبلي (سحر التراكم)', path: '/time-machine' },
     { id: 'debt-destroyer', title: isEn ? 'Debt Destroyer (Snowball)' : 'مدمر الديون (استراتيجية كرة الثلج)', path: '/debt-destroyer' },
     { id: 'what-if', title: isEn ? 'Decision Lab (Simulator)' : 'مختبر القرارات (المحاكي)', path: '/what-if' },
     { id: 'protection', title: isEn ? 'Protection Audit' : 'تدقيق الحماية والأمان', path: '/protection-audit' },

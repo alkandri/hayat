@@ -19,7 +19,7 @@ export default function TopAIGuide() {
       } catch (e) {}
     }
     return [
-      { role: 'ai', text: isEn ? "Hi! I'm Hayat AI Copilot. Ask me anything about your finances or how to use the platform!" : "أهلاً! أنا المرشد الذكي من حياة. اسألني أي شيء يخص أموالك أو عن كيفية استخدام المنصة!" }
+      { role: 'ai', text: isEn ? "Hi! I'm Hayat Smart Copilot. Ask me anything about your finances or how to use the platform!" : "أهلاً! أنا المرشد الذكي من حياة. اسألني أي شيء يخص أموالك أو عن كيفية استخدام المنصة!" }
     ];
   });
   const [inputValue, setInputValue] = useState('');
@@ -57,7 +57,7 @@ export default function TopAIGuide() {
     { title: 'لوحة القيادة / صافي الثروة', path: '/' },
     { title: 'بيان الدخل والمصروفات', path: '/income-statement' },
     { title: 'الميزانية العمومية والديون', path: '/balance-sheet' },
-    { title: 'آلة الزمن المالي (التراكم)', path: '/time-machine' },
+    { title: 'المحاكي المالي المستقبلي (التراكم)', path: '/time-machine' },
     { title: 'مدمر الديون (كرة الثلج)', path: '/debt-destroyer' },
     { title: 'مختبر القرارات (المحاكي)', path: '/what-if' },
     { title: 'تدقيق الحماية والأمان', path: '/protection-audit' },
@@ -163,8 +163,8 @@ export default function TopAIGuide() {
             setMessages(prev => [...prev, {
               role: 'ai',
               text: isEn 
-                ? `Here is a custom budget analysis for you, **${userName}**:\n\n* **Monthly Income:** KWD ${totalIncome.toLocaleString()}\n* **Reported Savings:** KWD ${savings.toLocaleString()} (${savingsRate}% of income)\n* **Net Cashflow:** KWD ${netCashflow.toLocaleString()} ${netCashflow < 0 ? '⚠️ (Deficit)' : '✅ (Surplus)'}\n\n**AI Advice:** ${adviceEn}`
-                : `إليك تحليلاً مخصصاً لميزانيتك يا **${userName}**:\n\n* **الدخل الشهري الإجمالي:** ${totalIncome.toLocaleString()} د.ك\n* **الادخار الحالي:** ${savings.toLocaleString()} د.ك (${savingsRate}% من الدخل)\n* **التدفق النقدي الصافي:** ${netCashflow.toLocaleString()} د.ك ${netCashflow < 0 ? '⚠️ (عجز في الميزانية)' : '✅ (فائض مالي)'}\n\n**نصيحة الذكاء الاصطناعي:** ${adviceAr}`,
+                ? `Here is a custom budget analysis for you, **${userName}**:\n\n* **Monthly Income:** KWD ${totalIncome.toLocaleString()}\n* **Reported Savings:** KWD ${savings.toLocaleString()} (${savingsRate}% of income)\n* **Net Cashflow:** KWD ${netCashflow.toLocaleString()} ${netCashflow < 0 ? '⚠️ (Deficit)' : '✅ (Surplus)'}\n\n**Smart Advice:** ${adviceEn}`
+                : `إليك تحليلاً مخصصاً لميزانيتك يا **${userName}**:\n\n* **الدخل الشهري الإجمالي:** ${totalIncome.toLocaleString()} د.ك\n* **الادخار الحالي:** ${savings.toLocaleString()} د.ك (${savingsRate}% من الدخل)\n* **التدفق النقدي الصافي:** ${netCashflow.toLocaleString()} د.ك ${netCashflow < 0 ? '⚠️ (عجز في الميزانية)' : '✅ (فائض مالي)'}\n\n**نصيحة النظام الذكي:** ${adviceAr}`,
               action: { label: isEn ? "Go to Income Statement" : "الذهاب لقائمة الدخل", path: '/income-statement' }
             }]);
         }, 500);
@@ -264,6 +264,22 @@ export default function TopAIGuide() {
           ? `Based on your data, your primary goal is "${translatedGoal}". Searching the web to help you achieve this... Keep up the great work!`
           : `أنا أحلل بياناتك الآن.. بناءً على مدخلاتك، هدفك الرئيسي هو "${translatedGoal}". جاري البحث في قواعد البيانات لمساعدتك بشكل أفضل...`
       }]);
+
+      // Add a simulated follow-up response to prevent the UI from appearing stuck
+      setTimeout(() => {
+        setIsTyping(true);
+        setTimeout(() => {
+          setIsTyping(false);
+          setMessages(prev => [...prev, {
+            role: 'ai',
+            text: isEn
+              ? "I've analyzed your request. As an Smart Copilot in development, I recommend checking our educational resources under 'Make Money' to learn more strategies tailored for your goal!"
+              : "لقد قمت بتحليل طلبك. كمرشد ذكي قيد التطوير، أنصحك بالاطلاع على مصادرنا التعليمية في قسم 'تنمية الأموال' لمعرفة المزيد من الاستراتيجيات المخصصة لهدفك!",
+            action: { label: isEn ? "Explore Make Money" : "استكشاف تنمية الأموال", path: '/make-money' }
+          }]);
+        }, 1500);
+      }, 500);
+
     }, 700);
   };
 
@@ -296,7 +312,7 @@ export default function TopAIGuide() {
         }}>PRO</span>
         <input 
           type="text" 
-          placeholder={isEn ? "Ask AI Copilot anything..." : "اسأل المرشد الذكي عن أي موضوع مالي..."}
+          placeholder={isEn ? "Ask Smart Copilot anything..." : "اسأل المرشد الذكي عن أي موضوع مالي..."}
           value={inputValue}
           onChange={e => {
             setInputValue(e.target.value);
@@ -419,7 +435,7 @@ export default function TopAIGuide() {
                 <Bot color="#fff" size={18} />
               </div>
               <div>
-                <h3 style={{ margin: 0, fontSize: '0.95rem', color: 'var(--text-primary)' }}>{isEn ? 'Hayat AI Copilot' : 'المرشد الذكي'}</h3>
+                <h3 style={{ margin: 0, fontSize: '0.95rem', color: 'var(--text-primary)' }}>{isEn ? 'Hayat Smart Copilot' : 'المرشد الذكي'}</h3>
                 <div style={{ fontSize: '0.75rem', color: 'var(--accent-green)' }}>{isEn ? 'Online' : 'متصل ومستعد للمساعدة'}</div>
               </div>
             </div>
@@ -485,7 +501,7 @@ export default function TopAIGuide() {
                   fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '0.5rem'
                 }}>
                   <div className="typing-dots"><span>.</span><span>.</span><span>.</span></div>
-                  {isEn ? 'AI models analyzing context...' : 'جاري المعالجة الذكية والسريعة باستخدام نماذج تعلم الآلة...'}
+                  {isEn ? 'Smart models analyzing context...' : 'جاري المعالجة الذكية والسريعة باستخدام نماذج تعلم الآلة...'}
                 </div>
               </div>
             )}
