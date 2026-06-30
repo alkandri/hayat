@@ -267,7 +267,7 @@ export default function OnboardingTour({ active, onClose }) {
               </button>
             )}
             <button 
-              onClick={handleNext} 
+              onClick={currentStep === steps.length - 1 ? onClose : handleNext} 
               className="btn btn-primary" 
               style={{ padding: '0.4rem 1rem', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '4px', background: 'var(--accent-gold)', color: 'var(--text-on-gold)', border: 'none', fontWeight: 'bold', cursor: 'pointer' }}
             >

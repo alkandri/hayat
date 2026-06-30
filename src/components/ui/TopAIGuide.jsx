@@ -1,9 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useFinanceData } from '../../context/FinanceContext';
-import { Bot, Send, Sparkles, X, ChevronDown, Search, ArrowUpRight, Compass, ThumbsUp, ThumbsDown, CheckCircle2 } from 'lucide-react';
+import { Bot, Send, Sparkles, X, ChevronDown, Search, ArrowUpRight, Compass, ThumbsUp, ThumbsDown, CheckCircle2, RotateCcw } from 'lucide-react';
+import { GoogleGenerativeAI } from '@google/generative-ai';
 import { useNavigate } from 'react-router-dom';
-
 export default function TopAIGuide() {
   const { lang } = useLanguage();
   const { financialData } = useFinanceData();
@@ -110,14 +110,36 @@ export default function TopAIGuide() {
   };
 
   const buildUserContext = () => {
-    // Context builder: Simulating gathering user data for RAG (Retrieval-Augmented Generation)
     const income = financialData?.exercise2?.totalIncome || 0;
     const debt = financialData?.balanceSheet?.totalDebts || 0;
     const goal = financialData?.settings?.primaryGoal || (isEn ? 'Financial Freedom' : 'الحرية المالية');
-    return `[System Context: User Income=${income}, Total Debt=${debt}, Primary Goal=${goal}]`;
+    const netWorth = financialData?.dashboard?.netWorth || 0;
+    const risk = financialData?.settings?.risk || 'moderate';
+    const savings = financialData?.exercise2?.monthlySavings || 0;
+    const savingsRate = income > 0 ? ((savings / income) * 100).toFixed(1) : 0;
+    const age = financialData?.settings?.age || 'Unknown';
+    const name = financialData?.settings?.firstName || 'User';
+
+    return `
+    You are "Hayat Smart Copilot", an expert financial advisor built for the MENA region.
+    You communicate primarily in the language the user speaks to you (English or Arabic).
+    Your tone is encouraging, professional, and directly helpful.
+    
+    Current User Profile:
+    - Name: ${name}
+    - Age: ${age}
+    - Monthly Income: ${income}
+    - Monthly Savings: ${savings} (Savings Rate: ${savingsRate}%)
+    - Total Debt: ${debt}
+    - Net Worth: ${netWorth}
+    - Primary Goal: ${goal}
+    - Risk Tolerance: ${risk}
+    
+    If the user asks for financial advice, refer to their profile data to give highly personalized, actionable advice. Format your response cleanly using markdown. Keep responses concise unless asked for details.
+    `;
   };
 
-  const handleSend = (text = inputValue) => {
+  const handleSend = async (text = inputValue) => {
     if (!text.trim()) return;
 
     const newMsg = { role: 'user', text };
@@ -126,162 +148,62 @@ export default function TopAIGuide() {
     setShowSuggestions(false);
     setIsTyping(true);
 
-    const lowerInput = text.toLowerCase();
-    const userContext = buildUserContext(); // For backend simulation
+    const apiKey = financialData?.settings?.aiApiKey;
 
-    if (lowerInput.includes('budget') || lowerInput.includes('saving') || lowerInput.includes('cashflow') || lowerInput.includes('optimize') || lowerInput.includes('ادخار') || lowerInput.includes('ميزانية') || lowerInput.includes('توفير') || lowerInput.includes('حلل')) {
-        setTimeout(() => {
-            setIsTyping(false);
-            const totalIncome = financialData?.exercise2?.totalIncome || 0;
-            const savings = financialData?.exercise2?.monthlySavings || 0;
-            const housing = financialData?.exercise2?.expenses?.Housing || 0;
-            const food = financialData?.exercise2?.expenses?.Food || 0;
-            const netCashflow = financialData?.exercise2?.netCashflow || 0;
-            const riskTolerance = financialData?.settings?.riskTolerance || 'moderate';
-            
-            const userName = financialData?.settings?.firstName || (isEn ? 'User' : 'صديقي');
-            const savingsRate = totalIncome > 0 ? ((savings / totalIncome) * 100).toFixed(1) : 0;
-            
-            let adviceAr = '';
-            if (savingsRate >= 40) {
-              adviceAr = `معدل ادخارك مذهل ويبلغ **${savingsRate}%**! بما أن مصروفاتك مُدارة باحترافية وتعتبر قليلة، نوصيك الآن بالتركيز كلياً على تنمية واستثمار هذا الفائض. انتقل إلى **رادار توزيع الأصول** لتوجيه هذه المدخرات في الأماكن الصحيحة.`;
-            } else if (savingsRate >= 20) {
-              adviceAr = `معدل ادخارك صحي وممتاز يبلغ **${savingsRate}%**! أنت على الطريق الصحيح. يمكنك تحسين بعض المصروفات البسيطة، ولكن تركيزك القادم يجب أن يكون على الاستثمار المستمر.`;
-            } else {
-              adviceAr = `معدل ادخارك الحالي هو **${savingsRate}%**. نوصي دائماً باستهداف معدل لا يقل عن **20%** لبناء الملاءة المالية بشكل آمن. نقترح عليك مراجعة بنود مصروفاتك الكبيرة مثل (السكن: ${housing.toLocaleString()} د.ك أو الطعام: ${food.toLocaleString()} د.ك) لإيجاد فرص للترشيد.`;
-            }
-
-            let adviceEn = '';
-            if (savingsRate >= 40) {
-              adviceEn = `Your savings rate is outstanding at **${savingsRate}%**! Since your expenses are well-managed, you should focus entirely on growing this wealth. We highly recommend visiting the **Diversification Radar** to allocate this surplus efficiently based on your ${riskTolerance} risk profile.`;
-            } else if (savingsRate >= 20) {
-              adviceEn = `Your savings rate is healthy at **${savingsRate}%**. You are on the right track! You can try to optimize minor expenses, but your main focus should now shift toward consistent investing.`;
-            } else {
-              adviceEn = `Your savings rate is **${savingsRate}%**. We recommend striving for at least **20%** to hit your financial goals. Consider reviewing your largest expense categories (like Housing KWD ${housing.toLocaleString()} or Food KWD ${food.toLocaleString()}) to find optimization opportunities.`;
-            }
-
-            setMessages(prev => [...prev, {
-              role: 'ai',
-              text: isEn 
-                ? `Here is a custom budget analysis for you, **${userName}**:\n\n* **Monthly Income:** KWD ${totalIncome.toLocaleString()}\n* **Reported Savings:** KWD ${savings.toLocaleString()} (${savingsRate}% of income)\n* **Net Cashflow:** KWD ${netCashflow.toLocaleString()} ${netCashflow < 0 ? '⚠️ (Deficit)' : '✅ (Surplus)'}\n\n**Smart Advice:** ${adviceEn}`
-                : `إليك تحليلاً مخصصاً لميزانيتك يا **${userName}**:\n\n* **الدخل الشهري الإجمالي:** ${totalIncome.toLocaleString()} د.ك\n* **الادخار الحالي:** ${savings.toLocaleString()} د.ك (${savingsRate}% من الدخل)\n* **التدفق النقدي الصافي:** ${netCashflow.toLocaleString()} د.ك ${netCashflow < 0 ? '⚠️ (عجز في الميزانية)' : '✅ (فائض مالي)'}\n\n**نصيحة النظام الذكي:** ${adviceAr}`,
-              action: { label: isEn ? "Go to Income Statement" : "الذهاب لقائمة الدخل", path: '/income-statement' }
-            }]);
-        }, 500);
-        return;
+    if (!apiKey) {
+      setTimeout(() => {
+        setIsTyping(false);
+        setMessages(prev => [...prev, {
+          role: 'ai',
+          text: isEn 
+            ? "I am currently disconnected from the Gemini engine. Please add your Gemini API Key in the Settings page to unlock my full potential!"
+            : "أنا غير متصل بمحرك جيميناي حالياً. يرجى إضافة مفتاح (Gemini API Key) في صفحة الإعدادات لتفعيل قدراتي الذكية!",
+          action: { label: isEn ? "Go to Settings" : "الذهاب للإعدادات", path: '/settings' }
+        }]);
+      }, 600);
+      return;
     }
 
-    if (lowerInput.includes('طوارئ') || lowerInput.includes('emergency')) {
-        setTimeout(() => {
-            setIsTyping(false);
-            setMessages(prev => [...prev, {
-              role: 'ai',
-              text: isEn 
-                ? "To manage your emergency fund, you should go to the 'Save Money' -> 'Smart Habits' section. Would you like me to take you there?" 
-                : "لإدارة صندوق الطوارئ الخاص بك، يمكنك الذهاب إلى قسم 'وفر المال' -> 'العادات الذكية'. هل تريدني أن آخذك إلى هناك؟",
-              action: { label: isEn ? "Go to Smart Habits" : "الذهاب للعادات الذكية", path: '/smart-habits' }
-            }]);
-        }, 500);
-        return;
-    }
+    try {
+      const genAI = new GoogleGenerativeAI(apiKey);
+      const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
 
-    if (lowerInput.includes('ديون') || lowerInput.includes('debt') || lowerInput.includes('سداد')) {
-        setTimeout(() => {
-            setIsTyping(false);
-            setMessages(prev => [...prev, {
-              role: 'ai',
-              text: isEn 
-                ? "You can track and destroy your debts in the 'Debt Destroyer' section. Let's head there to set up a payoff plan!" 
-                : "يمكنك تتبع وسداد ديونك في قسم 'مُدمّر الديون'. دعنا نذهب إلى هناك لإعداد خطة السداد الخاصة بك!",
-              action: { label: isEn ? "Go to Debt Destroyer" : "الذهاب لمُدمّر الديون", path: '/debt-destroyer' }
-            }]);
-        }, 500);
-        return;
-    }
+      // Transform messages to Gemini format
+      const history = messages.map(msg => ({
+        role: msg.role === 'ai' ? 'model' : 'user',
+        parts: [{ text: msg.text }]
+      }));
 
-    if (lowerInput.includes('توزيع') || lowerInput.includes('allocate') || lowerInput.includes('أصول') || lowerInput.includes('ممتلكات')) {
-        setTimeout(() => {
-            setIsTyping(false);
-            setMessages(prev => [...prev, {
-              role: 'ai',
-              text: isEn 
-                ? "To check your asset allocation, please check the 'Balance Sheet' module!" 
-                : "للتحقق من توزيع أصولك ومعرفة مركزك المالي، يمكنك زيارة قسم 'الميزانية العمومية'!",
-              action: { label: isEn ? "Go to Balance Sheet" : "الذهاب للميزانية العمومية", path: '/balance-sheet' }
-            }]);
-        }, 500);
-        return;
-    }
+      const chat = model.startChat({
+        history: history,
+        generationConfig: {
+          maxOutputTokens: 1000,
+        },
+      });
 
-    if (lowerInput.includes('50/30/20') || lowerInput.includes('قاعدة')) {
-        setTimeout(() => {
-            setIsTyping(false);
-            setMessages(prev => [...prev, {
-              role: 'ai',
-              text: isEn 
-                ? "The 50/30/20 rule is a great budgeting method! You can explore and apply this rule in the 'Income Statement' section." 
-                : "قاعدة 50/30/20 هي طريقة رائعة لإدارة الميزانية! يمكنك استكشاف وتطبيق هذه القاعدة في قسم 'بيان الدخل'.",
-              action: { label: isEn ? "Go to Income Statement" : "الذهاب لبيان الدخل", path: '/income-statement' }
-            }]);
-        }, 500);
-        return;
-    }
-
-    if (lowerInput.includes('تقاعد') || lowerInput.includes('retirement')) {
-        setTimeout(() => {
-            setIsTyping(false);
-            setMessages(prev => [...prev, {
-              role: 'ai',
-              text: isEn 
-                ? "Planning for retirement is crucial! You can learn how to allocate your portfolio for retirement using the 110-Age rule in the 'Make Money' section." 
-                : "التخطيط للتقاعد خطوة ممتازة! يمكنك معرفة كيفية توزيع محفظتك الاستثمارية للتقاعد (استراتيجية 110 - عمرك) في قسم 'تنمية الأموال'.",
-              action: { label: isEn ? "Go to Make Money" : "الذهاب لتنمية الأموال", path: '/make-money' }
-            }]);
-        }, 500);
-        return;
-    }
-
-    setTimeout(() => {
-      setIsTyping(false);
+      const systemInstruction = buildUserContext();
+      const prompt = `[SYSTEM INSTRUCTION (Do not reply to this directly, just keep it in mind): ${systemInstruction}]\n\nUser: ${text}`;
       
-      const mapGoalAr = (goal) => {
-        if (!goal) return 'الحرية المالية';
-        const lower = goal.toLowerCase();
-        if (lower.includes('retirement')) return 'التقاعد المبكر';
-        if (lower.includes('debt')) return 'التخلص من الديون';
-        if (lower.includes('house') || lower.includes('home')) return 'شراء منزل';
-        if (lower.includes('freedom')) return 'الحرية المالية';
-        return goal;
-      };
-
-      const translatedGoal = isEn 
-        ? (financialData?.settings?.primaryGoal || 'Financial Freedom')
-        : mapGoalAr(financialData?.settings?.primaryGoal);
+      const result = await chat.sendMessage(prompt);
+      const responseText = result.response.text();
 
       setMessages(prev => [...prev, {
         role: 'ai',
-        text: isEn
-          ? `Based on your data, your primary goal is "${translatedGoal}". Searching the web to help you achieve this... Keep up the great work!`
-          : `أنا أحلل بياناتك الآن.. بناءً على مدخلاتك، هدفك الرئيسي هو "${translatedGoal}". جاري البحث في قواعد البيانات لمساعدتك بشكل أفضل...`
+        text: responseText
       }]);
-
-      // Add a simulated follow-up response to prevent the UI from appearing stuck
-      setTimeout(() => {
-        setIsTyping(true);
-        setTimeout(() => {
-          setIsTyping(false);
-          setMessages(prev => [...prev, {
-            role: 'ai',
-            text: isEn
-              ? "I've analyzed your request. As an Smart Copilot in development, I recommend checking our educational resources under 'Make Money' to learn more strategies tailored for your goal!"
-              : "لقد قمت بتحليل طلبك. كمرشد ذكي قيد التطوير، أنصحك بالاطلاع على مصادرنا التعليمية في قسم 'تنمية الأموال' لمعرفة المزيد من الاستراتيجيات المخصصة لهدفك!",
-            action: { label: isEn ? "Explore Make Money" : "استكشاف تنمية الأموال", path: '/make-money' }
-          }]);
-        }, 1500);
-      }, 500);
-
-    }, 700);
+    } catch (error) {
+      console.error("Gemini API Error:", error);
+      setMessages(prev => [...prev, {
+        role: 'ai',
+        text: isEn 
+          ? "I'm sorry, I encountered an error while trying to generate a response. Please check your API key or try again later."
+          : "عذراً، واجهت خطأ أثناء محاولة توليد الرد. يرجى التحقق من مفتاح الـ API الخاص بك أو المحاولة لاحقاً."
+      }]);
+    } finally {
+      setIsTyping(false);
+    }
   };
+
 
   return (
     <div ref={dropdownRef} style={{ position: 'relative', width: '100%', maxWidth: '500px', margin: '0 auto' }}>
@@ -312,6 +234,7 @@ export default function TopAIGuide() {
         }}>PRO</span>
         <input 
           type="text" 
+          aria-label={isEn ? "Ask the smart financial advisor" : "اسأل المرشد المالي الذكي"}
           placeholder={isEn ? "Ask Smart Copilot anything..." : "اسأل المرشد الذكي عن أي موضوع مالي..."}
           value={inputValue}
           onChange={e => {
@@ -343,6 +266,7 @@ export default function TopAIGuide() {
           }}
         />
         <button 
+          aria-label={inputValue.trim() ? (isEn ? "Send message" : "إرسال رسالة") : (isEn ? "Open/close suggestions" : "فتح/إغلاق الاقتراحات")}
           onClick={(e) => {
             e.stopPropagation();
             if (inputValue.trim()) {
@@ -439,7 +363,23 @@ export default function TopAIGuide() {
                 <div style={{ fontSize: '0.75rem', color: 'var(--accent-green)' }}>{isEn ? 'Online' : 'متصل ومستعد للمساعدة'}</div>
               </div>
             </div>
-            <X size={18} color="var(--text-muted)" style={{ cursor: 'pointer' }} onClick={() => setIsOpen(false)} />
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+              <button 
+                onClick={() => {
+                  setMessages([{ role: 'ai', text: isEn ? "Hi! I'm Hayat Smart Copilot. Ask me anything about your finances or how to use the platform!" : "أهلاً! أنا المرشد الذكي من حياة. اسألني أي شيء يخص أموالك أو عن كيفية استخدام المنصة!" }]);
+                  setInputValue('');
+                  sessionStorage.removeItem('hayatAiChat');
+                }}
+                style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border)', borderRadius: '6px', padding: '0.3rem 0.6rem', fontSize: '0.75rem', color: 'var(--text-muted)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.3rem', transition: 'all 0.2s' }}
+                onMouseOver={(e) => { e.currentTarget.style.color = 'var(--text-primary)'; e.currentTarget.style.background = 'rgba(255,255,255,0.1)'; }}
+                onMouseOut={(e) => { e.currentTarget.style.color = 'var(--text-muted)'; e.currentTarget.style.background = 'rgba(255,255,255,0.05)'; }}
+              >
+                <RotateCcw size={12} /> {isEn ? 'New Chat' : 'محادثة جديدة'}
+              </button>
+              <button aria-label={isEn ? "Close Copilot" : "إغلاق المرشد"} onClick={() => setIsOpen(false)} style={{ background: 'transparent', border: 'none', padding: 0, display: 'flex', alignItems: 'center' }}>
+                <X size={18} color="var(--text-muted)" style={{ cursor: 'pointer' }} />
+              </button>
+            </div>
           </div>
 
           {/* Messages */}
@@ -461,10 +401,10 @@ export default function TopAIGuide() {
                     <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.5rem', paddingTop: '0.5rem', borderTop: '1px solid rgba(255,255,255,0.05)', justifyContent: 'flex-end' }}>
                       {!m.feedback ? (
                         <>
-                          <button onClick={() => handleFeedback(i, 'up')} style={{ background: 'transparent', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', color: 'var(--text-muted)' }} title={isEn ? "Good response" : "إجابة جيدة"}>
+                          <button aria-label={isEn ? "Good response" : "إجابة جيدة"} onClick={() => handleFeedback(i, 'up')} style={{ background: 'transparent', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', color: 'var(--text-muted)' }} title={isEn ? "Good response" : "إجابة جيدة"}>
                             <ThumbsUp size={14} className="hover:text-green-500 transition-colors" />
                           </button>
-                          <button onClick={() => handleFeedback(i, 'down')} style={{ background: 'transparent', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', color: 'var(--text-muted)' }} title={isEn ? "Poor response" : "إجابة سيئة"}>
+                          <button aria-label={isEn ? "Poor response" : "إجابة سيئة"} onClick={() => handleFeedback(i, 'down')} style={{ background: 'transparent', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', color: 'var(--text-muted)' }} title={isEn ? "Poor response" : "إجابة سيئة"}>
                             <ThumbsDown size={14} className="hover:text-red-500 transition-colors" />
                           </button>
                         </>

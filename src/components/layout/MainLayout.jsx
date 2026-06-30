@@ -94,10 +94,24 @@ export default function MainLayout({ navMode, userName }) {
   const isStaff = currentUser && ['superadmin', 'admin', 'employee'].includes(currentUser.role);
   
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => {
+    if (typeof window !== 'undefined' && window.innerWidth <= 860) return true;
     const isPinned = financialData?.settings?.sidebarPinned ?? true;
     return !isPinned;
   });
   const [prevSidebarPinned, setPrevSidebarPinned] = useState(financialData?.settings?.sidebarPinned);
+
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth <= 860) {
+        setIsSidebarCollapsed(true);
+      } else {
+        const isPinned = financialData?.settings?.sidebarPinned ?? true;
+        setIsSidebarCollapsed(!isPinned);
+      }
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [financialData?.settings?.sidebarPinned]);
 
   if (financialData?.settings?.sidebarPinned !== prevSidebarPinned) {
     setPrevSidebarPinned(financialData?.settings?.sidebarPinned);
@@ -428,6 +442,7 @@ export default function MainLayout({ navMode, userName }) {
               className="btn btn-secondary"
               style={{ padding: '0.4rem', border: 'none', background: 'transparent', color: 'var(--text-secondary)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
               title={isSidebarCollapsed ? (isEn ? "Expand" : "توسيع") : (isEn ? "Collapse" : "طي")}
+              aria-label={isSidebarCollapsed ? (isEn ? "Expand sidebar" : "توسيع القائمة") : (isEn ? "Collapse sidebar" : "طي القائمة")}
             >
               <Menu size={20} />
             </button>
@@ -455,7 +470,7 @@ export default function MainLayout({ navMode, userName }) {
                     {renderSidebarLink('/', t('exTitles.dash'), <LayoutDashboard size={18} />, 'var(--accent-dash)', 'rgba(183, 148, 244, 0.1)')}
                     {renderSidebarLink('/self-assessment', t('selfAssessment.title'), <ClipboardList size={18} />, 'var(--accent-gold)', 'rgba(204, 164, 59, 0.1)')}
                     {renderSidebarLink('/what-if', isEn ? 'Smart What-If Lab' : 'مختبر القرارات', <FlaskConical size={18} />, 'var(--accent-blue)', 'rgba(56, 189, 248, 0.1)', false, true)}
-                    {renderSidebarLink('/terminal', isEn ? 'Pro Terminal' : 'منصة التداول (Pro)', <Terminal size={18} />, '#e69d00', 'rgba(230, 157, 0, 0.1)', false, true)}
+                    {renderSidebarLink('/terminal', isEn ? 'Pro Terminal' : 'منصة التداول (Pro)', <Terminal size={18} />, '#8c5000', 'rgba(140, 80, 0, 0.1)', false, true)}
                     {renderSidebarLink('/advanced-valuation', isEn ? 'DCF Valuation' : 'التقييم المتقدم للأسهم', <LineChart size={18} />, 'var(--accent-make)', 'rgba(246, 173, 85, 0.1)', false, true)}
                   </>
                 )}
@@ -518,6 +533,7 @@ export default function MainLayout({ navMode, userName }) {
                 className="btn btn-secondary" 
                 style={{ padding: '0.5rem', borderRadius: '50%', width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer' }} 
                 title={isEn ? "Privacy Mode" : "وضع الخصوصية"}
+                aria-label={isEn ? "Toggle Privacy Mode" : "تبديل وضع الخصوصية"}
               >
                <div style={{ pointerEvents: 'none', display: 'flex' }}>{privacyMode ? <EyeOff size={18} /> : <Eye size={18} />}</div>
              </button>
@@ -530,6 +546,7 @@ export default function MainLayout({ navMode, userName }) {
                 className="btn btn-secondary" 
                 style={{ padding: '0.5rem', borderRadius: '50%', width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer' }} 
                 title={isEn ? "Settings" : "الإعدادات"}
+                aria-label={isEn ? "Settings" : "الإعدادات"}
               >
                <div style={{ pointerEvents: 'none', display: 'flex' }}><Settings size={18} /></div>
              </button>
@@ -542,6 +559,7 @@ export default function MainLayout({ navMode, userName }) {
                 className="btn btn-secondary" 
                 style={{ padding: '0.5rem', borderRadius: '50%', width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer' }} 
                 title={isEn ? "Toggle Theme" : "تبديل المظهر"}
+                aria-label={isEn ? "Toggle Theme" : "تبديل المظهر"}
               >
                <div style={{ pointerEvents: 'none', display: 'flex' }}>{theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}</div>
              </button>
@@ -569,6 +587,7 @@ export default function MainLayout({ navMode, userName }) {
                })} 
                className="btn btn-secondary"
                title={isEn ? "Smart Support" : "الدعم والتواصل"}
+               aria-label={isEn ? "Smart Support" : "الدعم والتواصل"}
              >
                <div style={{ pointerEvents: 'none', display: 'flex' }}>
                  <MessageSquare size={18} />
@@ -577,7 +596,7 @@ export default function MainLayout({ navMode, userName }) {
           </div>
         </aside>
 
-        <main ref={mainRef} className="glass-panel custom-scroll main-content" style={{ flex: 1, padding: '2rem', overflowY: 'auto' }}>
+        <main ref={mainRef} className="glass-panel custom-scroll main-content" style={{ flex: 1, minWidth: 0, padding: '2rem', overflowY: 'auto' }}>
           <PageTransitionWrapper>
             <Suspense fallback={
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '300px', color: 'var(--text-primary)' }}>

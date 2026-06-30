@@ -35,7 +35,8 @@ export const EMPTY_DATA = {
       stateTax: 0,
       ssTax: 0,
       otherTax: 0,
-      isProUser: false
+      isProUser: false,
+      aiApiKey: ''
     },
     exercise1: { dailyCoffeeCost: 0, yearsToSave: 0, expectedReturnRate: 0, ex2_item: '', ex2_cost: 0, ex2_years: 0, ex2_rate: 0 },
     exercise2: { incomeSources: [] },
@@ -86,7 +87,8 @@ export const EMPTY_DATA = {
     simulatorData: { assetCost: 0, downPayment: 0, interestRate: 0, years: 0, enabled: false },
     history: [],
     goals: [],
-    selfAssessment: null
+    selfAssessment: null,
+    debtDestroyer: { debts: [], extraPayment: 0 }
 };
 
 export const DEMO_DATA = {
@@ -281,6 +283,13 @@ export const getDemoData = (lang) => {
     budget: {
       current: { salary: 3200, bonus: 0, otherIncome: 800, rent: 800, utilities: 60, food: 350, entertainment: 150, debt: 250 },
       target: { salary: 3200, bonus: 500, otherIncome: 800, rent: 800, entertainment: 100, debt: 0 }
+    },
+    debtDestroyer: {
+      debts: [
+        { id: 1, name: isEn ? 'Credit Card A' : 'بطاقة ائتمان', balance: 1500, rate: 18, minPayment: 50 },
+        { id: 2, name: isEn ? 'Car Loan' : 'قرض سيارة', balance: 8000, rate: 5, minPayment: 200 }
+      ],
+      extraPayment: 100
     },
     mentorship: { mentorName: isEn ? 'Warren Buffett' : 'وارن بافيت', tips: [
       { id: 1, tip: isEn ? 'Rule No. 1: Never lose money.' : 'القاعدة الأولى: لا تخسر المال أبداً', action: isEn ? 'Build emergency fund' : 'وضع صندوق طوارئ' },

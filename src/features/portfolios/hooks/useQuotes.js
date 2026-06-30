@@ -86,11 +86,19 @@ export function useQuotes(portfolios, transactions, options = {}) {
         setBenchmarkQuotes(benchMap);
         setFxQuotes(fxMap);
         setErrors(aErr);
-        setLastUpdated(new Date());
-        setStatus("success");
+
+        const attempted = [...assetSymbols, ...benchmarks];
+        const allFailed = attempted.length > 0 && attempted.every(sym => aErr[sym]);
+
+        if (allFailed) {
+          setStatus("unavailable");
+        } else {
+          setLastUpdated(new Date());
+          setStatus("success");
+        }
       } catch (e) {
         if (e.name === "AbortError") return;
-        setStatus("error");
+        setStatus("unavailable");
         setErrors((prev) => ({ ...prev, _global: String(e.message || e) }));
       }
     },

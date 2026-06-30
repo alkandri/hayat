@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { useFinanceData } from '../../context/FinanceContext';
 import { useLanguage } from '../../context/LanguageContext';
@@ -27,6 +27,13 @@ export default function HistoricalChart({ netWorth = 0, mSavings = 0 }) {
   const { financialData, updateFinancialData } = useFinanceData();
   const { lang } = useLanguage();
   const isEn = lang === 'en';
+
+  const [isMounted, setIsMounted] = useState(false);
+  useEffect(() => {
+    // Defer chart mounting to next tick to allow parent containers to settle their width/height
+    const timer = setTimeout(() => setIsMounted(true), 10);
+    return () => clearTimeout(timer);
+  }, []);
 
   const history = financialData?.history || [];
 
@@ -65,8 +72,9 @@ export default function HistoricalChart({ netWorth = 0, mSavings = 0 }) {
 
   return (
     <div style={{ width: '100%', height: '300px', minWidth: 0, minHeight: 300 }}>
-      <ResponsiveContainer width="99%" height="100%">
-        <LineChart data={history} margin={{ top: 5, right: 20, left: 20, bottom: 5 }}>
+      {isMounted && (
+        <ResponsiveContainer width="99%" height="100%">
+          <LineChart data={history} margin={{ top: 5, right: 20, left: 20, bottom: 5 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
           <XAxis 
             dataKey="date" 
@@ -103,8 +111,9 @@ export default function HistoricalChart({ netWorth = 0, mSavings = 0 }) {
             strokeDasharray="5 5"
             dot={false} 
           />
-        </LineChart>
-      </ResponsiveContainer>
+          </LineChart>
+        </ResponsiveContainer>
+      )}
     </div>
   );
 }

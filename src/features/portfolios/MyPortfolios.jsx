@@ -275,7 +275,10 @@ export default function MyPortfolios() {
         <div>
           <h1 className="text-xl font-bold text-slate-900">{t("appTitle")}</h1>
           <p className="text-xs text-slate-500">
-            {status === "loading" ? t("refreshing") : lastUpdated ? `${t("updated")} ${lastUpdated.toLocaleTimeString()}` : t("notLoaded")}
+            {status === "loading" ? t("refreshing") : 
+             status === "unavailable" ? (lang === "en" ? "Historical prices only in this version" : "الأسعار التاريخية فقط في هذه النسخة") :
+             lastUpdated ? `${t("updated")} ${lastUpdated.toLocaleTimeString()}` : 
+             t("notLoaded")}
             {status === "error" && <span className="mx-2 text-red-500">· {t("quoteError")}</span>}
           </p>
           <span className={`mt-1 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${isLive ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>

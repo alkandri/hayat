@@ -128,7 +128,8 @@ export default function GoalsWidget() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
       {goals.map((goal, idx) => {
-        const progress = Math.min(100, Math.max(0, (goal.current / goal.target) * 100));
+        const actualProgress = Math.max(0, (goal.current / goal.target) * 100);
+        const progress = Math.min(100, actualProgress);
         const iconNode = ICONS[goal.icon] || <Target size={18} />;
         
         return (
@@ -140,8 +141,8 @@ export default function GoalsWidget() {
                 </div>
                 <span style={{ fontWeight: 'bold', fontSize: '0.9rem', color: 'var(--text-primary)' }}>{goal.name}</span>
               </div>
-              <div style={{ fontSize: '0.8rem', fontWeight: 'bold', color: progress === 100 ? 'var(--accent-save)' : 'var(--text-secondary)' }}>
-                {formatPct(progress, 0)}
+              <div style={{ fontSize: '0.8rem', fontWeight: 'bold', color: actualProgress >= 100 ? 'var(--accent-save)' : 'var(--text-secondary)' }}>
+                {formatPct(actualProgress, 0)}
               </div>
             </div>
             
@@ -151,7 +152,6 @@ export default function GoalsWidget() {
               borderRadius: '20px', 
               overflow: 'hidden', 
               marginBottom: '0.75rem', 
-              transform: isEn ? 'none' : 'scaleX(-1)',
               border: '1px solid rgba(255, 255, 255, 0.05)'
             }}>
               <div style={{ 
@@ -164,13 +164,19 @@ export default function GoalsWidget() {
             </div>
             
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: 'var(--text-muted)', flexDirection: 'row' }}>
-              <span>{formatCurrency(goal.current, financialData?.settings?.currencySymbol)}</span>
-              <span>{formatCurrency(goal.target, financialData?.settings?.currencySymbol)}</span>
+              <span>
+                <span style={{opacity: 0.7, marginRight: isEn ? '4px' : '0', marginLeft: isEn ? '0' : '4px'}}>{isEn ? 'Current:' : 'الحالي:'}</span>
+                {formatCurrency(goal.current, financialData?.settings?.currencySymbol)}
+              </span>
+              <span>
+                <span style={{opacity: 0.7, marginRight: isEn ? '4px' : '0', marginLeft: isEn ? '0' : '4px'}}>{isEn ? 'Target:' : 'المستهدف:'}</span>
+                {formatCurrency(goal.target, financialData?.settings?.currencySymbol)}
+              </span>
             </div>
             
-            {progress === 100 && (
+            {actualProgress >= 100 && (
               <div style={{ marginTop: '0.5rem', fontSize: '0.75rem', color: 'var(--accent-save)', display: 'flex', alignItems: 'center', gap: '0.25rem', justifyContent: 'center' }}>
-                <Sparkles size={14} /> {isEn ? 'Goal Reached!' : 'تم تحقيق الهدف!'}
+                <Sparkles size={14} /> {isEn ? 'Goal Reached!' : 'تم تحقيق الهدف بنجاح!'}
               </div>
             )}
           </div>

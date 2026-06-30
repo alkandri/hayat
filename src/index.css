@@ -138,7 +138,7 @@
   --md-sys-color-on-surface: #1d1b20;
   --md-sys-color-on-surface-variant: #49454f;
   
-  --md-sys-color-outline: #79747e;
+  --md-sys-color-outline: #625b71;
   --md-sys-color-outline-variant: #cac4d0;
   
   --bg-primary: var(--md-sys-color-background);
@@ -160,8 +160,8 @@
   
   --accent-save: var(--md-sys-color-primary);
   --accent-protect: #2a5eb6;
-  --accent-make: #f59e0b; /* Amber 500 for light mode */
-  --accent-dash: #6750a4;
+  --accent-make: #8c5000; /* Darker amber/orange for better contrast */
+  --accent-dash: #4f378b;
   
   --save: var(--accent-save);
   --protect: var(--accent-protect);

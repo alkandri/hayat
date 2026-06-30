@@ -1,5 +1,7 @@
 import { useFinanceData } from '../../../context/FinanceContext';
 import { BarChart3, CircleDot, CheckCircle2, ScrollText } from 'lucide-react';
+import { getSavingsRate } from '../../../utils/financeMath';
+
 export default function SummaryDashboard() {
   const { financialData } = useFinanceData();
   const settings = financialData?.settings || {};
@@ -13,12 +15,12 @@ export default function SummaryDashboard() {
   const currentIncome = calculateIncome(currentBudget);
   const currentExpenses = calculateExpenses(currentBudget);
   const currentNet = currentIncome - currentExpenses;
-  const currentSavingsRate = currentIncome > 0 ? (currentNet / currentIncome) * 100 : 0;
+  const currentSavingsRate = getSavingsRate(currentIncome, currentExpenses);
 
   const targetIncome = calculateIncome(targetBudget);
   const targetExpenses = calculateExpenses(targetBudget);
   const targetNet = targetIncome - targetExpenses;
-  const targetSavingsRate = targetIncome > 0 ? (targetNet / targetIncome) * 100 : 0;
+  const targetSavingsRate = getSavingsRate(targetIncome, targetExpenses);
 
   const formatCurrency = (val) => {
     const num = new Intl.NumberFormat('en-US', { numberingSystem: 'latn', maximumFractionDigits: 0 }).format(Math.abs(val));

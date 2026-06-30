@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from 'recharts';
 import { useFinanceData } from '../../context/FinanceContext';
 import { useLanguage } from '../../context/LanguageContext';
@@ -22,6 +22,13 @@ export default function AssetAllocationChart() {
   const { financialData } = useFinanceData();
   const { lang } = useLanguage();
   const isEn = lang === 'en';
+  
+  const [isMounted, setIsMounted] = useState(false);
+  useEffect(() => {
+    // Defer chart mounting to next tick to allow parent containers to settle their width/height
+    const timer = setTimeout(() => setIsMounted(true), 10);
+    return () => clearTimeout(timer);
+  }, []);
 
   const assets = financialData?.balanceSheet?.assets || {};
   
@@ -54,8 +61,9 @@ export default function AssetAllocationChart() {
 
   return (
     <div style={{ width: '100%', height: '300px', minWidth: 0, minHeight: 300 }}>
-      <ResponsiveContainer width="99%" height="100%">
-        <PieChart margin={{ top: 10, right: 10, left: 10, bottom: 10 }}>
+      {isMounted && (
+        <ResponsiveContainer width="99%" height="100%">
+          <PieChart margin={{ top: 10, right: 10, left: 10, bottom: 10 }}>
           <Pie
             data={data}
             cx="50%"
@@ -82,8 +90,9 @@ export default function AssetAllocationChart() {
               return <span style={{ color: 'var(--text-secondary)', fontSize: '0.85rem' }}>{value} ({pct}%)</span>;
             }}
           />
-        </PieChart>
-      </ResponsiveContainer>
+          </PieChart>
+        </ResponsiveContainer>
+      )}
     </div>
   );
 }

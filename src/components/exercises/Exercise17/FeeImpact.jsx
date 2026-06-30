@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useFinanceData, isDemoUser } from '../../../context/FinanceContext';
 import { useLanguage } from '../../../context/LanguageContext';
-import { fvAnnuity, formatCurrency } from '../../../utils/financeMath';
+import { fvAnnuity, fvLump, formatCurrency } from '../../../utils/financeMath';
 import GrowthChart from '../../ui/GrowthChart';
 import { AlertTriangle, Banknote, TrendingDown, CheckCircle2 } from 'lucide-react';
 
@@ -23,6 +23,11 @@ export default function FeeImpact() {
     data.monthlySavings !== undefined 
       ? data.monthlySavings 
       : (mSavings || (isDemo ? 300 : 0))
+  );
+  const [initial, setInitial] = useState(
+    data.initialCapital !== undefined
+      ? data.initialCapital
+      : (isDemo ? 10000 : 0)
   );
   const [returnRate, setReturnRate] = useState(
     data.expectedReturn !== undefined 
@@ -47,17 +52,17 @@ export default function FeeImpact() {
 
   useEffect(() => {
     updateExerciseData('feeImpact', {
-      monthlySavings: monthly, expectedReturn: returnRate, annualFee: mfFee, etfFee, years
+      monthlySavings: monthly, initialCapital: initial, expectedReturn: returnRate, annualFee: mfFee, etfFee, years
     });
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [monthly, returnRate, mfFee, etfFee, years]);
+  }, [monthly, initial, returnRate, mfFee, etfFee, years]);
 
   // Calculations
   const etfRate = returnRate - etfFee;
   const mfRate = returnRate - mfFee;
   
-  const etfFV = fvAnnuity(monthly, etfRate, years, 12);
-  const mfFV = fvAnnuity(monthly, mfRate, years, 12);
+  const etfFV = fvAnnuity(monthly, etfRate, years, 12) + fvLump(initial, etfRate, years);
+  const mfFV = fvAnnuity(monthly, mfRate, years, 12) + fvLump(initial, mfRate, years);
   const lost = etfFV - mfFV;
   const pctLost = etfFV > 0 ? (lost / etfFV) * 100 : 0;
 
@@ -65,8 +70,8 @@ export default function FeeImpact() {
   const chartPts = [];
   const step = Math.max(1, Math.floor(years / 10));
   for (let y = step; y <= years; y += step) {
-    const etfVal = fvAnnuity(monthly, etfRate, y, 12);
-    const mfVal = fvAnnuity(monthly, mfRate, y, 12);
+    const etfVal = fvAnnuity(monthly, etfRate, y, 12) + fvLump(initial, etfRate, y);
+    const mfVal = fvAnnuity(monthly, mfRate, y, 12) + fvLump(initial, mfRate, y);
     chartPts.push({ value1: etfVal, value2: mfVal, label: `${y}y` });
   }
 
@@ -100,6 +105,10 @@ export default function FeeImpact() {
         </p>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '1.5rem', marginBottom: '2rem' }}>
+          <div>
+            <label className="input-label">{isEn ? 'Initial Capital' : 'رأس المال الأولي'}</label>
+            <input type="number" min="0" className="input-field" value={initial === 0 ? '' : initial} onChange={e => setInitial(Number(e.target.value))} />
+          </div>
           <div>
             <label className="input-label">{isEn ? 'Monthly Investment Amount' : 'المبلغ المستثمر شهرياً'}</label>
             <input type="number" min="0" className="input-field" value={monthly === 0 ? '' : monthly} onChange={e => setMonthly(Number(e.target.value))} />

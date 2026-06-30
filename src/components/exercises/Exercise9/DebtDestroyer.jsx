@@ -5,6 +5,7 @@ import { useFinanceData, isDemoUser } from '../../../context/FinanceContext';
 import { formatCurrency, formatNum } from '../../../utils/financeMath';
 import { Flame, Plus, Trash2, TrendingDown, Target, Save, CheckCircle, ArrowRight, ArrowLeft } from 'lucide-react';
 import { useToast } from '../../../context/ToastContext';
+import FinancialNumberInput from '../../ui/FinancialNumberInput';
 
 export default function DebtDestroyer() {
   const navigate = useNavigate();
@@ -18,19 +19,11 @@ export default function DebtDestroyer() {
   const isDemo = isDemoUser(settings.firstName);
   
   // Load debts from context if they exist, else initialize
-  const existingDebts = financialData?.debtDestroyer?.debts;
-  const defaultDebts = isDemo ? [
-    { id: 1, name: isEn ? 'Credit Card A' : 'بطاقة ائتمان', balance: 1500, rate: 18, minPayment: 50 },
-    { id: 2, name: isEn ? 'Car Loan' : 'قرض سيارة', balance: 8000, rate: 5, minPayment: 200 }
-  ] : [];
+  const existingDebts = financialData?.debtDestroyer?.debts || [];
+  const [debts, setDebts] = useState(existingDebts);
   
-  const [debts, setDebts] = useState(existingDebts !== undefined ? existingDebts : defaultDebts);
-  
-  const defaultExtraPayment = isDemo ? 100 : 0;
   const [extraPayment, setExtraPayment] = useState(
-    financialData?.debtDestroyer?.extraPayment !== undefined 
-      ? financialData.debtDestroyer.extraPayment 
-      : defaultExtraPayment
+    financialData?.debtDestroyer?.extraPayment || 0
   );
 
   const handleAddDebt = () => {
@@ -77,9 +70,15 @@ export default function DebtDestroyer() {
       for (let i = 0; i < currentDebts.length; i++) {
         let d = currentDebts[i];
         let interest = d.balance * ((d.rate / 100) / 12);
-        totalInterestPaid += interest;
         
         let payment = d.minPayment + extraToApply;
+        
+        // Guard against negative amortization: if interest exceeds payment, debt will grow forever
+        if (interest > 0 && payment <= interest) {
+          return { months: -1, interest: -1 };
+        }
+
+        totalInterestPaid += interest;
         extraToApply = 0; // Consumed by this debt, any leftover will be given back
         
         let totalRequired = d.balance + interest;
@@ -184,15 +183,15 @@ export default function DebtDestroyer() {
                 <div style={{ display: 'flex', gap: '0.5rem' }}>
                   <div style={{ flex: 1 }}>
                     <label style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{isEn ? 'Balance' : 'المتبقي'}</label>
-                    <input type="number" className="input-field" value={d.balance || ''} onChange={(e) => handleUpdate(d.id, 'balance', e.target.value)} style={{ padding: '0.5rem', color: 'var(--danger)', fontWeight: 'bold' }} />
+                    <FinancialNumberInput min="0" className="input-field" value={d.balance || ''} onChange={(e) => handleUpdate(d.id, 'balance', e.target.value)} style={{ padding: '0.5rem', color: 'var(--danger)', fontWeight: 'bold' }} />
                   </div>
                   <div style={{ flex: 1 }}>
                     <label style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{isEn ? 'Rate %' : 'الفائدة %'}</label>
-                    <input type="number" className="input-field" value={d.rate || ''} onChange={(e) => handleUpdate(d.id, 'rate', e.target.value)} style={{ padding: '0.5rem' }} />
+                    <FinancialNumberInput min="0" max="100" className="input-field" value={d.rate || ''} onChange={(e) => handleUpdate(d.id, 'rate', e.target.value)} style={{ padding: '0.5rem' }} />
                   </div>
                   <div style={{ flex: 1 }}>
                     <label style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{isEn ? 'Min Pmt' : 'القسط الأدنى'}</label>
-                    <input type="number" className="input-field" value={d.minPayment || ''} onChange={(e) => handleUpdate(d.id, 'minPayment', e.target.value)} style={{ padding: '0.5rem' }} />
+                    <FinancialNumberInput min="0" className="input-field" value={d.minPayment || ''} onChange={(e) => handleUpdate(d.id, 'minPayment', e.target.value)} style={{ padding: '0.5rem' }} />
                   </div>
                 </div>
               </div>
@@ -216,8 +215,8 @@ export default function DebtDestroyer() {
             </p>
             <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
               <span style={{ fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--save)' }}>+</span>
-              <input 
-                type="number" 
+              <FinancialNumberInput 
+                min="0"
                 className="input-field" 
                 value={extraPayment || ''} 
                 onChange={(e) => setExtraPayment(e.target.value)} 
@@ -233,7 +232,11 @@ export default function DebtDestroyer() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginTop: '1rem' }}>
                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem' }}>
                  <span>{isEn ? 'Total Interest Paid' : 'إجمالي الفوائد المدفوعة'}</span>
-                 <span style={{ color: 'var(--danger)', fontWeight: 'bold' }}>{formatCurrency(payoff.interest, currency)}</span>
+                 <span style={{ color: 'var(--danger)', fontWeight: 'bold' }}>
+                   {payoff.interest === -1 
+                     ? (isEn ? "Not calculable - current payment doesn't cover interest" : "غير قابل للحساب - الدفعة الحالية لا تغطي الفوائد")
+                     : formatCurrency(payoff.interest, currency)}
+                 </span>
                </div>
                {payoff.months !== -1 && (
                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem' }}>
@@ -250,9 +253,13 @@ export default function DebtDestroyer() {
                   <CheckCircle size={16} color="var(--danger)" /> {sortedDebts[0].name || (isEn ? 'Unnamed Debt' : 'دين غير مسمى')}
                 </div>
                 <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: '0.5rem', lineHeight: 1.5 }}>
-                  {isEn 
-                    ? `Pay the minimum on everything else. Attack "${sortedDebts[0].name}" with ${formatCurrency(sortedDebts[0].minPayment + Number(extraPayment), currency)}/mo until it's gone!` 
-                    : `ادفع الحد الأدنى للبقية. سدد "${sortedDebts[0].name}" بقيمة ${formatCurrency(sortedDebts[0].minPayment + Number(extraPayment), currency)} شهرياً حتى يختفي تماماً!`}
+                  {payoff.months === -1
+                    ? (isEn 
+                        ? "This debt will not be paid off at current payment levels - increase the monthly payment" 
+                        : "هذا الدين لن يُسدد بمستويات الدفع الحالية - الرجاء زيادة الدفعة الشهرية")
+                    : (isEn 
+                        ? `Pay the minimum on everything else. Attack "${sortedDebts[0].name}" with ${formatCurrency(sortedDebts[0].minPayment + Number(extraPayment), currency)}/mo until it's gone!` 
+                        : `ادفع الحد الأدنى للبقية. سدد "${sortedDebts[0].name}" بقيمة ${formatCurrency(sortedDebts[0].minPayment + Number(extraPayment), currency)} شهرياً حتى يختفي تماماً!`)}
                 </p>
               </div>
             )}

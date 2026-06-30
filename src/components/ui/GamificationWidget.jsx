@@ -2,6 +2,7 @@ import React from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useFinanceData } from '../../context/FinanceContext';
 import { Trophy, Star, Target, ShieldCheck, Zap, Globe, Hourglass, Landmark, ShieldAlert, Lock } from 'lucide-react';
+import { formatCurrency } from '../../utils/financeMath';
 
 export default function GamificationWidget() {
   const { lang } = useLanguage();
@@ -28,6 +29,7 @@ export default function GamificationWidget() {
       id: 'budget',
       unlocked: mIncome > 0 && mExpenses > 0,
       xp: 300,
+      value: formatCurrency(mIncome + mExpenses, settings.currencySymbol),
       icon: <Zap size={22} />,
       title: isEn ? "Budget Builder" : "الميزانية",
       desc: isEn ? "Log monthly income & expenses" : "تسجيل الدخل والمصروفات الشهرية",
@@ -37,6 +39,7 @@ export default function GamificationWidget() {
       id: 'wealth',
       unlocked: baseAssets > 0,
       xp: 300,
+      value: formatCurrency(baseAssets, settings.currencySymbol),
       icon: <ShieldCheck size={22} />,
       title: isEn ? "Wealth Tracker" : "متتبع الثروة",
       desc: isEn ? "Populate your assets & net worth" : "إدخال الأصول وصافي الثروة",
@@ -46,6 +49,7 @@ export default function GamificationWidget() {
       id: 'debt',
       unlocked: totalLiab === 0 && baseAssets > 0,
       xp: 400,
+      value: formatCurrency(totalLiab, settings.currencySymbol),
       icon: <Star size={22} />,
       title: isEn ? "Debt Conqueror" : "هازم الديون",
       desc: isEn ? "Maintain zero financial liabilities" : "الخلو التام من الديون والالتزامات",
@@ -55,6 +59,7 @@ export default function GamificationWidget() {
       id: 'investor',
       unlocked: (Number(assets.stocks) > 0 || Number(assets.mutual_funds) > 0 || Number(assets.real_estate) > 0 || Number(assets.other_assets) > 0),
       xp: 300,
+      value: formatCurrency(Number(assets.stocks || 0) + Number(assets.mutual_funds || 0) + Number(assets.real_estate || 0) + Number(assets.other_assets || 0), settings.currencySymbol),
       icon: <Landmark size={22} />,
       title: isEn ? "Smart Investor" : "المستثمر الذكي",
       desc: isEn ? "Diversify assets in investment channels" : "تنويع الأصول في قنوات الاستثمار",
@@ -64,6 +69,7 @@ export default function GamificationWidget() {
       id: 'traveler',
       unlocked: localStorage.getItem('hayat_simulated') === 'true',
       xp: 200,
+      value: isEn ? 'Simulated' : 'تمت المحاكاة',
       icon: <Hourglass size={22} />,
       title: isEn ? "Time Traveler" : "مسافر عبر الزمن",
       desc: isEn ? "Run a simulation in the Smart What-If Lab" : "تشغيل محاكاة في مختبر القرارات",
@@ -73,6 +79,7 @@ export default function GamificationWidget() {
       id: 'guardian',
       unlocked: (Number(bs.life_ins_payout) > 0 || Number(settings.lifeInsurance) > 0),
       xp: 200,
+      value: formatCurrency(Number(bs.life_ins_payout || settings.lifeInsurance || 0), settings.currencySymbol),
       icon: <Globe size={22} />,
       title: isEn ? "Security Guardian" : "حارس الأمان المالي",
       desc: isEn ? "Verify and log insurance coverage" : "تسجيل مبالغ التغطية التأمينية",
@@ -244,6 +251,11 @@ export default function GamificationWidget() {
                   {badge.unlocked && (
                     <div style={{ fontSize: '0.65rem', fontWeight: 'bold', color: 'var(--accent-gold)', marginTop: '0.2rem' }}>
                       +{badge.xp} XP
+                    </div>
+                  )}
+                  {badge.value && badge.unlocked && (
+                    <div style={{ marginTop: '0.4rem', padding: '0.2rem 0.5rem', background: 'rgba(255,255,255,0.05)', borderRadius: '4px', fontSize: '0.75rem', color: 'var(--text-primary)', fontWeight: 'bold' }}>
+                      {badge.value}
                     </div>
                   )}
                 </div>

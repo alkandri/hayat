@@ -3,6 +3,7 @@
 import React from 'react';
 import { useStockStore, useT } from '../store/useStockStore';
 import { isProbabilityValid, SCENARIO_KEYS, type ScenarioKey } from '../lib/calculator';
+import FinancialNumberInput from '../../../components/ui/FinancialNumberInput';
 import { GlassPanel } from './ui/GlassPanel';
 
 type Field = 'growthY1Y5' | 'growthY6Y10' | 'requiredReturn' | 'exitMultiple' | 'probability';
@@ -93,11 +94,20 @@ export const AssumptionsEditor: React.FC = () => {
                   style={{ background: 'var(--bg-panel)', padding: '0.5rem' }}
                 >
                   <div className="relative">
-                    <input
-                      type="number"
+                    <FinancialNumberInput
                       className="input-field input-field-sm fin text-center"
                       dir="ltr"
                       value={assumptions[scenario][row.field]}
+                      min={
+                        row.field === 'exitMultiple' ? "1" :
+                        (row.field === 'growthY1Y5' || row.field === 'growthY6Y10') ? "-20" :
+                        "0"
+                      }
+                      max={
+                        row.field === 'exitMultiple' ? "50" :
+                        (row.field === 'growthY1Y5' || row.field === 'growthY6Y10') ? "40" :
+                        "100"
+                      }
                       step={row.field === 'exitMultiple' ? 1 : 0.5}
                       onChange={(e) =>
                         setAssumption(scenario, row.field, Number(e.target.value))

@@ -134,7 +134,8 @@ export default function EducationPlanner() {
           {state.children.map((child, index) => {
             const finalValue = calculateFV(child.monthlySavings, child.expectedReturn, child.yearsToCollege);
             const isGoalReached = finalValue >= child.goalCost;
-            const percentAchieved = child.goalCost > 0 ? Math.min(100, (finalValue / child.goalCost) * 100) : 100;
+            const actualPercent = child.goalCost > 0 ? (finalValue / child.goalCost) * 100 : 100;
+            const visualPercent = Math.min(100, actualPercent);
             const requiredMonthly = calculateRequiredMonthly(child.goalCost, child.expectedReturn, child.yearsToCollege);
             const gapAmount = child.goalCost - finalValue; // The GAP
 
@@ -196,11 +197,11 @@ export default function EducationPlanner() {
                     <div style={{ position: 'relative', width: '180px', height: '180px', marginBottom: '1.5rem' }}>
                       <svg viewBox="0 0 36 36" style={{ width: '100%', height: '100%', transform: 'rotate(-90deg)' }}>
                         <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth="3" />
-                        <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke={isGoalReached ? 'var(--accent-green)' : 'var(--accent-blue)'} strokeWidth="3" strokeDasharray={`${percentAchieved}, 100`} style={{ transition: 'stroke-dasharray 1s ease-in-out' }} />
+                        <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke={isGoalReached ? 'var(--accent-green)' : 'var(--accent-blue)'} strokeWidth="3" strokeDasharray={`${visualPercent}, 100`} style={{ transition: 'stroke-dasharray 1s ease-in-out' }} />
                       </svg>
                       <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', textAlign: 'center', width: '100%' }}>
                         <div style={{ fontSize: '2rem', fontWeight: 'bold', color: isGoalReached ? 'var(--accent-green)' : 'var(--text-primary)', marginBottom: '0.2rem' }}>
-                          {percentAchieved.toFixed(0)}%
+                          {actualPercent.toFixed(0)}%
                         </div>
                       </div>
                     </div>
@@ -225,9 +226,14 @@ export default function EducationPlanner() {
                            </div>
                          </div>
                        ) : (
-                         <div style={{ color: 'var(--accent-green)', fontSize: '0.9rem', background: 'rgba(16, 185, 129, 0.05)', padding: '1rem', borderRadius: '8px' }}>
-                           <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.2rem' }}><CheckCircle2 size={16} /> <strong>{isEn ? 'Secured!' : 'مُؤمّن بالكامل!'}</strong></span>
-                           {isEn ? 'Savings exceed the goal.' : 'خطة طفلك الجامعية ممتازة ومغطاة.'}
+                         <div style={{ color: 'var(--accent-green)', fontSize: '0.9rem', background: 'rgba(16, 185, 129, 0.05)', padding: '1rem', borderRadius: '8px', border: '1px solid rgba(16, 185, 129, 0.3)' }}>
+                           <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}><CheckCircle2 size={18} /> <strong style={{ fontSize: '1.1rem' }}>{isEn ? 'Secured!' : 'مُؤمّن بالكامل!'}</strong></span>
+                           <div style={{ fontSize: '1.4rem', color: 'var(--accent-green)', fontWeight: 'bold', marginBottom: '0.5rem', fontFamily: 'var(--font-mono)' }}>
+                             +{formatCurrency(Math.abs(gapAmount))} {settings?.currency||'د.ك'}
+                           </div>
+                           <div style={{ fontSize: '0.85rem' }}>
+                             {isEn ? 'Surplus projected above your goal. Excellent planning!' : 'فائض متوقع فوق هدفك الأساسي. خطة طفلك الجامعية ممتازة ومغطاة!'}
+                           </div>
                          </div>
                        )}
                     </div>

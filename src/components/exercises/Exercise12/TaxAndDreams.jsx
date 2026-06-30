@@ -143,10 +143,11 @@ export default function TaxAndDreams() {
                     border: '1px solid rgba(255, 255, 255, 0.05)'
                   }}>
                     <div style={{ 
-                      width: '100%', 
+                      width: fvNoTax > 0 ? '100%' : '0%', 
                       height: '100%', 
                       background: 'linear-gradient(90deg, var(--accent-green), #059669)',
-                      borderRadius: '20px'
+                      borderRadius: '20px',
+                      transition: 'width 0.5s ease-in-out'
                     }}></div>
                   </div>
                 </div>
@@ -165,10 +166,11 @@ export default function TaxAndDreams() {
                     border: '1px solid rgba(255, 255, 255, 0.05)'
                   }}>
                     <div style={{ 
-                      width: `${(fvWithTax/fvNoTax)*100}%`, 
+                      width: fvNoTax > 0 ? `${(fvWithTax/fvNoTax)*100}%` : '0%', 
                       height: '100%', 
                       background: 'linear-gradient(90deg, var(--accent-blue), #2563eb)',
-                      borderRadius: '20px'
+                      borderRadius: '20px',
+                      transition: 'width 0.5s ease-in-out'
                     }}></div>
                   </div>
                 </div>

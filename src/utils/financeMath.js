@@ -65,7 +65,7 @@ export function formatPct(n, decimals = 1) {
   return `\u200E${new Intl.NumberFormat('en-US', { numberingSystem: 'latn', style: 'decimal', maximumFractionDigits: decimals }).format(n)}${pctSym}`;
 }
 
-export function formatCurrency(n, curSymbol = '') {
+export function formatCurrency(n, curSymbol = '', exact = false) {
   if (isPrivacyMode || window.financeAppPrivacyMode) {
     return curSymbol ? `***** ${curSymbol}` : `*****`;
   }
@@ -79,10 +79,10 @@ export function formatCurrency(n, curSymbol = '') {
   let formattedValue;
   let suffix = '';
 
-  if (abs >= 1000000000) {
+  if (!exact && abs >= 1000000000) {
     formattedValue = formatter.format(abs / 1000000000);
     suffix = isAr ? ' مليار' : 'B';
-  } else if (abs >= 1000000) {
+  } else if (!exact && abs >= 1000000) {
     formattedValue = formatter.format(abs / 1000000);
     suffix = isAr ? ' مليون' : 'M';
   } else {
@@ -93,4 +93,9 @@ export function formatCurrency(n, curSymbol = '') {
   const finalSymbol = curSymbol ? ` ${curSymbol}` : '';
   const coreStr = `${formattedValue}${suffix}${finalSymbol}`.trim();
   return n < 0 ? `(${coreStr})` : coreStr;
+}
+
+export function getSavingsRate(income, expenses) {
+  if (!income || income <= 0) return 0;
+  return ((income - expenses) / income) * 100;
 }

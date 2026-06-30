@@ -19,8 +19,8 @@ export default function MakeMoney() {
   const settings = financialData?.settings || {};
   const isDemo = isDemoUser(settings.firstName);
   const currency = settings.currencySymbol || '';
-  const currentAge = settings.age !== undefined && settings.age !== null ? settings.age : (isDemo ? 30 : 0);
-  const retireAge = settings.retirementAge !== undefined && settings.retirementAge !== null ? settings.retirementAge : (isDemo ? 60 : 0);
+  const userAge = settings.age ? Number(settings.age) : (isDemo ? 30 : 0);
+  const retireAge = settings.retirementAge ? Number(settings.retirementAge) : (isDemo ? 60 : 0);
   const defReturn = settings.investReturn !== undefined && settings.investReturn !== null ? settings.investReturn : (isDemo ? 9.5 : 0);
 
   const expSt = financialData?.incomeStatement?.expenses || {};
@@ -37,26 +37,33 @@ export default function MakeMoney() {
   const mSavings = mIncome - mExp;
 
   // TVM STATES
-  const [t1Args, setT1Args] = useState({ daily: 0, rate: isDemo ? 9.5 : 0, years: isDemo ? 40 : 0, couple: 1 });
-  const [t2Args, setT2Args] = useState({ item: '', cost: 0, rate: isDemo ? 9 : 0, years: isDemo ? 7 : 0 });
-  const [t3Args, setT3Args] = useState({ rate: isDemo ? 9.5 : 0, amount: 0 });
-  const [t6Args, setT6Args] = useState({ rent: 0, rate: isDemo ? 8 : 0, years: isDemo ? 30 : 0 });
+  const [t1Args, setT1Args] = useState({ daily: 0, rate: defReturn > 0 ? defReturn : 9.5, years: (retireAge > userAge) ? (retireAge - userAge) : 40, couple: 1 });
+  const [t2Args, setT2Args] = useState({ item: '', cost: 0, rate: defReturn > 0 ? defReturn : 9, years: 7 });
+  const [t3Args, setT3Args] = useState({ rate: defReturn > 0 ? defReturn : 9.5, amount: 0 });
+  const [t6Args, setT6Args] = useState({ rent: 0, rate: defReturn > 0 ? defReturn : 8, years: 30 });
 
   // COMPOUND STATES
-  const [ciArgs, setCiArgs] = useState({ principal: 0, monthly: isDemo ? Math.max(0, mSavings) : 0, rate: defReturn, years: isDemo ? Math.max(10, retireAge - currentAge) : 0, freq: 12, tax: 0, reinvest: true });
+  const [ciArgs, setCiArgs] = useState({ principal: 0, monthly: isDemo ? Math.max(0, mSavings) : 0, rate: defReturn, years: Math.max(10, retireAge - userAge), freq: 12, tax: 0, reinvest: true });
   const [scenarioA, setScenarioA] = useState(null);
   const [excelTip, setExcelTip] = useState(null);
 
   // FEES STATES
-  const [feeArgs, setFeeArgs] = useState({ monthly: 0, rate: isDemo ? 9.5 : 0, mf: isDemo ? 2.5 : 0, etf: isDemo ? 0.09 : 0, years: isDemo ? 30 : 0 });
+  const [feeArgs, setFeeArgs] = useState({ monthly: 0, principal: 0, rate: isDemo ? 9.5 : 0, mf: isDemo ? 2.5 : 0, etf: isDemo ? 0.09 : 0, years: isDemo ? 30 : 0 });
 
   // MORTGAGE STATES
   const [mArgs, setMArgs] = useState({ price: isDemo ? "400000" : "0", down: isDemo ? "100000" : "0", rate: isDemo ? "5.0" : "0", term: "30", varRate: isDemo ? "8.0" : "0", income: isDemo ? String(mIncome*12) : "0" });
 
   // RETIREMENT STATES
-  const [rArgs, setRArgs] = useState({ monthlyNeed: 0, rate: defReturn, years: isDemo ? Math.max(10, retireAge - currentAge) : 0, tax: 0, current: 0, monthlySavings: isDemo ? Math.max(0, mSavings) : 0, inflation: isDemo ? 3 : 0 });
+  const [rArgs, setRArgs] = useState({ monthlyNeed: 0, rate: defReturn, years: Math.max(10, retireAge - userAge), tax: 0, current: 0, monthlySavings: isDemo ? Math.max(0, mSavings) : 0, inflation: isDemo ? 3 : 0 });
 
   // PORTFOLIO STATES
+  
+  // SYNC DOWNSTREAM CALCULATORS WITH CI ARGS (Top Sliders)
+  useEffect(() => {
+    setFeeArgs(prev => ({ ...prev, monthly: ciArgs.monthly, years: ciArgs.years, rate: ciArgs.rate }));
+    setRArgs(prev => ({ ...prev, monthlySavings: ciArgs.monthly, years: ciArgs.years, rate: ciArgs.rate }));
+  }, [ciArgs.monthly, ciArgs.years, ciArgs.rate]);
+
   // HELPERS
   const fvAnnuity = (pmt, rAnnual, years, freq) => {
     if (years <= 0 || freq <= 0) return 0;
@@ -476,7 +483,7 @@ export default function MakeMoney() {
                  <div style={{ fontSize: '0.85rem', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
                    {isEn ? 'Your Portfolio Value' : 'قيمة محفظتك النهائية (حسب اختيارك)'}
                  </div>
-                 <div style={{ fontFamily: 'var(--font-display)', fontSize: '2.5rem', fontWeight: 'bold', color: 'var(--accent-make)', whiteSpace: 'nowrap' }}>{formatCurrency(rawFV, currency)}</div>
+                 <div style={{ fontFamily: 'var(--font-display)', fontSize: '2.5rem', fontWeight: 'bold', color: 'var(--accent-make)', wordWrap: 'break-word', overflowWrap: 'break-word' }}>{formatCurrency(rawFV, currency)}</div>
                  
                  {/* 3. Inflation Factor */}
                  <div style={{
@@ -635,8 +642,8 @@ export default function MakeMoney() {
 
   // --- FEES RENDER ---
   const renderFees = () => {
-    const fvETF = fvAnnuity(feeArgs.monthly, feeArgs.rate - feeArgs.etf, feeArgs.years, 12);
-    const fvMF = fvAnnuity(feeArgs.monthly, feeArgs.rate - feeArgs.mf, feeArgs.years, 12);
+    const fvETF = fvAnnuity(feeArgs.monthly, feeArgs.rate - feeArgs.etf, feeArgs.years, 12) + fvLump(feeArgs.principal || 0, feeArgs.rate - feeArgs.etf, feeArgs.years);
+    const fvMF = fvAnnuity(feeArgs.monthly, feeArgs.rate - feeArgs.mf, feeArgs.years, 12) + fvLump(feeArgs.principal || 0, feeArgs.rate - feeArgs.mf, feeArgs.years);
     const lost = fvETF - fvMF;
     const pctLost = fvETF > 0 ? (lost / fvETF) * 100 : 0;
 
@@ -650,6 +657,7 @@ export default function MakeMoney() {
 
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: '2rem' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+            <div><label style={{ fontSize:'0.8rem', color:'var(--text-secondary)' }}>{isEn ? 'Initial Principal' : 'رأس المال الأولي'}</label><input type="number" min="0" value={feeArgs.principal === 0 ? '' : feeArgs.principal} onChange={e=>setFeeArgs({...feeArgs, principal: Number(e.target.value)})} style={{ width:'100%', padding:'0.5rem', background:'var(--bg-input)', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: '8px' }} placeholder="10000" /></div>
             <div><label style={{ fontSize:'0.8rem', color:'var(--text-secondary)' }}>{isEn ? 'Monthly Investment' : 'الاستثمار الشهري'}</label><input type="number" min="0" value={feeArgs.monthly === 0 ? '' : feeArgs.monthly} onChange={e=>setFeeArgs({...feeArgs, monthly: Number(e.target.value)})} style={{ width:'100%', padding:'0.5rem', background:'var(--bg-input)', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: '8px' }} placeholder="300" /></div>
             <div><label style={{ fontSize:'0.8rem', color:'var(--text-secondary)' }}>{isEn ? 'Gross Return (%)' : 'العائد الكلي قبل الخصم'}</label><input type="number" min="0" value={feeArgs.rate === 0 ? '' : feeArgs.rate} onChange={e=>setFeeArgs({...feeArgs, rate: Number(e.target.value)})} style={{ width:'100%', padding:'0.5rem', background:'var(--bg-input)', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: '8px' }} placeholder="9.5" /></div>
             <div><label style={{ fontSize:'0.8rem', color:'var(--text-secondary)' }}>{isEn ? 'Mutual Fund Fee (%)' : 'رسوم الصندوق التقليدي (%)'}</label><input type="number" min="0" value={feeArgs.mf === 0 ? '' : feeArgs.mf} onChange={e=>setFeeArgs({...feeArgs, mf: Number(e.target.value)})} style={{ width:'100%', padding:'0.5rem', background:'var(--bg-input)', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: '8px' }} placeholder="2.5" /></div>
@@ -668,7 +676,7 @@ export default function MakeMoney() {
             </div>
             <div style={{ marginTop: '2rem' }}>
               <div style={{ fontSize: '0.85rem', color: 'var(--danger)', textTransform: 'uppercase', fontWeight: 'bold' }}><span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><BadgeDollarSign size={18} /> {isEn ? 'Amount Destroyed by Fees' : 'الثروة التي دمرتها واختطفتها الرسوم'}</span></div>
-              <div style={{ fontFamily: 'var(--font-display)', fontSize: '2.5rem', fontWeight: 'bold', color: 'var(--danger)', whiteSpace: 'nowrap' }}>{formatCurrency(lost, currency)}</div>
+              <div style={{ fontFamily: 'var(--font-display)', fontSize: '2.5rem', fontWeight: 'bold', color: 'var(--danger)', wordWrap: 'break-word', overflowWrap: 'break-word' }}>{formatCurrency(lost, currency)}</div>
               <div style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginTop: '0.5rem' }}>{isEn ? `You lost ${formatPct(pctLost)} of your potential wealth to management fees.` : `لقد قمت بإهداء ${formatPct(pctLost)} من ثروتك المستقبلية لمدير الصندوق ليفرح بها.`}</div>
             </div>
           </div>
@@ -703,6 +711,13 @@ export default function MakeMoney() {
              <div><label style={{ fontSize:'0.8rem', color:'var(--text-muted)' }}>{isEn ? 'Down Payment' : 'الدفعة المقدمة'}</label><input type="number" min="0" value={mArgs.down === 0 ? '' : mArgs.down} onChange={e=>setMArgs({...mArgs, down: Number(e.target.value)})} style={{ width:'100%', padding:'0.5rem', background:'var(--bg-input)', border:'1px solid var(--border)', borderRadius:'var(--radius-sm)', color: 'var(--text-primary)' }} placeholder="100000" /></div>
              <div><label style={{ fontSize:'0.8rem', color:'var(--text-muted)' }}>{isEn ? 'Fixed Rate (%)' : 'الفائدة الثابتة (%)'}</label><input type="number" min="0" value={mArgs.rate === 0 ? '' : mArgs.rate} onChange={e=>setMArgs({...mArgs, rate: Number(e.target.value)})} style={{ width:'100%', padding:'0.5rem', background:'var(--bg-input)', border:'1px solid var(--border)', borderRadius:'var(--radius-sm)', color: 'var(--text-primary)' }} placeholder="5.0" /></div>
              <div><label style={{ fontSize:'0.8rem', color:'var(--text-muted)' }}>{isEn ? 'Variable Rate Worst-Case (%)' : 'أسوأ سيناريو للفائدة المتغيرة (%)'}</label><input type="number" min="0" value={mArgs.varRate === 0 ? '' : mArgs.varRate} onChange={e=>setMArgs({...mArgs, varRate: Number(e.target.value)})} style={{ width:'100%', padding:'0.5rem', background:'var(--bg-input)', border:'1px solid var(--border)', borderRadius:'var(--radius-sm)', color: 'var(--text-primary)' }} placeholder="8.0" /></div>
+             <div>
+               <label style={{ fontSize:'0.8rem', color:'var(--text-muted)' }}>{isEn ? 'Loan Term (Years)' : 'مدة القرض (سنوات)'}: {mArgs.term}</label>
+               <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                 <input type="range" min="1" max="40" value={mArgs.term} onChange={e=>setMArgs({...mArgs, term: Number(e.target.value)})} style={{ flex: 1 }}/>
+                 <input type="number" min="1" max="40" value={mArgs.term} onChange={e=>setMArgs({...mArgs, term: Number(e.target.value)})} style={{ width:'70px', padding:'0.4rem', background:'var(--bg-input)', border:'1px solid var(--border)', borderRadius:'var(--radius-sm)', color: 'var(--text-primary)' }}/>
+               </div>
+             </div>
           </div>
           
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
@@ -736,7 +751,7 @@ export default function MakeMoney() {
     const deficitToCover = Math.max(0, nestEgg - projectedSavings);
     const extraPmt = n <= 0 ? 0 : (rPer === 0 ? deficitToCover / n : deficitToCover * rPer / (Math.pow(1 + rPer, n) - 1));
 
-    const riskyPct = Math.max(0, 110 - currentAge);
+    const riskyPct = Math.max(0, 110 - userAge);
     const safePct = 100 - riskyPct;
 
     return (
@@ -761,10 +776,10 @@ export default function MakeMoney() {
                     <span style={{ display: 'flex', alignItems: 'center', gap: '4px', justifyContent: 'center' }}>{isEn ? 'Nest Egg Needed (300× Rule)' : 'الثروة المستهدفة للتقاعد (قاعدة الـ 300)'} <Info size={14} /></span>
                     <div className="tooltip-text">{isEn ? 'Multiply your monthly retirement expenses by 300. This is the estimated total capital you need to retire safely.' : 'اضرب مصروفك الشهري الذي ترغب به في التقاعد بـ 300 لتحصل على رأس المال التقريبي الكافي لتعيش على عوائده.'}</div>
                   </div>
-                  <div style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', fontWeight: 'bold', color: 'var(--text-primary)' }}>{formatCurrency(nestEgg, currency)}</div>
+                  <div style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', fontWeight: 'bold', color: 'var(--text-primary)' }}>{formatCurrency(nestEgg, currency, true)}</div>
                   
                   <div style={{ display: 'flex', justifyContent: 'space-around', marginTop: '1rem', fontSize: '0.85rem' }}>
-                    <div><div style={{ color: 'var(--text-secondary)' }}>{isEn?'Projected Savings':'ثروتك المتوقعة'}</div><div style={{ color: 'var(--accent-make)', fontWeight: 'bold' }}>{formatCurrency(projectedSavings, '')}</div></div>
+                    <div><div style={{ color: 'var(--text-secondary)' }}>{isEn?'Projected Savings':'ثروتك المتوقعة'}</div><div style={{ color: 'var(--accent-make)', fontWeight: 'bold' }}>{formatCurrency(projectedSavings, '', true)}</div></div>
                   </div>
                </div>
 
@@ -801,7 +816,7 @@ export default function MakeMoney() {
                 <div style={{ fontSize: '2.5rem', fontFamily: 'var(--font-display)', fontWeight: 'bold', color: 'var(--accent-protect)' }}>{formatPct(safePct)}</div>
              </div>
            </div>
-           <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginTop: '0.75rem' }}>{isEn ? `Based on your age (${currentAge}), you should keep ${riskyPct}% in market investments and ${safePct}% in safe havens.` : `بناءً على عمرك (${currentAge})، يجب إبقاء ${riskyPct}% مشتغلة في الأسواق و${safePct}% في الملاذات الآمنة.`}</div>
+           <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginTop: '0.75rem' }}>{isEn ? `Based on your age (${userAge}), you should keep ${riskyPct}% in market investments and ${safePct}% in safe havens.` : `بناءً على عمرك (${userAge})، يجب إبقاء ${riskyPct}% مشتغلة في الأسواق و${safePct}% في الملاذات الآمنة.`}</div>
         </div>
       </div>
     );

@@ -5,6 +5,7 @@ import React, { useCallback, useRef, useState } from "react";
 import { ASSET_TYPES } from "../data/seed";
 import { fetchQuote } from "../services/quoteService";
 import { makeT } from "../utils/i18n";
+import FinancialNumberInput from "../../../components/ui/FinancialNumberInput";
 
 const EMPTY = {
   portfolioId: "", assetType: "Equity", ticker: "", assetName: "", side: "BUY",
@@ -157,11 +158,11 @@ export default function TransactionForm({ portfolios, onAdd, lang = "en" }) {
         </div>
         <div>
           <label className={LabelClass}>{t("quantity")}</label>
-          <input type="number" step="any" value={form.quantity} onChange={(e) => set("quantity", e.target.value)} className={`${field} ${errClass("quantity")}`} />
+          <FinancialNumberInput min="0" step="any" value={form.quantity} onChange={(e) => set("quantity", e.target.value)} className={`${field} ${errClass("quantity")}`} />
         </div>
         <div>
           <label className={LabelClass}>{t("price")}</label>
-          <input type="number" step="any" value={form.purchasePrice} onChange={(e) => set("purchasePrice", e.target.value)} className={`${field} ${errClass("purchasePrice")}`} />
+          <FinancialNumberInput min="0" step="any" value={form.purchasePrice} onChange={(e) => set("purchasePrice", e.target.value)} className={`${field} ${errClass("purchasePrice")}`} />
         </div>
         <div>
           <label className={LabelClass}>{t("currency")}</label>
@@ -169,11 +170,11 @@ export default function TransactionForm({ portfolios, onAdd, lang = "en" }) {
         </div>
         <div>
           <label className={LabelClass}>{t("fxToBase")}</label>
-          <input type="number" step="any" value={form.fxRate} onChange={(e) => set("fxRate", e.target.value)} className={`${field} ${errClass("fxRate")}`} />
+          <FinancialNumberInput min="0" step="any" value={form.fxRate} onChange={(e) => set("fxRate", e.target.value)} className={`${field} ${errClass("fxRate")}`} />
         </div>
         <div>
           <label className={LabelClass}>{t("fees")}</label>
-          <input type="number" step="any" value={form.fees} onChange={(e) => set("fees", e.target.value)} className={`${field} border-slate-200`} />
+          <FinancialNumberInput min="0" step="any" value={form.fees} onChange={(e) => set("fees", e.target.value)} className={`${field} border-slate-200`} />
         </div>
       </div>
       <div className="mt-4 flex justify-end">

@@ -199,7 +199,7 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
       }
     } else {
       if (email.trim() !== '1234') {
-        newErrors.email = isEn ? 'Incorrect Password. Use "1234"' : 'كلمة المرور غير صحيحة. استخدم "1234"';
+        newErrors.email = isEn ? 'Incorrect password. Try again or review the demo account instructions.' : 'كلمة المرور غير صحيحة. حاول مرة أخرى أو راجع تعليمات الحساب التجريبي.';
         hasError = true;
       }
     }

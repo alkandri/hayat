@@ -4,7 +4,7 @@ import { useFinanceData } from '../../context/FinanceContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useToast } from '../../context/ToastContext';
 import { useAuth } from '../../context/AuthContext';
-import { formatCurrency, formatPct, formatNum } from '../../utils/financeMath';
+import { formatCurrency, formatPct, formatNum, getSavingsRate } from '../../utils/financeMath';
 import AnimatedCounter from '../ui/AnimatedCounter';
 import { 
   Lock, Brain, Printer, PlusCircle, Scale, FlaskConical, Bot, Sparkles, 
@@ -89,7 +89,7 @@ export default function Dashboard() {
   const mExpenses = Math.max(0, baseExpenses + customExpSum - taxSum);
 
   const mSavings = mIncome - mExpenses;
-  const savRate = mIncome > 0 ? (mSavings / mIncome) * 100 : null;
+  const savRate = rawIncome > 0 ? getSavingsRate(rawIncome, baseExpenses + customExpSum) : null;
 
   // Balance Sheet logic
   const bs = financialData?.balanceSheet || {};
@@ -97,26 +97,26 @@ export default function Dashboard() {
   const liab = bs.liabilities || {};
   const foreignAssets = bs.foreignAssets || [];
   
-  // Specific expenses (with fallback to Balance Sheet estimates if explicit payments are missing)
-  const lArgs = bs.liabilities || {};
   const customLiabs = bs.customLiabs || [];
   const getCustomSumL = (cat) => customLiabs.filter(c => c.category === cat || (!c.category && cat === 'other')).reduce((s, c) => s + (Number(c.amount)||0), 0);
   
-  const estMortgage = ((Number(lArgs.mortg_bal)||0) + (Number(lArgs.heloc)||0) + getCustomSumL('mortgage')) * 0.006;
-  const estCar = ((Number(lArgs.car_loan)||0) + getCustomSumL('vehicle')) * 0.02;
-  const estCC = ((Number(lArgs.cc1)||0) + (Number(lArgs.cc2)||0) + (Number(lArgs.cc3)||0) + getCustomSumL('credit_cards')) * 0.03;
-  const estOther = ((Number(lArgs.pers_loan)||0) + (Number(lArgs.fam_loans)||0) + (Number(lArgs.tax_owed)||0) + getCustomSumL('other')) * 0.02;
-
-  const mortgagePmt = Number(dExp.mortgage) || estMortgage;
+  const mortgagePmt = Number(dExp.mortgage) || 0;
   const houseExp = ((dExp.rent||0) + mortgagePmt + (dExp.utilities||0) + (dExp.cable||0) + (dExp.homeIns||0) + (dExp.propTax||0) + (dExp.homeMaint||0) + (dExp.furniture||0)) * hhMult + cSum('expHousing');
   
-  const debtExp = (
-    (Number(dExp.carPmt) || estCar) +
-    (Number(dExp.otherLoans) || estOther) +
+  // Use LIVE inputs only for debt
+  const ddDebts = financialData?.debtDestroyer?.debts || [];
+  const ddMinPayments = ddDebts.reduce((sum, d) => sum + (Number(d.minPayment) || 0), 0) * hhMult;
+  
+  const explicitDebtExp = (
+    (Number(dExp.carPmt) || 0) +
+    (Number(dExp.otherLoans) || 0) +
     (Number(dExp.studentLoans) || 0) +
-    (Number(dExp.ccInterest) || estCC) +
+    (Number(dExp.ccInterest) || 0) +
     (Number(dExp.otherDebt) || 0)
-  ) * hhMult + cSum('expCar');
+  ) * hhMult;
+  
+  // Prefer DebtDestroyer minimum payments if active and larger, otherwise use IncomeStatement explicit entries
+  const debtExp = Math.max(explicitDebtExp, ddMinPayments);
   
   const houseRatio = mIncome > 0 ? (houseExp / mIncome) * 100 : null;
   const debtRatio = mIncome > 0 ? (debtExp / mIncome) * 100 : null;
@@ -125,7 +125,10 @@ export default function Dashboard() {
   const totalForeign = foreignAssets.reduce((sum, fa) => sum + ((Number(fa.amount)||0) * (Number(fa.fxRate)||1)), 0) * hhMult;
   const totalAssets = baseAssets + totalForeign;
   
-  const totalLiab = Object.values(liab).reduce((a, b) => a + (Number(b)||0), 0) * hhMult;
+  // LIVE Liabilities: Use Debt Snowball active balances if user provided them, otherwise fallback to static Balance Sheet snapshot
+  const ddTotalLiab = ddDebts.reduce((sum, d) => sum + (Number(d.balance) || 0), 0) * hhMult;
+  const totalLiab = ddDebts.length > 0 ? ddTotalLiab : Object.values(liab).reduce((a, b) => a + (Number(b)||0), 0) * hhMult;
+  
   const netWorth = totalAssets - totalLiab;
   const solvency = totalAssets > 0 ? (netWorth / totalAssets) * 100 : null;
   const dte = netWorth > 0 ? (totalLiab / netWorth) * 100 : null;
@@ -334,7 +337,7 @@ export default function Dashboard() {
             display: 'flex', 
             alignItems: 'center', 
             gap: '0.35rem', 
-            background: 'rgba(230, 157, 0, 0.08)', 
+            background: 'rgba(140, 80, 0, 0.05)', 
             border: '1px solid var(--accent-gold)', 
             color: 'var(--accent-gold)', 
             borderRadius: '100px', 
@@ -344,8 +347,8 @@ export default function Dashboard() {
             transition: 'all 0.2s ease', 
             fontWeight: 'bold' 
           }}
-          onMouseOver={e => e.currentTarget.style.background = 'rgba(230, 157, 0, 0.15)'}
-          onMouseOut={e => e.currentTarget.style.background = 'rgba(230, 157, 0, 0.08)'}
+          onMouseOver={e => e.currentTarget.style.background = 'rgba(140, 80, 0, 0.1)'}
+          onMouseOut={e => e.currentTarget.style.background = 'rgba(140, 80, 0, 0.05)'}
         >
           <Trophy size={14} /> {isEn ? 'Replay Tour' : 'جولة إرشادية للموقع'}
         </button>
@@ -597,7 +600,7 @@ export default function Dashboard() {
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 320px) minmax(0, 1fr)', gap: '1.5rem' }}>
         
         {/* Speedometer */}
-          <div data-tour="step-speedometer" className="glass-panel" style={{ padding: '2rem 1.5rem', textAlign: 'center', position: 'relative', overflow: 'hidden', height: '100%', display: 'flex', flexDirection: 'column', gap: '1rem', alignItems: 'center' }}>
+          <div data-tour="step-speedometer" className="glass-panel" style={{ padding: '2rem 1.5rem', textAlign: 'center', position: 'relative', overflow: 'visible', height: 'auto', minHeight: '100%', display: 'flex', flexDirection: 'column', gap: '1rem', alignItems: 'center' }}>
             <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '4px', background: 'linear-gradient(90deg, #d31510, #e59f00, #00a325, #004b87, #7e0095)' }}></div>
             <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-muted)', fontWeight: 'bold' }}>{isEn ? 'Financial Health Score' : 'مؤشر الصحة المالية'}</div>
             
@@ -725,7 +728,7 @@ export default function Dashboard() {
           </div>
 
         {/* Net Worth Hero */}
-          <div data-tour="step-networth" className="glass-panel" style={{ padding: '2rem', display: 'flex', flexDirection: 'column', position: 'relative', overflow: 'hidden', height: '100%' }}>
+          <div data-tour="step-networth" className="glass-panel" style={{ padding: '2rem', display: 'flex', flexDirection: 'column', position: 'relative', overflow: 'visible', height: 'auto', minHeight: '100%' }}>
             <div style={{ position: 'absolute', top: 0, right: 0, width: '250px', height: '250px', background: 'radial-gradient(circle at top right, rgba(183,148,244,0.1), transparent 70%)', pointerEvents: 'none' }}></div>
             
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.5rem' }}>

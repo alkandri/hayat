@@ -619,6 +619,32 @@ export default function SettingsProfile() {
                <input className="input-field" type="number" min="0" step="1" value={form.dependents} onChange={e => setSettings('dependents', Number(e.target.value))} />
              </div>
           </div>
+          {/* AI Settings */}
+          <div className="glass-panel" style={{ padding: '1.5rem' }}>
+             <h4 style={{ color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '1rem', borderBottom: '1px solid var(--border)', paddingBottom: '0.5rem' }}>
+               {isEn ? 'AI Smart Copilot' : 'إعدادات المرشد الذكي'}
+             </h4>
+             <div style={{ marginBottom: '1rem' }}>
+               <label className="form-label">{isEn ? 'Gemini API Key' : 'مفتاح (Gemini API Key)'}</label>
+               <input 
+                 className="input-field" 
+                 type="password" 
+                 placeholder="AIzaSy..." 
+                 value={form.aiApiKey || ''} 
+                 onChange={e => setSettings('aiApiKey', e.target.value)} 
+                 style={{ letterSpacing: '0.1em' }}
+               />
+               <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '0.5rem' }}>
+                 {isEn 
+                   ? 'Enter your own Google Gemini API key to enable the smart assistant. It is saved locally on your device.' 
+                   : 'أدخل مفتاح Google Gemini الخاص بك لتفعيل المرشد الذكي. يتم حفظه محلياً في جهازك فقط.'}
+                 <br />
+                 <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent-make)', textDecoration: 'none', fontWeight: 'bold' }}>
+                   {isEn ? 'Get your free API key here' : 'احصل على مفتاح مجاني من هنا'}
+                 </a>
+               </p>
+             </div>
+          </div>
           
           {/* UI Preferences */}
           <div className="glass-panel" style={{ padding: '1.5rem' }}>

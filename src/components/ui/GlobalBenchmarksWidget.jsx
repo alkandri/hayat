@@ -405,7 +405,7 @@ export default function GlobalBenchmarksWidget({ savRate, houseRatio, debtRatio,
         badgeBg: 'rgba(126, 0, 149, 0.1)',
         text: isEn 
           ? `Exceptional safety. Your emergency fund covers 9+ months of fixed expenses, placing you in the elite financial security tier.`
-          : `أمان مالي استثنائي. يتجاوز صندوق الطوارئ لديك 9 أشهر من المصاريف، مما يمنحك استقراراً مالياً فائق القوة.`
+          : `أمان مالي استثنائي. يتجاوز صندوق الطوارئ لديك 9 أشهر من المصاريف، مما يمنحك استقراراً مالياً عالياً.`
       };
     } else if (val >= 6) {
       return {

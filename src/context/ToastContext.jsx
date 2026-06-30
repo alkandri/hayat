@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useCallback } from 'react';
+import { CheckCircle2, XCircle, AlertTriangle, Info } from 'lucide-react';
 
 const ToastContext = createContext();
 
@@ -63,10 +64,10 @@ export function ToastProvider({ children }) {
               pointerEvents: 'auto'
             }}
           >
-            {toast.type === 'success' && '✅ '}
-            {toast.type === 'error' && '❌ '}
-            {toast.type === 'warning' && '⚠️ '}
-            {toast.type === 'info' && 'ℹ️ '}
+            {toast.type === 'success' && <CheckCircle2 size={18} />}
+            {toast.type === 'error' && <XCircle size={18} />}
+            {toast.type === 'warning' && <AlertTriangle size={18} />}
+            {toast.type === 'info' && <Info size={18} />}
             {toast.message}
           </div>
         ))}
