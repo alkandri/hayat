@@ -91,6 +91,9 @@ function normalize(symbol, result) {
     forwardPE: num(sd.forwardPE) != null ? num(sd.forwardPE) : num(dks.forwardPE),
     returnOnEquity: num(fin.returnOnEquity), // fraction, e.g. 0.31 = 31%
     payoutRatio: num(sd.payoutRatio), // fraction, used by Dividend Safety
+    priceToBook: num(dks.priceToBook), // used by Exercise 19
+    earningsGrowth: num(fin.earningsGrowth), // used by Exercise 19
+    revenueGrowth: num(fin.revenueGrowth), // used by Exercise 19
     analyst: hasAnalyst
       ? {
           strongBuy: Number(t0.strongBuy) || 0,

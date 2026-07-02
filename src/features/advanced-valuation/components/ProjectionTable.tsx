@@ -90,6 +90,7 @@ const Year1Input: React.FC<{ scenario: ScenarioKey; calculated: number; currency
 export const ProjectionTable: React.FC = () => {
   const t = useT();
   const currency = useStockStore((s) => s.siteCurrency);
+  const selectedStock = useStockStore((s) => s.selectedStock);
   const { scenarios } = useValuation();
 
   const scenarioHeaders = [
@@ -142,13 +143,17 @@ export const ProjectionTable: React.FC = () => {
                 {SCENARIO_KEYS.map((key) => (
                   <td key={key} className="text-center" style={cellPad}>
                     {i === 0 ? (
-                      <Year1Input
-                        scenario={key}
-                        calculated={scenarios[key].projections[0].profit}
-                        currency={currency}
-                      />
+                      selectedStock ? (
+                        <Year1Input
+                          scenario={key}
+                          calculated={scenarios[key].projections[0].profit}
+                          currency={currency}
+                        />
+                      ) : (
+                        <FinValue value="—" />
+                      )
                     ) : (
-                      <FinValue value={formatCurrency(scenarios[key].projections[i].profit, currency)} privacy />
+                      <FinValue value={selectedStock ? formatCurrency(scenarios[key].projections[i].profit, currency) : '—'} privacy />
                     )}
                   </td>
                 ))}
@@ -168,7 +173,7 @@ export const ProjectionTable: React.FC = () => {
                     style={{ ...cellPad, paddingBlock: '0.2rem', color: 'var(--text-muted)', fontSize: '0.8rem' }}
                   >
                     <FinValue
-                      value={formatCurrency(scenarios[key].projections[i].discountedProfit, currency)}
+                      value={selectedStock ? formatCurrency(scenarios[key].projections[i].discountedProfit, currency) : '—'}
                       privacy
                     />
                   </td>
@@ -210,11 +215,11 @@ export const ProjectionTable: React.FC = () => {
                 >
                   {row.prop === null ? (
                     // Row C: show the exit multiple (exitValue ÷ lastYearProfit = exact integer)
-                    <FinValue value={formatMultiple(scenarios[key].exitValue / Math.max(scenarios[key].lastYearProfit, 1e-9))} />
+                    <FinValue value={selectedStock ? formatMultiple(scenarios[key].exitValue / Math.max(scenarios[key].lastYearProfit, 1e-9)) : '—'} />
                   ) : (
                     // BUG 2 FIX: read full-precision value directly from ScenarioResult,
                     // apply formatCurrency here (the only .toFixed(2) step).
-                    <FinValue value={formatCurrency(scenarios[key][row.prop] as number, currency)} privacy />
+                    <FinValue value={selectedStock ? formatCurrency(scenarios[key][row.prop] as number, currency) : '—'} privacy />
                   )}
                 </td>
               ))}

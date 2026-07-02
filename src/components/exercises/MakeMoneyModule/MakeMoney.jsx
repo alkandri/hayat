@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import ErrorBoundary from '../../ui/ErrorBoundary';
 import { useFinanceData, isDemoUser } from '../../../context/FinanceContext';
 import { useLanguage } from '../../../context/LanguageContext';
 import { useToast } from '../../../context/ToastContext';
@@ -24,16 +25,16 @@ export default function MakeMoney() {
   const defReturn = settings.investReturn !== undefined && settings.investReturn !== null ? settings.investReturn : (isDemo ? 9.5 : 0);
 
   const expSt = financialData?.incomeStatement?.expenses || {};
-  const mExp = Object.values(expSt).reduce((s, v) => s + (Number(v)||0), 0) || (financialData?.exercise3?.totalExpenses) || 0;
+  const mExp = (Object.values(expSt) || []).reduce((s, v) => s + (Number(v)||0), 0) || (financialData?.exercise3?.totalExpenses) || 0;
   const taxSum = (expSt.fedTax||0) + (expSt.stateTax||0) + (expSt.ssTax||0) + (expSt.hcTax||0) + (expSt.otherTax||0);
   const annExpNoTax = (mExp - taxSum) * 12;
 
   const bs = financialData?.balanceSheet || {};
-  const tA = Object.values(bs.assets||{}).reduce((s, v) => s + (Number(v)||0), 0);
-  const tL = Object.values(bs.liabilities||{}).reduce((s, v) => s + (Number(v)||0), 0);
+  const tA = (Object.values(bs.assets||{}) || []).reduce((s, v) => s + (Number(v)||0), 0);
+  const tL = (Object.values(bs.liabilities||{}) || []).reduce((s, v) => s + (Number(v)||0), 0);
   const nw = tA - tL;
   const dInc = financialData?.incomeStatement?.income || {};
-  const mIncome = Object.values(dInc).reduce((a, b) => a + (Number(b)||0), 0);
+  const mIncome = (Object.values(dInc) || []).reduce((a, b) => a + (Number(b)||0), 0);
   const mSavings = mIncome - mExp;
 
   // TVM STATES
@@ -57,7 +58,8 @@ export default function MakeMoney() {
   const [rArgs, setRArgs] = useState({ monthlyNeed: 0, rate: defReturn, years: Math.max(10, retireAge - userAge), tax: 0, current: 0, monthlySavings: isDemo ? Math.max(0, mSavings) : 0, inflation: isDemo ? 3 : 0 });
 
   // PORTFOLIO STATES
-  
+  const [investments, setInvestments] = useState([]);
+
   // SYNC DOWNSTREAM CALCULATORS WITH CI ARGS (Top Sliders)
   useEffect(() => {
     setFeeArgs(prev => ({ ...prev, monthly: ciArgs.monthly, years: ciArgs.years, rate: ciArgs.rate }));
@@ -824,7 +826,8 @@ export default function MakeMoney() {
 
   // --- RENDERING TABS --- //
   return (
-    <div className="animate-fade-in-up" style={{ width: '100%', maxWidth: '1000px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '2rem', paddingBottom: '3rem', textAlign: isEn ? 'left' : 'right' }}>
+    <ErrorBoundary>
+      <div className="animate-fade-in-up" style={{ width: '100%', maxWidth: '1000px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '2rem', paddingBottom: '3rem', textAlign: isEn ? 'left' : 'right' }}>
       
       {/* HEADER SECTION */}
       {/* FLUTTER: REAL_TIME_TICKER 
@@ -880,6 +883,7 @@ export default function MakeMoney() {
         </div>
       )}
 
-    </div>
+      </div>
+    </ErrorBoundary>
   );
 }

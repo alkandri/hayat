@@ -61,6 +61,7 @@
     "alphaDefault": "Select a company to see attribution analysis.",
     "betaDefault": "Market correlation will be calculated once a stock is selected.",
     "noResults": "No results found",
+    "symbolNotAvailable": "This symbol is not currently available",
     "strongBearish": "Strongly Bearish",
     "bearishLabel": "Bearish",
     "neutral": "Neutral",

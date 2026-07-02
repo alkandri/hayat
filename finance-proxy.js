@@ -2,6 +2,8 @@ import url from 'node:url';
 import quote from './serverless/quote.js';
 import fundamentals from './serverless/fundamentals.js';
 
+import search from './serverless/search.js';
+
 export default function financeProxy() {
   return {
     name: 'finance-proxy',
@@ -12,6 +14,7 @@ export default function financeProxy() {
           let handler;
           if (parsedUrl.pathname === '/api/quote') handler = quote.handler;
           else if (parsedUrl.pathname === '/api/fundamentals') handler = fundamentals.handler;
+          else if (parsedUrl.pathname === '/api/search-stocks') handler = search.handler;
           else return next();
 
           const event = {

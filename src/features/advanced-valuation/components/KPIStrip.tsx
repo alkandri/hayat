@@ -33,11 +33,12 @@ const EstimatedValueCard: React.FC = () => {
   const t = useT();
   const currency = useStockStore((s) => s.siteCurrency);
   const fetchingFinancials = useStockStore((s) => s.fetchingFinancials);
+  const selectedStock = useStockStore((s) => s.selectedStock);
   const { weightedPrice } = useValuation();
   return (
     <KPICard
       label={t('estimatedValue')}
-      value={formatCurrency(weightedPrice, currency)}
+      value={selectedStock ? formatCurrency(weightedPrice, currency) : '—'}
       subtext={t('basedOnAssumptions')}
       valueColor="var(--accent-make)"
       privacy

@@ -13,6 +13,7 @@ export const CalculationTable: React.FC = () => {
   const t = useT();
   const assumptions = useStockStore((s) => s.assumptions);
   const currency = useStockStore((s) => s.siteCurrency);
+  const selectedStock = useStockStore((s) => s.selectedStock);
   const { scenarios, weightedPrice } = useValuation();
 
   // Display order per spec: Normal, Best, Worst
@@ -43,10 +44,10 @@ export const CalculationTable: React.FC = () => {
                 <FinValue value={`${row.prob}%`} />
               </td>
               <td className="text-center" style={cellPad}>
-                <FinValue value={formatCurrency(row.value, currency)} privacy />
+                <FinValue value={selectedStock ? formatCurrency(row.value, currency) : '—'} privacy />
               </td>
               <td className="text-center" style={cellPad}>
-                <FinValue value={formatCurrency((row.value * row.prob) / 100, currency)} privacy />
+                <FinValue value={selectedStock ? formatCurrency((row.value * row.prob) / 100, currency) : '—'} privacy />
               </td>
             </tr>
           ))}
@@ -64,7 +65,7 @@ export const CalculationTable: React.FC = () => {
             </td>
             <td style={cellPad} />
             <td className="text-center" style={cellPad}>
-              <FinValue value={formatCurrency(weightedPrice, currency)} privacy />
+              <FinValue value={selectedStock ? formatCurrency(weightedPrice, currency) : '—'} privacy />
             </td>
           </tr>
         </tbody>

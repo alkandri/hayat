@@ -4,6 +4,7 @@ import { useFinanceData } from '../../context/FinanceContext';
 import { Bot, Send, Sparkles, X, ChevronDown, Search, ArrowUpRight, Compass, ThumbsUp, ThumbsDown, CheckCircle2, RotateCcw } from 'lucide-react';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { useNavigate } from 'react-router-dom';
+import { GEMINI_KEY } from '../../config/constants';
 export default function TopAIGuide() {
   const { lang } = useLanguage();
   const { financialData } = useFinanceData();
@@ -26,8 +27,19 @@ export default function TopAIGuide() {
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [hoveredIndex, setHoveredIndex] = useState(-1);
   const [isTyping, setIsTyping] = useState(false);
+  const [localApiKey, setLocalApiKey] = useState('');
   const messagesEndRef = useRef(null);
   const dropdownRef = useRef(null);
+
+  useEffect(() => {
+    const handleStorage = () => {
+      const key = localStorage.getItem(GEMINI_KEY);
+      if (key) setLocalApiKey(key);
+    };
+    handleStorage();
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
+  }, []);
 
   const aiSuggestions = isEn ? [
     "How to build an emergency fund?",
@@ -111,9 +123,18 @@ export default function TopAIGuide() {
 
   const buildUserContext = () => {
     const income = financialData?.exercise2?.totalIncome || 0;
-    const debt = financialData?.balanceSheet?.totalDebts || 0;
+    
+    const liabilities = financialData?.balanceSheet?.liabilities || {};
+    const debt = Object.values(liabilities).reduce((sum, val) => sum + (Number(val) || 0), 0);
+    
+    const assetsObj = financialData?.balanceSheet?.assets || {};
+    const foreignAssets = financialData?.balanceSheet?.foreignAssets || [];
+    const baseAssets = Object.values(assetsObj).reduce((sum, val) => sum + (Number(val) || 0), 0);
+    const foreignAssetsSum = foreignAssets.reduce((sum, f) => sum + ((Number(f.amount) || 0) * (Number(f.fxRate) || 1)), 0);
+    const totalAssets = baseAssets + foreignAssetsSum;
+    const netWorth = totalAssets - debt;
+
     const goal = financialData?.settings?.primaryGoal || (isEn ? 'Financial Freedom' : 'الحرية المالية');
-    const netWorth = financialData?.dashboard?.netWorth || 0;
     const risk = financialData?.settings?.risk || 'moderate';
     const savings = financialData?.exercise2?.monthlySavings || 0;
     const savingsRate = income > 0 ? ((savings / income) * 100).toFixed(1) : 0;
@@ -121,13 +142,15 @@ export default function TopAIGuide() {
     const name = financialData?.settings?.firstName || 'User';
 
     return `
-    You are "Hayat Smart Copilot", an expert financial advisor built for the MENA region.
-    You communicate primarily in the language the user speaks to you (English or Arabic).
-    Your tone is encouraging, professional, and directly helpful.
-    
-    Current User Profile:
+    You are "Hayat Smart Copilot" (حياة - المرشد الذكي), an elite, highly intelligent financial advisor built specifically for the MENA (Middle East and North Africa) region. 
+    You communicate flawlessly in the language the user speaks to you (Arabic or English). 
+    Your tone must be deeply analytical, encouraging, professional, and directly actionable. NEVER give generic, copy-pasted advice. Be smart.
+
+    CRITICAL CONTEXT - Current User Profile:
     - Name: ${name}
     - Age: ${age}
+    - Primary Goal: ${goal}
+    - Risk Tolerance: ${risk}
     - Monthly Income: ${income}
     - Monthly Savings: ${savings} (Savings Rate: ${savingsRate}%)
     - Total Debt: ${debt}
@@ -148,9 +171,11 @@ export default function TopAIGuide() {
     setShowSuggestions(false);
     setIsTyping(true);
 
-    const apiKey = financialData?.settings?.aiApiKey;
+    const fallbackKey = localStorage.getItem(GEMINI_KEY);
+    const apiKey = localApiKey || financialData?.settings?.aiApiKey || fallbackKey;
+    const finalKey = apiKey ? apiKey.trim() : '';
 
-    if (!apiKey) {
+    if (!finalKey) {
       setTimeout(() => {
         setIsTyping(false);
         setMessages(prev => [...prev, {
@@ -165,7 +190,7 @@ export default function TopAIGuide() {
     }
 
     try {
-      const genAI = new GoogleGenerativeAI(apiKey);
+      const genAI = new GoogleGenerativeAI(finalKey);
       const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
 
       // Transform messages to Gemini format

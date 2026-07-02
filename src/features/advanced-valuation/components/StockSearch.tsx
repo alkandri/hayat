@@ -194,7 +194,7 @@ export const StockSearch: React.FC = () => {
         >
           {merged.local.length === 0 && merged.api.length === 0 && !searchLoading && (
             <div className="p-3" style={{ color: 'var(--text-muted)' }}>
-              {t('noResults')}
+              {t('symbolNotAvailable', 'This symbol is not currently available')}
             </div>
           )}
 

@@ -7,6 +7,7 @@ import { useTheme } from '../context/ThemeContext';
 import { Check, Save, FolderUp, RefreshCw, Lock } from 'lucide-react';
 import { downloadCSVBackup } from '../utils/exportData';
 import ProTag from './ui/ProTag';
+import { GEMINI_KEY } from '../config/constants';
 const COUNTRIES_CURRENCIES = [
   { country_en: 'Kuwait', country_ar: 'الكويت', currency: 'dinars', sym: 'KWD' },
   { country_en: 'Saudi Arabia', country_ar: 'السعودية', currency: 'riyals', sym: 'SAR' },
@@ -195,6 +196,13 @@ export default function SettingsProfile() {
     }
 
     updateExerciseData('settings', { ...form, firstName: currentUser?.name || form.firstName, isProfileComplete: true });
+    
+    // Sync the Gemini API key to local storage for the AI Advisor to read
+    if (form.aiApiKey !== undefined) {
+      localStorage.setItem(GEMINI_KEY, form.aiApiKey);
+      window.dispatchEvent(new Event('storage'));
+    }
+
     addToast(isEn ? 'Settings saved successfully' : 'تم حفظ الإعدادات بنجاح', 'success');
   };
 

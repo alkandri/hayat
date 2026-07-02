@@ -61,6 +61,7 @@
     "alphaDefault": "اختر شركة لرؤية تحليل العوائد.",
     "betaDefault": "سيتم حساب ارتباط السوق بمجرد اختيار سهم.",
     "noResults": "لا توجد نتائج",
+    "symbolNotAvailable": "هذا الرمز غير متوفر حالياً",
     "strongBearish": "هابط بشدة",
     "bearishLabel": "هابط",
     "neutral": "محايد",
