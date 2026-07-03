@@ -4,7 +4,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { useToast } from '../context/ToastContext';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
-import { Check, Save, FolderUp, RefreshCw, Lock } from 'lucide-react';
+import { Check, Save, FolderUp, RefreshCw, Lock, HelpCircle } from 'lucide-react';
 import { downloadCSVBackup } from '../utils/exportData';
 import ProTag from './ui/ProTag';
 import { getGeminiKey } from '../config/constants';
@@ -83,6 +83,7 @@ export default function SettingsProfile() {
   const { theme, setSpecificTheme } = useTheme();
   const isEn = lang === 'en';
   const [isFxLoading, setIsFxLoading] = useState(false);
+  const [showApiHelp, setShowApiHelp] = useState(false);
 
   const defaultProfile = {
     firstName: currentUser?.name || '',
@@ -630,9 +631,30 @@ export default function SettingsProfile() {
           </div>
           {/* AI Settings */}
           <div className="glass-panel" style={{ padding: '1.5rem' }}>
-             <h4 style={{ color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '1rem', borderBottom: '1px solid var(--border)', paddingBottom: '0.5rem' }}>
-               {isEn ? 'AI Smart Copilot' : 'إعدادات المرشد الذكي'}
+             <h4 style={{ color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '1rem', borderBottom: '1px solid var(--border)', paddingBottom: '0.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+               <span>{isEn ? 'AI Smart Copilot' : 'إعدادات المرشد الذكي'}</span>
+               <button 
+                 onClick={() => setShowApiHelp(!showApiHelp)} 
+                 style={{ background: 'transparent', border: 'none', color: 'var(--accent-blue)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.85rem', textTransform: 'none', fontWeight: 'bold' }}
+               >
+                 <HelpCircle size={16} /> {isEn ? 'How to setup?' : 'كيف أحصل عليه؟'}
+               </button>
              </h4>
+
+             {showApiHelp && (
+               <div className="animate-fade-in-up" style={{ marginBottom: '1.5rem', padding: '1rem', background: 'var(--bg-input)', borderRadius: '12px', border: '1px solid var(--border)' }}>
+                 <h5 style={{ color: 'var(--accent-blue)', marginBottom: '0.5rem', fontSize: '0.95rem' }}>
+                   {isEn ? 'Steps to get your free Gemini API Key:' : 'خطوات الحصول على مفتاح Gemini مجاناً:'}
+                 </h5>
+                 <ol style={{ paddingInlineStart: '1.5rem', margin: 0, fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: '1.6' }}>
+                   <li>{isEn ? 'Click the link below to open Google AI Studio.' : 'اضغط على الرابط بالأسفل لفتح منصة Google AI Studio.'}</li>
+                   <li>{isEn ? 'Sign in with your Google account.' : 'قم بتسجيل الدخول بحساب Google الخاص بك.'}</li>
+                   <li>{isEn ? 'Click on "Create API key" (the blue button).' : 'اضغط على زر "Create API key" الأزرق.'}</li>
+                   <li>{isEn ? 'Copy the generated key.' : 'انسخ المفتاح الذي سيظهر لك.'}</li>
+                   <li>{isEn ? 'Paste it here and click "Save".' : 'ألصقه في الحقل أدناه واضغط على زر "حفظ".'}</li>
+                 </ol>
+               </div>
+             )}
              <div style={{ marginBottom: '1rem' }}>
                <label className="form-label">{isEn ? 'Gemini API Key' : 'مفتاح (Gemini API Key)'}</label>
                <div style={{ display: 'flex', gap: '0.5rem' }}>
