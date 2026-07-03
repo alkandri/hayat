@@ -185,7 +185,7 @@ export default function TopAIGuide() {
 
     try {
       const genAI = new GoogleGenerativeAI(finalKey);
-      const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
+      const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
 
       // Transform messages to Gemini format
       const history = messages.map(msg => ({
