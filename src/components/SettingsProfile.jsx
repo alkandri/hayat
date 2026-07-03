@@ -635,14 +635,24 @@ export default function SettingsProfile() {
              </h4>
              <div style={{ marginBottom: '1rem' }}>
                <label className="form-label">{isEn ? 'Gemini API Key' : 'مفتاح (Gemini API Key)'}</label>
-               <input 
-                 className="input-field" 
-                 type="password" 
-                 placeholder="AIzaSy..." 
-                 value={form.aiApiKey || ''} 
-                 onChange={e => setSettings('aiApiKey', e.target.value)} 
-                 style={{ letterSpacing: '0.1em' }}
-               />
+               <div style={{ display: 'flex', gap: '0.5rem' }}>
+                 <input 
+                   className="input-field" 
+                   type="password" 
+                   placeholder="AIzaSy..." 
+                   value={form.aiApiKey || ''} 
+                   onChange={e => setSettings('aiApiKey', e.target.value)} 
+                   onKeyDown={e => { if(e.key === 'Enter') handleSave(); }}
+                   style={{ letterSpacing: '0.1em', flex: 1 }}
+                 />
+                 <button 
+                   className="btn-primary" 
+                   onClick={handleSave} 
+                   style={{ padding: '0 1rem', whiteSpace: 'nowrap' }}
+                 >
+                   {isEn ? 'Save' : 'حفظ'}
+                 </button>
+               </div>
                <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '0.5rem' }}>
                  {isEn 
                    ? 'Enter your own Google Gemini API key to enable the smart assistant. It is saved locally on your device.' 
