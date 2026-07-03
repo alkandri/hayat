@@ -165,7 +165,7 @@ export default function TopAIGuide() {
     setShowSuggestions(false);
     setIsTyping(true);
 
-    const fallbackKey = localStorage.getItem(GEMINI_KEY);
+    const fallbackKey = localStorage.getItem(getGeminiKey(currentUser?.name));
     const apiKey = localApiKey || financialData?.settings?.aiApiKey || fallbackKey;
     const finalKey = apiKey ? apiKey.trim() : '';
 
