@@ -116,6 +116,45 @@ export const StockValuationPage: React.FC<StockValuationPageProps> = ({
           const val = session.overrideYear1[sk];
           if (val != null) setOverrideYear1(sk, val);
         });
+      } else {
+        // Fallback for API stocks not in local DB
+        const placeholder: any = {
+          ticker: session.ticker,
+          name: session.ticker,
+          nameAr: session.ticker,
+          price: 0,
+          eps: 0,
+          sector: 'Consumer',
+          currency: 'USD',
+          exchange: '',
+        };
+        setSelectedStock(placeholder);
+        setAssumptions(session.assumptions);
+        SCENARIO_KEYS.forEach((sk) => {
+          const val = session.overrideYear1[sk];
+          if (val != null) setOverrideYear1(sk, val);
+        });
+
+        // Trigger fetchQuote to hydrate real data
+        import('../../portfolios/services/quoteService').then(({ fetchQuote }) => {
+          useStockStore.getState().setFetchingFinancials(true);
+          fetchQuote(session.ticker!).then(({ quote, error }) => {
+            if (!error && quote) {
+              if (useStockStore.getState().selectedStock?.ticker === session.ticker) {
+                useStockStore.getState().updateSelectedStock({
+                  ...(typeof quote.regularMarketPrice === 'number' ? { price: quote.regularMarketPrice } : {}),
+                  ...(typeof quote.epsTrailingTwelveMonths === 'number' && quote.epsTrailingTwelveMonths > 0 ? { eps: quote.epsTrailingTwelveMonths } : {}),
+                  ...(typeof quote.currency === 'string' && quote.currency ? { currency: quote.currency } : {}),
+                  ...(typeof quote.shortName === 'string' && quote.shortName ? { name: quote.shortName, nameAr: quote.shortName } : {}),
+                  ...(typeof quote.exchange === 'string' && quote.exchange ? { exchange: quote.exchange } : {}),
+                });
+              }
+            }
+            if (useStockStore.getState().selectedStock?.ticker === session.ticker) {
+              useStockStore.getState().setFetchingFinancials(false);
+            }
+          });
+        });
       }
     }
 

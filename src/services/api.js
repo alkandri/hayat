@@ -131,6 +131,32 @@ export const api = {
     if (userStr) {
       const user = JSON.parse(userStr);
       this.addAuditLog(user.name, 'logout', 'User logged out');
+      
+      // Purge all user namespaced data (BUG-STORE-11)
+      const keysToRemove = [];
+      for (let i = 0; i < window.localStorage.length; i++) {
+        const key = window.localStorage.key(i);
+        if (
+          key && (
+            key.startsWith(`hayat_${user.name}_`) || 
+            key.startsWith(`finance_app_data_${user.name}`) ||
+            key.startsWith(`finance_app_navMode_${user.name}`)
+          )
+        ) {
+          keysToRemove.push(key);
+        }
+      }
+      keysToRemove.forEach(k => window.localStorage.removeItem(k));
+      
+      // Also clear sessionStorage chats
+      const sessionKeysToRemove = [];
+      for (let i = 0; i < window.sessionStorage.length; i++) {
+        const key = window.sessionStorage.key(i);
+        if (key && key.startsWith(`hayat_${user.name}_`)) {
+          sessionKeysToRemove.push(key);
+        }
+      }
+      sessionKeysToRemove.forEach(k => window.sessionStorage.removeItem(k));
     }
     window.localStorage.removeItem('finance_app_current_user');
     return true;

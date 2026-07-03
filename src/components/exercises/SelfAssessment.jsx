@@ -4,6 +4,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useFinanceData } from '../../context/FinanceContext';
 import { useTheme } from '../../context/ThemeContext';
 import { useToast } from '../../context/ToastContext';
+import { useAuth } from '../../context/AuthContext';
 import confetti from 'canvas-confetti';
 import { 
   ResponsiveContainer, RadarChart, PolarGrid, 
@@ -46,6 +47,7 @@ export default function SelfAssessment() {
   const { financialData, updateFinancialData } = useFinanceData();
   const { theme } = useTheme();
   const { addToast } = useToast();
+  const { currentUser } = useAuth();
   const isEn = lang === 'en';
 
   // Read saved self-assessment from local/simulate-cloud context
@@ -73,7 +75,7 @@ export default function SelfAssessment() {
 
   // Helper helper to save session to local storage
   const saveSessionToStorage = (index, answersMap, elapsedSecs, submittedFlag, attempts) => {
-    localStorage.setItem("hayat_self_assessment_session", JSON.stringify({
+    localStorage.setItem(`hayat_${currentUser?.name || 'default'}_self_assessment_session`, JSON.stringify({
       currentQuestionIndex: index,
       answers: answersMap,
       elapsedTime: elapsedSecs,
@@ -84,7 +86,7 @@ export default function SelfAssessment() {
 
   // Initialize view if already completed or session cached
   useEffect(() => {
-    const cachedSession = localStorage.getItem("hayat_self_assessment_session");
+    const cachedSession = localStorage.getItem(`hayat_${currentUser?.name || 'default'}_self_assessment_session`);
     if (cachedSession) {
       try {
         const session = JSON.parse(cachedSession);

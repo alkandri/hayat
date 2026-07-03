@@ -128,7 +128,7 @@ export default function GoalsWidget() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
       {goals.map((goal, idx) => {
-        const actualProgress = Math.max(0, (goal.current / goal.target) * 100);
+        const actualProgress = goal.target > 0 ? Math.max(0, (goal.current / goal.target) * 100) : 0;
         const progress = Math.min(100, actualProgress);
         const iconNode = ICONS[goal.icon] || <Target size={18} />;
         

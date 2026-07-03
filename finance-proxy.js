@@ -11,10 +11,20 @@ export default function financeProxy() {
       server.middlewares.use(async (req, res, next) => {
         try {
           const parsedUrl = url.parse(req.originalUrl || req.url, true);
+          
+          // Server-side request logging middleware with password redaction
+          const safeQuery = { ...parsedUrl.query };
+          Object.keys(safeQuery).forEach(key => {
+            if (/password|pass|pwd|secret|pin/i.test(key)) {
+              safeQuery[key] = '***REDACTED***';
+            }
+          });
+          console.log(`[Finance Proxy] ${req.method} ${parsedUrl.pathname}`, safeQuery);
+
           let handler;
           if (parsedUrl.pathname === '/api/quote') handler = quote.handler;
           else if (parsedUrl.pathname === '/api/fundamentals') handler = fundamentals.handler;
-          else if (parsedUrl.pathname === '/api/search-stocks') handler = search.handler;
+          else if (parsedUrl.pathname === '/api/search') handler = search.handler;
           else return next();
 
           const event = {

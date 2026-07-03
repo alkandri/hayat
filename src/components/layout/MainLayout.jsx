@@ -122,12 +122,12 @@ export default function MainLayout({ navMode, userName }) {
 
   const [showShortcuts, setShowShortcuts] = useState(false);
   const [tourActive, setTourActive] = useState(() => {
-    const completed = localStorage.getItem('hayat_tour_completed') === 'true';
+    const completed = localStorage.getItem(`hayat_${currentUser?.name || 'default'}_tour_completed`) === 'true';
     return !completed && location.pathname === '/';
   });
 
   const handleCloseTour = () => {
-    localStorage.setItem('hayat_tour_completed', 'true');
+    localStorage.setItem(`hayat_${currentUser?.name || 'default'}_tour_completed`, 'true');
     setTourActive(false);
   };
 

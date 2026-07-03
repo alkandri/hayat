@@ -69,7 +69,8 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
   };
 
 
-  // --- Social Auth Infrastructure & Placehold  const handleGoogleAuth = async () => {
+  // --- Social Auth Infrastructure & Placeholders ---
+  const handleGoogleAuth = async () => {
     try {
       const gName = isEn ? "Sara (Google)" : "سارة (جوجل)";
       let user;
@@ -281,7 +282,52 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
 
         onComplete({ name: matchedUser.name, email: matchedUser.email || '', isNew: false });
         addToast(isEn ? 'Logged in successfully' : 'تم تسجيل الدخول بنجاح', 'success');
-      } catch {
+      } catch (err) {
+        let sanitizedErr = err;
+        try {
+          if (err && typeof err === 'object') {
+            sanitizedErr = new Error(err.message || 'Login failed');
+            sanitizedErr.name = err.name;
+            sanitizedErr.stack = err.stack;
+            
+            if (err.config && err.config.data) {
+              let safeData = err.config.data;
+              try {
+                const parsed = JSON.parse(err.config.data);
+                if (parsed.password) parsed.password = '***';
+                if (parsed.pin) parsed.pin = '***';
+                safeData = JSON.stringify(parsed);
+              } catch(e) {}
+              sanitizedErr.config = { ...err.config, data: safeData };
+            }
+            if (err.response && err.response.data) {
+              let safeData = err.response.data;
+              try {
+                if (typeof safeData === 'string') {
+                  const parsed = JSON.parse(safeData);
+                  if (parsed.password) parsed.password = '***';
+                  if (parsed.pin) parsed.pin = '***';
+                  safeData = JSON.stringify(parsed);
+                } else if (typeof safeData === 'object') {
+                  safeData = { ...safeData };
+                  if (safeData.password) safeData.password = '***';
+                  if (safeData.pin) safeData.pin = '***';
+                }
+              } catch(e) {}
+              sanitizedErr.response = { ...err.response, data: safeData };
+            }
+            
+            console.error('Login failed. Request config:', sanitizedErr.config?.data || 'redacted');
+          } else {
+            console.error('Login failed.', err);
+          }
+        } catch (sanitizeError) {
+          console.error('Login failed. (Error sanitized)');
+        }
+        
+        if (window._mockSentry) {
+           window._mockSentry.captureException(sanitizedErr, { extra: { action: 'login' } });
+        }
         addToast(isEn ? 'Login failed' : 'فشل تسجيل الدخول', 'error');
       }
     }

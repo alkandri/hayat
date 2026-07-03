@@ -17,12 +17,23 @@ import { Globe, Rocket, Sunrise, Coffee, MoonStar, KeyRound, Loader2, MessageSqu
 import './index.css';
 
 const GlobalLoader = ({ isEn }) => (
-  <div style={{ position: 'fixed', inset: 0, zIndex: 99999, background: 'var(--bg-app)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: 'var(--text-primary)' }}>
+  <div style={{ position: 'fixed', inset: 0, zIndex: 99999, background: 'var(--bg-primary)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: 'var(--text-primary)' }}>
     <Loader2 size={48} className="animate-spin" style={{ color: 'var(--accent-green)', marginBottom: '1rem' }} />
     <h2 style={{ fontFamily: 'var(--font-display)' }}>{isEn ? 'Connecting to Server...' : 'جاري الاتصال بالخادم...'}</h2>
     <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginTop: '0.5rem' }}>{isEn ? 'Loading your financial profile' : 'جاري جلب ملفك المالي'}</p>
   </div>
 );
+
+const RouteTransition = () => {
+  const location = useLocation();
+  const [key, setKey] = useState(location.pathname);
+
+  useEffect(() => {
+    setKey(location.pathname);
+  }, [location.pathname]);
+
+  return <div key={key} className="route-transition-overlay" />;
+};
 
 const ForcePinSetup = ({ userName, role, updateUserPin, isEn }) => {
   const [pin, setPin] = useState('');
@@ -371,6 +382,8 @@ function App() {
       <Suspense fallback={<GlobalLoader isEn={isEn} />}>
         {renderContent()}
       </Suspense>
+
+      <RouteTransition />
 
       {showConfirm && (
         <div style={{

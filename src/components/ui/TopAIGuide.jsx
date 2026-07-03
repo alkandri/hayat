@@ -1,19 +1,22 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useFinanceData } from '../../context/FinanceContext';
+import { useFinanceStore } from '../../store/financeStore';
 import { Bot, Send, Sparkles, X, ChevronDown, Search, ArrowUpRight, Compass, ThumbsUp, ThumbsDown, CheckCircle2, RotateCcw } from 'lucide-react';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { useNavigate } from 'react-router-dom';
-import { GEMINI_KEY } from '../../config/constants';
+import { getGeminiKey } from '../../config/constants';
+import { useAuth } from '../../context/AuthContext';
 export default function TopAIGuide() {
   const { lang } = useLanguage();
   const { financialData } = useFinanceData();
+  const { currentUser } = useAuth();
   const isEn = lang === 'en';
   const navigate = useNavigate();
   
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState(() => {
-    const saved = sessionStorage.getItem('hayatAiChat');
+    const saved = sessionStorage.getItem(`hayat_${currentUser?.name || 'default'}_aiChat`);
     if (saved) {
       try {
         return JSON.parse(saved);
@@ -33,13 +36,13 @@ export default function TopAIGuide() {
 
   useEffect(() => {
     const handleStorage = () => {
-      const key = localStorage.getItem(GEMINI_KEY);
+      const key = localStorage.getItem(getGeminiKey(currentUser?.name));
       if (key) setLocalApiKey(key);
     };
     handleStorage();
     window.addEventListener('storage', handleStorage);
     return () => window.removeEventListener('storage', handleStorage);
-  }, []);
+  }, [currentUser?.name]);
 
   const aiSuggestions = isEn ? [
     "How to build an emergency fund?",
@@ -96,7 +99,7 @@ export default function TopAIGuide() {
   }, [messages, isOpen, showSuggestions]);
 
   useEffect(() => {
-    sessionStorage.setItem('hayatAiChat', JSON.stringify(messages));
+    sessionStorage.setItem(`hayat_${currentUser?.name || 'default'}_aiChat`, JSON.stringify(messages));
   }, [messages]);
 
   useEffect(() => {
@@ -122,17 +125,8 @@ export default function TopAIGuide() {
   };
 
   const buildUserContext = () => {
+    const { netWorth, totalAssets, totalLiabilities: debt } = useFinanceStore.getState();
     const income = financialData?.exercise2?.totalIncome || 0;
-    
-    const liabilities = financialData?.balanceSheet?.liabilities || {};
-    const debt = Object.values(liabilities).reduce((sum, val) => sum + (Number(val) || 0), 0);
-    
-    const assetsObj = financialData?.balanceSheet?.assets || {};
-    const foreignAssets = financialData?.balanceSheet?.foreignAssets || [];
-    const baseAssets = Object.values(assetsObj).reduce((sum, val) => sum + (Number(val) || 0), 0);
-    const foreignAssetsSum = foreignAssets.reduce((sum, f) => sum + ((Number(f.amount) || 0) * (Number(f.fxRate) || 1)), 0);
-    const totalAssets = baseAssets + foreignAssetsSum;
-    const netWorth = totalAssets - debt;
 
     const goal = financialData?.settings?.primaryGoal || (isEn ? 'Financial Freedom' : 'الحرية المالية');
     const risk = financialData?.settings?.risk || 'moderate';

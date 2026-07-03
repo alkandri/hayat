@@ -1,6 +1,7 @@
 import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useFinanceData } from '../../context/FinanceContext';
+import { useFinanceStore } from '../../store/financeStore';
 import { useLanguage } from '../../context/LanguageContext';
 import { useToast } from '../../context/ToastContext';
 import { useAuth } from '../../context/AuthContext';
@@ -120,16 +121,12 @@ export default function Dashboard() {
   
   const houseRatio = mIncome > 0 ? (houseExp / mIncome) * 100 : null;
   const debtRatio = mIncome > 0 ? (debtExp / mIncome) * 100 : null;
+  const { totalAssets: storeAssets, totalLiabilities: storeLiab, netWorth: storeNW, lastUpdated } = useFinanceStore();
   
-  const baseAssets = Object.values(assets).reduce((a, b) => a + (Number(b)||0), 0) * hhMult;
-  const totalForeign = foreignAssets.reduce((sum, fa) => sum + ((Number(fa.amount)||0) * (Number(fa.fxRate)||1)), 0) * hhMult;
-  const totalAssets = baseAssets + totalForeign;
+  const totalAssets = storeAssets * hhMult;
+  const totalLiab = storeLiab * hhMult;
+  const netWorth = storeNW * hhMult;
   
-  // LIVE Liabilities: Use Debt Snowball active balances if user provided them, otherwise fallback to static Balance Sheet snapshot
-  const ddTotalLiab = ddDebts.reduce((sum, d) => sum + (Number(d.balance) || 0), 0) * hhMult;
-  const totalLiab = ddDebts.length > 0 ? ddTotalLiab : Object.values(liab).reduce((a, b) => a + (Number(b)||0), 0) * hhMult;
-  
-  const netWorth = totalAssets - totalLiab;
   const solvency = totalAssets > 0 ? (netWorth / totalAssets) * 100 : null;
   const dte = netWorth > 0 ? (totalLiab / netWorth) * 100 : null;
   const liquid = ((assets.checking||0) + (assets.savings||0) + (assets.cash||0) + (assets.money_market||0)) * hhMult;
@@ -752,6 +749,12 @@ export default function Dashboard() {
               isDanger={netWorth < 0} 
               style={{ fontSize: '3rem', color: netWorth >= 0 ? 'var(--save)' : 'var(--danger)' }}
             />
+            {lastUpdated && (
+              <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: '0.2rem', fontStyle: 'italic' }}>
+                {isEn ? 'Last updated: ' : 'آخر تحديث: '}
+                {new Date(lastUpdated).toLocaleTimeString(isEn ? 'en-US' : 'ar-KW', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+              </div>
+            )}
             
             <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap', marginTop: '1.5rem', flex: 1 }}>
               <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '1rem', textAlign: 'center', minWidth: '100px' }}>

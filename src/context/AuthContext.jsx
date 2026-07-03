@@ -171,6 +171,39 @@ export const AuthProvider = ({ children }) => {
     setCurrentUser(sessionUser);
   };
 
+  // Implement session timeout (BUG-STORE-11)
+  useEffect(() => {
+    let timeoutId;
+    
+    const resetTimeout = () => {
+      clearTimeout(timeoutId);
+      if (currentUser) {
+        // 15 minutes = 15 * 60 * 1000 = 900000 ms
+        timeoutId = setTimeout(() => {
+          logout();
+          // Optional: we can alert the user they were logged out due to inactivity, 
+          // but since addToast is not in this context, we just log out.
+        }, 900000);
+      }
+    };
+
+    if (currentUser) {
+      resetTimeout();
+      window.addEventListener('mousemove', resetTimeout);
+      window.addEventListener('keydown', resetTimeout);
+      window.addEventListener('scroll', resetTimeout);
+      window.addEventListener('click', resetTimeout);
+    }
+
+    return () => {
+      clearTimeout(timeoutId);
+      window.removeEventListener('mousemove', resetTimeout);
+      window.removeEventListener('keydown', resetTimeout);
+      window.removeEventListener('scroll', resetTimeout);
+      window.removeEventListener('click', resetTimeout);
+    };
+  }, [currentUser]);
+
   return (
     <AuthContext.Provider value={{ users, currentUser, isAuthLoading, register, createStaffUser, login, logout, updateUserPin, refreshUsers }}>
       {children}

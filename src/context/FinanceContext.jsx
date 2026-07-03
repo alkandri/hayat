@@ -2,6 +2,7 @@ import { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import { useAuth } from './AuthContext';
 import { api } from '../services/api';
+import { useFinanceStore } from '../store/financeStore';
 
 const FinanceContext = createContext(null);
 
@@ -329,6 +330,12 @@ export const FinanceProvider = ({ children }) => {
   const [isSaving, setIsSaving] = useState(false);
   
   const [privacyMode, setPrivacyMode] = useLocalStorage('finance_app_privacy', false);
+
+  const calculateDerivedState = useFinanceStore(state => state.calculateDerivedState);
+  
+  useEffect(() => {
+    calculateDerivedState(financialData);
+  }, [financialData, calculateDerivedState]);
 
   // Load data asynchronously on mount or when user changes
   useEffect(() => {

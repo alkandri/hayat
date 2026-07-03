@@ -3,6 +3,7 @@ import { Search, BookOpen, ChevronRight, X, Sparkles, Calculator, RefreshCw, Shi
 import { useLanguage } from '../../context/LanguageContext';
 import { useNavigate } from 'react-router-dom';
 import { useFinanceData } from '../../context/FinanceContext';
+import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api';
 
 const popularSearches = [
@@ -473,6 +474,10 @@ export default function HelpCenter() {
   const { lang } = useLanguage();
   const navigate = useNavigate();
   const { financialData } = useFinanceData();
+  const { currentUser } = useAuth();
+  
+  const [isOpen, setIsOpen] = useState(false);
+
   const isEn = lang === 'en';
 
   const [terms, setTerms] = useState([]);
@@ -508,7 +513,7 @@ export default function HelpCenter() {
 
   // Load Bookmarked Items on mount
   useEffect(() => {
-    const stored = localStorage.getItem('hayat_glossary_saved');
+    const stored = localStorage.getItem(`hayat_${currentUser?.name || 'default'}_glossary_saved`);
     if (stored) {
       try {
         setSavedIds(JSON.parse(stored));
@@ -516,12 +521,12 @@ export default function HelpCenter() {
         console.error('Failed to parse bookmarks:', e);
       }
     }
-  }, []);
+  }, [currentUser?.name]);
 
   const toggleBookmark = (id) => {
     setSavedIds(prev => {
       const next = prev.includes(id) ? prev.filter(item => item !== id) : [...prev, id];
-      localStorage.setItem('hayat_glossary_saved', JSON.stringify(next));
+      localStorage.setItem(`hayat_${currentUser?.name || 'default'}_glossary_saved`, JSON.stringify(next));
       return next;
     });
   };

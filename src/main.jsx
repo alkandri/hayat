@@ -11,10 +11,14 @@ import { ThemeProvider } from './context/ThemeContext.jsx'
 import { ToastProvider } from './context/ToastContext.jsx'
 import { SecurityProvider } from './context/SecurityContext.jsx'
 import { registerSW } from 'virtual:pwa-register'
+import { initErrorMonitoring } from './utils/sentry-mock.js'
 
 if ('serviceWorker' in navigator) {
   registerSW({ immediate: true })
 }
+
+// Initialize error monitoring with secrets scrubber (OWASP A02:2021)
+initErrorMonitoring();
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

@@ -5,6 +5,38 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" />
     <title>hayat</title>
+    <style>
+      /* Prevent white flash before React hydrates */
+      html { background-color: var(--bg-primary, #0A1628); }
+      body { background-color: var(--bg-primary, #0A1628); margin: 0; padding: 0; }
+      
+      .route-transition-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 99998;
+        background-color: var(--bg-primary, #0A1628);
+        animation: fadeOut 0.25s ease-out forwards;
+        pointer-events: none;
+      }
+      
+      @keyframes fadeOut {
+        0% { opacity: 1; }
+        100% { opacity: 0; }
+      }
+    </style>
+    <script>
+      (function() {
+        try {
+          var savedTheme = localStorage.getItem('finance_app_theme');
+          if (savedTheme) {
+            savedTheme = savedTheme.replace(/['"]+/g, '');
+            document.documentElement.setAttribute('data-theme', savedTheme);
+          } else {
+            document.documentElement.setAttribute('data-theme', 'dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <script>

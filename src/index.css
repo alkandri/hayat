@@ -108,7 +108,7 @@
 
 :root[data-theme='light'] {
   /* M3 Light Theme */
-  --md-sys-color-primary: #006c4c;
+  --md-sys-color-primary: #00573D; /* Updated for WCAG AA compliance (was #006c4c) */
   --md-sys-color-on-primary: #ffffff;
   --md-sys-color-primary-container: #74f3be;
   --md-sys-color-on-primary-container: #002114;
@@ -283,6 +283,8 @@
 
 html {
   font-size: 112.5%; /* 18px base for optimal readability across Tajawal/Inter fonts */
+  height: 100%;
+  min-height: 100vh;
 }
 
 @media (max-width: 768px) {
@@ -295,12 +297,22 @@ body {
   font-family: 'Tajawal', 'Inter', sans-serif;
   font-variant-numeric: tabular-nums;
   font-size: 1.05rem;
-  background-color: var(--md-sys-color-background);
+  background-color: #0A1628; /* Solid deep fallback to prevent white flashes */
+  background-color: var(--md-sys-color-background, #0A1628);
   color: var(--md-sys-color-on-background);
+  height: 100%;
+  min-height: 100vh;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   overflow-x: hidden;
+}
+
+/* WCAG Compliant Text Tokens */
+:root {
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
 }
 
 /* Typography Utilities */
@@ -316,6 +328,26 @@ h1 {
 
 p {
   line-height: 1.6;
+}
+
+/* Arabic WCAG Accessibility - Bolder weights for 3:1 contrast leniency */
+html[lang='ar'] body {
+  font-weight: 500;
+}
+
+html[lang='ar'] h1, 
+html[lang='ar'] h2, 
+html[lang='ar'] h3, 
+html[lang='ar'] h4, 
+html[lang='ar'] h5, 
+html[lang='ar'] h6 {
+  font-weight: 800;
+}
+
+html[lang='ar'] label, 
+html[lang='ar'] .btn, 
+html[lang='ar'] .nav-item {
+  font-weight: 700 !important;
 }
 
 .glass-panel {

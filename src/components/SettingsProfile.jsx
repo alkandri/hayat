@@ -7,7 +7,7 @@ import { useTheme } from '../context/ThemeContext';
 import { Check, Save, FolderUp, RefreshCw, Lock } from 'lucide-react';
 import { downloadCSVBackup } from '../utils/exportData';
 import ProTag from './ui/ProTag';
-import { GEMINI_KEY } from '../config/constants';
+import { getGeminiKey } from '../config/constants';
 const COUNTRIES_CURRENCIES = [
   { country_en: 'Kuwait', country_ar: 'الكويت', currency: 'dinars', sym: 'KWD' },
   { country_en: 'Saudi Arabia', country_ar: 'السعودية', currency: 'riyals', sym: 'SAR' },
@@ -79,7 +79,7 @@ export default function SettingsProfile() {
   const { financialData, updateExerciseData, exportData, importData, clearFinancialData, loadDemoFinancialData } = useFinanceData();
   const { lang } = useLanguage();
   const { addToast } = useToast();
-  const { currentUser } = useAuth();
+  const { currentUser, logout } = useAuth();
   const { theme, setSpecificTheme } = useTheme();
   const isEn = lang === 'en';
   const [isFxLoading, setIsFxLoading] = useState(false);
@@ -115,7 +115,8 @@ export default function SettingsProfile() {
 
   const [form, setForm] = useState({
     ...p,
-    firstName: currentUser?.name || p.firstName || ''
+    firstName: currentUser?.name || p.firstName || '',
+    aiApiKey: localStorage.getItem(getGeminiKey(currentUser?.name)) || ''
   });
 
   const setSettings = (field, val) => {
@@ -199,7 +200,7 @@ export default function SettingsProfile() {
     
     // Sync the Gemini API key to local storage for the AI Advisor to read
     if (form.aiApiKey !== undefined) {
-      localStorage.setItem(GEMINI_KEY, form.aiApiKey);
+      localStorage.setItem(getGeminiKey(currentUser?.name), form.aiApiKey);
       window.dispatchEvent(new Event('storage'));
     }
 
@@ -708,6 +709,18 @@ export default function SettingsProfile() {
                   style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', padding: '0.6rem', background: 'rgba(244,63,94,0.1)', color: 'var(--danger)', border: '1px solid rgba(244,63,94,0.3)', borderRadius: '12px', cursor: 'pointer', fontWeight: 'bold' }}
                 >
                   {isEn ? 'Clear All Data' : 'مسح كافة البيانات'}
+                </button>
+                <button 
+                  className="btn-secondary" 
+                  onClick={async () => {
+                    if (window.confirm(isEn ? 'Clear only this session data and logout?' : 'هل تريد مسح بيانات هذه الجلسة وتسجيل الخروج؟')) {
+                      await logout();
+                      addToast(isEn ? 'Session cleared' : 'تم مسح الجلسة', 'info');
+                    }
+                  }} 
+                  style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', padding: '0.6rem', background: 'transparent', color: 'var(--text-secondary)', border: '1px dashed var(--border)', borderRadius: '12px', cursor: 'pointer', fontWeight: 'bold' }}
+                >
+                  {isEn ? 'Clear Session Data' : 'مسح بيانات الجلسة الحالية'}
                 </button>
                 <button 
                   className="btn-secondary" 

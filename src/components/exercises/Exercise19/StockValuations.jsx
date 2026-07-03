@@ -4,6 +4,7 @@ import { useLanguage } from '../../../context/LanguageContext';
 import { useToast } from '../../../context/ToastContext';
 import { Scale, BarChart3, ShieldCheck, Rocket, Globe, RefreshCw, Trash2, HelpCircle, AlertTriangle, CheckCircle } from 'lucide-react';
 import ProPaywall from '../../ui/ProPaywall';
+import { fetchQuote } from '../../../features/portfolios/services/quoteService';
 
 const REGIONAL_CORRECTIONS = {
   'ZAIN': 'ZAIN.KW',
@@ -206,13 +207,11 @@ export default function StockValuations() {
     setLoadingStocks(prev => ({ ...prev, [id]: true }));
     
     try {
-      const url = `https://api.allorigins.win/raw?url=${encodeURIComponent(`https://query1.finance.yahoo.com/v7/finance/quote?symbols=${ticker}`)}`;
-      const response = await fetch(url);
-      if (!response.ok) throw new Error('API failed');
-      const json = await response.json();
+      const { quote, error } = await fetchQuote(ticker);
+      if (error || !quote) throw new Error('API failed');
       
-      if (json && json.quoteResponse && json.quoteResponse.result && json.quoteResponse.result.length > 0) {
-        const data = json.quoteResponse.result[0];
+      if (quote) {
+        const data = quote;
         
         let divYield = 0;
         if (data.trailingAnnualDividendYield !== undefined) {

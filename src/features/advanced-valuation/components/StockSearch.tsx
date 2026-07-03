@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useStockStore, useT } from '../store/useStockStore';
 import { searchStocks, type Stock } from '../lib/stocks';
+import { fetchQuote } from '../../portfolios/services/quoteService';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { GlassPanel } from './ui/GlassPanel';
 import { FinValue } from './ui/FinValue';
@@ -61,7 +62,7 @@ export const StockSearch: React.FC = () => {
     }
     const controller = new AbortController();
     setSearchLoading(true);
-    fetch(`/api/search-stocks?q=${encodeURIComponent(q)}`, { signal: controller.signal })
+    fetch(`/api/search?q=${encodeURIComponent(q)}`, { signal: controller.signal })
       .then((res) => (res.ok ? res.json() : { results: [] }))
       .then((data) => setApiResults(Array.isArray(data?.results) ? data.results : []))
       .catch(() => setApiResults([]))
@@ -93,17 +94,16 @@ export const StockSearch: React.FC = () => {
   const fetchFinancials = async (ticker: string) => {
     setFetchingFinancials(true);
     try {
-      const res = await fetch(`/api/fetch-financials?ticker=${encodeURIComponent(ticker)}`);
-      if (!res.ok) throw new Error('financials fetch failed');
-      const data = await res.json();
+      const { quote, error } = await fetchQuote(ticker);
+      if (error || !quote) throw new Error('financials fetch failed');
       // Ignore stale responses if the user switched stocks meanwhile
       if (useStockStore.getState().selectedStock?.ticker !== ticker) return;
       updateSelectedStock({
-        ...(typeof data.regularMarketPrice === 'number' ? { price: data.regularMarketPrice } : {}),
-        ...(typeof data.eps === 'number' && data.eps > 0 ? { eps: data.eps } : {}),
-        ...(typeof data.currency === 'string' && data.currency ? { currency: data.currency } : {}),
-        ...(typeof data.shortName === 'string' && data.shortName ? { name: data.shortName } : {}),
-        ...(typeof data.exchange === 'string' && data.exchange ? { exchange: data.exchange } : {}),
+        ...(typeof quote.regularMarketPrice === 'number' ? { price: quote.regularMarketPrice } : {}),
+        ...(typeof quote.epsTrailingTwelveMonths === 'number' && quote.epsTrailingTwelveMonths > 0 ? { eps: quote.epsTrailingTwelveMonths } : {}),
+        ...(typeof quote.currency === 'string' && quote.currency ? { currency: quote.currency } : {}),
+        ...(typeof quote.shortName === 'string' && quote.shortName ? { name: quote.shortName } : {}),
+        ...(typeof quote.exchange === 'string' && quote.exchange ? { exchange: quote.exchange } : {}),
       });
     } catch {
       // API down → local/fallback data stays in place
