@@ -187,11 +187,20 @@ export default function TopAIGuide() {
       const genAI = new GoogleGenerativeAI(finalKey);
       const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
 
-      // Transform messages to Gemini format
-      const history = messages.map(msg => ({
-        role: msg.role === 'ai' ? 'model' : 'user',
-        parts: [{ text: msg.text }]
-      }));
+      // Transform messages to Gemini format and ensure strict alternating user/model roles
+      const validHistory = [];
+      let expectedRole = 'user';
+      for (const msg of messages) {
+        const mappedRole = msg.role === 'ai' ? 'model' : 'user';
+        if (mappedRole === expectedRole) {
+          validHistory.push({ role: mappedRole, parts: [{ text: msg.text }] });
+          expectedRole = expectedRole === 'user' ? 'model' : 'user';
+        }
+      }
+      if (validHistory.length > 0 && validHistory[validHistory.length - 1].role === 'user') {
+        validHistory.pop();
+      }
+      const history = validHistory;
 
       const chat = model.startChat({
         history: history,
