@@ -644,24 +644,26 @@ export default function SettingsProfile() {
              {showApiHelp && (
                <div className="animate-fade-in-up" style={{ marginBottom: '1.5rem', padding: '1rem', background: 'var(--bg-input)', borderRadius: '12px', border: '1px solid var(--border)' }}>
                  <h5 style={{ color: 'var(--accent-blue)', marginBottom: '0.5rem', fontSize: '0.95rem' }}>
-                   {isEn ? 'Steps to get your free Gemini API Key:' : 'خطوات الحصول على مفتاح Gemini مجاناً:'}
+                   {isEn ? 'Get your Free API Key (Groq or Gemini):' : 'كيف تحصل على مفتاح API مجاني؟'}
                  </h5>
                  <ol style={{ paddingInlineStart: '1.5rem', margin: 0, fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: '1.6' }}>
-                   <li>{isEn ? 'Click the link below to open Google AI Studio.' : 'اضغط على الرابط بالأسفل لفتح منصة Google AI Studio.'}</li>
-                   <li>{isEn ? 'Sign in with your Google account.' : 'قم بتسجيل الدخول بحساب Google الخاص بك.'}</li>
-                   <li>{isEn ? 'Click on "Create API key" (the blue button).' : 'اضغط على زر "Create API key" الأزرق.'}</li>
-                   <li>{isEn ? 'Copy the generated key.' : 'انسخ المفتاح الذي سيظهر لك.'}</li>
+                   <li>{isEn ? 'For Groq (Fastest): Go to ' : 'للحصول على مفتاح Groq (الأسرع والأفضل حالياً): اذهب إلى '} <a href="https://console.groq.com/keys" target="_blank" rel="noreferrer" style={{color: 'var(--accent-blue)'}}>console.groq.com/keys</a></li>
+                   <li>{isEn ? 'Sign in and click "Create API Key".' : 'سجل دخولك واضغط على "Create API Key".'}</li>
+                   <li>{isEn ? 'Copy the generated key (starts with gsk_).' : 'انسخ المفتاح الذي يظهر لك (يبدأ بـ gsk_).'}</li>
                    <li>{isEn ? 'Paste it here and click "Save".' : 'ألصقه في الحقل أدناه واضغط على زر "حفظ".'}</li>
                  </ol>
+                 <p style={{ marginTop: '0.5rem', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                   * {isEn ? 'You can also use OpenRouter keys (sk-or-...) or standard Gemini keys (AIza...).' : 'يمكنك أيضاً استخدام مفاتيح OpenRouter أو مفاتيح Gemini العادية إذا توفرت لديك.'}
+                 </p>
                </div>
              )}
              <div style={{ marginBottom: '1rem' }}>
-               <label className="form-label">{isEn ? 'Gemini API Key' : 'مفتاح (Gemini API Key)'}</label>
+               <label className="form-label">{isEn ? 'AI API Key (Groq, OpenRouter, Gemini)' : 'مفتاح الذكاء الاصطناعي (Groq أو Gemini)'}</label>
                <div style={{ display: 'flex', gap: '0.5rem' }}>
                  <input 
                    className="input-field" 
                    type="password" 
-                   placeholder="AIzaSy..." 
+                   placeholder="gsk_... or AIzaSy..." 
                    value={form.aiApiKey || ''} 
                    onChange={e => setSettings('aiApiKey', e.target.value)} 
                    onKeyDown={e => { if(e.key === 'Enter') handleSave(); }}
