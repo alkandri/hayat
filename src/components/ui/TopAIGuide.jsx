@@ -191,7 +191,7 @@ export default function TopAIGuide() {
         // Groq or OpenRouter
         const isGroq = finalKey.startsWith('gsk_');
         const endpoint = isGroq ? "https://api.groq.com/openai/v1/chat/completions" : "https://openrouter.ai/api/v1/chat/completions";
-        const modelName = isGroq ? "llama3-70b-8192" : "google/gemini-1.5-flash";
+        const modelName = isGroq ? "llama-3.3-70b-versatile" : "google/gemini-1.5-flash";
         
         const openAiMessages = [
           { role: "system", content: systemInstruction },
