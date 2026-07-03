@@ -674,6 +674,14 @@ export default function SettingsProfile() {
                  >
                    {isEn ? 'Save' : 'حفظ'}
                  </button>
+                 <button 
+                   className="btn-secondary" 
+                   onClick={() => setShowApiHelp(!showApiHelp)} 
+                   style={{ padding: '0 1rem', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: '0.25rem' }}
+                   title={isEn ? 'How to setup?' : 'كيف أحصل عليه؟'}
+                 >
+                   <HelpCircle size={16} /> {isEn ? 'Tutorial' : 'شرح'}
+                 </button>
                </div>
                <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '0.5rem' }}>
                  {isEn 
