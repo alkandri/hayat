@@ -78,30 +78,7 @@ export default function BankComparison() {
   const country = settings.country || (isEn ? 'your country' : 'دولة إقامتك');
 
   const getDefaultBanks = () => {
-    if (country === 'Kuwait' || country === 'الكويت') {
-      return [
-        { id: 'b_nbk', name: 'NBK (الوطني)', q1: '100', q2: '4.5', q3: '0', q4: '0', q5: '10', q6: '0', q7: '5', q8: '0', q9: '0', q10: '0.5', q11: '2.5', q12: '0' },
-        { id: 'b_kfh', name: 'KFH (بيتك)', q1: '100', q2: '4.2', q3: '0', q4: '0', q5: '10', q6: '0', q7: '5', q8: '0', q9: '0', q10: '0.5', q11: '2.5', q12: '0' },
-        { id: 'b_boubyan', name: 'Boubyan (بوبيان)', q1: '100', q2: '4.0', q3: '0', q4: '0', q5: '10', q6: '0', q7: '4', q8: '0', q9: '0', q10: '0.5', q11: '2.0', q12: '0' },
-      ];
-    } else if (country === 'Saudi Arabia' || country === 'السعودية') {
-      return [
-        { id: 'b_rajhi', name: 'Al Rajhi (الراجحي)', q1: '100', q2: '4.8', q3: '0', q4: '0', q5: '50', q6: '0', q7: '50', q8: '0', q9: '0', q10: '2', q11: '2.75', q12: '0' },
-        { id: 'b_alahli', name: 'SNB (الأهلي)', q1: '100', q2: '4.5', q3: '0', q4: '0', q5: '50', q6: '0', q7: '50', q8: '0', q9: '0', q10: '2', q11: '2.75', q12: '0' },
-        { id: 'b_alinma', name: 'Alinma (الإنماء)', q1: '100', q2: '4.6', q3: '0', q4: '0', q5: '50', q6: '0', q7: '40', q8: '0', q9: '0', q10: '2', q11: '2.0', q12: '0' },
-      ];
-    } else if (country === 'UAE' || country === 'الإمارات') {
-      return [
-        { id: 'b_enbd', name: 'ENBD (الإمارات دبي الوطني)', q1: '100', q2: '4.0', q3: '0', q4: '0', q5: '100', q6: '0', q7: '40', q8: '0', q9: '0', q10: '2', q11: '2.5', q12: '0' },
-        { id: 'b_adcb', name: 'ADCB (أبوظبي التجاري)', q1: '100', q2: '4.2', q3: '0', q4: '0', q5: '100', q6: '0', q7: '40', q8: '0', q9: '0', q10: '2', q11: '2.5', q12: '0' },
-        { id: 'b_dib', name: 'DIB (دبي الإسلامي)', q1: '100', q2: '3.8', q3: '0', q4: '0', q5: '100', q6: '0', q7: '40', q8: '0', q9: '0', q10: '2', q11: '2.5', q12: '0' },
-      ];
-    }
-    return [
-      { id: 'b_1', name: isEn ? 'Bank A' : 'البنك الأول', q1: '', q2: '', q3: '', q4: '', q5: '', q6: '', q7: '', q8: '', q9: '', q10: '', q11: '', q12: '' },
-      { id: 'b_2', name: isEn ? 'Bank B' : 'البنك الثاني', q1: '', q2: '', q3: '', q4: '', q5: '', q6: '', q7: '', q8: '', q9: '', q10: '', q11: '', q12: '' },
-      { id: 'b_3', name: isEn ? 'Bank C' : 'البنك الثالث', q1: '', q2: '', q3: '', q4: '', q5: '', q6: '', q7: '', q8: '', q9: '', q10: '', q11: '', q12: '' }
-    ];
+    return [];
   };
 
   const initialData = Array.isArray(financialData?.bankComparison) && financialData.bankComparison.length > 0 ? financialData.bankComparison : getDefaultBanks();

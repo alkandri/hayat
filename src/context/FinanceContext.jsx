@@ -64,19 +64,13 @@ export const EMPTY_DATA = {
     taxAndDreams: { taxRate: 0, annualSavings: 0, years: 0, expectedReturn: 0, dreamCost: 0, dreamYears: 0, dreamReturn: 0, dreamTaxRate: 0 },
     docOrganizer: { yearsLog: {} },
     annualTracker: { months: {} },
-    bankComparison: [
-      { id: 1, name: 'NBK', q1: '', q2: '', q3: '', q4: '', q5: '', q6: '', q7: '', q8: '', q9: '', q10: '', q11: '', q12: '' },
-      { id: 2, name: 'KFH', q1: '', q2: '', q3: '', q4: '', q5: '', q6: '', q7: '', q8: '', q9: '', q10: '', q11: '', q12: '' },
-      { id: 3, name: 'Burgan', q1: '', q2: '', q3: '', q4: '', q5: '', q6: '', q7: '', q8: '', q9: '', q10: '', q11: '', q12: '' },
-      { id: 4, name: 'Gulf Bank', q1: '', q2: '', q3: '', q4: '', q5: '', q6: '', q7: '', q8: '', q9: '', q10: '', q11: '', q12: '' },
-      { id: 5, name: 'CBK', q1: '', q2: '', q3: '', q4: '', q5: '', q6: '', q7: '', q8: '', q9: '', q10: '', q11: '', q12: '' }
-    ],
+    bankComparison: [],
     protectionAudit: { completedTasks: [] },
     feeImpact: { monthlySavings: 0, years: 0, expectedReturn: 0, annualFee: 0 },
     portfolioJournal: { entries: [] },
     stockValuations: {
-      valueStocks: [ { id: 1, ticker: '', name: '', price: '', divYield: '', pb: '', peTrail: '', peFwd: '', growth: '' } ],
-      growthStocks: [ { id: 4, ticker: '', name: '', price: '', divYield: '', pb: '', peTrail: '', peFwd: '', growth: '' } ]
+      valueStocks: [],
+      growthStocks: []
     },
     bondsDiscovery: { answers: { q1: '', q2: '', q3: '', q4: '', q5: '', q6: '' } },
     commoditiesDiscovery: { answers: { q1: '', q2: '', q3: '', q4: '', q5: '', q6: '' } },
@@ -240,13 +234,7 @@ export const getEmptyData = (lang) => {
       ...EMPTY_DATA.settings,
       currency: isEn ? 'KWD' : 'دينار'
     },
-    bankComparison: [
-      { id: 1, name: isEn ? 'National Bank of Kuwait (NBK)' : 'بنك الكويت الوطني (NBK)', q1: '', q2: '', q3: '', q4: '', q5: '', q6: '', q7: '', q8: '', q9: '', q10: '', q11: '', q12: '' },
-      { id: 2, name: isEn ? 'Kuwait Finance House (KFH)' : 'بيت التمويل الكويتي (KFH)', q1: '', q2: '', q3: '', q4: '', q5: '', q6: '', q7: '', q8: '', q9: '', q10: '', q11: '', q12: '' },
-      { id: 3, name: isEn ? 'Burgan Bank' : 'بنك برقان (Burgan)', q1: '', q2: '', q3: '', q4: '', q5: '', q6: '', q7: '', q8: '', q9: '', q10: '', q11: '', q12: '' },
-      { id: 4, name: isEn ? 'Gulf Bank' : 'بنك الخليج (Gulf Bank)', q1: '', q2: '', q3: '', q4: '', q5: '', q6: '', q7: '', q8: '', q9: '', q10: '', q11: '', q12: '' },
-      { id: 5, name: isEn ? 'Commercial Bank (CBK)' : 'البنك التجاري (CBK)', q1: '', q2: '', q3: '', q4: '', q5: '', q6: '', q7: '', q8: '', q9: '', q10: '', q11: '', q12: '' }
-    ]
+    bankComparison: []
   };
 };
 
@@ -395,7 +383,7 @@ export const FinanceProvider = ({ children }) => {
       } finally {
         setIsSaving(false);
       }
-    }, 800);
+    }, 1500);
   };
 
   const togglePrivacyMode = () => {

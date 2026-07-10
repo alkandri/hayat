@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useFinanceStore } from '../../../store/financeStore';
 import { useFinanceData } from '../../../context/FinanceContext';
 import { useLanguage } from '../../../context/LanguageContext';
 import { useToast } from '../../../context/ToastContext';
@@ -159,14 +160,8 @@ export default function PortfolioJournal() {
     currencyPref: savedData.currencyPref || 'local',
     holdings: Array.isArray(savedData.holdings) 
       ? savedData.holdings.map(h => ({ ...h, sector: h.sector || getDefaultSector(h.ticker) }))
-      : [
-        { id: 1, ticker: 'AAPL', shares: 10, avgPrice: 150.00, currentPrice: 175.50, beta: 1.1, sector: 'Technology' },
-        { id: 2, ticker: 'TSLA', shares: 5, avgPrice: 220.00, currentPrice: 195.20, beta: 2.0, sector: 'Consumer Goods' }
-      ],
-    watchlist: Array.isArray(savedData.watchlist) ? savedData.watchlist : [
-      { id: 3, ticker: 'NVDA', targetPrice: 700.00, currentPrice: 850.10, beta: 1.8 },
-      { id: 4, ticker: 'MSFT', targetPrice: 380.00, currentPrice: 410.00, beta: 0.9 }
-    ]
+      : [],
+    watchlist: Array.isArray(savedData.watchlist) ? savedData.watchlist : []
   };
 
   const [state, setState] = useState(initialData);
@@ -175,9 +170,21 @@ export default function PortfolioJournal() {
 
   const triggerImmediateFetch = () => setTriggerFetch(prev => prev + 1);
 
+  const { updatePortfolio } = useFinanceStore();
+
   // Sync to context when state changes
   useEffect(() => {
     updateExerciseData('portfolioJournal', state);
+    
+    // Sync to global store
+    if (state.holdings) {
+      updatePortfolio(state.holdings.map(h => ({
+        id: h.id,
+        ticker: h.ticker,
+        quantity: h.shares || 0,
+        currentPrice: h.currentPrice || 0
+      })));
+    }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state]);
 
@@ -187,7 +194,7 @@ export default function PortfolioJournal() {
     setState(prev => ({ ...prev, currencyPref: prev.currencyPref === 'usd' ? 'local' : 'usd' }));
   };
 
-  // API fetcher with graceful fallback to realistic simulation
+  // API fetcher
   const fetchMarketData = async (tickers) => {
     try {
       const symbols = tickers.join(',');
@@ -208,49 +215,14 @@ export default function PortfolioJournal() {
           };
         });
         
-        // Ensure all requested tickers have some data, fallback if missing
-        tickers.forEach(t => {
-          if (!data[t]) data[t] = generateSimulatedData(t);
-        });
         return data;
       } else {
         throw new Error('Invalid API response format');
       }
     } catch (error) {
-      console.warn('Real-time API failed, falling back to simulated data:', error);
-      const fallbackData = {};
-      tickers.forEach(t => {
-        fallbackData[t] = generateSimulatedData(t);
-      });
-      return fallbackData;
+      console.warn('Real-time API failed or symbols missing:', error);
+      return {};
     }
-  };
-
-  const generateSimulatedData = (ticker) => {
-    const hash = ticker.split('').reduce((a, b) => { a = ((a << 5) - a) + b.charCodeAt(0); return a & a }, 0);
-    const isKwd = ticker.toUpperCase().trim().endsWith('.KW');
-    
-    let basePrice;
-    if (isKwd) {
-      // Kuwait stock prices are in Dinars, typically between 0.150 and 1.500 KWD
-      basePrice = 0.15 + (Math.abs(hash % 135) / 100); 
-    } else {
-      // US or global stock prices typically 50 to 850
-      basePrice = Math.abs(hash % 800) + 50; 
-    }
-    
-    const dailyChangePct = ((hash % 100) / 50) - 1; // -1% to +1%
-    const dailyChange = basePrice * (dailyChangePct / 100);
-    const liveFluctuation = (Math.random() * 0.002) - 0.001; 
-    const currentPrice = basePrice * (1 + (dailyChangePct / 100) + liveFluctuation);
-    const beta = 0.5 + Math.abs((hash % 150) / 100);
-    
-    return {
-      currentPrice: Number(currentPrice.toFixed(isKwd ? 3 : 2)),
-      dailyChange: Number(dailyChange.toFixed(isKwd ? 3 : 2)),
-      dailyChangePct: Number(dailyChangePct.toFixed(2)),
-      beta: Number(beta.toFixed(2))
-    };
   };
 
   useEffect(() => {
@@ -375,7 +347,11 @@ export default function PortfolioJournal() {
   // Process holdings and convert currencies for display
   const processedHoldings = state.holdings.map(h => {
     const displayAvgPrice = getDisplayPrice(h.avgPrice, h.ticker, state.currencyPref);
-    const displayCurrentPrice = getDisplayPrice(h.currentPrice, h.ticker, state.currencyPref);
+    
+    const isLivePriceAvailable = h.currentPrice && h.currentPrice > 0;
+    const rawCurrentPrice = isLivePriceAvailable ? h.currentPrice : h.avgPrice;
+    const displayCurrentPrice = getDisplayPrice(rawCurrentPrice, h.ticker, state.currencyPref);
+    
     const positionValue = h.shares * displayCurrentPrice;
     const costBasis = h.shares * displayAvgPrice;
     const pl = positionValue - costBasis;
@@ -386,6 +362,7 @@ export default function PortfolioJournal() {
       ...h,
       displayAvgPrice,
       displayCurrentPrice,
+      isLivePriceAvailable,
       positionValue,
       costBasis,
       pl,
@@ -630,8 +607,13 @@ export default function PortfolioJournal() {
                           </td>
 
                           {/* Current Price */}
-                          <td style={{ fontFamily: 'var(--font-mono)', fontWeight: 'bold' }}>
-                            {formatCurrencyVal(stock.displayCurrentPrice)}
+                          <td style={{ fontFamily: 'var(--font-mono)', fontWeight: 'bold' }} title={!stock.isLivePriceAvailable ? (isEn ? 'Market price unavailable. Showing purchase price.' : 'سعر السوق غير متوفر. يعرض تكلفة الشراء.') : ''}>
+                            <span style={{ color: !stock.isLivePriceAvailable ? 'var(--text-muted)' : 'inherit' }}>
+                              {formatCurrencyVal(stock.displayCurrentPrice)}
+                            </span>
+                            {!stock.isLivePriceAvailable && (
+                              <span style={{ marginLeft: '4px', fontSize: '0.75rem', color: 'var(--warning-400)' }}>ⓘ</span>
+                            )}
                           </td>
 
                           {/* Quantity */}

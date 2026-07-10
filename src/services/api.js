@@ -104,10 +104,12 @@ export const api = {
       }
     }
     
+    const normalizedPin = (pin || '1234').trim().normalize('NFC');
     const newUser = { 
       name, 
       email, 
-      pin: hashPin(pin || '1234'),
+      pin: hashPin(normalizedPin),
+      pinLength: normalizedPin.length,
       role,
       status: 'active',
       disabledModules: {},

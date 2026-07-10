@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useFinanceData } from '../../../context/FinanceContext';
+import { useFinanceStore } from '../../../store/financeStore';
 import { useLanguage } from '../../../context/LanguageContext';
 import { useToast } from '../../../context/ToastContext';
 import { formatCurrency } from '../../../utils/financeMath';
@@ -128,10 +129,27 @@ export default function BalanceSheet() {
 
   const [foreignAssets, setForeignAssets] = useState(bs.foreignAssets || []);
 
+  const { setBalanceSheetAssets, setBalanceSheetLiabilities } = useFinanceStore();
+
   useEffect(() => {
     updateExerciseData('balanceSheet', {
       assets: aArgs, liabilities: lArgs, life_ins_payout: lifeIns, efTarget: efTgt, customAssets, customLiabs, foreignAssets
     });
+    
+    // Sync to global store
+    const bsAssets = [
+      ...Object.entries(aArgs).map(([k, v]) => ({ id: `bs_${k}`, name: k, amount: Number(v)||0, source: 'balance-sheet' })),
+      ...customAssets.map(c => ({ id: `bs_ca_${c.id}`, name: c.label || 'Custom Asset', amount: Number(c.amount)||0, source: 'balance-sheet' })),
+      ...foreignAssets.map(f => ({ id: `bs_fa_${f.id}`, name: f.name || 'Foreign Asset', amount: (Number(f.amount)||0) * (Number(f.fxRate)||1), source: 'balance-sheet' }))
+    ].filter(a => a.amount > 0);
+    
+    const bsLiabs = [
+      ...Object.entries(lArgs).map(([k, v]) => ({ id: `bs_${k}`, name: k, amount: Number(v)||0, source: 'balance-sheet' })),
+      ...customLiabs.map(c => ({ id: `bs_cl_${c.id}`, name: c.label || 'Custom Liab', amount: Number(c.amount)||0, source: 'balance-sheet' }))
+    ].filter(l => l.amount > 0);
+
+    setBalanceSheetAssets(bsAssets);
+    setBalanceSheetLiabilities(bsLiabs);
     
     const tA = Object.values(aArgs).reduce((s, v) => s + (Number(v)||0), 0) + customAssets.reduce((s, c) => s + (Number(c.amount)||0), 0) + foreignAssets.reduce((s, fa) => s + ((Number(fa.amount)||0) * (Number(fa.fxRate)||1)), 0);
     const tL = Object.values(lArgs).reduce((s, v) => s + (Number(v)||0), 0) + customLiabs.reduce((s, c) => s + (Number(c.amount)||0), 0);
@@ -169,15 +187,26 @@ export default function BalanceSheet() {
   const customSumL = customLiabs.reduce((s, c) => s + (Number(c.amount)||0), 0);
   const foreignSumA = foreignAssets.reduce((s, fa) => s + ((Number(fa.amount)||0) * (Number(fa.fxRate)||1)), 0);
 
+  // Sync Global Data
+  const ddDebts = financialData?.debtDestroyer?.debts || [];
+  const ddDebtsSum = ddDebts.reduce((s, d) => s + (Number(d.balance)||0), 0);
+  
+  const portfolio = financialData?.portfolio || [];
+  const portfolioSum = portfolio.reduce((s, h) => {
+    const price = (h.currentPrice && h.currentPrice > 0) ? h.currentPrice : h.avgPrice;
+    return s + ((Number(h.quantity) || 0) * (Number(price) || 0));
+  }, 0);
+
   // Totals
-  const tA = Object.values(aArgs).reduce((s, v) => s + (Number(v)||0), 0) + customSumA + foreignSumA;
-  const tL = Object.values(lArgs).reduce((s, v) => s + (Number(v)||0), 0) + customSumL;
+  const tA = Object.values(aArgs).reduce((s, v) => s + (Number(v)||0), 0) + customSumA + foreignSumA + portfolioSum;
+  const tL = Object.values(lArgs).reduce((s, v) => s + (Number(v)||0), 0) + customSumL + ddDebtsSum;
   const nw = tA - tL;
 
   // Subtotals
   // Subtotals
+  // Subtotals
   const liq = (Number(aArgs.checking)||0) + (Number(aArgs.savings)||0) + (Number(aArgs.money_market)||0) + (Number(aArgs.cash)||0) + getCustomSumA('liquid');
-  const inv = (Number(aArgs.ret_acct)||0) + (Number(aArgs.inv_acct)||0) + (Number(aArgs.edu_sav)||0) + foreignSumA + getCustomSumA('invest');
+  const inv = (Number(aArgs.ret_acct)||0) + (Number(aArgs.inv_acct)||0) + (Number(aArgs.edu_sav)||0) + foreignSumA + getCustomSumA('invest') + portfolioSum;
   const re = (Number(aArgs.home_val)||0) + (Number(aArgs.rental_prop)||0) + getCustomSumA('real_estate');
 
   const pp = (Number(aArgs.car_val)||0) + (Number(aArgs.collectibles)||0) + (Number(aArgs.owed_to_you)||0) + getCustomSumA('personal');
@@ -185,7 +214,7 @@ export default function BalanceSheet() {
   const morg = (Number(lArgs.mortg_bal)||0) + (Number(lArgs.heloc)||0) + getCustomSumL('mortgage');
   const carD = (Number(lArgs.car_loan)||0) + getCustomSumL('vehicle');
   const ccD = (Number(lArgs.cc1)||0) + (Number(lArgs.cc2)||0) + (Number(lArgs.cc3)||0) + getCustomSumL('credit_cards');
-  const othD = (Number(lArgs.pers_loan)||0) + (Number(lArgs.fam_loans)||0) + (Number(lArgs.tax_owed)||0) + getCustomSumL('other');
+  const othD = (Number(lArgs.pers_loan)||0) + (Number(lArgs.fam_loans)||0) + (Number(lArgs.tax_owed)||0) + getCustomSumL('other') + ddDebtsSum;
 
   // Income Statement data
   const expSt = financialData?.incomeStatement?.expenses || {};
@@ -370,6 +399,13 @@ export default function BalanceSheet() {
           {customAssets.filter(c => c.category === 'invest').map(itm => (
             <CustomRow key={itm.id} itm={itm} val={itm.amount} onValChange={hCustomA} onLabelChange={handleCustomLabelA} onRemove={removeCustomA} pctBase={tA} isEn={isEn} />
           ))}
+          {portfolioSum > 0 && (
+            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 120px 80px', gap: '8px', alignItems: 'center', padding: '8px 16px', borderBottom: '1px solid rgba(255,255,255,0.03)', opacity: 0.8 }}>
+              <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{isEn ? 'Portfolio Journal (Auto)' : 'محفظة الأوراق المالية (تلقائي)'}</div>
+              <input type="number" readOnly value={portfolioSum} style={{ width: '100%', background: 'rgba(255,255,255,0.05)', border: '1px solid transparent', borderRadius: 'var(--radius-sm)', padding: '6px 10px', color: 'var(--accent-blue)', textAlign: isEn ? 'left' : 'right', outline: 'none' }} />
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textAlign: isEn ? 'right' : 'left', fontFamily: 'var(--font-mono)' }}>{tA > 0 ? ((portfolioSum / tA) * 100).toFixed(1) : '—'}%</div>
+            </div>
+          )}
           <div style={{ padding: '0.5rem', textAlign: 'center' }}>
             <button onClick={() => addCustomAsset('invest')} className="btn-secondary" style={{ width: '100%', padding: '0.5rem', borderRadius: '8px', fontSize: '0.85rem' }}>
               + {isEn ? 'Add Investment' : 'إضافة استثمار جديد'}
@@ -477,6 +513,13 @@ export default function BalanceSheet() {
           {customLiabs.filter(c => c.category === 'other' || !c.category).map(itm => (
             <CustomRow key={itm.id} isLiab itm={itm} val={itm.amount} onValChange={hCustomL} onLabelChange={handleCustomLabelL} onRemove={removeCustomL} pctBase={tL} isEn={isEn} />
           ))}
+          {ddDebtsSum > 0 && (
+            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 120px 80px', gap: '8px', alignItems: 'center', padding: '8px 16px', borderBottom: '1px solid rgba(255,255,255,0.03)', opacity: 0.8 }}>
+              <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{isEn ? 'Debt Destroyer (Auto)' : 'خطة سداد الديون (تلقائي)'}</div>
+              <input type="number" readOnly value={ddDebtsSum} style={{ width: '100%', background: 'rgba(252,129,129,0.05)', border: '1px solid transparent', borderRadius: 'var(--radius-sm)', padding: '6px 10px', color: 'var(--danger)', textAlign: isEn ? 'left' : 'right', outline: 'none' }} />
+              <div style={{ fontSize: '0.75rem', color: 'var(--danger)', textAlign: isEn ? 'right' : 'left', fontFamily: 'var(--font-mono)' }}>{tL > 0 ? ((ddDebtsSum / tL) * 100).toFixed(1) : '—'}%</div>
+            </div>
+          )}
           <div style={{ padding: '0.5rem', textAlign: 'center' }}>
             <button onClick={() => addCustomLiab('other')} className="btn-secondary" style={{ width: '100%', padding: '0.5rem', borderRadius: '8px', fontSize: '0.85rem' }}>
               + {isEn ? 'Add Liability' : 'إضافة التزام جديد'}

@@ -121,7 +121,9 @@ export default function Dashboard() {
   
   const houseRatio = mIncome > 0 ? (houseExp / mIncome) * 100 : null;
   const debtRatio = mIncome > 0 ? (debtExp / mIncome) * 100 : null;
-  const { totalAssets: storeAssets, totalLiabilities: storeLiab, netWorth: storeNW, lastUpdated } = useFinanceStore();
+  const storeAssets = useFinanceStore(state => state.totalAssets());
+  const storeLiab = useFinanceStore(state => state.totalLiabilities());
+  const storeNW = useFinanceStore(state => state.netWorth());
   
   const totalAssets = storeAssets * hhMult;
   const totalLiab = storeLiab * hhMult;
@@ -749,10 +751,10 @@ export default function Dashboard() {
               isDanger={netWorth < 0} 
               style={{ fontSize: '3rem', color: netWorth >= 0 ? 'var(--save)' : 'var(--danger)' }}
             />
-            {lastUpdated && (
+            {financialData?.lastUpdated && (
               <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: '0.2rem', fontStyle: 'italic' }}>
                 {isEn ? 'Last updated: ' : 'آخر تحديث: '}
-                {new Date(lastUpdated).toLocaleTimeString(isEn ? 'en-US' : 'ar-KW', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+                {new Date(financialData.lastUpdated).toLocaleTimeString(isEn ? 'en-US' : 'ar-KW', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
               </div>
             )}
             

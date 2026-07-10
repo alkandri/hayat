@@ -23,22 +23,33 @@ export default function SectorAllocation({ data, currency, loading, lang = "en" 
     );
   };
 
-  // Inside (white, right-aligned) for >= 5% bars; outside (muted gray) when < 5%
-  // or when the rendered bar is too narrow to hold the label without clipping.
   const renderPctLabel = (props) => {
     const { x, y, width, height, value } = props;
     if (value == null) return null;
-    const inside = value >= 5 && width > 34; // <5% (or too narrow) -> outside-right, muted
-    const tx = inside ? x + width - 8 : x + width + 6;
+    const isAr = lang === 'ar';
+    const inside = value >= 5 && width > 34; // <5% (or too narrow) -> outside, muted
+
+    // Adjust position based on Arabic (bars grow right-to-left) vs English (left-to-right)
+    let tx;
+    let anchor;
+    if (isAr) {
+      tx = inside ? x + 8 : x - 6;
+      anchor = inside ? "start" : "end";
+    } else {
+      tx = inside ? x + width - 8 : x + width + 6;
+      anchor = inside ? "end" : "start";
+    }
+
     return (
       <text
         x={tx}
         y={y + height / 2}
         dy="0.35em"
-        textAnchor={inside ? "end" : "start"}
+        textAnchor={anchor}
         fontSize={11}
         fontWeight={600}
         fill={inside ? "#ffffff" : "#94a3b8"}
+        direction="ltr"
       >
         {Math.round(value)}%
       </text>
@@ -54,17 +65,28 @@ export default function SectorAllocation({ data, currency, loading, lang = "en" 
       {data.length === 0 ? (
         <p className="py-12 text-center text-sm text-slate-400">{t("noSectorData")}</p>
       ) : (
-        <ResponsiveContainer width="100%" height={Math.max(160, data.length * 40)}>
-          <BarChart data={data} layout="vertical" margin={{ left: 8, right: 44, top: 4, bottom: 4 }}>
-            <XAxis type="number" hide domain={[0, "dataMax"]} />
-            <YAxis type="category" dataKey="name" width={116} tick={{ fontSize: 12, fill: "#475569" }} axisLine={false} tickLine={false} tickFormatter={(v) => localize(lang, v)} />
-            <Tooltip cursor={{ fill: "#f6f5f8" }} content={tip} />
-            <Bar dataKey="value" radius={[0, 8, 8, 0]} barSize={20}>
-              {data.map((_, i) => (<Cell key={i} fill={PALETTE[i % PALETTE.length]} />))}
-              <LabelList dataKey="pct" content={renderPctLabel} />
-            </Bar>
-          </BarChart>
-        </ResponsiveContainer>
+        <div dir="ltr" style={{ width: '100%', direction: 'ltr' }}>
+          <ResponsiveContainer width="100%" height={Math.max(160, data.length * 40)}>
+            <BarChart data={data} layout="vertical" margin={{ left: lang === 'ar' ? 44 : 8, right: lang === 'ar' ? 8 : 44, top: 4, bottom: 4 }}>
+              <XAxis type="number" hide domain={[0, "dataMax"]} />
+              <YAxis 
+                type="category" 
+                dataKey="name" 
+                width={120} 
+                orientation={lang === 'ar' ? 'right' : 'left'}
+                tick={{ fontSize: 12, fill: "#475569" }} 
+                axisLine={false} 
+                tickLine={false} 
+                tickFormatter={(v) => localize(lang, v)} 
+              />
+              <Tooltip cursor={{ fill: "#f6f5f8" }} content={tip} />
+              <Bar dataKey="value" radius={lang === 'ar' ? [8, 0, 0, 8] : [0, 8, 8, 0]} barSize={20}>
+                {data.map((_, i) => (<Cell key={i} fill={PALETTE[i % PALETTE.length]} />))}
+                <LabelList dataKey="pct" content={renderPctLabel} />
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
       )}
     </div>
   );

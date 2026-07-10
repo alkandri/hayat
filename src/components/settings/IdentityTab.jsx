@@ -1,0 +1,140 @@
+import { useFormContext } from 'react-hook-form';
+import { useEffect, useState } from 'react';
+import { useAuth } from '../../context/AuthContext';
+
+const COUNTRIES_CURRENCIES = [
+  { country_en: 'Kuwait', country_ar: 'الكويت', currency: 'dinars', sym: 'KWD' },
+  { country_en: 'Saudi Arabia', country_ar: 'السعودية', currency: 'riyals', sym: 'SAR' },
+  { country_en: 'UAE', country_ar: 'الإمارات', currency: 'dirhams', sym: 'AED' },
+  { country_en: 'USA', country_ar: 'أمريكا', currency: 'dollars', sym: 'USD' },
+  { country_en: 'UK', country_ar: 'بريطانيا', currency: 'pounds', sym: 'GBP' },
+  { country_en: 'Europe', country_ar: 'أوروبا', currency: 'euros', sym: 'EUR' },
+  { country_en: 'Egypt', country_ar: 'مصر', currency: 'pounds', sym: 'EGP' },
+  { country_en: 'Qatar', country_ar: 'قطر', currency: 'riyals', sym: 'QAR' },
+  { country_en: 'Bahrain', country_ar: 'البحرين', currency: 'dinars', sym: 'BHD' },
+  { country_en: 'Oman', country_ar: 'عمان', currency: 'riyals', sym: 'OMR' }
+];
+
+export const IdentityTab = ({ isEn }) => {
+  const { register, watch, setValue } = useFormContext();
+  const { currentUser } = useAuth();
+  const [isFxLoading, setIsFxLoading] = useState(false);
+  const currencySymbol = watch('currencySymbol');
+  const country = watch('country');
+
+  // Handle FX fetching when currency symbol changes
+  useEffect(() => {
+    const fetchFx = async () => {
+      if(!currencySymbol) return;
+      if(currencySymbol === 'USD') {
+        const currentFx = watch('fxRate');
+        if(currentFx !== 1) setValue('fxRate', 1, { shouldDirty: true });
+        return;
+      }
+      setIsFxLoading(true);
+      try {
+        let rateVsUsd = null;
+        try {
+          const res = await fetch(`https://economia.awesomeapi.com.br/json/last/USD-${currencySymbol}`);
+          const data = await res.json();
+          const pairKey = `USD${currencySymbol}`;
+          if (data && data[pairKey] && data[pairKey].bid) {
+            rateVsUsd = Number(data[pairKey].bid);
+          }
+        } catch {
+          console.warn("Primary FX API failed, trying fallback...");
+        }
+
+        if (!rateVsUsd) {
+          const res = await fetch(`https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json`);
+          const data = await res.json();
+          const symLower = currencySymbol.toLowerCase();
+          if (data && data.usd && data.usd[symLower]) {
+            rateVsUsd = Number(data.usd[symLower]);
+          }
+        }
+
+        if (rateVsUsd) {
+          const calculatedRate = Number(rateVsUsd.toFixed(5));
+          if (watch('fxRate') !== calculatedRate) {
+            setValue('fxRate', calculatedRate, { shouldDirty: true });
+          }
+        }
+      } catch (err) {
+        console.error("FX fetch failed", err);
+      } finally {
+        setIsFxLoading(false);
+      }
+    };
+    fetchFx();
+  }, [currencySymbol, setValue, watch]);
+
+  const handleCountryChange = (e) => {
+    const selectedCtry = e.target.value;
+    const matched = COUNTRIES_CURRENCIES.find(c => c.country_en === selectedCtry || c.country_ar === selectedCtry);
+    if (matched && matched.sym !== currencySymbol) {
+      const proceed = window.confirm(
+         isEn 
+         ? "Changing your currency will NOT automatically convert your previously saved financial numbers across the dashboard. Proceed?" 
+         : "تغيير العملة لن يقوم بتحويل أرقامك المالية السابقة في البرنامج تلقائياً. هل أنت متأكد من المتابعة؟"
+      );
+      if (!proceed) return;
+      setValue('country', selectedCtry, { shouldDirty: true });
+      setValue('currencySymbol', matched.sym, { shouldDirty: true });
+      setValue('currency', matched.currency, { shouldDirty: true });
+    } else {
+      setValue('country', selectedCtry, { shouldDirty: true });
+    }
+  };
+
+  return (
+    <div className="animate-fade-in-up">
+      <div className="glass-panel" style={{ padding: '1.5rem', marginBottom: '1.5rem' }}>
+         <h4 style={{ color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '1rem', borderBottom: '1px solid var(--border)', paddingBottom: '0.5rem' }}>
+           {isEn ? 'Identity & Preferences' : 'الهوية والتفضيلات'}
+         </h4>
+         <div style={{ marginBottom: '1rem' }}>
+           <label className="form-label">{isEn ? 'First and Last Name' : 'الاسم الأول والأخير'}</label>
+           <input className="input-field" type="text" value={currentUser?.name || ''} disabled style={{ background: 'var(--glass-bg, #f1f5f9)', opacity: 0.7 }} />
+         </div>
+         <div style={{ marginBottom: '1.5rem' }}>
+           <label className="form-label">{isEn ? 'Favorite charity' : 'الجمعية الخيرية المفضلة'}</label>
+           <input 
+             className="input-field" 
+             type="text" 
+             placeholder={isEn ? "e.g. Direct-aid" : "مثال : العون المباشر"} 
+             {...register('charity')}
+             onChange={e => setValue('charity', e.target.value.replace(/[^a-zA-Z\u0600-\u06FF\s-]/g, ''), { shouldDirty: true })}
+           />
+         </div>
+      </div>
+
+      <div className="glass-panel" style={{ padding: '1.5rem' }}>
+         <h4 style={{ color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '1rem', borderBottom: '1px solid var(--border)', paddingBottom: '0.5rem' }}>
+           {isEn ? 'Location & Currency' : 'الموقع والعملة'}
+         </h4>
+         <div style={{ marginBottom: '1rem', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+           <div>
+              <label className="form-label">{isEn ? 'Country' : 'البلد'}</label>
+              <select className="input-field" value={country || 'Kuwait'} onChange={handleCountryChange}>
+                {COUNTRIES_CURRENCIES.map(c => (
+                  <option key={c.country_en} value={c.country_en}>{isEn ? c.country_en : c.country_ar}</option>
+                ))}
+              </select>
+           </div>
+           <div>
+              <label className="form-label">{isEn ? 'Currency' : 'العملة'}</label>
+              <input className="input-field" type="text" value={currencySymbol || 'KWD'} disabled style={{ background: 'var(--glass-bg, #f1f5f9)', opacity: 0.7 }} />
+           </div>
+         </div>
+         <div>
+           <label className="form-label">{isEn ? 'FX rate (1 Local = X USD)' : 'سعر الصرف (قيمة عملتك مقابل الدولار)'}</label>
+           <div style={{ position: 'relative' }}>
+             <input className="input-field" type="number" value={watch('fxRate') || ''} disabled style={{ background: 'var(--glass-bg, #f1f5f9)', opacity: 0.7 }} />
+             {isFxLoading && <span style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)' }}>⏳</span>}
+           </div>
+         </div>
+      </div>
+    </div>
+  );
+};

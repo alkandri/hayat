@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../../context/LanguageContext';
 import { useFinanceData, isDemoUser } from '../../../context/FinanceContext';
+import { useFinanceStore } from '../../../store/financeStore';
 import { formatCurrency, formatNum } from '../../../utils/financeMath';
 import { Flame, Plus, Trash2, TrendingDown, Target, Save, CheckCircle, ArrowRight, ArrowLeft } from 'lucide-react';
 import { useToast } from '../../../context/ToastContext';
@@ -18,35 +19,37 @@ export default function DebtDestroyer() {
   const currency = settings.currencySymbol || 'KWD';
   const isDemo = isDemoUser(settings.firstName);
   
-  // Load debts from context if they exist, else initialize
-  const existingDebts = financialData?.debtDestroyer?.debts || [];
-  const [debts, setDebts] = useState(existingDebts);
+  // Load debts from Zustand store
+  const storeDebts = useFinanceStore(state => state.debts);
+  const updateStoreDebts = useFinanceStore(state => state.updateDebts);
   
+  // Still keep extraPayment in Context or local state as it's specific to this module's calculation
   const [extraPayment, setExtraPayment] = useState(
     financialData?.debtDestroyer?.extraPayment || 0
   );
 
   const handleAddDebt = () => {
-    setDebts([...debts, { id: Date.now(), name: '', balance: 0, rate: 0, minPayment: 0 }]);
+    updateStoreDebts([...storeDebts, { id: Date.now(), name: '', balance: 0, rate: 0, minPayment: 0 }]);
   };
 
   const handleUpdate = (id, field, value) => {
-    setDebts(debts.map(d => d.id === id ? { ...d, [field]: field === 'name' ? value : Number(value) } : d));
+    updateStoreDebts(storeDebts.map(d => d.id === id ? { ...d, [field]: field === 'name' ? value : Number(value) } : d));
   };
 
   const handleRemove = (id) => {
-    setDebts(debts.filter(d => d.id !== id));
+    updateStoreDebts(storeDebts.filter(d => d.id !== id));
   };
 
   const handleSave = () => {
-    updateFinancialData('debtDestroyer', { debts, extraPayment });
+    // We only need to save extraPayment to Context now (or we could save the whole thing to context for legacy support)
+    updateFinancialData('debtDestroyer', { debts: storeDebts, extraPayment });
     addToast(isEn ? 'Debt plan saved successfully!' : 'تم حفظ خطة التخلص من الديون!', 'success');
   };
 
   // Sort debts by balance (Snowball Method)
-  const sortedDebts = [...debts].sort((a, b) => a.balance - b.balance);
-  const totalDebt = debts.reduce((sum, d) => sum + (d.balance || 0), 0);
-  const totalMinPayment = debts.reduce((sum, d) => sum + (d.minPayment || 0), 0);
+  const sortedDebts = [...storeDebts].sort((a, b) => a.balance - b.balance);
+  const totalDebt = storeDebts.reduce((sum, d) => sum + (d.balance || 0), 0);
+  const totalMinPayment = storeDebts.reduce((sum, d) => sum + (d.minPayment || 0), 0);
 
   // Simplified payoff calculator (approximation for visual timeline)
   // Calculates months to payoff

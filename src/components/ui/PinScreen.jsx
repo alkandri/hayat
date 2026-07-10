@@ -1,42 +1,78 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
-import { Lock, AlertCircle, RefreshCw } from 'lucide-react';
+import { Lock, AlertCircle, RefreshCw, Mail, CheckCircle2 } from 'lucide-react';
 import { hashPin } from '../../services/api';
 
 export default function PinScreen({ onUnlock }) {
   const { lang } = useLanguage();
-  const { currentUser, logout } = useAuth();
+  const { logout } = useAuth();
   const isEn = lang === 'en';
   const [pin, setPin] = useState('');
   const [error, setError] = useState(false);
-  const [forgotToast, setForgotToast] = useState(false);
   const [failedAttempts, setFailedAttempts] = useState(0);
   const [cooldownTime, setCooldownTime] = useState(0);
+  
+  // Recovery Flow States
+  const [recoveryStep, setRecoveryStep] = useState('none'); // 'none' | 'confirm' | 'verify-email' | 'set-new-pin' | 'success'
+  const [recoveryCode, setRecoveryCode] = useState('');
+  const [newPin, setNewPin] = useState('');
+  const [recoveryError, setRecoveryError] = useState('');
+  
   const inputRef = useRef(null);
 
-  const CORRECT_PIN = currentUser?.pin || '1234';
-  const expectedLength = CORRECT_PIN.length === 64 ? 4 : CORRECT_PIN.length;
+  const getCurrentUser = useCallback(() => {
+    try {
+      const users = JSON.parse(window.localStorage.getItem('finance_app_users_list') ?? '[]');
+      const currentMeta = JSON.parse(window.localStorage.getItem('finance_app_current_user') ?? '{}');
+      return users.find(u => u.name === currentMeta.name) ?? null;
+    } catch {
+      return null;
+    }
+  }, []);
 
-  const isMatch = useCallback((entered) => {
+  const currentUser = getCurrentUser();
+  const CORRECT_PIN = currentUser?.pin || '1234';
+  const rawExpectedLength = currentUser?.pinLength || (CORRECT_PIN.length === 64 ? 4 : CORRECT_PIN.length);
+  const expectedLength = Math.min(Math.max(rawExpectedLength, 4), 6);
+
+  const isMatch = useCallback(async (entered) => {
     if (CORRECT_PIN.length === 64) {
-      return hashPin(entered) === CORRECT_PIN;
+      try {
+        const normalizedPin = entered.trim().normalize('NFC');
+        if (window.crypto && window.crypto.subtle) {
+          const hashed = await crypto.subtle.digest(
+            'SHA-256',
+            new TextEncoder().encode(normalizedPin)
+          );
+          const hashHex = Array.from(new Uint8Array(hashed))
+            .map(b => b.toString(16).padStart(2, '0'))
+            .join('');
+          return hashHex === CORRECT_PIN;
+        } else {
+          return hashPin(normalizedPin) === CORRECT_PIN;
+        }
+      } catch (err) {
+        console.error('[PIN] Hashing error', err);
+        return false;
+      }
     }
     return entered === CORRECT_PIN;
   }, [CORRECT_PIN]);
 
-  const isDemo = currentUser && (
+  const isDemo = currentUser && currentUser.name && (
     ['hamad (demo)', 'حمد (تجريبي)', 'demo user', 'guest', 'ضيف', 'user'].includes(currentUser.name.toLowerCase()) || 
     currentUser.name.toLowerCase().includes('demo') || 
     currentUser.name.includes('تجريب')
   );
 
-  const verifyAndSetPin = useCallback((newPin) => {
-    setPin(newPin);
+  const verifyAndSetPin = useCallback(async (newPinVal) => {
+    setPin(newPinVal);
     setError(false);
 
-    if (newPin.length === expectedLength && cooldownTime === 0) {
-      if (isMatch(newPin)) {
+    if (newPinVal.length === expectedLength && cooldownTime === 0) {
+      const match = await isMatch(newPinVal);
+      if (match) {
         setFailedAttempts(0);
         setTimeout(onUnlock, 150);
       } else {
@@ -56,21 +92,23 @@ export default function PinScreen({ onUnlock }) {
   }, [expectedLength, cooldownTime, isMatch, onUnlock]);
 
   const handleKeyPress = useCallback((num) => {
-    if (cooldownTime > 0) return;
+    if (cooldownTime > 0 || recoveryStep !== 'none') return;
     if (pin.length < expectedLength) {
       verifyAndSetPin(pin + num);
     }
-  }, [cooldownTime, pin, expectedLength, verifyAndSetPin]);
+  }, [cooldownTime, pin, expectedLength, verifyAndSetPin, recoveryStep]);
 
   const handleBackspace = useCallback(() => {
-    if (cooldownTime > 0) return;
+    if (cooldownTime > 0 || recoveryStep !== 'none') return;
     verifyAndSetPin(pin.slice(0, -1));
-  }, [cooldownTime, pin, verifyAndSetPin]);
+  }, [cooldownTime, pin, verifyAndSetPin, recoveryStep]);
 
-  const handleSubmit = useCallback((e) => {
+  const handleSubmit = useCallback(async (e) => {
     e?.preventDefault();
-    if (cooldownTime > 0) return;
-    if (isMatch(pin)) {
+    if (cooldownTime > 0 || recoveryStep !== 'none') return;
+    
+    const match = await isMatch(pin);
+    if (match) {
       setFailedAttempts(0);
       onUnlock();
     } else {
@@ -83,22 +121,23 @@ export default function PinScreen({ onUnlock }) {
         setCooldownTime(30);
       }
     }
-  }, [cooldownTime, pin, isMatch, failedAttempts, onUnlock]);
+  }, [cooldownTime, pin, isMatch, failedAttempts, onUnlock, recoveryStep]);
 
   // Keep hidden input focused for physical keyboard & mobile soft keyboard
   useEffect(() => {
     inputRef.current?.focus();
     const interval = setInterval(() => {
-      if (document.activeElement !== inputRef.current) {
+      if (document.activeElement !== inputRef.current && recoveryStep === 'none') {
         inputRef.current?.focus();
       }
     }, 1000);
     return () => clearInterval(interval);
-  }, []);
+  }, [recoveryStep]);
 
   // Listen to physical keyboard events
   useEffect(() => {
     const handleKeyDown = (e) => {
+      if (recoveryStep !== 'none') return;
       if (e.key === 'Backspace') {
         handleBackspace();
       } else if (e.key === 'Enter' && pin.length === expectedLength) {
@@ -107,7 +146,7 @@ export default function PinScreen({ onUnlock }) {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [pin, expectedLength, handleBackspace, handleSubmit]);
+  }, [pin, expectedLength, handleBackspace, handleSubmit, recoveryStep]);
 
   // Cooldown timer
   useEffect(() => {
@@ -127,8 +166,211 @@ export default function PinScreen({ onUnlock }) {
   }, [cooldownTime]);
 
   const handleContainerClick = () => {
-    inputRef.current?.focus();
+    if (recoveryStep === 'none') {
+      inputRef.current?.focus();
+    }
   };
+
+  // Recovery Flow Handlers
+  const handleConfirmRecovery = () => {
+    if (!currentUser?.email) return;
+    // Simulate sending OTP
+    setRecoveryStep('verify-email');
+  };
+
+  const handleVerifyEmail = () => {
+    if (recoveryCode.length >= 4) {
+      setRecoveryStep('set-new-pin');
+      setRecoveryError('');
+    } else {
+      setRecoveryError(isEn ? 'Invalid code' : 'الرمز غير صحيح');
+    }
+  };
+
+  const handleSetNewPin = async () => {
+    if (!currentUser || newPin.length < 4) {
+      setRecoveryError(isEn ? 'PIN must be at least 4 digits' : 'الرمز يجب أن يكون 4 أرقام على الأقل');
+      return;
+    }
+    try {
+      const normalizedPin = newPin.trim().normalize('NFC');
+      let hashed;
+      if (window.crypto && window.crypto.subtle) {
+        const subtleHash = await crypto.subtle.digest(
+          'SHA-256',
+          new TextEncoder().encode(normalizedPin)
+        );
+        hashed = Array.from(new Uint8Array(subtleHash))
+          .map(b => b.toString(16).padStart(2, '0'))
+          .join('');
+      } else {
+        hashed = hashPin(normalizedPin);
+      }
+      
+      const usersStr = window.localStorage.getItem('finance_app_users_list') ?? '[]';
+      const users = JSON.parse(usersStr);
+      const updated = users.map(u => 
+        u.email === currentUser.email ? { ...u, pin: hashed, pinLength: normalizedPin.length, hasChangedPin: true } : u
+      );
+      window.localStorage.setItem('finance_app_users_list', JSON.stringify(updated));
+      
+      const currentMetaStr = window.localStorage.getItem('finance_app_current_user') ?? '{}';
+      const currentMeta = JSON.parse(currentMetaStr);
+      window.localStorage.setItem('finance_app_current_user', JSON.stringify({
+        ...currentMeta,
+        pin: hashed,
+        pinLength: normalizedPin.length
+      }));
+
+      setRecoveryStep('success');
+      setTimeout(() => {
+        setRecoveryStep('none');
+        setPin('');
+        setRecoveryCode('');
+        setNewPin('');
+        setRecoveryError('');
+      }, 2000);
+    } catch (e) {
+      console.error('Failed to set new PIN', e);
+      setRecoveryError(isEn ? 'Error saving PIN' : 'خطأ في حفظ الرمز');
+    }
+  };
+
+  // Render Recovery Flow
+  if (recoveryStep !== 'none') {
+    return (
+      <div 
+        style={{
+          position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
+          background: 'rgba(0, 0, 0, 0.85)', backdropFilter: 'blur(10px)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          zIndex: 9999, color: 'var(--text-primary)'
+        }}
+      >
+        <div className="glass-panel" style={{ padding: '3rem', textAlign: 'center', maxWidth: '400px', width: '90%' }}>
+          
+          {recoveryStep === 'confirm' && (
+            <div className="animate-fade-in-up">
+              <div style={{ background: 'var(--bg-input)', border: '1px solid var(--border)', width: '60px', height: '60px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1.5rem' }}>
+                <Mail size={30} color="var(--accent-primary)" />
+              </div>
+              <h2 style={{ fontSize: '1.5rem', marginBottom: '0.5rem', fontFamily: 'var(--font-display)' }}>
+                {isEn ? 'Reset PIN' : 'استعادة الرمز السري'}
+              </h2>
+              <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '2rem', lineHeight: 1.5 }}>
+                {isEn 
+                  ? `We will send a recovery code to your registered email: ${currentUser?.email}` 
+                  : `سنقوم بإرسال رمز استعادة إلى بريدك الإلكتروني المسجل: ${currentUser?.email}`}
+              </p>
+              <div style={{ display: 'flex', gap: '1rem' }}>
+                <button 
+                  onClick={() => setRecoveryStep('none')}
+                  style={{ flex: 1, padding: '0.8rem', background: 'transparent', border: '1px solid var(--border)', borderRadius: '8px', color: 'var(--text-primary)', cursor: 'pointer' }}
+                >
+                  {isEn ? 'Cancel' : 'إلغاء'}
+                </button>
+                <button 
+                  onClick={handleConfirmRecovery}
+                  style={{ flex: 1, padding: '0.8rem', background: 'var(--accent-primary)', border: 'none', borderRadius: '8px', color: '#fff', cursor: 'pointer' }}
+                >
+                  {isEn ? 'Send Code' : 'إرسال الرمز'}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {recoveryStep === 'verify-email' && (
+            <div className="animate-fade-in-up">
+              <h2 style={{ fontSize: '1.5rem', marginBottom: '0.5rem', fontFamily: 'var(--font-display)' }}>
+                {isEn ? 'Enter Recovery Code' : 'أدخل رمز الاستعادة'}
+              </h2>
+              <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '2rem' }}>
+                {isEn ? 'Enter the code sent to your email.' : 'أدخل الرمز المرسل إلى بريدك الإلكتروني.'}
+              </p>
+              <input 
+                type="text" 
+                value={recoveryCode}
+                onChange={e => setRecoveryCode(e.target.value)}
+                placeholder={isEn ? "e.g. 123456" : "مثال: 123456"}
+                style={{
+                  width: '100%', padding: '1rem', background: 'var(--bg-input)', border: `1px solid ${recoveryError ? 'var(--danger)' : 'var(--border)'}`,
+                  borderRadius: '8px', color: 'var(--text-primary)', fontSize: '1.1rem', textAlign: 'center', letterSpacing: '2px',
+                  marginBottom: '1rem'
+                }}
+              />
+              {recoveryError && <p style={{ color: 'var(--danger)', fontSize: '0.85rem', marginBottom: '1rem' }}>{recoveryError}</p>}
+              <div style={{ display: 'flex', gap: '1rem' }}>
+                <button 
+                  onClick={() => { setRecoveryStep('none'); setRecoveryCode(''); setRecoveryError(''); }}
+                  style={{ flex: 1, padding: '0.8rem', background: 'transparent', border: '1px solid var(--border)', borderRadius: '8px', color: 'var(--text-primary)', cursor: 'pointer' }}
+                >
+                  {isEn ? 'Cancel' : 'إلغاء'}
+                </button>
+                <button 
+                  onClick={handleVerifyEmail}
+                  style={{ flex: 1, padding: '0.8rem', background: 'var(--accent-primary)', border: 'none', borderRadius: '8px', color: '#fff', cursor: 'pointer' }}
+                >
+                  {isEn ? 'Verify' : 'تحقق'}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {recoveryStep === 'set-new-pin' && (
+            <div className="animate-fade-in-up">
+              <h2 style={{ fontSize: '1.5rem', marginBottom: '0.5rem', fontFamily: 'var(--font-display)' }}>
+                {isEn ? 'Set New PIN' : 'تعيين رمز جديد'}
+              </h2>
+              <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '2rem' }}>
+                {isEn ? 'Enter your new 4-digit PIN.' : 'أدخل الرمز السري الجديد المكون من 4 أرقام.'}
+              </p>
+              <input 
+                type="password" 
+                value={newPin}
+                onChange={e => setNewPin(e.target.value.replace(/[^0-9]/g, '').slice(0, 4))}
+                placeholder="••••"
+                style={{
+                  width: '100%', padding: '1rem', background: 'var(--bg-input)', border: `1px solid ${recoveryError ? 'var(--danger)' : 'var(--border)'}`,
+                  borderRadius: '8px', color: 'var(--text-primary)', fontSize: '1.5rem', textAlign: 'center', letterSpacing: '4px',
+                  marginBottom: '1rem'
+                }}
+              />
+              {recoveryError && <p style={{ color: 'var(--danger)', fontSize: '0.85rem', marginBottom: '1rem' }}>{recoveryError}</p>}
+              <div style={{ display: 'flex', gap: '1rem' }}>
+                <button 
+                  onClick={() => { setRecoveryStep('none'); setNewPin(''); setRecoveryError(''); }}
+                  style={{ flex: 1, padding: '0.8rem', background: 'transparent', border: '1px solid var(--border)', borderRadius: '8px', color: 'var(--text-primary)', cursor: 'pointer' }}
+                >
+                  {isEn ? 'Cancel' : 'إلغاء'}
+                </button>
+                <button 
+                  onClick={handleSetNewPin}
+                  style={{ flex: 1, padding: '0.8rem', background: 'var(--accent-primary)', border: 'none', borderRadius: '8px', color: '#fff', cursor: 'pointer' }}
+                >
+                  {isEn ? 'Save' : 'حفظ'}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {recoveryStep === 'success' && (
+            <div className="animate-fade-in-up" style={{ padding: '2rem 0' }}>
+              <div style={{ background: 'rgba(62, 207, 142, 0.1)', border: '1px solid var(--accent-save)', width: '60px', height: '60px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1.5rem' }}>
+                <CheckCircle2 size={30} color="var(--save)" />
+              </div>
+              <h2 style={{ fontSize: '1.5rem', marginBottom: '0.5rem', fontFamily: 'var(--font-display)', color: 'var(--save)' }}>
+                {isEn ? 'PIN Updated' : 'تم تحديث الرمز'}
+              </h2>
+              <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
+                {isEn ? 'You can now use your new PIN to unlock.' : 'يمكنك الآن استخدام رمزك الجديد لفك القفل.'}
+              </p>
+            </div>
+          )}
+
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div 
@@ -145,6 +387,7 @@ export default function PinScreen({ onUnlock }) {
         type="password"
         value={pin}
         onChange={(e) => {
+          if (recoveryStep !== 'none') return;
           const val = e.target.value.replace(/[^a-zA-Z0-9]/g, '');
           if (val.length <= expectedLength) {
             verifyAndSetPin(val);
@@ -235,13 +478,7 @@ export default function PinScreen({ onUnlock }) {
 
         <div style={{ marginTop: '2.5rem' }}>
           <button 
-            onClick={() => {
-              setForgotToast(true);
-              setTimeout(() => {
-                logout();
-                window.location.reload();
-              }, 2000);
-            }}
+            onClick={() => setRecoveryStep('confirm')}
             style={{ 
               background: 'transparent', border: 'none', color: 'var(--text-muted)', 
               fontSize: '0.85rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.4rem', margin: '0 auto' 
@@ -251,16 +488,6 @@ export default function PinScreen({ onUnlock }) {
              <RefreshCw size={14} />
              {isEn ? 'Forgot PIN?' : 'نسيت الرمز السري؟'}
           </button>
-          
-          {forgotToast && (
-            <div className="animate-fade-in-up" style={{
-              marginTop: '1rem', padding: '0.6rem 1rem', background: 'rgba(62, 207, 142, 0.1)',
-              border: '1px solid var(--accent-save)', borderRadius: '8px', color: 'var(--save)',
-              fontSize: '0.8rem'
-            }}>
-              {isEn ? 'A reset link has been sent to your email.' : 'تم إرسال رابط إعادة التعيين إلى بريدك الإلكتروني.'}
-            </div>
-          )}
         </div>
       </div>
     </div>

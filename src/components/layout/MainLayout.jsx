@@ -561,7 +561,13 @@ export default function MainLayout({ navMode, userName }) {
                 title={isEn ? "Toggle Theme" : "تبديل المظهر"}
                 aria-label={isEn ? "Toggle Theme" : "تبديل المظهر"}
               >
-               <div style={{ pointerEvents: 'none', display: 'flex' }}>{theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}</div>
+                <div style={{ pointerEvents: 'none', display: 'flex' }}>
+                  {theme === 'dark' ? <Sun size={18} /> : 
+                   theme === 'executive' ? <Briefcase size={18} /> : 
+                   theme === 'glassmorph-light' ? <Droplet size={18} /> : 
+                   theme === 'glassmorph-dark' ? <Droplet size={18} fill="currentColor" /> : 
+                   <Moon size={18} />}
+                </div>
              </button>
              <NavLink 
                to="/contact-center" 

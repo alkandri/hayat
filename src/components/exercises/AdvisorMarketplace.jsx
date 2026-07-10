@@ -80,10 +80,24 @@ export default function AdvisorMarketplace() {
               </div>
 
               <div style={{ marginTop: 'auto', display: 'flex', gap: '0.5rem', flexDirection: isEn ? 'row' : 'row-reverse' }}>
-                <button className="btn btn-primary" style={{ flex: 1, background: 'var(--accent-gold)', color: 'var(--text-on-gold)', border: 'none', display: 'flex', gap: '0.5rem', alignItems: 'center', justifyContent: 'center' }} onClick={() => addToast(isEn ? 'Feature coming soon!' : 'الميزة قادمة قريباً!', 'info')}>
-                  <CalendarCheck size={16} /> {isEn ? `Book (${advisor.price})` : `احجز (${advisor.price})`}
+                <button 
+                  className="btn btn-primary" 
+                  disabled={true} 
+                  style={{ flex: 1, background: 'var(--accent-gold)', color: 'var(--text-on-gold)', border: 'none', display: 'flex', gap: '0.5rem', alignItems: 'center', justifyContent: 'center', opacity: 0.6, cursor: 'not-allowed' }} 
+                  onClick={() => {
+                    try { addToast(isEn ? 'Feature coming soon!' : 'الميزة قادمة قريباً!', 'info'); } catch(e) {}
+                  }}
+                >
+                  <CalendarCheck size={16} /> {isEn ? `Book (${advisor.price}) (Coming Soon)` : `احجز (${advisor.price}) (قريباً)`}
                 </button>
-                <button className="btn btn-secondary" style={{ padding: '0.6rem', border: '1px solid var(--border)' }} onClick={() => addToast(isEn ? 'Feature coming soon!' : 'الميزة قادمة قريباً!', 'info')}>
+                <button 
+                  className="btn btn-secondary" 
+                  disabled={true}
+                  style={{ padding: '0.6rem', border: '1px solid var(--border)', opacity: 0.6, cursor: 'not-allowed' }} 
+                  onClick={() => {
+                    try { addToast(isEn ? 'Feature coming soon!' : 'الميزة قادمة قريباً!', 'info'); } catch(e) {}
+                  }}
+                >
                   <MessageCircle size={18} />
                 </button>
               </div>

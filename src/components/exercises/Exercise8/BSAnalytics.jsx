@@ -59,13 +59,22 @@ export default function BSAnalytics() {
   const budget = financialData?.budget || { current: {} };
   
   const initialRisk = financialData?.riskManagement || { lifeInsurancePayout: 0 };
-  const [lifeInsurance, setLifeInsurance] = useState(initialRisk.lifeInsurancePayout);
+  const initialPayout = Number(initialRisk.lifeInsurancePayout);
+  const [lifeInsurance, setLifeInsurance] = useState(initialPayout === 0 ? '' : initialPayout);
 
   // Auto save life insurance
   useEffect(() => {
     updateExerciseData('riskManagement', { lifeInsurancePayout: Number(lifeInsurance) });
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lifeInsurance]);
+
+  const handleInsuranceChange = (e) => {
+    const raw = e.target.value.replace(/^0+/, ''); // إزالة الأصفار البادئة
+    const parsed = raw === '' ? '' : Number(raw);
+    if (raw === '' || (!isNaN(parsed) && parsed >= 0)) {
+      setLifeInsurance(parsed);
+    }
+  };
 
   // Calculate Balance Sheet Aggregates
   const totalAssets = Object.values(bs.assets).reduce((a, b) => a + (b || 0), 0);
@@ -170,12 +179,13 @@ export default function BSAnalytics() {
               {isEn ? 'If you have dependents, enter your Life Insurance policy payout value:' : 'لو كنت متزوجاً ولك أطفال، أدخل قيمة (بوليصة التأمين على الحياة) التي تملكها:'}
             </label>
             <input 
-              type="number" min="0" 
+              type="number" min="0" step="1000"
               className="input-field" 
               style={{ fontSize: '1.5rem', textAlign: 'center', maxWidth: '300px', borderColor: lifeInsurance > 0 ? 'var(--accent-green)' : 'var(--glass-border)' }}
               placeholder={isEn ? "e.g., 50000" : "مثال: 50,000 د.ك"}
-              value={lifeInsurance || ''} 
-              onChange={(e) => setLifeInsurance(e.target.value)} 
+              value={lifeInsurance} 
+              onChange={handleInsuranceChange}
+              onFocus={e => e.target.select()}
             />
             <p style={{ marginTop: '1rem', color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
               {isEn ? 'Life insurance is vital to protect your dependents. Leave empty if single/no dependents.' : 'التأمين على الحياة ضرورة لحماية أيتامك لكي لا ينهار مستواهم المعيشي. اترك الحقل فارغاً إذا كنت أعزباً.'}

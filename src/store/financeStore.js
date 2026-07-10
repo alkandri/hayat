@@ -1,51 +1,109 @@
 import { create } from 'zustand';
+import { persist, createJSONStorage } from 'zustand/middleware';
 
-export const useFinanceStore = create((set) => ({
-  netWorth: 0,
-  totalAssets: 0,
-  totalLiabilities: 0,
-  lastUpdated: null,
+export const useFinanceStore = create(
+  persist(
+    (set, get) => ({
+      assets: [],
+      liabilities: [],
+      debts: [],
+      portfolio: [],
 
-  calculateDerivedState: (financialData, isHousehold = false) => {
-    if (!financialData) return;
+      // --- Dummy Sync ---
+      calculateDerivedState: (data) => {},
 
-    const hhMult = isHousehold ? 2 : 1;
-    const bs = financialData.balanceSheet || {};
-    const ddDebts = financialData.debtDestroyer?.debts || [];
-    
-    // ASSETS
-    const baseAssets = Object.values(bs.assets || {}).reduce((sum, val) => sum + (Number(val) || 0), 0);
-    const customAssets = (bs.customAssets || []).reduce((sum, c) => sum + (Number(c.amount) || 0), 0);
-    const foreignAssets = (bs.foreignAssets || []).reduce((sum, fa) => sum + ((Number(fa.amount) || 0) * (Number(fa.fxRate) || 1)), 0);
-    
-    // Additional Assets from other modules
-    const retirementAssets = Number(financialData.retirement?.currentBalance) || 0;
-    const educationAssets = Number(financialData.education?.currentBalance) || 0;
-    const realEstateAssets = Number(financialData.realEstate?.propertyValue) || 0;
+      // --- Assets ---
+      setAssets: (assets) => set({ assets }),
+      addAsset: (asset) => set((state) => ({ assets: [...state.assets, asset] })),
+      removeAsset: (id) => set((state) => ({ assets: state.assets.filter((a) => a.id !== id) })),
+      setBalanceSheetAssets: (bsAssets) => set((state) => ({
+        assets: [
+          ...state.assets.filter((a) => a.source !== 'balance-sheet'),
+          ...bsAssets,
+        ]
+      })),
 
-    const totalAssets = baseAssets + customAssets + foreignAssets + retirementAssets + educationAssets + realEstateAssets;
+      // --- Liabilities ---
+      setLiabilities: (liabilities) => set({ liabilities }),
+      addLiability: (liab) => set((state) => ({ liabilities: [...state.liabilities, liab] })),
+      removeLiability: (id) => set((state) => ({ liabilities: state.liabilities.filter((l) => l.id !== id) })),
+      setBalanceSheetLiabilities: (bsLiabs) => set((state) => ({
+        liabilities: [
+          ...state.liabilities.filter((l) => l.source !== 'balance-sheet'),
+          ...bsLiabs,
+        ]
+      })),
 
-    // LIABILITIES
-    let totalLiabilities = 0;
-    const customLiabs = (bs.customLiabs || []).reduce((sum, c) => sum + (Number(c.amount) || 0), 0);
-    const realEstateLiab = Number(financialData.realEstate?.loanBalance) || 0;
-    
-    if (ddDebts.length > 0) {
-      totalLiabilities = ddDebts.reduce((sum, d) => sum + (Number(d.balance) || 0), 0);
-      totalLiabilities += customLiabs + realEstateLiab;
-    } else {
-      const baseLiab = Object.values(bs.liabilities || {}).reduce((sum, val) => sum + (Number(val) || 0), 0);
-      totalLiabilities = baseLiab + customLiabs + realEstateLiab;
+      // --- DebtDestroyer Sync ---
+      addDebt: (debt) => set((state) => {
+        const newDebts = [...state.debts, debt];
+        return {
+          debts: newDebts,
+          liabilities: [
+            ...state.liabilities.filter((l) => l.source !== 'debt-destroyer'),
+            ...newDebts.map((d) => ({
+              id: `debt_${d.id}`,
+              name: d.name,
+              amount: Number(d.balance) || 0,
+              source: 'debt-destroyer',
+            })),
+          ],
+        };
+      }),
+      updateDebts: (debts) => set((state) => {
+        return {
+          debts,
+          liabilities: [
+            ...state.liabilities.filter((l) => l.source !== 'debt-destroyer'),
+            ...debts.map((d) => ({
+              id: `debt_${d.id}`,
+              name: d.name,
+              amount: Number(d.balance) || 0,
+              source: 'debt-destroyer',
+            })),
+          ],
+        };
+      }),
+
+      // --- PortfolioJournal Sync ---
+      addHolding: (holding) => set((state) => {
+        const newPortfolio = [...state.portfolio, holding];
+        return {
+          portfolio: newPortfolio,
+          assets: [
+            ...state.assets.filter((a) => a.source !== 'portfolio-journal'),
+            ...newPortfolio.map((h) => ({
+              id: `port_${h.id}`,
+              name: h.ticker,
+              amount: (Number(h.quantity) || 0) * (Number(h.currentPrice) || 0),
+              source: 'portfolio-journal',
+            })),
+          ],
+        };
+      }),
+      updatePortfolio: (portfolio) => set((state) => {
+        return {
+          portfolio,
+          assets: [
+            ...state.assets.filter((a) => a.source !== 'portfolio-journal'),
+            ...portfolio.map((h) => ({
+              id: `port_${h.id}`,
+              name: h.ticker,
+              amount: (Number(h.quantity) || 0) * (Number(h.currentPrice) || 0),
+              source: 'portfolio-journal',
+            })),
+          ],
+        };
+      }),
+
+      // --- Computed Derivatives ---
+      totalAssets: () => get().assets.reduce((sum, a) => sum + (Number(a.amount) || 0), 0),
+      totalLiabilities: () => get().liabilities.reduce((sum, l) => sum + (Number(l.amount) || 0), 0),
+      netWorth: () => get().totalAssets() - get().totalLiabilities(),
+    }),
+    {
+      name: 'hayat_finance_store',
+      storage: createJSONStorage(() => localStorage),
     }
-
-    // NET WORTH
-    const netWorth = totalAssets - totalLiabilities;
-
-    set({
-      totalAssets,
-      totalLiabilities,
-      netWorth,
-      lastUpdated: Date.now()
-    });
-  }
-}));
+  )
+);

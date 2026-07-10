@@ -47,16 +47,9 @@ export default function GlobalBenchmarksWidget({ savRate, houseRatio, debtRatio,
     const colorUltimate = '#004b87';// Blue
     const colorElite = '#7e0095';   // Purple
 
-    // Helper to map flat status colors to gorgeous modern gradients
+    // Helper to map flat status colors (Disabled gradients based on user feedback for flat design)
     const getGradientColor = (flatColor) => {
-      switch (flatColor) {
-        case colorRisk: return 'linear-gradient(90deg, #f87171, #dc2626)'; // Red gradient
-        case colorSevere: return 'linear-gradient(90deg, #fbbf24, #d97706)'; // Orange gradient
-        case colorPrime: return 'linear-gradient(90deg, #34d399, #059669)'; // Green gradient
-        case colorUltimate: return 'linear-gradient(90deg, #60a5fa, #2563eb)'; // Blue gradient
-        case colorElite: return 'linear-gradient(90deg, #c084fc, #7c3aed)'; // Purple gradient
-        default: return flatColor;
-      }
+      return flatColor;
     };
 
     // 5 Unified Segments
@@ -227,16 +220,15 @@ export default function GlobalBenchmarksWidget({ savRate, houseRatio, debtRatio,
 
         {/* Thicker segmented bar and custom pointer track */}
         <div style={{ position: 'relative', marginTop: '2.25rem', marginBottom: '1.75rem', direction: 'ltr' }}>
-          {/* Main Segmented Bar Track - Thicker (24px) */}
+          {/* Main Segmented Bar Track - Flat Design */}
           <div style={{ 
             height: '24px', 
-            background: 'rgba(0, 0, 0, 0.25)', 
+            background: 'var(--bg-input)', 
             borderRadius: '12px', 
             display: 'flex', 
             overflow: 'hidden', 
             gap: '2px', 
-            border: '1px solid rgba(255, 255, 255, 0.05)',
-            boxShadow: 'inset 0 2px 4px rgba(0,0,0,0.3)'
+            border: '1px solid var(--border)'
           }}>
             {displaySegments.map((seg, idx) => (
               <div
@@ -250,8 +242,7 @@ export default function GlobalBenchmarksWidget({ savRate, houseRatio, debtRatio,
                   justifyContent: 'center',
                   color: '#ffffff',
                   fontSize: '0.7rem',
-                  fontWeight: 'bold',
-                  textShadow: '0 1px 2px rgba(0,0,0,0.5)'
+                  fontWeight: 'bold'
                 }}
               >
                 {seg.width > 7 && `${Math.round(seg.width)}%`}
@@ -259,7 +250,7 @@ export default function GlobalBenchmarksWidget({ savRate, houseRatio, debtRatio,
             ))}
           </div>
 
-          {/* Glowing vertical needle line pointer */}
+          {/* Vertical needle line pointer */}
           <div
             style={{
               position: 'absolute',
@@ -269,7 +260,6 @@ export default function GlobalBenchmarksWidget({ savRate, houseRatio, debtRatio,
               height: '36px',
               width: '2px',
               background: color,
-              boxShadow: `0 0 10px ${color}, 0 0 4px ${color}`,
               zIndex: 10,
               pointerEvents: 'none',
               display: 'flex',
@@ -285,8 +275,7 @@ export default function GlobalBenchmarksWidget({ savRate, houseRatio, debtRatio,
               borderRadius: '50%', 
               background: color, 
               border: '2px solid #fff', 
-              marginTop: '19px',
-              boxShadow: `0 0 6px ${color}`
+              marginTop: '19px'
             }} />
           </div>
 
@@ -304,10 +293,9 @@ export default function GlobalBenchmarksWidget({ savRate, houseRatio, debtRatio,
               fontFamily: 'var(--font-mono)',
               whiteSpace: 'nowrap',
               background: 'var(--bg-card)',
-              border: `1.5px solid ${color}`,
+              border: `1px solid var(--border)`,
               padding: '2px 8px',
               borderRadius: '12px',
-              boxShadow: `0 4px 12px rgba(0,0,0,0.25), 0 0 8px ${color}22`,
               zIndex: 12
             }}
           >

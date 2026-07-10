@@ -1,12 +1,14 @@
 import React from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useFinanceData } from '../../context/FinanceContext';
+import { useToast } from '../../context/ToastContext';
 import { CreditCard, Building, Sparkles, Percent, ShieldCheck, ArrowRight, ArrowLeft } from 'lucide-react';
 import ProTag from '../ui/ProTag';
 
 export default function FinancialMarketplace() {
   const { lang } = useLanguage();
   const { financialData } = useFinanceData();
+  const { addToast } = useToast();
   const isEn = lang === 'en';
 
   // Analyze user profile to show tailored offers
@@ -67,8 +69,15 @@ export default function FinancialMarketplace() {
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: '1rem', color: 'var(--text-primary)', fontWeight: 'bold' }}>
               <Percent size={18} color="var(--accent-save)" /> 4.5% {isEn ? 'APY' : 'عائد سنوي'}
             </div>
-            <button className="btn btn-primary" style={{ width: '100%', marginTop: '1rem' }}>
-              {isEn ? 'Apply Now' : 'قدم طلبك الآن'}
+            <button 
+              className="btn btn-primary" 
+              disabled={true} 
+              style={{ width: '100%', marginTop: '1rem', opacity: 0.6, cursor: 'not-allowed' }}
+              onClick={() => {
+                try { addToast(isEn ? 'Integration coming soon!' : 'الربط قادم قريباً!', 'info'); } catch(e) {}
+              }}
+            >
+              {isEn ? 'Apply Now (Coming Soon)' : 'قدم طلبك الآن (قريباً)'}
             </button>
           </div>
         )}
@@ -97,8 +106,15 @@ export default function FinancialMarketplace() {
                 <Sparkles size={14} /> {isEn ? 'Perfect for your high dining expenses!' : 'مثالية لمصروفاتك العالية على المطاعم!'}
               </div>
             )}
-            <button className="btn btn-primary" style={{ width: '100%', marginTop: '1rem' }}>
-              {isEn ? 'Claim Offer' : 'احصل على العرض'}
+            <button 
+              className="btn btn-primary" 
+              disabled={true} 
+              style={{ width: '100%', marginTop: '1rem', opacity: 0.6, cursor: 'not-allowed' }}
+              onClick={() => {
+                try { addToast(isEn ? 'Integration coming soon!' : 'الربط قادم قريباً!', 'info'); } catch(e) {}
+              }}
+            >
+              {isEn ? 'Claim Offer (Coming Soon)' : 'احصل على العرض (قريباً)'}
             </button>
           </div>
         )}
@@ -123,8 +139,15 @@ export default function FinancialMarketplace() {
                 <Sparkles size={14} /> {isEn ? 'Smart Match: Based on your high debt ratio.' : 'تطابق ذكي: مقترح بناءً على ارتفاع نسبة ديونك.'}
               </div>
             )}
-            <button className="btn btn-secondary" style={{ width: '100%', marginTop: '1rem', border: isHighDebt ? '1px solid var(--accent-gold)' : '1px solid var(--border)', color: isHighDebt ? 'var(--accent-gold)' : 'var(--text-primary)' }}>
-              {isEn ? 'Check Rates' : 'اكتشف النسب المتاحة'}
+            <button 
+              className="btn btn-secondary" 
+              disabled={true} 
+              style={{ width: '100%', marginTop: '1rem', border: isHighDebt ? '1px solid var(--accent-gold)' : '1px solid var(--border)', color: isHighDebt ? 'var(--accent-gold)' : 'var(--text-primary)', opacity: 0.6, cursor: 'not-allowed' }}
+              onClick={() => {
+                try { addToast(isEn ? 'Integration coming soon!' : 'الربط قادم قريباً!', 'info'); } catch(e) {}
+              }}
+            >
+              {isEn ? 'Check Rates (Coming Soon)' : 'اكتشف النسب المتاحة (قريباً)'}
             </button>
         </div>
 
