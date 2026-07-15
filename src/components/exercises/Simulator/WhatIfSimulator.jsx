@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useFinanceData } from '../../../context/FinanceContext';
 import { useLanguage } from '../../../context/LanguageContext';
-import { FlaskConical, Settings, TrendingUp, AlertTriangle, CheckCircle, ArrowLeft, ArrowRight, Home, Briefcase, Zap, LineChart, BookOpen, Lightbulb } from 'lucide-react';
+import { FlaskConical, Settings, TrendingUp, AlertTriangle, CheckCircle, ArrowLeft, ArrowRight, Home, Briefcase, Zap, LineChart, BookOpen, Lightbulb, Info } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceLine, CartesianGrid } from 'recharts';
 
 export default function WhatIfSimulator() {
@@ -73,6 +73,7 @@ export default function WhatIfSimulator() {
 
     let assetValue = cost - immediateDepreciation;
     let currentDebt = financed;
+    let investedBalance = 0;
 
     for (let m = 1; m <= chartPoints; m++) {
        // Baseline always grows by original savings
@@ -81,23 +82,28 @@ export default function WhatIfSimulator() {
        let monthSavingsSim = mSavingsOrig;
 
        if (scenario === 'purchase') {
-         monthSavingsSim = mSavingsOrig - monthlyPayment;
+         const currentMonthlyPayment = m <= numPayments ? monthlyPayment : 0;
+         monthSavingsSim = mSavingsOrig - currentMonthlyPayment;
          const intPaid = m <= numPayments ? currentDebt * monthlyRate : 0;
          if (m <= numPayments) {
-            currentDebt -= (monthlyPayment - intPaid);
+            currentDebt -= (currentMonthlyPayment - intPaid);
          }
-         const depAmount = assetValue * 0.01;
+         const depAmount = assetValue * 0.005;
          assetValue -= depAmount;
-         nwSim = nwSim + monthSavingsSim + (m <= numPayments ? (monthlyPayment - intPaid) : 0) - depAmount;
+         nwSim = nwSim + monthSavingsSim + (m <= numPayments ? (currentMonthlyPayment - intPaid) : 0) - depAmount;
        } 
        else if (scenario === 'income') {
-         // Invest part of boost, save the rest
          const invested = incomeBoost * (investRatio / 100);
-         // Assume 7% annual return on invested part. Just rough compound.
          monthSavingsSim = mSavingsOrig + incomeBoost;
-         nwSim += monthSavingsSim; // Base addition
-         // Add investment growth (rough 7% annual)
-         nwSim += invested * (0.07 / 12) * m;
+         
+         // Update invested balance with this month's contribution
+         investedBalance += invested;
+         // Calculate and add this month's interest
+         const interestThisMonth = investedBalance * (0.07 / 12);
+         investedBalance += interestThisMonth;
+         
+         // Add base savings + boost + investment returns
+         nwSim += monthSavingsSim + interestThisMonth;
        }
        else if (scenario === 'shock') {
          // Income is 0 for shockMonths, but expenses continue.
@@ -259,7 +265,11 @@ export default function WhatIfSimulator() {
                      <label style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{isEn ? 'Asset Price' : 'قيمة الأصل'}</label>
                      <span style={{ fontWeight: 'bold', color: 'var(--accent-make)' }}>{fmtC(cost)}</span>
                    </div>
-                   <input type="range" min="1000" max="250000" step="1000" value={cost} onChange={e => setCost(Number(e.target.value))} style={{ width: '100%', accentColor: 'var(--accent-make)' }} />
+                    <input type="range" min="1000" max="250000" step="1000" value={cost} onChange={e => {
+                      const newCost = Number(e.target.value);
+                      setCost(newCost);
+                      if (down > newCost) setDown(newCost);
+                    }} style={{ width: '100%', accentColor: 'var(--accent-make)' }} />
                  </div>
                  <div>
                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
@@ -288,10 +298,10 @@ export default function WhatIfSimulator() {
              {scenario === 'income' && (
                <>
                  <div>
-                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
-                     <label style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{isEn ? 'Monthly Income Boost' : 'زيادة الدخل الشهري'}</label>
-                     <span style={{ fontWeight: 'bold', color: 'var(--save)' }}>+{fmtC(incomeBoost)}</span>
-                   </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
+                      <label style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{isEn ? 'Monthly Income Boost' : 'زيادة الدخل الشهري'}</label>
+                      <span style={{ fontWeight: 'bold', color: 'var(--save)' }} dir="ltr">+{fmtC(incomeBoost)}</span>
+                    </div>
                    <input type="range" min="50" max="5000" step="50" value={incomeBoost} onChange={e => setIncomeBoost(Number(e.target.value))} style={{ width: '100%', accentColor: 'var(--save)' }} />
                  </div>
                  <div>
@@ -299,11 +309,14 @@ export default function WhatIfSimulator() {
                      <label style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{isEn ? 'Invest % of Boost' : 'نسبة استثمار الزيادة'}</label>
                      <span style={{ fontWeight: 'bold', color: 'var(--accent-dash)' }}>{investRatio}%</span>
                    </div>
-                   <input type="range" min="0" max="100" step="5" value={investRatio} onChange={e => setInvestRatio(Number(e.target.value))} style={{ width: '100%', accentColor: 'var(--accent-dash)' }} />
-                   <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.5rem' }}>
-                     {isEn ? 'Assumes 7% annual return on invested amount.' : 'بافتراض عائد سنوي 7% على المبلغ المستثمر.'}
-                   </p>
-                 </div>
+                    <input type="range" min="0" max="100" step="5" value={investRatio} onChange={e => setInvestRatio(Number(e.target.value))} style={{ width: '100%', accentColor: 'var(--accent-dash)' }} />
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: '1rem', padding: '0.75rem', background: 'var(--bg-app)', borderRadius: '6px', border: '1px solid var(--border)' }}>
+                      <TrendingUp size={16} color="var(--accent-dash)" style={{ flexShrink: 0 }} />
+                      <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', margin: 0, fontWeight: '500' }}>
+                        {isEn ? 'Assumes 7% annual compound return on the invested amount.' : 'بافتراض عائد سنوي مركّب بنسبة 7% على المبلغ المستثمر.'}
+                      </p>
+                    </div>
+                  </div>
                </>
              )}
 
@@ -332,77 +345,88 @@ export default function WhatIfSimulator() {
              padding: '1.5rem',
              background: 'linear-gradient(135deg, var(--bg-card) 0%, rgba(255,255,255,0.01) 100%)',
              border: '1px solid var(--border)',
-             display: 'grid',
-             gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+             display: 'flex',
+             flexDirection: 'column',
              gap: '1.5rem'
            }}>
-             {/* Baseline NW */}
-             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem', alignItems: 'flex-start' }}>
-               <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                 {isEn ? 'Baseline Net Worth (10 Yrs)' : 'صافي الثروة المتوقع (١٠ سنوات)'}
-               </span>
-               <span style={{ fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--text-secondary)', direction: 'ltr', display: 'inline-block', whiteSpace: 'nowrap' }}>
-                 {fmtC(baselineNW)}
-               </span>
-             </div>
+             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+               {/* Baseline NW */}
+               <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '0.5rem', alignItems: 'flex-start', padding: '1rem', background: 'var(--bg-app)', borderRadius: '8px', border: '1px solid var(--border)' }}>
+                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }} title={isEn ? 'This represents your current net worth plus your current monthly savings accumulating over 120 months (10 years).' : 'هذا الرقم يمثل صافي ثروتك الحالي مضافاً إليه إجمالي مدخراتك الشهرية الحالية متراكمة لمدة 120 شهراً (10 سنوات).'}>
+                   <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: '500', whiteSpace: 'nowrap' }}>
+                     {isEn ? 'Baseline (10 Yrs)' : 'بدون السيناريو (١٠ سنوات)'}
+                   </span>
+                   <Info size={14} color="var(--text-muted)" style={{ cursor: 'help', flexShrink: 0 }} />
+                 </div>
+                 <span style={{ fontSize: '1.6rem', fontWeight: 'bold', color: 'var(--text-secondary)', direction: 'ltr', display: 'inline-block', whiteSpace: 'nowrap' }}>
+                   {fmtC(baselineNW)}
+                 </span>
+               </div>
 
-             {/* Simulated NW */}
-             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem', alignItems: 'flex-start' }}>
-               <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                 {isEn ? 'Simulated Net Worth (10 Yrs)' : 'صافي الثروة بالسيناريو (١٠ سنوات)'}
-               </span>
-               <span style={{ fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--text-primary)', direction: 'ltr', display: 'inline-block', whiteSpace: 'nowrap' }}>
-                 {fmtC(simulatedNW)}
-               </span>
+               {/* Simulated NW */}
+               <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '0.5rem', alignItems: 'flex-start', padding: '1rem', background: 'var(--bg-app)', borderRadius: '8px', border: '1px solid var(--border)' }}>
+                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }} title={isEn ? 'This is your baseline net worth adjusted by the financial impact of the selected scenario (including payments, depreciation, or investment growth).' : 'هذا الرقم يمثل مسار الأساس (أعلاه) مع إضافة تأثير السيناريو الذي اخترته كمدفوعات الأقساط، التمويل، إهلاك الأصول، أو النمو الاستثماري.'}>
+                   <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: '500', whiteSpace: 'nowrap' }}>
+                     {isEn ? 'Simulated (10 Yrs)' : 'مع السيناريو (١٠ سنوات)'}
+                   </span>
+                   <Info size={14} color="var(--text-muted)" style={{ cursor: 'help', flexShrink: 0 }} />
+                 </div>
+                 <span style={{ fontSize: '1.6rem', fontWeight: 'bold', color: 'var(--text-primary)', direction: 'ltr', display: 'inline-block', whiteSpace: 'nowrap' }}>
+                   {fmtC(simulatedNW)}
+                 </span>
+               </div>
              </div>
 
              {/* Wealth Impact */}
              <div style={{ 
                display: 'flex', 
-               flexDirection: 'column', 
-               gap: '0.25rem',
-               padding: '0.75rem 1rem',
+               alignItems: 'center',
+               justifyContent: 'space-between',
+               padding: '1.25rem 1.5rem',
                borderRadius: '8px',
                background: netImpactBg,
                border: `1px solid ${nwImpact !== 0 ? netImpactColor : 'var(--border)'}`,
-               alignItems: 'flex-start'
              }}>
-               <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                 {isEn ? 'Net Wealth Impact' : 'الأثر على الثروة'}
+               <span style={{ fontSize: '1rem', fontWeight: 'bold', color: 'var(--text-primary)' }}>
+                 {isEn ? 'Net Wealth Impact' : 'الأثر النهائي على الثروة'}
                </span>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', alignItems: 'flex-start', marginTop: '0.25rem' }}>
-                  {/* Currency value - forced LTR to prevent sign jumping in RTL */}
-                  <span style={{ fontSize: '1.4rem', fontWeight: '900', color: netImpactColor, direction: 'ltr', display: 'inline-block', whiteSpace: 'nowrap' }}>
-                    {nwImpact > 0 ? '+' : ''}{fmtC(nwImpact)}
-                  </span>
-                  
-                  {/* Percentage change badge */}
-                  {baselineNW !== 0 && nwImpact !== 0 && (
-                    <div style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '4px',
-                      padding: '0.25rem 0.5rem',
-                      borderRadius: '6px',
-                      fontSize: '0.75rem',
-                      fontWeight: 'bold',
-                      color: '#ffffff',
-                      backgroundColor: netImpactColor,
-                      boxShadow: `0 2px 6px ${netImpactColor}20`,
-                      direction: 'ltr'
-                    }}>
-                      <span>{nwImpact > 0 ? '▲' : '▼'}</span>
-                      <span>{Math.abs(nwImpactPercent).toFixed(1)}%</span>
-                    </div>
-                  )}
-                </div>
+               <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                 <span style={{ fontSize: '1.8rem', fontWeight: '900', color: netImpactColor, direction: 'ltr', display: 'inline-block', whiteSpace: 'nowrap' }}>
+                   {nwImpact > 0 ? '+' : ''}{fmtC(nwImpact)}
+                 </span>
+                 {baselineNW !== 0 && nwImpact !== 0 && (
+                   <div style={{
+                     display: 'inline-flex',
+                     alignItems: 'center',
+                     gap: '4px',
+                     padding: '0.35rem 0.75rem',
+                     borderRadius: '8px',
+                     fontSize: '0.85rem',
+                     fontWeight: 'bold',
+                     color: '#ffffff',
+                     backgroundColor: netImpactColor,
+                     boxShadow: `0 2px 6px ${netImpactColor}30`,
+                     direction: 'ltr'
+                   }}>
+                     <span>{nwImpact > 0 ? '▲' : '▼'}</span>
+                     <span>{Math.abs(nwImpactPercent).toFixed(1)}%</span>
+                   </div>
+                 )}
+               </div>
              </div>
            </div>
 
            <div className="glass-panel" style={{ padding: '1.5rem', flex: 1, display: 'flex', flexDirection: 'column' }}>
-              <h3 style={{ fontSize: '1rem', color: 'var(--text-primary)', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <LineChart size={20} color="var(--accent-make)" /> {isEn ? '10-Year Net Worth Projection' : 'توقع صافي الثروة (10 سنوات)'}
-              </h3>
+              <div style={{ marginBottom: '1.5rem' }}>
+                <h3 style={{ fontSize: '1.1rem', color: 'var(--text-primary)', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                  <LineChart size={20} color="var(--accent-make)" /> {isEn ? '10-Year Net Worth Projection' : 'توقع صافي الثروة (10 سنوات)'}
+                </h3>
+                <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', lineHeight: '1.5' }}>
+                  {isEn 
+                    ? 'This chart illustrates your wealth trajectory over a 10-year period. The dotted line shows your expected net worth if you change nothing (Baseline). The solid colored area represents the new projection (Simulated) based on the scenario configured above.' 
+                    : 'يوضح هذا الرسم البياني مسار ثروتك خلال ١٠ سنوات. يمثل الخط المتقطع توقعات ثروتك إذا لم تقم بأي تغيير (مسار الأساس). بينما تمثل المساحة الملونة التوقعات الجديدة (السيناريو) بناءً على الإعدادات التي قمت باختيارها أعلاه.'}
+                </p>
+              </div>
               
               <div style={{ width: '100%', height: '350px', minHeight: 350, direction: 'ltr' }}>
                  <ResponsiveContainer width="99%" height="100%">
@@ -425,6 +449,7 @@ export default function WhatIfSimulator() {
                        tickFormatter={(val) => val % 12 === 0 ? (isEn ? `Yr ${val/12}` : `سنة ${val/12}`) : ''}
                      />
                      <YAxis 
+                       domain={[val => Math.min(0, val), 'auto']}
                        tick={{ fill: 'var(--text-muted)', fontSize: 12 }} 
                        tickFormatter={(val) => {
                          if (val >= 1e6 || val <= -1e6) return `${(val/1e6).toFixed(1)}M ${currency}`;

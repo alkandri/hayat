@@ -5,7 +5,6 @@ import { useFinanceData } from '../../context/FinanceContext';
 import { useTheme } from '../../context/ThemeContext';
 import { useToast } from '../../context/ToastContext';
 import { useAuth } from '../../context/AuthContext';
-import confetti from 'canvas-confetti';
 import { 
   ResponsiveContainer, RadarChart, PolarGrid, 
   PolarAngleAxis, PolarRadiusAxis, Radar 
@@ -255,13 +254,6 @@ export default function SelfAssessment() {
     
     // Purge temporary session cache
     localStorage.removeItem("hayat_self_assessment_session");
-
-    // Trigger celebration confetti
-    if (score >= 160) {
-      confetti({ particleCount: 200, spread: 90, origin: { y: 0.6 } });
-    } else {
-      confetti({ particleCount: 100, spread: 60, origin: { y: 0.65 } });
-    }
   };
 
   // Reset quiz

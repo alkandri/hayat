@@ -168,7 +168,7 @@ export default function GlobalBenchmarksWidget({ savRate, houseRatio, debtRatio,
             <div style={{ color: color, display: 'flex' }}>{icon}</div>
             <span style={{ fontWeight: 'bold', fontSize: '1rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.3rem' }} title={tooltip}>
               {title}
-              {tooltip && <Info size={14} style={{ color: 'var(--text-muted)' }} />}
+              {tooltip && <Info size={14} style={{ color: 'var(--text-muted)', cursor: 'pointer' }} onClick={(e) => { e.preventDefault(); e.stopPropagation(); alert(tooltip); }} />}
             </span>
           </div>
 
@@ -847,7 +847,7 @@ export default function GlobalBenchmarksWidget({ savRate, houseRatio, debtRatio,
         }}
       >
         {[
-          { id: 'all', label: isEn ? 'All' : 'الكل', count: 7 },
+          { id: 'all', label: isEn ? 'All' : 'الكل', count: 8 },
           { id: 'liquidity', label: isEn ? 'Liquidity & Safety' : 'الأمان والسيولة', count: 2 },
           { id: 'wealth', label: isEn ? 'Wealth Building' : 'بناء الثروة', count: 2 },
           { id: 'leverage', label: isEn ? 'Solvency & Debt Ratios' : 'الملاءة ونسبة الديون', count: 1 },
@@ -967,7 +967,7 @@ export default function GlobalBenchmarksWidget({ savRate, houseRatio, debtRatio,
               target: 70,
               limit: 50,
               isLowerBetter: false,
-              icon: <PiggyBank size={20} />,
+              icon: <TrendingUp size={20} />,
               evalFn: evalInvestmentRate,
               maxVal: 100
             })}

@@ -4,6 +4,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { 
   Sparkles, ArrowRight, ArrowLeft, Lightbulb, Wallet, Scale, Shield, Landmark, ChevronLeft, ChevronRight 
 } from 'lucide-react';
+import { formatPct } from '../../utils/financeMath';
 
 export default function RecommendationsWidget({ metrics }) {
   const { lang } = useLanguage();
@@ -31,38 +32,50 @@ export default function RecommendationsWidget({ metrics }) {
       badgeColor: 'rgba(183, 148, 244, 0.1)',
       title: isEn ? "Build Your Emergency Fund" : "تأسيس صندوق الطوارئ الخاص بك",
       msg: isEn 
-        ? `Your current liquid savings cover less than 3 months of expenses (${efMonths !== null ? efMonths.toFixed(1) : 0} months). We recommend building a safety net.` 
-        : `مدخراتك السائلة الحالية تغطي أقل من 3 أشهر من مصروفاتك (${efMonths !== null ? efMonths.toFixed(1) : 0} أشهر). نوصي بالبدء ببناء وسادة أمان مالي.`,
+        ? `Your current liquid savings cover less than 3 months of expenses (${efMonths !== null ? efMonths.toFixed(1) : 0} months). We recommend building a safety net of 3-6 months.` 
+        : `مدخراتك السائلة الحالية تغطي أقل من 3 أشهر من مصروفاتك الأساسية (${efMonths !== null ? efMonths.toFixed(1) : 0} أشهر). نوصي بالبدء ببناء وسادة أمان مالي تكفي لـ 3 إلى 6 أشهر.`,
       btnText: isEn ? "Audit Protection & Reserves" : "مراجعة الاحتياطيات والحماية",
       path: '/protection-audit'
     });
   }
 
-  // Rule 2: Debt-to-Income / Outstanding Debts
-  if (debtRatio > 36 || totalLiab > 0) {
+  // Rule 2: High Debt Burden
+  if (debtRatio >= 40) {
     recommendations.push({
       priority: 2,
       icon: <Scale size={24} style={{ color: 'var(--accent-make)' }} />,
       badgeColor: 'rgba(99, 179, 237, 0.1)',
-      title: isEn ? "Optimize High-Interest Debts" : "تسريع سداد الديون والالتزامات",
+      title: isEn ? "Optimize High Debt Burden" : "معالجة عبء الديون المرتفع",
       msg: isEn
-        ? `You have outstanding liabilities. Using a structured payoff method like Debt Snowball can save you significant interest costs.`
-        : `لديك التزامات مالية مستحقة. استخدام استراتيجية كرة الثلج أو كرة الانهيار سيساعدك على توفير مئات الدنانير من الفوائد.`,
+        ? `Your debt-to-income ratio is high (${formatPct(debtRatio, 1)}). Using a structured payoff method like Debt Snowball can help you regain control and save on interest.`
+        : `تستقطع الديون نسبة عالية من دخلك (${formatPct(debtRatio, 1)}). استخدام استراتيجية منهجية مثل كرة الثلج سيساعدك على استعادة السيطرة وتوفير الفوائد.`,
       btnText: isEn ? "Launch Debt Destroyer" : "تشغيل مدمر الديون",
       path: '/debt-destroyer'
     });
   }
 
-  // Rule 3: Savings Rate
-  if (savRate !== null && savRate < 20) {
+  // Rule 3: Negative or Low Savings Rate
+  if (savRate !== null && savRate < 0) {
+    recommendations.push({
+      priority: 3,
+      icon: <Wallet size={24} style={{ color: 'var(--danger)' }} />,
+      badgeColor: 'rgba(244, 63, 94, 0.1)',
+      title: isEn ? "Critical: Negative Cashflow" : "تنبيه هام: تدفق نقدي سلبي",
+      msg: isEn
+        ? `You are currently spending more than you earn. Reviewing and reducing discretionary expenses is critical to avoid debt accumulation.`
+        : `مصاريفك الحالية تتجاوز دخلك الشهري. من الضروري جداً مراجعة وتقليص النفقات الكمالية لتجنب تراكم الديون وتآكل الثروة.`,
+      btnText: isEn ? "Optimize Budget & Cashflow" : "تحسين الميزانية وقائمة الدخل",
+      path: '/income-statement'
+    });
+  } else if (savRate !== null && savRate < 20) {
     recommendations.push({
       priority: 3,
       icon: <Wallet size={24} style={{ color: 'var(--accent-save)' }} />,
       badgeColor: 'rgba(62, 207, 142, 0.1)',
       title: isEn ? "Improve Monthly Savings Rate" : "زيادة نسبة الادخار الشهري",
       msg: isEn
-        ? `Your current savings rate is ${savRate.toFixed(1)}% (Target is 20%+). Adjusting discretionary expenses could free up more cashflow.`
-        : `نسبة ادخارك الحالية هي ${savRate.toFixed(1)}% (المستهدف 20%+). تقليص بعض النفقات الكمالية سيمنحك فائضاً أكبر للاستثمار.`,
+        ? `Your current savings rate is ${formatPct(savRate, 1)} (Target is 20%+). Adjusting discretionary expenses could free up more cashflow for investing.`
+        : `نسبة ادخارك الحالية هي ${formatPct(savRate, 1)} (المستهدف 20%+). تقليص بعض النفقات الكمالية سيمنحك فائضاً أكبر لتسريع نمو ثروتك.`,
       btnText: isEn ? "Optimize Budget & Cashflow" : "تحسين الميزانية وقائمة الدخل",
       path: '/income-statement'
     });
@@ -74,10 +87,10 @@ export default function RecommendationsWidget({ metrics }) {
       priority: 4,
       icon: <Shield size={24} style={{ color: 'var(--accent-protect)' }} />,
       badgeColor: 'rgba(56, 189, 248, 0.1)',
-      title: isEn ? "Verify Life Insurance Payout" : "مراجعة التغطية التأمينية",
+      title: isEn ? "Verify Life Insurance Coverage" : "مراجعة التغطية التأمينية",
       msg: isEn
-        ? `Your life insurance cover is ${lifeInsRatio.toFixed(1)}x your annual income (Target is 10x). Ensure your dependents are protected.`
-        : `مبلغ التغطية التأمينية لديك يبلغ ${lifeInsRatio.toFixed(1)} ضعف دخلك السنوي (المستهدف 10 أضعاف). تأكد من حماية عائلتك.`,
+        ? `If you have financial dependents, it is generally recommended to have life insurance coverage equivalent to 10x your annual income.`
+        : `إذا كان لديك أفراد يعتمدون عليك مالياً، يُنصح بأن يكون مبلغ التغطية التأمينية على الحياة معادلاً لـ 10 أضعاف دخلك السنوي على الأقل.`,
       btnText: isEn ? "Run Protection Audit" : "بدء تدقيق الحماية",
       path: '/protection-audit'
     });
@@ -91,8 +104,8 @@ export default function RecommendationsWidget({ metrics }) {
       badgeColor: 'rgba(230, 157, 0, 0.1)',
       title: isEn ? "Optimize Asset Allocation" : "تنويع الاستثمارات والأصول",
       msg: isEn
-        ? "Ensure your money is working for you. Verify your assets are balanced across stocks, bonds, gold, and real estate to minimize risk."
-        : "تأكد من أن أموالك تعمل لصالحك. قم بتوزيع أصولك بين الأسهم، السندات، العقارات، والذهب لتقليل المخاطر وتحقيق نمو متوازن.",
+        ? "Ensure your money is working for you. Verify your assets are balanced across different classes (stocks, real estate, cash) to manage risk."
+        : "تأكد من أن أموالك تعمل لصالحك. قم بمراجعة توزيع أصولك بين الفئات المختلفة (أسهم، عقار، نقد) لتقليل المخاطر وتحقيق نمو متوازن المستدام.",
       btnText: isEn ? "Open Asset Radar" : "فتح رادار الأصول والتنويع",
       path: '/diversification'
     });

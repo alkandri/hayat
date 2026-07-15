@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from 'recharts';
 import { useFinanceData } from '../../context/FinanceContext';
 import { useLanguage } from '../../context/LanguageContext';
-import { formatCurrency } from '../../utils/financeMath';
+import { formatCurrency, formatPct } from '../../utils/financeMath';
 
 const CustomTooltip = ({ active, payload, currencySymbol }) => {
   if (active && payload && payload.length) {
@@ -86,8 +86,8 @@ export default function AssetAllocationChart() {
             formatter={(value, entry) => {
               const val = entry.payload.value;
               const total = data.reduce((s, d) => s + d.value, 0);
-              const pct = total > 0 ? ((val / total) * 100).toFixed(0) : 0;
-              return <span style={{ color: 'var(--text-secondary)', fontSize: '0.85rem' }}>{value} ({pct}%)</span>;
+              const pctVal = total > 0 ? (val / total) * 100 : 0;
+              return <span style={{ color: 'var(--text-secondary)', fontSize: '0.85rem' }}>{value} ({formatPct(pctVal, 0)})</span>;
             }}
           />
           </PieChart>

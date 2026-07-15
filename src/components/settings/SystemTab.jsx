@@ -130,6 +130,30 @@ export const SystemTab = ({ isEn, onClearData, onClearSession, onLoadDemo }) => 
            </label>
          </div>
 
+         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+           <span style={{ fontSize: '0.9rem', color: 'var(--text-primary)' }}>{isEn ? 'Show Quick Actions' : 'إظهار أزرار الإجراءات السريعة'}</span>
+           <label style={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }}>
+             <div tabIndex={0} role="button"
+               onClick={() => setValue('showQuickActions', !watch('showQuickActions'), { shouldDirty: true })}
+               style={{
+                 width: '42px', height: '24px', borderRadius: '12px', position: 'relative', cursor: 'pointer',
+                 background: watch('showQuickActions') ? 'var(--accent-save)' : 'var(--border)',
+                 transition: 'background 0.3s ease',
+                 boxShadow: watch('showQuickActions') ? '0 0 8px rgba(62,207,142,0.4)' : 'none'
+               }}
+             >
+               <div style={{
+                 position: 'absolute', top: '3px',
+                 left: watch('showQuickActions') ? '21px' : '3px',
+                 width: '18px', height: '18px', borderRadius: '50%',
+                 background: '#fff',
+                 transition: 'left 0.3s ease',
+                 boxShadow: '0 1px 4px rgba(0,0,0,0.3)'
+               }} />
+             </div>
+           </label>
+         </div>
+
          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '1rem', background: 'var(--bg-input)', borderRadius: '12px', border: '1px solid var(--border)', marginBottom: '1.5rem' }}>
            <div>
              <div style={{ fontSize: '0.95rem', fontWeight: 'bold', color: 'var(--text-primary)' }}>{isEn ? 'Push Notifications' : 'إشعارات المتصفح'}</div>

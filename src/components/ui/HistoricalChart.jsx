@@ -7,15 +7,17 @@ import { formatCurrency, formatNum } from '../../utils/financeMath';
 const CustomTooltip = ({ active, payload, label, currencySymbol, isEn }) => {
   if (active && payload && payload.length) {
     return (
-      <div className="glass-panel" style={{ padding: '0.75rem', border: '1px solid var(--border)', fontSize: '0.85rem' }}>
-        <p style={{ color: 'var(--text-secondary)', fontWeight: 'bold', marginBottom: '0.25rem' }}>{label}</p>
-        <p style={{ color: 'var(--accent-protect)', direction: 'ltr' }}>
-          {isEn ? 'Net Worth: ' : 'الصافي: '}{formatCurrency(payload[0].value, currencySymbol)}
-        </p>
+      <div className="glass-panel" style={{ padding: '0.75rem', border: '1px solid var(--border)', fontSize: '0.85rem', display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+        <p style={{ color: 'var(--text-secondary)', fontWeight: 'bold' }}>{label}</p>
+        <div style={{ color: 'var(--accent-protect)', display: 'flex', justifyContent: 'space-between', gap: '1rem', direction: isEn ? 'ltr' : 'rtl' }}>
+          <span>{isEn ? 'Net Worth:' : 'الصافي:'}</span>
+          <span style={{ direction: 'ltr' }}>{formatCurrency(payload[0].value, currencySymbol)}</span>
+        </div>
         {payload[1] && (
-          <p style={{ color: 'var(--accent-save)', direction: 'ltr' }}>
-            {isEn ? 'Savings: ' : 'الادخار: '}{formatCurrency(payload[1].value, currencySymbol)}
-          </p>
+          <div style={{ color: 'var(--accent-save)', display: 'flex', justifyContent: 'space-between', gap: '1rem', direction: isEn ? 'ltr' : 'rtl' }}>
+            <span>{isEn ? 'Savings:' : 'السيولة:'}</span>
+            <span style={{ direction: 'ltr' }}>{formatCurrency(payload[1].value, currencySymbol)}</span>
+          </div>
         )}
       </div>
     );
@@ -23,7 +25,7 @@ const CustomTooltip = ({ active, payload, label, currencySymbol, isEn }) => {
   return null;
 };
 
-export default function HistoricalChart({ netWorth = 0, mSavings = 0 }) {
+export default function HistoricalChart({ netWorth = 0, mSavings = 0, liquid = 0 }) {
   const { financialData, updateFinancialData } = useFinanceData();
   const { lang } = useLanguage();
   const isEn = lang === 'en';
@@ -46,7 +48,7 @@ export default function HistoricalChart({ netWorth = 0, mSavings = 0 }) {
         id: `sim_${i}`,
         date: monthStr,
         netWorth: netWorth + (mSavings * i),
-        savings: mSavings
+        savings: liquid + (mSavings * i)
       });
       d.setMonth(d.getMonth() + 1);
     }

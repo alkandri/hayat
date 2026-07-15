@@ -187,12 +187,11 @@ export default function BalanceSheet() {
   const customSumL = customLiabs.reduce((s, c) => s + (Number(c.amount)||0), 0);
   const foreignSumA = foreignAssets.reduce((s, fa) => s + ((Number(fa.amount)||0) * (Number(fa.fxRate)||1)), 0);
 
-  // Sync Global Data
-  const ddDebts = financialData?.debtDestroyer?.debts || [];
-  const ddDebtsSum = ddDebts.reduce((s, d) => s + (Number(d.balance)||0), 0);
+  const storeDebts = useFinanceStore(state => state.debts);
+  const ddDebtsSum = storeDebts.reduce((s, d) => s + (Number(d.balance)||0), 0);
   
-  const portfolio = financialData?.portfolio || [];
-  const portfolioSum = portfolio.reduce((s, h) => {
+  const storePortfolio = useFinanceStore(state => state.portfolio);
+  const portfolioSum = storePortfolio.reduce((s, h) => {
     const price = (h.currentPrice && h.currentPrice > 0) ? h.currentPrice : h.avgPrice;
     return s + ((Number(h.quantity) || 0) * (Number(price) || 0));
   }, 0);

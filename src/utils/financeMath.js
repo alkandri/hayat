@@ -61,8 +61,15 @@ export function formatNum(n, decimals = 0) {
 
 export function formatPct(n, decimals = 1) {
   if (n === null || n === undefined || !isFinite(n)) return '—';
-  const pctSym = '%';
-  return `\u200E${new Intl.NumberFormat('en-US', { numberingSystem: 'latn', style: 'decimal', maximumFractionDigits: decimals }).format(n)}${pctSym}`;
+  const isAr = appLang === 'ar';
+  const numStr = new Intl.NumberFormat('en-US', { numberingSystem: 'latn', style: 'decimal', maximumFractionDigits: decimals }).format(Math.abs(n));
+  const sign = n < 0 ? '-' : '';
+  
+  if (isAr) {
+    return `%${sign}${numStr}`;
+  } else {
+    return `${sign}${numStr}%`;
+  }
 }
 
 export function formatCurrency(n, curSymbol = '', exact = false) {

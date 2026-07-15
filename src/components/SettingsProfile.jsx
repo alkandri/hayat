@@ -47,6 +47,7 @@ export default function SettingsProfile() {
     lockTimeout: 3,
     sidebarPinned: false,
     enablePushNotifications: true,
+    showQuickActions: false,
   };
 
   const p = financialData?.settings && financialData.settings.isProfileComplete !== undefined ? financialData.settings : defaultProfile;

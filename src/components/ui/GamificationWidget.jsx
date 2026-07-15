@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import { useFinanceData } from '../../context/FinanceContext';
 import { Trophy, Star, Target, ShieldCheck, Zap, Globe, Hourglass, Landmark, ShieldAlert, Lock } from 'lucide-react';
@@ -7,7 +8,9 @@ import { formatCurrency } from '../../utils/financeMath';
 export default function GamificationWidget() {
   const { lang } = useLanguage();
   const { financialData } = useFinanceData();
+  const navigate = useNavigate();
   const isEn = lang === 'en';
+  const [hoveredBadge, setHoveredBadge] = useState(null);
 
   // Calculate calculations matching Dashboard.jsx
   const dInc = financialData?.incomeStatement?.income || {};
@@ -33,7 +36,8 @@ export default function GamificationWidget() {
       icon: <Zap size={22} />,
       title: isEn ? "Budget Builder" : "الميزانية",
       desc: isEn ? "Log monthly income & expenses" : "تسجيل الدخل والمصروفات الشهرية",
-      unlockHint: isEn ? "Go to the Income Statement section and log your income and expenses." : "اذهب إلى قائمة الدخل وقم بتسجيل دخلك ومصروفاتك."
+      unlockHint: isEn ? "Go to the Income Statement section and log your income and expenses." : "اذهب إلى قائمة الدخل وقم بتسجيل دخلك ومصروفاتك.",
+      route: '/income-statement'
     },
     {
       id: 'wealth',
@@ -43,7 +47,8 @@ export default function GamificationWidget() {
       icon: <ShieldCheck size={22} />,
       title: isEn ? "Wealth Tracker" : "متتبع الثروة",
       desc: isEn ? "Populate your assets & net worth" : "إدخال الأصول وصافي الثروة",
-      unlockHint: isEn ? "Go to the Balance Sheet and log your assets." : "اذهب إلى الميزانية العمومية وقم بتسجيل أصولك وممتلكاتك."
+      unlockHint: isEn ? "Go to the Balance Sheet and log your assets." : "اذهب إلى الميزانية العمومية وقم بتسجيل أصولك وممتلكاتك.",
+      route: '/balance-sheet'
     },
     {
       id: 'debt',
@@ -53,7 +58,8 @@ export default function GamificationWidget() {
       icon: <Star size={22} />,
       title: isEn ? "Debt Conqueror" : "هازم الديون",
       desc: isEn ? "Maintain zero financial liabilities" : "الخلو التام من الديون والالتزامات",
-      unlockHint: isEn ? "Go to Debt Destroyer and eliminate all your debts." : "اذهب إلى قسم هازم الديون وقم بتصفية جميع التزاماتك."
+      unlockHint: isEn ? "Go to Debt Destroyer and eliminate all your debts." : "اذهب إلى قسم هازم الديون وقم بتصفية جميع التزاماتك.",
+      route: '/debt-destroyer'
     },
     {
       id: 'investor',
@@ -63,7 +69,8 @@ export default function GamificationWidget() {
       icon: <Landmark size={22} />,
       title: isEn ? "Smart Investor" : "المستثمر الذكي",
       desc: isEn ? "Diversify assets in investment channels" : "تنويع الأصول في قنوات الاستثمار",
-      unlockHint: isEn ? "Go to the Balance Sheet and add investment assets like Stocks or Real Estate." : "اذهب للميزانية العمومية وأضف أصولاً استثمارية مثل الأسهم أو العقارات."
+      unlockHint: isEn ? "Go to the Balance Sheet and add investment assets like Stocks or Real Estate." : "اذهب للميزانية العمومية وأضف أصولاً استثمارية مثل الأسهم أو العقارات.",
+      route: '/balance-sheet'
     },
     {
       id: 'traveler',
@@ -73,7 +80,8 @@ export default function GamificationWidget() {
       icon: <Hourglass size={22} />,
       title: isEn ? "Time Traveler" : "مسافر عبر الزمن",
       desc: isEn ? "Run a simulation in the Smart What-If Lab" : "تشغيل محاكاة في مختبر القرارات",
-      unlockHint: isEn ? "Go to the Time Machine (What-If Lab) and run a simulation." : "اذهب إلى المحاكي المالي المستقبلي (مختبر القرارات) وقم بتشغيل محاكاة مالية."
+      unlockHint: isEn ? "Go to the Time Machine (What-If Lab) and run a simulation." : "اذهب إلى المحاكي المالي المستقبلي (مختبر القرارات) وقم بتشغيل محاكاة مالية.",
+      route: '/time-machine'
     },
     {
       id: 'guardian',
@@ -83,7 +91,8 @@ export default function GamificationWidget() {
       icon: <Globe size={22} />,
       title: isEn ? "Security Guardian" : "حارس الأمان المالي",
       desc: isEn ? "Verify and log insurance coverage" : "تسجيل مبالغ التغطية التأمينية",
-      unlockHint: isEn ? "Add Life Insurance coverage in the Settings or Balance Sheet." : "قم بإضافة تغطية تأمين على الحياة من الإعدادات أو الميزانية."
+      unlockHint: isEn ? "Add Life Insurance coverage in the Settings or Balance Sheet." : "قم بإضافة تغطية تأمين على الحياة من الإعدادات أو الميزانية.",
+      route: '/balance-sheet'
     }
   ];
 
@@ -188,7 +197,14 @@ export default function GamificationWidget() {
             {badges.map((badge) => (
               <div 
                 key={badge.id}
-                title={badge.unlocked ? `${badge.title}: ${badge.desc}` : `${badge.title}: ${badge.desc}\n\n${isEn ? '💡 How to unlock:\n' : '💡 طريقة التفعيل:\n'}${badge.unlockHint}`}
+                onMouseEnter={() => setHoveredBadge(badge.id)}
+                onMouseLeave={() => setHoveredBadge(null)}
+                onClick={() => {
+                  if (!badge.unlocked && badge.route) {
+                    navigate(badge.route);
+                    window.scrollTo(0, 0);
+                  }
+                }}
                 className="hover-card-highlight"
                 style={{
                   position: 'relative',
@@ -198,12 +214,9 @@ export default function GamificationWidget() {
                   border: badge.unlocked ? '1px solid var(--accent-gold)' : '1px solid var(--border)',
                   borderRadius: '12px',
                   padding: '0.75rem',
-                  textAlign: 'center',
                   display: 'flex',
                   flexDirection: 'column',
                   alignItems: 'center',
-                  gap: '0.4rem',
-                  opacity: badge.unlocked ? 1 : 0.5,
                   cursor: 'default'
                 }}
               >
