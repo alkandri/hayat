@@ -12,39 +12,53 @@ export default function financeProxy() {
         try {
           const parsedUrl = url.parse(req.originalUrl || req.url, true);
           
-          // Server-side request logging middleware with password redaction
-          const safeQuery = { ...parsedUrl.query };
-          Object.keys(safeQuery).forEach(key => {
-            if (/password|pass|pwd|secret|pin/i.test(key)) {
-              safeQuery[key] = '***REDACTED***';
-            }
-          });
-          console.log(`[Finance Proxy] ${req.method} ${parsedUrl.pathname}`, safeQuery);
-
-          let handler;
-          if (parsedUrl.pathname === '/api/quote') handler = quote.handler;
-          else if (parsedUrl.pathname === '/api/fundamentals') handler = fundamentals.handler;
-          else if (parsedUrl.pathname === '/api/search') handler = search.handler;
+          let handlerPath;
+          if (parsedUrl.pathname === '/api/quote') handlerPath = './api/quote.js';
+          else if (parsedUrl.pathname === '/api/fundamentals') handlerPath = './api/fundamentals.js';
+          else if (parsedUrl.pathname === '/api/search') handlerPath = './api/search.js';
+          else if (parsedUrl.pathname === '/api/ai') handlerPath = './api/ai.js';
+          else if (parsedUrl.pathname === '/api/news') handlerPath = './api/news.js';
           else return next();
 
-          const event = {
-            httpMethod: req.method,
-            queryStringParameters: parsedUrl.query,
+          // Load the Vercel-style handler
+          const absolutePath = process.cwd() + handlerPath.substring(1); // converts './api/ai.js' to 'C:/.../api/ai.js'
+          const module = await import(url.pathToFileURL(absolutePath).href);
+          const handler = module.default;
+
+          // Read body for POST requests
+          let body = null;
+          if (req.method === 'POST') {
+            const buffers = [];
+            for await (const chunk of req) buffers.push(chunk);
+            const rawBody = Buffer.concat(buffers).toString();
+            try { body = rawBody ? JSON.parse(rawBody) : {}; } catch (e) { body = {}; }
+          }
+
+          // Mock Vercel req/res
+          const mockReq = {
+            method: req.method,
+            query: parsedUrl.query,
+            body
           };
 
-          const result = await handler(event);
-          
-          res.statusCode = result.statusCode || 200;
-          if (result.headers) {
-            for (const [key, value] of Object.entries(result.headers)) {
-              res.setHeader(key, value);
+          const mockRes = {
+            statusCode: 200,
+            headers: {},
+            status(code) { this.statusCode = code; return this; },
+            setHeader(key, value) { this.headers[key] = value; return this; },
+            json(data) {
+              res.statusCode = this.statusCode;
+              for (const [k, v] of Object.entries(this.headers)) res.setHeader(k, v);
+              res.setHeader('Content-Type', 'application/json');
+              res.end(JSON.stringify(data));
             }
-          }
-          res.end(result.body);
+          };
+
+          await handler(mockReq, mockRes);
         } catch (err) {
           console.error('Finance Proxy Error:', err);
           res.statusCode = 500;
-          res.end(JSON.stringify({ error: 'Internal Server Error' }));
+          res.end(JSON.stringify({ error: err.message || 'Internal Server Error' }));
         }
       });
     }

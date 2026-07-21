@@ -5,7 +5,6 @@ import { useFinanceStore } from '../../store/financeStore';
 import { Bot, Send, Sparkles, X, ChevronDown, Search, ArrowUpRight, Compass, ThumbsUp, ThumbsDown, CheckCircle2, RotateCcw } from 'lucide-react';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { useNavigate } from 'react-router-dom';
-import { getGeminiKey } from '../../config/constants';
 import { useAuth } from '../../context/AuthContext';
 export default function TopAIGuide() {
   const { lang } = useLanguage();
@@ -30,19 +29,8 @@ export default function TopAIGuide() {
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [hoveredIndex, setHoveredIndex] = useState(-1);
   const [isTyping, setIsTyping] = useState(false);
-  const [localApiKey, setLocalApiKey] = useState('');
   const messagesEndRef = useRef(null);
   const dropdownRef = useRef(null);
-
-  useEffect(() => {
-    const handleStorage = () => {
-      const key = localStorage.getItem(getGeminiKey(currentUser?.name));
-      if (key) setLocalApiKey(key);
-    };
-    handleStorage();
-    window.addEventListener('storage', handleStorage);
-    return () => window.removeEventListener('storage', handleStorage);
-  }, [currentUser?.name]);
 
   const aiSuggestions = isEn ? [
     "How to build an emergency fund?",
@@ -164,104 +152,60 @@ export default function TopAIGuide() {
     setShowSuggestions(false);
     setIsTyping(true);
 
-    const fallbackKey = localStorage.getItem(getGeminiKey(currentUser?.name));
-    const apiKey = localApiKey || financialData?.settings?.aiApiKey || fallbackKey;
-    const finalKey = apiKey ? apiKey.trim() : '';
-
-    if (!finalKey) {
-      setTimeout(() => {
-        setIsTyping(false);
-        setMessages(prev => [...prev, {
-          role: 'ai',
-          text: isEn 
-            ? "I am currently disconnected from the Gemini engine. Please add your Gemini API Key in the Settings page to unlock my full potential!"
-            : "أنا غير متصل بمحرك جيميناي حالياً. يرجى إضافة مفتاح (Gemini API Key) في صفحة الإعدادات لتفعيل قدراتي الذكية!",
-          action: { label: isEn ? "Go to Settings" : "الذهاب للإعدادات", path: '/settings' }
-        }]);
-      }, 600);
-      return;
-    }
-
     try {
       let responseText = "";
       const systemInstruction = buildUserContext();
 
-      if (finalKey.startsWith('gsk_') || finalKey.startsWith('sk-or')) {
-        // Groq or OpenRouter
-        const isGroq = finalKey.startsWith('gsk_');
-        const endpoint = isGroq ? "https://api.groq.com/openai/v1/chat/completions" : "https://openrouter.ai/api/v1/chat/completions";
-        const modelName = isGroq ? "llama-3.3-70b-versatile" : "google/gemini-1.5-flash";
-        
-        const openAiMessages = [
-          { role: "system", content: systemInstruction },
-          ...messages
-            .filter(m => !m.text.includes('خطأ') && !m.text.includes('Hi! I') && !m.text.includes('أهلاً! أنا'))
-            .map(m => ({
-              role: m.role === 'ai' ? 'assistant' : 'user',
-              content: m.text
-            })),
-          { role: "user", content: text }
-        ];
+      const userApiKey = financialData?.settings?.aiApiKey || '';
+      const isGroq = userApiKey.startsWith('gsk_') || userApiKey.startsWith('sk-or-');
 
-        const res = await fetch(endpoint, {
-          method: "POST",
-          headers: {
-            "Authorization": `Bearer ${finalKey}`,
-            "Content-Type": "application/json",
-            "HTTP-Referer": window.location.href,
-            "X-Title": "Hayat Copilot"
-          },
-          body: JSON.stringify({
-            model: modelName,
-            temperature: 0.2,
-            messages: openAiMessages
-          })
-        });
+      const res = await fetch('/api/ai', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          messages,
+          systemInstruction,
+          text,
+          userApiKey,
+          isGroq
+        })
+      });
 
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error?.message || "API Error");
-        responseText = data.choices[0].message.content;
-        
-      } else {
-        // Gemini (Default)
-        const genAI = new GoogleGenerativeAI(finalKey);
-        const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
-
-        // Transform messages to Gemini format and ensure strict alternating user/model roles
-        const validHistory = [];
-        let expectedRole = 'user';
-        for (const msg of messages) {
-          const mappedRole = msg.role === 'ai' ? 'model' : 'user';
-          if (mappedRole === expectedRole) {
-            validHistory.push({ role: mappedRole, parts: [{ text: msg.text }] });
-            expectedRole = expectedRole === 'user' ? 'model' : 'user';
-          }
-        }
-        if (validHistory.length > 0 && validHistory[validHistory.length - 1].role === 'user') {
-          validHistory.pop();
-        }
-
-        const chat = model.startChat({
-          history: validHistory,
-          generationConfig: { maxOutputTokens: 1000 },
-        });
-
-        const prompt = `[SYSTEM INSTRUCTION (Do not reply to this directly, just keep it in mind): ${systemInstruction}]\n\nUser: ${text}`;
-        const result = await chat.sendMessage(prompt);
-        responseText = result.response.text();
-      }
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'AI API Error');
+      responseText = data.text;
 
       setMessages(prev => [...prev, {
         role: 'ai',
         text: responseText
       }]);
     } catch (error) {
-      console.error("Gemini API Error:", error);
+      console.error("AI API Error:", error);
+      
+      const errMsg = error.message ? error.message.toLowerCase() : '';
+      const isKeyError = errMsg.includes('gemini_api_key') || errMsg.includes('api key') || errMsg.includes('key not valid') || errMsg.includes('unauthorized') || errMsg.includes('invalid api key');
+      const isRegionError = errMsg.includes('location is not supported') || errMsg.includes('region');
+
+      let errorText = '';
+      if (isKeyError) {
+        errorText = isEn 
+          ? `It looks like your AI API Key is missing or invalid. Please check your Settings.\n\nError: ${error.message}` 
+          : `عفواً، يبدو أن مفتاح الذكاء الاصطناعي (API Key) غير موجود أو غير صالح! يرجى التحقق منه في صفحة الإعدادات.\n\nالخطأ: ${error.message}`;
+      } else if (isRegionError) {
+        errorText = isEn
+          ? `Gemini API is not supported in your region. Please go to settings and switch to Groq API instead.\n\nError: ${error.message}`
+          : `خدمة Gemini غير مدعومة في دولتك حالياً. يرجى الذهاب للإعدادات واختيار مفتاح Groq كبديل مجاني وسريع جداً.\n\nالخطأ: ${error.message}`;
+      } else {
+        errorText = isEn 
+          ? `I'm sorry, I encountered an error. Please try again later.\n\nError: ${error.message}`
+          : `عذراً، واجهت خطأ أثناء محاولة توليد الرد. يرجى المحاولة لاحقاً.\n\nتفاصيل الخطأ: ${error.message}`;
+      }
+
       setMessages(prev => [...prev, {
         role: 'ai',
-        text: isEn 
-          ? "I'm sorry, I encountered an error while trying to generate a response. Please check your API key or try again later."
-          : "عذراً، واجهت خطأ أثناء محاولة توليد الرد. يرجى التحقق من مفتاح الـ API الخاص بك أو المحاولة لاحقاً."
+        text: errorText
       }]);
     } finally {
       setIsTyping(false);

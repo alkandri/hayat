@@ -37,7 +37,9 @@ export const EMPTY_DATA = {
       ssTax: 0,
       otherTax: 0,
       isProUser: false,
-      aiApiKey: ''
+      aiApiKey: '',
+      navStyle: 'sidebar',
+      floatingDockItems: ['/', '/analytics', '/terminal', '/what-if', '/settings']
     },
     exercise1: { dailyCoffeeCost: 0, yearsToSave: 0, expectedReturnRate: 0, ex2_item: '', ex2_cost: 0, ex2_years: 0, ex2_rate: 0 },
     exercise2: { incomeSources: [] },
@@ -109,7 +111,9 @@ export const DEMO_DATA = {
       fedTax: 0,
       stateTax: 0,
       ssTax: 0,
-      otherTax: 0
+      otherTax: 0,
+      navStyle: 'sidebar',
+      floatingDockItems: ['/', '/analytics', '/terminal', '/what-if', '/settings']
     },
     exercise1: { dailyCoffeeCost: 2.5, yearsToSave: 20, expectedReturnRate: 10, ex2_item: 'سيارة Land Cruiser', ex2_cost: 32000, ex2_years: 7, ex2_rate: 9 },
     exercise2: { incomeSources: [{ id: 1, name: 'الراتب الأساسي', amount: 3200, category: 'W-2', notes: 'راتب شهري ثابت' }] },

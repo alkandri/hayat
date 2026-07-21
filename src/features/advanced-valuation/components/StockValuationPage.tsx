@@ -230,7 +230,7 @@ export const StockValuationPage: React.FC<StockValuationPageProps> = ({
 
       <main
         id="valuation-content"
-        className="screen-container mx-auto flex flex-col gap-6 p-6 max-w-7xl"
+        className="screen-container mx-auto flex flex-col gap-6 p-6 w-full"
         style={{ paddingBlockEnd: embedded ? undefined : '6rem' }}
       >
         <PageHeader />

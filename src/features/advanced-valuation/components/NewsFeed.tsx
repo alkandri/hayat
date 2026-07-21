@@ -11,20 +11,19 @@ import { useStockStore, useT } from '../store/useStockStore';
 import { GlassPanel } from './ui/GlassPanel';
 
 interface NewsItem {
-  id: number;
-  headline: string;
-  source: string;
-  url: string;
-  datetime: number; // Unix timestamp
-  summary?: string;
+  title: string;
+  publisher: string;
+  link: string;
+  publishedAt: number; // Unix timestamp ms
+  thumbnail: string | null;
 }
 
 // Module-level cache: ticker → { data, timestamp }
 const newsCache = new Map<string, { data: NewsItem[]; ts: number }>();
 const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
 
-function timeAgo(ts: number): string {
-  const diff = Math.floor((Date.now() - ts * 1000) / 1000);
+function timeAgo(tsMs: number): string {
+  const diff = Math.floor((Date.now() - tsMs) / 1000);
   if (diff < 60) return `${diff}s`;
   if (diff < 3600) return `${Math.floor(diff / 60)}m`;
   if (diff < 86400) return `${Math.floor(diff / 3600)}h`;
@@ -32,6 +31,7 @@ function timeAgo(ts: number): string {
 }
 
 function truncate(str: string, max: number): string {
+  if (!str) return '';
   return str.length > max ? str.slice(0, max) + '…' : str;
 }
 
@@ -57,10 +57,10 @@ export const NewsFeed: React.FC = () => {
     setLoading(true);
     setError(false);
 
-    fetch(`/api/news?ticker=${encodeURIComponent(ticker)}`)
+    fetch(`/api/news?symbol=${encodeURIComponent(ticker)}`)
       .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-      .then((data: NewsItem[]) => {
-        const items = data.slice(0, 5);
+      .then((data: { symbol: string; news: NewsItem[] }) => {
+        const items = data.news.slice(0, 5);
         newsCache.set(ticker, { data: items, ts: Date.now() });
         setNews(items);
       })
@@ -90,19 +90,25 @@ export const NewsFeed: React.FC = () => {
       )}
 
       {!loading && !error && news.length === 0 && (
-        <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>{t('news.noNews')}</p>
+        <div style={{ borderRadius: 'var(--md-sys-shape-corner-medium)', border: '1px dashed var(--border)', padding: '1.5rem', textAlign: 'center', color: 'var(--text-muted)' }}>
+          <p>{t('news.noNews')}</p>
+          <p style={{ fontSize: '0.75rem', marginTop: '0.5rem' }}>تُحدَّث الأخبار تلقائياً كل 15 دقيقة.</p>
+        </div>
       )}
 
       {!loading && error && (
-        <p style={{ color: 'var(--accent-red)', fontSize: '0.9rem' }}>{t('news.noNews')}</p>
+        <div style={{ borderRadius: 'var(--md-sys-shape-corner-medium)', border: '1px dashed var(--border)', padding: '1.5rem', textAlign: 'center', color: 'var(--text-muted)' }}>
+          <p>{t('news.noNews')}</p>
+          <p style={{ fontSize: '0.75rem', marginTop: '0.5rem' }}>تُحدَّث الأخبار تلقائياً كل 15 دقيقة.</p>
+        </div>
       )}
 
       {!loading && news.length > 0 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-          {news.map((item) => (
+          {news.map((item, idx) => (
             <a
-              key={item.id}
-              href={item.url}
+              key={item.link || idx}
+              href={item.link}
               target="_blank"
               rel="noopener noreferrer"
               style={{
@@ -133,12 +139,12 @@ export const NewsFeed: React.FC = () => {
                 }}
                 className="news-headline"
               >
-                {truncate(item.headline, 100)}
+                {truncate(item.title, 100)}
               </div>
               <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
-                <span>{item.source}</span>
+                <span>{item.publisher}</span>
                 <span>·</span>
-                <span dir="ltr">{timeAgo(item.datetime)}</span>
+                <span dir="ltr">{timeAgo(item.publishedAt)}</span>
               </div>
             </a>
           ))}

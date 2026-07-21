@@ -65,6 +65,8 @@ export default function SelfAssessment() {
   const [userName, setUserName] = useState('');
   const [isDownloadingPDF, setIsDownloadingPDF] = useState(false);
   const certificateRef = useRef(null);
+  const [finishError, setFinishError] = useState(null);
+  const [isFinishing, setIsFinishing] = useState(false);
 
   useEffect(() => {
     if (financialData?.settings?.firstName) {
@@ -159,15 +161,25 @@ export default function SelfAssessment() {
     saveSessionToStorage(0, {}, 0, false, startingAttempts);
   };
 
-  // Handle option click
   const handleSelectOption = (questionId, optionId) => {
     if (isCurrentSubmitted) return;
-    const newAnswers = {
-      ...answers,
-      [questionId]: optionId
-    };
-    setAnswers(newAnswers);
-    saveSessionToStorage(currentQuestionIndex, newAnswers, timer, false, attemptsCount);
+    
+    // SYNCHRONOUS UPDATE TO REF to avoid race condition when clicking Next/Finish immediately
+    if (stateRef.current) {
+      stateRef.current.answers = {
+        ...stateRef.current.answers,
+        [questionId]: optionId
+      };
+    }
+
+    setAnswers(prev => {
+      const newAnswers = {
+        ...prev,
+        [questionId]: optionId
+      };
+      saveSessionToStorage(currentQuestionIndex, newAnswers, timer, false, attemptsCount);
+      return newAnswers;
+    });
   };
 
   const getPoints = (questionId, optionId) => {
@@ -236,24 +248,44 @@ export default function SelfAssessment() {
   };
 
   // Submit assessment
-  const handleSubmit = () => {
-    const { score, persona, categoryScores } = calculateResults(answers);
-    
-    const assessmentData = {
-      score,
-      responses: answers,
-      completedAt: new Date().toISOString(),
-      persona,
-      categoryScores,
-      attemptsCount: attemptsCount,
-      elapsedTime: timer
-    };
+  const handleSubmit = async () => {
+    setIsFinishing(true);
+    setFinishError(null);
+    try {
+      const finalAnswers = stateRef.current?.answers || answers;
+      const answeredCount = Object.keys(finalAnswers).length;
+      
+      if (answeredCount < QUESTIONS_CONFIG.length) {
+        const missing = QUESTIONS_CONFIG
+          .map((q, i) => finalAnswers[q.id] === undefined ? i + 1 : null)
+          .filter(Boolean);
+        setFinishError(isEn ? `Please answer the remaining questions: ${missing.join(', ')}` : `يرجى الإجابة على الأسئلة المتبقية: ${missing.join('، ')}`);
+        return;
+      }
 
-    updateFinancialData('selfAssessment', assessmentData);
-    setView('results');
-    
-    // Purge temporary session cache
-    localStorage.removeItem("hayat_self_assessment_session");
+      const { score, persona, categoryScores } = calculateResults(finalAnswers);
+      
+      const assessmentData = {
+        score,
+        responses: finalAnswers,
+        completedAt: new Date().toISOString(),
+        persona,
+        categoryScores,
+        attemptsCount: attemptsCount,
+        elapsedTime: timer
+      };
+
+      updateFinancialData('selfAssessment', assessmentData);
+      setView('results');
+      
+      // Purge temporary session cache
+      localStorage.removeItem(`hayat_${currentUser?.name || 'default'}_self_assessment_session`);
+    } catch (err) {
+      console.error('[Quiz] finish failed:', err);
+      setFinishError(isEn ? 'Error submitting assessment. Try again.' : 'حدث خطأ أثناء تحليل النتائج. حاول مرة أخرى.');
+    } finally {
+      setIsFinishing(false);
+    }
   };
 
   // Reset quiz
@@ -1219,23 +1251,33 @@ export default function SelfAssessment() {
                   {isEn ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
                 </button>
               ) : (
-                <button
-                  onClick={handleSubmit}
-                  className="btn btn-primary"
-                  style={{ 
-                    padding: '0.75rem 2.5rem', 
-                    display: 'flex', 
-                    alignItems: 'center', 
-                    gap: '0.5rem',
-                    background: 'var(--accent-gold)',
-                    color: 'var(--text-on-gold)',
-                    fontWeight: 'bold',
-                    borderRadius: '12px'
-                  }}
-                >
-                  <span>{t('selfAssessment.submitBtn')}</span>
-                  <CheckCircle size={16} />
-                </button>
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.5rem' }}>
+                  <button
+                    onClick={handleSubmit}
+                    disabled={isFinishing}
+                    className="btn btn-primary"
+                    style={{ 
+                      padding: '0.75rem 2.5rem', 
+                      display: 'flex', 
+                      alignItems: 'center', 
+                      gap: '0.5rem',
+                      background: 'var(--accent-gold)',
+                      color: 'var(--text-on-gold)',
+                      fontWeight: 'bold',
+                      borderRadius: '12px',
+                      opacity: isFinishing ? 0.7 : 1,
+                      cursor: isFinishing ? 'not-allowed' : 'pointer'
+                    }}
+                  >
+                    <span>{isFinishing ? (isEn ? 'Analyzing...' : 'جارٍ التحليل…') : t('selfAssessment.submitBtn')}</span>
+                    {!isFinishing && <CheckCircle size={16} />}
+                  </button>
+                  {finishError && (
+                    <p role="alert" style={{ margin: '0.5rem 0 0 0', color: 'var(--chart-down)', fontSize: '0.875rem' }}>
+                      {finishError}
+                    </p>
+                  )}
+                </div>
               )
             )}
           </div>

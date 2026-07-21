@@ -5,7 +5,6 @@ import { useLanguage } from '../context/LanguageContext';
 import { useToast } from '../context/ToastContext';
 import { useAuth } from '../context/AuthContext';
 import { Check, Save, FolderUp, RefreshCw, User, Briefcase, Settings2, ShieldCheck } from 'lucide-react';
-import { getGeminiKey } from '../config/constants';
 
 import { IdentityTab } from './settings/IdentityTab';
 import { FinancialTab } from './settings/FinancialTab';
@@ -54,7 +53,7 @@ export default function SettingsProfile() {
   const initialValues = {
     ...p,
     firstName: currentUser?.name || p.firstName || '',
-    aiApiKey: localStorage.getItem(getGeminiKey(currentUser?.name)) || ''
+    aiApiKey: p.aiApiKey || ''
   };
 
   const methods = useForm({
@@ -79,15 +78,7 @@ export default function SettingsProfile() {
   }, [isDirty]);
 
   const onSubmit = (data) => {
-    const aiKey = data.aiApiKey;
-    if (aiKey) {
-       localStorage.setItem(getGeminiKey(currentUser?.name), aiKey.trim());
-    } else {
-       localStorage.removeItem(getGeminiKey(currentUser?.name));
-    }
-    
     const settingsData = { ...data, isProfileComplete: true };
-    delete settingsData.aiApiKey;
 
     updateExerciseData('settings', settingsData);
     addToast(isEn ? 'Settings saved successfully' : 'تم حفظ البيانات بنجاح', 'success');

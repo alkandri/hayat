@@ -42,10 +42,11 @@ async function fetchChunk(part, signal) {
       const processedQuotes = {};
       const processedErrors = {};
       
-      if (jsonResult && jsonResult.quoteResponse && jsonResult.quoteResponse.result) {
-        jsonResult.quoteResponse.result.forEach(q => {
+      if (jsonResult && jsonResult.quotes) {
+        jsonResult.quotes.forEach(q => {
           if (q.symbol) {
-            processedQuotes[q.symbol] = q;
+            if (q.price !== null) processedQuotes[q.symbol] = q;
+            else processedErrors[q.symbol] = q.error || 'no_price';
           }
         });
       }

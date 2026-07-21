@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, lazy, Suspense } from 'react';
-import { Routes, Route, NavLink, useNavigate, useLocation } from 'react-router-dom';
+import { Routes, Route, NavLink, useNavigate, useLocation, Navigate } from 'react-router-dom';
 import {
   Briefcase, Receipt, TrendingUp, Calendar, CheckSquare, Scale,
   GraduationCap, Plane, FolderOpen, CalendarDays, Building2,
@@ -47,6 +47,7 @@ import { useAuth } from '../../context/AuthContext';
 const AdminControlPanel = lazy(() => import('./AdminControlPanel'));
 import ModuleGuard from '../ui/ModuleGuard';
 import PageTransitionWrapper from '../ui/PageTransitionWrapper';
+import FloatingDock from './FloatingDock';
 import ProTag from '../ui/ProTag';
 import OnboardingTour from '../ui/OnboardingTour';
 import KeyboardShortcutsModal from '../ui/KeyboardShortcutsModal';
@@ -85,6 +86,7 @@ const NotFound = () => {
 export default function MainLayout({ navMode, userName }) {
   const { t, lang } = useLanguage();
   const { financialData, privacyMode, togglePrivacyMode } = useFinanceData();
+  const navStyle = financialData?.settings?.navStyle || 'sidebar';
   const { theme, toggleTheme } = useTheme();
   const { addToast } = useToast();
   const { currentUser } = useAuth();
@@ -265,8 +267,8 @@ export default function MainLayout({ navMode, userName }) {
     { id: 14, path: '/annual-tracker', title: t('exTitles.e14'), component: <AnnualTracker /> },
     { id: 15, path: '/bank-comparison', title: t('exTitles.e15'), component: <BankComparison /> },
     { id: 16, path: '/protection-audit', title: t('exTitles.e16'), component: <ProtectionAudit /> },
-    { id: 18, path: '/portfolio-journal', title: t('exTitles.e18'), component: <PortfolioJournal /> },
-    { id: 19, path: '/stock-valuations', title: t('exTitles.e19'), component: <StockValuations /> },
+    { id: 18, path: '/portfolio-journal', title: t('exTitles.e18'), component: <Navigate to="/terminal" replace /> },
+    { id: 19, path: '/stock-valuations', title: t('exTitles.e19'), component: <Navigate to="/advanced-valuation" replace /> },
     { id: 20, path: '/bonds-discovery', title: t('exTitles.e20'), component: <BondsDiscovery /> },
     { id: 21, path: '/commodities', title: t('exTitles.e21'), component: <CommoditiesDiscovery /> },
     { id: 23, path: '/reits-discovery', title: t('exTitles.e23'), component: <ReitsDiscovery /> },
@@ -425,15 +427,18 @@ export default function MainLayout({ navMode, userName }) {
   };
 
   if (navMode === 'admin' || navMode === 'sidebar') {
+    const isFloating = navStyle === 'floating' && !isStaff;
+    
     return (
       <div style={{ display: 'flex', gap: '2rem', height: '80vh', marginTop: '1rem', flexDirection: isEn ? 'row-reverse' : 'row' }}>
-        <aside className="glass-panel desktop-sidebar" style={{
-          width: isSidebarCollapsed ? '70px' : '280px',
-          transition: 'width 0.3s ease, padding 0.3s ease',
-          flexShrink: 0, display: 'flex', flexDirection: 'column',
-          padding: isSidebarCollapsed ? '1rem 0.5rem' : '1.5rem',
-          overflow: 'hidden'
-        }}>
+        {!isFloating && (
+          <aside className="glass-panel desktop-sidebar" style={{
+            width: isSidebarCollapsed ? '70px' : '280px',
+            transition: 'width 0.3s ease, padding 0.3s ease',
+            flexShrink: 0, display: 'flex', flexDirection: 'column',
+            padding: isSidebarCollapsed ? '1rem 0.5rem' : '1.5rem',
+            overflow: 'hidden'
+          }}>
           {/* FIXED HEADER */}
           <div style={{ display: 'flex', justifyContent: isSidebarCollapsed ? 'center' : 'space-between', alignItems: 'center', marginBottom: '1.5rem', flexShrink: 0 }}>
             {!isSidebarCollapsed && <h3 style={{ margin: 0, color: 'var(--accent-gold)', textAlign: isEn ? 'left' : 'right', fontSize: '1.15rem' }}>{t('sidebarTitle')}</h3>}
@@ -486,7 +491,7 @@ export default function MainLayout({ navMode, userName }) {
                 )}
 
                 {renderSectionHeader('make', <><LineChart size={16} /> {isEn ? 'Make Money' : 'تنمية الأموال'}</>, 'var(--accent-make)')}
-                {(!collapsedSections.make || isSidebarCollapsed) && exercises.filter(ex => [1, 18, 19, 20, 21, 23, 24, 26].includes(ex.id)).map(ex =>
+                {(!collapsedSections.make || isSidebarCollapsed) && exercises.filter(ex => [1, 20, 21, 23, 24, 26].includes(ex.id)).map(ex =>
                   <div key={ex.id}>{renderSidebarLink(ex.path, ex.title, getIconForId(ex.id), 'var(--accent-make)', 'rgba(246, 173, 85, 0.1)', true, ex.id === 26)}</div>
                 )}
 
@@ -601,8 +606,9 @@ export default function MainLayout({ navMode, userName }) {
              </NavLink>
           </div>
         </aside>
+        )}
 
-        <main ref={mainRef} className="glass-panel custom-scroll main-content" style={{ flex: 1, minWidth: 0, padding: '2rem', overflowY: 'auto' }}>
+        <main ref={mainRef} className="glass-panel custom-scroll main-content" style={{ flex: 1, minWidth: 0, padding: '2rem', paddingBottom: isFloating ? '6rem' : '2rem', overflowY: 'auto' }}>
           <PageTransitionWrapper>
             <Suspense fallback={
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '300px', color: 'var(--text-primary)' }}>
@@ -620,9 +626,12 @@ export default function MainLayout({ navMode, userName }) {
           </PageTransitionWrapper>
         </main>
 
-        {/* MOBILE BOTTOM TAB BAR */}
+        {/* MOBILE BOTTOM TAB BAR OR FLOATING DOCK */}
         {!isStaff && (
-          <div className="mobile-tab-bar" style={{ direction: isEn ? 'ltr' : 'rtl' }}>
+          isFloating ? (
+            <FloatingDock />
+          ) : (
+            <div className="mobile-tab-bar" style={{ direction: isEn ? 'ltr' : 'rtl' }}>
             <NavLink to="/" onClick={() => { window.scrollTo(0, 0); if (mainRef.current) mainRef.current.scrollTop = 0; }} style={({ isActive }) => ({ background: 'transparent', border: 'none', color: isActive ? 'var(--accent-dash)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', textDecoration: 'none' })}>
               <LayoutDashboard size={24} />
               <span style={{ fontSize: '0.65rem', fontWeight: location.pathname === '/' ? 'bold' : 'normal' }}>{isEn ? 'Dash' : 'الرئيسية'}</span>
@@ -644,6 +653,7 @@ export default function MainLayout({ navMode, userName }) {
               <span style={{ fontSize: '0.65rem', fontWeight: location.pathname === '/settings' ? 'bold' : 'normal' }}>{isEn ? 'Settings' : 'إعدادات'}</span>
             </NavLink>
           </div>
+          )
         )}
         <OnboardingTour active={tourActive} onClose={handleCloseTour} />
         <KeyboardShortcutsModal isOpen={showShortcuts} onClose={() => setShowShortcuts(false)} />

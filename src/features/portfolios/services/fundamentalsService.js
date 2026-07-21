@@ -16,8 +16,12 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 function ingest(jsonResult, into) {
   if (!jsonResult) return;
   // Primary (our function): { fundamentals: { SYM: {...} } }
-  if (jsonResult.fundamentals && typeof jsonResult.fundamentals === "object") {
-    Object.assign(into, jsonResult.fundamentals);
+  if (jsonResult.fundamentals && Array.isArray(jsonResult.fundamentals)) {
+    jsonResult.fundamentals.forEach(f => {
+      if (f.symbol && !f.error) {
+        into[f.symbol] = f;
+      }
+    });
     return;
   }
   // Defensive fallback: raw Yahoo { quoteSummary: { result: [ {...} ] } }.

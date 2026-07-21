@@ -270,7 +270,7 @@ export default function MyPortfolios() {
   const isLive = status === "success" && livePriceCount > 0;
 
   return (
-    <div dir={rtl ? "rtl" : "ltr"} className="portfolios-container mx-auto max-w-[1500px] space-y-4 px-4 py-4 sm:px-8 sm:py-5">
+    <div dir={rtl ? "rtl" : "ltr"} className="portfolios-container mx-auto w-full space-y-4 px-4 py-4 sm:px-8 sm:py-5">
       <div className="sticky top-0 z-20 -mx-4 mb-1 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-canvas/80 px-4 py-3 backdrop-blur supports-[backdrop-filter]:bg-canvas/70 sm:-mx-8 sm:px-8">
         <div>
           <h1 className="text-xl font-bold text-slate-900">{t("appTitle")}</h1>
