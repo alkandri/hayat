@@ -187,12 +187,15 @@ export const api = {
     await delay(NETWORK_DELAY_MS);
     const usersStr = window.localStorage.getItem('finance_app_users_list');
     const list = usersStr ? JSON.parse(usersStr) : [];
-    return list.map(u => ({
-      ...u,
-      role: u.role || 'user',
-      status: u.status || 'active',
-      disabledModules: u.disabledModules || {}
-    }));
+    return list.map(u => {
+      const { pin, ...safeUser } = u; // Omit legacy plain-text pin
+      return {
+        ...safeUser,
+        role: u.role || 'user',
+        status: u.status || 'active',
+        disabledModules: u.disabledModules || {}
+      };
+    });
   },
 
   // --- Admin Functions ---

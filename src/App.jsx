@@ -1,6 +1,7 @@
 import { useState, useEffect, lazy, Suspense } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useLocalStorage } from './hooks/useLocalStorage';
+import { useCurrentRoute } from './hooks/useCurrentRoute';
 
 const Onboarding = lazy(() => import('./components/Onboarding'));
 const OnboardingSlides = lazy(() => import('./components/ui/OnboardingSlides'));
@@ -98,6 +99,8 @@ function App() {
   const [navMode, setNavMode] = useLocalStorage(currentUser ? `finance_app_navMode_${currentUser.name}` : 'finance_app_navMode', null);
   const navigate = useNavigate();
   const location = useLocation();
+  const route = useCurrentRoute();
+  const hideTools = false; // Tools are no longer hidden for advanced-valuation
   const [showConfirm, setShowConfirm] = useState(false);
   const [prevUserName, setPrevUserName] = useState(userName);
   const [slidesCompleted, setSlidesCompleted] = useState(() => {
@@ -356,7 +359,7 @@ function App() {
             <TopAIGuide />
           </div>
 
-          {!['/advanced-valuation'].some(r => location.pathname.startsWith(r)) && (
+          {!hideTools && (
             <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexDirection: 'row', flexShrink: 0 }}>
               <button onClick={() => navigate('/help-center')} className="btn btn-secondary" style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '0.35rem', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer' }} title={lang === 'en' ? "Help & Glossary" : "المساعدة والمصطلحات"} aria-label={lang === 'en' ? "Help & Glossary" : "المساعدة والمصطلحات"}>
                 <div style={{ pointerEvents: 'none', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>

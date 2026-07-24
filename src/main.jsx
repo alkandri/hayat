@@ -12,6 +12,7 @@ import { ToastProvider } from './context/ToastContext.jsx'
 import { SecurityProvider } from './context/SecurityContext.jsx'
 import { registerSW } from 'virtual:pwa-register'
 import { initErrorMonitoring } from './utils/sentry-mock.js'
+import { LockScreenOverlay } from './components/LockScreenOverlay.tsx'
 
 if ('serviceWorker' in navigator) {
   registerSW({ immediate: true })
@@ -30,6 +31,7 @@ createRoot(document.getElementById('root')).render(
               <ToastProvider>
                 <SecurityProvider>
                   <App />
+                  <LockScreenOverlay />
                 </SecurityProvider>
               </ToastProvider>
             </FinanceProvider>

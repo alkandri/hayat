@@ -153,6 +153,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   const logout = async () => {
+    sessionStorage.removeItem('hayat_lock_state'); // ✅ lock flag never survives logout
     await api.logout();
     setCurrentUser(null);
   };

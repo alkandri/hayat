@@ -65,6 +65,7 @@ export default function SelfAssessment() {
   const [userName, setUserName] = useState('');
   const [isDownloadingPDF, setIsDownloadingPDF] = useState(false);
   const certificateRef = useRef(null);
+  const [localResults, setLocalResults] = useState(null);
   const [finishError, setFinishError] = useState(null);
   const [isFinishing, setIsFinishing] = useState(false);
 
@@ -182,9 +183,10 @@ export default function SelfAssessment() {
     });
   };
 
-  const getPoints = (questionId, optionId) => {
+  const getPoints = (questionId, optionObj) => {
     const question = QUESTIONS_CONFIG.find(q => q.id === questionId);
     if (!question) return 0;
+    const optionId = optionObj ? (optionObj.selected || optionObj) : null;
     return optionId === question.correctAnswer ? 10 : 0;
   };
 
@@ -255,13 +257,12 @@ export default function SelfAssessment() {
       const finalAnswers = stateRef.current?.answers || answers;
       const answeredCount = Object.keys(finalAnswers).length;
       
-      if (answeredCount < QUESTIONS_CONFIG.length) {
-        const missing = QUESTIONS_CONFIG
-          .map((q, i) => finalAnswers[q.id] === undefined ? i + 1 : null)
-          .filter(Boolean);
-        setFinishError(isEn ? `Please answer the remaining questions: ${missing.join(', ')}` : `يرجى الإجابة على الأسئلة المتبقية: ${missing.join('، ')}`);
+      if (answeredCount === 0) {
+        setFinishError(isEn ? 'Please answer at least one question.' : 'يرجى الإجابة على سؤال واحد على الأقل.');
         return;
       }
+      // Allowed partial completion
+
 
       const { score, persona, categoryScores } = calculateResults(finalAnswers);
       
@@ -276,6 +277,7 @@ export default function SelfAssessment() {
       };
 
       updateFinancialData('selfAssessment', assessmentData);
+      setLocalResults(assessmentData);
       setView('results');
       
       // Purge temporary session cache
@@ -500,11 +502,13 @@ export default function SelfAssessment() {
     return recs;
   };
 
-  const results = savedAssessment
+  // Results
+  const rawResults = localResults || savedAssessment || null;
+  const results = rawResults
     ? {
-        ...savedAssessment,
-        categoryScores: savedAssessment.categoryScores || calculateResults(savedAssessment.responses).categoryScores,
-        attemptsCount: savedAssessment.attemptsCount || 1
+        ...rawResults,
+        categoryScores: rawResults.categoryScores || calculateResults(rawResults.responses).categoryScores,
+        attemptsCount: rawResults.attemptsCount || 1
       }
     : (view === 'results' ? { ...calculateResults(answers), attemptsCount } : null);
   const recommendations = results ? getRecommendations(results.categoryScores) : [];
@@ -1269,7 +1273,7 @@ export default function SelfAssessment() {
                       cursor: isFinishing ? 'not-allowed' : 'pointer'
                     }}
                   >
-                    <span>{isFinishing ? (isEn ? 'Analyzing...' : 'جارٍ التحليل…') : t('selfAssessment.submitBtn')}</span>
+                    <span>{isFinishing ? (isEn ? 'Analyzing...' : 'جارٍ التحليل…') : (isEn ? 'Finish and Show Results' : 'إنهاء وعرض النتيجة')}</span>
                     {!isFinishing && <CheckCircle size={16} />}
                   </button>
                   {finishError && (
@@ -1360,7 +1364,7 @@ export default function SelfAssessment() {
               </div>
 
               <div style={{ fontSize: '1rem', color: 'var(--text-secondary)', marginBottom: '0.25rem', fontWeight: 'bold' }}>
-                {t('selfAssessment.scoreLabel')}
+                {isEn ? 'Total Score' : 'درجتك الإجمالية'}
               </div>
               <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '1.5rem' }}>
                 ({Math.round((results.score / 200) * 100)}%)

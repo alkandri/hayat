@@ -32,7 +32,7 @@ const TimeMachine = lazy(() => import('../exercises/Exercise26/TimeMachine'));
 const SelfAssessment = lazy(() => import('../exercises/SelfAssessment'));
 const DebtDestroyer = lazy(() => import('../exercises/Exercise9/DebtDestroyer'));
 const TickerHelp = lazy(() => import('../exercises/BonusTools/TickerHelp'));
-const WhatIfSimulator = lazy(() => import('../exercises/Simulator/WhatIfSimulator'));
+const WhatIfLab = lazy(() => import('../../pages/WhatIfLab'));
 const AdvisorMarketplace = lazy(() => import('../exercises/AdvisorMarketplace'));
 const FinancialMarketplace = lazy(() => import('../exercises/FinancialMarketplace'));
 const Dashboard = lazy(() => import('./Dashboard'));
@@ -46,6 +46,7 @@ import { useToast } from '../../context/ToastContext';
 import { useAuth } from '../../context/AuthContext';
 const AdminControlPanel = lazy(() => import('./AdminControlPanel'));
 import ModuleGuard from '../ui/ModuleGuard';
+import { useCurrentRoute } from '../../hooks/useCurrentRoute';
 import PageTransitionWrapper from '../ui/PageTransitionWrapper';
 import FloatingDock from './FloatingDock';
 import ProTag from '../ui/ProTag';
@@ -88,6 +89,9 @@ export default function MainLayout({ navMode, userName }) {
   const { financialData, privacyMode, togglePrivacyMode } = useFinanceData();
   const navStyle = financialData?.settings?.navStyle || 'sidebar';
   const { theme, toggleTheme } = useTheme();
+  
+  const route = useCurrentRoute();
+  const hideTools = false; // Theme is no longer hidden for advanced-valuation
   const { addToast } = useToast();
   const { currentUser } = useAuth();
   const isEn = lang === 'en';
@@ -281,7 +285,7 @@ export default function MainLayout({ navMode, userName }) {
   const topTools = [
     { id: 400, path: '/terminal', title: isEn ? 'Pro Terminal' : 'منصة التداول (Pro)', component: <TerminalAppPlaceholder /> },
     { id: 350, path: '/advanced-valuation', title: isEn ? 'DCF Valuation' : 'التقييم المتقدم للأسهم', component: <AdvancedValuation /> },
-    { id: 300, path: '/what-if', title: isEn ? 'Smart Lab' : 'المحاكي', component: <WhatIfSimulator /> },
+    { id: 300, path: '/what-if', title: isEn ? 'Smart Lab' : 'المحاكي', component: <WhatIfLab /> },
     { id: 500, path: '/advisors', title: isEn ? 'Advisors' : 'المستشارين', component: <AdvisorMarketplace /> },
     { id: 250, path: '/contact-center', title: isEn ? 'Smart Support' : 'الدعم والتواصل', component: <ContactCenter /> },
     { id: 200, path: '/help-center', title: isEn ? 'Help & Glossary' : 'المساعدة والمصطلحات', component: <HelpCenter /> },
@@ -555,25 +559,27 @@ export default function MainLayout({ navMode, userName }) {
               >
                <div style={{ pointerEvents: 'none', display: 'flex' }}><Settings size={18} /></div>
              </button>
-             <button 
-                onClick={() => {
-                  toggleTheme();
-                  window.scrollTo(0, 0);
-                  if (mainRef.current) mainRef.current.scrollTop = 0;
-                }} 
-                className="btn btn-secondary" 
-                style={{ padding: '0.5rem', borderRadius: '50%', width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer' }} 
-                title={isEn ? "Toggle Theme" : "تبديل المظهر"}
-                aria-label={isEn ? "Toggle Theme" : "تبديل المظهر"}
-              >
-                <div style={{ pointerEvents: 'none', display: 'flex' }}>
-                  {theme === 'dark' ? <Sun size={18} /> : 
-                   theme === 'executive' ? <Briefcase size={18} /> : 
-                   theme === 'glassmorph-light' ? <Droplet size={18} /> : 
-                   theme === 'glassmorph-dark' ? <Droplet size={18} fill="currentColor" /> : 
-                   <Moon size={18} />}
-                </div>
-             </button>
+             {!hideTools && (
+               <button 
+                  onClick={() => {
+                    toggleTheme();
+                    window.scrollTo(0, 0);
+                    if (mainRef.current) mainRef.current.scrollTop = 0;
+                  }} 
+                  className="btn btn-secondary" 
+                  style={{ padding: '0.5rem', borderRadius: '50%', width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer' }} 
+                  title={isEn ? "Toggle Theme" : "تبديل المظهر"}
+                  aria-label={isEn ? "Toggle Theme" : "تبديل المظهر"}
+                >
+                  <div style={{ pointerEvents: 'none', display: 'flex' }}>
+                    {theme === 'dark' ? <Sun size={18} /> : 
+                     theme === 'executive' ? <Briefcase size={18} /> : 
+                     theme === 'glassmorph-light' ? <Droplet size={18} /> : 
+                     theme === 'glassmorph-dark' ? <Droplet size={18} fill="currentColor" /> : 
+                     <Moon size={18} />}
+                  </div>
+               </button>
+             )}
              <NavLink 
                to="/contact-center" 
                onClick={() => {

@@ -1,4 +1,4 @@
-import { parseSymbolsParam } from './_lib/tickers.js';
+import { parseSymbolsParam, KW_INDEX_BASKET } from './_lib/tickers.js';
 
 const CHART_URL = (s) =>
   `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(s)}?interval=1d&range=5d`;
@@ -28,13 +28,29 @@ async function fetchQuote(symbol) {
   }
 }
 
+function buildSyntheticKwIndex(quotes) {
+  const basket = quotes.filter(q =>
+    KW_INDEX_BASKET.includes(q.symbol) && q.changePercent !== null);
+  const avgChange = basket.length
+    ? basket.reduce((s, q) => s + q.changePercent, 0) / basket.length
+    : null;
+  return {
+    symbol: '^KWSE', price: null, currency: 'KWD', previousClose: null,
+    changePercent: avgChange, marketState: basket[0]?.marketState ?? null,
+    synthetic: true,
+  };
+}
+
 export default async function handler(req, res) {
-  const symbols = parseSymbolsParam(req.query.symbols);
+  const { symbols, expandIndex } = parseSymbolsParam(req.query.symbols);
   if (symbols.length === 0) {
     res.status(400).json({ error: 'symbols query param required' });
     return;
   }
   const results = await Promise.all(symbols.map(fetchQuote));
+  if (expandIndex) {
+    results.push(buildSyntheticKwIndex(results));
+  }
   res.setHeader('Cache-Control', 's-maxage=60, stale-while-revalidate=300');
   res.status(200).json({ quotes: results, ts: Date.now() });
 }

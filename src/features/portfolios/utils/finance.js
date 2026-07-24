@@ -9,6 +9,8 @@
 //  - Quantity > 0 is a BUY; a SELL is modeled with side === 'SELL'.
 //  - Cost basis uses the weighted-average-cost method (incl. fees on buys).
 
+import { toDisplayPrice } from '../../../utils/format';
+
 // ---- rounding helpers -------------------------------------------------------
 
 export function round(value, dp = 2) {
@@ -81,7 +83,13 @@ export function buildPosition(transactions) {
 // ---- valuation of an open position ------------------------------------------
 
 export function valuePosition(position, quote, fxToBase = 1) {
-  const price = toNum(quote && quote.price);
+  let price = toNum(quote && quote.price);
+  let ccy = quote && quote.currency;
+  
+  const display = toDisplayPrice(price, ccy);
+  price = display.value;
+  ccy = display.currency;
+
   const prevClose = toNum(quote && quote.previousClose);
   const qty = position.quantity;
 
@@ -244,6 +252,7 @@ export function computePortfolio(portfolio, transactions, quotes, fxQuotes, over
       extendedLabel: (quote && quote.extendedLabel) || null,
       ...val,
       estimated,
+      synthetic: quote && quote.synthetic,
     });
 
     totalValueBase += val.marketValueBase;
@@ -591,7 +600,7 @@ export function strengthsWeaknesses(ctx) {
     if (consensus.agg.buyPct >= 60) strengths.push({ key: "swFavorableConsensus", vars: { pct: consensus.agg.buyPct } });
     if (consensus.agg.sellPct >= 30) risks.push({ key: "swAnalystCaution", vars: { pct: consensus.agg.sellPct } });
   }
-  const noQuote = holdings.filter((h) => !h.priceAvailable).length;
+  const noQuote = holdings.filter((h) => !h.priceAvailable && !h.synthetic).length;
   if (noQuote > 0) risks.push({ key: "swMissingQuotes", vars: { n: noQuote } });
   if (incomeTargetProgress != null && incomeTargetProgress >= 100) strengths.push({ key: "swIncomeTargetReached", vars: {} });
 

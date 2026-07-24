@@ -45,7 +45,7 @@ async function fetchChunk(part, signal) {
       if (jsonResult && jsonResult.quotes) {
         jsonResult.quotes.forEach(q => {
           if (q.symbol) {
-            if (q.price !== null) processedQuotes[q.symbol] = q;
+            if (q.price !== null || q.synthetic) processedQuotes[q.symbol] = q;
             else processedErrors[q.symbol] = q.error || 'no_price';
           }
         });

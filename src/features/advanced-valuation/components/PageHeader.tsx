@@ -44,42 +44,6 @@ export const PageHeader: React.FC = () => {
             <span className="btn-text-mobile-hide">{compareMode ? t('compare.back') : t('compare.title')}</span>
             <span aria-hidden>⇄</span>
           </button>
-
-          {/* Start guided tour — launches new GuidedTour (step 0) */}
-          <button
-            type="button"
-            className="btn btn-secondary"
-            onClick={() => setTourStep(0)}
-            style={{ width: 'auto' }}
-          >
-            <span className="btn-text-mobile-hide">{t('startTour')}</span>
-            <span aria-hidden>✦</span>
-          </button>
-
-          {/* Theme switcher */}
-          <select
-            className="input-field input-field-sm"
-            style={{ width: 'auto', cursor: 'pointer' }}
-            value={theme}
-            onChange={(e) => setTheme(e.target.value as Theme)}
-            aria-label="Theme"
-          >
-            {THEMES.map((th) => (
-              <option key={th} value={th}>
-                {th}
-              </option>
-            ))}
-          </select>
-
-          {/* Language switcher */}
-          <button
-            type="button"
-            className="btn btn-secondary"
-            onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')}
-            style={{ width: 'auto' }}
-          >
-            {lang === 'ar' ? 'EN' : 'عربي'}
-          </button>
         </div>
       </div>
 

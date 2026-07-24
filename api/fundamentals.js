@@ -4,7 +4,7 @@ const SUMMARY_URL = (s) =>
   `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(s)}?interval=1mo&range=1y&events=div`;
 
 export default async function handler(req, res) {
-  const symbols = parseSymbolsParam(req.query.symbols);
+  const { symbols } = parseSymbolsParam(req.query.symbols);
   if (symbols.length === 0) { res.status(400).json({ error: 'symbols required' }); return; }
 
   const results = await Promise.all(symbols.map(async (symbol) => {
