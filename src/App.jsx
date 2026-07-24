@@ -100,7 +100,7 @@ function App() {
   const navigate = useNavigate();
   const location = useLocation();
   const route = useCurrentRoute();
-  const hideTools = false; // Tools are no longer hidden for advanced-valuation
+  const hideTools = route.startsWith('/advanced-valuation');
   const [showConfirm, setShowConfirm] = useState(false);
   const [prevUserName, setPrevUserName] = useState(userName);
   const [slidesCompleted, setSlidesCompleted] = useState(() => {

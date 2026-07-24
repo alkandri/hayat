@@ -91,7 +91,7 @@ export default function MainLayout({ navMode, userName }) {
   const { theme, toggleTheme } = useTheme();
   
   const route = useCurrentRoute();
-  const hideTools = false; // Theme is no longer hidden for advanced-valuation
+  const hideTools = route.startsWith('/advanced-valuation');
   const { addToast } = useToast();
   const { currentUser } = useAuth();
   const isEn = lang === 'en';
