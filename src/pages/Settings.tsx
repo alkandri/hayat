@@ -1,7 +1,7 @@
 // src/pages/Settings.tsx
 import { useState, useCallback } from 'react';
-import { useAuthStore } from '@/store/authStore';
-import { SecuritySettings } from '@/features/settings/SecuritySettings';
+import { useAuth } from '../context/AuthContext';
+import { SecuritySettings } from '../features/settings/SecuritySettings';
 
 interface StoredUser {
   name: string;
@@ -34,7 +34,7 @@ function persistUserName(email: string, newName: string): void {
 }
 
 export function Settings() {
-  const { currentUser, setCurrentUser } = useAuthStore();
+  const { currentUser, refreshUsers } = useAuth();
   const [name, setName] = useState(currentUser?.name ?? '');
   const [savedFlash, setSavedFlash] = useState(false);
 
@@ -42,10 +42,10 @@ export function Settings() {
     const trimmed = name.trim();
     if (!currentUser?.email || trimmed.length === 0 || trimmed === currentUser.name) return;
     persistUserName(currentUser.email, trimmed);
-    setCurrentUser({ ...currentUser, name: trimmed }); // keep store in sync
+    refreshUsers(); // keep store in sync
     setSavedFlash(true);
     setTimeout(() => setSavedFlash(false), 1500);
-  }, [name, currentUser, setCurrentUser]);
+  }, [name, currentUser, refreshUsers]);
 
   return (
     <div dir="rtl" className="page settings space-y-6">
