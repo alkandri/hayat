@@ -1,0 +1,169 @@
+/* global global */
+import { describe, it, expect, beforeEach } from 'vitest';
+
+// Define global.window and mock localStorage to prevent ReferenceError in Node environment
+global.window = {
+  localStorage: {
+    getItem: () => null,
+    setItem: () => null,
+    removeItem: () => null
+  }
+};
+
+import { hashPin } from '@/shared/api/api';
+import {
+  fvAnnuity,
+  fvLump,
+  pmtForFV,
+  mortgagePayment,
+  setFinanceLang,
+  setFinancePrivacyMode,
+  formatNum,
+  formatPct,
+  formatCurrency
+} from './financeMath';
+
+describe('Financial Math Formulas', () => {
+  describe('fvAnnuity (Future Value of an Annuity)', () => {
+    it('should calculate FV correctly for regular payments with interest', () => {
+      const result = fvAnnuity(100, 6, 5); // $100/mo, 6% interest, 5 years
+      expect(result).toBeCloseTo(6977.00, 1);
+    });
+
+    it('should calculate FV correctly when interest rate is 0', () => {
+      const result = fvAnnuity(100, 0, 5); // $100/mo, 0% interest, 5 years (60 months)
+      expect(result).toBe(6000);
+    });
+
+    it('should return 0 when years are 0 or negative', () => {
+      expect(fvAnnuity(100, 6, 0)).toBe(0);
+      expect(fvAnnuity(100, 6, -5)).toBe(0);
+    });
+  });
+
+  describe('fvLump (Future Value of a Lump Sum)', () => {
+    it('should calculate FV correctly for a lump sum investment', () => {
+      const result = fvLump(1000, 5, 2); // $1000, 5% interest, 2 years
+      expect(result).toBeCloseTo(1102.50, 2);
+    });
+
+    it('should return principal when interest rate is 0', () => {
+      const result = fvLump(1000, 0, 5);
+      expect(result).toBe(1000);
+    });
+
+    it('should return principal when years are 0 or negative', () => {
+      expect(fvLump(1000, 5, 0)).toBe(1000);
+      expect(fvLump(1000, 5, -2)).toBe(1000);
+    });
+  });
+
+  describe('pmtForFV (Required Payment for Future Value Target)', () => {
+    it('should calculate required monthly payment correctly', () => {
+      const result = pmtForFV(10000, 6, 5); // Target $10,000, 6% interest, 5 years
+      expect(result).toBeCloseTo(143.33, 1);
+    });
+
+    it('should calculate correctly when interest rate is 0', () => {
+      const result = pmtForFV(6000, 0, 5); // Target $6,000, 0% interest, 5 years (60 months)
+      expect(result).toBe(100);
+    });
+
+    it('should return 0 when years are 0 or negative', () => {
+      expect(pmtForFV(10000, 6, 0)).toBe(0);
+      expect(pmtForFV(10000, 6, -3)).toBe(0);
+    });
+  });
+
+  describe('mortgagePayment (Amortizing Loan Monthly Payment)', () => {
+    it('should calculate monthly mortgage payment correctly', () => {
+      const result = mortgagePayment(100000, 4, 30); // $100k loan, 4% interest, 30 years
+      expect(result).toBeCloseTo(477.42, 2);
+    });
+
+    it('should calculate correctly when interest rate is 0', () => {
+      const result = mortgagePayment(120000, 0, 10); // $120k loan, 0% interest, 10 years (120 months)
+      expect(result).toBe(1000);
+    });
+
+    it('should return 0 when years are 0 or negative', () => {
+      expect(mortgagePayment(100000, 4, 0)).toBe(0);
+      expect(mortgagePayment(100000, 4, -10)).toBe(0);
+    });
+  });
+});
+
+describe('Formatting and Presentation Functions', () => {
+  beforeEach(() => {
+    setFinanceLang('en');
+    setFinancePrivacyMode(false);
+  });
+
+  describe('formatNum (Number with thousands separators)', () => {
+    it('should format positive numbers with decimals', () => {
+      expect(formatNum(1234.56, 1)).toBe('1,234.6');
+      expect(formatNum(1000000, 0)).toBe('1,000,000');
+    });
+
+    it('should format negative numbers in parentheses', () => {
+      expect(formatNum(-1234.56, 1)).toBe('(1,234.6)');
+    });
+
+    it('should return fallback dash for non-finite values', () => {
+      expect(formatNum(null)).toBe('—');
+      expect(formatNum(undefined)).toBe('—');
+      expect(formatNum(Infinity)).toBe('—');
+    });
+  });
+
+  describe('formatPct (Percentage formatter)', () => {
+    it('should append % and prepend Left-to-Right Mark', () => {
+      expect(formatPct(15.5)).toBe('15.5%');
+      expect(formatPct(0)).toBe('0%');
+    });
+
+    it('should return fallback dash for non-finite values', () => {
+      expect(formatPct(null)).toBe('—');
+    });
+  });
+
+  describe('formatCurrency (Currency formats and privacy mode)', () => {
+    it('should format regular currency numbers correctly', () => {
+      expect(formatCurrency(1250, 'KWD')).toBe('1,250 KWD');
+      expect(formatCurrency(-500, '$')).toBe('(500 $)');
+    });
+
+    it('should format millions (M) and billions (B) correctly', () => {
+      expect(formatCurrency(2500000, 'USD')).toBe('2.5M USD');
+      expect(formatCurrency(3000000000, 'KWD')).toBe('3B KWD');
+    });
+
+    it('should format millions (M) and billions (B) in Arabic correctly', () => {
+      setFinanceLang('ar');
+      expect(formatCurrency(2500000, 'د.ك')).toBe('2.5 مليون د.ك');
+      expect(formatCurrency(3000000000, 'د.ك')).toBe('3 مليار د.ك');
+    });
+
+    it('should hide numbers and output asterisks when privacy mode is active', () => {
+      setFinancePrivacyMode(true);
+      expect(formatCurrency(1250, 'KWD')).toBe('***** KWD');
+      expect(formatCurrency(3000, '$')).toBe('***** $');
+    });
+  });
+
+  describe('hashPin (SHA-256 Hashing)', () => {
+    it('should return a 64-character hex string for any pin input', async () => {
+      const hash = await hashPin('1234');
+      expect(hash.startsWith('pbkdf2:') || hash.length === 64).toBe(true);
+    });
+
+    it('should return empty string for empty input', async () => {
+      expect(await hashPin('')).toBe('');
+      expect(await hashPin(null)).toBe('');
+    });
+
+    it('should verify that different PINs produce different hashes', async () => {
+      expect(await hashPin('1234')).not.toBe(await hashPin('0000'));
+    });
+  });
+});

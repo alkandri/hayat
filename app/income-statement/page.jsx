@@ -1,5 +1,5 @@
 "use client";
-import IncomeStatement from '../../src/components/exercises/Exercise2_3/IncomeStatement';
+import IncomeStatement from '@/features/income-statement/IncomeStatement';
 
 export default function Page() {
   return <IncomeStatement />;

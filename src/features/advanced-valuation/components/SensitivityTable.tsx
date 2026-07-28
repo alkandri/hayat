@@ -7,8 +7,8 @@
  */
 
 import React, { useMemo, useState } from 'react';
-import { useStockStore, useT } from '../store/useStockStore';
-import { useValuation } from '../hooks/useValuation';
+import { useStockStore, useT } from '@/features/advanced-valuation/store/useStockStore';
+import { useValuation } from '@/features/advanced-valuation/hooks/useValuation';
 import {
   calculateValuation,
   NO_OVERRIDES,
@@ -92,11 +92,11 @@ function computeForVariation(
 
 export const SensitivityTable: React.FC = () => {
   const t = useT();
-  const lang = useStockStore((s) => s.lang);
-  const assumptions = useStockStore((s) => s.assumptions);
-  const selectedStock = useStockStore((s) => s.selectedStock);
+  const lang = useStockStore((s: any) => s.lang);
+  const assumptions = useStockStore((s: any) => s.assumptions);
+  const selectedStock = useStockStore((s: any) => s.selectedStock);
   const { weightedPrice } = useValuation();
-  const currency = useStockStore((s) => s.siteCurrency);
+  const currency = useStockStore((s: any) => s.siteCurrency);
   const currentPrice = selectedStock?.price ?? null;
   const baseEPS = selectedStock?.eps ?? 1.0;
 

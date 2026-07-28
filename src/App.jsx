@@ -3,20 +3,20 @@ import { useState, useEffect, lazy, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
 
-import { useLocalStorage } from './hooks/useLocalStorage';
-import { useCurrentRoute } from './hooks/useCurrentRoute';
+import { useLocalStorage } from '@/shared/hooks/useLocalStorage';
+import { useCurrentRoute } from '@/shared/hooks/useCurrentRoute';
 
-const Onboarding = lazy(() => import('./components/Onboarding'));
-const OnboardingSlides = lazy(() => import('./components/ui/OnboardingSlides'));
-const MainLayout = lazy(() => import('./components/layout/MainLayout'));
+const Onboarding = lazy(() => import('@/features/onboarding/components/Onboarding'));
+const OnboardingSlides = lazy(() => import('@/shared/ui/OnboardingSlides'));
+const MainLayout = lazy(() => import('@/widgets/layout/MainLayout'));
 
-import CommandPalette from './components/ui/CommandPalette';
-import MobileBlocker from './components/ui/MobileBlocker';
-import TopAIGuide from './components/ui/TopAIGuide';
-import { useFinanceData, EMPTY_DATA, DEMO_DATA, getDemoData } from './context/FinanceContext';
-import { useLanguage } from './context/LanguageContext';
-import { useAuth } from './context/AuthContext';
-import { useToast } from './context/ToastContext';
+import CommandPalette from '@/shared/ui/CommandPalette';
+import MobileBlocker from '@/shared/ui/MobileBlocker';
+import TopAIGuide from '@/shared/ui/TopAIGuide';
+import { useFinanceData, EMPTY_DATA, DEMO_DATA, getDemoData } from '@/shared/lib/context/FinanceContext';
+import { useLanguage } from '@/shared/lib/context/LanguageContext';
+import { useAuth } from '@/shared/lib/context/AuthContext';
+import { useToast } from '@/shared/lib/context/ToastContext';
 import { Globe, Rocket, Sunrise, Coffee, MoonStar, KeyRound, Loader2, MessageSquare, BookOpen } from 'lucide-react';
 import './index.css';
 

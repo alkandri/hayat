@@ -2,7 +2,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { useStockStore, useT } from '../store/useStockStore';
+import { useStockStore, useT } from '@/features/advanced-valuation/store/useStockStore';
 import { searchStocks, type Stock } from '../lib/stocks';
 import { fetchQuote } from '../../portfolios/services/quoteService';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
@@ -33,12 +33,12 @@ function guessCurrency(ticker: string): string {
  */
 export const StockSearch: React.FC = () => {
   const t = useT();
-  const lang = useStockStore((s) => s.lang);
-  const selectedStock = useStockStore((s) => s.selectedStock);
-  const setSelectedStock = useStockStore((s) => s.setSelectedStock);
-  const updateSelectedStock = useStockStore((s) => s.updateSelectedStock);
-  const fetchingFinancials = useStockStore((s) => s.fetchingFinancials);
-  const setFetchingFinancials = useStockStore((s) => s.setFetchingFinancials);
+  const lang = useStockStore((s: any) => s.lang);
+  const selectedStock = useStockStore((s: any) => s.selectedStock);
+  const setSelectedStock = useStockStore((s: any) => s.setSelectedStock);
+  const updateSelectedStock = useStockStore((s: any) => s.updateSelectedStock);
+  const fetchingFinancials = useStockStore((s: any) => s.fetchingFinancials);
+  const setFetchingFinancials = useStockStore((s: any) => s.setFetchingFinancials);
 
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
@@ -73,7 +73,7 @@ export const StockSearch: React.FC = () => {
 
   // 3) Merge: local first, then API, dedupe by UPPERCASE ticker
   const merged = useMemo(() => {
-    const seen = new Set(localResults.map((s) => s.ticker.toUpperCase()));
+    const seen = new Set(localResults.map((s: any) => s.ticker.toUpperCase()));
     const extra = apiResults.filter((r) => r?.ticker && !seen.has(r.ticker.toUpperCase()));
     return { local: localResults, api: extra };
   }, [localResults, apiResults]);

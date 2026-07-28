@@ -2,8 +2,8 @@
 // by Yahoo's recommendationMean (1=Strong Buy … 5=Strong Sell). Pure SVG.
 // Falls back to a friendly "US equities only" note for KWD/Crypto with no coverage.
 import React from "react";
-import { sentiment } from "../../utils/grades";
-import { makeT } from "../../utils/i18n";
+import { sentiment } from '../../utils/grades';
+import { makeT } from '../../utils/i18n';
 
 const CX = 100;
 const CY = 100;

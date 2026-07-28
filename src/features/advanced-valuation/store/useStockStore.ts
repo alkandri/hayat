@@ -204,7 +204,7 @@ export const useStockStore = create<StockStore>((set) => ({
 
 /** Translation hook bound to the store language */
 export function useT() {
-  const lang = useStockStore((s) => s.lang);
+  const lang = useStockStore((s: any) => s.lang);
   return (key: string) => translate(lang, key);
 }
 

@@ -1,8 +1,8 @@
 // CompareWidget.jsx — portfolio return vs. major indices. Bilingual.
 import React from "react";
 import { BarChart, Bar, XAxis, YAxis, Cell, ResponsiveContainer, Tooltip, ReferenceLine, LabelList } from "recharts";
-import { formatPercent } from "../../utils/format";
-import { makeT } from "../../utils/i18n";
+import { formatPercent } from '../../utils/format';
+import { makeT } from '../../utils/i18n';
 
 export default function CompareWidget({ rows, lang = "en" }) {
   const t = makeT(lang);

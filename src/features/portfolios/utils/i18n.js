@@ -2,7 +2,7 @@
 // and hover-tooltip explanation in MyPortfolios. Arabic is Modern Standard.
 //
 // Usage:
-//   import { makeT, isRTL } from "../utils/i18n";
+//   import { makeT, isRTL } from '../utils/i18n';
 //   const t = makeT(lang);  t("totalValue")  // -> localized string
 // Missing keys fall back to English, then to the key itself.
 

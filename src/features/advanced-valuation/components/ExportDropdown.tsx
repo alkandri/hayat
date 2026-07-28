@@ -2,8 +2,8 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { useStockStore, useT } from '../store/useStockStore';
-import { useValuation } from '../hooks/useValuation';
+import { useStockStore, useT } from '@/features/advanced-valuation/store/useStockStore';
+import { useValuation } from '@/features/advanced-valuation/hooks/useValuation';
 import { SCENARIO_KEYS } from '../lib/calculator';
 import { GlassPanel } from './ui/GlassPanel';
 import { usePdfExport } from './PdfExport';
@@ -21,9 +21,9 @@ function download(filename: string, content: string, mime: string) {
 
 export const ExportDropdown: React.FC = () => {
   const t = useT();
-  const lang = useStockStore((s) => s.lang);
-  const selectedStock = useStockStore((s) => s.selectedStock);
-  const assumptions = useStockStore((s) => s.assumptions);
+  const lang = useStockStore((s: any) => s.lang);
+  const selectedStock = useStockStore((s: any) => s.selectedStock);
+  const assumptions = useStockStore((s: any) => s.assumptions);
   const valuation = useValuation();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);

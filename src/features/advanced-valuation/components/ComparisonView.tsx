@@ -19,7 +19,7 @@ import {
   ResponsiveContainer,
   Legend,
 } from 'recharts';
-import { useStockStore, useT } from '../store/useStockStore';
+import { useStockStore, useT } from '@/features/advanced-valuation/store/useStockStore';
 import { calculateValuation, NO_OVERRIDES } from '../lib/calculator';
 import { formatCurrency, formatPercent } from '../lib/formatter';
 import { searchStocks, type Stock } from '../lib/stocks';
@@ -35,7 +35,7 @@ const SlotSearch: React.FC<{
   color: string;
 }> = ({ index, stock, color }) => {
   const t = useT();
-  const setCompareStock = useStockStore((s) => s.setCompareStock);
+  const setCompareStock = useStockStore((s: any) => s.setCompareStock);
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -110,7 +110,7 @@ const SlotSearch: React.FC<{
                 overflowY: 'auto',
               }}
             >
-              {results.map((s) => (
+              {results.map((s: any) => (
                 <button
                   key={s.ticker}
                   type="button"
@@ -146,10 +146,10 @@ const SlotSearch: React.FC<{
 // ── Main comparison view ──────────────────────────────────────────────────────
 export const ComparisonView: React.FC = () => {
   const t = useT();
-  const assumptions    = useStockStore((s) => s.assumptions);
-  const compareStocks  = useStockStore((s) => s.compareStocks);
-  const setCompareMode = useStockStore((s) => s.setCompareMode);
-  const setCompareStock = useStockStore((s) => s.setCompareStock);
+  const assumptions    = useStockStore((s: any) => s.assumptions);
+  const compareStocks  = useStockStore((s: any) => s.compareStocks);
+  const setCompareMode = useStockStore((s: any) => s.setCompareMode);
+  const setCompareStock = useStockStore((s: any) => s.setCompareStock);
 
   // Whether to show the 3rd slot (appears after user adds it)
   const [showThirdSlot, setShowThirdSlot] = useState(!!compareStocks[2]);

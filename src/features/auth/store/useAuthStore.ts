@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 
 // Wait, I will use relative paths just to be safe until TS aliases are fully verified.
-import { api as legacyApi, hashPin as legacyHashPin } from '../../../services/api';
+import { api as legacyApi, hashPin as legacyHashPin } from '@/shared/api/api';
 
 interface User {
   name: string;

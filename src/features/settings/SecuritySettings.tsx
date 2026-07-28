@@ -1,8 +1,8 @@
 // @ts-nocheck
 import { useState } from 'react';
-import { useAuth } from '../../context/AuthContext';
-import { readLockPrefs, DEFAULT_LOCK_PREFS, type LockPrefs } from '../../hooks/useScreenLock';
-import { hashPin } from '../../utils/pinCrypto';
+import { useAuth } from '@/shared/lib/context/AuthContext';
+import { readLockPrefs, DEFAULT_LOCK_PREFS, type LockPrefs } from '@/shared/hooks/useScreenLock';
+import { hashPin } from '@/shared/lib/utils/pinCrypto';
 
 // Mock components to satisfy imports if not provided
 const Switch = ({ checked, onCheckedChange, 'aria-label': ariaLabel }: any) => (

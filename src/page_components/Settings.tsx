@@ -1,7 +1,7 @@
 // @ts-nocheck
 // src/pages/Settings.tsx
 import { useState, useCallback } from 'react';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '@/shared/lib/context/AuthContext';
 import { SecuritySettings } from '../features/settings/SecuritySettings';
 
 interface StoredUser {

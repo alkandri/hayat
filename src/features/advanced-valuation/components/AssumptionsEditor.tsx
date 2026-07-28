@@ -2,9 +2,9 @@
 'use client';
 
 import React from 'react';
-import { useStockStore, useT } from '../store/useStockStore';
+import { useStockStore, useT } from '@/features/advanced-valuation/store/useStockStore';
 import { isProbabilityValid, SCENARIO_KEYS, type ScenarioKey } from '../lib/calculator';
-import FinancialNumberInput from '../../../components/ui/FinancialNumberInput';
+import FinancialNumberInput from '@/shared/ui/FinancialNumberInput';
 import { GlassPanel } from './ui/GlassPanel';
 
 type Field = 'growthY1Y5' | 'growthY6Y10' | 'requiredReturn' | 'exitMultiple' | 'probability';
@@ -25,8 +25,8 @@ const SCENARIO_LABELS: Record<ScenarioKey, string> = {
 
 export const AssumptionsEditor: React.FC = () => {
   const t = useT();
-  const assumptions = useStockStore((s) => s.assumptions);
-  const setAssumption = useStockStore((s) => s.setAssumption);
+  const assumptions = useStockStore((s: any) => s.assumptions);
+  const setAssumption = useStockStore((s: any) => s.setAssumption);
   const valid = isProbabilityValid(assumptions);
 
   const headerCell: React.CSSProperties = {
@@ -62,7 +62,7 @@ export const AssumptionsEditor: React.FC = () => {
         >
           {/* Header row */}
           <div style={headerCell}>{t('whatItMeans')}</div>
-          {SCENARIO_KEYS.map((s) => (
+          {SCENARIO_KEYS.map((s: any) => (
             <div key={s} style={{ ...headerCell, textAlign: 'center' }}>
               {t(SCENARIO_LABELS[s])}
             </div>

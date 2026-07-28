@@ -1,5 +1,5 @@
 "use client";
-import FinancialMarketplace from '../../src/components/exercises/FinancialMarketplace';
+import FinancialMarketplace from '@/features/exercises/FinancialMarketplace';
 
 export default function Page() {
   return <FinancialMarketplace />;

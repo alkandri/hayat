@@ -9,7 +9,7 @@
 //  - Quantity > 0 is a BUY; a SELL is modeled with side === 'SELL'.
 //  - Cost basis uses the weighted-average-cost method (incl. fees on buys).
 
-import { toDisplayPrice } from '../../../utils/format';
+import { toDisplayPrice } from '@/shared/lib/utils/format';
 
 // ---- rounding helpers -------------------------------------------------------
 

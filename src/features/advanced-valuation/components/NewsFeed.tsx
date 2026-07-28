@@ -7,7 +7,7 @@
  */
 
 import React, { useEffect, useState } from 'react';
-import { useStockStore, useT } from '../store/useStockStore';
+import { useStockStore, useT } from '@/features/advanced-valuation/store/useStockStore';
 import { GlassPanel } from './ui/GlassPanel';
 
 interface NewsItem {
@@ -37,7 +37,7 @@ function truncate(str: string, max: number): string {
 
 export const NewsFeed: React.FC = () => {
   const t = useT();
-  const selectedStock = useStockStore((s) => s.selectedStock);
+  const selectedStock = useStockStore((s: any) => s.selectedStock);
   const ticker = selectedStock?.ticker ?? null;
 
   const [news, setNews] = useState<NewsItem[]>([]);

@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { useStockStore, useT, type Theme } from '../store/useStockStore';
+import { useStockStore, useT, type Theme } from '@/features/advanced-valuation/store/useStockStore';
 import { PrivacyToggle } from './PrivacyToggle';
 import { ExportDropdown } from './ExportDropdown';
 import { MarketModeToggle } from './MarketModeToggle';
@@ -10,13 +10,13 @@ const THEMES: Theme[] = ['dark', 'light', 'executive'];
 
 export const PageHeader: React.FC = () => {
   const t = useT();
-  const lang = useStockStore((s) => s.lang);
-  const setLang = useStockStore((s) => s.setLang);
-  const theme = useStockStore((s) => s.theme);
-  const setTheme = useStockStore((s) => s.setTheme);
-  const setTourStep = useStockStore((s) => s.setTourStep);
-  const compareMode = useStockStore((s) => s.compareMode);
-  const setCompareMode = useStockStore((s) => s.setCompareMode);
+  const lang = useStockStore((s: any) => s.lang);
+  const setLang = useStockStore((s: any) => s.setLang);
+  const theme = useStockStore((s: any) => s.theme);
+  const setTheme = useStockStore((s: any) => s.setTheme);
+  const setTourStep = useStockStore((s: any) => s.setTourStep);
+  const compareMode = useStockStore((s: any) => s.compareMode);
+  const setCompareMode = useStockStore((s: any) => s.setCompareMode);
 
   return (
     <header style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>

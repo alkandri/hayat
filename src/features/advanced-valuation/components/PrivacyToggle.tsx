@@ -1,13 +1,13 @@
 'use client';
 
 import React from 'react';
-import { useStockStore, useT } from '../store/useStockStore';
+import { useStockStore, useT } from '@/features/advanced-valuation/store/useStockStore';
 
 /** Privacy Mode toggle — btn-primary when active */
 export const PrivacyToggle: React.FC = () => {
   const t = useT();
-  const isPrivacy = useStockStore((s) => s.isPrivacy);
-  const togglePrivacy = useStockStore((s) => s.togglePrivacy);
+  const isPrivacy = useStockStore((s: any) => s.isPrivacy);
+  const togglePrivacy = useStockStore((s: any) => s.togglePrivacy);
 
   return (
     <button

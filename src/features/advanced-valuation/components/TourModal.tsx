@@ -1,15 +1,15 @@
 'use client';
 
 import React from 'react';
-import { useT, useStockStore } from '../store/useStockStore';
+import { useT, useStockStore } from '@/features/advanced-valuation/store/useStockStore';
 import { GlassPanel } from './ui/GlassPanel';
 import { PillButton } from './ui/PillButton';
 
 /** Guided Tour welcome modal — FEATURES.md §9 */
 export const TourModal: React.FC = () => {
   const t = useT();
-  const showTour = useStockStore((s) => s.showTour);
-  const setShowTour = useStockStore((s) => s.setShowTour);
+  const showTour = useStockStore((s: any) => s.showTour);
+  const setShowTour = useStockStore((s: any) => s.setShowTour);
 
   if (!showTour) return null;
 

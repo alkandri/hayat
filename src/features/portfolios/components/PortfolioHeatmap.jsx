@@ -4,8 +4,8 @@
 // Bilingual. Hover shows stock name, current price, and total P/L.
 import React, { useMemo } from "react";
 import { Treemap, ResponsiveContainer, Tooltip } from "recharts";
-import { formatCurrency, formatPercent } from "../utils/format";
-import { makeT, localize } from "../utils/i18n";
+import { formatCurrency, formatPercent } from '../utils/format';
+import { makeT, localize } from '../utils/i18n';
 
 function heatColor(pct) {
   // null/undefined/NaN P&L is treated as 0 (flat) — never grey.

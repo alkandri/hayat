@@ -1,5 +1,5 @@
 "use client";
-import ProtectionAudit from '../../src/components/exercises/Exercise16/ProtectionAudit';
+import ProtectionAudit from '@/features/exercises/Exercise16/ProtectionAudit';
 
 export default function Page() {
   return <ProtectionAudit />;

@@ -3,8 +3,8 @@
 // vs. each portfolio's base currency.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { fetchQuotes } from "../services/quoteService";
-import { fxSymbol } from "../utils/finance";
+import { fetchQuotes } from '../services/quoteService';
+import { fxSymbol } from '../utils/finance';
 import { BASE_CURRENCIES } from "../data/seed";
 
 // Build the list of FX pairs needed to convert every asset currency to every

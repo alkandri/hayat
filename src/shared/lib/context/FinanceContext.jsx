@@ -1,0 +1,487 @@
+"use client";
+import { createContext, useContext, useState, useEffect, useRef } from 'react';
+import { useLocalStorage } from '@/shared/hooks/useLocalStorage';
+import { useAuth } from './AuthContext';
+import { api } from '@/shared/api/api';
+import { useFinanceStore } from '@/shared/store/financeStore';
+
+const FinanceContext = createContext(null);
+
+export const isDemoUser = (uName) => {
+  if (!uName) return true; // guest/logged out
+  const lower = uName.toLowerCase();
+  return ['hamad (demo)', 'حمد (تجريبي)', 'demo user', 'guest', 'ضيف', 'user'].includes(lower) || lower.includes('demo') || lower.includes('تجريب');
+};
+
+export const EMPTY_DATA = {
+    settings: { 
+      isProfileComplete: false,
+      firstName: '',
+      email: '',
+      charity: '',
+      country: 'Kuwait',
+      currency: 'دينار',
+      currencySymbol: 'KWD',
+      fxRate: 0.30173,
+      age: 0,
+      retirementAge: 0,
+      investReturn: 0,
+      risk: 'moderate',
+      monthlyExpenses: 0,
+      lifeInsurance: 0,
+      dependents: 0,
+      primaryGoal: '',
+      taxDeadline: '',
+      eduProgram: '',
+      fedTax: 0,
+      stateTax: 0,
+      ssTax: 0,
+      otherTax: 0,
+      isProUser: false,
+      aiApiKey: '',
+      navStyle: 'sidebar',
+      floatingDockItems: ['/', '/analytics', '/terminal', '/what-if', '/settings']
+    },
+    exercise1: { dailyCoffeeCost: 0, yearsToSave: 0, expectedReturnRate: 0, ex2_item: '', ex2_cost: 0, ex2_years: 0, ex2_rate: 0 },
+    exercise2: { incomeSources: [] },
+    exercise3: { expenses: [], totalIncome: 0, totalExpenses: 0 },
+    incomeStatement: { 
+      income: { salary: 0, commissions: 0, jobOther1: 0, jobOther2: 0, dividends: 0, interest: 0, rental: 0, freelance: 0, other1: 0, other2: 0 },
+      expenses: { fedTax: 0, stateTax: 0, ssTax: 0, hcTax: 0, otherTax: 0, carIns: 0, carMaint: 0, carPmt: 0, gas: 0, parking: 0, transit: 0, transportOther: 0, allowance: 0, babySupplies: 0, daycare: 0, childAct: 0, childSupport: 0, giftsKids: 0, mobile: 0, homePhone: 0, internet: 0, computer: 0, commOther: 0, otherLoans: 0, studentLoans: 0, ccInterest: 0, otherDebt: 0, booksEdu: 0, tuition: 0, otherEdu: 0, movies: 0, hobbies: 0, streaming: 0, magazines: 0, groceries: 0, dining: 0, coffee: 0, otherFood: 0, atmFees: 0, lateFees: 0, advisorFee: 0, otherFees: 0, donations: 0, gifts: 0, healthIns: 0, dentalIns: 0, doctor: 0, pharmacy: 0, gym: 0, lifeIns: 0, rent: 0, mortgage: 0, utilities: 0, water: 0, cable: 0, homeIns: 0, propTax: 0, homeMaint: 0, furniture: 0, haircut: 0, laundry: 0, spa: 0, petFood: 0, petVet: 0, clothing: 0, electronics: 0, apps: 0, sporting: 0, hotel: 0, flights: 0, travelActivities: 0, otherExp1: 0, otherExp2: 0 }
+    },
+    budget: { current: { salary: 0, bonus: 0, otherIncome: 0, rent: 0, utilities: 0, food: 0, entertainment: 0, debt: 0 }, target: { salary: 0, bonus: 0, otherIncome: 0, rent: 0, entertainment: 0, debt: 0 } },
+    mentorship: { mentorName: '', tips: [{ id: 1, tip: '', action: '' }, { id: 2, tip: '', action: '' }, { id: 3, tip: '', action: '' }, { id: 4, tip: '', action: '' }, { id: 5, tip: '', action: '' }] },
+    ex4Analytics: { customKPIs: [] },
+    checklistSelections: {},
+    exercise7: { totalAssets: 0, totalLiabilities: 0 },
+    balanceSheet: {
+      assets: { checking: 0, savings: 0, money_market: 0, cash: 0, ret_acct: 0, inv_acct: 0, edu_sav: 0, home_val: 0, rental_prop: 0, car_val: 0, collectibles: 0, ins_val: 0, owed_to_you: 0, oa1: 0, oa2: 0 },
+      liabilities: { mortg_bal: 0, heloc: 0, car_loan: 0, student_loan: 0, cc1: 0, cc2: 0, cc3: 0, pers_loan: 0, fam_loans: 0, tax_owed: 0, ol1: 0, ol2: 0 },
+      life_ins_payout: 0,
+      efTarget: 0,
+      foreignAssets: []
+    },
+    riskManagement: { lifeInsurancePayout: 0 },
+    retirement: { currentAge: 0, retirementAge: 0, monthlySavings: 0, expectedReturn: 0 },
+    education: { goalCost: 0, monthlySavings: 0, yearsToCollege: 0, expectedReturn: 0 },
+    taxAndDreams: { taxRate: 0, annualSavings: 0, years: 0, expectedReturn: 0, dreamCost: 0, dreamYears: 0, dreamReturn: 0, dreamTaxRate: 0 },
+    docOrganizer: { yearsLog: {} },
+    annualTracker: { months: {} },
+    bankComparison: [],
+    protectionAudit: { completedTasks: [] },
+    feeImpact: { monthlySavings: 0, years: 0, expectedReturn: 0, annualFee: 0 },
+    portfolioJournal: { entries: [] },
+    stockValuations: {
+      valueStocks: [],
+      growthStocks: []
+    },
+    bondsDiscovery: { answers: { q1: '', q2: '', q3: '', q4: '', q5: '', q6: '' } },
+    commoditiesDiscovery: { answers: { q1: '', q2: '', q3: '', q4: '', q5: '', q6: '' } },
+    mortgageCalc: { scenarios: { s1: { size: 0, rate: 0, years: 0, perYear: 12 }, s2: { size: 0, rate: 0, years: 0, perYear: 12 }, s3: { size: 0, rate: 0, years: 0, perYear: 12 } }, q3Answer: '' },
+    reitsDiscovery: { answers: { q1: '', q2: '', q3: '', q4: '', q5: '', q6: '' } },
+    diversificationRadar: { allocations: { stocks: 0, bonds: 0, reits: 0, commodities: 0, cash: 0 }, rules: { r1: false, r2: false, r3: false, r4: false, r5: false, r6: false, r7: false, r8: false, r9: false, r10: false } },
+    makeChecklist: { items: { q1: { s: 'na', c: '' }, q2: { s: 'na', c: '' }, q3: { s: 'na', c: '' }, q4: { s: 'na', c: '' }, q5: { s: 'na', c: '' }, q6: { s: 'na', c: '' }, q7: { s: 'na', c: '' }, q8: { s: 'na', c: '' }, q9: { s: 'na', c: '' }, q10: { s: 'na', c: '' } } },
+    mileageTracker: { trips: [] },
+    simulatorData: { assetCost: 0, downPayment: 0, interestRate: 0, years: 0, enabled: false },
+    history: [],
+    goals: [],
+    selfAssessment: null,
+    debtDestroyer: { debts: [], extraPayment: 0 }
+};
+
+export const DEMO_DATA = {
+    settings: { 
+      isProfileComplete: true,
+      firstName: 'حمد (تجريبي)',
+      email: 'demo@financeos.com',
+      charity: 'جمعية العون المباشر',
+      country: 'Kuwait',
+      currency: 'دينار',
+      currencySymbol: 'KWD',
+      fxRate: 0.30173,
+      age: 34,
+      retirementAge: 55,
+      investReturn: 10,
+      risk: 'moderate',
+      monthlyExpenses: 1250,
+      lifeInsurance: 0,
+      dependents: 2,
+      primaryGoal: 'retirement',
+      taxDeadline: 'December 31',
+      eduProgram: '',
+      fedTax: 0,
+      stateTax: 0,
+      ssTax: 0,
+      otherTax: 0,
+      navStyle: 'sidebar',
+      floatingDockItems: ['/', '/analytics', '/terminal', '/what-if', '/settings']
+    },
+    exercise1: { dailyCoffeeCost: 2.5, yearsToSave: 20, expectedReturnRate: 10, ex2_item: 'سيارة Land Cruiser', ex2_cost: 32000, ex2_years: 7, ex2_rate: 9 },
+    exercise2: { incomeSources: [{ id: 1, name: 'الراتب الأساسي', amount: 3200, category: 'W-2', notes: 'راتب شهري ثابت' }] },
+    exercise3: { expenses: [{id: 1, name: 'إيجار السكن', amount: 800, category: 'Housing', type: 'Fixed'}, {id: 2, name: 'أقساط السيارة', amount: 250, category: 'Debt', type: 'Fixed'}, {id: 3, name: 'مقاضي الجمعية', amount: 200, category: 'Food', type: 'Variable'}], totalIncome: 3200, totalExpenses: 1250 },
+    incomeStatement: { 
+      income: { salary: 3200, commissions: 0, jobOther1: 0, jobOther2: 0, dividends: 0, interest: 0, rental: 0, freelance: 0, other1: 0, other2: 0 },
+      expenses: { fedTax: 0, stateTax: 0, ssTax: 0, hcTax: 0, otherTax: 0, carIns: 0, carMaint: 0, carPmt: 250, gas: 0, parking: 0, transit: 0, transportOther: 0, allowance: 0, babySupplies: 0, daycare: 0, childAct: 0, childSupport: 0, giftsKids: 0, mobile: 0, homePhone: 0, internet: 0, computer: 0, commOther: 0, otherLoans: 0, studentLoans: 0, ccInterest: 0, otherDebt: 0, booksEdu: 0, tuition: 0, otherEdu: 0, movies: 0, hobbies: 0, streaming: 0, magazines: 0, groceries: 200, dining: 0, coffee: 0, otherFood: 0, atmFees: 0, lateFees: 0, advisorFee: 0, otherFees: 0, donations: 0, gifts: 0, healthIns: 0, dentalIns: 0, doctor: 0, pharmacy: 0, gym: 0, lifeIns: 0, rent: 800, mortgage: 0, utilities: 0, water: 0, cable: 0, homeIns: 0, propTax: 0, homeMaint: 0, furniture: 0, haircut: 0, laundry: 0, spa: 0, petFood: 0, petVet: 0, clothing: 0, electronics: 0, apps: 0, sporting: 0, hotel: 0, flights: 0, travelActivities: 0, otherExp1: 0, otherExp2: 0 }
+    },
+    budget: { current: { salary: 3200, bonus: 0, otherIncome: 0, rent: 800, utilities: 40, food: 200, entertainment: 150, debt: 250 }, target: { salary: 3200, bonus: 500, otherIncome: 0, rent: 800, entertainment: 100, debt: 0 } },
+    mentorship: { mentorName: 'وارن بافيت', tips: [{ id: 1, tip: 'القاعدة الأولى: لا تخسر المال أبداً', action: 'وضع صندوق طوارئ' }, { id: 2, tip: '', action: '' }, { id: 3, tip: '', action: '' }, { id: 4, tip: '', action: '' }, { id: 5, tip: '', action: '' }] },
+    ex4Analytics: { customKPIs: [] },
+    checklistSelections: {},
+    exercise7: { totalAssets: 125000, totalLiabilities: 18000 },
+    balanceSheet: {
+      assets: { checking: 5000, savings: 15000, money_market: 0, cash: 300, ret_acct: 45000, inv_acct: 60000, edu_sav: 0, home_val: 0, rental_prop: 0, car_val: 9000, collectibles: 0, ins_val: 0, owed_to_you: 0, oa1: 0, oa2: 0 },
+      liabilities: { mortg_bal: 0, heloc: 0, car_loan: 18000, student_loan: 0, cc1: 0, cc2: 0, cc3: 0, pers_loan: 0, fam_loans: 0, tax_owed: 0, ol1: 0, ol2: 0 },
+      life_ins_payout: 0,
+      efTarget: 6,
+      foreignAssets: [
+        { id: '1', name: 'US Stocks', amount: 15000, currency: 'USD', fxRate: 0.30173 }
+      ]
+    },
+    riskManagement: { lifeInsurancePayout: 0 },
+    retirement: { currentAge: 34, retirementAge: 55, monthlySavings: 500, expectedReturn: 10 },
+    education: { goalCost: 40000, monthlySavings: 150, yearsToCollege: 10, expectedReturn: 9.5 },
+    taxAndDreams: { taxRate: 0, annualSavings: 16000, years: 30, expectedReturn: 12.5, dreamCost: 65000000, dreamYears: 50, dreamReturn: 17, dreamTaxRate: 0 },
+    docOrganizer: { yearsLog: {} },
+    annualTracker: { months: {} },
+    bankComparison: [
+      { id: 1, name: 'NBK', q1: '', q2: '', q3: '', q4: '', q5: '', q6: '', q7: '', q8: '', q9: '', q10: '', q11: '', q12: '' },
+      { id: 2, name: 'KFH', q1: '', q2: '', q3: '', q4: '', q5: '', q6: '', q7: '', q8: '', q9: '', q10: '', q11: '', q12: '' },
+      { id: 3, name: 'Burgan', q1: '', q2: '', q3: '', q4: '', q5: '', q6: '', q7: '', q8: '', q9: '', q10: '', q11: '', q12: '' },
+      { id: 4, name: 'Gulf Bank', q1: '', q2: '', q3: '', q4: '', q5: '', q6: '', q7: '', q8: '', q9: '', q10: '', q11: '', q12: '' },
+      { id: 5, name: 'CBK', q1: '', q2: '', q3: '', q4: '', q5: '', q6: '', q7: '', q8: '', q9: '', q10: '', q11: '', q12: '' }
+    ],
+    protectionAudit: { completedTasks: [] },
+    feeImpact: { monthlySavings: 300, years: 50, expectedReturn: 8, annualFee: 3 },
+    portfolioJournal: { entries: [] },
+    stockValuations: {
+      valueStocks: [ { id: 1, ticker: 'AAPL', name: 'Apple Inc.', price: '170', divYield: '0.5', pb: '40', peTrail: '28', peFwd: '26', growth: '8' } ],
+      growthStocks: [ { id: 4, ticker: 'NVDA', name: 'Nvidia Corp.', price: '850', divYield: '0.02', pb: '60', peTrail: '75', peFwd: '40', growth: '45' } ]
+    },
+    bondsDiscovery: { answers: { q1: '', q2: '', q3: '', q4: '', q5: '', q6: '' } },
+    commoditiesDiscovery: { answers: { q1: '', q2: '', q3: '', q4: '', q5: '', q6: '' } },
+    mortgageCalc: { scenarios: { s1: { size: 200000, rate: 5, years: 30, perYear: 12 }, s2: { size: 200000, rate: 8, years: 30, perYear: 12 }, s3: { size: 200000, rate: 4, years: 30, perYear: 12 } }, q3Answer: '' },
+    reitsDiscovery: { answers: { q1: '', q2: '', q3: '', q4: '', q5: '', q6: '' } },
+    diversificationRadar: { allocations: { stocks: 60, bonds: 20, reits: 10, commodities: 5, cash: 5 }, rules: { r1: false, r2: false, r3: false, r4: false, r5: false, r6: false, r7: false, r8: false, r9: false, r10: false } },
+    makeChecklist: { items: { q1: { s: 'na', c: '' }, q2: { s: 'na', c: '' }, q3: { s: 'na', c: '' }, q4: { s: 'na', c: '' }, q5: { s: 'na', c: '' }, q6: { s: 'na', c: '' }, q7: { s: 'na', c: '' }, q8: { s: 'na', c: '' }, q9: { s: 'na', c: '' }, q10: { s: 'na', c: '' } } },
+    mileageTracker: { trips: [] },
+    simulatorData: { assetCost: 30000, downPayment: 5000, interestRate: 5, years: 5, enabled: false },
+    history: [
+      { id: '1', date: '2025-01', netWorth: 15000, savings: 500 },
+      { id: '2', date: '2025-02', netWorth: 16200, savings: 750 },
+      { id: '3', date: '2025-03', netWorth: 18000, savings: 800 }
+    ],
+    goals: [
+      { id: 'g1', name: 'Emergency Fund', target: 10000, current: 8000, targetDate: '2025-12-01', icon: 'ShieldCheck', color: '#10b981' },
+      { id: 'g2', name: 'House Downpayment', target: 50000, current: 15000, targetDate: '2028-06-01', icon: 'Home', color: '#3b82f6' }
+    ],
+    selfAssessment: {
+      score: 45,
+      responses: { q1: 'a2', q2: 'a2', q3: 'a2', q4: 'a3', q5: 'a3', q6: 'a2', q7: 'a2' },
+      completedAt: '2026-05-21T12:00:00.000Z',
+      persona: 'builder'
+    }
+};
+
+export const consolidateFinancialData = (data) => {
+  if (!data) return data;
+  
+  if (data.incomeStatement) {
+    const exp = data.incomeStatement.expenses || {};
+    const impExp = data.incomeStatement.improvedExpenses || exp;
+    
+    if (exp.water > 0 || exp.internet > 0 || exp.streaming > 0) {
+      data.incomeStatement.expenses = {
+        ...exp,
+        utilities: (Number(exp.utilities) || 0) + (Number(exp.water) || 0),
+        cable: (Number(exp.cable) || 0) + (Number(exp.internet) || 0) + (Number(exp.streaming) || 0),
+        water: 0,
+        internet: 0,
+        streaming: 0
+      };
+    }
+    
+    if (impExp.water > 0 || impExp.internet > 0 || impExp.streaming > 0) {
+      data.incomeStatement.improvedExpenses = {
+        ...impExp,
+        utilities: (Number(impExp.utilities) || 0) + (Number(impExp.water) || 0),
+        cable: (Number(impExp.cable) || 0) + (Number(impExp.internet) || 0) + (Number(impExp.streaming) || 0),
+        water: 0,
+        internet: 0,
+        streaming: 0
+      };
+    }
+  }
+
+  if (data.annualTracker && data.annualTracker.months) {
+    Object.keys(data.annualTracker.months).forEach(monthId => {
+      const mData = data.annualTracker.months[monthId] || {};
+      if (mData.water > 0 || mData.internet > 0 || mData.streaming > 0) {
+        data.annualTracker.months[monthId] = {
+          ...mData,
+          utilities: (Number(mData.utilities) || 0) + (Number(mData.water) || 0),
+          cable: (Number(mData.cable) || 0) + (Number(mData.internet) || 0) + (Number(mData.streaming) || 0),
+          water: 0,
+          internet: 0,
+          streaming: 0
+        };
+      }
+    });
+  }
+  
+  return data;
+};
+
+export const getEmptyData = (lang) => {
+  const isEn = lang === 'en';
+  return {
+    ...EMPTY_DATA,
+    settings: {
+      ...EMPTY_DATA.settings,
+      currency: isEn ? 'KWD' : 'دينار'
+    },
+    bankComparison: []
+  };
+};
+
+export const getDemoData = (lang) => {
+  const isEn = lang === 'en';
+  const name = isEn ? 'Demo User' : 'مستخدم تجريبي';
+  return {
+    ...DEMO_DATA,
+    settings: {
+      ...DEMO_DATA.settings,
+      firstName: name,
+      currency: isEn ? 'KWD' : 'دينار',
+      charity: isEn ? 'Direct Aid' : 'جمعية العون المباشر'
+    },
+    exercise1: { ...DEMO_DATA.exercise1, ex2_item: isEn ? 'Land Cruiser' : 'سيارة Land Cruiser' },
+    exercise2: { incomeSources: [
+      { id: 1, name: isEn ? 'Base Salary' : 'الراتب الأساسي', amount: 3200, category: 'W-2', notes: isEn ? 'Fixed monthly salary' : 'راتب شهري ثابت' },
+      { id: 2, name: isEn ? 'Rental Income' : 'إيراد عقار استثماري', amount: 450, category: 'Rental', notes: isEn ? 'Monthly rent' : 'إيجار شهري مستلم' },
+      { id: 3, name: isEn ? 'Freelance UI Design' : 'عمل حر - تصميم واجهات', amount: 350, category: 'Freelance', notes: isEn ? 'Side projects' : 'مشاريع جانبية' }
+    ]},
+    exercise3: { expenses: [
+      {id: 1, name: isEn ? 'Rent' : 'إيجار السكن', amount: 800, category: 'Housing', type: 'Fixed'},
+      {id: 2, name: isEn ? 'Car Loan' : 'أقساط السيارة', amount: 250, category: 'Debt', type: 'Fixed'},
+      {id: 3, name: isEn ? 'Groceries' : 'مقاضي الجمعية والمنزل', amount: 200, category: 'Food', type: 'Variable'},
+      {id: 4, name: isEn ? 'Dining & Coffee' : 'المطاعم والقهوة', amount: 150, category: 'Food', type: 'Variable'},
+      {id: 5, name: isEn ? 'Core Utilities' : 'المرافق الأساسية', amount: 60, category: 'Utilities', type: 'Fixed'},
+      {id: 6, name: isEn ? 'Home Internet & Subscriptions' : 'الإنترنت المنزلي والاشتراكات', amount: 15, category: 'Entertainment', type: 'Fixed'},
+      {id: 7, name: isEn ? 'Kids Activities' : 'ألعاب وأنشطة الأطفال', amount: 80, category: 'Childcare', type: 'Variable'},
+      {id: 8, name: isEn ? 'Fuel & Car Maint.' : 'وقود وصيانة السيارة', amount: 40, category: 'Transportation', type: 'Variable'}
+    ], totalIncome: 4000, totalExpenses: 1595 },
+    incomeStatement: { 
+      income: { salary: 3200, rental: 450, freelance: 350, commissions: 0, jobOther1: 0, jobOther2: 0, dividends: 0, interest: 0, other1: 0, other2: 0 },
+      expenses: { rent: 800, carPmt: 250, groceries: 200, dining: 150, mobile: 30, internet: 0, streaming: 0, childAct: 80, gas: 40, fedTax: 0, stateTax: 0, ssTax: 0, hcTax: 0, otherTax: 0, carIns: 0, carMaint: 0, parking: 0, transit: 0, transportOther: 0, allowance: 0, babySupplies: 0, daycare: 0, childSupport: 0, giftsKids: 0, computer: 0, commOther: 0, otherLoans: 0, studentLoans: 0, ccInterest: 0, otherDebt: 0, booksEdu: 0, tuition: 0, otherEdu: 0, movies: 0, hobbies: 0, magazines: 0, coffee: 0, otherFood: 0, atmFees: 0, lateFees: 0, advisorFee: 0, otherFees: 0, donations: 0, gifts: 0, healthIns: 0, dentalIns: 0, doctor: 0, pharmacy: 0, gym: 0, lifeIns: 0, mortgage: 0, utilities: 0, water: 0, cable: 45, homeIns: 0, propTax: 0, homeMaint: 0, furniture: 0, haircut: 0, laundry: 0, spa: 0, petFood: 0, petVet: 0, clothing: 0, electronics: 0, apps: 0, sporting: 0, hotel: 0, flights: 0, travelActivities: 0, otherExp1: 0, otherExp2: 0 }
+    },
+    budget: {
+      current: { salary: 3200, bonus: 0, otherIncome: 800, rent: 800, utilities: 60, food: 350, entertainment: 150, debt: 250 },
+      target: { salary: 3200, bonus: 500, otherIncome: 800, rent: 800, entertainment: 100, debt: 0 }
+    },
+    debtDestroyer: {
+      debts: [
+        { id: 1, name: isEn ? 'Credit Card A' : 'بطاقة ائتمان', balance: 1500, rate: 18, minPayment: 50 },
+        { id: 2, name: isEn ? 'Car Loan' : 'قرض سيارة', balance: 8000, rate: 5, minPayment: 200 }
+      ],
+      extraPayment: 100
+    },
+    mentorship: { mentorName: isEn ? 'Warren Buffett' : 'وارن بافيت', tips: [
+      { id: 1, tip: isEn ? 'Rule No. 1: Never lose money.' : 'القاعدة الأولى: لا تخسر المال أبداً', action: isEn ? 'Build emergency fund' : 'وضع صندوق طوارئ' },
+      { id: 2, tip: isEn ? 'Do not save what is left after spending, spend what is left after saving.' : 'La تدخر ما يتبقى بعد الإنفاق، بل أنفق ما يتبقى بعد الادخار.', action: isEn ? 'Automate savings' : 'أتمتة الادخار الشهري' },
+      { id: 3, tip: '', action: '' },
+      { id: 4, tip: '', action: '' },
+      { id: 5, tip: '', action: '' }
+    ]},
+    goals: [
+      { id: 'g1', name: isEn ? 'Emergency Fund' : 'صندوق الطوارئ', target: 10000, current: 8000, targetDate: '2025-12-01', icon: 'ShieldCheck', color: '#10b981' },
+      { id: 'g2', name: isEn ? 'House Downpayment' : 'دفعة مقدمة لبيت العمر', target: 50000, current: 15000, targetDate: '2028-06-01', icon: 'Home', color: '#3b82f6' },
+      { id: 'g3', name: isEn ? 'Kids Education Fund' : 'صندوق تعليم الأبناء', target: 20000, current: 4000, targetDate: '2032-09-01', icon: 'GraduationCap', color: '#8b5cf6' }
+    ],
+    bankComparison: getEmptyData(lang).bankComparison
+  };
+};
+
+export const FinanceProvider = ({ children }) => {
+  const { currentUser } = useAuth();
+  const initialLang = (() => {
+    if (typeof window === 'undefined') return 'en';
+    const val = window.localStorage.getItem('finance_app_lang');
+    if (!val) return 'en';
+    if (val === 'en' || val === 'ar') return val; // Handle legacy unquoted strings
+    try {
+      return JSON.parse(val);
+    } catch {
+      return 'en';
+    }
+  })();
+  const userName = currentUser?.name || '';
+  const isDemo = isDemoUser(userName);
+  const initialData = consolidateFinancialData(isDemo ? getDemoData(initialLang) : getEmptyData(initialLang));
+
+  const [financialData, setFinancialData] = useState(initialData);
+  const [isDataLoading, setIsDataLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+  
+  const [privacyMode, setPrivacyMode] = useLocalStorage('finance_app_privacy', false);
+
+  const calculateDerivedState = useFinanceStore(state => state.calculateDerivedState);
+  
+  useEffect(() => {
+    calculateDerivedState(financialData);
+  }, [financialData, calculateDerivedState]);
+
+  // Load data asynchronously on mount or when user changes
+  useEffect(() => {
+    let mounted = true;
+    const loadData = async () => {
+      setIsDataLoading(true);
+      try {
+        const uName = currentUser ? currentUser.name : 'guest';
+        let data = await api.getFinancialData(uName);
+        
+        if (data === null) {
+          data = isDemoUser(uName) ? getDemoData(initialLang) : getEmptyData(initialLang);
+          data = consolidateFinancialData(data);
+          await api.saveFinancialData(uName, data);
+        } else {
+          data = consolidateFinancialData(data);
+          const isDemoUserFlag = isDemoUser(uName);
+          if (isDemoUserFlag) {
+            const dInc = data?.incomeStatement?.income || {};
+            const mIncome = Object.values(dInc).reduce((a, b) => a + (Number(b)||0), 0);
+            if (mIncome === 0) {
+              data = consolidateFinancialData(getDemoData(initialLang));
+              await api.saveFinancialData(uName, data);
+            }
+          }
+        }
+
+        if (mounted) {
+          setFinancialData(data);
+        }
+      } catch (err) {
+        console.error('Failed to load financial data', err);
+      } finally {
+        if (mounted) setIsDataLoading(false);
+      }
+    };
+    loadData();
+    return () => { mounted = false; };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentUser]);
+
+  const saveTimeoutRef = useRef(null);
+
+  // Optimistic background save (debounced to prevent race conditions)
+  const saveInBackground = (newData) => {
+    if (saveTimeoutRef.current) {
+      clearTimeout(saveTimeoutRef.current);
+    }
+    
+    setIsSaving(true);
+    saveTimeoutRef.current = setTimeout(async () => {
+      try {
+        const userName = currentUser ? currentUser.name : 'guest';
+        await api.saveFinancialData(userName, newData);
+      } catch (err) {
+        console.error('Failed to save data', err);
+      } finally {
+        setIsSaving(false);
+      }
+    }, 1500);
+  };
+
+  const togglePrivacyMode = () => {
+    setPrivacyMode(prev => {
+      const newMode = !prev;
+      // We also update window object so pure functions can access it synchronously
+      window.financeAppPrivacyMode = newMode;
+      return newMode;
+    });
+  };
+
+  // Sync window object on mount
+  useEffect(() => {
+    window.financeAppPrivacyMode = privacyMode;
+    import('@/shared/lib/utils/financeMath').then(m => m.setFinancePrivacyMode(privacyMode));
+  }, [privacyMode]);
+
+  const updateExerciseData = (exerciseKey, data) => {
+    setFinancialData((prev) => {
+      const newData = {
+        ...prev,
+        [exerciseKey]: {
+          ...prev[exerciseKey],
+          ...data,
+        },
+      };
+      saveInBackground(newData);
+      return newData;
+    });
+  };
+
+  const updateFinancialData = (key, data) => {
+    setFinancialData((prev) => {
+      const newData = {
+        ...prev,
+        [key]: data,
+      };
+      saveInBackground(newData);
+      return newData;
+    });
+  };
+
+  const clearFinancialData = () => {
+    const newData = consolidateFinancialData(getEmptyData(initialLang));
+    setFinancialData(newData);
+    saveInBackground(newData);
+  };
+
+  const loadDemoFinancialData = () => {
+    const newData = consolidateFinancialData(getDemoData(initialLang));
+    setFinancialData(newData);
+    saveInBackground(newData);
+  };
+
+  const exportData = () => {
+    const dataStr = JSON.stringify(financialData, null, 2);
+    const blob = new Blob([dataStr], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `finance_os_backup_${new Date().toISOString().split('T')[0]}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  const importData = (jsonData) => {
+    try {
+      const parsed = JSON.parse(jsonData);
+      if (parsed && typeof parsed === 'object') {
+        const consolidated = consolidateFinancialData(parsed);
+        setFinancialData({ ...EMPTY_DATA, ...consolidated });
+        return true;
+      }
+    } catch {
+      console.error("Invalid JSON file");
+      return false;
+    }
+    return false;
+  };
+
+  return (
+    <FinanceContext.Provider value={{ financialData, isDataLoading, isSaving, updateExerciseData, updateFinancialData, clearFinancialData, loadDemoFinancialData, exportData, importData, privacyMode, togglePrivacyMode }}>
+      {children}
+    </FinanceContext.Provider>
+  );
+};
+
+export const useFinanceData = () => {
+  const context = useContext(FinanceContext);
+  if (!context) {
+    throw new Error('useFinanceData must be used within a FinanceProvider');
+  }
+  return context;
+};

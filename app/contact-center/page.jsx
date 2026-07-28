@@ -1,5 +1,5 @@
 "use client";
-import ContactCenter from '../../src/components/ui/ContactCenter';
+import ContactCenter from '@/shared/ui/ContactCenter';
 
 export default function Page() {
   return <ContactCenter />;

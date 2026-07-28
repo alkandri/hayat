@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { useT } from '../store/useStockStore';
+import { useT } from '@/features/advanced-valuation/store/useStockStore';
 import { GlassPanel } from './ui/GlassPanel';
 import { CalculationTable } from './CalculationTable';
 import { DynamicFootnotes } from './DynamicFootnotes';

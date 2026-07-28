@@ -2,13 +2,13 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef } from 'react';
-import { useStockStore, useT } from '../store/useStockStore';
-import { useValuation } from '../hooks/useValuation';
+import { useStockStore, useT } from '@/features/advanced-valuation/store/useStockStore';
+import { useValuation } from '@/features/advanced-valuation/hooks/useValuation';
 import { getStockByTicker } from '../lib/stocks';
 import { loadSession, saveSession } from '../lib/sessionStorage';
-import { useLanguage } from '../../../context/LanguageContext';
-import { useTheme } from '../../../context/ThemeContext';
-import { useFinanceData } from '../../../context/FinanceContext';
+import { useLanguage } from '@/shared/lib/context/LanguageContext';
+import { useTheme } from '@/shared/lib/context/ThemeContext';
+import { useFinanceData } from '@/shared/lib/context/FinanceContext';
 import { SCENARIO_KEYS } from '../lib/calculator';
 import { PageHeader } from './PageHeader';
 import { KPIStrip } from './KPIStrip';
@@ -31,34 +31,34 @@ export const StockValuationPage: React.FC<StockValuationPageProps> = ({
   embedded = false,
 }) => {
   const t = useT();
-  const setShowTour      = useStockStore((s) => s.setShowTour);
-  const setTourStep      = useStockStore((s) => s.setTourStep);
-  const setSelectedStock = useStockStore((s) => s.setSelectedStock);
-  const setAssumptions   = useStockStore((s) => s.setAssumptions);
-  const setOverrideYear1 = useStockStore((s) => s.setOverrideYear1);
-  const setTheme         = useStockStore((s) => s.setTheme);
-  const setLang          = useStockStore((s) => s.setLang);
-  const togglePrivacy    = useStockStore((s) => s.togglePrivacy);
-  const setMarginOfSafety = useStockStore((s) => s.setMarginOfSafety);
-  const applyMarketMode  = useStockStore((s) => s.applyMarketMode);
-  const setSessionToast  = useStockStore((s) => s.setSessionToast);
-  const sessionToast     = useStockStore((s) => s.sessionToast);
-  const compareMode      = useStockStore((s) => s.compareMode);
+  const setShowTour      = useStockStore((s: any) => s.setShowTour);
+  const setTourStep      = useStockStore((s: any) => s.setTourStep);
+  const setSelectedStock = useStockStore((s: any) => s.setSelectedStock);
+  const setAssumptions   = useStockStore((s: any) => s.setAssumptions);
+  const setOverrideYear1 = useStockStore((s: any) => s.setOverrideYear1);
+  const setTheme         = useStockStore((s: any) => s.setTheme);
+  const setLang          = useStockStore((s: any) => s.setLang);
+  const togglePrivacy    = useStockStore((s: any) => s.togglePrivacy);
+  const setMarginOfSafety = useStockStore((s: any) => s.setMarginOfSafety);
+  const applyMarketMode  = useStockStore((s: any) => s.applyMarketMode);
+  const setSessionToast  = useStockStore((s: any) => s.setSessionToast);
+  const sessionToast     = useStockStore((s: any) => s.sessionToast);
+  const compareMode      = useStockStore((s: any) => s.compareMode);
 
   // Snapshot of store fields needed for session saving
-  const selectedStock    = useStockStore((s) => s.selectedStock);
-  const assumptions      = useStockStore((s) => s.assumptions);
-  const overrideYear1    = useStockStore((s) => s.overrideYear1);
-  const theme            = useStockStore((s) => s.theme);
-  const lang             = useStockStore((s) => s.lang);
-  const isPrivacy        = useStockStore((s) => s.isPrivacy);
-  const marginOfSafety   = useStockStore((s) => s.marginOfSafety);
-  const marketMode       = useStockStore((s) => s.marketMode);
+  const selectedStock    = useStockStore((s: any) => s.selectedStock);
+  const assumptions      = useStockStore((s: any) => s.assumptions);
+  const overrideYear1    = useStockStore((s: any) => s.overrideYear1);
+  const theme            = useStockStore((s: any) => s.theme);
+  const lang             = useStockStore((s: any) => s.lang);
+  const isPrivacy        = useStockStore((s: any) => s.isPrivacy);
+  const marginOfSafety   = useStockStore((s: any) => s.marginOfSafety);
+  const marketMode       = useStockStore((s: any) => s.marketMode);
 
   // Sync site currency from FinanceContext
   const { financialData } = useFinanceData();
   const siteCurrency = financialData?.settings?.currencySymbol || 'KWD';
-  const setSiteCurrency = useStockStore((s) => s.setSiteCurrency);
+  const setSiteCurrency = useStockStore((s: any) => s.setSiteCurrency);
 
   useEffect(() => {
     setSiteCurrency(siteCurrency);

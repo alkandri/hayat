@@ -3,10 +3,10 @@
 // function before saving. Bilingual.
 import React, { useCallback, useRef, useState } from "react";
 import { ASSET_TYPES } from "../data/seed";
-import { fetchQuote } from "../services/quoteService";
-import { makeT } from "../utils/i18n";
-import FinancialNumberInput from "../../../components/ui/FinancialNumberInput";
-import { MarketSearch } from "../../../components/MarketSearch";
+import { fetchQuote } from '../services/quoteService';
+import { makeT } from '../utils/i18n';
+import FinancialNumberInput from '@/shared/ui/FinancialNumberInput';
+import { MarketSearch } from '@/features/market/components/MarketSearch';
 
 const EMPTY = {
   portfolioId: "", assetType: "Equity", ticker: "", assetName: "", side: "BUY",

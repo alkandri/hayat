@@ -16,17 +16,17 @@
  */
 
 import React from 'react';
-import { useStockStore, useT } from '../store/useStockStore';
-import { useValuation } from '../hooks/useValuation';
+import { useStockStore, useT } from '@/features/advanced-valuation/store/useStockStore';
+import { useValuation } from '@/features/advanced-valuation/hooks/useValuation';
 import { formatCurrency, formatPercent } from '../lib/formatter';
 import { GlassPanel } from './ui/GlassPanel';
 
 export const MarginOfSafety: React.FC = () => {
   const t = useT();
-  const marginOfSafety   = useStockStore((s) => s.marginOfSafety);   // 0–50 integer
-  const setMarginOfSafety = useStockStore((s) => s.setMarginOfSafety);
-  const selectedStock    = useStockStore((s) => s.selectedStock);
-  const currency         = useStockStore((s) => s.siteCurrency);
+  const marginOfSafety   = useStockStore((s: any) => s.marginOfSafety);   // 0–50 integer
+  const setMarginOfSafety = useStockStore((s: any) => s.setMarginOfSafety);
+  const selectedStock    = useStockStore((s: any) => s.selectedStock);
+  const currency         = useStockStore((s: any) => s.siteCurrency);
   const { weightedPrice } = useValuation();
 
   // ── Core calculation ────────────────────────────────────────────────────────

@@ -2,8 +2,8 @@
 // Renders nothing when the holding pays no dividend. Hint wrapper makes the
 // explanation tap-friendly on mobile as well as hover on desktop.
 import React from "react";
-import { dividendSafety } from "../../utils/grades";
-import { makeT } from "../../utils/i18n";
+import { dividendSafety } from '../../utils/grades';
+import { makeT } from '../../utils/i18n';
 import Hint from "./Hint";
 
 const TONE = {

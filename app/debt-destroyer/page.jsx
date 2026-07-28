@@ -1,5 +1,5 @@
 "use client";
-import DebtDestroyer from '../../src/components/exercises/Exercise9/DebtDestroyer';
+import DebtDestroyer from '@/features/debt-destroyer/DebtDestroyer';
 
 export default function Page() {
   return <DebtDestroyer />;

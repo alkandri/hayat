@@ -3,8 +3,8 @@
 // Bilingual. Estimated rows show a real market-price warning, never a mirrored cost.
 // Condensed "financial terminal" typography with aligned Grade + 7D sparkline columns.
 import React, { useEffect, useMemo, useState } from "react";
-import { formatCurrency, formatNumber, formatPercent, pnlClass } from "../utils/format";
-import { makeT, localize, localizeName } from "../utils/i18n";
+import { formatCurrency, formatNumber, formatPercent, pnlClass } from '../utils/format';
+import { makeT, localize, localizeName } from '../utils/i18n';
 import StockHealthGrade from "./analytics/StockHealthGrade";
 import Sparkline from "./analytics/Sparkline";
 

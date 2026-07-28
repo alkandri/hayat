@@ -7,7 +7,7 @@
  */
 
 import React, { useState } from 'react';
-import { useStockStore, useT, type MarketMode } from '../store/useStockStore';
+import { useStockStore, useT, type MarketMode } from '@/features/advanced-valuation/store/useStockStore';
 import { GlassPanel } from './ui/GlassPanel';
 
 const MODES: { key: MarketMode; emoji: string; labelKey: string }[] = [
@@ -18,9 +18,9 @@ const MODES: { key: MarketMode; emoji: string; labelKey: string }[] = [
 
 export const MarketModeToggle: React.FC = () => {
   const t = useT();
-  const marketMode = useStockStore((s) => s.marketMode);
-  const applyMarketMode = useStockStore((s) => s.applyMarketMode);
-  const assumptionsUserModified = useStockStore((s) => s.assumptionsUserModified);
+  const marketMode = useStockStore((s: any) => s.marketMode);
+  const applyMarketMode = useStockStore((s: any) => s.applyMarketMode);
+  const assumptionsUserModified = useStockStore((s: any) => s.assumptionsUserModified);
   const [pendingMode, setPendingMode] = useState<MarketMode | null>(null);
 
   const handleSelect = (mode: MarketMode) => {

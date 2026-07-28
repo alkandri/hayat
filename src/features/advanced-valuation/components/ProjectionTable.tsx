@@ -2,8 +2,8 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { useStockStore, useT } from '../store/useStockStore';
-import { useValuation } from '../hooks/useValuation';
+import { useStockStore, useT } from '@/features/advanced-valuation/store/useStockStore';
+import { useValuation } from '@/features/advanced-valuation/hooks/useValuation';
 import { SCENARIO_KEYS, type ScenarioKey } from '../lib/calculator';
 import { formatCurrency, formatMultiple, getCurrencySymbol } from '../lib/formatter';
 import { FinValue } from './ui/FinValue';
@@ -28,8 +28,8 @@ const Year1Input: React.FC<{ scenario: ScenarioKey; calculated: number; currency
   calculated,
   currency,
 }) => {
-  const override = useStockStore((s) => s.overrideYear1[scenario]);
-  const setOverrideYear1 = useStockStore((s) => s.setOverrideYear1);
+  const override = useStockStore((s: any) => s.overrideYear1[scenario]);
+  const setOverrideYear1 = useStockStore((s: any) => s.setOverrideYear1);
 
   // Local display-only string — never fed back into calculations.
   const [displayStr, setDisplayStr] = useState(calculated.toFixed(2));
@@ -90,8 +90,8 @@ const Year1Input: React.FC<{ scenario: ScenarioKey; calculated: number; currency
 
 export const ProjectionTable: React.FC = () => {
   const t = useT();
-  const currency = useStockStore((s) => s.siteCurrency);
-  const selectedStock = useStockStore((s) => s.selectedStock);
+  const currency = useStockStore((s: any) => s.siteCurrency);
+  const selectedStock = useStockStore((s: any) => s.selectedStock);
   const { scenarios } = useValuation();
 
   const scenarioHeaders = [

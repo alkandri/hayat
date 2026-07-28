@@ -3,9 +3,9 @@
 // Bilingual (EN/AR) with an RTL-aware layout.
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import "./portfolios-theme.css";
-import { useLanguage } from "../../context/LanguageContext";
-import { useTheme } from "../../context/ThemeContext";
-import { useFinanceData as useGlobalFinance } from "../../context/FinanceContext";
+import { useLanguage } from '@/shared/lib/context/LanguageContext';
+import { useTheme } from '@/shared/lib/context/ThemeContext';
+import { useFinanceData as useGlobalFinance } from '@/shared/lib/context/FinanceContext';
 import { usePortfolioData } from "./hooks/usePortfolioData";
 import { useQuotes } from "./hooks/useQuotes";
 import { useFundamentals } from "./hooks/useFundamentals";

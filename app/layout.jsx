@@ -3,7 +3,7 @@ import '../src/terminal.css'
 import { Providers } from './providers'
 import AppWrapper from './AppWrapper'
 
-import { OrganizationJsonLd } from '../src/components/JsonLd'
+import { OrganizationJsonLd } from '@/shared/ui/JsonLd'
 
 export const viewport = {
   width: 'device-width',

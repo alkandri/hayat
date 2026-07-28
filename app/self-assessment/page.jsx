@@ -1,5 +1,5 @@
 "use client";
-import SelfAssessment from '../../src/components/exercises/SelfAssessment';
+import SelfAssessment from '@/features/assessment/components/SelfAssessment';
 
 export default function Page() {
   return <SelfAssessment />;

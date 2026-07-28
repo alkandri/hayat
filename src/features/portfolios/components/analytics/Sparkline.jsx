@@ -2,7 +2,7 @@
 // Color is dynamic: GREEN when the last close ≥ the first close, RED when lower.
 // Hint wrapper shows the 7-day change on hover (desktop) and tap (mobile).
 import React from "react";
-import { makeT } from "../../utils/i18n";
+import { makeT } from '../../utils/i18n';
 import Hint from "./Hint";
 
 export default function Sparkline({ data, width = 64, height = 20, stroke, lang = "en" }) {

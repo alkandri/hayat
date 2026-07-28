@@ -2,8 +2,8 @@
 'use client';
 
 import React from 'react';
-import { useStockStore, useT } from '../store/useStockStore';
-import { useValuation } from '../hooks/useValuation';
+import { useStockStore, useT } from '@/features/advanced-valuation/store/useStockStore';
+import { useValuation } from '@/features/advanced-valuation/hooks/useValuation';
 import { calculateConsensusGrade } from '../lib/calculator';
 import { formatCurrency, formatPercent } from '../lib/formatter';
 import { KPICard } from './ui/KPICard';
@@ -12,8 +12,8 @@ import { GlassPanel } from './ui/GlassPanel';
 /** Card 1: Current Market Price — in the stock's own currency */
 const CurrentPriceCard: React.FC = () => {
   const t = useT();
-  const selectedStock = useStockStore((s) => s.selectedStock);
-  const fetchingFinancials = useStockStore((s) => s.fetchingFinancials);
+  const selectedStock = useStockStore((s: any) => s.selectedStock);
+  const fetchingFinancials = useStockStore((s: any) => s.fetchingFinancials);
   return (
     <KPICard
       label={t('currentPrice')}
@@ -32,9 +32,9 @@ const CurrentPriceCard: React.FC = () => {
 /** Card 2: Estimated Stock Value (gold, privacy-aware) */
 const EstimatedValueCard: React.FC = () => {
   const t = useT();
-  const currency = useStockStore((s) => s.siteCurrency);
-  const fetchingFinancials = useStockStore((s) => s.fetchingFinancials);
-  const selectedStock = useStockStore((s) => s.selectedStock);
+  const currency = useStockStore((s: any) => s.siteCurrency);
+  const fetchingFinancials = useStockStore((s: any) => s.fetchingFinancials);
+  const selectedStock = useStockStore((s: any) => s.selectedStock);
   const { weightedPrice } = useValuation();
   return (
     <KPICard
@@ -51,8 +51,8 @@ const EstimatedValueCard: React.FC = () => {
 /** Card 3: Upside / Downside */
 const UpsideDownsideCard: React.FC = () => {
   const t = useT();
-  const selectedStock = useStockStore((s) => s.selectedStock);
-  const fetchingFinancials = useStockStore((s) => s.fetchingFinancials);
+  const selectedStock = useStockStore((s: any) => s.selectedStock);
+  const fetchingFinancials = useStockStore((s: any) => s.fetchingFinancials);
   const { upside, isGain } = useValuation();
   return (
     <KPICard
@@ -72,7 +72,7 @@ const UpsideDownsideCard: React.FC = () => {
 /** Card 4: Consensus Grade — horizontal gauge Bearish → Bullish */
 const ConsensusGradeCard: React.FC = () => {
   const t = useT();
-  const selectedStock = useStockStore((s) => s.selectedStock);
+  const selectedStock = useStockStore((s: any) => s.selectedStock);
   const { upside, isGain } = useValuation();
   const { grade, label } = calculateConsensusGrade(selectedStock ? upside : 0);
 

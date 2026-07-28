@@ -1,5 +1,5 @@
 "use client";
-import Dashboard from '../src/components/layout/Dashboard';
+import Dashboard from '@/widgets/layout/Dashboard';
 
 export default function Page() {
   return <Dashboard />;

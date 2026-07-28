@@ -2,14 +2,14 @@
 'use client';
 
 import { useMemo } from 'react';
-import { useStockStore } from '../store/useStockStore';
+import { useStockStore } from '@/features/advanced-valuation/store/useStockStore';
 import { calculateValuation, ValuationResult } from '../lib/calculator';
 import { useDebouncedValue } from './useDebouncedValue';
 
 export function useValuation(): ValuationResult {
-  const selectedStock = useStockStore((s) => s.selectedStock);
-  const assumptions = useStockStore((s) => s.assumptions);
-  const overrideYear1 = useStockStore((s) => s.overrideYear1);
+  const selectedStock = useStockStore((s: any) => s.selectedStock);
+  const assumptions = useStockStore((s: any) => s.assumptions);
+  const overrideYear1 = useStockStore((s: any) => s.overrideYear1);
   const debouncedAssumptions = useDebouncedValue(assumptions, 150);
   const debouncedOverrides = useDebouncedValue(overrideYear1, 150);
 

@@ -10,15 +10,15 @@
  */
 
 import React, { useState } from 'react';
-import { useStockStore, useT } from '../store/useStockStore';
-import { useValuation } from '../hooks/useValuation';
+import { useStockStore, useT } from '@/features/advanced-valuation/store/useStockStore';
+import { useValuation } from '@/features/advanced-valuation/hooks/useValuation';
 import { formatCurrency, formatPercent } from '../lib/formatter';
 
 export function usePdfExport() {
   const [generating, setGenerating] = useState(false);
   const t = useT();
-  const selectedStock = useStockStore((s) => s.selectedStock);
-  const assumptions = useStockStore((s) => s.assumptions);
+  const selectedStock = useStockStore((s: any) => s.selectedStock);
+  const assumptions = useStockStore((s: any) => s.assumptions);
   const valuation = useValuation();
 
   const exportPdf = async () => {

@@ -1,5 +1,5 @@
 "use client";
-import BalanceSheet from '../../src/components/exercises/Exercise7/BalanceSheet';
+import BalanceSheet from '@/features/balance-sheet/BalanceSheet';
 
 export default function Page() {
   return <BalanceSheet />;

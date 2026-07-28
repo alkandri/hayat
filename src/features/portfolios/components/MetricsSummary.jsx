@@ -1,8 +1,8 @@
 // MetricsSummary.jsx — top KPI row. Soft UI: subtle tone-tinted gradient cards
 // with a soft border. All values in the display base currency. Bilingual.
 import React from "react";
-import { formatCurrency, formatPercent, pnlClass } from "../utils/format";
-import { makeT } from "../utils/i18n";
+import { formatCurrency, formatPercent, pnlClass } from '../utils/format';
+import { makeT } from '../utils/i18n';
 
 // tone -> { gradient, ring, value } classes for the Soft UI card surface.
 const TONES = {

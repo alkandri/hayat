@@ -1,7 +1,7 @@
 // PortfolioHealthScore.jsx — diversification score as a radial gauge + grade. Bilingual.
 import React from "react";
 import { RadialBarChart, RadialBar, PolarAngleAxis, ResponsiveContainer } from "recharts";
-import { makeT } from "../../utils/i18n";
+import { makeT } from '../../utils/i18n';
 
 const GRADE_COLOR = { A: "#16a34a", B: "#65a30d", C: "#f59e0b", D: "#ea580c", E: "#dc2626", "—": "#94a3b8" };
 

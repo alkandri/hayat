@@ -7,7 +7,7 @@
 // accumulate across passes.
 
 import { useEffect, useState } from "react";
-import { fetchFundamentals } from "../services/fundamentalsService";
+import { fetchFundamentals } from '../services/fundamentalsService';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const MAX_PASSES = 4;

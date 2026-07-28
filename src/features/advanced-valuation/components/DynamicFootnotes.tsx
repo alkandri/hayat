@@ -1,16 +1,16 @@
 'use client';
 
 import React from 'react';
-import { useStockStore, useT } from '../store/useStockStore';
-import { useValuation } from '../hooks/useValuation';
+import { useStockStore, useT } from '@/features/advanced-valuation/store/useStockStore';
+import { useValuation } from '@/features/advanced-valuation/hooks/useValuation';
 import { generateAlphaNote, generateBetaNote } from '../lib/calculator';
 import { GlassPanel } from './ui/GlassPanel';
 
 /** Dynamic Footnotes — FEATURES.md §7 */
 export const DynamicFootnotes: React.FC = () => {
   const t = useT();
-  const lang = useStockStore((s) => s.lang);
-  const selectedStock = useStockStore((s) => s.selectedStock);
+  const lang = useStockStore((s: any) => s.lang);
+  const selectedStock = useStockStore((s: any) => s.selectedStock);
   const { upside } = useValuation();
 
   const alpha = selectedStock

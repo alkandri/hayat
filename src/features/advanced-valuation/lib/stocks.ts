@@ -72,7 +72,7 @@ export function searchStocks(query: string): Stock[] {
   const q = raw.toLowerCase();
   if (!q) return [];
   return stocks.filter(
-    (s) =>
+    (s: any) =>
       s.ticker.toLowerCase().includes(q) ||
       s.name.toLowerCase().includes(q) ||
       s.nameAr.includes(raw) ||
@@ -81,5 +81,5 @@ export function searchStocks(query: string): Stock[] {
 }
 
 export function getStockByTicker(ticker: string): Stock | undefined {
-  return stocks.find((s) => s.ticker.toLowerCase() === ticker.toLowerCase());
+  return stocks.find((s: any) => s.ticker.toLowerCase() === ticker.toLowerCase());
 }

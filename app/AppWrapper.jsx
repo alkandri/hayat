@@ -1,13 +1,13 @@
 "use client";
 
-import { useAuth } from '../src/context/AuthContext';
-import { useLanguage } from '../src/context/LanguageContext';
+import { useAuth } from '@/shared/lib/context/AuthContext';
+import { useLanguage } from '@/shared/lib/context/LanguageContext';
 import { Loader2, KeyRound } from 'lucide-react';
 import { useState } from 'react';
-import MainLayout from '../src/components/layout/MainLayout';
-import Onboarding from '../src/components/Onboarding';
-import TopHeader from '../src/components/layout/TopHeader';
-import MobileBlocker from '../src/components/ui/MobileBlocker';
+import MainLayout from '@/widgets/layout/MainLayout';
+import Onboarding from '@/features/onboarding/components/Onboarding';
+import TopHeader from '@/widgets/layout/TopHeader';
+import MobileBlocker from '@/shared/ui/MobileBlocker';
 
 const GlobalLoader = ({ isEn }) => (
   <div style={{ position: 'fixed', inset: 0, zIndex: 99999, background: 'var(--bg-primary)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: 'var(--text-primary)' }}>
@@ -62,7 +62,7 @@ const ForcePinSetup = ({ userName, role, updateUserPin, isEn }) => {
   );
 };
 
-import { useToast } from '../src/context/ToastContext';
+import { useToast } from '@/shared/lib/context/ToastContext';
 
 export default function AppWrapper({ children }) {
   const { currentUser, isAuthLoading, updateUserPin, register, login } = useAuth();

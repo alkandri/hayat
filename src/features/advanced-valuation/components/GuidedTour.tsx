@@ -8,7 +8,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useStockStore, useT } from '../store/useStockStore';
+import { useStockStore, useT } from '@/features/advanced-valuation/store/useStockStore';
 import { GlassPanel } from './ui/GlassPanel';
 
 interface TourStep {
@@ -35,8 +35,8 @@ interface SpotlightRect { top: number; left: number; width: number; height: numb
 
 export const GuidedTour: React.FC = () => {
   const t = useT();
-  const tourStep = useStockStore((s) => s.tourStep);
-  const setTourStep = useStockStore((s) => s.setTourStep);
+  const tourStep = useStockStore((s: any) => s.tourStep);
+  const setTourStep = useStockStore((s: any) => s.setTourStep);
   const [rect, setRect] = useState<SpotlightRect | null>(null);
   const [tooltipPos, setTooltipPos] = useState<{ top: number; left: number }>({ top: 0, left: 0 });
   const tooltipRef = useRef<HTMLDivElement>(null);
@@ -44,7 +44,7 @@ export const GuidedTour: React.FC = () => {
   const isActive = tourStep >= 0 && tourStep < STEPS.length;
   const step = isActive ? STEPS[tourStep] : null;
 
-  const lang = useStockStore((s) => s.lang);
+  const lang = useStockStore((s: any) => s.lang);
   const isEn = lang === 'en';
 
   const updatePosition = useCallback(() => {

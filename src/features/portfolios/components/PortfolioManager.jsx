@@ -4,7 +4,7 @@
 // persists the custom list to localStorage. Bilingual + RTL aware.
 import React, { useState } from "react";
 import { BASE_CURRENCIES } from "../data/seed";
-import { makeT, isRTL } from "../utils/i18n";
+import { makeT, isRTL } from '../utils/i18n';
 
 const EMPTY = { name: "", baseCurrency: "USD", description: "" };
 

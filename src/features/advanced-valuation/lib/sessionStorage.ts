@@ -5,7 +5,7 @@
  */
 
 import type { Assumptions, OverrideYear1 } from './calculator';
-import type { Theme } from '../store/useStockStore';
+import type { Theme } from '@/features/advanced-valuation/store/useStockStore';
 import type { Lang } from './i18n';
 
 export interface SessionData {

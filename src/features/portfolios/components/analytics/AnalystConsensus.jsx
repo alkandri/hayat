@@ -2,7 +2,7 @@
 // VALUE-WEIGHTED Buy/Hold/Sell consensus (each holding weighted by its current
 // market value); the list below shows ALL covered holdings. Bilingual.
 import React from "react";
-import { makeT, localizeRecommendation } from "../../utils/i18n";
+import { makeT, localizeRecommendation } from '../../utils/i18n';
 
 const BUY = "#10b981", HOLD = "#f59e0b", SELL = "#f43f5e";
 

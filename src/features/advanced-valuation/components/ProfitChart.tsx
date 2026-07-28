@@ -22,8 +22,8 @@ import {
   Legend,
   ReferenceLine,
 } from 'recharts';
-import { useStockStore, useT } from '../store/useStockStore';
-import { useValuation } from '../hooks/useValuation';
+import { useStockStore, useT } from '@/features/advanced-valuation/store/useStockStore';
+import { useValuation } from '@/features/advanced-valuation/hooks/useValuation';
 import { formatCurrency } from '../lib/formatter';
 
 interface ChartColors {
@@ -81,9 +81,9 @@ const MultiTooltip: React.FC<{
 
 export const ProfitChart: React.FC = () => {
   const t = useT();
-  const theme = useStockStore((s) => s.theme);
-  const selectedStock = useStockStore((s) => s.selectedStock);
-  const currency = useStockStore((s) => s.siteCurrency);
+  const theme = useStockStore((s: any) => s.theme);
+  const selectedStock = useStockStore((s: any) => s.selectedStock);
+  const currency = useStockStore((s: any) => s.siteCurrency);
   const { scenarios } = useValuation();
   const [colors, setColors] = useState<ChartColors>(FALLBACK);
   const [mode, setMode] = useState<ChartMode>('projection');

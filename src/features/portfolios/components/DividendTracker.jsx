@@ -1,7 +1,7 @@
 // DividendTracker.jsx — estimated annual/monthly dividend income. Bilingual.
 import React, { useMemo } from "react";
-import { formatCurrency, formatPercent } from "../utils/format";
-import { makeT } from "../utils/i18n";
+import { formatCurrency, formatPercent } from '../utils/format';
+import { makeT } from '../utils/i18n';
 import DividendSafetyBadge from "./analytics/DividendSafetyBadge";
 
 export default function DividendTracker({ holdings, currency, lang = "en", fundamentals = {} }) {

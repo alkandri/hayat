@@ -1,7 +1,7 @@
 // BenchmarkComparison.jsx — portfolio return vs. benchmark on a shared scale. Bilingual.
 import React from "react";
-import { formatPercent } from "../utils/format";
-import { makeT } from "../utils/i18n";
+import { formatPercent } from '../utils/format';
+import { makeT } from '../utils/i18n';
 
 function Bar({ label, value, max, color }) {
   const pct = max > 0 ? Math.min(Math.abs(value) / max, 1) * 50 : 0;

@@ -1,5 +1,5 @@
 "use client";
-import TimeMachine from '../../src/components/exercises/Exercise26/TimeMachine';
+import TimeMachine from '@/features/time-machine/TimeMachine';
 
 export default function Page() {
   return <TimeMachine />;

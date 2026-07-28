@@ -3,8 +3,8 @@
 // to the right in muted gray (clipping guard). Bilingual.
 import React from "react";
 import { BarChart, Bar, XAxis, YAxis, Cell, ResponsiveContainer, Tooltip, LabelList } from "recharts";
-import { formatCurrency } from "../../utils/format";
-import { makeT, localize } from "../../utils/i18n";
+import { formatCurrency } from '../../utils/format';
+import { makeT, localize } from '../../utils/i18n';
 
 const PALETTE = ["#8b5cf6", "#16a34a", "#f59e0b", "#db2777", "#7c3aed", "#0891b2", "#dc2626", "#65a30d", "#9333ea", "#0d9488"];
 

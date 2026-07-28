@@ -1,5 +1,5 @@
 "use client";
-import AdminControlPanel from '../../src/components/layout/AdminControlPanel';
+import AdminControlPanel from '@/widgets/layout/AdminControlPanel';
 
 export default function Page() {
   return <AdminControlPanel />;

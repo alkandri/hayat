@@ -3,8 +3,8 @@
 // grade from the 7-day sparkline so every ticker (Gulf, crypto) shows a letter.
 // Momentum grades carry a subtle inset ring + a distinct hover explanation.
 import React from "react";
-import { resolveStockGrade, GRADE_COLORS } from "../../utils/grades";
-import { makeT } from "../../utils/i18n";
+import { resolveStockGrade, GRADE_COLORS } from '../../utils/grades';
+import { makeT } from '../../utils/i18n';
 import Hint from "./Hint";
 
 const QUALITY = { A: "qStrong", B: "qGood", C: "qFair", D: "qWeak", F: "qPoor" };

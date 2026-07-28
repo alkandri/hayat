@@ -1,5 +1,5 @@
 "use client";
-import BankComparison from '../../src/components/exercises/Exercise15/BankComparison';
+import BankComparison from '@/features/exercises/Exercise15/BankComparison';
 
 export default function Page() {
   return <BankComparison />;

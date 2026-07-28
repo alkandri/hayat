@@ -1,7 +1,7 @@
 // StrengthsWeaknesses.jsx — dynamically derived strengths/risks. Items are
 // { key, vars } translation tokens resolved here for full EN/AR support.
 import React from "react";
-import { makeT, localize } from "../../utils/i18n";
+import { makeT, localize } from '../../utils/i18n';
 
 function List({ title, items, tone, t, lang }) {
   const pos = tone === "strength";

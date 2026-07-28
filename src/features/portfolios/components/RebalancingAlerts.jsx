@@ -1,7 +1,7 @@
 // RebalancingAlerts.jsx — current vs. target allocation, flags drift > threshold. Bilingual.
 import React from "react";
-import { formatCurrency, formatPercent } from "../utils/format";
-import { makeT, localize } from "../utils/i18n";
+import { formatCurrency, formatPercent } from '../utils/format';
+import { makeT, localize } from '../utils/i18n';
 
 const ACTION_STYLE = { TRIM: "bg-red-50 text-red-700", ADD: "bg-emerald-50 text-emerald-700", HOLD: "bg-slate-100 text-slate-500" };
 

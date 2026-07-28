@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import WhatIfSimulator from '../components/exercises/Simulator/WhatIfSimulator';
-import { TaxImpactCalculator } from '../components/calculators/TaxImpactCalculator';
+import WhatIfSimulator from '@/features/what-if-simulator/WhatIfSimulator';
+import { TaxImpactCalculator } from '@/features/calculators/TaxImpactCalculator';
 
 type LabTab = 'scenarios' | 'tax';
 

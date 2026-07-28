@@ -1,8 +1,8 @@
 // IncomeCalendar.jsx — 12-month dividend-income forecast (estimated). Bilingual.
 import React from "react";
 import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Tooltip, CartesianGrid } from "recharts";
-import { formatCurrency } from "../../utils/format";
-import { makeT, localize } from "../../utils/i18n";
+import { formatCurrency } from '../../utils/format';
+import { makeT, localize } from '../../utils/i18n';
 
 export default function IncomeCalendar({ data, currency, lang = "en" }) {
   const t = makeT(lang);
