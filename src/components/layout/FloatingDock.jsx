@@ -1,5 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+
 import { getNavItems } from '../../utils/navigationConfig';
 import { useLanguage } from '../../context/LanguageContext';
 import { useFinanceData } from '../../context/FinanceContext';
@@ -9,7 +11,7 @@ export default function FloatingDock() {
   const { t, lang } = useLanguage();
   const isEn = lang === 'en';
   const { financialData } = useFinanceData();
-  const location = useLocation();
+  const location = usePathname();
   const [isMoreOpen, setIsMoreOpen] = useState(false);
   const moreMenuRef = useRef(null);
 
@@ -32,15 +34,16 @@ export default function FloatingDock() {
   // Close more menu on route change
   useEffect(() => {
     setIsMoreOpen(false);
-  }, [location.pathname]);
+  }, [location]);
 
   const displayedItems = selectedPaths.map(path => navItems.find(item => item.path === path)).filter(Boolean);
   const overflowItems = navItems.filter(item => !selectedPaths.includes(item.path));
 
   return (
     <>
-      <div 
+      <nav 
         className="floating-dock-container"
+        aria-label={isEn ? "Main navigation" : "التنقل الرئيسي"}
         style={{
           position: 'fixed',
           bottom: '24px',
@@ -62,13 +65,14 @@ export default function FloatingDock() {
       >
         {displayedItems.map((item, index) => {
           const Icon = item.icon;
+          const isActive = location === item.path;
           return (
-            <NavLink
+            <Link
               key={index}
-              to={item.path}
+              href={item.path}
               title={item.title}
               onClick={() => window.scrollTo(0, 0)}
-              style={({ isActive }) => ({
+              style={{
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -81,25 +85,21 @@ export default function FloatingDock() {
                 textDecoration: 'none',
                 transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
                 background: isActive ? 'rgba(204, 164, 59, 0.1)' : 'transparent',
-              })}
-              className={({ isActive }) => isActive ? 'dock-item active' : 'dock-item'}
+              }}
+              className={isActive ? 'dock-item active' : 'dock-item'}
             >
-              {({ isActive }) => (
-                <>
-                  <Icon size={20} strokeWidth={isActive ? 2.5 : 2} style={{ flexShrink: 0 }} />
-                  {isActive && (
-                    <span style={{ 
-                      fontSize: '0.8rem', 
-                      fontWeight: 'bold', 
-                      whiteSpace: 'nowrap',
-                      animation: 'fadeIn 0.3s ease'
-                    }}>
-                      {item.title}
-                    </span>
-                  )}
-                </>
+              <Icon size={20} strokeWidth={isActive ? 2.5 : 2} style={{ flexShrink: 0 }} />
+              {isActive && (
+                <span style={{ 
+                  fontSize: '0.8rem', 
+                  fontWeight: 'bold', 
+                  whiteSpace: 'nowrap',
+                  animation: 'fadeIn 0.3s ease'
+                }}>
+                  {item.title}
+                </span>
               )}
-            </NavLink>
+            </Link>
           );
         })}
 
@@ -162,11 +162,11 @@ export default function FloatingDock() {
             >
               {overflowItems.map((item, index) => {
                 const Icon = item.icon;
-                const isActive = location.pathname === item.path;
+                const isActive = location === item.path;
                 return (
-                  <NavLink
+                  <Link
                     key={index}
-                    to={item.path}
+                    href={item.path}
                     onClick={() => {
                       window.scrollTo(0, 0);
                       setIsMoreOpen(false);
@@ -196,13 +196,13 @@ export default function FloatingDock() {
                     <span style={{ fontSize: '0.7rem', fontWeight: isActive ? 'bold' : 'normal', lineHeight: '1.2' }}>
                       {item.title}
                     </span>
-                  </NavLink>
+                  </Link>
                 );
               })}
             </div>
           )}
         </div>
-      </div>
+      </nav>
 
       <style dangerouslySetInnerHTML={{__html: `
         @keyframes fadeIn {

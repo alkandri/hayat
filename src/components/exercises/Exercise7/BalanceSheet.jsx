@@ -5,7 +5,9 @@ import { useLanguage } from '../../../context/LanguageContext';
 import { useToast } from '../../../context/ToastContext';
 import { formatCurrency } from '../../../utils/financeMath';
 import AnimatedCounter from '../../ui/AnimatedCounter';
-import { useNavigate } from 'react-router-dom';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+
 import { Package, CreditCard, Scale, Info, PieChart as PieChartIcon, ShieldAlert, CheckCircle, AlertTriangle, Bot } from 'lucide-react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 
@@ -86,7 +88,8 @@ export default function BalanceSheet() {
   const { financialData, updateExerciseData } = useFinanceData();
   const { lang } = useLanguage();
   const { addToast } = useToast();
-  const navigate = useNavigate();
+  const router = useRouter();
+  const navigate = (path) => router.push(path);
   const isEn = lang === 'en';
 
   const settings = financialData?.settings || {};

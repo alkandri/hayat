@@ -1,0 +1,1828 @@
+
+<!doctype html>
+<html lang="en">
+
+<head>
+    <title>Code coverage report for hayat_web_version/src/context/LanguageContext.jsx</title>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="../../../prettify.css" />
+    <link rel="stylesheet" href="../../../base.css" />
+    <link rel="shortcut icon" type="image/x-icon" href="../../../favicon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style type='text/css'>
+        .coverage-summary .sorter {
+            background-image: url(../../../sort-arrow-sprite.png);
+        }
+    </style>
+</head>
+    
+<body>
+<div class='wrapper'>
+    <div class='pad1'>
+        <h1><a href="../../../index.html">All files</a> / <a href="index.html">hayat_web_version/src/context</a> LanguageContext.jsx</h1>
+        <div class='clearfix'>
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">0% </span>
+                <span class="quiet">Statements</span>
+                <span class='fraction'>0/571</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">100% </span>
+                <span class="quiet">Branches</span>
+                <span class='fraction'>1/1</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">100% </span>
+                <span class="quiet">Functions</span>
+                <span class='fraction'>1/1</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">0% </span>
+                <span class="quiet">Lines</span>
+                <span class='fraction'>0/571</span>
+            </div>
+        
+            
+        </div>
+        <p class="quiet">
+            Press <em>n</em> or <em>j</em> to go to the next uncovered block, <em>b</em>, <em>p</em> or <em>k</em> for the previous block.
+        </p>
+        <template id="filterTemplate">
+            <div class="quiet">
+                Filter:
+                <input type="search" id="fileSearch">
+            </div>
+        </template>
+    </div>
+    <div class='status-line low'></div>
+    <pre><table class="coverage">
+<tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
+<a name='L2'></a><a href='#L2'>2</a>
+<a name='L3'></a><a href='#L3'>3</a>
+<a name='L4'></a><a href='#L4'>4</a>
+<a name='L5'></a><a href='#L5'>5</a>
+<a name='L6'></a><a href='#L6'>6</a>
+<a name='L7'></a><a href='#L7'>7</a>
+<a name='L8'></a><a href='#L8'>8</a>
+<a name='L9'></a><a href='#L9'>9</a>
+<a name='L10'></a><a href='#L10'>10</a>
+<a name='L11'></a><a href='#L11'>11</a>
+<a name='L12'></a><a href='#L12'>12</a>
+<a name='L13'></a><a href='#L13'>13</a>
+<a name='L14'></a><a href='#L14'>14</a>
+<a name='L15'></a><a href='#L15'>15</a>
+<a name='L16'></a><a href='#L16'>16</a>
+<a name='L17'></a><a href='#L17'>17</a>
+<a name='L18'></a><a href='#L18'>18</a>
+<a name='L19'></a><a href='#L19'>19</a>
+<a name='L20'></a><a href='#L20'>20</a>
+<a name='L21'></a><a href='#L21'>21</a>
+<a name='L22'></a><a href='#L22'>22</a>
+<a name='L23'></a><a href='#L23'>23</a>
+<a name='L24'></a><a href='#L24'>24</a>
+<a name='L25'></a><a href='#L25'>25</a>
+<a name='L26'></a><a href='#L26'>26</a>
+<a name='L27'></a><a href='#L27'>27</a>
+<a name='L28'></a><a href='#L28'>28</a>
+<a name='L29'></a><a href='#L29'>29</a>
+<a name='L30'></a><a href='#L30'>30</a>
+<a name='L31'></a><a href='#L31'>31</a>
+<a name='L32'></a><a href='#L32'>32</a>
+<a name='L33'></a><a href='#L33'>33</a>
+<a name='L34'></a><a href='#L34'>34</a>
+<a name='L35'></a><a href='#L35'>35</a>
+<a name='L36'></a><a href='#L36'>36</a>
+<a name='L37'></a><a href='#L37'>37</a>
+<a name='L38'></a><a href='#L38'>38</a>
+<a name='L39'></a><a href='#L39'>39</a>
+<a name='L40'></a><a href='#L40'>40</a>
+<a name='L41'></a><a href='#L41'>41</a>
+<a name='L42'></a><a href='#L42'>42</a>
+<a name='L43'></a><a href='#L43'>43</a>
+<a name='L44'></a><a href='#L44'>44</a>
+<a name='L45'></a><a href='#L45'>45</a>
+<a name='L46'></a><a href='#L46'>46</a>
+<a name='L47'></a><a href='#L47'>47</a>
+<a name='L48'></a><a href='#L48'>48</a>
+<a name='L49'></a><a href='#L49'>49</a>
+<a name='L50'></a><a href='#L50'>50</a>
+<a name='L51'></a><a href='#L51'>51</a>
+<a name='L52'></a><a href='#L52'>52</a>
+<a name='L53'></a><a href='#L53'>53</a>
+<a name='L54'></a><a href='#L54'>54</a>
+<a name='L55'></a><a href='#L55'>55</a>
+<a name='L56'></a><a href='#L56'>56</a>
+<a name='L57'></a><a href='#L57'>57</a>
+<a name='L58'></a><a href='#L58'>58</a>
+<a name='L59'></a><a href='#L59'>59</a>
+<a name='L60'></a><a href='#L60'>60</a>
+<a name='L61'></a><a href='#L61'>61</a>
+<a name='L62'></a><a href='#L62'>62</a>
+<a name='L63'></a><a href='#L63'>63</a>
+<a name='L64'></a><a href='#L64'>64</a>
+<a name='L65'></a><a href='#L65'>65</a>
+<a name='L66'></a><a href='#L66'>66</a>
+<a name='L67'></a><a href='#L67'>67</a>
+<a name='L68'></a><a href='#L68'>68</a>
+<a name='L69'></a><a href='#L69'>69</a>
+<a name='L70'></a><a href='#L70'>70</a>
+<a name='L71'></a><a href='#L71'>71</a>
+<a name='L72'></a><a href='#L72'>72</a>
+<a name='L73'></a><a href='#L73'>73</a>
+<a name='L74'></a><a href='#L74'>74</a>
+<a name='L75'></a><a href='#L75'>75</a>
+<a name='L76'></a><a href='#L76'>76</a>
+<a name='L77'></a><a href='#L77'>77</a>
+<a name='L78'></a><a href='#L78'>78</a>
+<a name='L79'></a><a href='#L79'>79</a>
+<a name='L80'></a><a href='#L80'>80</a>
+<a name='L81'></a><a href='#L81'>81</a>
+<a name='L82'></a><a href='#L82'>82</a>
+<a name='L83'></a><a href='#L83'>83</a>
+<a name='L84'></a><a href='#L84'>84</a>
+<a name='L85'></a><a href='#L85'>85</a>
+<a name='L86'></a><a href='#L86'>86</a>
+<a name='L87'></a><a href='#L87'>87</a>
+<a name='L88'></a><a href='#L88'>88</a>
+<a name='L89'></a><a href='#L89'>89</a>
+<a name='L90'></a><a href='#L90'>90</a>
+<a name='L91'></a><a href='#L91'>91</a>
+<a name='L92'></a><a href='#L92'>92</a>
+<a name='L93'></a><a href='#L93'>93</a>
+<a name='L94'></a><a href='#L94'>94</a>
+<a name='L95'></a><a href='#L95'>95</a>
+<a name='L96'></a><a href='#L96'>96</a>
+<a name='L97'></a><a href='#L97'>97</a>
+<a name='L98'></a><a href='#L98'>98</a>
+<a name='L99'></a><a href='#L99'>99</a>
+<a name='L100'></a><a href='#L100'>100</a>
+<a name='L101'></a><a href='#L101'>101</a>
+<a name='L102'></a><a href='#L102'>102</a>
+<a name='L103'></a><a href='#L103'>103</a>
+<a name='L104'></a><a href='#L104'>104</a>
+<a name='L105'></a><a href='#L105'>105</a>
+<a name='L106'></a><a href='#L106'>106</a>
+<a name='L107'></a><a href='#L107'>107</a>
+<a name='L108'></a><a href='#L108'>108</a>
+<a name='L109'></a><a href='#L109'>109</a>
+<a name='L110'></a><a href='#L110'>110</a>
+<a name='L111'></a><a href='#L111'>111</a>
+<a name='L112'></a><a href='#L112'>112</a>
+<a name='L113'></a><a href='#L113'>113</a>
+<a name='L114'></a><a href='#L114'>114</a>
+<a name='L115'></a><a href='#L115'>115</a>
+<a name='L116'></a><a href='#L116'>116</a>
+<a name='L117'></a><a href='#L117'>117</a>
+<a name='L118'></a><a href='#L118'>118</a>
+<a name='L119'></a><a href='#L119'>119</a>
+<a name='L120'></a><a href='#L120'>120</a>
+<a name='L121'></a><a href='#L121'>121</a>
+<a name='L122'></a><a href='#L122'>122</a>
+<a name='L123'></a><a href='#L123'>123</a>
+<a name='L124'></a><a href='#L124'>124</a>
+<a name='L125'></a><a href='#L125'>125</a>
+<a name='L126'></a><a href='#L126'>126</a>
+<a name='L127'></a><a href='#L127'>127</a>
+<a name='L128'></a><a href='#L128'>128</a>
+<a name='L129'></a><a href='#L129'>129</a>
+<a name='L130'></a><a href='#L130'>130</a>
+<a name='L131'></a><a href='#L131'>131</a>
+<a name='L132'></a><a href='#L132'>132</a>
+<a name='L133'></a><a href='#L133'>133</a>
+<a name='L134'></a><a href='#L134'>134</a>
+<a name='L135'></a><a href='#L135'>135</a>
+<a name='L136'></a><a href='#L136'>136</a>
+<a name='L137'></a><a href='#L137'>137</a>
+<a name='L138'></a><a href='#L138'>138</a>
+<a name='L139'></a><a href='#L139'>139</a>
+<a name='L140'></a><a href='#L140'>140</a>
+<a name='L141'></a><a href='#L141'>141</a>
+<a name='L142'></a><a href='#L142'>142</a>
+<a name='L143'></a><a href='#L143'>143</a>
+<a name='L144'></a><a href='#L144'>144</a>
+<a name='L145'></a><a href='#L145'>145</a>
+<a name='L146'></a><a href='#L146'>146</a>
+<a name='L147'></a><a href='#L147'>147</a>
+<a name='L148'></a><a href='#L148'>148</a>
+<a name='L149'></a><a href='#L149'>149</a>
+<a name='L150'></a><a href='#L150'>150</a>
+<a name='L151'></a><a href='#L151'>151</a>
+<a name='L152'></a><a href='#L152'>152</a>
+<a name='L153'></a><a href='#L153'>153</a>
+<a name='L154'></a><a href='#L154'>154</a>
+<a name='L155'></a><a href='#L155'>155</a>
+<a name='L156'></a><a href='#L156'>156</a>
+<a name='L157'></a><a href='#L157'>157</a>
+<a name='L158'></a><a href='#L158'>158</a>
+<a name='L159'></a><a href='#L159'>159</a>
+<a name='L160'></a><a href='#L160'>160</a>
+<a name='L161'></a><a href='#L161'>161</a>
+<a name='L162'></a><a href='#L162'>162</a>
+<a name='L163'></a><a href='#L163'>163</a>
+<a name='L164'></a><a href='#L164'>164</a>
+<a name='L165'></a><a href='#L165'>165</a>
+<a name='L166'></a><a href='#L166'>166</a>
+<a name='L167'></a><a href='#L167'>167</a>
+<a name='L168'></a><a href='#L168'>168</a>
+<a name='L169'></a><a href='#L169'>169</a>
+<a name='L170'></a><a href='#L170'>170</a>
+<a name='L171'></a><a href='#L171'>171</a>
+<a name='L172'></a><a href='#L172'>172</a>
+<a name='L173'></a><a href='#L173'>173</a>
+<a name='L174'></a><a href='#L174'>174</a>
+<a name='L175'></a><a href='#L175'>175</a>
+<a name='L176'></a><a href='#L176'>176</a>
+<a name='L177'></a><a href='#L177'>177</a>
+<a name='L178'></a><a href='#L178'>178</a>
+<a name='L179'></a><a href='#L179'>179</a>
+<a name='L180'></a><a href='#L180'>180</a>
+<a name='L181'></a><a href='#L181'>181</a>
+<a name='L182'></a><a href='#L182'>182</a>
+<a name='L183'></a><a href='#L183'>183</a>
+<a name='L184'></a><a href='#L184'>184</a>
+<a name='L185'></a><a href='#L185'>185</a>
+<a name='L186'></a><a href='#L186'>186</a>
+<a name='L187'></a><a href='#L187'>187</a>
+<a name='L188'></a><a href='#L188'>188</a>
+<a name='L189'></a><a href='#L189'>189</a>
+<a name='L190'></a><a href='#L190'>190</a>
+<a name='L191'></a><a href='#L191'>191</a>
+<a name='L192'></a><a href='#L192'>192</a>
+<a name='L193'></a><a href='#L193'>193</a>
+<a name='L194'></a><a href='#L194'>194</a>
+<a name='L195'></a><a href='#L195'>195</a>
+<a name='L196'></a><a href='#L196'>196</a>
+<a name='L197'></a><a href='#L197'>197</a>
+<a name='L198'></a><a href='#L198'>198</a>
+<a name='L199'></a><a href='#L199'>199</a>
+<a name='L200'></a><a href='#L200'>200</a>
+<a name='L201'></a><a href='#L201'>201</a>
+<a name='L202'></a><a href='#L202'>202</a>
+<a name='L203'></a><a href='#L203'>203</a>
+<a name='L204'></a><a href='#L204'>204</a>
+<a name='L205'></a><a href='#L205'>205</a>
+<a name='L206'></a><a href='#L206'>206</a>
+<a name='L207'></a><a href='#L207'>207</a>
+<a name='L208'></a><a href='#L208'>208</a>
+<a name='L209'></a><a href='#L209'>209</a>
+<a name='L210'></a><a href='#L210'>210</a>
+<a name='L211'></a><a href='#L211'>211</a>
+<a name='L212'></a><a href='#L212'>212</a>
+<a name='L213'></a><a href='#L213'>213</a>
+<a name='L214'></a><a href='#L214'>214</a>
+<a name='L215'></a><a href='#L215'>215</a>
+<a name='L216'></a><a href='#L216'>216</a>
+<a name='L217'></a><a href='#L217'>217</a>
+<a name='L218'></a><a href='#L218'>218</a>
+<a name='L219'></a><a href='#L219'>219</a>
+<a name='L220'></a><a href='#L220'>220</a>
+<a name='L221'></a><a href='#L221'>221</a>
+<a name='L222'></a><a href='#L222'>222</a>
+<a name='L223'></a><a href='#L223'>223</a>
+<a name='L224'></a><a href='#L224'>224</a>
+<a name='L225'></a><a href='#L225'>225</a>
+<a name='L226'></a><a href='#L226'>226</a>
+<a name='L227'></a><a href='#L227'>227</a>
+<a name='L228'></a><a href='#L228'>228</a>
+<a name='L229'></a><a href='#L229'>229</a>
+<a name='L230'></a><a href='#L230'>230</a>
+<a name='L231'></a><a href='#L231'>231</a>
+<a name='L232'></a><a href='#L232'>232</a>
+<a name='L233'></a><a href='#L233'>233</a>
+<a name='L234'></a><a href='#L234'>234</a>
+<a name='L235'></a><a href='#L235'>235</a>
+<a name='L236'></a><a href='#L236'>236</a>
+<a name='L237'></a><a href='#L237'>237</a>
+<a name='L238'></a><a href='#L238'>238</a>
+<a name='L239'></a><a href='#L239'>239</a>
+<a name='L240'></a><a href='#L240'>240</a>
+<a name='L241'></a><a href='#L241'>241</a>
+<a name='L242'></a><a href='#L242'>242</a>
+<a name='L243'></a><a href='#L243'>243</a>
+<a name='L244'></a><a href='#L244'>244</a>
+<a name='L245'></a><a href='#L245'>245</a>
+<a name='L246'></a><a href='#L246'>246</a>
+<a name='L247'></a><a href='#L247'>247</a>
+<a name='L248'></a><a href='#L248'>248</a>
+<a name='L249'></a><a href='#L249'>249</a>
+<a name='L250'></a><a href='#L250'>250</a>
+<a name='L251'></a><a href='#L251'>251</a>
+<a name='L252'></a><a href='#L252'>252</a>
+<a name='L253'></a><a href='#L253'>253</a>
+<a name='L254'></a><a href='#L254'>254</a>
+<a name='L255'></a><a href='#L255'>255</a>
+<a name='L256'></a><a href='#L256'>256</a>
+<a name='L257'></a><a href='#L257'>257</a>
+<a name='L258'></a><a href='#L258'>258</a>
+<a name='L259'></a><a href='#L259'>259</a>
+<a name='L260'></a><a href='#L260'>260</a>
+<a name='L261'></a><a href='#L261'>261</a>
+<a name='L262'></a><a href='#L262'>262</a>
+<a name='L263'></a><a href='#L263'>263</a>
+<a name='L264'></a><a href='#L264'>264</a>
+<a name='L265'></a><a href='#L265'>265</a>
+<a name='L266'></a><a href='#L266'>266</a>
+<a name='L267'></a><a href='#L267'>267</a>
+<a name='L268'></a><a href='#L268'>268</a>
+<a name='L269'></a><a href='#L269'>269</a>
+<a name='L270'></a><a href='#L270'>270</a>
+<a name='L271'></a><a href='#L271'>271</a>
+<a name='L272'></a><a href='#L272'>272</a>
+<a name='L273'></a><a href='#L273'>273</a>
+<a name='L274'></a><a href='#L274'>274</a>
+<a name='L275'></a><a href='#L275'>275</a>
+<a name='L276'></a><a href='#L276'>276</a>
+<a name='L277'></a><a href='#L277'>277</a>
+<a name='L278'></a><a href='#L278'>278</a>
+<a name='L279'></a><a href='#L279'>279</a>
+<a name='L280'></a><a href='#L280'>280</a>
+<a name='L281'></a><a href='#L281'>281</a>
+<a name='L282'></a><a href='#L282'>282</a>
+<a name='L283'></a><a href='#L283'>283</a>
+<a name='L284'></a><a href='#L284'>284</a>
+<a name='L285'></a><a href='#L285'>285</a>
+<a name='L286'></a><a href='#L286'>286</a>
+<a name='L287'></a><a href='#L287'>287</a>
+<a name='L288'></a><a href='#L288'>288</a>
+<a name='L289'></a><a href='#L289'>289</a>
+<a name='L290'></a><a href='#L290'>290</a>
+<a name='L291'></a><a href='#L291'>291</a>
+<a name='L292'></a><a href='#L292'>292</a>
+<a name='L293'></a><a href='#L293'>293</a>
+<a name='L294'></a><a href='#L294'>294</a>
+<a name='L295'></a><a href='#L295'>295</a>
+<a name='L296'></a><a href='#L296'>296</a>
+<a name='L297'></a><a href='#L297'>297</a>
+<a name='L298'></a><a href='#L298'>298</a>
+<a name='L299'></a><a href='#L299'>299</a>
+<a name='L300'></a><a href='#L300'>300</a>
+<a name='L301'></a><a href='#L301'>301</a>
+<a name='L302'></a><a href='#L302'>302</a>
+<a name='L303'></a><a href='#L303'>303</a>
+<a name='L304'></a><a href='#L304'>304</a>
+<a name='L305'></a><a href='#L305'>305</a>
+<a name='L306'></a><a href='#L306'>306</a>
+<a name='L307'></a><a href='#L307'>307</a>
+<a name='L308'></a><a href='#L308'>308</a>
+<a name='L309'></a><a href='#L309'>309</a>
+<a name='L310'></a><a href='#L310'>310</a>
+<a name='L311'></a><a href='#L311'>311</a>
+<a name='L312'></a><a href='#L312'>312</a>
+<a name='L313'></a><a href='#L313'>313</a>
+<a name='L314'></a><a href='#L314'>314</a>
+<a name='L315'></a><a href='#L315'>315</a>
+<a name='L316'></a><a href='#L316'>316</a>
+<a name='L317'></a><a href='#L317'>317</a>
+<a name='L318'></a><a href='#L318'>318</a>
+<a name='L319'></a><a href='#L319'>319</a>
+<a name='L320'></a><a href='#L320'>320</a>
+<a name='L321'></a><a href='#L321'>321</a>
+<a name='L322'></a><a href='#L322'>322</a>
+<a name='L323'></a><a href='#L323'>323</a>
+<a name='L324'></a><a href='#L324'>324</a>
+<a name='L325'></a><a href='#L325'>325</a>
+<a name='L326'></a><a href='#L326'>326</a>
+<a name='L327'></a><a href='#L327'>327</a>
+<a name='L328'></a><a href='#L328'>328</a>
+<a name='L329'></a><a href='#L329'>329</a>
+<a name='L330'></a><a href='#L330'>330</a>
+<a name='L331'></a><a href='#L331'>331</a>
+<a name='L332'></a><a href='#L332'>332</a>
+<a name='L333'></a><a href='#L333'>333</a>
+<a name='L334'></a><a href='#L334'>334</a>
+<a name='L335'></a><a href='#L335'>335</a>
+<a name='L336'></a><a href='#L336'>336</a>
+<a name='L337'></a><a href='#L337'>337</a>
+<a name='L338'></a><a href='#L338'>338</a>
+<a name='L339'></a><a href='#L339'>339</a>
+<a name='L340'></a><a href='#L340'>340</a>
+<a name='L341'></a><a href='#L341'>341</a>
+<a name='L342'></a><a href='#L342'>342</a>
+<a name='L343'></a><a href='#L343'>343</a>
+<a name='L344'></a><a href='#L344'>344</a>
+<a name='L345'></a><a href='#L345'>345</a>
+<a name='L346'></a><a href='#L346'>346</a>
+<a name='L347'></a><a href='#L347'>347</a>
+<a name='L348'></a><a href='#L348'>348</a>
+<a name='L349'></a><a href='#L349'>349</a>
+<a name='L350'></a><a href='#L350'>350</a>
+<a name='L351'></a><a href='#L351'>351</a>
+<a name='L352'></a><a href='#L352'>352</a>
+<a name='L353'></a><a href='#L353'>353</a>
+<a name='L354'></a><a href='#L354'>354</a>
+<a name='L355'></a><a href='#L355'>355</a>
+<a name='L356'></a><a href='#L356'>356</a>
+<a name='L357'></a><a href='#L357'>357</a>
+<a name='L358'></a><a href='#L358'>358</a>
+<a name='L359'></a><a href='#L359'>359</a>
+<a name='L360'></a><a href='#L360'>360</a>
+<a name='L361'></a><a href='#L361'>361</a>
+<a name='L362'></a><a href='#L362'>362</a>
+<a name='L363'></a><a href='#L363'>363</a>
+<a name='L364'></a><a href='#L364'>364</a>
+<a name='L365'></a><a href='#L365'>365</a>
+<a name='L366'></a><a href='#L366'>366</a>
+<a name='L367'></a><a href='#L367'>367</a>
+<a name='L368'></a><a href='#L368'>368</a>
+<a name='L369'></a><a href='#L369'>369</a>
+<a name='L370'></a><a href='#L370'>370</a>
+<a name='L371'></a><a href='#L371'>371</a>
+<a name='L372'></a><a href='#L372'>372</a>
+<a name='L373'></a><a href='#L373'>373</a>
+<a name='L374'></a><a href='#L374'>374</a>
+<a name='L375'></a><a href='#L375'>375</a>
+<a name='L376'></a><a href='#L376'>376</a>
+<a name='L377'></a><a href='#L377'>377</a>
+<a name='L378'></a><a href='#L378'>378</a>
+<a name='L379'></a><a href='#L379'>379</a>
+<a name='L380'></a><a href='#L380'>380</a>
+<a name='L381'></a><a href='#L381'>381</a>
+<a name='L382'></a><a href='#L382'>382</a>
+<a name='L383'></a><a href='#L383'>383</a>
+<a name='L384'></a><a href='#L384'>384</a>
+<a name='L385'></a><a href='#L385'>385</a>
+<a name='L386'></a><a href='#L386'>386</a>
+<a name='L387'></a><a href='#L387'>387</a>
+<a name='L388'></a><a href='#L388'>388</a>
+<a name='L389'></a><a href='#L389'>389</a>
+<a name='L390'></a><a href='#L390'>390</a>
+<a name='L391'></a><a href='#L391'>391</a>
+<a name='L392'></a><a href='#L392'>392</a>
+<a name='L393'></a><a href='#L393'>393</a>
+<a name='L394'></a><a href='#L394'>394</a>
+<a name='L395'></a><a href='#L395'>395</a>
+<a name='L396'></a><a href='#L396'>396</a>
+<a name='L397'></a><a href='#L397'>397</a>
+<a name='L398'></a><a href='#L398'>398</a>
+<a name='L399'></a><a href='#L399'>399</a>
+<a name='L400'></a><a href='#L400'>400</a>
+<a name='L401'></a><a href='#L401'>401</a>
+<a name='L402'></a><a href='#L402'>402</a>
+<a name='L403'></a><a href='#L403'>403</a>
+<a name='L404'></a><a href='#L404'>404</a>
+<a name='L405'></a><a href='#L405'>405</a>
+<a name='L406'></a><a href='#L406'>406</a>
+<a name='L407'></a><a href='#L407'>407</a>
+<a name='L408'></a><a href='#L408'>408</a>
+<a name='L409'></a><a href='#L409'>409</a>
+<a name='L410'></a><a href='#L410'>410</a>
+<a name='L411'></a><a href='#L411'>411</a>
+<a name='L412'></a><a href='#L412'>412</a>
+<a name='L413'></a><a href='#L413'>413</a>
+<a name='L414'></a><a href='#L414'>414</a>
+<a name='L415'></a><a href='#L415'>415</a>
+<a name='L416'></a><a href='#L416'>416</a>
+<a name='L417'></a><a href='#L417'>417</a>
+<a name='L418'></a><a href='#L418'>418</a>
+<a name='L419'></a><a href='#L419'>419</a>
+<a name='L420'></a><a href='#L420'>420</a>
+<a name='L421'></a><a href='#L421'>421</a>
+<a name='L422'></a><a href='#L422'>422</a>
+<a name='L423'></a><a href='#L423'>423</a>
+<a name='L424'></a><a href='#L424'>424</a>
+<a name='L425'></a><a href='#L425'>425</a>
+<a name='L426'></a><a href='#L426'>426</a>
+<a name='L427'></a><a href='#L427'>427</a>
+<a name='L428'></a><a href='#L428'>428</a>
+<a name='L429'></a><a href='#L429'>429</a>
+<a name='L430'></a><a href='#L430'>430</a>
+<a name='L431'></a><a href='#L431'>431</a>
+<a name='L432'></a><a href='#L432'>432</a>
+<a name='L433'></a><a href='#L433'>433</a>
+<a name='L434'></a><a href='#L434'>434</a>
+<a name='L435'></a><a href='#L435'>435</a>
+<a name='L436'></a><a href='#L436'>436</a>
+<a name='L437'></a><a href='#L437'>437</a>
+<a name='L438'></a><a href='#L438'>438</a>
+<a name='L439'></a><a href='#L439'>439</a>
+<a name='L440'></a><a href='#L440'>440</a>
+<a name='L441'></a><a href='#L441'>441</a>
+<a name='L442'></a><a href='#L442'>442</a>
+<a name='L443'></a><a href='#L443'>443</a>
+<a name='L444'></a><a href='#L444'>444</a>
+<a name='L445'></a><a href='#L445'>445</a>
+<a name='L446'></a><a href='#L446'>446</a>
+<a name='L447'></a><a href='#L447'>447</a>
+<a name='L448'></a><a href='#L448'>448</a>
+<a name='L449'></a><a href='#L449'>449</a>
+<a name='L450'></a><a href='#L450'>450</a>
+<a name='L451'></a><a href='#L451'>451</a>
+<a name='L452'></a><a href='#L452'>452</a>
+<a name='L453'></a><a href='#L453'>453</a>
+<a name='L454'></a><a href='#L454'>454</a>
+<a name='L455'></a><a href='#L455'>455</a>
+<a name='L456'></a><a href='#L456'>456</a>
+<a name='L457'></a><a href='#L457'>457</a>
+<a name='L458'></a><a href='#L458'>458</a>
+<a name='L459'></a><a href='#L459'>459</a>
+<a name='L460'></a><a href='#L460'>460</a>
+<a name='L461'></a><a href='#L461'>461</a>
+<a name='L462'></a><a href='#L462'>462</a>
+<a name='L463'></a><a href='#L463'>463</a>
+<a name='L464'></a><a href='#L464'>464</a>
+<a name='L465'></a><a href='#L465'>465</a>
+<a name='L466'></a><a href='#L466'>466</a>
+<a name='L467'></a><a href='#L467'>467</a>
+<a name='L468'></a><a href='#L468'>468</a>
+<a name='L469'></a><a href='#L469'>469</a>
+<a name='L470'></a><a href='#L470'>470</a>
+<a name='L471'></a><a href='#L471'>471</a>
+<a name='L472'></a><a href='#L472'>472</a>
+<a name='L473'></a><a href='#L473'>473</a>
+<a name='L474'></a><a href='#L474'>474</a>
+<a name='L475'></a><a href='#L475'>475</a>
+<a name='L476'></a><a href='#L476'>476</a>
+<a name='L477'></a><a href='#L477'>477</a>
+<a name='L478'></a><a href='#L478'>478</a>
+<a name='L479'></a><a href='#L479'>479</a>
+<a name='L480'></a><a href='#L480'>480</a>
+<a name='L481'></a><a href='#L481'>481</a>
+<a name='L482'></a><a href='#L482'>482</a>
+<a name='L483'></a><a href='#L483'>483</a>
+<a name='L484'></a><a href='#L484'>484</a>
+<a name='L485'></a><a href='#L485'>485</a>
+<a name='L486'></a><a href='#L486'>486</a>
+<a name='L487'></a><a href='#L487'>487</a>
+<a name='L488'></a><a href='#L488'>488</a>
+<a name='L489'></a><a href='#L489'>489</a>
+<a name='L490'></a><a href='#L490'>490</a>
+<a name='L491'></a><a href='#L491'>491</a>
+<a name='L492'></a><a href='#L492'>492</a>
+<a name='L493'></a><a href='#L493'>493</a>
+<a name='L494'></a><a href='#L494'>494</a>
+<a name='L495'></a><a href='#L495'>495</a>
+<a name='L496'></a><a href='#L496'>496</a>
+<a name='L497'></a><a href='#L497'>497</a>
+<a name='L498'></a><a href='#L498'>498</a>
+<a name='L499'></a><a href='#L499'>499</a>
+<a name='L500'></a><a href='#L500'>500</a>
+<a name='L501'></a><a href='#L501'>501</a>
+<a name='L502'></a><a href='#L502'>502</a>
+<a name='L503'></a><a href='#L503'>503</a>
+<a name='L504'></a><a href='#L504'>504</a>
+<a name='L505'></a><a href='#L505'>505</a>
+<a name='L506'></a><a href='#L506'>506</a>
+<a name='L507'></a><a href='#L507'>507</a>
+<a name='L508'></a><a href='#L508'>508</a>
+<a name='L509'></a><a href='#L509'>509</a>
+<a name='L510'></a><a href='#L510'>510</a>
+<a name='L511'></a><a href='#L511'>511</a>
+<a name='L512'></a><a href='#L512'>512</a>
+<a name='L513'></a><a href='#L513'>513</a>
+<a name='L514'></a><a href='#L514'>514</a>
+<a name='L515'></a><a href='#L515'>515</a>
+<a name='L516'></a><a href='#L516'>516</a>
+<a name='L517'></a><a href='#L517'>517</a>
+<a name='L518'></a><a href='#L518'>518</a>
+<a name='L519'></a><a href='#L519'>519</a>
+<a name='L520'></a><a href='#L520'>520</a>
+<a name='L521'></a><a href='#L521'>521</a>
+<a name='L522'></a><a href='#L522'>522</a>
+<a name='L523'></a><a href='#L523'>523</a>
+<a name='L524'></a><a href='#L524'>524</a>
+<a name='L525'></a><a href='#L525'>525</a>
+<a name='L526'></a><a href='#L526'>526</a>
+<a name='L527'></a><a href='#L527'>527</a>
+<a name='L528'></a><a href='#L528'>528</a>
+<a name='L529'></a><a href='#L529'>529</a>
+<a name='L530'></a><a href='#L530'>530</a>
+<a name='L531'></a><a href='#L531'>531</a>
+<a name='L532'></a><a href='#L532'>532</a>
+<a name='L533'></a><a href='#L533'>533</a>
+<a name='L534'></a><a href='#L534'>534</a>
+<a name='L535'></a><a href='#L535'>535</a>
+<a name='L536'></a><a href='#L536'>536</a>
+<a name='L537'></a><a href='#L537'>537</a>
+<a name='L538'></a><a href='#L538'>538</a>
+<a name='L539'></a><a href='#L539'>539</a>
+<a name='L540'></a><a href='#L540'>540</a>
+<a name='L541'></a><a href='#L541'>541</a>
+<a name='L542'></a><a href='#L542'>542</a>
+<a name='L543'></a><a href='#L543'>543</a>
+<a name='L544'></a><a href='#L544'>544</a>
+<a name='L545'></a><a href='#L545'>545</a>
+<a name='L546'></a><a href='#L546'>546</a>
+<a name='L547'></a><a href='#L547'>547</a>
+<a name='L548'></a><a href='#L548'>548</a>
+<a name='L549'></a><a href='#L549'>549</a>
+<a name='L550'></a><a href='#L550'>550</a>
+<a name='L551'></a><a href='#L551'>551</a>
+<a name='L552'></a><a href='#L552'>552</a>
+<a name='L553'></a><a href='#L553'>553</a>
+<a name='L554'></a><a href='#L554'>554</a>
+<a name='L555'></a><a href='#L555'>555</a>
+<a name='L556'></a><a href='#L556'>556</a>
+<a name='L557'></a><a href='#L557'>557</a>
+<a name='L558'></a><a href='#L558'>558</a>
+<a name='L559'></a><a href='#L559'>559</a>
+<a name='L560'></a><a href='#L560'>560</a>
+<a name='L561'></a><a href='#L561'>561</a>
+<a name='L562'></a><a href='#L562'>562</a>
+<a name='L563'></a><a href='#L563'>563</a>
+<a name='L564'></a><a href='#L564'>564</a>
+<a name='L565'></a><a href='#L565'>565</a>
+<a name='L566'></a><a href='#L566'>566</a>
+<a name='L567'></a><a href='#L567'>567</a>
+<a name='L568'></a><a href='#L568'>568</a>
+<a name='L569'></a><a href='#L569'>569</a>
+<a name='L570'></a><a href='#L570'>570</a>
+<a name='L571'></a><a href='#L571'>571</a>
+<a name='L572'></a><a href='#L572'>572</a>
+<a name='L573'></a><a href='#L573'>573</a>
+<a name='L574'></a><a href='#L574'>574</a>
+<a name='L575'></a><a href='#L575'>575</a>
+<a name='L576'></a><a href='#L576'>576</a>
+<a name='L577'></a><a href='#L577'>577</a>
+<a name='L578'></a><a href='#L578'>578</a>
+<a name='L579'></a><a href='#L579'>579</a>
+<a name='L580'></a><a href='#L580'>580</a>
+<a name='L581'></a><a href='#L581'>581</a>
+<a name='L582'></a><a href='#L582'>582</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">"use client";
+<span class="cstat-no" title="statement not covered" >import { createContext, useContext, useEffect } from 'react';</span>
+<span class="cstat-no" title="statement not covered" >import { setFinanceLang } from '../utils/financeMath';</span>
+<span class="cstat-no" title="statement not covered" >import { useLocalStorage } from '../hooks/useLocalStorage';</span>
+&nbsp;
+<span class="cstat-no" title="statement not covered" >const LanguageContext = createContext();</span>
+&nbsp;
+<span class="cstat-no" title="statement not covered" >const translations = {</span>
+<span class="cstat-no" title="statement not covered" >  ar: {</span>
+<span class="cstat-no" title="statement not covered" >    sidebarTitle: 'إمبراطوريتك المالية',</span>
+<span class="cstat-no" title="statement not covered" >    navMode: 'تصفح كـ',</span>
+<span class="cstat-no" title="statement not covered" >    btnDashboard: 'الصفحة الرئيسية',</span>
+<span class="cstat-no" title="statement not covered" >    btnSettings: 'الإعدادات والمساعدة',</span>
+<span class="cstat-no" title="statement not covered" >    btnSwitchLang: 'English',</span>
+<span class="cstat-no" title="statement not covered" >    welcomeMsg: 'مرحباً',</span>
+<span class="cstat-no" title="statement not covered" >    financeNav: 'التمارين المالية',</span>
+<span class="cstat-no" title="statement not covered" >    bonusNav: 'أدوات مساعدة (Bonus)',</span>
+<span class="cstat-no" title="statement not covered" >    exTitles: {</span>
+<span class="cstat-no" title="statement not covered" >      dash: 'الصفحة الرئيسية',</span>
+<span class="cstat-no" title="statement not covered" >      settings: 'الإعدادات الشخصية',</span>
+<span class="cstat-no" title="statement not covered" >      tutorial: 'البرنامج التعليمي',</span>
+<span class="cstat-no" title="statement not covered" >      e1: 'تنمية واستثمار المال',</span>
+<span class="cstat-no" title="statement not covered" >      e2: 'قائمة الدخل والمصروفات',</span>
+<span class="cstat-no" title="statement not covered" >      e3: 'المصروفات الأساسية',</span>
+<span class="cstat-no" title="statement not covered" >      e4: 'خلاصة الميزانية',</span>
+<span class="cstat-no" title="statement not covered" >      e5: 'مؤشرات الصحة المالية',</span>
+<span class="cstat-no" title="statement not covered" >      e6: 'اجتماع المستشار المالي',</span>
+<span class="cstat-no" title="statement not covered" >      e7: 'قبو العادات الذكية',</span>
+<span class="cstat-no" title="statement not covered" >      e8: 'الميزانية العمومية والمركز المالي',</span>
+<span class="cstat-no" title="statement not covered" >      e9: 'تحليل قوة المركز المالي (دمجة)',</span>
+<span class="cstat-no" title="statement not covered" >      e10: 'مستقبل التقاعد (دمجة)',</span>
+<span class="cstat-no" title="statement not covered" >      e11: 'صندوق الجامعة',</span>
+<span class="cstat-no" title="statement not covered" >      e12: 'الضرائب وصندوق الأحلام',</span>
+<span class="cstat-no" title="statement not covered" >      e13: 'خزانة المستندات',</span>
+<span class="cstat-no" title="statement not covered" >      e14: 'متتبع الميزانية السنوي',</span>
+<span class="cstat-no" title="statement not covered" >      e15: 'مقارنة البنوك',</span>
+<span class="cstat-no" title="statement not covered" >      e16: 'صمام الأمان (التدقيق)',</span>
+<span class="cstat-no" title="statement not covered" >      e17: 'مقبرة الرسوم (دمجة)',</span>
+<span class="cstat-no" title="statement not covered" >      e18: 'سجل المحفظة',</span>
+<span class="cstat-no" title="statement not covered" >      e19: 'تقييم الأسهم',</span>
+<span class="cstat-no" title="statement not covered" >      e20: 'استكشاف السندات',</span>
+<span class="cstat-no" title="statement not covered" >      e21: 'استكشاف السلع',</span>
+<span class="cstat-no" title="statement not covered" >      e22: 'حاسبة القروض (دمجة)',</span>
+<span class="cstat-no" title="statement not covered" >      e23: 'صناديق العقار (REITs)',</span>
+<span class="cstat-no" title="statement not covered" >      e24: 'الرادار والتنويع',</span>
+<span class="cstat-no" title="statement not covered" >      e25: 'خلاصة صناعة الثروة',</span>
+<span class="cstat-no" title="statement not covered" >      bonus1: 'متتبع الأميال الضريبي',</span>
+<span class="cstat-no" title="statement not covered" >      bonus2: 'دليل رموز الأسواق العالمية'</span>
+<span class="cstat-no" title="statement not covered" >    },</span>
+<span class="cstat-no" title="statement not covered" >    selfAssessment: {</span>
+<span class="cstat-no" title="statement not covered" >      title: "الاختبار والتقييم",</span>
+<span class="cstat-no" title="statement not covered" >      subtitle: "قيّم مستواك المالي واكتشف شخصيتك وسلوكك الاستهلاكي والادخاري",</span>
+<span class="cstat-no" title="statement not covered" >      startBtn: "ابدأ التقييم الآن",</span>
+<span class="cstat-no" title="statement not covered" >      retakeBtn: "إعادة الاختبار",</span>
+<span class="cstat-no" title="statement not covered" >      nextBtn: "السؤال التالي",</span>
+<span class="cstat-no" title="statement not covered" >      prevBtn: "السابق",</span>
+<span class="cstat-no" title="statement not covered" >      submitBtn: "عرض النتائج والتحليل المالي",</span>
+<span class="cstat-no" title="statement not covered" >      scoreLabel: "درجتك الإجمالية",</span>
+<span class="cstat-no" title="statement not covered" >      diagnosticsTitle: "التشخيص المالي وشخصيتك المالية",</span>
+<span class="cstat-no" title="statement not covered" >      recommendationsTitle: "توصيات مخصصة لك",</span>
+<span class="cstat-no" title="statement not covered" >      progressLabel: "السؤال {current} من {total}",</span>
+<span class="cstat-no" title="statement not covered" >      categoryScore: "أدائك في قسم {category}",</span>
+<span class="cstat-no" title="statement not covered" >      timerLabel: "الوقت المنقضي",</span>
+<span class="cstat-no" title="statement not covered" >      submitQuestionBtn: "تأكيد الإجابة",</span>
+<span class="cstat-no" title="statement not covered" >      pauseBtn: "إيقاف مؤقت",</span>
+<span class="cstat-no" title="statement not covered" >      resumeBtn: "استئناف الاختبار",</span>
+<span class="cstat-no" title="statement not covered" >      endEarlyBtn: "إنهاء الاختبار",</span>
+<span class="cstat-no" title="statement not covered" >      pauseTitle: "تم إيقاف التقييم مؤقتاً",</span>
+<span class="cstat-no" title="statement not covered" >      pauseDesc: "تم إيقاف مؤقت التقييم لحماية تركيزك. يمكنك العودة والاستئناف في أي وقت.",</span>
+<span class="cstat-no" title="statement not covered" >      confirmEndTitle: "هل أنت متأكد من إنهاء التقييم الآن؟",</span>
+<span class="cstat-no" title="statement not covered" >      confirmEndDesc: "سيتم احتساب درجتك النهائية بناءً على الأسئلة التي أجبت عليها فقط. الأسئلة المتبقية ستحصل على صفر نقاط.",</span>
+<span class="cstat-no" title="statement not covered" >      confirmEndBtn: "نعم، إنهاء وعرض النتيجة",</span>
+<span class="cstat-no" title="statement not covered" >      cancelBtn: "تراجع ومتابعة التقييم",</span>
+<span class="cstat-no" title="statement not covered" >      categories: {</span>
+<span class="cstat-no" title="statement not covered" >        budgeting: "العقلية المالية وإدارة التدفقات",</span>
+<span class="cstat-no" title="statement not covered" >        protection: "صندوق الطوارئ وإدارة المخاطر",</span>
+<span class="cstat-no" title="statement not covered" >        investing: "استراتيجيات الاستثمار وتوزيع الأصول",</span>
+<span class="cstat-no" title="statement not covered" >        future: "الاستدامة وخطط العمل طويلة المدى"</span>
+<span class="cstat-no" title="statement not covered" >      },</span>
+<span class="cstat-no" title="statement not covered" >      questions: {</span>
+<span class="cstat-no" title="statement not covered" >        q1: {</span>
+<span class="cstat-no" title="statement not covered" >          text: "يبدأ السلوك المالي المستدام بالاستهلاك أولاً، يليه ادخار واستثمار ما يتبقى من دخل في نهاية الشهر.",</span>
+<span class="cstat-no" title="statement not covered" >          a1: "صح",</span>
+<span class="cstat-no" title="statement not covered" >          a2: "خطأ",</span>
+<span class="cstat-no" title="statement not covered" >          feedback: {</span>
+<span class="cstat-no" title="statement not covered" >            correct: "صحيح! وفقًا للخريطة، فإن الاستراتيجية الصحيحة هي الادخار والاستثمار التلقائي والمنهجي فور استلام الدخل، ثم تصميم أسلوب حياتك حول الرصيد المتبقي.",</span>
+<span class="cstat-no" title="statement not covered" >            incorrect: "غير صحيح. وفقًا للخريطة، فإن الاستراتيجية الصحيحة هي الادخار والاستثمار التلقائي والمنهجي فور استلام الدخل، ثم تصميم أسلوب حياتك حول الرصيد المتبقي."</span>
+<span class="cstat-no" title="statement not covered" >          }</span>
+<span class="cstat-no" title="statement not covered" >        },</span>
+<span class="cstat-no" title="statement not covered" >        q2: {</span>
+<span class="cstat-no" title="statement not covered" >          text: "حصلت على مكافأة سنوية غير متوقعة تعادل راتب 3 أشهر. لديك دين استهلاكي متبقٍ على سداده 4 أشهر، وصندوق الطوارئ الحالي لديك يغطي مصاريف شهرين فقط. ما هو الإجراء الأكثر سلامة من الناحية المالية بناءً على الخريطة؟",</span>
+<span class="cstat-no" title="statement not covered" >          a1: "إنفاق المكافأة كاملة على السفر ومكافأة الذات، كونها دخلاً استثنائياً خارج الراتب الأساسي.",</span>
+<span class="cstat-no" title="statement not covered" >          a2: "تخصيص جزء لسداد الدين الاستهلاكي فوراً، وضخ المبلغ المتبقي في صندوق الطوارئ لتحصينه.",</span>
+<span class="cstat-no" title="statement not covered" >          a3: "استثمار كامل المبلغ فوراً في سوق أسهم عالي النمو لاقتناص فرصة ربح سريع.",</span>
+<span class="cstat-no" title="statement not covered" >          feedback: {</span>
+<span class="cstat-no" title="statement not covered" >            correct: "ممتاز! سداد الديون الاستهلاكية وبناء صندوق الطوارئ هما القاعدة الأساسية وقواعد الأمان المطلقة قبل البدء بالاستثمار النشط.",</span>
+<span class="cstat-no" title="statement not covered" >            incorrect: "تحذير: الاندفاع نحو الاستهلاك الترفيهي أو الاستثمار عالي المخاطر قبل تأمين قاعدتك النقدية يهدد استدامتك المالية على المدى الطويل."</span>
+<span class="cstat-no" title="statement not covered" >          }</span>
+<span class="cstat-no" title="statement not covered" >        },</span>
+<span class="cstat-no" title="statement not covered" >        q3: {</span>
+<span class="cstat-no" title="statement not covered" >          text: "إذا كان صافي دخلك 2,000 دينار، وكشف تتبع مصروفاتك أن التزاماتك الثابتة وخيارات أسلوب حياتك تستهلك 1,800 دينار شهرياً. ما هو التشخيص الدقيق لحالتك المالية بناءً على نسب الاستدامة؟",</span>
+<span class="cstat-no" title="statement not covered" >          a1: "حالتي ممتازة طالما أنني لا أقترض ومصروفاتي تحت السيطرة.",</span>
+<span class="cstat-no" title="statement not covered" >          a2: "حالتي في منطقة الخطر الحرجة لأن الفائض الحر لدي (10%) يقل عن الحد الأدنى للاستدامة (20%).",</span>
+<span class="cstat-no" title="statement not covered" >          a3: "حالتي مقبولة تماماً، ولا أحتاج لتعديل أي من بنود الإنفاق الحالية.",</span>
+<span class="cstat-no" title="statement not covered" >          feedback: {</span>
+<span class="cstat-no" title="statement not covered" >            general: "تذكر دائماً: الفائض النقدي الحر الموجه لبناء الثروة يجب ألا يقل عن 20% من صافي الدخل. تقليص النفقات غير الضرورية هنا أصبح ضرورة ملحة لتفعيل محرك النمو لديك."</span>
+<span class="cstat-no" title="statement not covered" >          }</span>
+<span class="cstat-no" title="statement not covered" >        },</span>
+<span class="cstat-no" title="statement not covered" >        q4: {</span>
+<span class="cstat-no" title="statement not covered" >          text: "ما هو الفرق الجوهري والعملي بين 'الأصل' (Asset) و'الالتزام/الخصم' (Liability) عند بناء الثروة المستدامة؟",</span>
+<span class="cstat-no" title="statement not covered" >          a1: "الأصل هو أي شيء له قيمة عاطفية، والالتزام هو ما نُجبر على دفعه للجهات الحكومية.",</span>
+<span class="cstat-no" title="statement not covered" >          a2: "الأصل يضع المال في جيبك (يولد تدفقاً نقدياً أو نمواً رأسمالياً)، بينما الالتزام يخرج المال من جيبك (مصاريف وصيانة مستمرة).",</span>
+<span class="cstat-no" title="statement not covered" >          a3: "السيارة الشخصية الفاخرة تعتبر دائماً أصلاً استثمارياً لأنها باهظة الثمن عند الشراء.",</span>
+<span class="cstat-no" title="statement not covered" >          feedback: {</span>
+<span class="cstat-no" title="statement not covered" >            general: "صحيح تماماً. تنمو الثروة المستدامة طردياً بزيادة الأصول الحقيقية المدرة للدخل وتقليل الالتزامات الاستهلاكية التي تلتهم سيولتك."</span>
+<span class="cstat-no" title="statement not covered" >          }</span>
+<span class="cstat-no" title="statement not covered" >        },</span>
+<span class="cstat-no" title="statement not covered" >        q5: {</span>
+<span class="cstat-no" title="statement not covered" >          text: "قررت زيادة دخلك وعُرض عليك مشروع جانبي يتطلب 30% من وقتك بعد الدوام، لكنه يحقق عائداً متقلباً وغير مستقر. كيف ينبغي عليك إدارة دخل هذا المشروع؟",</span>
+<span class="cstat-no" title="statement not covered" >          a1: "دمجه فوراً مع راتبك الأساسي لترقية مستوى معيشتك وشراء كماليات جديدة.",</span>
+<span class="cstat-no" title="statement not covered" >          a2: "فصله تماماً وتوجيه 100% منه نحو قنوات استثمارية تراكمية لتسريع الوصول لنقطة التحول وحريتك المالية.",</span>
+<span class="cstat-no" title="statement not covered" >          a3: "رفض المشروع لأن دخله غير مستقر ولا يمكن الاعتماد عليه كراتب ثابت.",</span>
+<span class="cstat-no" title="statement not covered" >          feedback: {</span>
+<span class="cstat-no" title="statement not covered" >            general: "رائع! فصل الدخل الإضافي وتوجيهه بالكامل للاستثمار يسرّع مفعول الفائدة التراكمية بشكل كبير دون التسبب في تضخم تكاليف معيشتك الأساسية."</span>
+<span class="cstat-no" title="statement not covered" >          }</span>
+<span class="cstat-no" title="statement not covered" >        },</span>
+<span class="cstat-no" title="statement not covered" >        q6: {</span>
+<span class="cstat-no" title="statement not covered" >          text: "تعرضت لتعطل كبير ومفاجئ في سيارتك الأساسية يتطلب سيولة عاجلة. في نفس الوقت، يمر سوق الأسهم بهبوط حاد بنسبة 20%. صندوق طوارئك النقدي مكتمل تماماً. من أين تؤمن هذه التكلفة؟",</span>
+<span class="cstat-no" title="statement not covered" >          a1: "تسييل جزء من أسهمك لتغطية التكلفة لتجنب لمس السيولة النقدية في حسابك.",</span>
+<span class="cstat-no" title="statement not covered" >          a2: "استخدام بطاقتك الائتمانية والتقسيط ليبقى النقد والمحفظة دون تغيير.",</span>
+<span class="cstat-no" title="statement not covered" >          a3: "السحب مباشرة من صندوق الطوارئ النقدي المخصص لهذه الظروف، تاركاً محفظتك الاستثمارية لتنمو وتتعافى.",</span>
+<span class="cstat-no" title="statement not covered" >          feedback: {</span>
+<span class="cstat-no" title="statement not covered" >            general: "هذا هو الغرض الأساسي والحكمة من صندوق الطوارئ: حماية أصولك الاستثمارية من التسييل القسري والبيع بخسارة أثناء هبوط الأسواق."</span>
+<span class="cstat-no" title="statement not covered" >          }</span>
+<span class="cstat-no" title="statement not covered" >        },</span>
+<span class="cstat-no" title="statement not covered" >        q7: {</span>
+<span class="cstat-no" title="statement not covered" >          text: "موظف يعمل في قطاع خاص يتسم بالتقلبات العالية وضعف الأمان الوظيفي. ما هو الحجم الأكثر أماناً واستدامة لصندوق الطوارئ الخاص به؟",</span>
+<span class="cstat-no" title="statement not covered" >          a1: "شهر واحد من نفقات المعيشة كافٍ.",</span>
+<span class="cstat-no" title="statement not covered" >          a2: "من 3 إلى 6 أشهر من نفقات المعيشة.",</span>
+<span class="cstat-no" title="statement not covered" >          a3: "من 6 إلى 9 أشهر من نفقات المعيشة نظراً لطبيعة المخاطر المهنية المحيطة به.",</span>
+<span class="cstat-no" title="statement not covered" >          feedback: {</span>
+<span class="cstat-no" title="statement not covered" >            general: "صحيح جداً. يتناسب حجم صندوق الطوارئ طردياً مع المخاطر المحيطة بمصدر دخلك الأساسي لتأمين استقرارك النفسي والمالي."</span>
+<span class="cstat-no" title="statement not covered" >          }</span>
+<span class="cstat-no" title="statement not covered" >        },</span>
+<span class="cstat-no" title="statement not covered" >        q8: {</span>
+<span class="cstat-no" title="statement not covered" >          text: "يمكن البدء بالاستثمار المكثف في أصول عالية المخاطر (مثل الأسهم أو العقارات طويلة المدى) حتى لو لم يكن لديك صندوق طوارئ، طالما أن فرصة السوق مغرية جداً.",</span>
+<span class="cstat-no" title="statement not covered" >          a1: "صح",</span>
+<span class="cstat-no" title="statement not covered" >          a2: "خطأ",</span>
+<span class="cstat-no" title="statement not covered" >          feedback: {</span>
+<span class="cstat-no" title="statement not covered" >            correct: "صحيح! الدخول إلى معترك الاستثمار دون درع حماية (صندوق الطوارئ) يحول الاستثمار إلى مقامرة خطرة؛ فأي أزمة عابرة ستجبرك على بيع أصولك بخسارة لتوفير السيولة.",</span>
+<span class="cstat-no" title="statement not covered" >            incorrect: "تحذير: الدخول إلى معترك الاستثمار دون درع حماية (صندوق الطوارئ) يحول الاستثمار إلى مقامرة خطرة؛ فأي أزمة عابرة ستجبرك على بيع أصولك بخسارة لتوفير السيولة."</span>
+<span class="cstat-no" title="statement not covered" >          }</span>
+<span class="cstat-no" title="statement not covered" >        },</span>
+<span class="cstat-no" title="statement not covered" >        q9: {</span>
+<span class="cstat-no" title="statement not covered" >          text: "أين هي القناة المالية أو المصرفية الصحيحة والمثالية للاحتفاظ بأموال 'صندوق الطوارئ'؟",</span>
+<span class="cstat-no" title="statement not covered" >          a1: "في حساب جارٍ يسهل الوصول إليه ببطاقة المشتريات اليومية، أو كنقد سائل في المنزل.",</span>
+<span class="cstat-no" title="statement not covered" >          a2: "في حساب ادخار منفصل تماماً أو صندوق أسواق نقد مرن يتميز بالسيولة السريعة والمعزل عن تقلبات السوق.",</span>
+<span class="cstat-no" title="statement not covered" >          a3: "في أسهم شركات كبرى توزع أرباحاً للاستفادة من نموها المتوقع لحين حدوث طارئ.",</span>
+<span class="cstat-no" title="statement not covered" >          feedback: {</span>
+<span class="cstat-no" title="statement not covered" >            general: "المعيار الأساسي لصندوق الطوارئ هو الأمان المطلق والسيولة الفورية عند الحاجة، وليس تحقيق عوائد استثمارية عالية."</span>
+<span class="cstat-no" title="statement not covered" >          }</span>
+<span class="cstat-no" title="statement not covered" >        },</span>
+<span class="cstat-no" title="statement not covered" >        q10: {</span>
+<span class="cstat-no" title="statement not covered" >          text: "اضطررت للسحب من صندوق الطوارئ لتغطية مصاريف علاجية طارئة، مما خفض رصيد الصندوق إلى نصف حجمه المستهدف. ما هي خطوتك التالية الفورية؟",</span>
+<span class="cstat-no" title="statement not covered" >          a1: "الاستمرار في خطة الاستثمار الشهرية كالمعتاد وترك الصندوق ليعوض نفسه لاحقاً من الفوائض العشوائية.",</span>
+<span class="cstat-no" title="statement not covered" >          a2: "إيقاف أو تقليص مخصصات الاستثمار مؤقتاً وتوجيه كافة الفوائض لإعادة بناء صندوق الطوارئ حتى يصل لهدفه الآمن.",</span>
+<span class="cstat-no" title="statement not covered" >          a3: "اقتراض المال فوراً لإعادة ملء الصندوق مع ترك المحفظة الاستثمارية دون مساس.",</span>
+<span class="cstat-no" title="statement not covered" >          feedback: {</span>
+<span class="cstat-no" title="statement not covered" >            general: "بكل تأكيد. إعادة بناء درع الأمان وحماية ظهرك المالي (الصندوق) تأخذ الأولوية المطلقة دائماً قبل ضخ أموال جديدة في أسواق الاستثمار."</span>
+<span class="cstat-no" title="statement not covered" >          }</span>
+<span class="cstat-no" title="statement not covered" >        },</span>
+<span class="cstat-no" title="statement not covered" >        q11: {</span>
+<span class="cstat-no" title="statement not covered" >          text: "يقوم المستثمر الذكي بتغيير نسب توزيع الأصول الاستراتيجية في محفظته (أسهم، صكوك، نقد) بشكل أسبوعي أو يومي تماشياً مع توصيات وسائل التواصل الاجتماعي.",</span>
+<span class="cstat-no" title="statement not covered" >          a1: "صح",</span>
+<span class="cstat-no" title="statement not covered" >          a2: "خطأ",</span>
+<span class="cstat-no" title="statement not covered" >          feedback: {</span>
+<span class="cstat-no" title="statement not covered" >            correct: "صحيح! إعادة توازن المحفظة (Rebalancing) تتم وفق جدول دوري منضبط (ربع سنوي أو سنوي) بناءً على مستهدفاتك الشخصية، وليس بناءً على الضوضاء اليومية للسوق.",</span>
+<span class="cstat-no" title="statement not covered" >            incorrect: "إجابة خاطئة. إعادة توازن المحفظة (Rebalancing) تتم وفق جدول دوري منضبط (ربع سنوي أو سنوي) بناءً على مستهدفاتك الشخصية، وليس بناءً على الضوضاء اليومية للسوق."</span>
+<span class="cstat-no" title="statement not covered" >          }</span>
+<span class="cstat-no" title="statement not covered" >        },</span>
+<span class="cstat-no" title="statement not covered" >        q12: {</span>
+<span class="cstat-no" title="statement not covered" >          text: "مستثمر في الأربعينيات من عمره يرغب في هندسة محفظة تقاعد مرنة ومستدامة. أي من الخيارات التالية يمثل التوزيع الأكثر توازناً وانضباطاً وفقاً للخريطة؟",</span>
+<span class="cstat-no" title="statement not covered" >          a1: "100% في الأدوات النقدية والودائع الثابتة لحماية رأس المال بالكامل وتجنب تقلبات الأسهم تماماً.",</span>
+<span class="cstat-no" title="statement not covered" >          a2: "محفظة متنوعة تدمج بين الأسهم القيادية النامية (لتحقيق نمو يحمي من التضخم) وأدوات الدخل الثابت كالصكوك والعقارات المدرة للدخل (لتحقيق الاستقرار والتدفق النقدي المتوازن).",</span>
+<span class="cstat-no" title="statement not covered" >          a3: "100% في الأصول الرقمية والقنوات عالية المضاربة للحاق سريعاً بالسنوات الفائتة.",</span>
+<span class="cstat-no" title="statement not covered" >          feedback: {</span>
+<span class="cstat-no" title="statement not covered" >            general: "التوازن المدروس بين محركات النمو (الأسهم) ودروع الحماية (أدوات الدخل الثابت) هو السر وراء بقاء الثروة واستدامتها عبر المراحل العمرية المختلفة."</span>
+<span class="cstat-no" title="statement not covered" >          }</span>
+<span class="cstat-no" title="statement not covered" >        },</span>
+<span class="cstat-no" title="statement not covered" >        q13: {</span>
+<span class="cstat-no" title="statement not covered" >          text: "ماذا يعني مفهوم 'توزيع الأصول' (Asset Allocation) من الناحية العملية عند بناء محفظتك الاستثمارية؟",</span>
+<span class="cstat-no" title="statement not covered" >          a1: "شراء 10 أسهم مختلفة لشركات متعددة ولكنها تعمل جميعاً في قطاع التكنولوجيا والنظام الذكي.",</span>
+<span class="cstat-no" title="statement not covered" >          a2: "توزيع رأس المال على فئات أصول مختلفة لا تتحرك تاريخياً في نفس الاتجاه في ذات الوقت (مثل: الأسهم النامية، العقارات المدرة للريع، المعادن الثمينة، النقد/الصكوك).",</span>
+<span class="cstat-no" title="statement not covered" >          a3: "فتح حسابات استثمارية في 3 بنوك مختلفة وشراء نفس الأسهم القيادية بالضبط في كل منها.",</span>
+<span class="cstat-no" title="statement not covered" >          feedback: {</span>
+<span class="cstat-no" title="statement not covered" >            general: "أحسنتم! التنويع الحقيقي يحدث بين فئات أصول مختلفة تماماً لتقليل أثر وحدة هبوط قطاع أو أصل معين على إجمالي صافي ثروتك."</span>
+<span class="cstat-no" title="statement not covered" >          }</span>
+<span class="cstat-no" title="statement not covered" >        },</span>
+<span class="cstat-no" title="statement not covered" >        q14: {</span>
+<span class="cstat-no" title="statement not covered" >          text: "تعرض السوق لهبوط مفاجئ بنسبة 15%، وبدأت وسائل الإعلام بنشر تقارير مرعبة عن انهيار قادم. انخفضت القيمة الدفترية لمحفظتك الاستثمارية طويلة المدى. ما هو السلوك المستدام هنا؟",</span>
+<span class="cstat-no" title="statement not covered" >          a1: "البيع فوراً وتسييل المحفظة بالكامل لوقف الخسارة، ثم الانتظار في الخارج لحين استقرار الأوضاع.",</span>
+<span class="cstat-no" title="statement not covered" >          a2: "الالتزام التام بالخطة والاستمرار في المخصصات الشهرية التلقائية (DCA) لشراء أصول قوية بأسعار أرخص.",</span>
+<span class="cstat-no" title="statement not covered" >          a3: "إيقاف الاستثمار مؤقتاً ومراقبة شاشات الأسعار يومياً بقلق وترقب لحين تعافي السوق بالكامل.",</span>
+<span class="cstat-no" title="statement not covered" >          feedback: {</span>
+<span class="cstat-no" title="statement not covered" >            general: "المستثمر المستدام يرى في هبوط الأسواق مواسم خصومات وفرصاً شراء لتجميع أصول قوية بتكلفة أقل، شريطة أن يكون أفقك الاستثماري طويلاً."</span>
+<span class="cstat-no" title="statement not covered" >          }</span>
+<span class="cstat-no" title="statement not covered" >        },</span>
+<span class="cstat-no" title="statement not covered" >        q15: {</span>
+<span class="cstat-no" title="statement not covered" >          text: "ما هي الميزة الأساسية والحاسمة للاستثمار في أصول تدر عوائد نقدية (مثل أسهم التوزيعات أو عوائد العقارات) مقارنة بالأصول التي تعتمد فقط على ارتفاع السعر السوقي؟",</span>
+<span class="cstat-no" title="statement not covered" >          a1: "الأصول المدرة للعوائد لا يمكن أن تنخفض قيمتها الدفترية أو السوقية أبداً.",</span>
+<span class="cstat-no" title="statement not covered" >          a2: "التدفق النقدي المستمر يمنحك سيولة متجددة لإعادة الاستثمار تلقائياً دون الحاجة لبيع أصولك، ويؤمن مصاريفك أثناء الأزمات.",</span>
+<span class="cstat-no" title="statement not covered" >          a3: "الأصول المدرة للريع تكون دائماً أسرع بكثير في مضاعفة رأس المال مقارنة بأسهم النمو البحتة.",</span>
+<span class="cstat-no" title="statement not covered" >          feedback: {</span>
+<span class="cstat-no" title="statement not covered" >            general: "التدفق النقدي (Cash Flow) هو شريان الحياة الحقيقي للحرية المالية؛ فهو يسمح للثروة بأن تغذي نفسها وتنمو ذاتياً دون تسييل أصولك الجوهرية."</span>
+<span class="cstat-no" title="statement not covered" >          }</span>
+<span class="cstat-no" title="statement not covered" >        },</span>
+<span class="cstat-no" title="statement not covered" >        q16: {</span>
+<span class="cstat-no" title="statement not covered" >          text: "تُوصف الفوائد/العوائد المركبة بالنمو التراكمي وتعتبر أقوى محرك لبناء الثروة مع الزمن. كيف تفعلها بأعلى كفاءة عملية في خطتك المالية؟",</span>
+<span class="cstat-no" title="statement not covered" >          a1: "سحب الأرباح السنوية والتوزيعات النقدية فوراً وإنفاقها للاستمتاع بثمار استثمارك الحالي.",</span>
+<span class="cstat-no" title="statement not covered" >          a2: "إعادة استثمار الأرباح والتوزيعات بشكل تلقائي ودوري لشراء أصول جديدة، مما يسمح للأرباح بتوليد أرباح متراكمة أخرى.",</span>
+<span class="cstat-no" title="statement not covered" >          a3: "اختيار قنوات استثمارية تضمن فقط عوائد ثابتة بسيطة غير مركبة لتجنب تقلبات رأس المال.",</span>
+<span class="cstat-no" title="statement not covered" >          feedback: {</span>
+<span class="cstat-no" title="statement not covered" >            general: "بالتأكيد! إعادة استثمار العوائد هي الوقود الأساسي الذي يجعل ثروتك تتضاعف بشكل هندسي وأسي مع مرور الوقت دون مجهود أو تكلفة إضافية منك."</span>
+<span class="cstat-no" title="statement not covered" >          }</span>
+<span class="cstat-no" title="statement not covered" >        },</span>
+<span class="cstat-no" title="statement not covered" >        q17: {</span>
+<span class="cstat-no" title="statement not covered" >          text: "حققت محفظتك الاستثمارية أرباحاً استثنائية وممتازة هذا العام تجاوزت أهدافك الموضوعة بنسبة 40%. كيف تترجم وتدير هذا النجاح بناءً على ثقافة 'الثروة المستدامة'؟",</span>
+<span class="cstat-no" title="statement not covered" >          a1: "سحب الأرباح الاستثنائية كاملة فوراً لرفع مستوى معيشتك اليومية بشكل دائم وشراء سلع فاخرة تواكب نجاحك.",</span>
+<span class="cstat-no" title="statement not covered" >          a2: "ترك الأرباح ليعاد استثمارها تلقائياً لتسريع نمو المحفظة، مع إمكانية تخصيص جزء بسيط منضبط جداً (مثل 10%) كمكافأة ذاتية مقننة.",</span>
+<span class="cstat-no" title="statement not covered" >          a3: "تسييل كامل المحفظة فوراً والخروج من الأسواق تماماً خوفاً وهلعاً من موجة الخسائر القادمة.",</span>
+<span class="cstat-no" title="statement not covered" >          feedback: {</span>
+<span class="cstat-no" title="statement not covered" >            general: "الانضباط المالي يعني عدم السماح للمكاسب الموسمية المؤقتة بأن تقودك إلى تضخيم نمط حياتك (Lifestyle Inflation) بشكل عشوائي يهدد أمانك واستدامتك على المدى الطويل."</span>
+<span class="cstat-no" title="statement not covered" >          }</span>
+<span class="cstat-no" title="statement not covered" >        },</span>
+<span class="cstat-no" title="statement not covered" >        q18: {</span>
+<span class="cstat-no" title="statement not covered" >          text: "متى ينبغي على الفرد البدء فعلياً وعملياً في التخطيط وهندسة 'خريطة ثروته المستدامة' لما بعد التقاعد والحرية المالية؟",</span>
+<span class="cstat-no" title="statement not covered" >          a1: "قبل 5 سنوات فقط من التقاعد الفعلي عندما تتضح الحقوق التأمينية والمكافآت القانونية.",</span>
+<span class="cstat-no" title="statement not covered" >          a2: "فور استلام أول راتب أو دخل مستقل في مسيرتك المهنية لتعظيم عامل الوقت.",</span>
+<span class="cstat-no" title="statement not covered" >          a3: "بعد تجاوز سن الخمسين وتخفيف الالتزامات الأسرية الثقيلة ومصاريف الأبناء.",</span>
+<span class="cstat-no" title="statement not covered" >          feedback: {</span>
+<span class="cstat-no" title="statement not covered" >            general: "كلما بدأت مبكراً، كلما قلت المبالغ الشهرية التي تحتاج لاستقطاعها بشكل كبير جداً لتحقيق أهداف مالية ضخمة، بفضل أثر عامل الزمن التراكمي على الاستثمار الذكي."</span>
+<span class="cstat-no" title="statement not covered" >          }</span>
+<span class="cstat-no" title="statement not covered" >        },</span>
+<span class="cstat-no" title="statement not covered" >        q19: {</span>
+<span class="cstat-no" title="statement not covered" >          text: "بناءً على ما تم طرحه في ركائز الدورة والكتاب، ما هو التعريف الدقيق والعلمي المستدام للوصول إلى 'الحرية المالية'؟",</span>
+<span class="cstat-no" title="statement not covered" >          a1: "امتلاك مليون دينار كسيولة نقدية جافة وساكنة في حساب جاري بالبنك دون التزامات.",</span>
+<span class="cstat-no" title="statement not covered" >          a2: "أن تغطي عوائد استثماراتك وتدفقاتك النقدية المتكررة كامل مصاريف نمط حياتك وتزيد عنها دون الحاجة الفعلية للعمل من أجل راتب وظيفي.",</span>
+<span class="cstat-no" title="statement not covered" >          a3: "تسييل كافة الأصول الرأسمالية والاعتماد الكلي على المعاش التقاعدي الحكومي البسيط.",</span>
+<span class="cstat-no" title="statement not covered" >          feedback: {</span>
+<span class="cstat-no" title="statement not covered" >            general: "الحرية المالية لا تُقاس أبداً بحجم النقد الساكن، بل باستدامة ونمو التدفق النقدي (Cash Flow) الذي يحررك بالكامل من مقايضة وقتك بالمال."</span>
+<span class="cstat-no" title="statement not covered" >          }</span>
+<span class="cstat-no" title="statement not covered" >        },</span>
+<span class="cstat-no" title="statement not covered" >        q20: {</span>
+<span class="cstat-no" title="statement not covered" >          text: "ما هو العامل الحاسم والركيزة الأهم لضمان النجاح المستمر لخريطة ثروتك الشخصية وتحقيق أهدافها الصعبة على مدى سنوات طويلة؟",</span>
+<span class="cstat-no" title="statement not covered" >          a1: "دقة التنبؤ بحركة البورصة اليومية والجري المستمر خلف الصرعات والموجات الاستثمارية المؤقتة.",</span>
+<span class="cstat-no" title="statement not covered" >          a2: "الانضباط السلوكي المالي، والثبات الانفعالي أثناء الأزمات، والالتزام بآلية ادخار واستثمار دورية ومنهجية مهما كانت الظروف.",</span>
+<span class="cstat-no" title="statement not covered" >          a3: "تغيير الاستراتيجية الاستثمارية بشكل متكرر وتجربة أدوات مالية جديدة ومنصات مختلفة كل شهر.",</span>
+<span class="cstat-no" title="statement not covered" >          feedback: {</span>
+<span class="cstat-no" title="statement not covered" >            general: "الذكاء السلوكي والانضباط النفسي يتفوقان بمراحل على المعرفة الاستثمارية الأكاديمية. إن الاستمرارية والالتزام طويل المدى بالخطة هما ما يصنعان الفارق الحقيقي في بناء الثروة في نهاية المطاف."</span>
+<span class="cstat-no" title="statement not covered" >          }</span>
+<span class="cstat-no" title="statement not covered" >        }</span>
+<span class="cstat-no" title="statement not covered" >      },</span>
+<span class="cstat-no" title="statement not covered" >      personas: {</span>
+<span class="cstat-no" title="statement not covered" >        beginner: {</span>
+<span class="cstat-no" title="statement not covered" >          title: "منطقة الخطر المالي (العقلية العاطفية) ⚠",</span>
+<span class="cstat-no" title="statement not covered" >          desc: "تشير إجاباتك بوضوح إلى فجوات خطيرة في إدارة التدفقات النقدية وحماية الأصول ضد طوارئ الحياة اليومية. الاستمرار في هذا النمط السلوكي يهدد استقرارك وأمان عائلتك. كتاب \"خريطة الثروة المستدامة\" هو طوق النجاة لك الآن لإعادة ترتيب أوراقك وتأمين مستقبلك؛ ننصحك بشدة بالتطبيق الفوري والالتزام دون تأخير."</span>
+<span class="cstat-no" title="statement not covered" >        },</span>
+<span class="cstat-no" title="statement not covered" >        builder: {</span>
+<span class="cstat-no" title="statement not covered" >          title: "المخطط المالي المتزن ⚖",</span>
+<span class="cstat-no" title="statement not covered" >          desc: "أنت على الطريق الصحيح وتمتلك أساسيات مالية قوية، لكن بعض القرارات السلوكية أو التحليلية في محفظتك تتطلب التزاماً وانضباطاً أكبر. نوصي بمراجعة الفصول المخصصة لمعالجة نقاط ضعفك في كتاب \"خريطة الثروة المستدامة\" لتحصين أصولك."</span>
+<span class="cstat-no" title="statement not covered" >        },</span>
+<span class="cstat-no" title="statement not covered" >        master: {</span>
+<span class="cstat-no" title="statement not covered" >          title: "خبير الثروة المستدامة ⏳",</span>
+<span class="cstat-no" title="statement not covered" >          desc: "رائع جداً! أنت تستوعب التفكير المالي المستدام بعمق مهني عالٍ. تمتلك عقلية منضبطة قادرة على هندسة المخاطر واقتناص الفرص باستقرار هيكلي. أنت مستعد تماماً لتطبيق الخريطة بصرامة وقيادة مستقبلك المالي بنجاح."</span>
+<span class="cstat-no" title="statement not covered" >        }</span>
+<span class="cstat-no" title="statement not covered" >      }</span>
+<span class="cstat-no" title="statement not covered" >    }</span>
+<span class="cstat-no" title="statement not covered" >  },</span>
+<span class="cstat-no" title="statement not covered" >  en: {</span>
+<span class="cstat-no" title="statement not covered" >    sidebarTitle: 'Financial Empire',</span>
+<span class="cstat-no" title="statement not covered" >    navMode: 'Browsing as',</span>
+<span class="cstat-no" title="statement not covered" >    btnDashboard: 'Dashboard',</span>
+<span class="cstat-no" title="statement not covered" >    btnSettings: 'Settings &amp; Help',</span>
+<span class="cstat-no" title="statement not covered" >    btnSwitchLang: 'العربية',</span>
+<span class="cstat-no" title="statement not covered" >    welcomeMsg: 'Welcome',</span>
+<span class="cstat-no" title="statement not covered" >    financeNav: 'Financial Exercises',</span>
+<span class="cstat-no" title="statement not covered" >    bonusNav: 'Bonus Tools',</span>
+<span class="cstat-no" title="statement not covered" >    exTitles: {</span>
+<span class="cstat-no" title="statement not covered" >      dash: 'Financial Dashboard',</span>
+<span class="cstat-no" title="statement not covered" >      settings: 'Profile Settings',</span>
+<span class="cstat-no" title="statement not covered" >      tutorial: 'Tutorial &amp; Guide',</span>
+<span class="cstat-no" title="statement not covered" >      e1: 'Make Money &amp; Invest Hub',</span>
+<span class="cstat-no" title="statement not covered" >      e2: 'Income Statement',</span>
+<span class="cstat-no" title="statement not covered" >      e3: 'Core Expenses',</span>
+<span class="cstat-no" title="statement not covered" >      e4: 'Budget Summary',</span>
+<span class="cstat-no" title="statement not covered" >      e5: 'Financial Health Metrics',</span>
+<span class="cstat-no" title="statement not covered" >      e6: 'Financial Advisor Meeting',</span>
+<span class="cstat-no" title="statement not covered" >      e7: 'Smart Habits Vault',</span>
+<span class="cstat-no" title="statement not covered" >      e8: 'Balance Sheet &amp; Protect',</span>
+<span class="cstat-no" title="statement not covered" >      e9: 'Net Worth Analytics (Merged)',</span>
+<span class="cstat-no" title="statement not covered" >      e10: 'Retirement Future (Merged)',</span>
+<span class="cstat-no" title="statement not covered" >      e11: 'Education Fund',</span>
+<span class="cstat-no" title="statement not covered" >      e12: 'Taxes &amp; Dreams Fund',</span>
+<span class="cstat-no" title="statement not covered" >      e13: 'Document Vault',</span>
+<span class="cstat-no" title="statement not covered" >      e14: 'Annual Budget Tracker',</span>
+<span class="cstat-no" title="statement not covered" >      e15: 'Bank Comparison',</span>
+<span class="cstat-no" title="statement not covered" >      e16: 'Protection Audit',</span>
+<span class="cstat-no" title="statement not covered" >      e17: 'Fee Graveyard (Merged)',</span>
+<span class="cstat-no" title="statement not covered" >      e18: 'Portfolio Journal',</span>
+<span class="cstat-no" title="statement not covered" >      e19: 'Stock Valuations',</span>
+<span class="cstat-no" title="statement not covered" >      e20: 'Bonds Discovery',</span>
+<span class="cstat-no" title="statement not covered" >      e21: 'Commodities Discovery',</span>
+<span class="cstat-no" title="statement not covered" >      e22: 'Mortgage Calculator (Merged)',</span>
+<span class="cstat-no" title="statement not covered" >      e23: 'REITs Discovery',</span>
+<span class="cstat-no" title="statement not covered" >      e24: 'Diversification Radar',</span>
+<span class="cstat-no" title="statement not covered" >      e25: 'Make Money Checklist',</span>
+<span class="cstat-no" title="statement not covered" >      bonus1: 'Tax Mileage Tracker',</span>
+<span class="cstat-no" title="statement not covered" >      bonus2: 'Global Ticker Suffix Guide'</span>
+<span class="cstat-no" title="statement not covered" >    },</span>
+<span class="cstat-no" title="statement not covered" >    selfAssessment: {</span>
+<span class="cstat-no" title="statement not covered" >      title: "Financial Self-Assessment",</span>
+<span class="cstat-no" title="statement not covered" >      subtitle: "Evaluate your financial literacy and discover your saving, spending, and investment persona",</span>
+<span class="cstat-no" title="statement not covered" >      startBtn: "Start Assessment Now",</span>
+<span class="cstat-no" title="statement not covered" >      retakeBtn: "Retake Exam",</span>
+<span class="cstat-no" title="statement not covered" >      nextBtn: "Next Question",</span>
+<span class="cstat-no" title="statement not covered" >      prevBtn: "Previous",</span>
+<span class="cstat-no" title="statement not covered" >      submitBtn: "Submit &amp; View Financial Analysis",</span>
+<span class="cstat-no" title="statement not covered" >      scoreLabel: "Your Overall Score",</span>
+<span class="cstat-no" title="statement not covered" >      diagnosticsTitle: "Your Financial Persona &amp; Diagnostic",</span>
+<span class="cstat-no" title="statement not covered" >      recommendationsTitle: "Personalized Smart Recommendations",</span>
+<span class="cstat-no" title="statement not covered" >      progressLabel: "Question {current} of {total}",</span>
+<span class="cstat-no" title="statement not covered" >      categoryScore: "Your score in {category}",</span>
+<span class="cstat-no" title="statement not covered" >      timerLabel: "Elapsed Time",</span>
+<span class="cstat-no" title="statement not covered" >      submitQuestionBtn: "Confirm Answer",</span>
+<span class="cstat-no" title="statement not covered" >      pauseBtn: "Pause",</span>
+<span class="cstat-no" title="statement not covered" >      resumeBtn: "Resume Assessment",</span>
+<span class="cstat-no" title="statement not covered" >      endEarlyBtn: "End Assessment",</span>
+<span class="cstat-no" title="statement not covered" >      pauseTitle: "Assessment Paused",</span>
+<span class="cstat-no" title="statement not covered" >      pauseDesc: "The assessment timer has been paused to protect your focus. You can resume at any time.",</span>
+<span class="cstat-no" title="statement not covered" >      confirmEndTitle: "Are you sure you want to end the assessment?",</span>
+<span class="cstat-no" title="statement not covered" >      confirmEndDesc: "Your final score will be calculated based on the answered questions only. Unanswered questions will receive 0 points.",</span>
+<span class="cstat-no" title="statement not covered" >      confirmEndBtn: "Yes, End &amp; View Results",</span>
+<span class="cstat-no" title="statement not covered" >      cancelBtn: "Cancel &amp; Continue",</span>
+<span class="cstat-no" title="statement not covered" >      categories: {</span>
+<span class="cstat-no" title="statement not covered" >        budgeting: "Financial Mindset &amp; Cash Flow Management",</span>
+<span class="cstat-no" title="statement not covered" >        protection: "Emergency Fund &amp; Risk Management",</span>
+<span class="cstat-no" title="statement not covered" >        investing: "Investment Strategies &amp; Asset Allocation",</span>
+<span class="cstat-no" title="statement not covered" >        future: "Sustainability &amp; Long-Term Action Plans"</span>
+<span class="cstat-no" title="statement not covered" >      },</span>
+<span class="cstat-no" title="statement not covered" >      questions: {</span>
+<span class="cstat-no" title="statement not covered" >        q1: {</span>
+<span class="cstat-no" title="statement not covered" >          text: "Sustainable financial behavior begins with consumption first, followed by saving and investing whatever income is left at the end of the month.",</span>
+<span class="cstat-no" title="statement not covered" >          a1: "True",</span>
+<span class="cstat-no" title="statement not covered" >          a2: "False",</span>
+<span class="cstat-no" title="statement not covered" >          feedback: {</span>
+<span class="cstat-no" title="statement not covered" >            correct: "Correct! According to the Map, the correct strategy is automated, systematic saving and investing the moment income is received, and then designing your lifestyle around the remaining balance.",</span>
+<span class="cstat-no" title="statement not covered" >            incorrect: "Incorrect. According to the Map, the correct strategy is automated, systematic saving and investing the moment income is received, and then designing your lifestyle around the remaining balance."</span>
+<span class="cstat-no" title="statement not covered" >          }</span>
+<span class="cstat-no" title="statement not covered" >        },</span>
+<span class="cstat-no" title="statement not covered" >        q2: {</span>
+<span class="cstat-no" title="statement not covered" >          text: "You received an unexpected annual bonus equivalent to 3 months' salary. You have an outstanding consumer debt with 4 months left until payoff, and your current emergency fund only covers 2 months of expenses. What is the most financially sound action based on the Map?",</span>
+<span class="cstat-no" title="statement not covered" >          a1: "Spending the entire bonus on travel and self-reward, since it is an extraordinary income outside your basic salary.",</span>
+<span class="cstat-no" title="statement not covered" >          a2: "Allocating a portion to immediately pay off the consumer debt, and injecting the remaining amount into your emergency fund to fortify it.",</span>
+<span class="cstat-no" title="statement not covered" >          a3: "Investing the entire amount immediately into a high-growth stock market to capture a quick profit opportunity.",</span>
+<span class="cstat-no" title="statement not covered" >          feedback: {</span>
+<span class="cstat-no" title="statement not covered" >            correct: "Excellent! Eliminating consumer debt and building your emergency fund are the absolute foundation and security rules before embarking on active investing.",</span>
+<span class="cstat-no" title="statement not covered" >            incorrect: "Warning: Rushing into luxury consumption or high-risk investing before securing your cash foundation threatens your long-term financial sustainability."</span>
+<span class="cstat-no" title="statement not covered" >          }</span>
+<span class="cstat-no" title="statement not covered" >        },</span>
+<span class="cstat-no" title="statement not covered" >        q3: {</span>
+<span class="cstat-no" title="statement not covered" >          text: "If your net income is 2,000 Dinars, and tracking your expenses reveals that your fixed obligations and lifestyle choices consume 1,800 Dinars monthly. What is the accurate diagnosis of your financial status based on sustainability ratios?",</span>
+<span class="cstat-no" title="statement not covered" >          a1: "My status is excellent as long as I do not borrow and my expenses are under control.",</span>
+<span class="cstat-no" title="statement not covered" >          a2: "My status is in the critical danger zone because my free surplus (10%) is below the minimum sustainability benchmark (20%).",</span>
+<span class="cstat-no" title="statement not covered" >          a3: "My status is perfectly acceptable, and I don't need to adjust any current spending categories.",</span>
+<span class="cstat-no" title="statement not covered" >          feedback: {</span>
+<span class="cstat-no" title="statement not covered" >            general: "Always remember: The free cash surplus directed toward wealth building must not be less than 20% of net income. Tightening non-essential expenses here has become an absolute necessity to activate your growth engine."</span>
+<span class="cstat-no" title="statement not covered" >          }</span>
+<span class="cstat-no" title="statement not covered" >        },</span>
+<span class="cstat-no" title="statement not covered" >        q4: {</span>
+<span class="cstat-no" title="statement not covered" >          text: "What is the fundamental and practical difference between an 'Asset' and a 'Liability' when building sustainable wealth?",</span>
+<span class="cstat-no" title="statement not covered" >          a1: "An asset is anything with emotional value, and a liability is what we are forced to pay to government entities.",</span>
+<span class="cstat-no" title="statement not covered" >          a2: "An asset puts money into your pocket (generates cash flow or capital appreciation), while a liability takes money out of your pocket (ongoing expenses and maintenance).",</span>
+<span class="cstat-no" title="statement not covered" >          a3: "A luxury personal car is always considered an investment asset because it is highly expensive at the time of purchase.",</span>
+<span class="cstat-no" title="statement not covered" >          feedback: {</span>
+<span class="cstat-no" title="statement not covered" >            general: "Perfectly correct. Sustainable wealth grows proportionally by increasing real income-generating assets and minimizing consumer liabilities that swallow your liquidity."</span>
+<span class="cstat-no" title="statement not covered" >          }</span>
+<span class="cstat-no" title="statement not covered" >        },</span>
+<span class="cstat-no" title="statement not covered" >        q5: {</span>
+<span class="cstat-no" title="statement not covered" >          text: "You decided to increase your income and were offered a side project requiring 30% of your time after hours, but it yields a volatile, fluctuating return. How should you manage the income from this project?",</span>
+<span class="cstat-no" title="statement not covered" >          a1: "Merge it immediately with your primary salary to upgrade your lifestyle and buy new luxury items.",</span>
+<span class="cstat-no" title="statement not covered" >          a2: "Separate it completely and direct 100% of it toward compounding investment channels to accelerate reaching your financial freedom inflection point.",</span>
+<span class="cstat-no" title="statement not covered" >          a3: "Decline the project because its income is unstable and cannot be relied upon as a steady salary.",</span>
+<span class="cstat-no" title="statement not covered" >          feedback: {</span>
+<span class="cstat-no" title="statement not covered" >            general: "Wonderful! Separating extra income and channeling it strictly into investing accelerates the power of compounding interest dramatically without inflating your basic living costs."</span>
+<span class="cstat-no" title="statement not covered" >          }</span>
+<span class="cstat-no" title="statement not covered" >        },</span>
+<span class="cstat-no" title="statement not covered" >        q6: {</span>
+<span class="cstat-no" title="statement not covered" >          text: "You faced a major, unexpected breakdown in your primary car requiring immediate liquidity. At the same time, the stock market is experiencing a sharp 20% decline. Your cash emergency fund is fully funded. Where do you secure the cost from?",</span>
+<span class="cstat-no" title="statement not covered" >          a1: "Liquidating a portion of your stocks to cover the cost to avoid touching the cash liquidity in your account.",</span>
+<span class="cstat-no" title="statement not covered" >          a2: "Using a credit card and installment plans so that your cash and portfolio remain unchanged.",</span>
+<span class="cstat-no" title="statement not covered" >          a3: "Withdrawing directly from the cash emergency fund designated precisely for these circumstances, leaving your investment portfolio to grow and recover.",</span>
+<span class="cstat-no" title="statement not covered" >          feedback: {</span>
+<span class="cstat-no" title="statement not covered" >            general: "This is the ultimate purpose and wisdom behind an emergency fund: protecting your investment assets from forced liquidation and selling at a loss during market downturns."</span>
+<span class="cstat-no" title="statement not covered" >          }</span>
+<span class="cstat-no" title="statement not covered" >        },</span>
+<span class="cstat-no" title="statement not covered" >        q7: {</span>
+<span class="cstat-no" title="statement not covered" >          text: "An employee works in a private sector characterized by high volatility and low job security. What is the most secure and sustainable size for their emergency fund?",</span>
+<span class="cstat-no" title="statement not covered" >          a1: "1 month of living expenses is sufficient.",</span>
+<span class="cstat-no" title="statement not covered" >          a2: "3 to 6 months of living expenses.",</span>
+<span class="cstat-no" title="statement not covered" >          a3: "6 to 9 months of living expenses due to the nature of the surrounding career risks.",</span>
+<span class="cstat-no" title="statement not covered" >          feedback: {</span>
+<span class="cstat-no" title="statement not covered" >            general: "Very true. The size of an emergency fund is directly proportional to the risks surrounding your primary income source to secure both your psychological and financial stability."</span>
+<span class="cstat-no" title="statement not covered" >          }</span>
+<span class="cstat-no" title="statement not covered" >        },</span>
+<span class="cstat-no" title="statement not covered" >        q8: {</span>
+<span class="cstat-no" title="statement not covered" >          text: "Investing heavily in high-risk assets (such as stocks or long-term real estate) can be initiated even if you do not have an emergency fund, as long as the market opportunity is highly lucrative.",</span>
+<span class="cstat-no" title="statement not covered" >          a1: "True",</span>
+<span class="cstat-no" title="statement not covered" >          a2: "False",</span>
+<span class="cstat-no" title="statement not covered" >          feedback: {</span>
+<span class="cstat-no" title="statement not covered" >            correct: "Correct! Entering the investment arena without a safety net (emergency fund) turns investing into a dangerous gamble; any passing crisis will force you to sell your assets at a loss to secure cash.",</span>
+<span class="cstat-no" title="statement not covered" >            incorrect: "Warning: Entering the investment arena without a safety net (emergency fund) turns investing into a dangerous gamble; any passing crisis will force you to sell your assets at a loss to secure cash."</span>
+<span class="cstat-no" title="statement not covered" >          }</span>
+<span class="cstat-no" title="statement not covered" >        },</span>
+<span class="cstat-no" title="statement not covered" >        q9: {</span>
+<span class="cstat-no" title="statement not covered" >          text: "Where is the correct and ideal financial or banking channel to keep your 'Emergency Fund' money?",</span>
+<span class="cstat-no" title="statement not covered" >          a1: "In a checking account easily accessible via a daily debit card, or as physical cash stored at home.",</span>
+<span class="cstat-no" title="statement not covered" >          a2: "In a completely separate savings account or flexible money-market fund that features rapid liquidity and is insulated from market volatility.",</span>
+<span class="cstat-no" title="statement not covered" >          a3: "In blue-chip dividend-paying stocks to benefit from expected growth until an emergency occurs.",</span>
+<span class="cstat-no" title="statement not covered" >          feedback: {</span>
+<span class="cstat-no" title="statement not covered" >            general: "The primary criteria for an emergency fund is absolute safety and instant liquidity when needed, not achieving high investment returns."</span>
+<span class="cstat-no" title="statement not covered" >          }</span>
+<span class="cstat-no" title="statement not covered" >        },</span>
+<span class="cstat-no" title="statement not covered" >        q10: {</span>
+<span class="cstat-no" title="statement not covered" >          text: "You were forced to withdraw from your emergency fund to cover unexpected medical expenses, reducing the balance to half of its targeted size. What is your immediate next step?",</span>
+<span class="cstat-no" title="statement not covered" >          a1: "Continue with your monthly investment plan as usual and leave the fund to replenish itself later from random surpluses.",</span>
+<span class="cstat-no" title="statement not covered" >          a2: "Temporarily pause or scale back investment allocations and redirect all surpluses to refill the emergency fund until it reaches its secure target.",</span>
+<span class="cstat-no" title="statement not covered" >          a3: "Borrow money immediately to refill the fund while leaving the investment portfolio untouched.",</span>
+<span class="cstat-no" title="statement not covered" >          feedback: {</span>
+<span class="cstat-no" title="statement not covered" >            general: "Absolutely. Rebuilding your safety perimeter and protecting your back (the fund) always takes absolute priority over injecting new money into investment markets."</span>
+<span class="cstat-no" title="statement not covered" >          }</span>
+<span class="cstat-no" title="statement not covered" >        },</span>
+<span class="cstat-no" title="statement not covered" >        q11: {</span>
+<span class="cstat-no" title="statement not covered" >          text: "A smart investor changes their strategic asset allocation mix (stocks, bonds/sukuk, cash) on a weekly or daily basis based on tips and recommendations from social media platforms.",</span>
+<span class="cstat-no" title="statement not covered" >          a1: "True",</span>
+<span class="cstat-no" title="statement not covered" >          a2: "False",</span>
+<span class="cstat-no" title="statement not covered" >          feedback: {</span>
+<span class="cstat-no" title="statement not covered" >            correct: "Correct! Portfolio rebalancing is done according to a disciplined, periodic schedule (quarterly or annually) based on your personal targets, not in response to daily market noise.",</span>
+<span class="cstat-no" title="statement not covered" >            incorrect: "Wrong answer. Portfolio rebalancing is done according to a disciplined, periodic schedule (quarterly or annually) based on your personal targets, not in response to daily market noise."</span>
+<span class="cstat-no" title="statement not covered" >          }</span>
+<span class="cstat-no" title="statement not covered" >        },</span>
+<span class="cstat-no" title="statement not covered" >        q12: {</span>
+<span class="cstat-no" title="statement not covered" >          text: "An investor in their 40s wants to engineer a resilient, sustainable retirement portfolio. Which of the following options represents the most balanced and disciplined allocation according to the Map?",</span>
+<span class="cstat-no" title="statement not covered" >          a1: "100% in cash instruments and fixed deposits to fully protect capital and avoid stock volatility entirely.",</span>
+<span class="cstat-no" title="statement not covered" >          a2: "A diversified portfolio that blends blue-chip growth stocks (to achieve growth protecting against inflation) and fixed-income instruments like Sukuk and income-generating real estate (to achieve stability and balanced cash flow).",</span>
+<span class="cstat-no" title="statement not covered" >          a3: "100% in digital assets and hyper-speculative channels to rapidly catch up on missed years.",</span>
+<span class="cstat-no" title="statement not covered" >          feedback: {</span>
+<span class="cstat-no" title="statement not covered" >            general: "A deliberate balance between growth engines (stocks) and protective shields (fixed-income tools) is the secret behind preserving and sustaining wealth across different age stages."</span>
+<span class="cstat-no" title="statement not covered" >          }</span>
+<span class="cstat-no" title="statement not covered" >        },</span>
+<span class="cstat-no" title="statement not covered" >        q13: {</span>
+<span class="cstat-no" title="statement not covered" >          text: "What does the concept of 'Asset Allocation' practically mean when building your portfolio?",</span>
+<span class="cstat-no" title="statement not covered" >          a1: "Purchasing 10 different stocks across multiple companies, but all operating within the technology and Smart sector.",</span>
+<span class="cstat-no" title="statement not covered" >          a2: "Distributing capital across different asset classes that historically do not move in the same direction at the same time (e.g., growth stocks, yield-generating real estate, precious metals, cash/sukuk).",</span>
+<span class="cstat-no" title="statement not covered" >          a3: "Opening investment accounts in 3 different banks and purchasing the exact same blue-chip stocks in all of them.",</span>
+<span class="cstat-no" title="statement not covered" >          feedback: {</span>
+<span class="cstat-no" title="statement not covered" >            general: "Well done! True diversification occurs across entirely different asset classes to mitigate the impact and severity of a decline in any single sector or asset on your total net worth."</span>
+<span class="cstat-no" title="statement not covered" >          }</span>
+<span class="cstat-no" title="statement not covered" >        },</span>
+<span class="cstat-no" title="statement not covered" >        q14: {</span>
+<span class="cstat-no" title="statement not covered" >          text: "The market experienced a sudden 15% drop, and media outlets began publishing terrifying reports about an upcoming collapse. Your long-term investment portfolio's paper value declined. What is the sustainable behavior here?",</span>
+<span class="cstat-no" title="statement not covered" >          a1: "Selling immediately and liquidating the entire portfolio to stop the loss, then waiting outside until conditions stabilize.",</span>
+<span class="cstat-no" title="statement not covered" >          a2: "Staying fully committed to the plan and continuing your automated monthly allocations (Dollar-Cost Averaging) to buy strong assets at cheaper prices.",</span>
+<span class="cstat-no" title="statement not covered" >          a3: "Temporarily stopping investments and watching ticker screens daily with anxiety until the market fully recovers.",</span>
+<span class="cstat-no" title="statement not covered" >          feedback: {</span>
+<span class="cstat-no" title="statement not covered" >            general: "A sustainable investor views market downturns as discount seasons and buying opportunities to accumulate strong assets at lower costs, provided your investment horizon is long-term."</span>
+<span class="cstat-no" title="statement not covered" >          }</span>
+<span class="cstat-no" title="statement not covered" >        },</span>
+<span class="cstat-no" title="statement not covered" >        q15: {</span>
+<span class="cstat-no" title="statement not covered" >          text: "What is the primary and decisive advantage of investing in cash-yielding assets (like dividend-paying stocks or real estate yields) compared to assets that rely solely on market price appreciation?",</span>
+<span class="cstat-no" title="statement not covered" >          a1: "Cash-yielding assets can never decline in book or market value.",</span>
+<span class="cstat-no" title="statement not covered" >          a2: "Continuous cash flow provides you with renewed liquidity to automatically reinvest without needing to sell your assets, and secures your expenses during crises.",</span>
+<span class="cstat-no" title="statement not covered" >          a3: "Yield-generating assets are always much faster at doubling capital compared to pure growth stocks.",</span>
+<span class="cstat-no" title="statement not covered" >          feedback: {</span>
+<span class="cstat-no" title="statement not covered" >            general: "Cash Flow is the true lifeblood of financial freedom; it allows wealth to feed itself and grow organically without liquidating your core holding assets."</span>
+<span class="cstat-no" title="statement not covered" >          }</span>
+<span class="cstat-no" title="statement not covered" >        },</span>
+<span class="cstat-no" title="statement not covered" >        q16: {</span>
+<span class="cstat-no" title="statement not covered" >          text: "Compound interest/returns are described as the magical and most powerful engine for building wealth over time. How can you activate it with maximum practical efficiency in your financial plan?",</span>
+<span class="cstat-no" title="statement not covered" >          a1: "Withdrawing annual profits and cash dividends immediately and spending them to enjoy your current investment fruits.",</span>
+<span class="cstat-no" title="statement not covered" >          a2: "Automatically and periodically reinvesting profits and dividends to purchase new assets, allowing profits to breed further accumulated profits.",</span>
+<span class="cstat-no" title="statement not covered" >          a3: "Choosing investment channels that guarantee only simple, non-compounding fixed returns to avoid capital volatility.",</span>
+<span class="cstat-no" title="statement not covered" >          feedback: {</span>
+<span class="cstat-no" title="statement not covered" >            general: "Exactly! Reinvesting returns is the core fuel that causes your wealth to multiply geometrically and exponentially over time without extra effort or cost on your part."</span>
+<span class="cstat-no" title="statement not covered" >          }</span>
+<span class="cstat-no" title="statement not covered" >        },</span>
+<span class="cstat-no" title="statement not covered" >        q17: {</span>
+<span class="cstat-no" title="statement not covered" >          text: "Your investment portfolio achieved exceptional and excellent profits this year, exceeding your set targets by 40%. How do you translate and manage this success based on the culture of 'Sustainable Wealth'?",</span>
+<span class="cstat-no" title="statement not covered" >          a1: "Withdrawing the full exceptional profits immediately to permanently upgrade your daily standard of living and buy new luxury goods to match your success.",</span>
+<span class="cstat-no" title="statement not covered" >          a2: "Leaving the profits to be automatically reinvested to accelerate portfolio growth, with the option to allocate a very disciplined, minor portion (e.g., 10%) as a structured self-reward.",</span>
+<span class="cstat-no" title="statement not covered" >          a3: "Liquidating the entire portfolio immediately and exiting the markets entirely out of panic and fear of the next wave of losses.",</span>
+<span class="cstat-no" title="statement not covered" >          feedback: {</span>
+<span class="cstat-no" title="statement not covered" >            general: "Financial discipline means not allowing temporary, seasonal gains to lead you into Lifestyle Inflation in a random manner that threatens your long-term security and sustainability."</span>
+<span class="cstat-no" title="statement not covered" >          }</span>
+<span class="cstat-no" title="statement not covered" >        },</span>
+<span class="cstat-no" title="statement not covered" >        q18: {</span>
+<span class="cstat-no" title="statement not covered" >          text: "When should an individual practically and effectively begin planning and engineering their 'Sustainable Wealth Map' for post-retirement and financial freedom?",</span>
+<span class="cstat-no" title="statement not covered" >          a1: "Only 5 years before actual retirement when insurance rights, benefits, and legal bonuses become clear.",</span>
+<span class="cstat-no" title="statement not covered" >          a2: "Immediately upon receiving the very first salary or independent income in one's professional career to maximize the factor of time.",</span>
+<span class="cstat-no" title="statement not covered" >          a3: "After reaching the age of fifty and easing heavy family obligations and children's expenses.",</span>
+<span class="cstat-no" title="statement not covered" >          feedback: {</span>
+<span class="cstat-no" title="statement not covered" >            general: "The earlier you begin, the significantly smaller the monthly allocations you will need to achieve massive financial goals, thanks to the compounding effect of time on smart investing."</span>
+<span class="cstat-no" title="statement not covered" >          }</span>
+<span class="cstat-no" title="statement not covered" >        },</span>
+<span class="cstat-no" title="statement not covered" >        q19: {</span>
+<span class="cstat-no" title="statement not covered" >          text: "Based on what was presented in the course and book pillars, what is the precise, scientific, and sustainable definition of reaching 'Financial Freedom'?",</span>
+<span class="cstat-no" title="statement not covered" >          a1: "Owning one million Dinars in stagnant, dry cash stored in a bank checking account without any obligations.",</span>
+<span class="cstat-no" title="statement not covered" >          a2: "Having your investment returns and recurring cash flows completely cover and exceed your entire lifestyle expenses without the practical need to work for a job salary.",</span>
+<span class="cstat-no" title="statement not covered" >          a3: "Liquidating all capital assets and relying entirely on a simple government retirement pension.",</span>
+<span class="cstat-no" title="statement not covered" >          feedback: {</span>
+<span class="cstat-no" title="statement not covered" >            general: "Financial freedom is never measured by the volume of static cash, but rather by the sustainability and growth of Cash Flow that liberates you entirely from trading your time for money."</span>
+<span class="cstat-no" title="statement not covered" >          }</span>
+<span class="cstat-no" title="statement not covered" >        },</span>
+<span class="cstat-no" title="statement not covered" >        q20: {</span>
+<span class="cstat-no" title="statement not covered" >          text: "What is the critical, core, and most important factor for the continuous success of your personal wealth map and achieving its challenging goals across extended years?",</span>
+<span class="cstat-no" title="statement not covered" >          a1: "Accurately forecasting daily stock market movements and constantly chasing temporary fads and hypes.",</span>
+<span class="cstat-no" title="statement not covered" >          a2: "Disciplined financial behavior, emotional stability during crises, and commitment to a systematic periodic allocation mechanism regardless of conditions.",</span>
+<span class="cstat-no" title="statement not covered" >          a3: "Constantly changing your investment strategy and testing new financial tools and different platforms every month.",</span>
+<span class="cstat-no" title="statement not covered" >          feedback: {</span>
+<span class="cstat-no" title="statement not covered" >            general: "Behavioral intelligence and psychological discipline vastly outperform academic investment intelligence. Consistency and long-term commitment to the plan are what create true wealth differentiation in the end."</span>
+<span class="cstat-no" title="statement not covered" >          }</span>
+<span class="cstat-no" title="statement not covered" >        }</span>
+<span class="cstat-no" title="statement not covered" >      },</span>
+<span class="cstat-no" title="statement not covered" >      personas: {</span>
+<span class="cstat-no" title="statement not covered" >        beginner: {</span>
+<span class="cstat-no" title="statement not covered" >          title: "Financial Danger Zone (Emotional Mindset) ⚠",</span>
+<span class="cstat-no" title="statement not covered" >          desc: "Your answers clearly point to severe gaps in cash flow management and asset protection against daily life emergencies. Continuing with this behavioral pattern threatens your stability and your family's security. The \"Sustainable Wealth Map\" book is your lifeline right now to rearrange your papers and secure your future; we strongly advise immediate application and commitment without delay."</span>
+<span class="cstat-no" title="statement not covered" >        },</span>
+<span class="cstat-no" title="statement not covered" >        builder: {</span>
+<span class="cstat-no" title="statement not covered" >          title: "Balanced Financial Planner ⚖",</span>
+<span class="cstat-no" title="statement not covered" >          desc: "You are on the right track and possess strong financial fundamentals, but certain behavioral or analytical decisions in your portfolio require higher commitment and discipline. We recommend reviewing the specific chapters addressing your weaknesses in the \"Sustainable Wealth Map\" book to fortify your assets."</span>
+<span class="cstat-no" title="statement not covered" >        },</span>
+<span class="cstat-no" title="statement not covered" >        master: {</span>
+<span class="cstat-no" title="statement not covered" >          title: "Sustainable Wealth Expert ⏳",</span>
+<span class="cstat-no" title="statement not covered" >          desc: "Incredible! You comprehend sustainable financial thinking with high professional depth. You possess a disciplined mindset capable of engineering risks and seizing opportunities with structural stability. You are fully ready to execute the Map rigorously and successfully lead your financial future."</span>
+<span class="cstat-no" title="statement not covered" >        }</span>
+<span class="cstat-no" title="statement not covered" >      }</span>
+<span class="cstat-no" title="statement not covered" >    }</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+<span class="cstat-no" title="statement not covered" >};</span>
+&nbsp;
+<span class="cstat-no" title="statement not covered" >export const LanguageProvider = ({ children }) =&gt; {</span>
+<span class="cstat-no" title="statement not covered" >  const [lang, setLang] = useLocalStorage('finance_app_lang', 'ar');</span>
+&nbsp;
+<span class="cstat-no" title="statement not covered" >  useEffect(() =&gt; {</span>
+<span class="cstat-no" title="statement not covered" >    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';</span>
+<span class="cstat-no" title="statement not covered" >    document.documentElement.lang = lang;</span>
+<span class="cstat-no" title="statement not covered" >    setFinanceLang(lang);</span>
+<span class="cstat-no" title="statement not covered" >  }, [lang]);</span>
+&nbsp;
+<span class="cstat-no" title="statement not covered" >  const toggleLanguage = () =&gt; {</span>
+<span class="cstat-no" title="statement not covered" >    setLang(lang === 'ar' ? 'en' : 'ar');</span>
+<span class="cstat-no" title="statement not covered" >  };</span>
+&nbsp;
+<span class="cstat-no" title="statement not covered" >  const t = (key) =&gt; {</span>
+<span class="cstat-no" title="statement not covered" >    const keys = key.split('.');</span>
+<span class="cstat-no" title="statement not covered" >    let val = translations[lang];</span>
+<span class="cstat-no" title="statement not covered" >    for (let k of keys) {</span>
+<span class="cstat-no" title="statement not covered" >      if (!val) break;</span>
+<span class="cstat-no" title="statement not covered" >      val = val[k];</span>
+<span class="cstat-no" title="statement not covered" >    }</span>
+<span class="cstat-no" title="statement not covered" >    return val || key;</span>
+<span class="cstat-no" title="statement not covered" >  };</span>
+&nbsp;
+<span class="cstat-no" title="statement not covered" >  return (</span>
+<span class="cstat-no" title="statement not covered" >    &lt;LanguageContext.Provider value={{ lang, toggleLanguage, t }}&gt;</span>
+<span class="cstat-no" title="statement not covered" >      {children}</span>
+<span class="cstat-no" title="statement not covered" >    &lt;/LanguageContext.Provider&gt;</span>
+  );
+<span class="cstat-no" title="statement not covered" >};</span>
+&nbsp;
+<span class="cstat-no" title="statement not covered" >export const useLanguage = () =&gt; useContext(LanguageContext);</span>
+&nbsp;</pre></td></tr></table></pre>
+
+                <div class='push'></div><!-- for sticky footer -->
+            </div><!-- /wrapper -->
+            <div class='footer quiet pad2 space-top1 center small'>
+                Code coverage generated by
+                <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
+                at 2026-07-27T20:30:42.978Z
+            </div>
+        <script src="../../../prettify.js"></script>
+        <script>
+            window.onload = function () {
+                prettyPrint();
+            };
+        </script>
+        <script src="../../../sorter.js"></script>
+        <script src="../../../block-navigation.js"></script>
+    </body>
+</html>
+    

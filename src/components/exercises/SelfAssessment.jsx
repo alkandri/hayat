@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+
 import { useLanguage } from '../../context/LanguageContext';
 import { useFinanceData } from '../../context/FinanceContext';
 import { useTheme } from '../../context/ThemeContext';
@@ -41,7 +43,8 @@ const QUESTIONS_CONFIG = [
 ];
 
 export default function SelfAssessment() {
-  const navigate = useNavigate();
+  const router = useRouter();
+  const navigate = (path) => router.push(path);
   const { lang, t } = useLanguage();
   const { financialData, updateFinancialData } = useFinanceData();
   const { theme } = useTheme();

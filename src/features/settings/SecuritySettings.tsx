@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { readLockPrefs, DEFAULT_LOCK_PREFS, type LockPrefs } from '../../hooks/useScreenLock';

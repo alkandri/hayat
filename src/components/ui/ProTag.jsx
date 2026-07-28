@@ -16,7 +16,7 @@ export default function ProTag() {
       fontSize: '0.65rem', 
       fontWeight: 'bold', 
       padding: '2px 6px', 
-      borderRadius: '12px',
+      borderRadius: 'var(--radius-sm)',
       marginLeft: isEn ? '8px' : '0',
       marginRight: isEn ? '0' : '8px',
       boxShadow: '0 2px 4px rgba(253, 185, 49, 0.3)',

@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+
 import { useLanguage } from '../../context/LanguageContext';
 import { useFinanceData } from '../../context/FinanceContext';
 import { Trophy, Star, Target, ShieldCheck, Zap, Globe, Hourglass, Landmark, ShieldAlert, Lock } from 'lucide-react';
@@ -8,7 +10,8 @@ import { formatCurrency } from '../../utils/financeMath';
 export default function GamificationWidget() {
   const { lang } = useLanguage();
   const { financialData } = useFinanceData();
-  const navigate = useNavigate();
+  const router = useRouter();
+  const navigate = (path) => router.push(path);
   const isEn = lang === 'en';
   const [hoveredBadge, setHoveredBadge] = useState(null);
 

@@ -1,7 +1,7 @@
 {
   "stockValuation": {
     "title": "Stock Valuation",
-    "subtitle": "Estimate the fair value of any stock using 3 scenarios",
+    "subtitle": "Estimate the fair value (intrinsic or true worth) of any stock using 3 scenarios",
     "currentPrice": "Current Market Price",
     "estimatedValue": "Estimated Stock Value",
     "basedOnAssumptions": "(Based on your assumptions)",
@@ -38,7 +38,7 @@
     "estimatedPrice": "Estimated Stock Price (Sum)",
     "disclaimer": "Values are estimates and for informational purposes only. This is not financial advice.",
     "welcomeTitle": "Welcome to the Stock Valuation Tool",
-    "welcomeDesc": "Estimate the fair value of any stock using 3 simple scenarios. We'll walk you through each step — takes less than a minute.",
+    "welcomeDesc": "Estimate the fair value (true worth) of any stock using 3 simple scenarios. We'll walk you through each step — takes less than a minute.",
     "tourSearch": "Search for a stock or company",
     "tourAssumptions": "Set your assumptions for each scenario",
     "tourValue": "Get the estimated fair value",

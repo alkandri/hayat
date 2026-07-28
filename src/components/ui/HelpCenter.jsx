@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Search, BookOpen, ChevronRight, X, Sparkles, Calculator, RefreshCw, ShieldAlert, CheckCircle2, ChevronDown, ChevronUp, Copy, Check, Bookmark } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
-import { useNavigate } from 'react-router-dom';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+
 import { useFinanceData } from '../../context/FinanceContext';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api';
@@ -472,7 +474,8 @@ const TermCard = ({ item, isEn, navigate, activeTotals, onReset, isBookmarked, o
 
 export default function HelpCenter() {
   const { lang } = useLanguage();
-  const navigate = useNavigate();
+  const router = useRouter();
+  const navigate = (path) => router.push(path);
   const { financialData } = useFinanceData();
   const { currentUser } = useAuth();
   

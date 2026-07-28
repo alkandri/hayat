@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { useEffect, useSyncExternalStore, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 

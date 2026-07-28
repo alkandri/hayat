@@ -13,5 +13,14 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'node',
+    include: ['src/**/*.test.{js,ts,jsx,tsx}'],
+    coverage: {
+      provider: 'v8',
+      thresholds: {
+        lines: 85,
+        functions: 85,
+        branches: 80
+      }
+    }
   },
 })

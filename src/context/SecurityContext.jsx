@@ -1,3 +1,4 @@
+"use client";
 import React, { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react';
 import PinScreen from '../components/ui/PinScreen';
 import { useFinanceData } from './FinanceContext';

@@ -15,7 +15,7 @@ export default function SettingsProfile() {
   const { financialData, updateExerciseData, exportData, importData, clearFinancialData, loadDemoFinancialData } = useFinanceData();
   const { lang } = useLanguage();
   const { addToast } = useToast();
-  const { currentUser, logout } = useAuth();
+  const { currentUser, logout, updateUserName } = useAuth();
   const isEn = lang === 'en';
 
   const [activeTab, setActiveTab] = useState('identity');
@@ -77,8 +77,20 @@ export default function SettingsProfile() {
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, [isDirty]);
 
-  const onSubmit = (data) => {
+  const onSubmit = async (data) => {
     const settingsData = { ...data, isProfileComplete: true };
+
+    if (data.firstName && data.firstName !== currentUser?.name) {
+      try {
+        await updateUserName(currentUser.name, data.firstName);
+        addToast(isEn ? 'Name updated successfully! Reloading...' : 'تم تحديث الاسم بنجاح! جاري إعادة التحميل...', 'success');
+        setTimeout(() => window.location.reload(), 1000);
+        return;
+      } catch (err) {
+        addToast(err.message, 'error');
+        return;
+      }
+    }
 
     updateExerciseData('settings', settingsData);
     addToast(isEn ? 'Settings saved successfully' : 'تم حفظ البيانات بنجاح', 'success');
@@ -205,7 +217,7 @@ export default function SettingsProfile() {
 
           {/* Content Area */}
           <div style={{ flex: 1, minWidth: 0 }}>
-            {activeTab === 'identity' && <IdentityTab isEn={isEn} />}
+            {activeTab === 'identity' && <IdentityTab isEn={isEn} onAutoSave={handleSubmit(onSubmit)} />}
             {activeTab === 'financial' && <FinancialTab isEn={isEn} />}
             {activeTab === 'taxes' && <TaxesTab isEn={isEn} />}
             {activeTab === 'system' && (

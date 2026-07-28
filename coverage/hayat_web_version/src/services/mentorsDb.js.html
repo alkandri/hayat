@@ -1,0 +1,937 @@
+
+<!doctype html>
+<html lang="en">
+
+<head>
+    <title>Code coverage report for hayat_web_version/src/services/mentorsDb.js</title>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="../../../prettify.css" />
+    <link rel="stylesheet" href="../../../base.css" />
+    <link rel="shortcut icon" type="image/x-icon" href="../../../favicon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style type='text/css'>
+        .coverage-summary .sorter {
+            background-image: url(../../../sort-arrow-sprite.png);
+        }
+    </style>
+</head>
+    
+<body>
+<div class='wrapper'>
+    <div class='pad1'>
+        <h1><a href="../../../index.html">All files</a> / <a href="index.html">hayat_web_version/src/services</a> mentorsDb.js</h1>
+        <div class='clearfix'>
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">0% </span>
+                <span class="quiet">Statements</span>
+                <span class='fraction'>0/284</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">0% </span>
+                <span class="quiet">Branches</span>
+                <span class='fraction'>0/1</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">0% </span>
+                <span class="quiet">Functions</span>
+                <span class='fraction'>0/1</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">0% </span>
+                <span class="quiet">Lines</span>
+                <span class='fraction'>0/284</span>
+            </div>
+        
+            
+        </div>
+        <p class="quiet">
+            Press <em>n</em> or <em>j</em> to go to the next uncovered block, <em>b</em>, <em>p</em> or <em>k</em> for the previous block.
+        </p>
+        <template id="filterTemplate">
+            <div class="quiet">
+                Filter:
+                <input type="search" id="fileSearch">
+            </div>
+        </template>
+    </div>
+    <div class='status-line low'></div>
+    <pre><table class="coverage">
+<tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
+<a name='L2'></a><a href='#L2'>2</a>
+<a name='L3'></a><a href='#L3'>3</a>
+<a name='L4'></a><a href='#L4'>4</a>
+<a name='L5'></a><a href='#L5'>5</a>
+<a name='L6'></a><a href='#L6'>6</a>
+<a name='L7'></a><a href='#L7'>7</a>
+<a name='L8'></a><a href='#L8'>8</a>
+<a name='L9'></a><a href='#L9'>9</a>
+<a name='L10'></a><a href='#L10'>10</a>
+<a name='L11'></a><a href='#L11'>11</a>
+<a name='L12'></a><a href='#L12'>12</a>
+<a name='L13'></a><a href='#L13'>13</a>
+<a name='L14'></a><a href='#L14'>14</a>
+<a name='L15'></a><a href='#L15'>15</a>
+<a name='L16'></a><a href='#L16'>16</a>
+<a name='L17'></a><a href='#L17'>17</a>
+<a name='L18'></a><a href='#L18'>18</a>
+<a name='L19'></a><a href='#L19'>19</a>
+<a name='L20'></a><a href='#L20'>20</a>
+<a name='L21'></a><a href='#L21'>21</a>
+<a name='L22'></a><a href='#L22'>22</a>
+<a name='L23'></a><a href='#L23'>23</a>
+<a name='L24'></a><a href='#L24'>24</a>
+<a name='L25'></a><a href='#L25'>25</a>
+<a name='L26'></a><a href='#L26'>26</a>
+<a name='L27'></a><a href='#L27'>27</a>
+<a name='L28'></a><a href='#L28'>28</a>
+<a name='L29'></a><a href='#L29'>29</a>
+<a name='L30'></a><a href='#L30'>30</a>
+<a name='L31'></a><a href='#L31'>31</a>
+<a name='L32'></a><a href='#L32'>32</a>
+<a name='L33'></a><a href='#L33'>33</a>
+<a name='L34'></a><a href='#L34'>34</a>
+<a name='L35'></a><a href='#L35'>35</a>
+<a name='L36'></a><a href='#L36'>36</a>
+<a name='L37'></a><a href='#L37'>37</a>
+<a name='L38'></a><a href='#L38'>38</a>
+<a name='L39'></a><a href='#L39'>39</a>
+<a name='L40'></a><a href='#L40'>40</a>
+<a name='L41'></a><a href='#L41'>41</a>
+<a name='L42'></a><a href='#L42'>42</a>
+<a name='L43'></a><a href='#L43'>43</a>
+<a name='L44'></a><a href='#L44'>44</a>
+<a name='L45'></a><a href='#L45'>45</a>
+<a name='L46'></a><a href='#L46'>46</a>
+<a name='L47'></a><a href='#L47'>47</a>
+<a name='L48'></a><a href='#L48'>48</a>
+<a name='L49'></a><a href='#L49'>49</a>
+<a name='L50'></a><a href='#L50'>50</a>
+<a name='L51'></a><a href='#L51'>51</a>
+<a name='L52'></a><a href='#L52'>52</a>
+<a name='L53'></a><a href='#L53'>53</a>
+<a name='L54'></a><a href='#L54'>54</a>
+<a name='L55'></a><a href='#L55'>55</a>
+<a name='L56'></a><a href='#L56'>56</a>
+<a name='L57'></a><a href='#L57'>57</a>
+<a name='L58'></a><a href='#L58'>58</a>
+<a name='L59'></a><a href='#L59'>59</a>
+<a name='L60'></a><a href='#L60'>60</a>
+<a name='L61'></a><a href='#L61'>61</a>
+<a name='L62'></a><a href='#L62'>62</a>
+<a name='L63'></a><a href='#L63'>63</a>
+<a name='L64'></a><a href='#L64'>64</a>
+<a name='L65'></a><a href='#L65'>65</a>
+<a name='L66'></a><a href='#L66'>66</a>
+<a name='L67'></a><a href='#L67'>67</a>
+<a name='L68'></a><a href='#L68'>68</a>
+<a name='L69'></a><a href='#L69'>69</a>
+<a name='L70'></a><a href='#L70'>70</a>
+<a name='L71'></a><a href='#L71'>71</a>
+<a name='L72'></a><a href='#L72'>72</a>
+<a name='L73'></a><a href='#L73'>73</a>
+<a name='L74'></a><a href='#L74'>74</a>
+<a name='L75'></a><a href='#L75'>75</a>
+<a name='L76'></a><a href='#L76'>76</a>
+<a name='L77'></a><a href='#L77'>77</a>
+<a name='L78'></a><a href='#L78'>78</a>
+<a name='L79'></a><a href='#L79'>79</a>
+<a name='L80'></a><a href='#L80'>80</a>
+<a name='L81'></a><a href='#L81'>81</a>
+<a name='L82'></a><a href='#L82'>82</a>
+<a name='L83'></a><a href='#L83'>83</a>
+<a name='L84'></a><a href='#L84'>84</a>
+<a name='L85'></a><a href='#L85'>85</a>
+<a name='L86'></a><a href='#L86'>86</a>
+<a name='L87'></a><a href='#L87'>87</a>
+<a name='L88'></a><a href='#L88'>88</a>
+<a name='L89'></a><a href='#L89'>89</a>
+<a name='L90'></a><a href='#L90'>90</a>
+<a name='L91'></a><a href='#L91'>91</a>
+<a name='L92'></a><a href='#L92'>92</a>
+<a name='L93'></a><a href='#L93'>93</a>
+<a name='L94'></a><a href='#L94'>94</a>
+<a name='L95'></a><a href='#L95'>95</a>
+<a name='L96'></a><a href='#L96'>96</a>
+<a name='L97'></a><a href='#L97'>97</a>
+<a name='L98'></a><a href='#L98'>98</a>
+<a name='L99'></a><a href='#L99'>99</a>
+<a name='L100'></a><a href='#L100'>100</a>
+<a name='L101'></a><a href='#L101'>101</a>
+<a name='L102'></a><a href='#L102'>102</a>
+<a name='L103'></a><a href='#L103'>103</a>
+<a name='L104'></a><a href='#L104'>104</a>
+<a name='L105'></a><a href='#L105'>105</a>
+<a name='L106'></a><a href='#L106'>106</a>
+<a name='L107'></a><a href='#L107'>107</a>
+<a name='L108'></a><a href='#L108'>108</a>
+<a name='L109'></a><a href='#L109'>109</a>
+<a name='L110'></a><a href='#L110'>110</a>
+<a name='L111'></a><a href='#L111'>111</a>
+<a name='L112'></a><a href='#L112'>112</a>
+<a name='L113'></a><a href='#L113'>113</a>
+<a name='L114'></a><a href='#L114'>114</a>
+<a name='L115'></a><a href='#L115'>115</a>
+<a name='L116'></a><a href='#L116'>116</a>
+<a name='L117'></a><a href='#L117'>117</a>
+<a name='L118'></a><a href='#L118'>118</a>
+<a name='L119'></a><a href='#L119'>119</a>
+<a name='L120'></a><a href='#L120'>120</a>
+<a name='L121'></a><a href='#L121'>121</a>
+<a name='L122'></a><a href='#L122'>122</a>
+<a name='L123'></a><a href='#L123'>123</a>
+<a name='L124'></a><a href='#L124'>124</a>
+<a name='L125'></a><a href='#L125'>125</a>
+<a name='L126'></a><a href='#L126'>126</a>
+<a name='L127'></a><a href='#L127'>127</a>
+<a name='L128'></a><a href='#L128'>128</a>
+<a name='L129'></a><a href='#L129'>129</a>
+<a name='L130'></a><a href='#L130'>130</a>
+<a name='L131'></a><a href='#L131'>131</a>
+<a name='L132'></a><a href='#L132'>132</a>
+<a name='L133'></a><a href='#L133'>133</a>
+<a name='L134'></a><a href='#L134'>134</a>
+<a name='L135'></a><a href='#L135'>135</a>
+<a name='L136'></a><a href='#L136'>136</a>
+<a name='L137'></a><a href='#L137'>137</a>
+<a name='L138'></a><a href='#L138'>138</a>
+<a name='L139'></a><a href='#L139'>139</a>
+<a name='L140'></a><a href='#L140'>140</a>
+<a name='L141'></a><a href='#L141'>141</a>
+<a name='L142'></a><a href='#L142'>142</a>
+<a name='L143'></a><a href='#L143'>143</a>
+<a name='L144'></a><a href='#L144'>144</a>
+<a name='L145'></a><a href='#L145'>145</a>
+<a name='L146'></a><a href='#L146'>146</a>
+<a name='L147'></a><a href='#L147'>147</a>
+<a name='L148'></a><a href='#L148'>148</a>
+<a name='L149'></a><a href='#L149'>149</a>
+<a name='L150'></a><a href='#L150'>150</a>
+<a name='L151'></a><a href='#L151'>151</a>
+<a name='L152'></a><a href='#L152'>152</a>
+<a name='L153'></a><a href='#L153'>153</a>
+<a name='L154'></a><a href='#L154'>154</a>
+<a name='L155'></a><a href='#L155'>155</a>
+<a name='L156'></a><a href='#L156'>156</a>
+<a name='L157'></a><a href='#L157'>157</a>
+<a name='L158'></a><a href='#L158'>158</a>
+<a name='L159'></a><a href='#L159'>159</a>
+<a name='L160'></a><a href='#L160'>160</a>
+<a name='L161'></a><a href='#L161'>161</a>
+<a name='L162'></a><a href='#L162'>162</a>
+<a name='L163'></a><a href='#L163'>163</a>
+<a name='L164'></a><a href='#L164'>164</a>
+<a name='L165'></a><a href='#L165'>165</a>
+<a name='L166'></a><a href='#L166'>166</a>
+<a name='L167'></a><a href='#L167'>167</a>
+<a name='L168'></a><a href='#L168'>168</a>
+<a name='L169'></a><a href='#L169'>169</a>
+<a name='L170'></a><a href='#L170'>170</a>
+<a name='L171'></a><a href='#L171'>171</a>
+<a name='L172'></a><a href='#L172'>172</a>
+<a name='L173'></a><a href='#L173'>173</a>
+<a name='L174'></a><a href='#L174'>174</a>
+<a name='L175'></a><a href='#L175'>175</a>
+<a name='L176'></a><a href='#L176'>176</a>
+<a name='L177'></a><a href='#L177'>177</a>
+<a name='L178'></a><a href='#L178'>178</a>
+<a name='L179'></a><a href='#L179'>179</a>
+<a name='L180'></a><a href='#L180'>180</a>
+<a name='L181'></a><a href='#L181'>181</a>
+<a name='L182'></a><a href='#L182'>182</a>
+<a name='L183'></a><a href='#L183'>183</a>
+<a name='L184'></a><a href='#L184'>184</a>
+<a name='L185'></a><a href='#L185'>185</a>
+<a name='L186'></a><a href='#L186'>186</a>
+<a name='L187'></a><a href='#L187'>187</a>
+<a name='L188'></a><a href='#L188'>188</a>
+<a name='L189'></a><a href='#L189'>189</a>
+<a name='L190'></a><a href='#L190'>190</a>
+<a name='L191'></a><a href='#L191'>191</a>
+<a name='L192'></a><a href='#L192'>192</a>
+<a name='L193'></a><a href='#L193'>193</a>
+<a name='L194'></a><a href='#L194'>194</a>
+<a name='L195'></a><a href='#L195'>195</a>
+<a name='L196'></a><a href='#L196'>196</a>
+<a name='L197'></a><a href='#L197'>197</a>
+<a name='L198'></a><a href='#L198'>198</a>
+<a name='L199'></a><a href='#L199'>199</a>
+<a name='L200'></a><a href='#L200'>200</a>
+<a name='L201'></a><a href='#L201'>201</a>
+<a name='L202'></a><a href='#L202'>202</a>
+<a name='L203'></a><a href='#L203'>203</a>
+<a name='L204'></a><a href='#L204'>204</a>
+<a name='L205'></a><a href='#L205'>205</a>
+<a name='L206'></a><a href='#L206'>206</a>
+<a name='L207'></a><a href='#L207'>207</a>
+<a name='L208'></a><a href='#L208'>208</a>
+<a name='L209'></a><a href='#L209'>209</a>
+<a name='L210'></a><a href='#L210'>210</a>
+<a name='L211'></a><a href='#L211'>211</a>
+<a name='L212'></a><a href='#L212'>212</a>
+<a name='L213'></a><a href='#L213'>213</a>
+<a name='L214'></a><a href='#L214'>214</a>
+<a name='L215'></a><a href='#L215'>215</a>
+<a name='L216'></a><a href='#L216'>216</a>
+<a name='L217'></a><a href='#L217'>217</a>
+<a name='L218'></a><a href='#L218'>218</a>
+<a name='L219'></a><a href='#L219'>219</a>
+<a name='L220'></a><a href='#L220'>220</a>
+<a name='L221'></a><a href='#L221'>221</a>
+<a name='L222'></a><a href='#L222'>222</a>
+<a name='L223'></a><a href='#L223'>223</a>
+<a name='L224'></a><a href='#L224'>224</a>
+<a name='L225'></a><a href='#L225'>225</a>
+<a name='L226'></a><a href='#L226'>226</a>
+<a name='L227'></a><a href='#L227'>227</a>
+<a name='L228'></a><a href='#L228'>228</a>
+<a name='L229'></a><a href='#L229'>229</a>
+<a name='L230'></a><a href='#L230'>230</a>
+<a name='L231'></a><a href='#L231'>231</a>
+<a name='L232'></a><a href='#L232'>232</a>
+<a name='L233'></a><a href='#L233'>233</a>
+<a name='L234'></a><a href='#L234'>234</a>
+<a name='L235'></a><a href='#L235'>235</a>
+<a name='L236'></a><a href='#L236'>236</a>
+<a name='L237'></a><a href='#L237'>237</a>
+<a name='L238'></a><a href='#L238'>238</a>
+<a name='L239'></a><a href='#L239'>239</a>
+<a name='L240'></a><a href='#L240'>240</a>
+<a name='L241'></a><a href='#L241'>241</a>
+<a name='L242'></a><a href='#L242'>242</a>
+<a name='L243'></a><a href='#L243'>243</a>
+<a name='L244'></a><a href='#L244'>244</a>
+<a name='L245'></a><a href='#L245'>245</a>
+<a name='L246'></a><a href='#L246'>246</a>
+<a name='L247'></a><a href='#L247'>247</a>
+<a name='L248'></a><a href='#L248'>248</a>
+<a name='L249'></a><a href='#L249'>249</a>
+<a name='L250'></a><a href='#L250'>250</a>
+<a name='L251'></a><a href='#L251'>251</a>
+<a name='L252'></a><a href='#L252'>252</a>
+<a name='L253'></a><a href='#L253'>253</a>
+<a name='L254'></a><a href='#L254'>254</a>
+<a name='L255'></a><a href='#L255'>255</a>
+<a name='L256'></a><a href='#L256'>256</a>
+<a name='L257'></a><a href='#L257'>257</a>
+<a name='L258'></a><a href='#L258'>258</a>
+<a name='L259'></a><a href='#L259'>259</a>
+<a name='L260'></a><a href='#L260'>260</a>
+<a name='L261'></a><a href='#L261'>261</a>
+<a name='L262'></a><a href='#L262'>262</a>
+<a name='L263'></a><a href='#L263'>263</a>
+<a name='L264'></a><a href='#L264'>264</a>
+<a name='L265'></a><a href='#L265'>265</a>
+<a name='L266'></a><a href='#L266'>266</a>
+<a name='L267'></a><a href='#L267'>267</a>
+<a name='L268'></a><a href='#L268'>268</a>
+<a name='L269'></a><a href='#L269'>269</a>
+<a name='L270'></a><a href='#L270'>270</a>
+<a name='L271'></a><a href='#L271'>271</a>
+<a name='L272'></a><a href='#L272'>272</a>
+<a name='L273'></a><a href='#L273'>273</a>
+<a name='L274'></a><a href='#L274'>274</a>
+<a name='L275'></a><a href='#L275'>275</a>
+<a name='L276'></a><a href='#L276'>276</a>
+<a name='L277'></a><a href='#L277'>277</a>
+<a name='L278'></a><a href='#L278'>278</a>
+<a name='L279'></a><a href='#L279'>279</a>
+<a name='L280'></a><a href='#L280'>280</a>
+<a name='L281'></a><a href='#L281'>281</a>
+<a name='L282'></a><a href='#L282'>282</a>
+<a name='L283'></a><a href='#L283'>283</a>
+<a name='L284'></a><a href='#L284'>284</a>
+<a name='L285'></a><a href='#L285'>285</a></td><td class="line-coverage quiet"><span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js"><span class="cstat-no" title="statement not covered" >export const getCategorizedMentors = (isEn) =&gt; [<span class="fstat-no" title="function not covered" ><span class="branch-0 cbranch-no" title="branch not covered" ></span></span></span>
+<span class="cstat-no" title="statement not covered" >  {</span>
+<span class="cstat-no" title="statement not covered" >    category: isEn ? "Regional Experts" : "خبراء الاقتصاد الخليجي والعربي (Regional Experts)",</span>
+<span class="cstat-no" title="statement not covered" >    categoryId: 'regional',</span>
+<span class="cstat-no" title="statement not covered" >    mentors: [</span>
+<span class="cstat-no" title="statement not covered" >      {</span>
+<span class="cstat-no" title="statement not covered" >        id: 'jassem_al_sadoun',</span>
+<span class="cstat-no" title="statement not covered" >        name: isEn ? 'Jassem Al-Sadoun' : 'جاسم السعدون',</span>
+<span class="cstat-no" title="statement not covered" >        desc: isEn ? 'Kuwaiti economist, head of Al-Shall Economic Consultants.' : 'خبير اقتصادي كويتي ورئيس مكتب الشال للاستشارات الاقتصادية.',</span>
+<span class="cstat-no" title="statement not covered" >        tips: [</span>
+<span class="cstat-no" title="statement not covered" >          { id: 1, tip: isEn ? 'Our economy is sensitive to geopolitics and oil; do not make decisions on short-term reactions.' : 'اقتصادنا حساس للتطورات الجيوسياسية وأسعار النفط؛ لا تبنِ قراراتك على ردود فعل قصيرة المدى.', action: isEn ? 'I will build a globally diversified portfolio to hedge regional oil exposure.' : 'سأحرص على تنويع محفظتي عالمياً لتقليل اعتمادي الكامل على تقلبات النفط الإقليمية.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 2, tip: isEn ? 'Single source of income (salary) is a risk.' : 'الاعتماد على الراتب كالمصدر الوحيد للدخل هو مجازفة حقيقية للمستقبل.', action: isEn ? 'I will start producing a second income.' : 'سأبدأ بتأسيس محفظة أصول تدر عائداً ثانياً مستقلاً.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 3, tip: isEn ? 'Consumer debt is the silent enemy of wealth in welfare states.' : 'احترس من الاقتراض الاستهلاكي، فهو العدو الصامت للثروة في مجتمع الرفاهية.', action: isEn ? 'I will avoid personal consumption loans.' : 'سأتجنب القروض الشخصية الاستهلاكية وأقصر الاقتراض على الأصول الإنتاجية.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 4, tip: isEn ? 'True wealth is built during crises when asset prices fall.' : 'الوهم يُصنع في الانتعاش، بينما تصنع الثروات الحقيقية في الأزمات.', action: isEn ? 'I will hold cash reserves to hunt opportunities in downturns.' : 'سأحتفظ بنسبة سيولة لاقتناص الفرص الاستثمارية عندما تمر الأسواق بتراجع.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 5, tip: isEn ? 'Rely on fundamental data and transparent reports, not speculative trends.' : 'اعتمد دائماً على البيانات الأساسية والتقارير الشفافة وتجنب الشائعات المضاربية.', action: isEn ? 'I will audit investment platforms and review corporate reports.' : 'سأتحقق من البيانات المالية الرسمية للشركات قبل شراء أسهمها.' }</span>
+<span class="cstat-no" title="statement not covered" >        ]</span>
+<span class="cstat-no" title="statement not covered" >      },</span>
+<span class="cstat-no" title="statement not covered" >      {</span>
+<span class="cstat-no" title="statement not covered" >        id: 'ali_al_habshi',</span>
+<span class="cstat-no" title="statement not covered" >        name: isEn ? 'Ali Al-Habshi' : 'علي الحبشي',</span>
+<span class="cstat-no" title="statement not covered" >        desc: isEn ? 'Financial consultant and personal wealth planner.' : 'مستشار مالي ومخطط ثروات شخصية.',</span>
+<span class="cstat-no" title="statement not covered" >        tips: [</span>
+<span class="cstat-no" title="statement not covered" >          { id: 1, tip: isEn ? 'Pay yourself first by automating 20% savings on day one.' : 'ادفع لنفسك أولاً عن طريق أتمتة ادخار 20% فور استلام راتبك.', action: isEn ? 'I will set up automatic savings transfers.' : 'سأقوم بجدولة استقطاع تلقائي لمدخراتي في بداية الشهر.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 2, tip: isEn ? 'Track every single penny; cash flow leaks destroy budgets.' : 'تتبع كل مصروفاتك؛ التسريبات الصغيرة في التدفق النقدي تدمر الموازنة.', action: isEn ? 'I will log daily expenses to identify leaks.' : 'سأستخدم كشف الحسابات لتصنيف وتسجيل المصاريف اليومية وتحديد الهدر.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 3, tip: isEn ? 'Build an emergency fund before starting any stock investment.' : 'قم بتأسيس صندوق طوارئ يغطي 6 أشهر قبل الدخول في سوق الأسهم.', action: isEn ? 'I will fund my emergency buffer first.' : 'سأعطي أولوية قصوى لتمويل صندوق الطوارئ قبل البدء بالاستثمار.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 4, tip: isEn ? 'Avoid lifestyle inflation when your salary increases.' : 'تجنب تضخم نمط الحياة مع كل زيادة في دخلك الشهري.', action: isEn ? 'I will route 80% of any new raise to investment.' : 'سأقوم بتوجيه أغلبية أي علاوة أو زيادة في الدخل مباشرة للمحفظة الاستثمارية.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 5, tip: isEn ? 'Keep investment strategies simple; index funds are your best ally.' : 'حافظ على بساطة الاستثمار؛ صناديق المؤشرات هي حليفك الأكبر.', action: isEn ? 'I will invest in low-cost index funds.' : 'سأركز على شراء صناديق المؤشرات لسهولة متابعتها وتكلفتها المنخفضة.' }</span>
+<span class="cstat-no" title="statement not covered" >        ]</span>
+<span class="cstat-no" title="statement not covered" >      },</span>
+<span class="cstat-no" title="statement not covered" >      {</span>
+<span class="cstat-no" title="statement not covered" >        id: 'salah_al_hasawi',</span>
+<span class="cstat-no" title="statement not covered" >        name: isEn ? 'Salah Al-Hasawi' : 'صلاح الحساوي',</span>
+<span class="cstat-no" title="statement not covered" >        desc: isEn ? 'Investment consultant and business developer.' : 'مستشار استثماري ومطور أعمال كويتي.',</span>
+<span class="cstat-no" title="statement not covered" >        tips: [</span>
+<span class="cstat-no" title="statement not covered" >          { id: 1, tip: isEn ? 'Active business development yields higher returns than passive saving.' : 'تطوير الأعمال النشط يدر عوائد أعلى بكثير من مجرد الادخار السلبي.', action: isEn ? 'I will dedicate time to build a side project or business.' : 'سأخصص جزءاً من وقتي لتطوير مشروع جانبي أو مهارة قابلة للبيع.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 2, tip: isEn ? 'Invest in income-generating real estate for long-term stability.' : 'العقار المدر للدخل هو عمود الاستقرار المالي على المدى الطويل.', action: isEn ? 'I will save for real estate deposits or buy REITs.' : 'سأخطط للاستثمار في الصناديق العقارية المتداولة (REITs) كبداية.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 3, tip: isEn ? 'Calculate your investment risk-to-reward ratio meticulously.' : 'احسب دائماً نسبة العائد إلى المخاطرة بشكل دقيق قبل الدخول في شراكات.', action: isEn ? 'I will request detailed business plans for new ventures.' : 'سأطلب دراسة جدوى مفصلة قبل إقراض أو مشاركة أي مشروع.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 4, tip: isEn ? 'Maintain a strong network; relations create investment deals.' : 'العلاقات المهنية القوية هي التي تجلب أفضل الفرص والصفقات الاستثمارية.', action: isEn ? 'I will attend regional industry events.' : 'سأعمل على التواجد في مجتمعات المستثمرين ورواد الأعمال لبناء شبكتي.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 5, tip: isEn ? 'Protect your capital first, and focus on growth second.' : 'احمِ رأس مالك أولاً، ثم ابحث عن مضاعفة الأرباح ثانياً.', action: isEn ? 'I will secure principal capital guarantees where possible.' : 'سأتجنب المشاريع شديدة الغموض التي تهدد بضياع كامل رأس المال.' }</span>
+<span class="cstat-no" title="statement not covered" >        ]</span>
+<span class="cstat-no" title="statement not covered" >      },</span>
+<span class="cstat-no" title="statement not covered" >      {</span>
+<span class="cstat-no" title="statement not covered" >        id: 'mohamed_el_erian',</span>
+<span class="cstat-no" title="statement not covered" >        name: isEn ? 'Dr. Mohamed El-Erian' : 'د. محمد العريان',</span>
+<span class="cstat-no" title="statement not covered" >        desc: isEn ? 'Global economist, financial advisor to international institutions.' : 'خبير اقتصادي عالمي، ومستشار مالي لمؤسسات دولية.',</span>
+<span class="cstat-no" title="statement not covered" >        tips: [</span>
+<span class="cstat-no" title="statement not covered" >          { id: 1, tip: isEn ? 'Hold sufficient liquidity to withstand unexpected economic shocks.' : 'الاحتفاظ بالسيولة الكافية يمنحك مرونة لتجاوز الصدمات الاقتصادية المفاجئة.', action: isEn ? 'I will maintain an enhanced cash buffer.' : 'سأبقي جزءاً من ثروتي في أصول عالية السيولة للتحوط من تقلبات السوق.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 2, tip: isEn ? 'Understand central bank actions; they direct global asset prices.' : 'تتبع قرارات البنوك المركزية؛ فهي المحرك الأساسي لأسعار الأصول.', action: isEn ? 'I will follow interest rate trends.' : 'سأتابع سياسات أسعار الفائدة لضبط توزيع محفظتي بين السندات والأسهم.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 3, tip: isEn ? 'Traditional 60/40 portfolios are no longer enough; diversify globally.' : 'المحفظة التقليدية (60/40) لم تعد كافية؛ ابحث عن أصول متنوعة جغرافياً.', action: isEn ? 'I will allocate assets to international markets.' : 'سأقوم بإدخال صناديق أسهم عالمية وأصول بديلة لتقليل المخاطر المحلية.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 4, tip: isEn ? 'Beware of liquidity illusions in financial products during booms.' : 'احذر من وهم السيولة في المنتجات المالية المعقدة أثناء فترات الانتعاش.', action: isEn ? 'I will read redemption rules of my investments.' : 'سأتجنب الصناديق التي تمنع تسييل الأصول أو تفرض شروطاً صعبة لبيعها.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 5, tip: isEn ? 'Prepare for multiple economic scenarios rather than betting on one.' : 'استعد لسيناريوهات اقتصادية متعددة بدلاً من المراهنة على مسار واحد.', action: isEn ? 'I will stress-test my budget against job loss or high inflation.' : 'سأقوم بمحاكاة ميزانيتي في سيناريو ارتفاع التضخم أو انقطاع الدخل.' }</span>
+<span class="cstat-no" title="statement not covered" >        ]</span>
+<span class="cstat-no" title="statement not covered" >      },</span>
+<span class="cstat-no" title="statement not covered" >      {</span>
+<span class="cstat-no" title="statement not covered" >        id: 'talal_al_ajmi',</span>
+<span class="cstat-no" title="statement not covered" >        name: isEn ? 'Talal Al-Ajmi' : 'طلال العجمي',</span>
+<span class="cstat-no" title="statement not covered" >        desc: isEn ? 'Entrepreneur and founder of financial trading platforms in the Gulf.' : 'رائد أعمال ومؤسس منصات تداول مالي في الخليج.',</span>
+<span class="cstat-no" title="statement not covered" >        tips: [</span>
+<span class="cstat-no" title="statement not covered" >          { id: 1, tip: isEn ? 'Financial literacy must precede actual financial trading.' : 'الثقافة المالية والتعلم يجب أن يسبقا البدء في التداول الفعلي.', action: isEn ? 'I will practice on demo accounts before trading.' : 'سأستخدم الحسابات التجريبية للتعلم وفهم حركات الأسواق دون خسارة مالية.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 2, tip: isEn ? 'Never trade using leverage; it amplifies both profits and losses.' : 'تجنب التداول باستخدام الرافعة المالية، فهي تضاعف الخسائر بسرعة فائقة.', action: isEn ? 'I will avoid margin trading and leverage.' : 'سأتجنب تماماً استخدام التسهيلات المالية أو المارجن في تداولاتي.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 3, tip: isEn ? 'Set strict stop-loss orders to limit capital damage.' : 'ضع دائماً أوامر جني أرباح ووقف خسارة صارمة لحماية رأس مالك.', action: isEn ? 'I will enforce stop-loss levels.' : 'سأحدد سلفاً النقطة التي سأخرج بها من الصفقة في حال تراجع السعر.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 4, tip: isEn ? 'Manage emotions; fear and greed are the main reasons for trading losses.' : 'سيطر على مشاعرك؛ الخوف والجشع هما السببان الرئيسيان للخسارة.', action: isEn ? 'I will follow a systematic trading plan.' : 'سأكتب قواعد واضحة لعمليات البيع والشراء ولن أتداول بناءً على العاطفة.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 5, tip: isEn ? 'Diversify your trading portfolio across currencies, commodities, and stocks.' : 'نوع محفظتك النشطة بين العملات، السلع، والأسهم لتفادي الكوارث.', action: isEn ? 'I will split active capital across multiple sectors.' : 'سأقسم رأس المال النشط على فئات أصول مختلفة لتقليل المخاطر الفردية.' }</span>
+<span class="cstat-no" title="statement not covered" >        ]</span>
+<span class="cstat-no" title="statement not covered" >      },</span>
+<span class="cstat-no" title="statement not covered" >      {</span>
+<span class="cstat-no" title="statement not covered" >        id: 'abdullah_al_fozan',</span>
+<span class="cstat-no" title="statement not covered" >        name: isEn ? 'Abdullah Al-Fozan' : 'عبد الله الفوزان',</span>
+<span class="cstat-no" title="statement not covered" >        desc: isEn ? 'Corporate governance and asset management expert.' : 'مخطط مالي وخبير في حوكمة الشركات وإدارة الأصول.',</span>
+<span class="cstat-no" title="statement not covered" >        tips: [</span>
+<span class="cstat-no" title="statement not covered" >          { id: 1, tip: isEn ? 'Governance is key; only invest in businesses with transparent boards.' : 'الحوكمة هي الأساس؛ استثمر فقط في الشركات ذات مجالس الإدارة الشفافة.', action: isEn ? 'I will check company compliance and audit reports.' : 'سأراجع تقارير الحوكمة السنوية للشركات للتأكد من نزاهة الإدارة.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 2, tip: isEn ? 'Institutional-grade investment requires long-term commitment.' : 'الاستثمار المؤسسي الفعال يتطلب التزاماً طويل الأجل بالاستراتيجية.', action: isEn ? 'I will commit to a 5-year investment plan.' : 'سألتزم بخطتي الاستثمارية لخمس سنوات على الأقل دون تعديل عشوائي.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 3, tip: isEn ? 'Meticulously analyze corporate debt levels before buying shares.' : 'حلل مستويات ديون الشركات بدقة؛ الرافعة العالية تسبب الإفلاس.', action: isEn ? 'I will check debt-to-equity ratios of target stocks.' : 'سأتحقق من نسبة ديون الشركات مقارنة بحقوق ملكيتها قبل الشراء.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 4, tip: isEn ? 'Asset management is about balancing risk, returns, and compliance.' : 'إدارة الأصول تدور حول التوازن بين المخاطر والعوائد والامتثال.', action: isEn ? 'I will balance my asset distribution quarterly.' : 'سأقوم بمراجعة وتعديل توزيع أصولي كل ثلاثة أشهر للتأكد من سلامتها.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 5, tip: isEn ? 'Continuous learning and reading reports builds true market edge.' : 'التعلم المستمر وقراءة التقارير هو ما يبني أفضليتك في السوق.', action: isEn ? 'I will read quarterly earnings summaries.' : 'سأخصص وقتاً لقراءة ملخصات الأرباح الربع سنوية للشركات القيادية.' }</span>
+<span class="cstat-no" title="statement not covered" >        ]</span>
+<span class="cstat-no" title="statement not covered" >      },</span>
+<span class="cstat-no" title="statement not covered" >      {</span>
+<span class="cstat-no" title="statement not covered" >        id: 'fahad_bin_jumaah',</span>
+<span class="cstat-no" title="statement not covered" >        name: isEn ? 'Dr. Fahad bin Jumaah' : 'د. فهد بن جمعة',</span>
+<span class="cstat-no" title="statement not covered" >        desc: isEn ? 'Economist, writer, and oil market analyst.' : 'كاتب ومحلل اقتصادي متخصص في الأسواق والنفط.',</span>
+<span class="cstat-no" title="statement not covered" >        tips: [</span>
+<span class="cstat-no" title="statement not covered" >          { id: 1, tip: isEn ? 'Oil price cycles drive regional economies; adjust savings accordingly.' : 'دورات النفط تقود اقتصاد المنطقة؛ وفّر واكتنز في الطفرة لتستفيد في الهبوط.', action: isEn ? 'I will increase my savings rate during economic booms.' : 'سأزيد نسبة ادخاري في أوقات الطفرة الاقتصادية لبناء وسادة أمان مالي.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 2, tip: isEn ? 'Inflation eats buying power; passive savings must convert to assets.' : 'التضخم يلتهم القوة الشرائية؛ المدخرات النقدية الخاملة يجب أن تتحول لأصول.', action: isEn ? 'I will purchase physical assets like real estate or gold.' : 'سأوجه جزءاً من مدخراتي لشراء أصول عينية تحمي القيمة كالعقارات أو الذهب.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 3, tip: isEn ? 'Track public spending patterns to forecast local market directions.' : 'تابع نمط الإنفاق الحكومي؛ فهو الموجه لنمو الشركات المحلية.', action: isEn ? 'I will invest in sectors supported by government vision.' : 'سأستثمر في القطاعات والشركات التي تدعمها خطط الإنفاق الحكومي الكبرى.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 4, tip: isEn ? 'Avoid consumer loans for car upgrades or travel; save cash instead.' : 'تجنب القروض لشراء سيارات فارهة أو سفر؛ اجمع الكاش مسبقاً.', action: isEn ? 'I will implement a sinking fund for major purchases.' : 'سأنشئ حساب ادخار مخصص لتجميع مبالغ المشتريات الكبيرة نقداً.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 5, tip: isEn ? 'Invest globally to diversify away from energy sector correlations.' : 'نوع استثماراتك عالمياً للابتعاد عن الترابط مع قطاع الطاقة والنفط.', action: isEn ? 'I will invest in global technology and consumer sectors.' : 'سأستثمر في قطاعات تقنية وتكنولوجية عالمية لا ترتبط عوائدها بأسعار النفط.' }</span>
+<span class="cstat-no" title="statement not covered" >        ]</span>
+<span class="cstat-no" title="statement not covered" >      }</span>
+<span class="cstat-no" title="statement not covered" >    ]</span>
+<span class="cstat-no" title="statement not covered" >  },</span>
+<span class="cstat-no" title="statement not covered" >  {</span>
+<span class="cstat-no" title="statement not covered" >    category: isEn ? "Traditional Giants" : "عمالقة الاستثمار العالمي (Traditional Giants)",</span>
+<span class="cstat-no" title="statement not covered" >    categoryId: 'giants',</span>
+<span class="cstat-no" title="statement not covered" >    mentors: [</span>
+<span class="cstat-no" title="statement not covered" >      {</span>
+<span class="cstat-no" title="statement not covered" >        id: 'warren_buffett',</span>
+<span class="cstat-no" title="statement not covered" >        name: isEn ? 'Warren Buffett' : 'وارن بافيت',</span>
+<span class="cstat-no" title="statement not covered" >        desc: isEn ? 'The most famous value investor in history, CEO of Berkshire Hathaway.' : 'أشهر مستثمر في التاريخ ورئيس شركة بيركشاير هاثاواي.',</span>
+<span class="cstat-no" title="statement not covered" >        tips: [</span>
+<span class="cstat-no" title="statement not covered" >          { id: 1, tip: isEn ? 'Rule No. 1: Never lose money. Rule No. 2: Never forget Rule No. 1.' : 'القاعدة الأولى: لا تخسر المال. القاعدة الثانية: لا تنسى القاعدة الأولى أبداً.', action: isEn ? 'I will build an emergency buffer and evaluate risk before return.' : 'سأقوم ببناء صندوق طوارئ وتقييم المخاطر قبل العوائد لحماية رأسمالي.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 2, tip: isEn ? 'Price is what you pay. Value is what you get.' : 'السعر هو ما تدفعه، والقيمة هي ما تحصل عليه فعلياً.', action: isEn ? 'I will buy high-quality assets at undervalued prices.' : 'لن أشتري أصولاً فقط لأنها مشهورة، بل سأبحث عن قيمتها الجوهرية ومكرر ربحيتها.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 3, tip: isEn ? 'Our favorite holding period is forever.' : 'فترة الاحتفاظ المفضلة لدينا بالاستثمارات هي إلى الأبد.', action: isEn ? 'I will buy stocks that I am comfortable holding for 10+ years.' : 'سأستثمر للمدى الطويل ولن أتابع تحركات الأسعار بشكل يومي مضارب.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 4, tip: isEn ? 'Never invest in a business you cannot understand.' : 'لا تستثمر أبداً في نموذج عمل أو شركة لا تستطيع فهمها.', action: isEn ? 'I will restrict investments to my circle of competence.' : 'سأقتصر استثماراتي على القطاعات التي أفهم آلية تحقيق أرباحها بوضوح.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 5, tip: isEn ? 'Be fearful when others are greedy, and greedy when others are fearful.' : 'كن خائفاً عندما يكون الآخرون جشعين، وجشعاً عندما يكونون خائفين.', action: isEn ? 'I will buy more assets during market panics and crashes.' : 'سأستغل الهبوط والهلع في الأسواق لشراء الأصول الممتازة بأسعار منخفضة.' }</span>
+<span class="cstat-no" title="statement not covered" >        ]</span>
+<span class="cstat-no" title="statement not covered" >      },</span>
+<span class="cstat-no" title="statement not covered" >      {</span>
+<span class="cstat-no" title="statement not covered" >        id: 'ray_dalio',</span>
+<span class="cstat-no" title="statement not covered" >        name: isEn ? 'Ray Dalio' : 'راي داليو',</span>
+<span class="cstat-no" title="statement not covered" >        desc: isEn ? 'Founder of Bridgewater Associates, the world\'s largest hedge fund.' : 'مؤسس أكبر صندوق تحوط في العالم (بريدج ووتر).',</span>
+<span class="cstat-no" title="statement not covered" >        tips: [</span>
+<span class="cstat-no" title="statement not covered" >          { id: 1, tip: isEn ? 'Diversification is the holy grail of investing; asset allocation reduces risk.' : 'التنويع هو الكأس المقدسة للاستثمار؛ توزيع الأصول يقلل المخاطر دون تقليل العوائد.', action: isEn ? 'I will balance my assets across stocks, bonds, gold, and real estate.' : 'سأقوم ببناء محفظة متوازنة مقسمة على فئات أصول مختلفة (مثل محفظة كل الفصول).' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 2, tip: isEn ? 'Cash is a trash investment over time due to inflation.' : 'النقد هو أسوأ استثمار طويل الأجل بسبب التضخم وتآكل القيمة.', action: isEn ? 'I will minimize idle cash beyond my emergency fund.' : 'سأستثمر الفائض النقدي مباشرة ولا أترك سيولة مفرطة خاملة.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 3, tip: isEn ? 'Pain + Reflection = Progress.' : 'ألم + تأمل = تقدم.', action: isEn ? 'I will write down and learn from my financial mistakes.' : 'سأراجع الخسائر السابقة والديون لأتعلم منها وأتفادى تكرارها.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 4, tip: isEn ? 'Radical transparency: face your exact financial reality.' : 'الشفافية الراديكالية: واجه واقعك المالي الفعلي بالأرقام الصريحة.', action: isEn ? 'I will audit my net worth and update my balance sheet monthly.' : 'سأحدث بيانات ميزانيتي بدقة كاملة دون إخفاء أي ديون أو مصاريف.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 5, tip: isEn ? 'Understand big debt cycles to protect yourself from deleveraging.' : 'افهم دورات الديون الكبرى والكساد لحماية نفسك من الركود.', action: isEn ? 'I will deleverage and pay off variable interest debts during booms.' : 'سأتخلص من التزامات الفائدة المتغيرة قبل حدوث الركود الاقتصادي.' }</span>
+<span class="cstat-no" title="statement not covered" >        ]</span>
+<span class="cstat-no" title="statement not covered" >      },</span>
+<span class="cstat-no" title="statement not covered" >      {</span>
+<span class="cstat-no" title="statement not covered" >        id: 'peter_lynch',</span>
+<span class="cstat-no" title="statement not covered" >        name: isEn ? 'Peter Lynch' : 'بيتر لينش',</span>
+<span class="cstat-no" title="statement not covered" >        desc: isEn ? 'Legendary mutual fund manager and author of finance classics.' : 'مدير صناديق استثمارية شهير ومؤلف كتب استثمارية كلاسيكية.',</span>
+<span class="cstat-no" title="statement not covered" >        tips: [</span>
+<span class="cstat-no" title="statement not covered" >          { id: 1, tip: isEn ? 'Invest in what you know; use your daily life observation.' : 'استثمر في ما تعرفه؛ لاحظ السلع والخدمات الناجحة في حياتك اليومية.', action: isEn ? 'I will research stocks of companies whose products I love.' : 'سأبدأ بالنظر إلى شركات المنتجات التي نستخدمها وتلقى رواجاً كبيراً.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 2, tip: isEn ? 'Behind every stock is a business; find out what it is doing.' : 'خلف كل سهم هناك شركة حقيقية؛ ابحث عن كيفية أدائها المالي.', action: isEn ? 'I will review revenues and growth before buying a stock.' : 'لن أشتري أسهماً بناءً على رمزها فقط، بل سأدرس ربحية الشركة أولاً.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 3, tip: isEn ? 'The biggest risk is not investing in stocks to battle inflation.' : 'أكبر مخاطرة هي عدم الاستثمار في الأسهم للنجاة من التضخم.', action: isEn ? 'I will commit a regular monthly allocation to stocks.' : 'سأحول الادخار الشهري إلى استثمار نشط في سوق الأسهم لنمو ثروتي.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 4, tip: isEn ? 'Never lose patience; the market has its cycles.' : 'لا تفقد صبرك أبداً؛ الأسواق تأخذ وقتاً لتعكس القيمة الحقيقية للشركة.', action: isEn ? 'I will hold promising stocks even if price fluctuates short-term.' : 'سأتحلى بالصبر ولن أبيع بدافع الذعر بسبب هبوط مؤقت في الأسعار.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 5, tip: isEn ? 'Avoid hot stocks in hot industries; look for quiet compounders.' : 'تجنب الأسهم الساخنة في القطاعات المبالغ فيها؛ ابحث عن الشركات الهادئة.', action: isEn ? 'I will ignore speculative market hypes and FOMO.' : 'سأتجنب ملاحقة الأسهم الأكثر تداولاً أو صعوداً مضاربياً عشوائياً.' }</span>
+<span class="cstat-no" title="statement not covered" >        ]</span>
+<span class="cstat-no" title="statement not covered" >      },</span>
+<span class="cstat-no" title="statement not covered" >      {</span>
+<span class="cstat-no" title="statement not covered" >        id: 'charlie_munger',</span>
+<span class="cstat-no" title="statement not covered" >        name: isEn ? 'Charlie Munger' : 'تشارلي مانجر',</span>
+<span class="cstat-no" title="statement not covered" >        desc: isEn ? 'Warren Buffett\'s legendary partner and mental models pioneer.' : 'الشريك التاريخي لوارن بافيت وعبقري النماذج العقلية والمالية.',</span>
+<span class="cstat-no" title="statement not covered" >        tips: [</span>
+<span class="cstat-no" title="statement not covered" >          { id: 1, tip: isEn ? 'Develop a lattice of mental models to make financial decisions.' : 'قم ببناء شبكة من النماذج العقلية لاتخاذ قرارات استثمارية صحيحة.', action: isEn ? 'I will read history, psychology, and math to understand business.' : 'سأتعلم أساسيات التحليل المالي وسيكولوجية الجماهير قبل اتخاذ قرارات كبرى.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 2, tip: isEn ? 'Invert, always invert: ask how to fail financially, and avoid it.' : 'اعكس دائماً: اسأل نفسك كيف تفشل مالياً وتفادى القيام بذلك.', action: isEn ? 'I will list habits that cause bankruptcy and ban them.' : 'سأكتب قائمة بالأخطاء المالية (كالديون الفارهة) وأتجنبها تماماً.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 3, tip: isEn ? 'The big money is not in the buying and selling, but in the waiting.' : 'الأرباح الكبرى لا تأتي من كثرة البيع والشراء، بل في الانتظار والصبر.', action: isEn ? 'I will minimize portfolio turnover and transaction fees.' : 'سأمتنع عن التداول المتكرر وأترك استثماراتي تنمو بشكل هادئ.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 4, tip: isEn ? 'Assiduously avoid high interest debts; they destroy your compound interest.' : 'تجنب ديون الفائدة المرتفعة بنشاط؛ فهي تعمل عكس الفائدة المركبة لصالح البنك.', action: isEn ? 'I will pay off high-interest credit cards immediately.' : 'سأعطي أولوية قصوى لسداد بطاقات الائتمان للتوقف عن نزيف الفوائد.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 5, tip: isEn ? 'A great business at a fair price is superior to a fair business at a great price.' : 'شراء شركة رائعة بسعر عادل أفضل بكثير من شراء شركة عادية بسعر رخيص.', action: isEn ? 'I will prioritize market leaders with strong economic moats.' : 'سأستثمر في الشركات ذات الأفضليات التنافسية القوية التي يصعب منافستها.' }</span>
+<span class="cstat-no" title="statement not covered" >        ]</span>
+<span class="cstat-no" title="statement not covered" >      },</span>
+<span class="cstat-no" title="statement not covered" >      {</span>
+<span class="cstat-no" title="statement not covered" >        id: 'benjamin_graham',</span>
+<span class="cstat-no" title="statement not covered" >        name: isEn ? 'Benjamin Graham' : 'بنجامين جراهام',</span>
+<span class="cstat-no" title="statement not covered" >        desc: isEn ? 'The father of value investing and mentor to Warren Buffett.' : 'الأب الروحي لاستثمار القيمة ومعلم وارن بافيت الأول.',</span>
+<span class="cstat-no" title="statement not covered" >        tips: [</span>
+<span class="cstat-no" title="statement not covered" >          { id: 1, tip: isEn ? 'Always insist on a margin of safety: buy assets for less than intrinsic value.' : 'أصر دائماً على وجود هامش أمان: اشترِ الأصول بأقل بكثير من قيمتها الفعلية.', action: isEn ? 'I will only buy stocks selling at a discount to book value.' : 'سأطلب خصماً وقائياً في السعر قبل الشراء لحماية نفسي من أخطاء التقدير.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 2, tip: isEn ? 'Treat Mr. Market as a business partner who offers daily prices, not a guide.' : 'عامل "السيد سوق" كشريك يعطيك أسعاراً يومية، وليس كمرشد يملي عليك أفعالك.', action: isEn ? 'I will ignore daily market fluctuations and trust my analysis.' : 'لن أجعل أسعار الأسهم اليومية تثير ذعري، بل سأستغل تقلباتها للشراء.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 3, tip: isEn ? 'Distinguish between investment and speculation; investment protects principal.' : 'ميّز بين الاستثمار والمضاربة؛ الاستثمار الحقيقي هو ما يحمي أصل رأس المال.', action: isEn ? 'I will avoid high-risk speculative bets.' : 'سأتجنب المضاربات السريعة أو الأصول الوهمية التي قد تؤدي لضياع رأس المال.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 4, tip: isEn ? 'The defensive investor should build a diversified portfolio of index funds.' : 'المستثمر المتحفظ يجب أن يبني محفظة متنوعة من صناديق المؤشرات والسندات.', action: isEn ? 'I will allocate 50% to high-grade index funds.' : 'سألتزم بتوزيع متزن يحميني من تقلبات الأسهم المنفردة.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 5, tip: isEn ? 'Analyze corporate balance sheets and check net current assets.' : 'ادرس الميزانية العمومية للشركات وركز على صافي أصولها المتداولة.', action: isEn ? 'I will check current ratios and cash reserves of corporations.' : 'سأفحص ملاءة السيولة للشركات قبل أن أشارك فيها كمالك للأسهم.' }</span>
+<span class="cstat-no" title="statement not covered" >        ]</span>
+<span class="cstat-no" title="statement not covered" >      },</span>
+<span class="cstat-no" title="statement not covered" >      {</span>
+<span class="cstat-no" title="statement not covered" >        id: 'john_bogle',</span>
+<span class="cstat-no" title="statement not covered" >        name: isEn ? 'John Bogle' : 'جون بوغل',</span>
+<span class="cstat-no" title="statement not covered" >        desc: isEn ? 'Founder of Vanguard and inventor of the retail index fund.' : 'مؤسس مجموعة فاندغارد ومخترع صناديق المؤشرات للجميع.',</span>
+<span class="cstat-no" title="statement not covered" >        tips: [</span>
+<span class="cstat-no" title="statement not covered" >          { id: 1, tip: isEn ? 'Don\'t try to find the needle; buy the whole haystack with index funds.' : 'لا تحاول البحث عن إبرة في كومة قش؛ اشترِ كومة القش كاملة عبر صناديق المؤشرات.', action: isEn ? 'I will buy broad-market index funds.' : 'سأشتري صندوقاً يتتبع كامل السوق (مثل S&amp;P 500) بدلاً من اختيار أسهم فردية.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 2, tip: isEn ? 'Minimize management fees; high investment costs destroy long-term compound interest.' : 'قلل مصاريف الإدارة؛ تكاليف الاستثمار المرتفعة تلتهم أرباحك التراكمية.', action: isEn ? 'I will check expense ratios of all my mutual funds.' : 'سأختار الصناديق التي تقل رسومها السنوية عن 0.2% لتوفير الفوائد.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 3, tip: isEn ? 'Time is your friend, impulse is your enemy; stay the course.' : 'الزمن هو صديقك، والاندفاع العاطفي هو عدوك؛ التزم بالخطة مهما تراجع السوق.', action: isEn ? 'I will not check my investment balances daily.' : 'سأواصل الاستثمار الشهري التلقائي ولن أقوم بتغيير خطتي بناءً على الأخبار.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 4, tip: isEn ? 'In investing, you get what you don\'t pay for; low cost is key.' : 'في الاستثمار، تحصل على ما لا تدفعه؛ انخفاض التكاليف هو سر النجاح.', action: isEn ? 'I will avoid active managers who charge high entry/exit load fees.' : 'سأتجنب الوسطاء والمديرين الذين يفرضون رسوماً مرتفعة على تداولاتي.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 5, tip: isEn ? 'Own the market, don\'t speculate; long-term corporate growth yields wealth.' : 'امتلك السوق ولا تضارب؛ النمو الاقتصادي للشركات هو الذي يبني الثروة.', action: isEn ? 'I will treat index funds as a lifetime asset.' : 'سأعتبر صناديق المؤشرات استثماراً مدى الحياة لضمان كسب نمو الاقتصاد.' }</span>
+<span class="cstat-no" title="statement not covered" >        ]</span>
+<span class="cstat-no" title="statement not covered" >      },</span>
+<span class="cstat-no" title="statement not covered" >      {</span>
+<span class="cstat-no" title="statement not covered" >        id: 'james_simons',</span>
+<span class="cstat-no" title="statement not covered" >        name: isEn ? 'James Simons' : 'جيمس سيمونز',</span>
+<span class="cstat-no" title="statement not covered" >        desc: isEn ? 'Founder of Renaissance Technologies, mathematician and quant investor.' : 'عبقري الاستثمار الكمي والخوارزميات الرياضية ومؤسس رينيسانس.',</span>
+<span class="cstat-no" title="statement not covered" >        tips: [</span>
+<span class="cstat-no" title="statement not covered" >          { id: 1, tip: isEn ? 'Systematic quantitative analysis beats human emotional trading.' : 'التحليل الرقمي المنظم يتفوق دائماً على قرارات الإنسان العاطفية في الأسواق.', action: isEn ? 'I will build a rules-based budget and investment allocation.' : 'سأعتمد على ميزانية رقمية صارمة ولن أنفق أو أستثمر بناءً على المزاج.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 2, tip: isEn ? 'Look for anomalies and patterns in historical data.' : 'ابحث عن الأنماط والتكرار في بياناتك المالية التاريخية لتفادي الأخطاء.', action: isEn ? 'I will analyze my past 12 months spending history.' : 'سأدرس سجل مصاريفي التاريخي لتحديد مواسم ارتفاع التكاليف والاستعداد لها.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 3, tip: isEn ? 'Ensure your data is clean; garbage in yields garbage out.' : 'تأكد من دقة بياناتك؛ مدخلات خاطئة تعطي قرارات وتحليلات مالية خاطئة.', action: isEn ? 'I will double check account numbers and transaction figures.' : 'سأقوم بمراجعة وتأكيد كافة الأرقام في كشف حسابي الشهري بدقة.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 4, tip: isEn ? 'Diversification across thousands of micro-trades spreads risk.' : 'التنويع عبر مئات الصفقات الصغيرة يضمن تقليل مخاطر الإفلاس.', action: isEn ? 'I will invest in highly diversified ETFs.' : 'سأتجنب التركيز في سهم واحد وسأوزع رأسمالي على مئات الشركات القيادية.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 5, tip: isEn ? 'Trust the math, not the narratives; ignore financial media hype.' : 'ثق بالرياضيات والأرقام وليس بالقصص الإخبارية؛ تجاهل ضوضاء الإعلام.', action: isEn ? 'I will make decisions using ratios and calculations.' : 'سأبني قرارات ميزانيتي على نسب الصحة المالية الفعلية وليس التوقعات.' }</span>
+<span class="cstat-no" title="statement not covered" >        ]</span>
+<span class="cstat-no" title="statement not covered" >      }</span>
+<span class="cstat-no" title="statement not covered" >    ]</span>
+<span class="cstat-no" title="statement not covered" >  },</span>
+<span class="cstat-no" title="statement not covered" >  {</span>
+<span class="cstat-no" title="statement not covered" >    category: isEn ? "Modern &amp; Personal Finance" : "رواد مدرسة المال الحديثة والحرية المالية (Modern &amp; Personal Finance)",</span>
+<span class="cstat-no" title="statement not covered" >    categoryId: 'modern',</span>
+<span class="cstat-no" title="statement not covered" >    mentors: [</span>
+<span class="cstat-no" title="statement not covered" >      {</span>
+<span class="cstat-no" title="statement not covered" >        id: 'ramit_sethi',</span>
+<span class="cstat-no" title="statement not covered" >        name: isEn ? 'Ramit Sethi' : 'راميت سيثي',</span>
+<span class="cstat-no" title="statement not covered" >        desc: isEn ? 'Personal finance advisor, author of "I Will Teach You to Be Rich".' : 'خبير التمويل الشخصي ومؤلف كتاب "سأعلمك كيف تكون ثرياً".',</span>
+<span class="cstat-no" title="statement not covered" >        tips: [</span>
+<span class="cstat-no" title="statement not covered" >          { id: 1, tip: isEn ? 'Spend extravagantly on the things you love, cut costs mercilessly on things you don\'t.' : 'أنفق بسخاء على ما تحب، وقلص النفقات بلا رحمة على ما لا تهتم به.', action: isEn ? 'I will allocate guilt-free money for my passions, and cut minor leaks.' : 'سأحدد فئة واحدة تسعدني للإنفاق عليها، وأقلل مصاريف باقي الفئات الهامشية.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 2, tip: isEn ? 'Automate your financial system: bills, savings, and investments on day one.' : 'أتمت نظامك المالي بالكامل: الفواتير، الادخار، والاستثمار فور نزول الراتب.', action: isEn ? 'I will automate transfers to investments on payday.' : 'سأجعل ميزانيتي تدار تلقائياً دون الحاجة لاتخاذ قرارات ادخار شهرية مكررة.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 3, tip: isEn ? 'Focus on Big Wins: salary negotiation and investment rate, not 3$ coffees.' : 'ركز على القرارات الكبرى: التفاوض على راتبك ونسبة ادخارك، وليس قهوة الـ 3$.', action: isEn ? 'I will focus on increasing my primary income and saving rate.' : 'لن أرهق نفسي بتقليص صغائر الأمور، بل سأركز على زيادة دخلي واستثماري.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 4, tip: isEn ? 'Create your own Rich Life vision; it is not just about hoarding cash.' : 'اصنع تعريفك الخاص للحياة الغنية؛ الثراء لا يعني فقط تكديس الأموال.', action: isEn ? 'I will write down what a rich life means to me practically.' : 'سأحدد أهدافاً مالية تخدم رفاهيتي وسعادتي الحقيقية وعائلتي، وليس الاكتناز.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 5, tip: isEn ? 'Get your money out of checking accounts; they destroy purchasing power.' : 'أخرج أموالك من الحسابات الجارية؛ فهي تفقد قيمتها دون أي فائدة.', action: isEn ? 'I will move surplus cash to high-yield investment accounts.' : 'سأبقي فقط مصاريف الشهر في حسابي الجاري وأحول الباقي مباشرة للاستثمار.' }</span>
+<span class="cstat-no" title="statement not covered" >        ]</span>
+<span class="cstat-no" title="statement not covered" >      },</span>
+<span class="cstat-no" title="statement not covered" >      {</span>
+<span class="cstat-no" title="statement not covered" >        id: 'naval_ravikant',</span>
+<span class="cstat-no" title="statement not covered" >        name: isEn ? 'Naval Ravikant' : 'نافال رافيكانت',</span>
+<span class="cstat-no" title="statement not covered" >        desc: isEn ? 'Angel investor, tech entrepreneur, and modern financial philosopher.' : 'مستثمر تقني رائد ومنظر مالي حديث وفيلسوف معاصر.',</span>
+<span class="cstat-no" title="statement not covered" >        tips: [</span>
+<span class="cstat-no" title="statement not covered" >          { id: 1, tip: isEn ? 'You will not get rich renting out your time; you must own equity.' : 'لن تصبح ثرياً ببيع وقتك (وظيفة براتب)؛ يجب أن تمتلك حصة من أصل (أسهم/أعمال).', action: isEn ? 'I will buy stocks and assets to own a piece of economic growth.' : 'سأركز على شراء الأصول والملكيات الخاصة بدلاً من الاعتماد على ساعات العمل.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 2, tip: isEn ? 'Use leverage: code, media, or capital. Capital leverage requires trust.' : 'استخدم الروافع الحديثة: البرمجة، الإعلام، أو رأس المال للتأثير والنمو.', action: isEn ? 'I will build assets that can compound without my continuous physical presence.' : 'سأسعى لتأسيس مشاريع رقمية أو محافظ استثمارية تعمل وتتضاعف تلقائياً.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 3, tip: isEn ? 'Specific knowledge: find what you love and specialize; the market will pay.' : 'المعرفة المتخصصة: ابحث عن مهارة فريدة تحبها، وسيدفع لك السوق لقاءها.', action: isEn ? 'I will invest in my own education and build specific skills.' : 'سأستثمر في تطوير نفسي وقدراتي الفردية التي يصعب استبدالها بروبوت أو موظف.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 4, tip: isEn ? 'Play long-term games with long-term people; compounding builds relations and wealth.' : 'العب ألعاباً طويلة المدى مع أشخاص موثوقين؛ التراكم يبني الثروة والعلاقات.', action: isEn ? 'I will maintain long-term asset holdings and ignore short trades.' : 'سأتجنب العلاقات والمشاريع السريعة المضاربية وأركز على التراكم البطيء.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 5, tip: isEn ? 'Wealth is assets that earn while you sleep; money is how we transfer time.' : 'الثروة هي أصول تعمل وتدر عوائد أثناء نومك؛ المال هو أداة لنقل الوقت.', action: isEn ? 'I will track my passive income cover ratio.' : 'سأقيس نجاحي بمدى تغطية عوائد أصولي لمصاريفي دون حاجتي للعمل اليومي.' }</span>
+<span class="cstat-no" title="statement not covered" >        ]</span>
+<span class="cstat-no" title="statement not covered" >      },</span>
+<span class="cstat-no" title="statement not covered" >      {</span>
+<span class="cstat-no" title="statement not covered" >        id: 'robert_kiyosaki',</span>
+<span class="cstat-no" title="statement not covered" >        name: isEn ? 'Robert Kiyosaki' : 'روبرت كيوساكي',</span>
+<span class="cstat-no" title="statement not covered" >        desc: isEn ? 'Author of "Rich Dad Poor Dad", real estate investor and speaker.' : 'مؤلف الكتاب الشهير "الأب الغني والأب الفقير".',</span>
+<span class="cstat-no" title="statement not covered" >        tips: [</span>
+<span class="cstat-no" title="statement not covered" >          { id: 1, tip: isEn ? 'Know the difference between an asset and a liability; assets put money in your pocket.' : 'اعرف الفرق بين الأصول والالتزامات؛ الأصول تضع المال في جيبك، والالتزامات تأخذه.', action: isEn ? 'I will buy assets (stocks, real estate) and avoid liabilities (cars, liabilities).' : 'سأعيد تصنيف مشترياتي؛ لن أشتري ما يستنزف الكاش بل ما يولده.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 2, tip: isEn ? 'The rich do not work for money; they have their assets work for them.' : 'الأثرياء لا يعملون لأجل المال؛ بل يجعلون أموالهم وأصولهم تعمل لصالحهم.', action: isEn ? 'I will focus on accumulating assets rather than upgrading my job title.' : 'سأوجه فائض دخلي لشراء أدوات مالية تدر أرباحاً بدلاً من زيادة إنفاقي.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 3, tip: isEn ? 'Use good debt to acquire cash-flowing assets; avoid bad debt.' : 'استخدم الديون الجيدة لشراء أصول تدر كاش؛ وتجنب الديون السيئة.', action: isEn ? 'I will never use loans to buy consumer goods or luxury items.' : 'سأقصر استخدام القروض على الاستثمارات المدرة التي تفوق عوائدها تكلفة القرض.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 4, tip: isEn ? 'Financial education is your greatest asset; learn taxes and corporate laws.' : 'التعليم المالي هو أصلك الأكبر؛ تعلم القوانين الضريبية والشركات لحماية ثروتك.', action: isEn ? 'I will study local tax structures and corporate advantages.' : 'سأفهم النظام الضريبي والرسوم البنكية لتقليل الهدر والاستفادة من القوانين.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 5, tip: isEn ? 'Focus on cash flow, not capital gains; cash flow provides freedom.' : 'ركز على التدفق النقدي الوارد، وليس فقط نمو الأسعار؛ التدفق هو الأمان.', action: isEn ? 'I will prioritize dividend-paying stocks and rental properties.' : 'سأبحث عن استثمارات تدر عوائد دورية مستمرة ومستقرة لتغطية تكاليف حياتي.' }</span>
+<span class="cstat-no" title="statement not covered" >        ]</span>
+<span class="cstat-no" title="statement not covered" >      },</span>
+<span class="cstat-no" title="statement not covered" >      {</span>
+<span class="cstat-no" title="statement not covered" >        id: 'tony_robbins',</span>
+<span class="cstat-no" title="statement not covered" >        name: isEn ? 'Tony Robbins' : 'توني روبنز',</span>
+<span class="cstat-no" title="statement not covered" >        desc: isEn ? 'Strategist, author of "Money: Master the Game" and wealth advisor.' : 'مستشار استراتيجي ومؤلف كتب إدارة الثروات والأموال.',</span>
+<span class="cstat-no" title="statement not covered" >        tips: [</span>
+<span class="cstat-no" title="statement not covered" >          { id: 1, tip: isEn ? 'Decide on a fixed percentage to invest before you spend; this is your Freedom Fund.' : 'حدد نسبة ثابتة للاستثمار قبل أن تبدأ بالإنفاق؛ هذا هو صندوق حريتك.', action: isEn ? 'I will automate a 15% investment allocation monthly.' : 'سأعتبر الاستثمار التزاماً شهرياً لا يمكن تأجيله أو التغافل عنه.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 2, tip: isEn ? 'Asset allocation is the most important decision; divide cash, growth, and security.' : 'توزيع الأصول هو أهم قرار؛ قسّم أصولك بين الأمان والنمو والسيولة.', action: isEn ? 'I will allocate my portfolio according to my risk tolerance.' : 'سأقسم ثروتي لثلاثة سلال: سلة الأمان، سلة النمو، وسلة السيولة الطارئة.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 3, tip: isEn ? 'Audit investment fees; minor 1% fee differences cost hundreds of thousands over decades.' : 'دقّق في الرسوم البنكية ورسوم إدارة الصناديق؛ فارق بسيط يلتهم نصف أرباحك.', action: isEn ? 'I will verify the annual fees of my mutual funds.' : 'سأستبعد الصناديق المشتركة ذات الرسوم الإدارية المرتفعة لصالح صناديق المؤشرات.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 4, tip: isEn ? 'Use insurance and asset protection strategies to guard your wealth.' : 'استخدم التأمين وأدوات حماية الأصول لحراسة ثروتك وعائلتك من الكوارث.', action: isEn ? 'I will audit my life insurance and emergency buffer.' : 'سأضمن وجود تغطية تأمينية كافية وصندوق طوارئ صلب لحماية أصولي.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 5, tip: isEn ? 'Compound interest is the ultimate leverage; start early and never interrupt it.' : 'الفائدة المركبة هي الرافعة العظمى لبناء الثروة؛ ابدأ باكراً ولا تقاطع التراكم.', action: isEn ? 'I will leave my long-term portfolio untouched during volatility.' : 'سأترك استثماراتي تنمو ولن أقوم بتسييل المحفظة عند هبوط الأسواق.' }</span>
+<span class="cstat-no" title="statement not covered" >        ]</span>
+<span class="cstat-no" title="statement not covered" >      },</span>
+<span class="cstat-no" title="statement not covered" >      {</span>
+<span class="cstat-no" title="statement not covered" >        id: 'dave_ramsey',</span>
+<span class="cstat-no" title="statement not covered" >        name: isEn ? 'Dave Ramsey' : 'ديف رامزي',</span>
+<span class="cstat-no" title="statement not covered" >        desc: isEn ? 'Famous personal finance host, creator of Baby Steps debt free program.' : 'أشهر مقدم برامج تمويل شخصي ومبتكر خطوات التخلص من الديون.',</span>
+<span class="cstat-no" title="statement not covered" >        tips: [</span>
+<span class="cstat-no" title="statement not covered" >          { id: 1, tip: isEn ? 'Live like no one else now, so later you can live like no one else; sacrifice luxury.' : 'عش كشخص مختلف الآن، لكي تعيش لاحقاً كملك؛ ضحِ بالكماليات اليوم من أجل الغد.', action: isEn ? 'I will implement a zero-based budget and cut discretionary spending.' : 'سأضحي بالسيارات الفارهة والمظاهر الكاذبة لبناء أمان مالي حقيقي.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 2, tip: isEn ? 'Use the Debt Snowball: pay smallest debts first to build psychological momentum.' : 'استخدم كرة ثلج الديون: سدد الديون الأصغر أولاً لبناء الحماس النفسي.', action: isEn ? 'I will list debts by size and pay off the smallest first.' : 'سأرتب ديوني من الأصغر للأكبر وأركز على التخلص من الديون الصغيرة بسرعة.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 3, tip: isEn ? 'Debt is dumb, cash is king; never borrow money for any reason except a mortgage.' : 'الدين غباء، والكاش هو الملك؛ لا تقترض لأي سبب باستثناء منزل العمر.', action: isEn ? 'I will destroy my credit cards to avoid temptation.' : 'سأتوقف عن استخدام بطاقات الائتمان بالكامل وأعتمد على الكاش وبطاقات السحب الآلي.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 4, tip: isEn ? 'Build a 3 to 6 months emergency fund of cash before investing.' : 'أسس صندوق طوارئ نقدي يغطي 3 إلى 6 أشهر بالكامل قبل البدء بالاستثمار.', action: isEn ? 'I will complete my emergency savings target.' : 'سأحتفظ بكاش الطوارئ في حساب منفصل تماماً ولا ألمسه إلا للكوارث.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 5, tip: isEn ? 'Invest 15% of household income in growth stock mutual funds for retirement.' : 'استثمر 15% من إجمالي دخلك في صناديق استثمارية نامية للتقاعد.', action: isEn ? 'I will route 15% of my monthly salary to long-term retirement accounts.' : 'سأخصص استقطاعاً شهرياً ثابتاً ومستمراً لخطتي التقاعدية الاستثمارية.' }</span>
+<span class="cstat-no" title="statement not covered" >        ]</span>
+<span class="cstat-no" title="statement not covered" >      },</span>
+<span class="cstat-no" title="statement not covered" >      {</span>
+<span class="cstat-no" title="statement not covered" >        id: 'morgan_housel',</span>
+<span class="cstat-no" title="statement not covered" >        name: isEn ? 'Morgan Housel' : 'مورغان هاوسل',</span>
+<span class="cstat-no" title="statement not covered" >        desc: isEn ? 'Author of "The Psychology of Money" and behavioral finance expert.' : 'مؤلف كتاب "سيكولوجية المال" وخبير السلوك المالي.',</span>
+<span class="cstat-no" title="statement not covered" >        tips: [</span>
+<span class="cstat-no" title="statement not covered" >          { id: 1, tip: isEn ? 'Doing well with money is not about what you know, it is about how you behave.' : 'النجاح مع المال لا يتعلق بالذكاء والمعرفة، بل يتعلق بسلوكك وانضباطك.', action: isEn ? 'I will control my emotional urges to buy luxury items.' : 'سأتحكم في سلوكي الشرائي وأتجنب الإنفاق المبني على المظاهر ومنافسة الآخرين.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 2, tip: isEn ? 'Getting rich requires taking risk; staying rich requires humility and fear.' : 'جني الثروة يتطلب المخاطرة، أما الحفاظ عليها فيتطلب التواضع والخوف من ضياعها.', action: isEn ? 'I will protect my capital and avoid high-leverage investments.' : 'سأبقي جزءاً من ثروتي في أمان كافٍ لضمان عدم تعرضي للإفلاس.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 3, tip: isEn ? 'Leave a room for error; the unexpected will happen, protect yourself.' : 'اترك هامشاً للخطأ؛ غير المتوقع سيحدث دائماً، فاحمِ نفسك بخطط بديلة.', action: isEn ? 'I will use conservative investment return estimates in my plans.' : 'سأفترض عوائد استثمارية منخفضة في حساباتي للمستقبل لتجنب المفاجآت السيئة.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 4, tip: isEn ? 'The highest form of wealth is the ability to wake up and do what you want.' : 'أعلى أشكال الثراء هي القدرة على التحكم في وقتك وفعل ما تريد يومياً.', action: isEn ? 'I will prioritize time freedom over luxury asset accumulation.' : 'سأسعى للاستقلال المالي لشراء حريتي ووقتي وليس للاستعراض.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 5, tip: isEn ? 'Your savings rate is the difference between your ego and your income.' : 'نسبة ادخارك هي الفارق بين تضخم ذاتك (الأنا) وبين دخلك الفعلي.', action: isEn ? 'I will increase my savings rate by keeping my ego in check.' : 'سأخفض مصاريف المظاهر لكي يزيد الفائض المالي الموجه لبناء أصولي.' }</span>
+<span class="cstat-no" title="statement not covered" >        ]</span>
+<span class="cstat-no" title="statement not covered" >      },</span>
+<span class="cstat-no" title="statement not covered" >      {</span>
+<span class="cstat-no" title="statement not covered" >        id: 'satoshi_nakamoto',</span>
+<span class="cstat-no" title="statement not covered" >        name: isEn ? 'Satoshi Nakamoto' : 'ساتوشي ناكاموتو',</span>
+<span class="cstat-no" title="statement not covered" >        desc: isEn ? 'Pseudonymous creator of Bitcoin and decentralized digital currency.' : 'المخترع الخفي لعملة البيتكوين ومفهوم اللامركزية المالية.',</span>
+<span class="cstat-no" title="statement not covered" >        tips: [</span>
+<span class="cstat-no" title="statement not covered" >          { id: 1, tip: isEn ? 'Decentralization reduces systemic trust risk; control your own keys.' : 'اللامركزية تلغي مخاطر الطرف الثالث؛ تحكم في مفاتيحك وأموالك بنفسك.', action: isEn ? 'I will use self-custody wallets for my crypto assets.' : 'سأتولى مسؤولية حماية مدخراتي الرقمية وأصولي دون الاعتماد المطلق على وسطاء.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 2, tip: isEn ? 'Fiat currencies inflate away; hard supply assets protect buying power.' : 'العملات النقدية الورقية تتآكل قيمتها بالتضخم؛ الأصول محدودة العرض تحميك.', action: isEn ? 'I will allocate a portion to hard assets like Bitcoin or gold.' : 'سأمتلك جزءاً من أصولي في ملاذات آمنة محدودة العرض لا يمكن طباعة المزيد منها.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 3, tip: isEn ? 'Peer-to-peer networks eliminate middleman costs; simplify transactions.' : 'الشبكات المباشرة تلغي رسوم الوسطاء والبنوك؛ بسّط تعاملاتك المالية.', action: isEn ? 'I will verify transfer fees and use low-cost transaction options.' : 'سأبحث عن طرق تحويل ودفع مباشرة توفر عليّ عمولات البنوك المرتفعة.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 4, tip: isEn ? 'Cryptography provides mathematical trust; rely on code, not promises.' : 'التشفير يوفر ثقة رياضية مطلقة؛ اعتمد على الأكواد والرياضيات وليس الوعود.', action: isEn ? 'I will base my decisions on open-source verified protocols.' : 'سأدرس العقود الذكية والأنظمة التقنية بدقة قبل استثمار أموالي فيها.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 5, tip: isEn ? 'Be prepared for global digital shifts; financial models are changing.' : 'كن مستعداً للتحولات الرقمية العالمية؛ نماذج المال والأنظمة تتغير بسرعة.', action: isEn ? 'I will allocate a small speculative portion to tech/crypto assets.' : 'سأخصص جزءاً بسيطاً جداً (1-5%) للمخاطرة المحسوبة في الأصول الرقمية الواعدة.' }</span>
+<span class="cstat-no" title="statement not covered" >        ]</span>
+<span class="cstat-no" title="statement not covered" >      },</span>
+<span class="cstat-no" title="statement not covered" >      {</span>
+<span class="cstat-no" title="statement not covered" >        id: 'tim_ferriss',</span>
+<span class="cstat-no" title="statement not covered" >        name: isEn ? 'Tim Ferriss' : 'تيم فيريس',</span>
+<span class="cstat-no" title="statement not covered" >        desc: isEn ? 'Author of "The 4-Hour Workweek" and lifestyle design pioneer.' : 'مؤلف كتاب "أسبوع عمل من 4 ساعات" ورائد تصميم أسلوب الحياة المرن.',</span>
+<span class="cstat-no" title="statement not covered" >        tips: [</span>
+<span class="cstat-no" title="statement not covered" >          { id: 1, tip: isEn ? 'Lifestyle design is superior to retirement; implement micro-retirements.' : 'تصميم أسلوب الحياة اليوم أفضل من تأجيل الحياة للتقاعد؛ طبق التقاعد المصغر.', action: isEn ? 'I will save for periodic career breaks and micro-retirements.' : 'سأخطط ميزانيتي لأخذ فترات راحة وتجديد نشاط دورية بدلاً من تأجيل الحياة لسن الـ 60.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 2, tip: isEn ? 'Apply the 80/20 rule: identify 20% of expenses causing 80% of leaks.' : 'طبق قاعدة (80/20): حدد 20% من مصاريفك التي تسبب 80% من الهدر المالي.', action: isEn ? 'I will eliminate the top 2 expense leaks immediately.' : 'سأركز على تقليص أكبر فئتين للمصاريف الهامشية لحصد أقصى توفير.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 3, tip: isEn ? 'Outsource non-essential tasks to free up time; time is your ultimate currency.' : 'فوض المهام غير الجوهرية لشراء وقتك؛ فالوقت هو العملة الأثمن.', action: isEn ? 'I will calculate my hourly worth to guide spending decisions.' : 'سأحسب قيمة ساعتي المالية لكي لا أهدر وقتي في مهام يمكن تفويضها برخص.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 4, tip: isEn ? 'Define your fears and worst-case scenarios before taking investment risks.' : 'حدد مخاوفك وسيناريو الفشل الأسوأ بدقة قبل الإقدام على أي مخاطرة استثمارية.', action: isEn ? 'I will write a fear-setting plan for my next venture.' : 'سأكتب أسوأ ما قد يحدث مالياً في حال فشل مشروعي، وأضع خطة طوارئ له.' },</span>
+<span class="cstat-no" title="statement not covered" >          { id: 5, tip: isEn ? 'Simplify options to reduce decision fatigue; automate routine cashflows.' : 'قلل الخيارات لتفادي إرهاق اتخاذ القرار؛ أتمت تدفقاتك المالية الروتينية.', action: isEn ? 'I will consolidate my accounts and simplify my portfolio.' : 'سأدمج حساباتي البنكية المتعددة وأبسط بنية محفظتي لأقل خيارات ممكنة.' }</span>
+<span class="cstat-no" title="statement not covered" >        ]</span>
+<span class="cstat-no" title="statement not covered" >      }</span>
+<span class="cstat-no" title="statement not covered" >    ]</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+<span class="cstat-no" title="statement not covered" >];</span>
+&nbsp;</pre></td></tr></table></pre>
+
+                <div class='push'></div><!-- for sticky footer -->
+            </div><!-- /wrapper -->
+            <div class='footer quiet pad2 space-top1 center small'>
+                Code coverage generated by
+                <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
+                at 2026-07-27T20:30:42.978Z
+            </div>
+        <script src="../../../prettify.js"></script>
+        <script>
+            window.onload = function () {
+                prettyPrint();
+            };
+        </script>
+        <script src="../../../sorter.js"></script>
+        <script src="../../../block-navigation.js"></script>
+    </body>
+</html>
+    

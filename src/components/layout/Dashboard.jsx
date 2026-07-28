@@ -1,5 +1,7 @@
 import React, { useState, useEffect, lazy, Suspense } from 'react';
-import { useNavigate } from 'react-router-dom';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+
 import { useFinanceData } from '../../context/FinanceContext';
 import { useFinanceStore } from '../../store/financeStore';
 import { useLanguage } from '../../context/LanguageContext';
@@ -56,11 +58,12 @@ const RatioCard = ({ title, val, target, isBad = false, isWarn = false, isNeutra
 };
 
 export default function Dashboard() {
-  const { financialData, updateFinancialData } = useFinanceData();
+  const { financialData, updateFinancialData, isDataLoading } = useFinanceData();
   const { lang } = useLanguage();
   const { addToast } = useToast();
   const { currentUser } = useAuth();
-  const navigate = useNavigate();
+  const router = useRouter();
+  const navigate = (path) => router.push(path);
   const isEn = lang === 'en';
 
   const uName = currentUser?.name || '';
@@ -295,9 +298,9 @@ export default function Dashboard() {
       
       {!isDemoUser && mIncome === 0 && showPopup && (
         <div style={{
-          position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 50,
+          position: 'fixed', inset: 0, zIndex: 1000,
           background: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center',
-          backdropFilter: 'blur(5px)', borderRadius: 'var(--radius)'
+          backdropFilter: 'blur(5px)'
         }}>
           <div className="glass-panel animate-fade-in-up" style={{ padding: '3rem', textAlign: 'center', maxWidth: '500px', width: '90%', position: 'relative' }}>
             <button aria-label="Close popup" onClick={() => setShowPopup(false)} style={{ position: 'absolute', top: '15px', right: isEn ? '15px' : 'auto', left: isEn ? 'auto' : '15px', background: 'transparent', border: 'none', color: 'var(--text-muted)', fontSize: '1.5rem', cursor: 'pointer' }}>×</button>
@@ -319,9 +322,9 @@ export default function Dashboard() {
       {/* HEADER SECTION */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem', flexWrap: 'wrap', gap: '0.5rem' }}>
         <div>
-           <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+           <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
              <LayoutDashboard size={32} /> {isEn ? 'Command Center' : 'لوحة التحكم الرئيسية'}
-           </h2>
+           </h1>
            <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>{isEn ? 'Your financial dashboard. Everything connects here.' : 'بوابتك المالية، حيث تصب جميع الأرقام من كل الأقسام.'}</p>
         </div>
         <button 
@@ -787,7 +790,9 @@ export default function Dashboard() {
             <span style={{ display: 'flex', alignItems: 'center' }}><ClipboardList size={20} color="var(--accent-make)" /></span> {isEn ? 'Financial Insights & Action Items' : 'تحليلات ذكية وتنبيهات'}
           </h3>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            {score === null ? (
+            {isDataLoading ? (
+              <WidgetSkeleton height="200px" />
+            ) : score === null ? (
               <div style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>{isEn ? 'Awaiting data insertion...' : 'بانتظار إدخال بياناتك لتحليل الموقف'}</div>
             ) : (
               insights.map((ins, i) => (
@@ -809,7 +814,9 @@ export default function Dashboard() {
             <span style={{ display: 'flex', alignItems: 'center' }}><Banknote size={20} color="var(--accent-make)" /></span> {isEn ? 'Top Expense Categories' : 'رسم بياني لأكبر المصروفات'}
           </h3>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1.2rem' }}>
-            {rawTopExp.length === 0 ? (
+            {isDataLoading ? (
+              <WidgetSkeleton height="200px" />
+            ) : rawTopExp.length === 0 ? (
                <div style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>{isEn ? 'No expenses recorded.' : 'لم يتم رصد مصاريف بعد.'}</div>
             ) : (
               rawTopExp.map((te, i) => {

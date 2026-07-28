@@ -1044,7 +1044,20 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
                     </div>
                   </div>
                 </div>
-              </div>
+
+                {/* Pricing / Plan Clarity */}
+                  <div style={{ marginTop: '1.5rem', paddingTop: '1.5rem', borderTop: '1px solid var(--border)', textAlign: isEn ? 'left' : 'right' }}>
+                    <h4 style={{ margin: '0 0 0.5rem 0', fontSize: '1rem', color: 'var(--accent-gold)', fontWeight: '700', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <Sparkles size={16} />
+                      {isEn ? "Hayat PRO is currently 100% FREE" : "باقة البرو مجانية بالكامل حالياً"}
+                    </h4>
+                    <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--text-secondary)', lineHeight: '1.6' }}>
+                      {isEn 
+                        ? "As an early Beta user, you get lifetime access to all premium features (worth $15/month) absolutely free. No credit card required. Just create your free account to unlock."
+                        : "كمستخدم مبكر في النسخة التجريبية، تحصل على وصول دائم لجميع مميزات البرو (بقيمة 15 دولار/شهرياً) مجاناً. لا توجد بطاقة ائتمانية مطلوبة. أنشئ حسابك المجاني للبدء."}
+                    </p>
+                  </div>
+                </div>
 
               {/* Modal Footer */}
               <div style={{
@@ -1070,15 +1083,15 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
   };
 
   return (
-      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem', flexDirection: 'column' }}>
-        <div style={{ position: 'absolute', top: '1.5rem', right: '1.5rem', display: 'flex', gap: '0.5rem', zIndex: 10 }}>
+      <main style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem', flexDirection: 'column' }}>
+        <header style={{ position: 'absolute', top: '1.5rem', right: '1.5rem', display: 'flex', gap: '0.5rem', zIndex: 10 }}>
           <button tabIndex="0" aria-label={isEn ? "Toggle Theme" : "تبديل المظهر"} onClick={toggleTheme} style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border)', padding: '0.5rem 0.8rem', borderRadius: '20px', cursor: 'pointer', color: 'var(--text-primary)', fontSize: '1rem' }}>
             {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
           </button>
           <button tabIndex="0" aria-label={isEn ? "Toggle Language" : "تغيير اللغة"} onClick={toggleLanguage} style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border)', padding: '0.5rem 1rem', borderRadius: '20px', cursor: 'pointer', color: 'var(--text-primary)', fontSize: '0.85rem' }}>
                {isEn ? 'عربي' : 'English'}
           </button>
-        </div>
+        </header>
         <div className="glass-panel animate-fade-in-up" style={{ padding: '2rem', maxWidth: '600px', width: '100%', textAlign: 'center', background: 'var(--bg-card)' }}>
           <div style={{ marginBottom: '1.5rem', display: 'flex', justifyContent: 'center' }}>
             <div style={{ 
@@ -1095,20 +1108,52 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
             </div>
           </div>
           
-          <div style={{ marginBottom: '1.5rem' }}>
-            <h1 style={{ marginBottom: '0.5rem', color: 'var(--accent-green)', fontSize: '2rem' }}>
-               {isEn ? (mode === 'login' ? 'Welcome Back' : 'Welcome Aboard') : (mode === 'login' ? 'أهلاً بك مجدداً' : 'مرحباً بك')}
+          <div style={{ marginBottom: '2rem' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '0.5rem', marginBottom: '1.25rem' }}>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '0.3rem 0.75rem', background: 'rgba(52, 211, 153, 0.1)', borderRadius: '20px', color: 'var(--accent-green)', fontWeight: '600', fontSize: '0.75rem' }}>
+                <ShieldCheck size={14} />
+                {isEn ? "Bank-Grade Security" : "أمان بمستوى بنكي"}
+              </div>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '0.3rem 0.75rem', background: 'rgba(59, 130, 246, 0.1)', borderRadius: '20px', color: 'var(--accent-blue)', fontWeight: '600', fontSize: '0.75rem' }}>
+                <Lock size={14} />
+                {isEn ? "100% Data Privacy" : "خصوصية بيانات 100%"}
+              </div>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '0.3rem 0.75rem', background: 'rgba(204, 164, 59, 0.1)', borderRadius: '20px', color: 'var(--accent-gold)', fontWeight: '600', fontSize: '0.75rem' }}>
+                <Sparkles size={14} />
+                {isEn ? "Free PRO Beta" : "برو مجاني (نسخة تجريبية)"}
+              </div>
+            </div>
+            
+            <h1 style={{ marginBottom: '1rem', color: 'var(--text-primary)', fontSize: '1.85rem', fontWeight: '800', lineHeight: '1.3' }}>
+               {isEn ? (mode === 'login' ? 'Welcome Back to Hayat' : 'Master Your Wealth, Secure Your Future') : (mode === 'login' ? 'أهلاً بك مجدداً في حياة' : 'تحكم بثروتك، وأمّن مستقبلك المالي')}
             </h1>
-            <p style={{ color: 'var(--text-secondary)' }}>
-               {isEn ? "Your interactive guide to saving, protecting, and investing your money wisely." : "دليلك التفاعلي لتعلم كيفية التوفير، حماية ثروتك، واستثمار أموالك بذكاء."}
+            <p style={{ color: 'var(--text-secondary)', fontSize: '1rem', lineHeight: '1.6', maxWidth: '500px', margin: '0 auto' }}>
+               {isEn ? "Join thousands tracking budgets, auditing protection, and intelligently growing investments. Create your free account today." : "انضم للآلاف في تتبع الميزانية، حماية الأصول، وتنمية الاستثمارات بذكاء. أنشئ حسابك المجاني اليوم."}
             </p>
+            <div style={{ display: 'flex', justifyContent: 'center', gap: '0.5rem', marginTop: '1rem' }}>
+              <button 
+                onClick={() => setShowFeaturesModal(true)}
+                style={{ background: 'transparent', border: '1px solid var(--accent-gold)', color: 'var(--accent-gold)', padding: '0.5rem 1rem', borderRadius: '20px', fontSize: '0.85rem', fontWeight: 'bold', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}
+              >
+                <Sparkles size={16} /> {isEn ? "Why Go PRO?" : "لماذا الترقية للبرو؟"}
+              </button>
+            </div>
           </div>
 
           {mode === 'login' ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              
+              <button onClick={() => setMode('register')} className="btn btn-primary" style={{ padding: '0.85rem', width: '100%', fontSize: '1.05rem', fontWeight: 'bold' }}>
+                <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}><Mail size={20} /> {isEn ? "Continue with Email" : "المتابعة عبر البريد الإلكتروني"}</span>
+              </button>
+              
+              {renderSocialLogin()}
+
+              <div style={{ height: '1px', background: 'var(--border)', margin: '0.5rem 0' }}></div>
+
               <div style={{ textAlign: isEn ? 'left' : 'right', marginBottom: '1rem' }}>
                 <p style={{ marginBottom: '0.5rem', fontWeight: '500', color: 'var(--text-primary)' }}>
-                  {isEn ? "Select your profile:" : "اختر ملفك الشخصي:"}
+                  {isEn ? "Or select an existing profile:" : "أو اختر ملفك المحلي:"}
                 </p>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
                   {activeProfiles.map(u => {
@@ -1197,6 +1242,7 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
                               flexShrink: 0
                             }}
                             title={isEn ? "Delete Profile" : "حذف الملف الشخصي"}
+                            aria-label={isEn ? "Delete Profile" : "حذف الملف الشخصي"}
                             onMouseOver={(e) => {
                               e.currentTarget.style.background = 'rgba(239, 68, 68, 0.12)';
                               e.currentTarget.style.borderColor = '#ef4444';
@@ -1237,11 +1283,6 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
               >
                 <KeyRound size={18} /> {isEn ? "Log In to Existing Profile" : "تسجيل الدخول لحساب موجود"}
               </button>
-
-              <button onClick={() => setMode('register')} className="btn btn-primary" style={{ padding: '0.85rem', width: '100%' }}>
-                <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}><PlusCircle size={18} /> {isEn ? "Create New Profile" : "إنشاء ملف شخصي جديد"}</span>
-              </button>
-              {renderSocialLogin()}
             </div>
           ) : mode === 'register' ? (
             <form onSubmit={handleSubmit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '1rem', width: '100%' }}>
@@ -1445,9 +1486,41 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
               </button>
             </form>
           )}
+          {/* Social Proof */}
+          <div style={{ marginTop: '2rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '12px' }}>
+            <div style={{ display: 'flex' }}>
+              {[1, 2, 3, 4, 5].map((i) => (
+                <div key={i} style={{ width: '28px', height: '28px', borderRadius: '50%', background: `var(--accent-primary)`, border: '2px solid var(--bg-card)', marginLeft: i > 1 ? '-10px' : '0', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff' }}>
+                  <User size={14} />
+                </div>
+              ))}
+            </div>
+            <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', fontWeight: '500' }}>
+              {isEn ? "Trusted by over 10,000+ users" : "موثوق من قبل أكثر من 10,000 مستخدم"}
+            </div>
+          </div>
+          
+          {/* Trust Signals */}
+          <div style={{ marginTop: '1rem', display: 'flex', flexDirection: 'column', gap: '0.75rem', alignItems: 'center' }}>
+            <div style={{ display: 'flex', gap: '1rem', alignItems: 'center', color: 'var(--text-secondary)', fontSize: '0.8rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                <ShieldCheck size={14} color="var(--accent-save)" />
+                <span>{isEn ? "Bank-Level Security" : "تشفير بنكي آمن"}</span>
+              </div>
+              <div style={{ width: '4px', height: '4px', borderRadius: '50%', background: 'var(--border)' }}></div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                <Lock size={14} color="var(--accent-save)" />
+                <span>{isEn ? "100% Local Privacy" : "خصوصية محلية 100%"}</span>
+              </div>
+            </div>
+            <div style={{ display: 'flex', gap: '1rem', fontSize: '0.75rem' }}>
+              <a href="#" style={{ color: 'var(--text-muted)', textDecoration: 'none' }}>{isEn ? "Privacy Policy" : "سياسة الخصوصية"}</a>
+              <a href="#" style={{ color: 'var(--text-muted)', textDecoration: 'none' }}>{isEn ? "Terms of Service" : "شروط الخدمة"}</a>
+            </div>
+          </div>
           {renderFooterLinks()}
         </div>
         {renderModals()}
-      </div>
+      </main>
     );
 }

@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+
 import { useLanguage } from '../../../context/LanguageContext';
 import { useFinanceData, isDemoUser } from '../../../context/FinanceContext';
 import { useFinanceStore } from '../../../store/financeStore';
@@ -9,7 +11,8 @@ import { useToast } from '../../../context/ToastContext';
 import FinancialNumberInput from '../../ui/FinancialNumberInput';
 
 export default function DebtDestroyer() {
-  const navigate = useNavigate();
+  const router = useRouter();
+  const navigate = (path) => router.push(path);
   const { lang } = useLanguage();
   const { financialData, updateFinancialData } = useFinanceData();
   const { addToast } = useToast();

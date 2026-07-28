@@ -6,6 +6,7 @@ import { ASSET_TYPES } from "../data/seed";
 import { fetchQuote } from "../services/quoteService";
 import { makeT } from "../utils/i18n";
 import FinancialNumberInput from "../../../components/ui/FinancialNumberInput";
+import { MarketSearch } from "../../../components/MarketSearch";
 
 const EMPTY = {
   portfolioId: "", assetType: "Equity", ticker: "", assetName: "", side: "BUY",
@@ -140,7 +141,13 @@ export default function TransactionForm({ portfolios, onAdd, lang = "en" }) {
         <div>
           <label className={LabelClass}>{t("ticker")}</label>
           <div className="flex gap-1">
-            <input value={form.ticker} onChange={(e) => onTickerChange(e.target.value)} placeholder="AAPL, KFH.KW" className={`${field} ${errClass("ticker")} flex-1`} />
+            <MarketSearch 
+              value={form.ticker} 
+              onChange={(e) => onTickerChange(e.target.value)} 
+              placeholder="AAPL, KFH.KW" 
+              className={`${field} ${errClass("ticker")} flex-1`} 
+              style={{ flex: 1 }}
+            />
             <button type="button" onClick={() => runLookup(form.ticker)} disabled={!form.ticker.trim() || lookup.state === "loading"}
               className="shrink-0 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-40">
               {t("verifyTicker")}

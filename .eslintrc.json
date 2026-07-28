@@ -1,0 +1,17 @@
+{
+  "extends": [
+    "next/core-web-vitals",
+    "plugin:@typescript-eslint/strict-type-checked",
+    "plugin:jsx-a11y/recommended",
+    "prettier"
+  ],
+  "parserOptions": {
+    "project": true,
+    "tsconfigRootDir": "__dirname"
+  },
+  "rules": {
+    "@typescript-eslint/no-explicit-any": "error",
+    "jsx-a11y/no-autofocus": "warn",
+    "react-hooks/exhaustive-deps": "error"
+  }
+}

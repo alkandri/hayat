@@ -1,7 +1,36 @@
-import React from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { Check } from 'lucide-react';
 
 export default function FinancialNumberInput(props) {
-  const { style, ...rest } = props;
+  const { style, value, onChange, onBlur, className, ...rest } = props;
+  const [isFocused, setIsFocused] = useState(false);
+  const [showSaved, setShowSaved] = useState(false);
+  const timerRef = useRef(null);
+
+  // Clear timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const handleFocus = (e) => {
+    setIsFocused(true);
+    if (props.onFocus) props.onFocus(e);
+  };
+
+  const handleBlur = (e) => {
+    setIsFocused(false);
+    
+    // Show "Saved" micro-interaction temporarily
+    setShowSaved(true);
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => {
+      setShowSaved(false);
+    }, 1500);
+
+    if (onBlur) onBlur(e);
+  };
 
   const handleKeyDown = (e) => {
     const minVal = rest.min !== undefined ? Number(rest.min) : 0;
@@ -13,21 +42,76 @@ export default function FinancialNumberInput(props) {
     }
   };
 
+  // Formatting logic
+  const getDisplayValue = () => {
+    if (isFocused || value === '' || value === null || value === undefined) {
+      return value;
+    }
+    
+    const numValue = Number(value);
+    if (isNaN(numValue)) return value;
+
+    try {
+      // Using Intl.NumberFormat for KWD
+      return new Intl.NumberFormat('ar-KW', { 
+        style: 'currency', 
+        currency: 'KWD',
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 3
+      }).format(numValue);
+    } catch (e) {
+      return value;
+    }
+  };
+
   const mergedStyle = {
     overflow: 'hidden',
     textOverflow: 'ellipsis',
     whiteSpace: 'nowrap',
+    transition: 'all 0.2s var(--ease-standard)',
     ...style
   };
 
   return (
-    <input
-      type="number"
-      min={rest.min !== undefined ? rest.min : "0"}
-      max={rest.max !== undefined ? rest.max : "9999999"}
-      style={mergedStyle}
-      {...rest}
-      onKeyDown={handleKeyDown}
-    />
+    <div style={{ position: 'relative', display: 'flex', alignItems: 'center', width: style?.width || '100%' }}>
+      <input
+        type={isFocused ? "number" : "text"}
+        min={rest.min !== undefined ? rest.min : "0"}
+        max={rest.max !== undefined ? rest.max : "9999999"}
+        style={{ ...mergedStyle, width: '100%' }}
+        className={className}
+        value={getDisplayValue()}
+        onChange={onChange}
+        onFocus={handleFocus}
+        onBlur={handleBlur}
+        onKeyDown={handleKeyDown}
+        {...rest}
+      />
+      {showSaved && (
+        <span 
+          style={{ 
+            position: 'absolute', 
+            right: '8px', 
+            color: 'var(--primary-a11y)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '4px',
+            fontSize: '0.75rem',
+            animation: 'fadeInOut 1.5s forwards',
+            pointerEvents: 'none'
+          }}
+        >
+          تم الحفظ <Check size={12} strokeWidth={3} />
+        </span>
+      )}
+      <style>{`
+        @keyframes fadeInOut {
+          0% { opacity: 0; transform: translateY(2px); }
+          15% { opacity: 1; transform: translateY(0); }
+          85% { opacity: 1; transform: translateY(0); }
+          100% { opacity: 0; transform: translateY(-2px); }
+        }
+      `}</style>
+    </div>
   );
 }

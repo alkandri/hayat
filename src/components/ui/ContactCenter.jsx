@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+
 import { useLanguage } from '../../context/LanguageContext';
 import { useFinanceData } from '../../context/FinanceContext';
 import { useToast } from '../../context/ToastContext';
@@ -11,7 +13,8 @@ import {
 } from 'lucide-react';
 
 export default function ContactCenter() {
-  const navigate = useNavigate();
+  const router = useRouter();
+  const navigate = (path) => router.push(path);
   const { lang } = useLanguage();
   const { financialData } = useFinanceData();
   const { addToast } = useToast();

@@ -1,3 +1,4 @@
+"use client";
 import { createContext, useContext, useEffect } from 'react';
 import { setFinanceLang } from '../utils/financeMath';
 import { useLocalStorage } from '../hooks/useLocalStorage';

@@ -1,5 +1,7 @@
 import { useState, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+
 import { useLanguage } from '../../../context/LanguageContext';
 import { useToast } from '../../../context/ToastContext';
 import { Globe, Search, Copy, Check, Sparkles, Cpu, HelpCircle, ArrowLeft, ArrowRight, TrendingUp } from 'lucide-react';
@@ -43,7 +45,8 @@ const POPULAR_SEARCHES = [
 ];
 
 export default function TickerHelp() {
-  const navigate = useNavigate();
+  const router = useRouter();
+  const navigate = (path) => router.push(path);
   const { lang } = useLanguage();
   const { addToast } = useToast();
   const isEn = lang === 'en';

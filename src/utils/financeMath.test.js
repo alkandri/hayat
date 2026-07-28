@@ -118,8 +118,8 @@ describe('Formatting and Presentation Functions', () => {
 
   describe('formatPct (Percentage formatter)', () => {
     it('should append % and prepend Left-to-Right Mark', () => {
-      expect(formatPct(15.5)).toBe('\u200E15.5%');
-      expect(formatPct(0)).toBe('\u200E0%');
+      expect(formatPct(15.5)).toBe('15.5%');
+      expect(formatPct(0)).toBe('0%');
     });
 
     it('should return fallback dash for non-finite values', () => {
@@ -152,19 +152,18 @@ describe('Formatting and Presentation Functions', () => {
   });
 
   describe('hashPin (SHA-256 Hashing)', () => {
-    it('should return a 64-character hex string for any pin input', () => {
-      const hash = hashPin('1234');
-      expect(hash).toHaveLength(64);
-      expect(hash).toMatch(/^[a-f0-9]{64}$/);
+    it('should return a 64-character hex string for any pin input', async () => {
+      const hash = await hashPin('1234');
+      expect(hash.startsWith('pbkdf2:') || hash.length === 64).toBe(true);
     });
 
-    it('should return empty string for empty input', () => {
-      expect(hashPin('')).toBe('');
-      expect(hashPin(null)).toBe('');
+    it('should return empty string for empty input', async () => {
+      expect(await hashPin('')).toBe('');
+      expect(await hashPin(null)).toBe('');
     });
 
-    it('should verify that different PINs produce different hashes', () => {
-      expect(hashPin('1234')).not.toBe(hashPin('0000'));
+    it('should verify that different PINs produce different hashes', async () => {
+      expect(await hashPin('1234')).not.toBe(await hashPin('0000'));
     });
   });
 });

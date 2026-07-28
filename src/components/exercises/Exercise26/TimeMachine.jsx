@@ -1,12 +1,15 @@
 import React, { useState, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+
 import { useLanguage } from '../../../context/LanguageContext';
 import { useFinanceData } from '../../../context/FinanceContext';
 import { formatCurrency, formatNum } from '../../../utils/financeMath';
 import { Hourglass, TrendingUp, Sparkles, AlertCircle, Banknote, Clock, Percent, ArrowLeft, ArrowRight } from 'lucide-react';
 
 export default function TimeMachine() {
-  const navigate = useNavigate();
+  const router = useRouter();
+  const navigate = (path) => router.push(path);
   const { lang } = useLanguage();
   const { financialData } = useFinanceData();
   const isEn = lang === 'en';

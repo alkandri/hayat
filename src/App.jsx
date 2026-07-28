@@ -1,5 +1,8 @@
+"use client";
 import { useState, useEffect, lazy, Suspense } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import Link from 'next/link';
+import { useRouter, usePathname } from 'next/navigation';
+
 import { useLocalStorage } from './hooks/useLocalStorage';
 import { useCurrentRoute } from './hooks/useCurrentRoute';
 
@@ -26,7 +29,7 @@ const GlobalLoader = ({ isEn }) => (
 );
 
 const RouteTransition = () => {
-  const location = useLocation();
+  const location = usePathname();
   const [key, setKey] = useState(location.pathname);
 
   useEffect(() => {
@@ -55,7 +58,7 @@ const ForcePinSetup = ({ userName, role, updateUserPin, isEn }) => {
   };
 
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(0,0,0,0.85)', backdropFilter: 'blur(10px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}>
+    <main style={{ position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(0,0,0,0.85)', backdropFilter: 'blur(10px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}>
       <div className="glass-panel animate-fade-in-up" style={{ padding: '2.5rem', maxWidth: '400px', width: '100%', textAlign: 'center', background: 'var(--bg-card)' }}>
         <div style={{ marginBottom: '1.5rem', display: 'flex', justifyContent: 'center' }}>
           <div style={{ width: '60px', height: '60px', background: 'var(--accent-green)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff' }}>
@@ -89,7 +92,7 @@ const ForcePinSetup = ({ userName, role, updateUserPin, isEn }) => {
           </button>
         </form>
       </div>
-    </div>
+    </main>
   );
 };
 
@@ -97,10 +100,10 @@ function App() {
   const { currentUser, logout, register, login, updateUserPin, isAuthLoading } = useAuth();
   const userName = currentUser?.name || '';
   const [navMode, setNavMode] = useLocalStorage(currentUser ? `finance_app_navMode_${currentUser.name}` : 'finance_app_navMode', null);
-  const navigate = useNavigate();
-  const location = useLocation();
-  const route = useCurrentRoute();
-  const hideTools = route.startsWith('/advanced-valuation');
+  const router = useRouter();
+  const navigate = (path) => router.push(path);
+  const location = usePathname();
+  const hideTools = location.pathname.startsWith('/advanced-valuation') || location.pathname.startsWith('/stock-valuation');
   const [showConfirm, setShowConfirm] = useState(false);
   const [prevUserName, setPrevUserName] = useState(userName);
   const [slidesCompleted, setSlidesCompleted] = useState(() => {
@@ -338,6 +341,9 @@ function App() {
 
   return (
     <div className="screen-container">
+      <a href="#main-content" className="skip-link">
+        {isEn ? 'Skip to content' : 'تخطي إلى المحتوى'}
+      </a>
       <MobileBlocker />
       {userName && (
         <header style={{ 
@@ -361,22 +367,22 @@ function App() {
 
           {!hideTools && (
             <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexDirection: 'row', flexShrink: 0 }}>
-              <button onClick={() => navigate('/help-center')} className="btn btn-secondary" style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '0.35rem', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer' }} title={lang === 'en' ? "Help & Glossary" : "المساعدة والمصطلحات"} aria-label={lang === 'en' ? "Help & Glossary" : "المساعدة والمصطلحات"}>
+              <button onClick={() => navigate('/help-center')} className="btn btn-secondary" style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '0.35rem', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer', minHeight: '44px', minWidth: '44px', justifyContent: 'center' }} title={lang === 'en' ? "Help & Glossary" : "المساعدة والمصطلحات"} aria-label={lang === 'en' ? "Help & Glossary" : "المساعدة والمصطلحات"}>
                 <div style={{ pointerEvents: 'none', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
                   <BookOpen size={14} /> <span className="hide-on-mobile">{lang === 'en' ? 'Help' : 'المساعدة'}</span>
                 </div>
               </button>
-              <button tabIndex="0" aria-label={lang === 'en' ? "Change Language" : "تغيير اللغة"} onClick={toggleLanguage} onKeyDown={(e) => { if(e.key === 'Enter') toggleLanguage(); }} className="btn btn-secondary" style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '0.35rem', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer' }}>
+              <button tabIndex="0" aria-label={lang === 'en' ? "Change Language" : "تغيير اللغة"} onClick={toggleLanguage} onKeyDown={(e) => { if(e.key === 'Enter') toggleLanguage(); }} className="btn btn-secondary" style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '0.35rem', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer', minHeight: '44px', minWidth: '44px', justifyContent: 'center' }}>
                 <div style={{ pointerEvents: 'none', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
                   {lang === 'ar' ? 'English' : 'العربية'} <Globe size={14} />
                 </div>
               </button>
               {isDemoUser && (
-                <button onClick={handleStartJourney} className="btn btn-primary" style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem', background: 'var(--accent-gold)', borderColor: 'var(--accent-gold)', color: 'var(--text-on-gold)', display: 'flex', alignItems: 'center', gap: '0.35rem', cursor: 'pointer' }}>
+                <button onClick={handleStartJourney} className="btn btn-primary" style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem', background: 'var(--accent-gold)', borderColor: 'var(--accent-gold)', color: 'var(--text-on-gold)', display: 'flex', alignItems: 'center', gap: '0.35rem', cursor: 'pointer', minHeight: '44px', minWidth: '44px', justifyContent: 'center' }}>
                    <Rocket size={14} /> {lang === 'en' ? 'Start My Journey' : 'بدء رحلتي الحقيقية'}
                 </button>
               )}
-              <button onClick={logout} className="btn btn-secondary" style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem', color: 'var(--accent-red)', borderColor: 'var(--accent-red)', zIndex: 10, cursor: 'pointer' }} title={lang === 'en' ? "Logout" : "تسجيل الخروج"} aria-label={lang === 'en' ? "Logout" : "تسجيل الخروج"}>
+              <button onClick={logout} className="btn btn-secondary" style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem', color: 'var(--accent-red)', borderColor: 'var(--accent-red)', zIndex: 10, cursor: 'pointer', minHeight: '44px', minWidth: '44px', justifyContent: 'center' }} title={lang === 'en' ? "Logout" : "تسجيل الخروج"} aria-label={lang === 'en' ? "Logout" : "تسجيل الخروج"}>
                 <div style={{ pointerEvents: 'none' }}>{lang === 'en' ? 'Logout' : 'خروج'}</div>
               </button>
             </div>

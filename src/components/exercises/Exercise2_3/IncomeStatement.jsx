@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+
 import { useFinanceData } from '../../../context/FinanceContext';
 import { useLanguage } from '../../../context/LanguageContext';
 import { useToast } from '../../../context/ToastContext';
@@ -115,7 +117,8 @@ const CustomRow = ({ item, onLabel, onNote, onValue, onImpValue, onRemove, total
 };
 
 export default function IncomeStatement() {
-  const navigate = useNavigate();
+  const router = useRouter();
+  const navigate = (path) => router.push(path);
   const { financialData, updateExerciseData } = useFinanceData();
   const { lang } = useLanguage();
   const { addToast } = useToast();

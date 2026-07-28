@@ -1,3 +1,4 @@
+"use client";
 import React, { createContext, useContext, useState, useCallback } from 'react';
 import { CheckCircle2, XCircle, AlertTriangle, Info } from 'lucide-react';
 
@@ -27,7 +28,10 @@ export function ToastProvider({ children }) {
   return (
     <ToastContext.Provider value={{ addToast }}>
       {children}
-      <div style={{
+      <div 
+        aria-live="polite"
+        aria-atomic="true"
+        style={{
         position: 'fixed',
         bottom: '80px', // Above bottom tab bar if it exists
         left: 0,

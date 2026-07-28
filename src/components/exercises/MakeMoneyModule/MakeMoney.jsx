@@ -18,11 +18,10 @@ export default function MakeMoney() {
   const [activeTab, setActiveTab] = useState('tvm');
 
   const settings = financialData?.settings || {};
-  const isDemo = isDemoUser(settings.firstName);
   const currency = settings.currencySymbol || '';
-  const userAge = settings.age ? Number(settings.age) : (isDemo ? 30 : 0);
-  const retireAge = settings.retirementAge ? Number(settings.retirementAge) : (isDemo ? 60 : 0);
-  const defReturn = settings.investReturn !== undefined && settings.investReturn !== null ? settings.investReturn : (isDemo ? 9.5 : 0);
+  const userAge = settings.age ? Number(settings.age) : 30;
+  const retireAge = settings.retirementAge ? Number(settings.retirementAge) : 60;
+  const defReturn = settings.investReturn !== undefined && settings.investReturn !== null ? settings.investReturn : 9.5;
 
   const expSt = financialData?.incomeStatement?.expenses || {};
   const mExp = (Object.values(expSt) || []).reduce((s, v) => s + (Number(v)||0), 0) || (financialData?.exercise3?.totalExpenses) || 0;
@@ -44,18 +43,18 @@ export default function MakeMoney() {
   const [t6Args, setT6Args] = useState({ rent: 0, rate: defReturn > 0 ? defReturn : 8, years: 30 });
 
   // COMPOUND STATES
-  const [ciArgs, setCiArgs] = useState({ principal: 0, monthly: isDemo ? Math.max(0, mSavings) : 0, rate: defReturn, years: Math.max(10, retireAge - userAge), freq: 12, tax: 0, reinvest: true });
+  const [ciArgs, setCiArgs] = useState({ principal: 0, monthly: Math.max(250, mSavings), rate: defReturn, years: Math.max(10, retireAge - userAge), freq: 12, tax: 0, reinvest: true });
   const [scenarioA, setScenarioA] = useState(null);
   const [excelTip, setExcelTip] = useState(null);
 
   // FEES STATES
-  const [feeArgs, setFeeArgs] = useState({ monthly: 0, principal: 0, rate: isDemo ? 9.5 : 0, mf: isDemo ? 2.5 : 0, etf: isDemo ? 0.09 : 0, years: isDemo ? 30 : 0 });
+  const [feeArgs, setFeeArgs] = useState({ monthly: 0, principal: 0, rate: defReturn, mf: 2.5, etf: 0.09, years: 30 });
 
   // MORTGAGE STATES
-  const [mArgs, setMArgs] = useState({ price: isDemo ? "400000" : "0", down: isDemo ? "100000" : "0", rate: isDemo ? "5.0" : "0", term: "30", varRate: isDemo ? "8.0" : "0", income: isDemo ? String(mIncome*12) : "0" });
+  const [mArgs, setMArgs] = useState({ price: "400000", down: "100000", rate: "5.0", term: "30", varRate: "8.0", income: String(Math.max(1500 * 12, mIncome * 12)) });
 
   // RETIREMENT STATES
-  const [rArgs, setRArgs] = useState({ monthlyNeed: 0, rate: defReturn, years: Math.max(10, retireAge - userAge), tax: 0, current: 0, monthlySavings: isDemo ? Math.max(0, mSavings) : 0, inflation: isDemo ? 3 : 0 });
+  const [rArgs, setRArgs] = useState({ monthlyNeed: 0, rate: defReturn, years: Math.max(10, retireAge - userAge), tax: 0, current: 0, monthlySavings: Math.max(250, mSavings), inflation: 3 });
 
   // PORTFOLIO STATES
   const [investments, setInvestments] = useState([]);

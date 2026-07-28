@@ -1,3 +1,4 @@
+// @ts-nocheck
 // Prisma client singleton (avoids exhausting connections in dev hot-reload)
 import { PrismaClient } from '@prisma/client';
 

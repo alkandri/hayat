@@ -169,7 +169,7 @@ export const DICT = {
     largestPosition: "Largest position",
     largestSector: "Largest sector",
     assetClasses: "Asset classes",
-    healthNote: "Score from holding concentration (HHI), largest position & sector weight, and asset-class spread.",
+    healthNote: "Score based on holding concentration (how heavily invested you are in single assets), largest position & sector weight, and asset-class spread.",
 
     // --- compare ---
     compareTitle: "How You Compare",
@@ -190,9 +190,9 @@ export const DICT = {
     mean: "mean",
     ratings: "rtgs",
     weightedConsensus: "Value-weighted consensus",
-    footBenchAlpha: "Positive alpha — your selection is adding {d}% over SPY's market return (beta).",
-    footBenchBeta: "Negative alpha — trailing SPY by {d}%; returns are largely market-driven (beta).",
-    footBenchTrack: "Tracking the benchmark closely (Δ {d}%) — performance is mostly beta.",
+    footBenchAlpha: "Positive outperformance — your selection is adding {d}% over the S&P 500 market average.",
+    footBenchBeta: "Lagging the market — trailing the S&P 500 by {d}%; returns are largely driven by general market moves.",
+    footBenchTrack: "Tracking the benchmark closely (Δ {d}%) — performance mirrors the general market.",
     footIncomeAchieved: "Achieved — your holdings fully fund the annual income goal.",
     footIncomeMomentum: "Momentum — past the halfway mark toward your {ccy} target ({pct}%).",
     footIncomeFoundational: "Foundational — building your income base ({pct}% of target).",
@@ -452,7 +452,7 @@ export const DICT = {
     largestPosition: "أكبر مركز",
     largestSector: "أكبر قطاع",
     assetClasses: "فئات الأصول",
-    healthNote: "الدرجة من تركّز الأصول (HHI)، وزن أكبر مركز وقطاع، وتنوّع فئات الأصول.",
+    healthNote: "الدرجة مبنية على التركز الاستثماري (مدى اعتمادك على أصل واحد)، وزن أكبر مركز وقطاع، وتنوّع فئات الأصول.",
 
     // --- compare ---
     compareTitle: "كيف تقارن",
@@ -473,9 +473,9 @@ export const DICT = {
     mean: "المتوسط",
     ratings: "تقييم",
     weightedConsensus: "إجماع مرجّح بالقيمة",
-    footBenchAlpha: "ألفا إيجابي — اختياراتك تضيف {d}% فوق عائد السوق (بيتا) لمؤشر SPY.",
-    footBenchBeta: "ألفا سلبي — تتأخر عن SPY بنسبة {d}%؛ العوائد مدفوعة بالسوق غالبًا (بيتا).",
-    footBenchTrack: "تتبع المؤشر عن قرب (فرق {d}%) — الأداء غالبًا بيتا.",
+    footBenchAlpha: "أداء إيجابي — اختياراتك تضيف {d}% فوق عائد السوق العام (S&P 500).",
+    footBenchBeta: "أداء سلبي — تتأخر عن السوق بنسبة {d}%؛ العوائد مدفوعة بحركة السوق العامة.",
+    footBenchTrack: "تتبع المؤشر عن قرب (فرق {d}%) — الأداء يطابق السوق العام.",
     footIncomeAchieved: "تحقّق — أصولك تغطي بالكامل هدف الدخل السنوي.",
     footIncomeMomentum: "زخم — تجاوزت منتصف الطريق نحو هدفك {ccy} ({pct}%).",
     footIncomeFoundational: "تأسيس — تبني قاعدة دخلك ({pct}% من الهدف).",

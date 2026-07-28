@@ -1,0 +1,33 @@
+name: CI
+on: [push, pull_request]
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          
+      - name: Install Dependencies
+        run: npm ci
+        
+      - name: Typecheck
+        run: npm run typecheck
+        
+      - name: Lint
+        run: npm run lint
+        
+      - name: Unit Tests
+        run: npm run test -- --coverage
+        
+      # Optional: Uncomment when Playwright/Lighthouse dependencies are installed
+      # - name: End-to-End Tests
+      #   run: npx playwright install --with-deps && npm run test:e2e
+      
+      # - name: Lighthouse CI
+      #   run: npx @lhci/cli autorun --collect.url=https://hayat.app --assert.preset=lighthouse:recommended

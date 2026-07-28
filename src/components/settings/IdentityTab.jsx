@@ -15,8 +15,8 @@ const COUNTRIES_CURRENCIES = [
   { country_en: 'Oman', country_ar: 'عمان', currency: 'riyals', sym: 'OMR' }
 ];
 
-export const IdentityTab = ({ isEn }) => {
-  const { register, watch, setValue } = useFormContext();
+export const IdentityTab = ({ isEn, onAutoSave }) => {
+  const { register, watch, setValue, formState: { dirtyFields } } = useFormContext();
   const { currentUser } = useAuth();
   const [isFxLoading, setIsFxLoading] = useState(false);
   const currencySymbol = watch('currencySymbol');
@@ -95,7 +95,18 @@ export const IdentityTab = ({ isEn }) => {
          </h4>
          <div style={{ marginBottom: '1rem' }}>
            <label className="form-label">{isEn ? 'First and Last Name' : 'الاسم الأول والأخير'}</label>
-           <input className="input-field" type="text" value={currentUser?.name || ''} disabled style={{ background: 'var(--glass-bg, #f1f5f9)', opacity: 0.7 }} />
+           <input 
+             className="input-field" 
+             type="text" 
+             {...register('firstName', {
+               onBlur: () => {
+                 if (onAutoSave && dirtyFields.firstName) {
+                   onAutoSave();
+                 }
+               }
+             })}
+             placeholder={isEn ? "e.g. Ahmed Ali" : "مثال: أحمد علي"} 
+           />
          </div>
          <div style={{ marginBottom: '1.5rem' }}>
            <label className="form-label">{isEn ? 'Favorite charity' : 'الجمعية الخيرية المفضلة'}</label>
@@ -124,13 +135,13 @@ export const IdentityTab = ({ isEn }) => {
            </div>
            <div>
               <label className="form-label">{isEn ? 'Currency' : 'العملة'}</label>
-              <input className="input-field" type="text" value={currencySymbol || 'KWD'} disabled style={{ background: 'var(--glass-bg, #f1f5f9)', opacity: 0.7 }} />
+              <input className="input-field" type="text" {...register('currencySymbol')} onChange={(e) => setValue('currencySymbol', e.target.value.toUpperCase(), {shouldDirty: true})} />
            </div>
          </div>
          <div>
            <label className="form-label">{isEn ? 'FX rate (1 Local = X USD)' : 'سعر الصرف (قيمة عملتك مقابل الدولار)'}</label>
            <div style={{ position: 'relative' }}>
-             <input className="input-field" type="number" value={watch('fxRate') || ''} disabled style={{ background: 'var(--glass-bg, #f1f5f9)', opacity: 0.7 }} />
+             <input className="input-field" type="number" step="0.00001" {...register('fxRate', { valueAsNumber: true })} />
              {isFxLoading && <span style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)' }}>⏳</span>}
            </div>
          </div>

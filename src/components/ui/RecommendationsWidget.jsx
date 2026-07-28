@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+
 import { useLanguage } from '../../context/LanguageContext';
 import { 
   Sparkles, ArrowRight, ArrowLeft, Lightbulb, Wallet, Scale, Shield, Landmark, ChevronLeft, ChevronRight 
@@ -8,7 +10,8 @@ import { formatPct } from '../../utils/financeMath';
 
 export default function RecommendationsWidget({ metrics }) {
   const { lang } = useLanguage();
-  const navigate = useNavigate();
+  const router = useRouter();
+  const navigate = (path) => router.push(path);
   const isEn = lang === 'en';
   const [currentIndex, setCurrentIndex] = useState(0);
 

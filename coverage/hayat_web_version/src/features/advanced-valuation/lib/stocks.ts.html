@@ -1,0 +1,340 @@
+
+<!doctype html>
+<html lang="en">
+
+<head>
+    <title>Code coverage report for hayat_web_version/src/features/advanced-valuation/lib/stocks.ts</title>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="../../../../../prettify.css" />
+    <link rel="stylesheet" href="../../../../../base.css" />
+    <link rel="shortcut icon" type="image/x-icon" href="../../../../../favicon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style type='text/css'>
+        .coverage-summary .sorter {
+            background-image: url(../../../../../sort-arrow-sprite.png);
+        }
+    </style>
+</head>
+    
+<body>
+<div class='wrapper'>
+    <div class='pad1'>
+        <h1><a href="../../../../../index.html">All files</a> / <a href="index.html">hayat_web_version/src/features/advanced-valuation/lib</a> stocks.ts</h1>
+        <div class='clearfix'>
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">0% </span>
+                <span class="quiet">Statements</span>
+                <span class='fraction'>0/56</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">100% </span>
+                <span class="quiet">Branches</span>
+                <span class='fraction'>1/1</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">100% </span>
+                <span class="quiet">Functions</span>
+                <span class='fraction'>1/1</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">0% </span>
+                <span class="quiet">Lines</span>
+                <span class='fraction'>0/56</span>
+            </div>
+        
+            
+        </div>
+        <p class="quiet">
+            Press <em>n</em> or <em>j</em> to go to the next uncovered block, <em>b</em>, <em>p</em> or <em>k</em> for the previous block.
+        </p>
+        <template id="filterTemplate">
+            <div class="quiet">
+                Filter:
+                <input type="search" id="fileSearch">
+            </div>
+        </template>
+    </div>
+    <div class='status-line low'></div>
+    <pre><table class="coverage">
+<tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
+<a name='L2'></a><a href='#L2'>2</a>
+<a name='L3'></a><a href='#L3'>3</a>
+<a name='L4'></a><a href='#L4'>4</a>
+<a name='L5'></a><a href='#L5'>5</a>
+<a name='L6'></a><a href='#L6'>6</a>
+<a name='L7'></a><a href='#L7'>7</a>
+<a name='L8'></a><a href='#L8'>8</a>
+<a name='L9'></a><a href='#L9'>9</a>
+<a name='L10'></a><a href='#L10'>10</a>
+<a name='L11'></a><a href='#L11'>11</a>
+<a name='L12'></a><a href='#L12'>12</a>
+<a name='L13'></a><a href='#L13'>13</a>
+<a name='L14'></a><a href='#L14'>14</a>
+<a name='L15'></a><a href='#L15'>15</a>
+<a name='L16'></a><a href='#L16'>16</a>
+<a name='L17'></a><a href='#L17'>17</a>
+<a name='L18'></a><a href='#L18'>18</a>
+<a name='L19'></a><a href='#L19'>19</a>
+<a name='L20'></a><a href='#L20'>20</a>
+<a name='L21'></a><a href='#L21'>21</a>
+<a name='L22'></a><a href='#L22'>22</a>
+<a name='L23'></a><a href='#L23'>23</a>
+<a name='L24'></a><a href='#L24'>24</a>
+<a name='L25'></a><a href='#L25'>25</a>
+<a name='L26'></a><a href='#L26'>26</a>
+<a name='L27'></a><a href='#L27'>27</a>
+<a name='L28'></a><a href='#L28'>28</a>
+<a name='L29'></a><a href='#L29'>29</a>
+<a name='L30'></a><a href='#L30'>30</a>
+<a name='L31'></a><a href='#L31'>31</a>
+<a name='L32'></a><a href='#L32'>32</a>
+<a name='L33'></a><a href='#L33'>33</a>
+<a name='L34'></a><a href='#L34'>34</a>
+<a name='L35'></a><a href='#L35'>35</a>
+<a name='L36'></a><a href='#L36'>36</a>
+<a name='L37'></a><a href='#L37'>37</a>
+<a name='L38'></a><a href='#L38'>38</a>
+<a name='L39'></a><a href='#L39'>39</a>
+<a name='L40'></a><a href='#L40'>40</a>
+<a name='L41'></a><a href='#L41'>41</a>
+<a name='L42'></a><a href='#L42'>42</a>
+<a name='L43'></a><a href='#L43'>43</a>
+<a name='L44'></a><a href='#L44'>44</a>
+<a name='L45'></a><a href='#L45'>45</a>
+<a name='L46'></a><a href='#L46'>46</a>
+<a name='L47'></a><a href='#L47'>47</a>
+<a name='L48'></a><a href='#L48'>48</a>
+<a name='L49'></a><a href='#L49'>49</a>
+<a name='L50'></a><a href='#L50'>50</a>
+<a name='L51'></a><a href='#L51'>51</a>
+<a name='L52'></a><a href='#L52'>52</a>
+<a name='L53'></a><a href='#L53'>53</a>
+<a name='L54'></a><a href='#L54'>54</a>
+<a name='L55'></a><a href='#L55'>55</a>
+<a name='L56'></a><a href='#L56'>56</a>
+<a name='L57'></a><a href='#L57'>57</a>
+<a name='L58'></a><a href='#L58'>58</a>
+<a name='L59'></a><a href='#L59'>59</a>
+<a name='L60'></a><a href='#L60'>60</a>
+<a name='L61'></a><a href='#L61'>61</a>
+<a name='L62'></a><a href='#L62'>62</a>
+<a name='L63'></a><a href='#L63'>63</a>
+<a name='L64'></a><a href='#L64'>64</a>
+<a name='L65'></a><a href='#L65'>65</a>
+<a name='L66'></a><a href='#L66'>66</a>
+<a name='L67'></a><a href='#L67'>67</a>
+<a name='L68'></a><a href='#L68'>68</a>
+<a name='L69'></a><a href='#L69'>69</a>
+<a name='L70'></a><a href='#L70'>70</a>
+<a name='L71'></a><a href='#L71'>71</a>
+<a name='L72'></a><a href='#L72'>72</a>
+<a name='L73'></a><a href='#L73'>73</a>
+<a name='L74'></a><a href='#L74'>74</a>
+<a name='L75'></a><a href='#L75'>75</a>
+<a name='L76'></a><a href='#L76'>76</a>
+<a name='L77'></a><a href='#L77'>77</a>
+<a name='L78'></a><a href='#L78'>78</a>
+<a name='L79'></a><a href='#L79'>79</a>
+<a name='L80'></a><a href='#L80'>80</a>
+<a name='L81'></a><a href='#L81'>81</a>
+<a name='L82'></a><a href='#L82'>82</a>
+<a name='L83'></a><a href='#L83'>83</a>
+<a name='L84'></a><a href='#L84'>84</a>
+<a name='L85'></a><a href='#L85'>85</a>
+<a name='L86'></a><a href='#L86'>86</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">// Stock database — corrected tickers (Tadawul / Boursa Kuwait / UAE / US)
+&nbsp;
+export interface Stock {
+  ticker: string;
+  name: string;
+  nameAr: string;
+  price: number;
+  eps: number;
+  sector: string;
+  industry?: string;
+  marketCap?: number;
+  currency: string;
+  exchange: string;
+}
+&nbsp;
+<span class="cstat-no" title="statement not covered" >export const stocks: Stock[] = [</span>
+  // ===== US Stocks =====
+  // EPS values updated 2026-06-13 via Finnhub epsInclExtraItemsTTM
+<span class="cstat-no" title="statement not covered" >  { ticker: 'AAPL', name: 'Apple Inc.', nameAr: 'أبل', price: 213.25, eps: 8.27, sector: 'Technology', industry: 'Consumer Electronics', marketCap: 3200000000000, currency: 'USD', exchange: 'NASDAQ' },</span>
+<span class="cstat-no" title="statement not covered" >  { ticker: 'MSFT', name: 'Microsoft Corp.', nameAr: 'مايكروسوفت', price: 468.50, eps: 16.79, sector: 'Technology', industry: 'Software', marketCap: 3100000000000, currency: 'USD', exchange: 'NASDAQ' },</span>
+<span class="cstat-no" title="statement not covered" >  { ticker: 'GOOGL', name: 'Alphabet Inc.', nameAr: 'ألفابت', price: 178.30, eps: 13.11, sector: 'Technology', industry: 'Internet', marketCap: 2200000000000, currency: 'USD', exchange: 'NASDAQ' },</span>
+<span class="cstat-no" title="statement not covered" >  { ticker: 'AMZN', name: 'Amazon.com Inc.', nameAr: 'أمازون', price: 198.60, eps: 8.37, sector: 'Consumer', industry: 'E-Commerce', marketCap: 2080000000000, currency: 'USD', exchange: 'NASDAQ' },</span>
+<span class="cstat-no" title="statement not covered" >  { ticker: 'NVDA', name: 'NVIDIA Corp.', nameAr: 'إنفيديا', price: 132.80, eps: 6.53, sector: 'Technology', industry: 'Semiconductors', marketCap: 3250000000000, currency: 'USD', exchange: 'NASDAQ' },</span>
+<span class="cstat-no" title="statement not covered" >  { ticker: 'META', name: 'Meta Platforms', nameAr: 'ميتا', price: 538.20, eps: 27.52, sector: 'Technology', industry: 'Social Media', marketCap: 1370000000000, currency: 'USD', exchange: 'NASDAQ' },</span>
+<span class="cstat-no" title="statement not covered" >  { ticker: 'TSLA', name: 'Tesla Inc.', nameAr: 'تيسلا', price: 348.90, eps: 1.09, sector: 'Automotive', industry: 'Electric Vehicles', marketCap: 1100000000000, currency: 'USD', exchange: 'NASDAQ' },</span>
+<span class="cstat-no" title="statement not covered" >  { ticker: 'JPM', name: 'JPMorgan Chase', nameAr: 'جي بي مورغان', price: 245.60, eps: 21.38, sector: 'Finance', industry: 'Banking', marketCap: 700000000000, currency: 'USD', exchange: 'NYSE' },</span>
+<span class="cstat-no" title="statement not covered" >  { ticker: 'V', name: 'Visa Inc.', nameAr: 'فيزا', price: 292.40, eps: 11.48, sector: 'Finance', industry: 'Payments', marketCap: 580000000000, currency: 'USD', exchange: 'NYSE' },</span>
+<span class="cstat-no" title="statement not covered" >  { ticker: 'JNJ', name: 'Johnson &amp; Johnson', nameAr: 'جونسون آند جونسون', price: 156.80, eps: 6.85, sector: 'Healthcare', industry: 'Pharmaceuticals', marketCap: 376000000000, currency: 'USD', exchange: 'NYSE' },</span>
+<span class="cstat-no" title="statement not covered" >  { ticker: 'NFLX', name: 'Netflix Inc.', nameAr: 'نتفلكس', price: 685.40, eps: 3.09, sector: 'Entertainment', industry: 'Streaming', marketCap: 295000000000, currency: 'USD', exchange: 'NASDAQ' },</span>
+<span class="cstat-no" title="statement not covered" >  { ticker: 'WMT', name: 'Walmart Inc.', nameAr: 'وول مارت', price: 86.50, eps: 2.38, sector: 'Consumer', industry: 'Retail', marketCap: 690000000000, currency: 'USD', exchange: 'NYSE' },</span>
+<span class="cstat-no" title="statement not covered" >  { ticker: 'PG', name: 'Procter &amp; Gamble', nameAr: 'بروكتر آند غامبل', price: 168.30, eps: 6.12, sector: 'Consumer', industry: 'Household', marketCap: 396000000000, currency: 'USD', exchange: 'NYSE' },</span>
+<span class="cstat-no" title="statement not covered" >  { ticker: 'XOM', name: 'Exxon Mobil', nameAr: 'إكسون موبيل', price: 112.40, eps: 8.55, sector: 'Energy', industry: 'Oil &amp; Gas', marketCap: 470000000000, currency: 'USD', exchange: 'NYSE' },</span>
+<span class="cstat-no" title="statement not covered" >  { ticker: 'DIS', name: 'Walt Disney Co.', nameAr: 'ديزني', price: 112.80, eps: 4.55, sector: 'Entertainment', industry: 'Media', marketCap: 205000000000, currency: 'USD', exchange: 'NYSE' },</span>
+<span class="cstat-no" title="statement not covered" >  { ticker: 'PYPL', name: 'PayPal Holdings', nameAr: 'باي بال', price: 72.50, eps: 3.82, sector: 'Finance', industry: 'Payments', marketCap: 78000000000, currency: 'USD', exchange: 'NASDAQ' },</span>
+<span class="cstat-no" title="statement not covered" >  { ticker: 'INTC', name: 'Intel Corp.', nameAr: 'إنتل', price: 21.30, eps: 0.12, sector: 'Technology', industry: 'Semiconductors', marketCap: 90000000000, currency: 'USD', exchange: 'NASDAQ' },</span>
+&nbsp;
+  // ===== Saudi Stocks (Tadawul) — CORRECTED =====
+<span class="cstat-no" title="statement not covered" >  { ticker: '2222.SR', name: 'Saudi Arabian Oil Co.', nameAr: 'أرامكو السعودية', price: 27.18, eps: 1.54, sector: 'Energy', industry: 'Oil &amp; Gas', marketCap: 1780000000000, currency: 'SAR', exchange: 'Tadawul' },</span>
+<span class="cstat-no" title="statement not covered" >  { ticker: '1120.SR', name: 'Al Rajhi Bank', nameAr: 'مصرف الراجحي', price: 82.40, eps: 7.08, sector: 'Finance', industry: 'Banking', marketCap: 650000000000, currency: 'SAR', exchange: 'Tadawul' },</span>
+<span class="cstat-no" title="statement not covered" >  { ticker: '2010.SR', name: 'SABIC', nameAr: 'سابك', price: 95.60, eps: 5.90, sector: 'Materials', industry: 'Chemicals', marketCap: 280000000000, currency: 'SAR', exchange: 'Tadawul' },</span>
+<span class="cstat-no" title="statement not covered" >  { ticker: '1180.SR', name: 'Alinma Bank', nameAr: 'بنك الإنماء', price: 30.20, eps: 1.92, sector: 'Finance', industry: 'Banking', marketCap: 108000000000, currency: 'SAR', exchange: 'Tadawul' },</span>
+<span class="cstat-no" title="statement not covered" >  { ticker: '7010.SR', name: 'Saudi Telecom Co.', nameAr: 'الاتصالات السعودية', price: 42.80, eps: 3.15, sector: 'Telecom', industry: 'Telecom', marketCap: 213000000000, currency: 'SAR', exchange: 'Tadawul' },</span>
+<span class="cstat-no" title="statement not covered" >  { ticker: '2280.SR', name: 'Almarai', nameAr: 'المراعي', price: 64.90, eps: 3.10, sector: 'Consumer', industry: 'Food', marketCap: 65000000000, currency: 'SAR', exchange: 'Tadawul' },</span>
+<span class="cstat-no" title="statement not covered" >  { ticker: '2290.SR', name: 'Yansab', nameAr: 'ينساب', price: 50.30, eps: 3.55, sector: 'Materials', industry: 'Chemicals', marketCap: 38000000000, currency: 'SAR', exchange: 'Tadawul' },</span>
+<span class="cstat-no" title="statement not covered" >  { ticker: '2330.SR', name: 'Riyad Bank', nameAr: 'بنك الرياض', price: 34.50, eps: 2.60, sector: 'Finance', industry: 'Banking', marketCap: 103000000000, currency: 'SAR', exchange: 'Tadawul' },</span>
+<span class="cstat-no" title="statement not covered" >  { ticker: '1301.SR', name: 'Savola Group', nameAr: 'مجموعة سافولا', price: 38.60, eps: 2.45, sector: 'Consumer', industry: 'Food', marketCap: 46000000000, currency: 'SAR', exchange: 'Tadawul' },</span>
+<span class="cstat-no" title="statement not covered" >  { ticker: '4002.SR', name: 'Al Baha Investment', nameAr: 'البهاء للاستثمار', price: 18.90, eps: 1.20, sector: 'Finance', industry: 'Investment', marketCap: 18000000000, currency: 'SAR', exchange: 'Tadawul' },</span>
+<span class="cstat-no" title="statement not covered" >  { ticker: '1830.SR', name: 'Arab National Bank', nameAr: 'البنك العربي الوطني', price: 26.50, eps: 2.10, sector: 'Finance', industry: 'Banking', marketCap: 62000000000, currency: 'SAR', exchange: 'Tadawul' },</span>
+<span class="cstat-no" title="statement not covered" >  { ticker: '1210.SR', name: 'Banque Saudi Fransi', nameAr: 'البنك السعودي الفرنسي', price: 42.10, eps: 3.80, sector: 'Finance', industry: 'Banking', marketCap: 52000000000, currency: 'SAR', exchange: 'Tadawul' },</span>
+&nbsp;
+  // ===== Kuwait Stocks (Boursa Kuwait) =====
+<span class="cstat-no" title="statement not covered" >  { ticker: 'NBK.KW', name: 'National Bank of Kuwait', nameAr: 'بنك الكويت الوطني', price: 1.280, eps: 0.072, sector: 'Finance', industry: 'Banking', marketCap: 4300000000, currency: 'KWD', exchange: 'Boursa Kuwait' },</span>
+<span class="cstat-no" title="statement not covered" >  { ticker: 'KFIN.KW', name: 'Kuwait Finance House', nameAr: 'بيت التمويل الكويتي', price: 0.980, eps: 0.058, sector: 'Finance', industry: 'Islamic Banking', marketCap: 6800000000, currency: 'KWD', exchange: 'Boursa Kuwait' },</span>
+<span class="cstat-no" title="statement not covered" >  { ticker: 'ZAIN.KW', name: 'Zain Kuwait', nameAr: 'زين الكويت', price: 0.820, eps: 0.042, sector: 'Telecom', industry: 'Telecom', marketCap: 3200000000, currency: 'KWD', exchange: 'Boursa Kuwait' },</span>
+<span class="cstat-no" title="statement not covered" >  { ticker: 'OOREDOO.KW', name: 'Ooredoo Kuwait', nameAr: 'أوريدو الكويت', price: 0.760, eps: 0.038, sector: 'Telecom', industry: 'Telecom', marketCap: 1800000000, currency: 'KWD', exchange: 'Boursa Kuwait' },</span>
+<span class="cstat-no" title="statement not covered" >  { ticker: 'MABANEE.KW', name: 'Mabanee Company', nameAr: 'شركة المباني', price: 0.540, eps: 0.028, sector: 'Real Estate', industry: 'Real Estate', marketCap: 900000000, currency: 'KWD', exchange: 'Boursa Kuwait' },</span>
+<span class="cstat-no" title="statement not covered" >  { ticker: 'BOUBYAN.KW', name: 'Boubyan Bank', nameAr: 'بنك بوبيان', price: 0.680, eps: 0.035, sector: 'Finance', industry: 'Islamic Banking', marketCap: 2200000000, currency: 'KWD', exchange: 'Boursa Kuwait' },</span>
+<span class="cstat-no" title="statement not covered" >  { ticker: 'AGILITY.KW', name: 'Agility', nameAr: 'أجيليتي', price: 1.850, eps: 0.095, sector: 'Logistics', industry: 'Logistics', marketCap: 3400000000, currency: 'KWD', exchange: 'Boursa Kuwait' },</span>
+&nbsp;
+  // ===== UAE Stocks =====
+<span class="cstat-no" title="statement not covered" >  { ticker: 'EMIRATES.AE', name: 'Emirates NBD', nameAr: 'الإمارات دبي الوطني', price: 18.50, eps: 1.20, sector: 'Finance', industry: 'Banking', marketCap: 115000000000, currency: 'AED', exchange: 'DFM' },</span>
+<span class="cstat-no" title="statement not covered" >  { ticker: 'ETISALAT.AE', name: 'Etisalat', nameAr: 'الاتصالات', price: 32.80, eps: 0.85, sector: 'Telecom', industry: 'Telecom', marketCap: 260000000000, currency: 'AED', exchange: 'ADX' },</span>
+<span class="cstat-no" title="statement not covered" >  { ticker: 'ADNOC.AE', name: 'ADNOC Distribution', nameAr: 'أدنوك للتوزيع', price: 5.20, eps: 0.32, sector: 'Energy', industry: 'Oil &amp; Gas', marketCap: 62000000000, currency: 'AED', exchange: 'ADX' },</span>
+<span class="cstat-no" title="statement not covered" >];</span>
+&nbsp;
+/**
+ * Client-side search: matches ticker + name + nameAr (+ sector),
+ * all case-insensitive. Arabic queries match nameAr directly.
+ */
+<span class="cstat-no" title="statement not covered" >export function searchStocks(query: string): Stock[] {</span>
+<span class="cstat-no" title="statement not covered" >  const raw = query.trim();</span>
+<span class="cstat-no" title="statement not covered" >  const q = raw.toLowerCase();</span>
+<span class="cstat-no" title="statement not covered" >  if (!q) return [];</span>
+<span class="cstat-no" title="statement not covered" >  return stocks.filter(</span>
+<span class="cstat-no" title="statement not covered" >    (s) =&gt;</span>
+<span class="cstat-no" title="statement not covered" >      s.ticker.toLowerCase().includes(q) ||</span>
+<span class="cstat-no" title="statement not covered" >      s.name.toLowerCase().includes(q) ||</span>
+<span class="cstat-no" title="statement not covered" >      s.nameAr.includes(raw) ||</span>
+<span class="cstat-no" title="statement not covered" >      s.sector.toLowerCase().includes(q)</span>
+<span class="cstat-no" title="statement not covered" >  );</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+&nbsp;
+<span class="cstat-no" title="statement not covered" >export function getStockByTicker(ticker: string): Stock | undefined {</span>
+<span class="cstat-no" title="statement not covered" >  return stocks.find((s) =&gt; s.ticker.toLowerCase() === ticker.toLowerCase());</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+&nbsp;</pre></td></tr></table></pre>
+
+                <div class='push'></div><!-- for sticky footer -->
+            </div><!-- /wrapper -->
+            <div class='footer quiet pad2 space-top1 center small'>
+                Code coverage generated by
+                <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
+                at 2026-07-27T20:30:42.978Z
+            </div>
+        <script src="../../../../../prettify.js"></script>
+        <script>
+            window.onload = function () {
+                prettyPrint();
+            };
+        </script>
+        <script src="../../../../../sorter.js"></script>
+        <script src="../../../../../block-navigation.js"></script>
+    </body>
+</html>
+    

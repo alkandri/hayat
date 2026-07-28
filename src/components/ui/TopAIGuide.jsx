@@ -4,14 +4,17 @@ import { useFinanceData } from '../../context/FinanceContext';
 import { useFinanceStore } from '../../store/financeStore';
 import { Bot, Send, Sparkles, X, ChevronDown, Search, ArrowUpRight, Compass, ThumbsUp, ThumbsDown, CheckCircle2, RotateCcw } from 'lucide-react';
 import { GoogleGenerativeAI } from '@google/generative-ai';
-import { useNavigate } from 'react-router-dom';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+
 import { useAuth } from '../../context/AuthContext';
 export default function TopAIGuide() {
   const { lang } = useLanguage();
   const { financialData } = useFinanceData();
   const { currentUser } = useAuth();
   const isEn = lang === 'en';
-  const navigate = useNavigate();
+  const router = useRouter();
+  const navigate = (path) => router.push(path);
   
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState(() => {

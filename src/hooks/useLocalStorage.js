@@ -14,7 +14,7 @@ export function useLocalStorage(key, initialValue, encrypt = true) {
     }
 
     try {
-      const item = window.localStorage.getItem(key);
+      const item = (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {} }).getItem(key);
       if (item === null || item === undefined) return initialValue;
       
       // Handle bare strings gracefully
@@ -37,7 +37,7 @@ export function useLocalStorage(key, initialValue, encrypt = true) {
     } catch (error) {
       console.warn(`Error reading/parsing localStorage key "${key}":`, error);
       // Fallback: If it's a bare string that failed JSON.parse, return it directly
-      const item = window.localStorage.getItem(key);
+      const item = (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {} }).getItem(key);
       if (item && !item.startsWith('{') && !item.startsWith('[')) {
         return item;
       }
@@ -62,7 +62,7 @@ export function useLocalStorage(key, initialValue, encrypt = true) {
           const jsonString = JSON.stringify(valueToStore);
           const finalString = shouldEncrypt ? CryptoJS.AES.encrypt(jsonString, SECRET_KEY).toString() : jsonString;
           
-          window.localStorage.setItem(key, finalString);
+          (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {} }).setItem(key, finalString);
           window.dispatchEvent(new CustomEvent("local-storage", { detail: { key } }));
         }
         return valueToStore;
@@ -84,9 +84,9 @@ export function useLocalStorage(key, initialValue, encrypt = true) {
     window.addEventListener("local-storage", handleStorageChange);
 
     // Polling mechanism to catch same-tab manual devtools modifications
-    let lastValue = window.localStorage.getItem(key);
+    let lastValue = (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {} }).getItem(key);
     const interval = setInterval(() => {
-      const current = window.localStorage.getItem(key);
+      const current = (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {} }).getItem(key);
       if (current !== lastValue) {
         lastValue = current;
         setStoredValue(readValue());

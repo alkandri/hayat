@@ -2,11 +2,11 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
 import { Lock, AlertCircle, RefreshCw, Mail, CheckCircle2 } from 'lucide-react';
-import { hashPin } from '../../services/api';
+import { hashPin, verifyPin, getStoredPinHash } from '../../services/api';
 
 export default function PinScreen({ onUnlock }) {
   const { lang } = useLanguage();
-  const { logout } = useAuth();
+  const { logout, updateUserPin } = useAuth();
   const isEn = lang === 'en';
   const [pin, setPin] = useState('');
   const [error, setError] = useState(false);
@@ -32,33 +32,25 @@ export default function PinScreen({ onUnlock }) {
   }, []);
 
   const currentUser = getCurrentUser();
-  const CORRECT_PIN = currentUser?.pin || '1234';
-  const rawExpectedLength = currentUser?.pinLength || (CORRECT_PIN.length === 64 ? 4 : CORRECT_PIN.length);
+  const CORRECT_PIN = (currentUser?.name ? getStoredPinHash(currentUser.name) : currentUser?.pin) || '1234';
+  const rawExpectedLength = currentUser?.pinLength || ((CORRECT_PIN.length === 64 || CORRECT_PIN.includes(':')) ? 4 : CORRECT_PIN.length);
   const expectedLength = Math.min(Math.max(rawExpectedLength, 4), 6);
 
   const isMatch = useCallback(async (entered) => {
-    if (CORRECT_PIN.length === 64) {
-      try {
-        const normalizedPin = entered.trim().normalize('NFC');
-        if (window.crypto && window.crypto.subtle) {
-          const hashed = await crypto.subtle.digest(
-            'SHA-256',
-            new TextEncoder().encode(normalizedPin)
-          );
-          const hashHex = Array.from(new Uint8Array(hashed))
-            .map(b => b.toString(16).padStart(2, '0'))
-            .join('');
-          return hashHex === CORRECT_PIN;
-        } else {
-          return hashPin(normalizedPin) === CORRECT_PIN;
-        }
-      } catch (err) {
-        console.error('[PIN] Hashing error', err);
-        return false;
-      }
+    const normalizedPin = entered.trim().normalize('NFC');
+    const result = await verifyPin(normalizedPin, CORRECT_PIN);
+    
+    if (CORRECT_PIN.length !== 64 && !CORRECT_PIN.includes(':')) {
+      return entered === CORRECT_PIN;
     }
-    return entered === CORRECT_PIN;
-  }, [CORRECT_PIN]);
+
+    if (result.matches && result.needsUpgrade && currentUser?.name) {
+      // Silently upgrade legacy unsalted hash to new salted HMAC hash
+      await updateUserPin(currentUser.name, normalizedPin);
+    }
+    
+    return result.matches;
+  }, [CORRECT_PIN, currentUser, updateUserPin]);
 
   const isDemo = currentUser && currentUser.name && (
     ['hamad (demo)', 'حمد (تجريبي)', 'demo user', 'guest', 'ضيف', 'user'].includes(currentUser.name.toLowerCase()) || 
@@ -79,7 +71,7 @@ export default function PinScreen({ onUnlock }) {
         setFailedAttempts(prev => {
           const newAttempts = prev + 1;
           if (newAttempts >= 5) {
-            setCooldownTime(30);
+            setCooldownTime(60);
           }
           return newAttempts;
         });
@@ -118,7 +110,7 @@ export default function PinScreen({ onUnlock }) {
       setPin('');
       
       if (newAttempts >= 5) {
-        setCooldownTime(30);
+        setCooldownTime(60);
       }
     }
   }, [cooldownTime, pin, isMatch, failedAttempts, onUnlock, recoveryStep]);
@@ -204,7 +196,7 @@ export default function PinScreen({ onUnlock }) {
           .map(b => b.toString(16).padStart(2, '0'))
           .join('');
       } else {
-        hashed = hashPin(normalizedPin);
+        hashed = await hashPin(normalizedPin);
       }
       
       const usersStr = window.localStorage.getItem('finance_app_users_list') ?? '[]';

@@ -4,7 +4,8 @@ import { useFinanceData } from '../../../context/FinanceContext';
 import { useLanguage } from '../../../context/LanguageContext';
 import { useToast } from '../../../context/ToastContext';
 import { PieChart as PieChartIcon, Briefcase, TrendingDown, Rocket, Radio, Target, Globe } from 'lucide-react';
-import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip, Legend } from 'recharts';
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, BarChart, Bar, XAxis, YAxis, Legend, CartesianGrid, LineChart, Line } from 'recharts';
+import { MarketSearch } from '../../MarketSearch';
 
 const REGIONAL_CORRECTIONS = {
   'ZAIN': 'ZAIN.KW',
@@ -794,7 +795,14 @@ export default function PortfolioJournal() {
                       
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', flexDirection: 'row' }}>
                           <div style={{ display: 'flex', flexDirection: 'column' }}>
-                            <input className="input-field" value={watch.ticker} onChange={e => handleTickerChange('watchlist', watch.id, e.target.value)} onBlur={() => triggerImmediateFetch()} placeholder="TICKER" style={{ width: '120px', textTransform: 'uppercase', fontSize: '1.2rem', fontWeight: 'bold', padding: '0.5rem', background: 'transparent', border: 'none', borderBottom: '1px solid var(--border)', textAlign: isEn ? 'left' : 'right' }} />
+                            <MarketSearch 
+                              className="input-field" 
+                              value={watch.ticker} 
+                              onChange={e => handleTickerChange('watchlist', watch.id, e.target.value)} 
+                              onBlur={() => triggerImmediateFetch()} 
+                              placeholder="TICKER" 
+                              style={{ width: '120px', textTransform: 'uppercase', fontSize: '1.2rem', fontWeight: 'bold', padding: '0.5rem', background: 'transparent', border: 'none', borderBottom: '1px solid var(--border)', textAlign: isEn ? 'left' : 'right' }} 
+                            />
                             {(() => {
                               const cleaned = watch.ticker?.toUpperCase().trim();
                               const correction = REGIONAL_CORRECTIONS[cleaned];

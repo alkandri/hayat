@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, lazy, Suspense } from 'react';
-import { Routes, Route, NavLink, useNavigate, useLocation, Navigate } from 'react-router-dom';
+import Link from 'next/link';
+import { useRouter, usePathname } from 'next/navigation';
 import {
   Briefcase, Receipt, TrendingUp, Calendar, CheckSquare, Scale,
   GraduationCap, Plane, FolderOpen, CalendarDays, Building2,
@@ -32,7 +33,7 @@ const TimeMachine = lazy(() => import('../exercises/Exercise26/TimeMachine'));
 const SelfAssessment = lazy(() => import('../exercises/SelfAssessment'));
 const DebtDestroyer = lazy(() => import('../exercises/Exercise9/DebtDestroyer'));
 const TickerHelp = lazy(() => import('../exercises/BonusTools/TickerHelp'));
-const WhatIfLab = lazy(() => import('../../pages/WhatIfLab'));
+const WhatIfLab = lazy(() => import('../exercises/Simulator/WhatIfSimulator'));
 const AdvisorMarketplace = lazy(() => import('../exercises/AdvisorMarketplace'));
 const FinancialMarketplace = lazy(() => import('../exercises/FinancialMarketplace'));
 const Dashboard = lazy(() => import('./Dashboard'));
@@ -60,7 +61,8 @@ const NotFound = () => {
   const { lang } = useLanguage();
   const { currentUser } = useAuth();
   const isEn = lang === 'en';
-  const navigate = useNavigate();
+  const router = useRouter();
+  const navigate = router.push;
   const isStaff = currentUser && ['superadmin', 'admin', 'employee'].includes(currentUser.role);
   return (
     <div className="center-content animate-fade-in-up" style={{ textAlign: 'center', padding: '6rem 2rem' }}>
@@ -84,7 +86,7 @@ const NotFound = () => {
   );
 };
 
-export default function MainLayout({ navMode, userName }) {
+export default function MainLayout({ navMode, userName, children }) {
   const { t, lang } = useLanguage();
   const { financialData, privacyMode, togglePrivacyMode } = useFinanceData();
   const navStyle = financialData?.settings?.navStyle || 'sidebar';
@@ -95,8 +97,10 @@ export default function MainLayout({ navMode, userName }) {
   const { addToast } = useToast();
   const { currentUser } = useAuth();
   const isEn = lang === 'en';
-  const navigate = useNavigate();
-  const location = useLocation();
+  const router = useRouter();
+  const navigate = router.push;
+  const pathname = usePathname();
+  const location = { pathname };
   const isStaff = currentUser && ['superadmin', 'admin', 'employee'].includes(currentUser.role);
   
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => {
@@ -271,8 +275,8 @@ export default function MainLayout({ navMode, userName }) {
     { id: 14, path: '/annual-tracker', title: t('exTitles.e14'), component: <AnnualTracker /> },
     { id: 15, path: '/bank-comparison', title: t('exTitles.e15'), component: <BankComparison /> },
     { id: 16, path: '/protection-audit', title: t('exTitles.e16'), component: <ProtectionAudit /> },
-    { id: 18, path: '/portfolio-journal', title: t('exTitles.e18'), component: <Navigate to="/terminal" replace /> },
-    { id: 19, path: '/stock-valuations', title: t('exTitles.e19'), component: <Navigate to="/advanced-valuation" replace /> },
+    { id: 18, path: '/portfolio-journal', title: t('exTitles.e18'), component: null },
+    { id: 19, path: '/stock-valuations', title: t('exTitles.e19'), component: null },
     { id: 20, path: '/bonds-discovery', title: t('exTitles.e20'), component: <BondsDiscovery /> },
     { id: 21, path: '/commodities', title: t('exTitles.e21'), component: <CommoditiesDiscovery /> },
     { id: 23, path: '/reits-discovery', title: t('exTitles.e23'), component: <ReitsDiscovery /> },
@@ -298,19 +302,14 @@ export default function MainLayout({ navMode, userName }) {
     { id: 600, path: '/offers', title: isEn ? 'Exclusive Offers' : 'عروض حصرية', component: <FinancialMarketplace /> }
   ];
 
-  const allPages = isStaff
-    ? [
-        { id: 999, path: '/control-panel', title: isEn ? 'Control Panel' : 'لوحة التحكم', component: <AdminControlPanel /> },
-        { id: 102, path: '/settings', title: t('exTitles.settings'), component: <SettingsProfile /> }
-      ]
-    : [
-        ...core,
-        ...exercises,
-        ...bonusTools,
-        ...topTools,
-        { id: 999, path: '/control-panel', title: isEn ? 'Control Panel' : 'لوحة التحكم', component: <AdminControlPanel /> }
-      ].map(page => {
-        let moduleId = page.path.replace(/^\//, '');
+  const allPages = [
+    ...core,
+    ...exercises,
+    ...bonusTools,
+    ...topTools,
+    { id: 999, path: '/control-panel', title: isEn ? 'Control Panel' : 'لوحة التحكم', component: <AdminControlPanel /> }
+  ].map(page => {
+    let moduleId = page.path.replace(/^\//, '');
         if (moduleId === 'what-if') moduleId = 'simulator';
         
         const bypassList = ['control-panel', '', 'settings', 'help-center', 'contact-center'];
@@ -355,10 +354,9 @@ export default function MainLayout({ navMode, userName }) {
     );
   };
 
-  // Helper for rendering NavLink with less boilerplate
   const renderSidebarLink = (path, title, emoji, activeColor, activeBg, isSmall = false, isPro = false, customStyle = null) => (
-    <NavLink
-      to={path}
+    <Link
+      href={path}
       onClick={() => {
         if (isPro) {
           addToast(
@@ -371,26 +369,24 @@ export default function MainLayout({ navMode, userName }) {
           mainRef.current.scrollTop = 0;
         }
       }}
-      className={({ isActive }) => `sidebar-nav-item ${isActive ? 'active' : ''}`}
-      aria-current={({ isActive }) => isActive ? 'page' : undefined}
-      style={({ isActive }) => ({
+      className={`sidebar-nav-item ${pathname === path ? 'active' : ''}`}
+      style={{
         display: 'flex', alignItems: 'center', gap: isSidebarCollapsed ? '0' : '0.75rem', width: '100%',
         padding: isSidebarCollapsed ? '0.75rem 0' : '0.75rem 1rem',
         marginBottom: '0.2rem', border: 'none', borderRadius: '100px',
-        background: isActive ? activeBg : 'transparent',
-        color: isActive ? activeColor : 'var(--text-secondary)',
+        background: pathname === path ? activeBg : 'transparent',
+        color: pathname === path ? activeColor : 'var(--text-secondary)',
         cursor: 'pointer', textAlign: isEn ? 'left' : 'right', transition: 'all 0.2s cubic-bezier(0.2, 0, 0, 1)', flexDirection: 'row',
         justifyContent: isSidebarCollapsed ? 'center' : 'flex-start',
         textDecoration: 'none',
-        ...(customStyle ? (typeof customStyle === 'function' ? customStyle(isActive) : customStyle) : {})
-      })}
+        ...(customStyle ? (typeof customStyle === 'function' ? customStyle(pathname === path) : customStyle) : {})
+      }}
       title={isSidebarCollapsed ? title : undefined}
     >
-      {({ isActive }) => (
         <>
           <div style={{
-            background: isSmall ? 'transparent' : (isActive ? activeColor : 'var(--bg-secondary)'),
-            color: isSmall ? (isActive ? activeColor : 'var(--text-secondary)') : (isActive ? (theme !== 'light' ? '#000' : '#fff') : 'var(--text-secondary)'),
+            background: isSmall ? 'transparent' : (pathname === path ? activeColor : 'var(--bg-secondary)'),
+            color: isSmall ? (pathname === path ? activeColor : 'var(--text-secondary)') : (pathname === path ? (theme !== 'light' ? '#000' : '#fff') : 'var(--text-secondary)'),
             width: isSmall && !isSidebarCollapsed ? 'auto' : '28px', height: isSmall && !isSidebarCollapsed ? 'auto' : '28px', borderRadius: '8px',
             display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: isSmall && !isSidebarCollapsed ? '0.6rem' : '0.8rem',
             fontWeight: 'bold', flexShrink: 0
@@ -400,7 +396,7 @@ export default function MainLayout({ navMode, userName }) {
           {!isSidebarCollapsed && (
             <span style={{ 
               fontSize: isSmall ? '0.85rem' : '0.95rem', 
-              fontWeight: isActive ? 'bold' : 'normal', 
+              fontWeight: pathname === path ? 'bold' : 'normal', 
               flex: 1, 
               textAlign: isEn ? 'left' : 'right', 
               lineHeight: '1.4', 
@@ -418,8 +414,7 @@ export default function MainLayout({ navMode, userName }) {
             </span>
           )}
         </>
-      )}
-    </NavLink>
+    </Link>
   );
 
   const getIconForId = (id) => {
@@ -434,16 +429,15 @@ export default function MainLayout({ navMode, userName }) {
     const isFloating = navStyle === 'floating' && !isStaff;
     
     return (
-      <div style={{ display: 'flex', gap: '2rem', height: '80vh', marginTop: '1rem', flexDirection: isEn ? 'row-reverse' : 'row' }}>
+      <div className={`app-shell ${isFloating ? 'floating' : ''}`} style={{ height: '100vh', position: 'relative' }}>
         {!isFloating && (
-          <aside className="glass-panel desktop-sidebar" style={{
+          <aside className="glass-panel desktop-sidebar sidebar" style={{
             width: isSidebarCollapsed ? '70px' : '280px',
             transition: 'width 0.3s ease, padding 0.3s ease',
             flexShrink: 0, display: 'flex', flexDirection: 'column',
             padding: isSidebarCollapsed ? '1rem 0.5rem' : '1.5rem',
             overflow: 'hidden'
           }}>
-          {/* FIXED HEADER */}
           <div style={{ display: 'flex', justifyContent: isSidebarCollapsed ? 'center' : 'space-between', alignItems: 'center', marginBottom: '1.5rem', flexShrink: 0 }}>
             {!isSidebarCollapsed && <h3 style={{ margin: 0, color: 'var(--accent-gold)', textAlign: isEn ? 'left' : 'right', fontSize: '1.15rem' }}>{t('sidebarTitle')}</h3>}
             <button
@@ -457,7 +451,6 @@ export default function MainLayout({ navMode, userName }) {
             </button>
           </div>
 
-          {/* SCROLLABLE MAIN CONTENT */}
           <div className="custom-scroll" style={{ 
             flex: 1, 
             overflowY: 'auto', 
@@ -466,13 +459,13 @@ export default function MainLayout({ navMode, userName }) {
             paddingLeft: (!isEn || isSidebarCollapsed) ? '0' : '0.5rem',
             marginBottom: '1rem'
           }}>
-            {isStaff ? (
+            {isStaff && (
               <>
                 {renderSectionHeader('overview', isEn ? 'Administration' : 'الإدارة العامة', 'var(--accent-gold)')}
                 {renderSidebarLink('/control-panel', isEn ? 'Control Panel' : 'لوحة التحكم', <Shield size={18} />, 'var(--accent-gold)', 'rgba(204, 164, 59, 0.1)')}
               </>
-            ) : (
-              <>
+            )}
+            <>
                 {renderSectionHeader('overview', isEn ? 'Overview' : 'نظرة عامة', 'var(--text-secondary)')}
                 {(!collapsedSections.overview || isSidebarCollapsed) && (
                   <>
@@ -528,10 +521,9 @@ export default function MainLayout({ navMode, userName }) {
                   <div key={bt.id}>{renderSidebarLink(bt.path, bt.title, <Sparkles size={16} />, 'var(--accent-gold)', 'rgba(59, 130, 246, 0.1)', false, bt.id === 600)}</div>
                 )}
               </>
-            )}
+
           </div>
 
-          {/* FIXED FOOTER */}
           <div data-tour="step-footer" style={{ display: 'flex', flexDirection: isSidebarCollapsed ? 'column' : 'row', gap: '0.5rem', justifyContent: 'center', alignItems: 'center', marginTop: 'auto', paddingTop: '1rem', borderTop: '1px solid var(--border)', flexShrink: 0 }}>
              <button 
                 onClick={() => {
@@ -580,13 +572,13 @@ export default function MainLayout({ navMode, userName }) {
                   </div>
                </button>
              )}
-             <NavLink 
-               to="/contact-center" 
+             <Link 
+               href="/contact-center" 
                onClick={() => {
                  window.scrollTo(0, 0);
                  if (mainRef.current) mainRef.current.scrollTop = 0;
                }}
-               style={({ isActive }) => ({ 
+               style={{ 
                  padding: '0.5rem', 
                  borderRadius: '50%', 
                  width: '40px', 
@@ -594,14 +586,14 @@ export default function MainLayout({ navMode, userName }) {
                  display: 'flex', 
                  alignItems: 'center', 
                  justifyContent: 'center', 
-                 color: isActive ? 'var(--accent-green)' : 'var(--text-primary)', 
-                 background: isActive ? 'rgba(16, 185, 129, 0.15)' : undefined,
-                 border: isActive ? '1.5px solid var(--accent-green)' : undefined,
+                 color: pathname === '/contact-center' ? 'var(--accent-green)' : 'var(--text-primary)', 
+                 background: pathname === '/contact-center' ? 'rgba(16, 185, 129, 0.15)' : undefined,
+                 border: pathname === '/contact-center' ? '1.5px solid var(--accent-green)' : undefined,
                  zIndex: 10, 
                  cursor: 'pointer',
                  transition: 'all 0.2s ease',
                  textDecoration: 'none'
-               })} 
+               }} 
                className="btn btn-secondary"
                title={isEn ? "Smart Support" : "الدعم والتواصل"}
                aria-label={isEn ? "Smart Support" : "الدعم والتواصل"}
@@ -609,7 +601,7 @@ export default function MainLayout({ navMode, userName }) {
                <div style={{ pointerEvents: 'none', display: 'flex' }}>
                  <MessageSquare size={18} />
                </div>
-             </NavLink>
+             </Link>
           </div>
         </aside>
         )}
@@ -622,45 +614,38 @@ export default function MainLayout({ navMode, userName }) {
                 <span>{isEn ? 'Loading Module...' : 'جاري تحميل القسم...'}</span>
               </div>
             }>
-              <Routes>
-                {allPages.map(page => (
-                  <Route key={page.path} path={page.path} element={page.component} />
-                ))}
-                <Route path="*" element={<NotFound />} />
-              </Routes>
+              {children}
             </Suspense>
           </PageTransitionWrapper>
         </main>
 
-        {/* MOBILE BOTTOM TAB BAR OR FLOATING DOCK */}
-        {!isStaff && (
-          isFloating ? (
+        {isFloating ? (
             <FloatingDock />
           ) : (
             <div className="mobile-tab-bar" style={{ direction: isEn ? 'ltr' : 'rtl' }}>
-            <NavLink to="/" onClick={() => { window.scrollTo(0, 0); if (mainRef.current) mainRef.current.scrollTop = 0; }} style={({ isActive }) => ({ background: 'transparent', border: 'none', color: isActive ? 'var(--accent-dash)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', textDecoration: 'none' })}>
+            <Link href="/" onClick={() => { window.scrollTo(0, 0); if (mainRef.current) mainRef.current.scrollTop = 0; }} style={{ background: 'transparent', border: 'none', color: pathname === '/' ? 'var(--accent-dash)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', textDecoration: 'none' }}>
               <LayoutDashboard size={24} />
-              <span style={{ fontSize: '0.65rem', fontWeight: location.pathname === '/' ? 'bold' : 'normal' }}>{isEn ? 'Dash' : 'الرئيسية'}</span>
-            </NavLink>
-            <NavLink to="/analytics" onClick={() => { window.scrollTo(0, 0); if (mainRef.current) mainRef.current.scrollTop = 0; }} style={({ isActive }) => ({ background: 'transparent', border: 'none', color: isActive ? 'var(--accent-save)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', textDecoration: 'none' })}>
+              <span style={{ fontSize: '0.65rem', fontWeight: pathname === '/' ? 'bold' : 'normal' }}>{isEn ? 'Dash' : 'الرئيسية'}</span>
+            </Link>
+            <Link href="/analytics" onClick={() => { window.scrollTo(0, 0); if (mainRef.current) mainRef.current.scrollTop = 0; }} style={{ background: 'transparent', border: 'none', color: pathname === '/analytics' ? 'var(--accent-save)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', textDecoration: 'none' }}>
               <Wallet size={24} />
-              <span style={{ fontSize: '0.65rem', fontWeight: location.pathname === '/analytics' ? 'bold' : 'normal' }}>{isEn ? 'Save' : 'توفير'}</span>
-            </NavLink>
-            <NavLink to="/protection-audit" onClick={() => { window.scrollTo(0, 0); if (mainRef.current) mainRef.current.scrollTop = 0; }} style={({ isActive }) => ({ background: 'transparent', border: 'none', color: isActive ? 'var(--accent-protect)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', textDecoration: 'none' })}>
+              <span style={{ fontSize: '0.65rem', fontWeight: pathname === '/analytics' ? 'bold' : 'normal' }}>{isEn ? 'Save' : 'توفير'}</span>
+            </Link>
+            <Link href="/protection-audit" onClick={() => { window.scrollTo(0, 0); if (mainRef.current) mainRef.current.scrollTop = 0; }} style={{ background: 'transparent', border: 'none', color: pathname === '/protection-audit' ? 'var(--accent-protect)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', textDecoration: 'none' }}>
               <ShieldCheck size={24} />
-              <span style={{ fontSize: '0.65rem', fontWeight: location.pathname === '/protection-audit' ? 'bold' : 'normal' }}>{isEn ? 'Protect' : 'حماية'}</span>
-            </NavLink>
-            <NavLink to="/portfolio-journal" onClick={() => { window.scrollTo(0, 0); if (mainRef.current) mainRef.current.scrollTop = 0; }} style={({ isActive }) => ({ background: 'transparent', border: 'none', color: isActive ? 'var(--accent-make)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', textDecoration: 'none' })}>
+              <span style={{ fontSize: '0.65rem', fontWeight: pathname === '/protection-audit' ? 'bold' : 'normal' }}>{isEn ? 'Protect' : 'حماية'}</span>
+            </Link>
+            <Link href="/portfolio-journal" onClick={() => { window.scrollTo(0, 0); if (mainRef.current) mainRef.current.scrollTop = 0; }} style={{ background: 'transparent', border: 'none', color: pathname === '/portfolio-journal' ? 'var(--accent-make)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', textDecoration: 'none' }}>
               <LineChart size={24} />
-              <span style={{ fontSize: '0.65rem', fontWeight: location.pathname === '/portfolio-journal' ? 'bold' : 'normal' }}>{isEn ? 'Invest' : 'استثمار'}</span>
-            </NavLink>
-            <NavLink to="/settings" onClick={() => { window.scrollTo(0, 0); if (mainRef.current) mainRef.current.scrollTop = 0; }} style={({ isActive }) => ({ background: 'transparent', border: 'none', color: isActive ? 'var(--text-primary)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', textDecoration: 'none' })}>
+              <span style={{ fontSize: '0.65rem', fontWeight: pathname === '/portfolio-journal' ? 'bold' : 'normal' }}>{isEn ? 'Invest' : 'استثمار'}</span>
+            </Link>
+            <Link href="/settings" onClick={() => { window.scrollTo(0, 0); if (mainRef.current) mainRef.current.scrollTop = 0; }} style={{ background: 'transparent', border: 'none', color: pathname === '/settings' ? 'var(--text-primary)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', textDecoration: 'none' }}>
               <Settings size={24} />
-              <span style={{ fontSize: '0.65rem', fontWeight: location.pathname === '/settings' ? 'bold' : 'normal' }}>{isEn ? 'Settings' : 'إعدادات'}</span>
-            </NavLink>
+              <span style={{ fontSize: '0.65rem', fontWeight: pathname === '/settings' ? 'bold' : 'normal' }}>{isEn ? 'Settings' : 'إعدادات'}</span>
+            </Link>
           </div>
           )
-        )}
+        }
         <OnboardingTour active={tourActive} onClose={handleCloseTour} />
         <KeyboardShortcutsModal isOpen={showShortcuts} onClose={() => setShowShortcuts(false)} />
       </div>

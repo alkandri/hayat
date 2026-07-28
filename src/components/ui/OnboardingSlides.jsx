@@ -10,22 +10,22 @@ export default function OnboardingSlides({ onComplete }) {
 
   const slides = [
     {
-      title: isEn ? "Your Finances, Made Effortless" : "أموالك تحت سيطرتك… بسهولة وذكاء",
-      desc: isEn ? "Track your income, budget smartly, and master your cashflow with just a few clicks. Money management without the stress." : "تابع دخلك ومصروفاتك لحظة بلحظة. انطلق الآن نحو مستقبل مالي أكثر أمانًا واستقرارًا.",
+      title: isEn ? "Take Control of Your Wealth" : "تحكم بثروتك بثقة",
+      desc: isEn ? "Stop wondering where your money goes. Build intelligent budgets and master your cashflow effortlessly." : "توقف عن التساؤل أين تذهب أموالك. ابنِ ميزانيات ذكية وتحكم بتدفقاتك النقدية بكل سهولة.",
       icon: <Banknote size={100} color="#059669" />,
       bgColor: "#A7F3D0",
       accent: "#059669"
     },
     {
-      title: isEn ? "Manage Defenses. Simplify Life." : "إدارة حكيمة. حياة أبسط.",
-      desc: isEn ? "Uncover your net worth, destroy high-interest debt, and establish a bulletproof emergency fund. Your financial shield." : "اكتشف القيمة الحقيقية لصافي ثروتك، تخلص من ديونك المزعجة، وابنِ درعك المالي الحصين للطوارئ.",
+      title: isEn ? "Destroy Debt. Build Defenses." : "دمر ديونك. ابنِ دفاعاتك.",
+      desc: isEn ? "Identify high-interest leaks, set up an emergency fund, and shield your family from financial shocks." : "تخلص من الديون عالية الفائدة، أسس صندوق الطوارئ الخاص بك، واحمِ عائلتك من الصدمات المالية.",
       icon: <ShieldAlert size={100} color="#B45309" />,
       bgColor: "#FDE68A",
       accent: "#B45309"
     },
     {
-      title: isEn ? "Spend Smart. Invest Easy." : "أنفق بذكاء. استثمر بأمان.",
-      desc: isEn ? "Calculate compound interest, target financial independence, and invest like the top 1%. Your ultimate wealth hub." : "استخدم حاسبات التقاعد الذكية، استفد من الفائدة المركبة، واستهدف استقلالك المالي بعيداً عن الرسوم المدمرة.",
+      title: isEn ? "Invest Like the Top 1%" : "استثمر كأفضل 1%",
+      desc: isEn ? "Leverage compound interest and professional-grade tools to achieve financial independence faster." : "استفد من قوة الفائدة المركبة والأدوات الاحترافية لتحقيق الاستقلال المالي في وقت قياسي.",
       icon: <TrendingUp size={100} color="#0284C7" />,
       bgColor: "#BAE6FD",
       accent: "#0284C7"

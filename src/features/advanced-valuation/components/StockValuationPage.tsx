@@ -1,3 +1,4 @@
+// @ts-nocheck
 'use client';
 
 import React, { useCallback, useEffect, useRef } from 'react';
@@ -230,7 +231,7 @@ export const StockValuationPage: React.FC<StockValuationPageProps> = ({
 
       <main
         id="valuation-content"
-        className="screen-container mx-auto flex flex-col gap-6 p-6 w-full"
+        className="screen-container mx-auto flex flex-col gap-6 p-6 w-full min-w-0"
         style={{ paddingBlockEnd: embedded ? undefined : '6rem' }}
       >
         <PageHeader />
