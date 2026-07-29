@@ -61,7 +61,7 @@ const jetBrainsMono = JetBrains_Mono({
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${notoSansArabic.variable} ${jetBrainsMono.variable}`}>
+    <html lang="ar" dir="rtl" className={`${notoSansArabic.variable} ${jetBrainsMono.variable}`}>
       <head>
         <OrganizationJsonLd />
         <link rel="preconnect" href="https://query1.finance.yahoo.com" />

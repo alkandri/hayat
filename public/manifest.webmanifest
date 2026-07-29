@@ -1,0 +1,23 @@
+{
+  "name": "حياة",
+  "short_name": "حياة",
+  "description": "حياة — منصة الإدارة المالية الشخصية: خطط، وفّر، استثمر، وحلّل ثروتك بذكاء.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#141218",
+  "theme_color": "#55d6a3",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
