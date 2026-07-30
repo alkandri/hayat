@@ -48,8 +48,8 @@ export const NewsFeed: React.FC = () => {
   const [error, setError] = useState(false);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (!ticker) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setNews([]);
       return;
     }

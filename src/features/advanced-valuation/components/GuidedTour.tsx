@@ -125,8 +125,8 @@ export const GuidedTour: React.FC = () => {
   }, [step]);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (!isActive) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setRect(null);
       return;
     }
