@@ -256,7 +256,7 @@ export default function PortfolioJournal() {
     updateData();
     const interval = setInterval(updateData, 5000); // fetch every 5 seconds
     return () => clearInterval(interval);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+   
   }, [triggerFetch]);
 
   const handleChange = (type, id, field, value) => {

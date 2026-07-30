@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 /**
  * Feature 3: Improved Guided Tour — 9-step spotlight overlay
@@ -6,57 +6,108 @@
  * Tooltip positioned near the target element with accent-make pulsing border.
  */
 
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { useStockStore, useT } from '@/features/advanced-valuation/store/useStockStore';
-import { GlassPanel } from './ui/GlassPanel';
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import {
+  useStockStore,
+  useT,
+} from "@/features/advanced-valuation/store/useStockStore";
+import { GlassPanel } from "./ui/GlassPanel";
 
 interface TourStep {
-  target: string;           // data-tour attribute value
+  target: string; // data-tour attribute value
   titleKey: string;
   descKey: string;
 }
 
 const STEPS: TourStep[] = [
-  { target: 'search',         titleKey: 'tour.step1.title', descKey: 'tour.step1.desc' },
-  { target: 'kpi-price',      titleKey: 'tour.step2.title', descKey: 'tour.step2.desc' },
-  { target: 'kpi-value',      titleKey: 'tour.step3.title', descKey: 'tour.step3.desc' },
-  { target: 'kpi-upside',     titleKey: 'tour.step4.title', descKey: 'tour.step4.desc' },
-  { target: 'assumptions',    titleKey: 'tour.step5.title', descKey: 'tour.step5.desc' },
-  { target: 'growth-row',     titleKey: 'tour.step6.title', descKey: 'tour.step6.desc' },
-  { target: 'return-row',     titleKey: 'tour.step7.title', descKey: 'tour.step7.desc' },
-  { target: 'projection',     titleKey: 'tour.step8.title', descKey: 'tour.step8.desc' },
-  { target: 'value',          titleKey: 'tour.step9.title', descKey: 'tour.step9.desc' },
+  {
+    target: "search",
+    titleKey: "tour.step1.title",
+    descKey: "tour.step1.desc",
+  },
+  {
+    target: "kpi-price",
+    titleKey: "tour.step2.title",
+    descKey: "tour.step2.desc",
+  },
+  {
+    target: "kpi-value",
+    titleKey: "tour.step3.title",
+    descKey: "tour.step3.desc",
+  },
+  {
+    target: "kpi-upside",
+    titleKey: "tour.step4.title",
+    descKey: "tour.step4.desc",
+  },
+  {
+    target: "assumptions",
+    titleKey: "tour.step5.title",
+    descKey: "tour.step5.desc",
+  },
+  {
+    target: "growth-row",
+    titleKey: "tour.step6.title",
+    descKey: "tour.step6.desc",
+  },
+  {
+    target: "return-row",
+    titleKey: "tour.step7.title",
+    descKey: "tour.step7.desc",
+  },
+  {
+    target: "projection",
+    titleKey: "tour.step8.title",
+    descKey: "tour.step8.desc",
+  },
+  { target: "value", titleKey: "tour.step9.title", descKey: "tour.step9.desc" },
 ];
 
 const PAD = 10; // spotlight padding around element
 
-interface SpotlightRect { top: number; left: number; width: number; height: number; }
+interface SpotlightRect {
+  top: number;
+  left: number;
+  width: number;
+  height: number;
+}
 
 export const GuidedTour: React.FC = () => {
   const t = useT();
   const tourStep = useStockStore((s: any) => s.tourStep);
   const setTourStep = useStockStore((s: any) => s.setTourStep);
   const [rect, setRect] = useState<SpotlightRect | null>(null);
-  const [tooltipPos, setTooltipPos] = useState<{ top: number; left: number }>({ top: 0, left: 0 });
+  const [tooltipPos, setTooltipPos] = useState<{ top: number; left: number }>({
+    top: 0,
+    left: 0,
+  });
   const tooltipRef = useRef<HTMLDivElement>(null);
 
   const isActive = tourStep >= 0 && tourStep < STEPS.length;
   const step = isActive ? STEPS[tourStep] : null;
 
   const lang = useStockStore((s: any) => s.lang);
-  const isEn = lang === 'en';
+  const isEn = lang === "en";
 
   const updatePosition = useCallback(() => {
-    if (!step) { setRect(null); return; }
-    const el = document.querySelector(`[data-tour="${step.target}"]`) as HTMLElement | null;
-    if (!el) { setRect(null); return; }
+    if (!step) {
+      setRect(null);
+      return;
+    }
+    const el = document.querySelector(
+      `[data-tour="${step.target}"]`,
+    ) as HTMLElement | null;
+    if (!el) {
+      setRect(null);
+      return;
+    }
 
     const r = el.getBoundingClientRect();
     const spotlight: SpotlightRect = {
-      top:    r.top - PAD,
-      left:   r.left - PAD,
-      width:  r.width + PAD * 2,
+      top: r.top - PAD,
+      left: r.left - PAD,
+      width: r.width + PAD * 2,
       height: r.height + PAD * 2,
     };
     setRect(spotlight);
@@ -65,9 +116,8 @@ export const GuidedTour: React.FC = () => {
     const tH = tooltipRef.current?.offsetHeight ?? 180;
     const vH = window.innerHeight;
     const spaceBelow = vH - (r.bottom + PAD + 12);
-    const tipTop = spaceBelow > tH
-      ? r.bottom + PAD + 12
-      : r.top - PAD - tH - 12;
+    const tipTop =
+      spaceBelow > tH ? r.bottom + PAD + 12 : r.top - PAD - tH - 12;
 
     const tipW = 300;
     const tipLeft = Math.max(8, Math.min(r.left, window.innerWidth - tipW - 8));
@@ -75,58 +125,67 @@ export const GuidedTour: React.FC = () => {
   }, [step]);
 
   useEffect(() => {
-    if (!isActive) { setRect(null); return; }
-    
-    const el = step ? document.querySelector(`[data-tour="${step.target}"]`) : null;
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (!isActive) {
+      setRect(null);
+      return;
+    }
+
+    const el = step
+      ? document.querySelector(`[data-tour="${step.target}"]`)
+      : null;
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
 
     // Delay to let elements render/animate
     const tid = setTimeout(updatePosition, 120);
-    const mainEl = document.querySelector('.main-content');
-    
-    window.addEventListener('resize', updatePosition);
-    window.addEventListener('scroll', updatePosition, { passive: true });
-    if (mainEl) mainEl.addEventListener('scroll', updatePosition, { passive: true });
-    
+    const mainEl = document.querySelector(".main-content");
+
+    window.addEventListener("resize", updatePosition);
+    window.addEventListener("scroll", updatePosition, { passive: true });
+    if (mainEl)
+      mainEl.addEventListener("scroll", updatePosition, { passive: true });
+
     return () => {
       clearTimeout(tid);
-      window.removeEventListener('resize', updatePosition);
-      window.removeEventListener('scroll', updatePosition);
-      if (mainEl) mainEl.removeEventListener('scroll', updatePosition);
+      window.removeEventListener("resize", updatePosition);
+      window.removeEventListener("scroll", updatePosition);
+      if (mainEl) mainEl.removeEventListener("scroll", updatePosition);
     };
   }, [isActive, updatePosition, step]);
 
   const close = () => {
     setTourStep(-1);
     // Mark tour as seen even when skipped mid-way, so it doesn't reopen next session
-    if (typeof window !== 'undefined') localStorage.setItem('tour_seen', 'true');
+    if (typeof window !== "undefined")
+      localStorage.setItem("tour_seen", "true");
   };
   const next = () => {
     if (tourStep < STEPS.length - 1) setTourStep(tourStep + 1);
     else {
       close();
-      if (typeof window !== 'undefined') localStorage.setItem('tour_seen', 'true');
+      if (typeof window !== "undefined")
+        localStorage.setItem("tour_seen", "true");
     }
   };
 
-  if (!isActive || !step || typeof window === 'undefined') return null;
+  if (!isActive || !step || typeof window === "undefined") return null;
 
   const spotlightStyle: React.CSSProperties = rect
     ? {
-        position: 'fixed',
+        position: "fixed",
         top: rect.top,
         left: rect.left,
         width: rect.width,
         height: rect.height,
-        borderRadius: '8px',
-        pointerEvents: 'none',
+        borderRadius: "8px",
+        pointerEvents: "none",
         // Giant box-shadow creates the dark overlay outside the cutout
-        boxShadow: '0 0 0 9999px rgba(0, 0, 0, 0.72)',
-        border: '2px solid var(--accent-make)',
-        animation: 'tourPulse 1.5s ease-in-out infinite',
+        boxShadow: "0 0 0 9999px rgba(0, 0, 0, 0.72)",
+        border: "2px solid var(--accent-make)",
+        animation: "tourPulse 1.5s ease-in-out infinite",
         zIndex: 1990,
       }
-    : { display: 'none' };
+    : { display: "none" };
 
   const content = (
     <>
@@ -135,15 +194,22 @@ export const GuidedTour: React.FC = () => {
         aria-hidden
         onClick={close}
         style={{
-          position: 'fixed',
+          position: "fixed",
           inset: 0,
           zIndex: 1980,
-          cursor: 'pointer',
+          cursor: "pointer",
         }}
       />
 
       {/* Spotlight */}
-      <div style={{ position: 'fixed', inset: 0, zIndex: 1990, pointerEvents: 'none' }}>
+      <div
+        style={{
+          position: "fixed",
+          inset: 0,
+          zIndex: 1990,
+          pointerEvents: "none",
+        }}
+      >
         <div style={spotlightStyle} />
       </div>
 
@@ -151,70 +217,95 @@ export const GuidedTour: React.FC = () => {
       <div
         ref={tooltipRef}
         style={{
-          position: 'fixed',
+          position: "fixed",
           top: tooltipPos.top,
           left: tooltipPos.left,
-          width: '300px',
+          width: "300px",
           zIndex: 2000,
-          pointerEvents: 'auto',
+          pointerEvents: "auto",
         }}
       >
         <GlassPanel className="p-5">
           {/* Step counter */}
           <div
             style={{
-              fontSize: '0.75rem',
-              color: 'var(--accent-make)',
+              fontSize: "0.75rem",
+              color: "var(--accent-make)",
               fontWeight: 700,
-              marginBlockEnd: '0.5rem',
+              marginBlockEnd: "0.5rem",
             }}
           >
             {tourStep + 1} / {STEPS.length}
           </div>
 
           {/* Title */}
-          <div style={{ fontWeight: 700, fontSize: '1rem', marginBlockEnd: '0.5rem' }}>
+          <div
+            style={{
+              fontWeight: 700,
+              fontSize: "1rem",
+              marginBlockEnd: "0.5rem",
+            }}
+          >
             {t(step.titleKey)}
           </div>
 
           {/* Description */}
-          <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', lineHeight: 1.5, marginBlockEnd: '1rem' }}>
+          <p
+            style={{
+              color: "var(--text-secondary)",
+              fontSize: "0.875rem",
+              lineHeight: 1.5,
+              marginBlockEnd: "1rem",
+            }}
+          >
             {t(step.descKey)}
           </p>
 
           {/* Progress dots */}
-          <div style={{ display: 'flex', gap: '4px', marginBlockEnd: '1rem' }}>
+          <div style={{ display: "flex", gap: "4px", marginBlockEnd: "1rem" }}>
             {STEPS.map((_, i) => (
               <div
                 key={i}
                 style={{
-                  width: i === tourStep ? '16px' : '6px',
-                  height: '6px',
-                  borderRadius: 'var(--md-sys-shape-corner-full)',
-                  background: i === tourStep ? 'var(--accent-make)' : 'var(--border)',
-                  transition: 'width 0.2s cubic-bezier(0.2,0,0,1)',
+                  width: i === tourStep ? "16px" : "6px",
+                  height: "6px",
+                  borderRadius: "var(--md-sys-shape-corner-full)",
+                  background:
+                    i === tourStep ? "var(--accent-make)" : "var(--border)",
+                  transition: "width 0.2s cubic-bezier(0.2,0,0,1)",
                 }}
               />
             ))}
           </div>
 
           {/* Buttons */}
-          <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end' }}>
+          <div
+            style={{
+              display: "flex",
+              gap: "0.5rem",
+              justifyContent: "flex-end",
+            }}
+          >
             <button
               type="button"
               className="btn btn-secondary"
-              style={{ width: 'auto', padding: '0.4rem 0.9rem' }}
+              style={{ width: "auto", padding: "0.4rem 0.9rem" }}
               onClick={close}
             >
-              {t('tour.skip')}
+              {t("tour.skip")}
             </button>
             <button
               type="button"
               className="btn btn-primary"
-              style={{ width: 'auto', padding: '0.4rem 0.9rem', direction: 'ltr' }}
+              style={{
+                width: "auto",
+                padding: "0.4rem 0.9rem",
+                direction: "ltr",
+              }}
               onClick={next}
             >
-              {tourStep < STEPS.length - 1 ? t('tour.next') : t('tour.finish')} {tourStep < STEPS.length - 1 ? (isEn ? '→' : '←') : '✓'}
+              {tourStep < STEPS.length - 1 ? t("tour.next") : t("tour.finish")}{" "}
+              {tourStep < STEPS.length - 1 ? (isEn ? "→" : "←") : "✓"}
             </button>
           </div>
         </GlassPanel>

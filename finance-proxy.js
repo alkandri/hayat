@@ -22,8 +22,8 @@ export default function financeProxy() {
 
           // Load the Vercel-style handler
           const absolutePath = process.cwd() + handlerPath.substring(1); // converts './api/ai.js' to 'C:/.../api/ai.js'
-          const module = await import(url.pathToFileURL(absolutePath).href);
-          const handler = module.default;
+          const mod = await import(url.pathToFileURL(absolutePath).href);
+          const handler = mod.default;
 
           // Read body for POST requests
           let body = null;

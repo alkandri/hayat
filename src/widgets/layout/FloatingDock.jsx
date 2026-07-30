@@ -22,8 +22,7 @@ export default function FloatingDock() {
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (moreMenuRef.current && !moreMenuRef.current.contains(e.target)) {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-    setIsMoreOpen(false);
+        setIsMoreOpen(false);
       }
     };
     if (isMoreOpen) {
@@ -34,6 +33,7 @@ export default function FloatingDock() {
 
   // Close more menu on route change
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setIsMoreOpen(false);
   }, [location]);
 

@@ -174,7 +174,7 @@ export default function MyPortfolios() {
     if (spy != null) rows.push({ name: t("sp500"), returnPct: spy, yieldPct: null, isPortfolio: false });
     if (kwse != null) rows.push({ name: t("kuwaitKwse"), returnPct: kwse, yieldPct: null, isPortfolio: false });
     return rows;
-  }, [view.totals, benchmarkQuotes, lang]);
+  }, [view.totals, benchmarkQuotes, t]);
 
   // ---- inline CRUD from the Investments table ----
   const handleDelete = (row) => {

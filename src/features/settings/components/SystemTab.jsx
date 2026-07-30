@@ -103,9 +103,9 @@ export const SystemTab = ({ isEn, onClearData, onClearSession, onLoadDemo }) => 
                       </strong>
                       <div style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', lineHeight: '1.5' }}>
                         {isEn ? (
-                          <>Click on the blue button <b>"Create API key"</b>, then select <b>"Create API key in new project"</b>. Wait a few seconds, then copy the generated key.</>
+                          <>Click on the blue button <b>&quot;Create API key&quot;</b>, then select <b>&quot;Create API key in new project&quot;</b>. Wait a few seconds, then copy the generated key.</>
                         ) : (
-                          <>اضغط على الزر الأزرق <b>"Create API key"</b> (إنشاء مفتاح)، ثم اختر <b>"Create API key in new project"</b>. انتظر ثوانٍ، ثم قم بنسخ المفتاح الذي سيظهر لك.</>
+                          <>اضغط على الزر الأزرق <b>&quot;Create API key&quot;</b> (إنشاء مفتاح)، ثم اختر <b>&quot;Create API key in new project&quot;</b>. انتظر ثوانٍ، ثم قم بنسخ المفتاح الذي سيظهر لك.</>
                         )}
                       </div>
                     </div>
@@ -155,9 +155,9 @@ export const SystemTab = ({ isEn, onClearData, onClearSession, onLoadDemo }) => 
                       </strong>
                       <div style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', lineHeight: '1.5' }}>
                         {isEn ? (
-                          <>Click on the <b>"Create API Key"</b> button. Copy the generated key immediately and keep it safe.</>
+                          <>Click on the <b>&quot;Create API Key&quot;</b> button. Copy the generated key immediately and keep it safe.</>
                         ) : (
-                          <>اضغط على الزر <b>"Create API Key"</b> (إنشاء مفتاح). قم بنسخ المفتاح الذي سيظهر لك فوراً واحتفظ به.</>
+                          <>اضغط على الزر <b>&quot;Create API Key&quot;</b> (إنشاء مفتاح). قم بنسخ المفتاح الذي سيظهر لك فوراً واحتفظ به.</>
                         )}
                       </div>
                     </div>

@@ -61,6 +61,7 @@ export default function MakeMoney() {
 
   // SYNC DOWNSTREAM CALCULATORS WITH CI ARGS (Top Sliders)
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setFeeArgs(prev => ({ ...prev, monthly: ciArgs.monthly, years: ciArgs.years, rate: ciArgs.rate }));
     setRArgs(prev => ({ ...prev, monthlySavings: ciArgs.monthly, years: ciArgs.years, rate: ciArgs.rate }));
   }, [ciArgs.monthly, ciArgs.years, ciArgs.rate]);

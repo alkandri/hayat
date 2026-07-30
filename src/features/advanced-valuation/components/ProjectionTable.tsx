@@ -1,14 +1,21 @@
 // @ts-nocheck
-'use client';
+"use client";
 
-import React, { useState, useEffect } from 'react';
-import { useStockStore, useT } from '@/features/advanced-valuation/store/useStockStore';
-import { useValuation } from '@/features/advanced-valuation/hooks/useValuation';
-import { SCENARIO_KEYS, type ScenarioKey } from '../lib/calculator';
-import { formatCurrency, formatMultiple, getCurrencySymbol } from '../lib/formatter';
-import { FinValue } from './ui/FinValue';
+import React, { useState, useEffect } from "react";
+import {
+  useStockStore,
+  useT,
+} from "@/features/advanced-valuation/store/useStockStore";
+import { useValuation } from "@/features/advanced-valuation/hooks/useValuation";
+import { SCENARIO_KEYS, type ScenarioKey } from "../lib/calculator";
+import {
+  formatCurrency,
+  formatMultiple,
+  getCurrencySymbol,
+} from "../lib/formatter";
+import { FinValue } from "./ui/FinValue";
 
-const cellPad: React.CSSProperties = { padding: '0.65rem 1rem' };
+const cellPad: React.CSSProperties = { padding: "0.65rem 1rem" };
 
 /**
  * Editable Year-1 EPS cell.
@@ -23,11 +30,11 @@ const cellPad: React.CSSProperties = { padding: '0.65rem 1rem' };
  * stays null until the user actually types. The calculator always receives
  * either null (→ full-precision baseEPS × growth) or a user-entered number.
  */
-const Year1Input: React.FC<{ scenario: ScenarioKey; calculated: number; currency: string }> = ({
-  scenario,
-  calculated,
-  currency,
-}) => {
+const Year1Input: React.FC<{
+  scenario: ScenarioKey;
+  calculated: number;
+  currency: string;
+}> = ({ scenario, calculated, currency }) => {
   const override = useStockStore((s: any) => s.overrideYear1[scenario]);
   const setOverrideYear1 = useStockStore((s: any) => s.setOverrideYear1);
 
@@ -37,6 +44,7 @@ const Year1Input: React.FC<{ scenario: ScenarioKey; calculated: number; currency
   // Sync display when stock changes (calculated changes) or override is cleared.
   useEffect(() => {
     if (override == null) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setDisplayStr(calculated.toFixed(2));
     }
   }, [calculated, override]);
@@ -45,17 +53,17 @@ const Year1Input: React.FC<{ scenario: ScenarioKey; calculated: number; currency
     <span
       dir="ltr"
       style={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: '0.3rem',
-        border: '1px solid var(--border)',
-        borderRadius: 'var(--md-sys-shape-corner-medium)',
-        padding: '0.4rem 0.6rem',
-        background: 'var(--bg-panel)',
-        boxShadow: 'inset 0 1px 3px rgba(0,0,0,0.05)',
+        display: "inline-flex",
+        alignItems: "center",
+        gap: "0.3rem",
+        border: "1px solid var(--border)",
+        borderRadius: "var(--md-sys-shape-corner-medium)",
+        padding: "0.4rem 0.6rem",
+        background: "var(--bg-panel)",
+        boxShadow: "inset 0 1px 3px rgba(0,0,0,0.05)",
       }}
     >
-      <span style={{ color: 'var(--text-muted)', fontSize: '0.8rem' }}>
+      <span style={{ color: "var(--text-muted)", fontSize: "0.8rem" }}>
         {getCurrencySymbol(currency).trim()}
       </span>
       <input
@@ -69,19 +77,19 @@ const Year1Input: React.FC<{ scenario: ScenarioKey; calculated: number; currency
           const n = parseFloat(str);
           // Push to store only on valid user input.
           // Empty / invalid → null so calculator uses full-precision baseEPS × growth.
-          setOverrideYear1(scenario, str === '' || isNaN(n) ? null : n);
+          setOverrideYear1(scenario, str === "" || isNaN(n) ? null : n);
         }}
         aria-label={`Year 1 EPS — ${scenario}`}
         style={{
-          width: '72px',
-          background: 'transparent',
-          border: 'none',
-          outline: 'none',
-          textAlign: 'center',
-          color: 'var(--text-primary)',
-          fontFamily: 'inherit',
-          fontSize: '0.9rem',
-          fontVariantNumeric: 'tabular-nums',
+          width: "72px",
+          background: "transparent",
+          border: "none",
+          outline: "none",
+          textAlign: "center",
+          color: "var(--text-primary)",
+          fontFamily: "inherit",
+          fontSize: "0.9rem",
+          fontVariantNumeric: "tabular-nums",
         }}
       />
     </span>
@@ -95,38 +103,63 @@ export const ProjectionTable: React.FC = () => {
   const { scenarios } = useValuation();
 
   const scenarioHeaders = [
-    { key: 'worst', label: t('worstCaseDownside'), color: 'var(--accent-red)' },
-    { key: 'normal', label: t('normalCaseBase'), color: 'var(--accent-make)' },
-    { key: 'best', label: t('bestCaseUpside'), color: 'var(--accent-green)' },
+    { key: "worst", label: t("worstCaseDownside"), color: "var(--accent-red)" },
+    { key: "normal", label: t("normalCaseBase"), color: "var(--accent-make)" },
+    { key: "best", label: t("bestCaseUpside"), color: "var(--accent-green)" },
   ] as const;
 
   // BUG 2 FIX: reference raw ScenarioResult properties directly — no intermediate
   // rounding or recalculation. formatCurrency is applied at the final JSX render step.
-  type ScenarioProp = 'lastYearProfit' | 'totalProfit' | 'totalDiscountedProfit' | 'exitValue' | 'exitValueToday' | 'totalValue';
-  const summaryRows: { code: string; labelKey: string; prop: ScenarioProp | null }[] = [
-    { code: 'A', labelKey: 'lastYearProfit',        prop: 'lastYearProfit' },
-    { code: '',  labelKey: 'totalProfitSum',         prop: 'totalProfit' },
-    { code: 'B', labelKey: 'totalProfitDiscounted',  prop: 'totalDiscountedProfit' },
-    { code: 'C', labelKey: 'saleMultiple',           prop: null }, // rendered separately as a multiple
+  type ScenarioProp =
+    | "lastYearProfit"
+    | "totalProfit"
+    | "totalDiscountedProfit"
+    | "exitValue"
+    | "exitValueToday"
+    | "totalValue";
+  const summaryRows: {
+    code: string;
+    labelKey: string;
+    prop: ScenarioProp | null;
+  }[] = [
+    { code: "A", labelKey: "lastYearProfit", prop: "lastYearProfit" },
+    { code: "", labelKey: "totalProfitSum", prop: "totalProfit" },
+    {
+      code: "B",
+      labelKey: "totalProfitDiscounted",
+      prop: "totalDiscountedProfit",
+    },
+    { code: "C", labelKey: "saleMultiple", prop: null }, // rendered separately as a multiple
     // Row D: s.exitValue = s.lastYearProfit × exitMultiple — full precision, never rounded
-    { code: 'D', labelKey: 'estimatedCompanyValue',  prop: 'exitValue' },
-    { code: 'E', labelKey: 'estimatedValueToday',    prop: 'exitValueToday' },
-    { code: 'F', labelKey: 'totalValueToday',        prop: 'totalValue' },
+    { code: "D", labelKey: "estimatedCompanyValue", prop: "exitValue" },
+    { code: "E", labelKey: "estimatedValueToday", prop: "exitValueToday" },
+    { code: "F", labelKey: "totalValueToday", prop: "totalValue" },
   ];
 
   return (
     <div className="glass-panel overflow-x-auto mb-6 p-4 rounded-2xl border border-[var(--border)] bg-[var(--bg-panel)] shadow-sm">
       <table
         className="w-full"
-        style={{ minWidth: '1200px', borderCollapse: 'collapse', fontSize: '0.95rem' }}
+        style={{
+          minWidth: "1200px",
+          borderCollapse: "collapse",
+          fontSize: "0.95rem",
+        }}
       >
         <thead>
           <tr>
-            <th className="text-start" style={{ ...cellPad, color: 'var(--text-secondary)' }}>
-              {t('year')}
+            <th
+              className="text-start"
+              style={{ ...cellPad, color: "var(--text-secondary)" }}
+            >
+              {t("year")}
             </th>
             {scenarioHeaders.map((h) => (
-              <th key={h.key} className="text-center font-bold" style={{ ...cellPad, color: h.color }}>
+              <th
+                key={h.key}
+                className="text-center font-bold"
+                style={{ ...cellPad, color: h.color }}
+              >
                 {h.label}
               </th>
             ))}
@@ -154,7 +187,17 @@ export const ProjectionTable: React.FC = () => {
                         <FinValue value="—" />
                       )
                     ) : (
-                      <FinValue value={selectedStock ? formatCurrency(scenarios[key].projections[i].profit, currency) : '—'} privacy />
+                      <FinValue
+                        value={
+                          selectedStock
+                            ? formatCurrency(
+                                scenarios[key].projections[i].profit,
+                                currency,
+                              )
+                            : "—"
+                        }
+                        privacy
+                      />
                     )}
                   </td>
                 ))}
@@ -163,18 +206,35 @@ export const ProjectionTable: React.FC = () => {
               <tr>
                 <td
                   className="ps-8"
-                  style={{ ...cellPad, paddingBlock: '0.2rem', color: 'var(--text-muted)', fontSize: '0.8rem' }}
+                  style={{
+                    ...cellPad,
+                    paddingBlock: "0.2rem",
+                    color: "var(--text-muted)",
+                    fontSize: "0.8rem",
+                  }}
                 >
-                  {t('worthToday')}
+                  {t("worthToday")}
                 </td>
                 {SCENARIO_KEYS.map((key) => (
                   <td
                     key={key}
                     className="text-center"
-                    style={{ ...cellPad, paddingBlock: '0.2rem', color: 'var(--text-muted)', fontSize: '0.8rem' }}
+                    style={{
+                      ...cellPad,
+                      paddingBlock: "0.2rem",
+                      color: "var(--text-muted)",
+                      fontSize: "0.8rem",
+                    }}
                   >
                     <FinValue
-                      value={selectedStock ? formatCurrency(scenarios[key].projections[i].discountedProfit, currency) : '—'}
+                      value={
+                        selectedStock
+                          ? formatCurrency(
+                              scenarios[key].projections[i].discountedProfit,
+                              currency,
+                            )
+                          : "—"
+                      }
                       privacy
                     />
                   </td>
@@ -191,14 +251,23 @@ export const ProjectionTable: React.FC = () => {
               <td
                 style={{
                   ...cellPad,
-                  borderTop: idx === 0 ? '2px solid var(--accent-make)' : '1px solid var(--border)',
-                  color: 'var(--text-secondary)',
+                  borderTop:
+                    idx === 0
+                      ? "2px solid var(--accent-make)"
+                      : "1px solid var(--border)",
+                  color: "var(--text-secondary)",
                   fontWeight: 600,
-                  background: 'var(--bg-panel-hover)',
+                  background: "var(--bg-panel-hover)",
                 }}
               >
                 {row.code && (
-                  <span className="fin" style={{ color: 'var(--accent-make)', marginInlineEnd: '0.5rem' }}>
+                  <span
+                    className="fin"
+                    style={{
+                      color: "var(--accent-make)",
+                      marginInlineEnd: "0.5rem",
+                    }}
+                  >
                     {row.code}
                   </span>
                 )}
@@ -210,17 +279,39 @@ export const ProjectionTable: React.FC = () => {
                   className="text-center font-bold"
                   style={{
                     ...cellPad,
-                    borderTop: idx === 0 ? '2px solid var(--accent-make)' : '1px solid var(--border)',
-                    background: 'var(--bg-panel-hover)',
+                    borderTop:
+                      idx === 0
+                        ? "2px solid var(--accent-make)"
+                        : "1px solid var(--border)",
+                    background: "var(--bg-panel-hover)",
                   }}
                 >
                   {row.prop === null ? (
                     // Row C: show the exit multiple (exitValue ÷ lastYearProfit = exact integer)
-                    <FinValue value={selectedStock ? formatMultiple(scenarios[key].exitValue / Math.max(scenarios[key].lastYearProfit, 1e-9)) : '—'} />
+                    <FinValue
+                      value={
+                        selectedStock
+                          ? formatMultiple(
+                              scenarios[key].exitValue /
+                                Math.max(scenarios[key].lastYearProfit, 1e-9),
+                            )
+                          : "—"
+                      }
+                    />
                   ) : (
                     // BUG 2 FIX: read full-precision value directly from ScenarioResult,
                     // apply formatCurrency here (the only .toFixed(2) step).
-                    <FinValue value={selectedStock ? formatCurrency(scenarios[key][row.prop] as number, currency) : '—'} privacy />
+                    <FinValue
+                      value={
+                        selectedStock
+                          ? formatCurrency(
+                              scenarios[key][row.prop] as number,
+                              currency,
+                            )
+                          : "—"
+                      }
+                      privacy
+                    />
                   )}
                 </td>
               ))}

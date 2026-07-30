@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 /**
  * Feature 7: Stock News Feed
@@ -6,9 +6,12 @@
  * Caches in module-level Map for 5 minutes.
  */
 
-import React, { useEffect, useState } from 'react';
-import { useStockStore, useT } from '@/features/advanced-valuation/store/useStockStore';
-import { GlassPanel } from './ui/GlassPanel';
+import React, { useEffect, useState } from "react";
+import {
+  useStockStore,
+  useT,
+} from "@/features/advanced-valuation/store/useStockStore";
+import { GlassPanel } from "./ui/GlassPanel";
 
 interface NewsItem {
   title: string;
@@ -31,8 +34,8 @@ function timeAgo(tsMs: number): string {
 }
 
 function truncate(str: string, max: number): string {
-  if (!str) return '';
-  return str.length > max ? str.slice(0, max) + '…' : str;
+  if (!str) return "";
+  return str.length > max ? str.slice(0, max) + "…" : str;
 }
 
 export const NewsFeed: React.FC = () => {
@@ -45,7 +48,11 @@ export const NewsFeed: React.FC = () => {
   const [error, setError] = useState(false);
 
   useEffect(() => {
-    if (!ticker) { setNews([]); return; }
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (!ticker) {
+      setNews([]);
+      return;
+    }
 
     // Check cache
     const cached = newsCache.get(ticker);
@@ -72,39 +79,77 @@ export const NewsFeed: React.FC = () => {
 
   return (
     <GlassPanel className="p-5" data-tour="news">
-      <h3 style={{ marginBlockEnd: '1rem', fontSize: '1rem', fontWeight: 600 }}>
-        {t('news.title')}
+      <h3 style={{ marginBlockEnd: "1rem", fontSize: "1rem", fontWeight: 600 }}>
+        {t("news.title")}
         {ticker && (
-          <span style={{ color: 'var(--accent-make)', marginInlineStart: '0.5rem', fontSize: '0.9rem' }}>
+          <span
+            style={{
+              color: "var(--accent-make)",
+              marginInlineStart: "0.5rem",
+              fontSize: "0.9rem",
+            }}
+          >
             — {ticker}
           </span>
         )}
       </h3>
 
       {loading && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+        <div
+          style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}
+        >
           {[1, 2, 3].map((i) => (
-            <div key={i} style={{ height: '60px', borderRadius: 'var(--md-sys-shape-corner-medium)', background: 'var(--bg-hover)' }} className="skeleton-pulse" />
+            <div
+              key={i}
+              style={{
+                height: "60px",
+                borderRadius: "var(--md-sys-shape-corner-medium)",
+                background: "var(--bg-hover)",
+              }}
+              className="skeleton-pulse"
+            />
           ))}
         </div>
       )}
 
       {!loading && !error && news.length === 0 && (
-        <div style={{ borderRadius: 'var(--md-sys-shape-corner-medium)', border: '1px dashed var(--border)', padding: '1.5rem', textAlign: 'center', color: 'var(--text-muted)' }}>
-          <p>{t('news.noNews')}</p>
-          <p style={{ fontSize: '0.75rem', marginTop: '0.5rem' }}>تُحدَّث الأخبار تلقائياً كل 15 دقيقة.</p>
+        <div
+          style={{
+            borderRadius: "var(--md-sys-shape-corner-medium)",
+            border: "1px dashed var(--border)",
+            padding: "1.5rem",
+            textAlign: "center",
+            color: "var(--text-muted)",
+          }}
+        >
+          <p>{t("news.noNews")}</p>
+          <p style={{ fontSize: "0.75rem", marginTop: "0.5rem" }}>
+            تُحدَّث الأخبار تلقائياً كل 15 دقيقة.
+          </p>
         </div>
       )}
 
       {!loading && error && (
-        <div style={{ borderRadius: 'var(--md-sys-shape-corner-medium)', border: '1px dashed var(--border)', padding: '1.5rem', textAlign: 'center', color: 'var(--text-muted)' }}>
-          <p>{t('news.noNews')}</p>
-          <p style={{ fontSize: '0.75rem', marginTop: '0.5rem' }}>تُحدَّث الأخبار تلقائياً كل 15 دقيقة.</p>
+        <div
+          style={{
+            borderRadius: "var(--md-sys-shape-corner-medium)",
+            border: "1px dashed var(--border)",
+            padding: "1.5rem",
+            textAlign: "center",
+            color: "var(--text-muted)",
+          }}
+        >
+          <p>{t("news.noNews")}</p>
+          <p style={{ fontSize: "0.75rem", marginTop: "0.5rem" }}>
+            تُحدَّث الأخبار تلقائياً كل 15 دقيقة.
+          </p>
         </div>
       )}
 
       {!loading && news.length > 0 && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+        <div
+          style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}
+        >
           {news.map((item, idx) => (
             <a
               key={item.link || idx}
@@ -112,36 +157,46 @@ export const NewsFeed: React.FC = () => {
               target="_blank"
               rel="noopener noreferrer"
               style={{
-                display: 'block',
-                padding: '0.75rem',
-                background: 'var(--bg-hover)',
-                borderRadius: 'var(--md-sys-shape-corner-medium)',
-                border: '1px solid var(--border)',
-                textDecoration: 'none',
-                color: 'inherit',
-                transition: 'var(--transition-smooth)',
+                display: "block",
+                padding: "0.75rem",
+                background: "var(--bg-hover)",
+                borderRadius: "var(--md-sys-shape-corner-medium)",
+                border: "1px solid var(--border)",
+                textDecoration: "none",
+                color: "inherit",
+                transition: "var(--transition-smooth)",
               }}
               onMouseEnter={(e) => {
-                (e.currentTarget as HTMLAnchorElement).style.borderColor = 'var(--accent-make)';
+                (e.currentTarget as HTMLAnchorElement).style.borderColor =
+                  "var(--accent-make)";
               }}
               onMouseLeave={(e) => {
-                (e.currentTarget as HTMLAnchorElement).style.borderColor = 'var(--border)';
+                (e.currentTarget as HTMLAnchorElement).style.borderColor =
+                  "var(--border)";
               }}
             >
               <div
                 style={{
                   fontWeight: 500,
-                  fontSize: '0.9rem',
-                  marginBlockEnd: '0.4rem',
+                  fontSize: "0.9rem",
+                  marginBlockEnd: "0.4rem",
                   lineHeight: 1.4,
-                  color: 'var(--text-primary)',
-                  transition: 'var(--transition-smooth)',
+                  color: "var(--text-primary)",
+                  transition: "var(--transition-smooth)",
                 }}
                 className="news-headline"
               >
                 {truncate(item.title, 100)}
               </div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
+              <div
+                style={{
+                  fontSize: "0.75rem",
+                  color: "var(--text-muted)",
+                  display: "flex",
+                  gap: "0.4rem",
+                  alignItems: "center",
+                }}
+              >
                 <span>{item.publisher}</span>
                 <span>·</span>
                 <span dir="ltr">{timeAgo(item.publishedAt)}</span>

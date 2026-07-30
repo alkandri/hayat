@@ -295,11 +295,11 @@ export default function TimeMachine() {
         <p style={{ color: 'var(--text-secondary)', lineHeight: '1.8', fontSize: '0.95rem', marginBottom: '1rem' }}>
           {isEn ? (
             <>
-              Compound interest is what Albert Einstein called the <strong>"Eighth Wonder of the World"</strong>. When you invest, you earn profits. In the following year, you do not just earn profits on your original capital, but you earn profits on the cumulative sum of <strong>(Capital + Previous Profits)</strong>.
+              Compound interest is what Albert Einstein called the <strong>&quot;Eighth Wonder of the World&quot;</strong>. When you invest, you earn profits. In the following year, you do not just earn profits on your original capital, but you earn profits on the cumulative sum of <strong>(Capital + Previous Profits)</strong>.
             </>
           ) : (
             <>
-              الفائدة التراكمية هي ما أسماه ألبرت أينشتاين <strong>"الأعجوبة الثامنة في العالم"</strong>. عندما تستثمر، فإنك تحقق أرباحاً. في السنة التالية، أنت لا تجني أرباحاً على رأس مالك الأصلي فقط، بل تجني أرباحاً على <strong>(رأس المال + الأرباح السابقة)</strong>.
+              الفائدة التراكمية هي ما أسماه ألبرت أينشتاين <strong>&quot;الأعجوبة الثامنة في العالم&quot;</strong>. عندما تستثمر، فإنك تحقق أرباحاً. في السنة التالية، أنت لا تجني أرباحاً على رأس مالك الأصلي فقط، بل تجني أرباحاً على <strong>(رأس المال + الأرباح السابقة)</strong>.
             </>
           )}
         </p>

@@ -50,7 +50,7 @@ export default function MakeChecklist({ userName }) {
               نهاية الجزء الثالث من الدورة
            </div>
            <h2 style={{ fontSize: '2.5rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '1rem' }}>
-             <CheckCircle2 size={36} /> مراجعة استراتيجية "صناعة الثروة"
+             <CheckCircle2 size={36} /> مراجعة استراتيجية &quot;صناعة الثروة&quot;
            </h2>
            <p style={{ color: 'var(--text-secondary)', marginTop: '0.5rem', fontSize: '1.1rem', maxWidth: '800px', margin: 'auto' }}>
             وصلنا لنهاية فصل (تنمية الأموال). هذه هي الفرصة الأخيرة لمراجعة ضميرك المالي 
@@ -132,7 +132,7 @@ export default function MakeChecklist({ userName }) {
                 </div>
                 <h2 style={{ color: 'var(--text-primary)', marginBottom: '0.5rem' }}>تهانينا يا {userName || 'مستثمر'}!</h2>
                 <p style={{ color: 'var(--text-secondary)', fontSize: '1.2rem', maxWidth: '600px', margin: '0 auto' }}>
-                  لقد أتممت بنجاح "الجزء الثالث: صناعة الثروة" وأصبحت مديراً حقيقياً لأموالك! 
+                  لقد أتممت بنجاح &quot;الجزء الثالث: صناعة الثروة&quot; وأصبحت مديراً حقيقياً لأموالك! 
                   أنت الآن لا تقرأ الأخبار فقط، بل تبني محفظة صلبة، تفلتر السندات، تقيم الأسهم، وتتهرب من وحوش القروض والرسوم بحنكة.
                   استعد للجزء الرابع والأخير!
                 </p>

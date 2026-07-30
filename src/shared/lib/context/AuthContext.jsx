@@ -41,7 +41,7 @@ export const AuthProvider = ({ children }) => {
       window.removeEventListener('scroll', resetTimeout);
       window.removeEventListener('click', resetTimeout);
     };
-  }, [store.currentUser, store.logout]);
+  }, [store]);
 
   return (
     <AuthContext.Provider value={store}>

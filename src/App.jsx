@@ -33,6 +33,7 @@ const RouteTransition = () => {
   const [key, setKey] = useState(location.pathname);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setKey(location.pathname);
   }, [location.pathname]);
 

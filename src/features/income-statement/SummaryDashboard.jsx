@@ -113,7 +113,7 @@ export default function SummaryDashboard() {
               {mentorship.tips.filter(t => t.tip.trim() !== '').map(t => (
                 <div key={t.id} style={{ background: 'var(--glass-bg)', padding: '1.5rem', borderRadius: '12px', border: '1px solid var(--glass-border)' }}>
                   <div style={{ fontStyle: 'italic', color: 'var(--text-primary)', marginBottom: '1rem', fontSize: '1.1rem' }}>
-                    "{t.tip}"
+                    &quot;{t.tip}&quot;
                   </div>
                   <div style={{ color: 'var(--accent-green)', fontSize: '0.9rem', borderTop: '1px dashed var(--glass-border)', paddingTop: '0.5rem' }}>
                     <strong>خطتي:</strong> {t.action}
