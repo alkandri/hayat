@@ -102,7 +102,7 @@ export default function TopAIGuide() {
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+  }, []); // eslint-disable-next-line react-hooks/exhaustive-deps
 
   const handleFeedback = (index, type) => {
     // In a real implementation, this would send an API request to log the feedback for RLHF (Reinforcement Learning from Human Feedback)

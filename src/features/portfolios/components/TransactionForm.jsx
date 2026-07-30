@@ -104,7 +104,7 @@ export default function TransactionForm({ portfolios, onAdd, lang = "en" }) {
 
   // Verify-ticker badge: validates the symbol against the live quote function
   // before the user commits the transaction. Graceful for unknown/Gulf tickers.
-  const VerifyBadge = () => {
+  const renderVerifyBadge = () => {
     if (lookup.state === "loading")
       return <span className="mt-1 inline-flex items-center gap-1 text-xs text-slate-400">⏳ {t("lookingUp")}</span>;
     if (lookup.state === "ok")
@@ -153,7 +153,7 @@ export default function TransactionForm({ portfolios, onAdd, lang = "en" }) {
               {t("verifyTicker")}
             </button>
           </div>
-          <VerifyBadge />
+          {renderVerifyBadge()}
         </div>
         <div className="col-span-2">
           <label className={LabelClass}>{t("assetName")} {lookup.msg && <span className="text-slate-400">· {lookup.msg}</span>}</label>

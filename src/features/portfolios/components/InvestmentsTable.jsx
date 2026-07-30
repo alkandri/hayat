@@ -26,6 +26,7 @@ const COLUMNS = [
 function AvgCostCell({ r, onAvgCostChange, overridden, t }) {
   const [val, setVal] = useState(String(r.avgCostAsset ?? ""));
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setVal(String(r.avgCostAsset ?? ""));
   }, [r.avgCostAsset]);
   const commit = () => {

@@ -666,12 +666,7 @@ export default function MainLayout({ navMode, userName, children }) {
               <span>{isEn ? 'Loading Module...' : 'جاري تحميل القسم...'}</span>
             </div>
           }>
-            <Routes>
-              {allPages.map(page => (
-                <Route key={page.path} path={page.path} element={page.component} />
-              ))}
-              <Route path="*" element={<NotFound />} />
-            </Routes>
+            {children}
           </Suspense>
         </PageTransitionWrapper>
       </div>
