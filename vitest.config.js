@@ -16,6 +16,19 @@ export default defineConfig({
     include: ['src/**/*.test.{js,ts,jsx,tsx}'],
     coverage: {
       provider: 'v8',
+      all: false,
+      include: ['src/**'],
+      exclude: [
+        'src/**/*.test.{js,ts,jsx,tsx}',
+        'src/**/*.d.ts',
+        'public/**'
+      ],
+      thresholds: {
+        lines: 0,
+        functions: 0,
+        branches: 0,
+        statements: 0
+      }
     }
   },
 })
