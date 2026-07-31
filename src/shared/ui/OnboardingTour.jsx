@@ -236,7 +236,7 @@ export default function OnboardingTour({ active, onClose }) {
         </button>
 
         <div style={{ fontSize: '0.75rem', fontWeight: 'bold', color: 'var(--accent-gold)', marginBottom: '0.5rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-          {isEn ? `Step ${currentStep + 1} of ${steps.length}` : `الخطوة ${currentStep + 1} من ${steps.length}`}
+          {isEn ? `Step ${currentStep + 1} of ${steps.length}` : `الخطوة ${currentStep + 1} / ${steps.length}`}
         </div>
 
         <h3 style={{ margin: '0 0 0.75rem 0', fontSize: '1.2rem', fontWeight: 'bold', color: 'var(--text-primary)' }}>

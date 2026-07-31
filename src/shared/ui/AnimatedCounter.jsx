@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 
-const AnimatedCounter = ({ value, formatCurrencyFn, currency, isDanger, style = {} }) => {
+const AnimatedCounter = ({ value, formatCurrencyFn, currency, isDanger, style = {}, className = '' }) => {
   const [displayValue, setDisplayValue] = useState(value);
 
   useEffect(() => {
@@ -28,7 +28,7 @@ const AnimatedCounter = ({ value, formatCurrencyFn, currency, isDanger, style = 
   }, [value]);
 
   return (
-    <div style={{ fontFamily: 'var(--font-display)', fontSize: '3rem', fontWeight: 800, color: isDanger ? 'var(--danger)' : 'var(--accent-save)', lineHeight: 1, ...style }}>
+    <div className={className} style={{ fontFamily: 'var(--font-display)', fontSize: '3rem', fontWeight: 800, color: className ? undefined : (isDanger ? 'var(--danger)' : 'var(--accent-save)'), lineHeight: 1, ...style }}>
       {formatCurrencyFn(displayValue, currency)}
     </div>
   );

@@ -22,12 +22,14 @@ export default function PortfolioHealthScore({ diversification, lang = "en" }) {
       <h3 className="mb-2 text-sm font-semibold text-slate-700">{t("healthTitle")}</h3>
       <div className="flex items-center gap-4">
         <div className="relative h-[130px] w-[130px] shrink-0">
-          <ResponsiveContainer width="100%" height="100%">
+          <div className="min-w-0 w-full" style={{ minWidth: 260, minHeight: 260 }}>
+<ResponsiveContainer width="100%" height="100%">
             <RadialBarChart innerRadius="72%" outerRadius="100%" data={data} startAngle={90} endAngle={-270}>
               <PolarAngleAxis type="number" domain={[0, 100]} tick={false} />
               <RadialBar background={{ fill: "#f1f5f9" }} dataKey="value" cornerRadius={8} />
             </RadialBarChart>
           </ResponsiveContainer>
+</div>
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
             <span className="text-2xl font-bold tabular-nums text-slate-900">{score}</span>
             <span className="text-xs font-semibold" style={{ color }}>{t("grade")} {grade}</span>

@@ -35,7 +35,8 @@ export default function AssetClassDonut({ data, currency, lang = "en" }) {
       ) : (
         <div className="flex flex-col items-center gap-5 sm:flex-row">
           <div className="relative h-[210px] w-full sm:w-1/2">
-            <ResponsiveContainer width="100%" height="100%">
+            <div className="min-w-0 w-full" style={{ minWidth: 260, minHeight: 260 }}>
+<ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie data={withPct} dataKey="value" nameKey="name" cx="50%" cy="50%" innerRadius={64} outerRadius={92} paddingAngle={2} stroke="none">
                   {withPct.map((_, i) => (<Cell key={i} fill={PALETTE[i % PALETTE.length]} />))}
@@ -43,6 +44,7 @@ export default function AssetClassDonut({ data, currency, lang = "en" }) {
                 <Tooltip content={tip} />
               </PieChart>
             </ResponsiveContainer>
+</div>
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center leading-tight">
               <span className="text-2xl font-bold tabular-nums text-slate-900">{pctText(largest)}</span>
               <span className="text-[10px] uppercase tracking-wider text-slate-400">{t("total")}</span>

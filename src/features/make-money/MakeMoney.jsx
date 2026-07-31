@@ -779,8 +779,7 @@ export default function MakeMoney() {
                     <div className="tooltip-text">{isEn ? 'Multiply your monthly retirement expenses by 300. This is the estimated total capital you need to retire safely.' : 'اضرب مصروفك الشهري الذي ترغب به في التقاعد بـ 300 لتحصل على رأس المال التقريبي الكافي لتعيش على عوائده.'}</div>
                   </div>
                   <div style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', fontWeight: 'bold', color: 'var(--text-primary)' }}>{formatCurrency(nestEgg, currency, true)}</div>
-                  
-                  <div style={{ display: 'flex', justifyContent: 'space-around', marginTop: '1rem', fontSize: '0.85rem' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-around', marginTop: '1rem', fontSize: '0.85rem' }}>
                     <div><div style={{ color: 'var(--text-secondary)' }}>{isEn?'Projected Savings':'ثروتك المتوقعة'}</div><div style={{ color: 'var(--accent-make)', fontWeight: 'bold' }}>{formatCurrency(projectedSavings, '', true)}</div></div>
                   </div>
                </div>
@@ -830,9 +829,13 @@ export default function MakeMoney() {
       <div className="animate-fade-in-up" style={{ width: '100%', maxWidth: '1000px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '2rem', paddingBottom: '3rem', textAlign: isEn ? 'left' : 'right' }}>
       
       {/* HEADER SECTION */}
-      {/* FLUTTER: REAL_TIME_TICKER 
-          "أضف شريطاً متحركاً (Ticker) في أسفل التطبيق يعرض أسعار أهم المؤشرات (مثل S&P 500 أو مؤشر بورصة الكويت) لربط المستخدم بالسوق دائماً".
-      */}
+      {/* Static Market Message replacing the Live Ticker requirement */}
+      <div style={{ background: 'var(--bg-card)', padding: '1rem', borderRadius: 'var(--radius)', border: '1px solid var(--border)', marginBottom: '1.5rem', textAlign: 'center' }}>
+        <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.9rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}>
+          <TrendingUp size={16} />
+          {isEn ? 'Global Market Data & Trading Platform access will be available during active market hours.' : 'بيانات السوق المباشرة ومنصة التداول ستكون متاحة خلال ساعات عمل السوق الرسمية.'}
+        </p>
+      </div>
       {/* FLUTTER: DIVIDEND_CALENDAR 
           "بما أنك تملك بيانات الصناديق والأسهم، برمج 'تقويماً للتوزيعات' يخبر المستخدم بمواعيد استلام أرباحه النقدية المتوقعة".
       */}

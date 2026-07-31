@@ -1,6 +1,7 @@
 import { useFinanceData } from '@/shared/lib/context/FinanceContext';
 import { BarChart3, CircleDot, CheckCircle2, ScrollText } from 'lucide-react';
 import { getSavingsRate } from '@/shared/lib/utils/financeMath';
+import { toneForAmount, FINANCE_TONE_CLASSES } from '@/utils/financeColor';
 
 export default function SummaryDashboard() {
   const { financialData } = useFinanceData();
@@ -26,8 +27,6 @@ export default function SummaryDashboard() {
     const num = new Intl.NumberFormat('en-US', { numberingSystem: 'latn', maximumFractionDigits: 0 }).format(Math.abs(val));
     return `${val < 0 ? '-' : ''}${num} ${settings?.currency || 'د.ك'}`;
   };
-
-  const getHealthColor = (val) => val >= 0 ? 'var(--accent-green)' : 'var(--accent-red)';
 
   const mentorship = financialData?.mentorship || null;
   const hasTips = mentorship?.mentorName && mentorship?.tips?.some(t => t.tip.trim());
@@ -65,7 +64,7 @@ export default function SummaryDashboard() {
 
             <div style={{ marginTop: '2rem' }}>
               <div style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>الفائض الشهري (المدخرات):</div>
-              <div style={{ fontSize: '2.5rem', fontWeight: 'bold', color: getHealthColor(currentNet) }}>
+              <div className={FINANCE_TONE_CLASSES[toneForAmount(currentNet, { zeroIsNeutral: true })]} style={{ fontSize: '2.5rem', fontWeight: 'bold' }}>
                 {formatCurrency(currentNet)}
               </div>
               <div style={{ marginTop: '0.5rem', fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
@@ -92,7 +91,7 @@ export default function SummaryDashboard() {
 
             <div style={{ marginTop: '2rem' }}>
               <div style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>الفائض الشهري للثروة:</div>
-              <div style={{ fontSize: '2.5rem', fontWeight: 'bold', color: getHealthColor(targetNet) }}>
+              <div className={FINANCE_TONE_CLASSES[toneForAmount(targetNet, { zeroIsNeutral: true })]} style={{ fontSize: '2.5rem', fontWeight: 'bold' }}>
                 {formatCurrency(targetNet)}
               </div>
               <div style={{ marginTop: '0.5rem', fontSize: '0.9rem', color: 'var(--text-secondary)' }}>

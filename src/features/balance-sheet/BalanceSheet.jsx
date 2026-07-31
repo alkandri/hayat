@@ -7,6 +7,7 @@ import { formatCurrency } from '@/shared/lib/utils/financeMath';
 import AnimatedCounter from '@/shared/ui/AnimatedCounter';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { toneForAmount, FINANCE_TONE_CLASSES } from '@/utils/financeColor';
 
 import { Package, CreditCard, Scale, Info, PieChart as PieChartIcon, ShieldAlert, CheckCircle, AlertTriangle, Bot } from 'lucide-react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
@@ -321,7 +322,8 @@ export default function BalanceSheet() {
           {tA > 0 && (
             <div className="animate-fade-in-up" style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1.5rem', background: 'rgba(255,255,255,0.01)', borderBottom: '1px solid var(--border)' }}>
               <div style={{ width: '100%', height: '140px' }}>
-                <ResponsiveContainer width="100%" height="100%">
+                <div className="min-w-0 w-full" style={{ minWidth: 260, minHeight: 260 }}>
+<ResponsiveContainer width="100%" height="100%">
                   <PieChart>
                     <Pie
                       data={[
@@ -354,6 +356,7 @@ export default function BalanceSheet() {
                     />
                   </PieChart>
                 </ResponsiveContainer>
+</div>
               </div>
               <div style={{ width: '100%', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem', fontSize: '0.8rem', padding: '0 1rem' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><div style={{ width:'10px', height:'10px', borderRadius:'50%', background:'var(--accent-green)' }}></div> {isEn?'Liquid':'السيولة'} ({((liq/tA)*100).toFixed(0)}%)</div>
@@ -598,7 +601,7 @@ export default function BalanceSheet() {
               <br/><span style={{ opacity: 0.8 }}>{isEn ? 'The true measure of your wealth.' : 'المقياس الحقيقي لثروتك ومدى تقدمك المالي.'}</span>
             </div>
           </div>
-          <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.75rem', fontWeight: 800, color: nwProgress >= 0 ? 'var(--accent-save)' : 'var(--danger)' }}>{formatCurrency(nwProgress, currency)}</div>
+          <div className={FINANCE_TONE_CLASSES[toneForAmount(nwProgress, { zeroIsNeutral: true })]} style={{ fontFamily: 'var(--font-display)', fontSize: '1.75rem', fontWeight: 800 }}>{formatCurrency(nwProgress, currency)}</div>
           <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{isEn ? 'Total Assets - Total Liabilities' : 'الأصول الكلية - الالتزامات الكلية'}</div>
           <div style={{ height: '6px', background: 'transparent', borderRadius: '3px', margin: '0.75rem 0' }}></div>
         </div>
@@ -663,7 +666,8 @@ export default function BalanceSheet() {
         
         <div style={{ width: '100%', maxWidth: '250px', height: '250px', flex: 1 }}>
           {tA > 0 ? (
-            <ResponsiveContainer width="100%" height="100%">
+            <div className="min-w-0 w-full" style={{ minWidth: 260, minHeight: 260 }}>
+<ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
                   data={[
@@ -696,6 +700,7 @@ export default function BalanceSheet() {
                 />
               </PieChart>
             </ResponsiveContainer>
+</div>
           ) : (
             <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)' }}>
               {isEn ? 'Add assets to see allocation' : 'أضف أصولاً لرؤية التوزيع'}

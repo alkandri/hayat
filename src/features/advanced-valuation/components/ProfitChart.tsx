@@ -218,111 +218,116 @@ export const ProfitChart: React.FC = () => {
             )}
           </div>
         )}
-        <ResponsiveContainer width="100%" height="100%">
-          <AreaChart
-            data={data}
-            margin={{ top: 10, right: 24, bottom: 0, left: 0 }}
-          >
-            {/* BUG 3 FIX: gradient fill below each scenario line at 10% opacity */}
-            <defs>
-              <linearGradient id="gradWorst" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#f43f5e" stopOpacity={0.1} />
-                <stop offset="95%" stopColor="#f43f5e" stopOpacity={0.01} />
-              </linearGradient>
-              <linearGradient id="gradNormal" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#ffb870" stopOpacity={0.1} />
-                <stop offset="95%" stopColor="#ffb870" stopOpacity={0.01} />
-              </linearGradient>
-              <linearGradient id="gradBest" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#55d6a3" stopOpacity={0.1} />
-                <stop offset="95%" stopColor="#55d6a3" stopOpacity={0.01} />
-              </linearGradient>
-            </defs>
+        <div
+          className="min-w-0 w-full"
+          style={{ minWidth: 260, minHeight: 260 }}
+        >
+          <ResponsiveContainer width="100%" height="100%">
+            <AreaChart
+              data={data}
+              margin={{ top: 10, right: 24, bottom: 0, left: 0 }}
+            >
+              {/* BUG 3 FIX: gradient fill below each scenario line at 10% opacity */}
+              <defs>
+                <linearGradient id="gradWorst" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#f43f5e" stopOpacity={0.1} />
+                  <stop offset="95%" stopColor="#f43f5e" stopOpacity={0.01} />
+                </linearGradient>
+                <linearGradient id="gradNormal" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#ffb870" stopOpacity={0.1} />
+                  <stop offset="95%" stopColor="#ffb870" stopOpacity={0.01} />
+                </linearGradient>
+                <linearGradient id="gradBest" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#55d6a3" stopOpacity={0.1} />
+                  <stop offset="95%" stopColor="#55d6a3" stopOpacity={0.01} />
+                </linearGradient>
+              </defs>
 
-            <CartesianGrid
-              stroke={colors.grid}
-              strokeDasharray="3 3"
-              vertical={false}
-            />
-            <XAxis
-              dataKey="year"
-              tick={{ fill: colors.text, fontSize: 11 }}
-              stroke={colors.grid}
-              angle={-15}
-              textAnchor="end"
-              height={50}
-            />
-            <YAxis
-              tick={{ fill: colors.text, fontSize: 12 }}
-              stroke={colors.grid}
-              domain={yDomain}
-              tickFormatter={(v) =>
-                formatCurrency(v, currency).replace(/\s/g, "")
-              }
-            />
-            <Tooltip
-              content={
-                <MultiTooltip yearLabel={t("year")} currency={currency} />
-              }
-            />
-            <Legend wrapperStyle={{ fontSize: "0.85rem" }} />
+              <CartesianGrid
+                stroke={colors.grid}
+                strokeDasharray="3 3"
+                vertical={false}
+              />
+              <XAxis
+                dataKey="year"
+                tick={{ fill: colors.text, fontSize: 11 }}
+                stroke={colors.grid}
+                angle={-15}
+                textAnchor="end"
+                height={50}
+              />
+              <YAxis
+                tick={{ fill: colors.text, fontSize: 12 }}
+                stroke={colors.grid}
+                domain={yDomain}
+                tickFormatter={(v) =>
+                  formatCurrency(v, currency).replace(/\s/g, "")
+                }
+              />
+              <Tooltip
+                content={
+                  <MultiTooltip yearLabel={t("year")} currency={currency} />
+                }
+              />
+              <Legend wrapperStyle={{ fontSize: "0.85rem" }} />
 
-            {/* Reference line at current price — projection mode only.
+              {/* Reference line at current price — projection mode only.
                 In discounted mode this line is hidden (see corner label above)
                 because stock price and discounted profits are not comparable scales. */}
-            {mode === "projection" && currentPrice && (
-              <ReferenceLine
-                y={currentPrice}
-                stroke={colors.worst}
-                strokeDasharray="6 3"
-                strokeWidth={1.5}
-                label={{
-                  value: `${t("chart.currentPrice").replace("{price}", formatCurrency(currentPrice, currency))}`,
-                  position: "right",
-                  fill: colors.worst,
-                  fontSize: 10,
-                }}
-              />
-            )}
+              {mode === "projection" && currentPrice && (
+                <ReferenceLine
+                  y={currentPrice}
+                  stroke={colors.worst}
+                  strokeDasharray="6 3"
+                  strokeWidth={1.5}
+                  label={{
+                    value: `${t("chart.currentPrice").replace("{price}", formatCurrency(currentPrice, currency))}`,
+                    position: "right",
+                    fill: colors.worst,
+                    fontSize: 10,
+                  }}
+                />
+              )}
 
-            <Area
-              type="monotone"
-              dataKey="worst"
-              name={t("worstCase")}
-              stroke={colors.worst}
-              fill="url(#gradWorst)"
-              strokeWidth={2}
-              dot={{ r: 3, fill: colors.worst, strokeWidth: 0 }}
-              isAnimationActive={animated}
-              animationDuration={800}
-              animationEasing="ease-out"
-            />
-            <Area
-              type="monotone"
-              dataKey="normal"
-              name={t("normalCase")}
-              stroke={colors.normal}
-              fill="url(#gradNormal)"
-              strokeWidth={2}
-              dot={{ r: 3, fill: colors.normal, strokeWidth: 0 }}
-              isAnimationActive={animated}
-              animationDuration={800}
-              animationEasing="ease-out"
-            />
-            <Area
-              type="monotone"
-              dataKey="best"
-              name={t("bestCase")}
-              stroke={colors.best}
-              fill="url(#gradBest)"
-              strokeWidth={2}
-              dot={{ r: 3, fill: colors.best, strokeWidth: 0 }}
-              isAnimationActive={animated}
-              animationDuration={800}
-              animationEasing="ease-out"
-            />
-          </AreaChart>
-        </ResponsiveContainer>
+              <Area
+                type="monotone"
+                dataKey="worst"
+                name={t("worstCase")}
+                stroke={colors.worst}
+                fill="url(#gradWorst)"
+                strokeWidth={2}
+                dot={{ r: 3, fill: colors.worst, strokeWidth: 0 }}
+                isAnimationActive={animated}
+                animationDuration={800}
+                animationEasing="ease-out"
+              />
+              <Area
+                type="monotone"
+                dataKey="normal"
+                name={t("normalCase")}
+                stroke={colors.normal}
+                fill="url(#gradNormal)"
+                strokeWidth={2}
+                dot={{ r: 3, fill: colors.normal, strokeWidth: 0 }}
+                isAnimationActive={animated}
+                animationDuration={800}
+                animationEasing="ease-out"
+              />
+              <Area
+                type="monotone"
+                dataKey="best"
+                name={t("bestCase")}
+                stroke={colors.best}
+                fill="url(#gradBest)"
+                strokeWidth={2}
+                dot={{ r: 3, fill: colors.best, strokeWidth: 0 }}
+                isAnimationActive={animated}
+                animationDuration={800}
+                animationEasing="ease-out"
+              />
+            </AreaChart>
+          </ResponsiveContainer>
+        </div>
       </div>
     </div>
   );

@@ -1676,7 +1676,8 @@ export default function SelfAssessment() {
               </h3>
               
               <div style={{ width: '100%', height: '300px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <ResponsiveContainer width="100%" height="100%">
+                <div className="min-w-0 w-full" style={{ minWidth: 260, minHeight: 260 }}>
+<ResponsiveContainer width="100%" height="100%">
                   <RadarChart cx="50%" cy="50%" outerRadius="80%" data={radarData}>
                     <PolarGrid stroke={theme === 'light' ? 'rgba(0, 0, 0, 0.1)' : 'rgba(255, 255, 255, 0.1)'} />
                     <PolarAngleAxis 
@@ -1697,6 +1698,7 @@ export default function SelfAssessment() {
                     />
                   </RadarChart>
                 </ResponsiveContainer>
+</div>
               </div>
               
               <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '0.8rem', textAlign: 'center', lineHeight: '1.4' }}>

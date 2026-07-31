@@ -6,10 +6,10 @@ import { useFinanceData } from '@/shared/lib/context/FinanceContext';
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
 import { useToast } from '@/shared/lib/context/ToastContext';
 import { getSavingsRate } from '@/shared/lib/utils/financeMath';
+import { toneForAmount, FINANCE_TONE_CLASSES } from '@/utils/financeColor';
 import { ArrowRight, ArrowLeft, AlertTriangle, X, MessageCircle, Wallet, Banknote, Home, Car, Utensils, CreditCard, Smartphone, CheckCircle, Trash2, TrendingUp, TrendingDown, Star, Sparkles, PartyPopper, Check, Save } from 'lucide-react';
-import Tippy from '@tippyjs/react';
-import 'tippy.js/dist/tippy.css';
-import FinancialNumberInput from '@/shared/ui/FinancialNumberInput';
+import { CurrencyInput } from '@/components/CurrencyInput';
+import { KpiCardGrid } from '@/components/KpiCardGrid';
 
 const Row = ({ label, name, val, impVal, onChange, onImpChange, totalIncome, impTotalIncome, isEn, isExp, placeholder = "0" }) => {
   const v = Number(val) || 0;
@@ -25,14 +25,14 @@ const Row = ({ label, name, val, impVal, onChange, onImpChange, totalIncome, imp
   return (
     <div style={{ display: 'grid', gridTemplateColumns: '1fr 90px 45px 24px 90px 45px', gap: '8px', alignItems: 'center', padding: '12px 16px', borderBottom: '1px solid var(--border)' }}>
       <div style={{ fontSize: '0.95rem', color: 'var(--text-primary)', fontWeight: 'bold' }}>{label}</div>
-      <FinancialNumberInput min="0" name={`${name}_current`} value={v === 0 ? '' : v} onChange={e => onChange({ target: { name, value: e.target.value } })} style={{ width: '100%', background: 'rgba(236,201,75,0.1)', border: '1px solid rgba(236,201,75,0.4)', borderRadius: 'var(--radius-sm)', padding: '6px 10px', color: 'var(--text-primary)', textAlign: isEn ? 'left' : 'right', outline: 'none' }} placeholder={placeholder} />
+      <CurrencyInput min={0} name={`${name}_current`} value={v === 0 ? '' : v} onChange={val => onChange({ target: { name, value: val } })} style={{ width: '100%', background: 'rgba(236,201,75,0.1)', border: '1px solid rgba(236,201,75,0.4)', borderRadius: 'var(--radius-sm)', padding: '6px 10px', color: 'var(--text-primary)', textAlign: isEn ? 'left' : 'right', outline: 'none' }} placeholder={placeholder} />
       <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textAlign: isEn ? 'right' : 'left', fontFamily: 'var(--font-mono)' }}>{pct !== '—' ? `${pct}%` : '—'}</div>
       
       <div style={{ textAlign: 'center', color: arrowColor, transform: arrowScale, opacity: arrowOpacity, transition: 'all 0.3s ease' }}>
         {isEn ? <ArrowRight size={14} /> : <ArrowLeft size={14} />}
       </div>
       
-      <FinancialNumberInput min="0" name={`${name}_target`} value={iv === 0 ? '' : iv} onChange={e => onImpChange({ target: { name, value: e.target.value } })} style={{ width: '100%', background: 'rgba(66,153,225,0.1)', border: '1px solid rgba(66,153,225,0.4)', borderRadius: 'var(--radius-sm)', padding: '6px 10px', color: 'var(--text-primary)', textAlign: isEn ? 'left' : 'right', outline: 'none' }} placeholder={placeholder} />
+      <CurrencyInput min={0} name={`${name}_target`} value={iv === 0 ? '' : iv} onChange={val => onImpChange({ target: { name, value: val } })} style={{ width: '100%', background: 'rgba(66,153,225,0.1)', border: '1px solid rgba(66,153,225,0.4)', borderRadius: 'var(--radius-sm)', padding: '6px 10px', color: 'var(--text-primary)', textAlign: isEn ? 'left' : 'right', outline: 'none' }} placeholder={placeholder} />
       <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textAlign: isEn ? 'right' : 'left', fontFamily: 'var(--font-mono)' }}>{impPct !== '—' ? `${impPct}%` : '—'}</div>
     </div>
   );
@@ -100,15 +100,14 @@ const CustomRow = ({ item, onLabel, onNote, onValue, onImpValue, onRemove, total
     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(80px, 1fr) minmax(100px, 1.2fr) 90px 45px 24px 90px 45px 28px', gap: '6px', alignItems: 'center', padding: '10px 16px', borderBottom: '1px solid var(--border)', background: 'rgba(99,179,237,0.03)' }}>
       <input aria-label={isEn ? "Custom Category Name" : "اسم البند المخصص"} value={item.label} onChange={e => onLabel(e.target.value)} placeholder={isEn ? 'Name…' : 'اسم البند…'} style={{ background: 'transparent', border: 'none', borderBottom: '1px dashed var(--border)', color: 'var(--text-primary)', fontSize: '0.9rem', outline: 'none', padding: '2px 4px', textAlign: isEn ? 'left' : 'right', width: '100%' }} />
       <input aria-label={isEn ? "Why reduce this? Note" : "سبب تقليل المصروف؟ أو ملاحظة"} title={isEn ? "Why reduce this? Note" : "سبب تقليل المصروف؟ أو ملاحظة"} value={item.note || ''} onChange={e => onNote && onNote(e.target.value)} placeholder={isEn ? 'Why reduce this? Note...' : 'سبب تقليل المصروف؟ أو ملاحظة...'} style={{ background: 'transparent', border: 'none', borderBottom: '1px dashed rgba(255,255,255,0.1)', color: 'var(--text-secondary)', fontSize: '0.8rem', outline: 'none', padding: '2px 4px', textAlign: isEn ? 'left' : 'right', width: '100%' }} />
-      
-      <FinancialNumberInput min="0" value={v === 0 ? '' : v} onChange={e => onValue(Number(e.target.value))} placeholder="0" style={{ width: '100%', background: 'rgba(236,201,75,0.1)', border: '1px solid rgba(236,201,75,0.4)', borderRadius: 'var(--radius-sm)', padding: '6px', color: 'var(--text-primary)', textAlign: isEn ? 'left' : 'right', outline: 'none' }} />
+      <CurrencyInput min={0} name="current" value={v === 0 ? '' : v} onChange={val => onValue(val)} placeholder="0" style={{ width: '100%', background: 'rgba(236,201,75,0.1)', border: '1px solid rgba(236,201,75,0.4)', borderRadius: 'var(--radius-sm)', padding: '6px', color: 'var(--text-primary)', textAlign: isEn ? 'left' : 'right', outline: 'none' }} />
       <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textAlign: isEn ? 'right' : 'left', fontFamily: 'var(--font-mono)' }}>{pct !== '—' ? `${pct}%` : '—'}</div>
 
       <div style={{ textAlign: 'center', color: arrowColor, opacity: isImproved ? 1 : 0.3, transform: isImproved ? 'scale(1.2)' : 'scale(1)' }}>
         {isEn ? <ArrowRight size={14} /> : <ArrowLeft size={14} />}
       </div>
 
-      <FinancialNumberInput min="0" value={iv === 0 ? '' : iv} onChange={e => onImpValue(Number(e.target.value))} placeholder="0" style={{ width: '100%', background: 'rgba(66,153,225,0.1)', border: '1px solid rgba(66,153,225,0.4)', borderRadius: 'var(--radius-sm)', padding: '6px', color: 'var(--text-primary)', textAlign: isEn ? 'left' : 'right', outline: 'none' }} />
+      <CurrencyInput min={0} name="target" value={iv === 0 ? '' : iv} onChange={val => onImpValue(val)} placeholder="0" style={{ width: '100%', background: 'rgba(66,153,225,0.1)', border: '1px solid rgba(66,153,225,0.4)', borderRadius: 'var(--radius-sm)', padding: '6px', color: 'var(--text-primary)', textAlign: isEn ? 'left' : 'right', outline: 'none' }} />
       <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textAlign: isEn ? 'right' : 'left', fontFamily: 'var(--font-mono)' }}>{impPct !== '—' ? `${impPct}%` : '—'}</div>
       
       <button aria-label={isEn ? 'Delete row' : 'حذف البند'} onClick={onRemove} title={isEn ? 'Delete row' : 'حذف البند'} style={{ background: 'rgba(252,129,129,0.1)', border: '1px solid rgba(252,129,129,0.3)', borderRadius: '6px', cursor: 'pointer', color: 'var(--danger)', fontSize: '0.8rem', padding: '4px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Trash2 size={14} /></button>
@@ -324,37 +323,27 @@ export default function IncomeStatement() {
       </div>
 
       {/* Summary Strip (Current vs Target) */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '1rem' }}>
-        <div className="glass-panel accent-make" style={{ padding: '1.5rem', background: 'linear-gradient(to right, rgba(236,201,75,0.05), transparent)' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '2rem' }}>
+        <div>
           <h3 style={{ marginBottom: '1rem', color: 'var(--text-primary)', fontSize: '1.1rem' }}>{isEn ? 'Current Plan' : 'الخطة الحالية'}</h3>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
-            <span style={{ color: 'var(--text-muted)' }}>{isEn ? 'Income' : 'الدخل'}</span>
-            <span style={{ color: 'var(--accent-save)', fontWeight: 'bold' }}>{formatCurrency(totalIncome)} {currency}</span>
-          </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
-            <span style={{ color: 'var(--text-muted)' }}>{isEn ? 'Expenses' : 'المصروفات'}</span>
-            <span style={{ color: 'var(--danger)', fontWeight: 'bold' }}>{formatCurrency(totalExpenses)} {currency}</span>
-          </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: '0.5rem', borderTop: '1px dashed var(--border)' }}>
-            <span style={{ color: 'var(--text-secondary)', fontWeight: 'bold' }}>{isEn ? 'Savings' : 'الادخار'}</span>
-            <span style={{ color: 'var(--text-primary)', fontWeight: 'bold' }}>{formatCurrency(totalSavings)} {currency}</span>
-          </div>
+          <KpiCardGrid
+            cards={[
+              { label: isEn ? 'Income' : 'الدخل', value: `${formatCurrency(totalIncome)} ${currency}`, tone: 'text-emerald-600' },
+              { label: isEn ? 'Expenses' : 'المصروفات', value: `${formatCurrency(totalExpenses)} ${currency}`, tone: 'text-rose-600' },
+              { label: isEn ? 'Savings' : 'الادخار', value: `${formatCurrency(totalSavings)} ${currency}`, tone: FINANCE_TONE_CLASSES[toneForAmount(totalSavings, { zeroIsNeutral: true })] }
+            ]}
+          />
         </div>
 
-        <div className="glass-panel accent-protect" style={{ padding: '1.5rem', background: 'linear-gradient(to right, rgba(66,153,225,0.05), transparent)' }}>
+        <div>
           <h3 style={{ marginBottom: '1rem', color: 'var(--text-primary)', fontSize: '1.1rem' }}>{isEn ? 'Target Plan' : 'الخطة المستهدفة'}</h3>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
-            <span style={{ color: 'var(--text-muted)' }}>{isEn ? 'Income' : 'الدخل'}</span>
-            <span style={{ color: 'var(--accent-save)', fontWeight: 'bold' }}>{formatCurrency(impTotalIncome)} {currency}</span>
-          </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
-            <span style={{ color: 'var(--text-muted)' }}>{isEn ? 'Expenses' : 'المصروفات'}</span>
-            <span style={{ color: 'var(--danger)', fontWeight: 'bold' }}>{formatCurrency(impTotalExpenses)} {currency}</span>
-          </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: '0.5rem', borderTop: '1px dashed var(--border)' }}>
-            <span style={{ color: 'var(--accent-protect)', fontWeight: 'bold' }}>{isEn ? 'Target Savings' : 'الادخار المستهدف'}</span>
-            <span style={{ color: 'var(--accent-protect)', fontWeight: 'bold' }}>{formatCurrency(impTotalSavings)} {currency}</span>
-          </div>
+          <KpiCardGrid
+            cards={[
+              { label: isEn ? 'Income' : 'الدخل', value: `${formatCurrency(impTotalIncome)} ${currency}`, tone: 'text-emerald-600' },
+              { label: isEn ? 'Expenses' : 'المصروفات', value: `${formatCurrency(impTotalExpenses)} ${currency}`, tone: 'text-rose-600' },
+              { label: isEn ? 'Target Savings' : 'الادخار المستهدف', value: `${formatCurrency(impTotalSavings)} ${currency}`, tone: FINANCE_TONE_CLASSES[toneForAmount(impTotalSavings, { zeroIsNeutral: true })] }
+            ]}
+          />
         </div>
       </div>
 
@@ -488,28 +477,18 @@ export default function IncomeStatement() {
             ...custom.expFood.map(i => ({ icon: <Utensils size={28} color="var(--accent-gold)" />, label: i.label || (isEn ? 'Extra' : 'إضافي'), cur: totalIncome > 0 ? ((Number(i.value)||0) / totalIncome) * 100 : 0, imp: impTotalIncome > 0 ? ((Number(i.impValue)||0) / impTotalIncome) * 100 : 0 })),
             ...custom.expOther.map(i => ({ icon: <Sparkles size={28} color="var(--accent-gold)" />, label: i.label || (isEn ? 'Extra' : 'إضافي'), cur: totalIncome > 0 ? ((Number(i.value)||0) / totalIncome) * 100 : 0, imp: impTotalIncome > 0 ? ((Number(i.impValue)||0) / impTotalIncome) * 100 : 0 }))
           ].map((cat, idx) => (
-            <Tippy 
-              key={idx}
-              content={
-                <div style={{ textAlign: isEn ? 'left' : 'right', fontSize: '0.85rem' }}>
-                  <div>{isEn ? `You currently spend ${cat.cur.toFixed(1)}% of income on this.` : `أنت تصرف حالياً ${cat.cur.toFixed(1)}% من دخلك على هذا البند.`}</div>
-                  {cat.benchmark && <div style={{ opacity: 0.8, marginTop: '4px' }}>{isEn ? `Global benchmarks suggest <${cat.benchmark}%` : `المعايير العالمية تنصح بأقل من ${cat.benchmark}%`}</div>}
-                </div>
-              }
-            >
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.5rem', width: '70px', cursor: 'help' }}>
+              <div key={idx} title={isEn ? `You currently spend ${cat.cur.toFixed(1)}% of income on this.${cat.benchmark ? `\nGlobal benchmarks suggest <${cat.benchmark}%` : ''}` : `أنت تصرف حالياً ${cat.cur.toFixed(1)}% من دخلك على هذا البند.${cat.benchmark ? `\nالمعايير العالمية تنصح بأقل من ${cat.benchmark}%` : ''}`} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.5rem', width: '70px', cursor: 'help' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '36px' }}>{cat.icon}</div>
                 <div style={{ display: 'flex', gap: '4px', height: '120px', alignItems: 'flex-end', width: '100%', justifyContent: 'center', background: 'rgba(255,255,255,0.02)', borderRadius: '4px', padding: '0 4px' }}>
-                   <div style={{ width: '20px', height: `${Math.min(100, cat.cur)}%`, background: 'var(--text-muted)', borderRadius: '4px 4px 0 0', position: 'relative', minHeight: '4px' }} title={isEn ? 'Current' : 'الحالي'}>
+                   <div style={{ width: '20px', height: `${Math.min(100, cat.cur)}%`, background: 'var(--text-muted)', borderRadius: '4px 4px 0 0', position: 'relative', minHeight: '4px' }}>
                       <span style={{ position: 'absolute', top: '-20px', left: '50%', transform: 'translateX(-50%)', fontSize: '0.7rem', color: 'var(--text-secondary)' }}>{cat.cur.toFixed(0)}%</span>
                    </div>
-                   <div style={{ width: '20px', height: `${Math.min(100, cat.imp)}%`, background: 'var(--accent-green)', borderRadius: '4px 4px 0 0', position: 'relative', minHeight: '4px' }} title={isEn ? 'Improved' : 'المحسن'}>
+                   <div style={{ width: '20px', height: `${Math.min(100, cat.imp)}%`, background: 'var(--accent-green)', borderRadius: '4px 4px 0 0', position: 'relative', minHeight: '4px' }}>
                       <span style={{ position: 'absolute', top: '-20px', left: '50%', transform: 'translateX(-50%)', fontSize: '0.7rem', color: 'var(--accent-green)', fontWeight: 'bold' }}>{cat.imp.toFixed(0)}%</span>
                    </div>
                 </div>
                 <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', textAlign: 'center', fontWeight: 'bold' }}>{cat.label}</div>
               </div>
-            </Tippy>
           ))}
         </div>
         <div style={{ display: 'flex', justifyContent: 'center', gap: '2rem', marginTop: '2rem', fontSize: '0.85rem' }}>
@@ -526,8 +505,7 @@ export default function IncomeStatement() {
 
       {/* ANNUAL SAVING CAPACITY */}
       {monthlyDifference > 0 && (
-        <Tippy content={<div style={{ textAlign: isEn ? 'left' : 'right', fontSize: '0.85rem' }}>{isEn ? `Based on your ${formatCurrency(monthlyDifference)} ${currency} monthly surplus, you could accumulate ${formatCurrency(futureWin)} ${currency} in 5 years at a 5% annual return.` : `بناءً على وفرتك الشهرية البالغة ${formatCurrency(monthlyDifference)} ${currency}، يمكنك تجميع ${formatCurrency(futureWin)} ${currency} خلال 5 سنوات بعائد سنوي 5%.`}</div>}>
-          <div className="glass-panel" style={{ padding: '2rem', background: 'linear-gradient(135deg, rgba(62,207,142,0.1) 0%, rgba(62,207,142,0.2) 100%)', border: '1px solid rgba(62,207,142,0.4)', borderRadius: 'var(--radius-lg)', textAlign: 'center', boxShadow: '0 10px 25px -5px rgba(62,207,142,0.1)', cursor: 'help' }}>
+          <div title={isEn ? `Based on your ${formatCurrency(monthlyDifference)} ${currency} monthly surplus, you could accumulate ${formatCurrency(futureWin)} ${currency} in 5 years at a 5% annual return.` : `بناءً على وفرتك الشهرية البالغة ${formatCurrency(monthlyDifference)} ${currency}، يمكنك تجميع ${formatCurrency(futureWin)} ${currency} خلال 5 سنوات بعائد سنوي 5%.`} className="glass-panel" style={{ padding: '2rem', background: 'linear-gradient(135deg, rgba(62,207,142,0.1) 0%, rgba(62,207,142,0.2) 100%)', border: '1px solid rgba(62,207,142,0.4)', borderRadius: 'var(--radius-lg)', textAlign: 'center', boxShadow: '0 10px 25px -5px rgba(62,207,142,0.1)', cursor: 'help' }}>
             <h2 style={{ fontSize: '1.8rem', color: 'var(--accent-save)', marginBottom: '0.5rem' }}>
               <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}>{isEn ? "Annual Saving Capacity" : "القدرة السنوية على الادخار"} <PartyPopper size={24} /></span>
             </h2>
@@ -542,12 +520,10 @@ export default function IncomeStatement() {
               {isEn ? `*Assumes a ${investReturnRaw}% annual compounding return.` : `*يتضمن افتراض عوائد استثمارية مركبة بنسبة ${investReturnRaw}% سنوياً.`}
             </div>
           </div>
-        </Tippy>
       )}
 
       {/* Retirement Multiplier Tip */}
-      <Tippy content={<div style={{ textAlign: isEn ? 'left' : 'right', fontSize: '0.85rem' }}>{isEn ? "Based on Compound Interest; every 1 KWD saved today is an investment in your future purchasing power." : "بناءً على الفائدة المركبة؛ كل دينار تدخره اليوم هو استثمار في قوتك الشرائية المستقبلية."}</div>}>
-        <div className="glass-panel" style={{ marginTop: '-1rem', background: 'rgba(66,153,225,0.05)', padding: '1.5rem', borderRadius: 'var(--radius-lg)', border: '1px dashed rgba(66,153,225,0.4)', textAlign: 'center', cursor: 'help' }}>
+        <div title={isEn ? "Based on Compound Interest; every 1 KWD saved today is an investment in your future purchasing power." : "بناءً على الفائدة المركبة؛ كل دينار تدخره اليوم هو استثمار في قوتك الشرائية المستقبلية."} className="glass-panel" style={{ marginTop: '-1rem', background: 'rgba(66,153,225,0.05)', padding: '1.5rem', borderRadius: 'var(--radius-lg)', border: '1px dashed rgba(66,153,225,0.4)', textAlign: 'center', cursor: 'help' }}>
           <div style={{ fontSize: '1.2rem', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}><Sparkles size={20} /> <strong>{isEn ? 'Future Value Tip' : 'تنبيه الهدف (عداد التغيير)'}</strong></div>
           <div style={{ fontSize: '1.05rem', color: 'var(--text-primary)', lineHeight: 1.6 }}>
             {isEn 
@@ -555,7 +531,6 @@ export default function IncomeStatement() {
               : <>كل <strong style={{ color: 'var(--accent-protect)' }}>1 {currency}</strong> توفره في القائمة الزرقاء اليوم، سيصبح تقريباً <strong style={{ color: 'var(--accent-protect)' }}>{retireMultiplier} {currency}</strong> بفضل العوائد المتراكمة عند تقاعدك (بعد {yearsToRetire} سنة)!</>}
           </div>
         </div>
-      </Tippy>
 
       {/* FINANCIAL HEALTH KPIs */}
       <div className="animate-fade-in-up" style={{ marginTop: '3rem' }}>
@@ -569,8 +544,7 @@ export default function IncomeStatement() {
           
           {/* 1. Savings Rate */}
           {/* FLUTTER: SAVINGS_RATE_LOGIC */}
-          <Tippy content={<div style={{ textAlign: isEn ? 'left' : 'right', fontSize: '0.85rem' }}>{isEn ? "The difference between Inflow & Outflow. Standard: Aim for at least 20%." : "الفرق بين الدخل والمصروفات. المعيار: استهدف 20% على الأقل."}</div>}>
-            <div className="glass-panel" style={{ padding: '1.5rem', borderTop: '4px solid var(--accent-save)', cursor: 'help' }}>
+            <div title={isEn ? "The difference between Inflow & Outflow. Standard: Aim for at least 20%." : "الفرق بين الدخل والمصروفات. المعيار: استهدف 20% على الأقل."} className="glass-panel" style={{ padding: '1.5rem', borderTop: '4px solid var(--accent-save)', cursor: 'help' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1rem' }}>
                 <span style={{ fontWeight: 'bold', color: 'var(--text-secondary)' }}>{isEn ? 'Savings Rate' : 'مؤشر الادخار'}</span>
                 <div style={{ textAlign: isEn ? 'right' : 'left' }}>
@@ -579,23 +553,21 @@ export default function IncomeStatement() {
                 </div>
               </div>
               {/* Current Bar */}
-              <div style={{ height: '12px', background: 'var(--bg-input)', borderRadius: '6px', overflow: 'hidden', marginBottom: '8px' }} title={isEn ? 'Current' : 'الحالي'}>
+              <div style={{ height: '12px', background: 'var(--bg-input)', borderRadius: '6px', overflow: 'hidden', marginBottom: '8px' }}>
                 <div style={{ height: '100%', width: `${gaugePct}%`, background: gaugeColor, transition: 'width 0.8s ease' }}></div>
               </div>
               {/* Improved Bar */}
-              <div style={{ height: '12px', background: 'var(--bg-input)', borderRadius: '6px', overflow: 'hidden' }} title={isEn ? 'Target' : 'الهدف'}>
+              <div style={{ height: '12px', background: 'var(--bg-input)', borderRadius: '6px', overflow: 'hidden' }}>
                 <div style={{ height: '100%', width: `${impGaugePct}%`, background: impGaugeColor, opacity: 0.8, border: '1px dashed rgba(255,255,255,0.5)', transition: 'width 0.8s ease' }}></div>
               </div>
               <div style={{ marginTop: '1rem', fontSize: '0.85rem', color: 'var(--text-muted)' }}>
                 {gaugeMsg}
               </div>
             </div>
-          </Tippy>
 
           {/* 2. Housing Ratio */}
           {/* FLUTTER: HOUSING_KPI_ALERT */}
-          <Tippy content={<div style={{ textAlign: isEn ? 'left' : 'right', fontSize: '0.85rem' }}>{isEn ? "Includes Rent/Mortgage + Utilities. Standard: Keep under 30% to avoid financial strain." : "يشمل الإيجار/التمويل والفواتير. المعيار: أقل من 30% لتجنب الضغط المالي."}</div>}>
-            <div className="glass-panel" style={{ padding: '1.5rem', borderTop: `4px solid ${housingColor}`, cursor: 'help' }}>
+            <div title={isEn ? "Includes Rent/Mortgage + Utilities. Standard: Keep under 30% to avoid financial strain." : "يشمل الإيجار/التمويل والفواتير. المعيار: أقل من 30% لتجنب الضغط المالي."} className="glass-panel" style={{ padding: '1.5rem', borderTop: `4px solid ${housingColor}`, cursor: 'help' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1rem' }}>
                 <span style={{ fontWeight: 'bold', color: 'var(--text-secondary)' }}>{isEn ? 'Housing Ratio (<28%)' : 'مؤشر السكن (<28%)'}</span>
                 <div style={{ textAlign: isEn ? 'right' : 'left' }}>
@@ -603,22 +575,20 @@ export default function IncomeStatement() {
                   <div style={{ fontWeight: 'bold', fontSize: '1.1rem', color: impHousingColor }}>{impHousingRatio.toFixed(1)}% <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{isEn ? '(Target)' : '(مستهدف)'}</span></div>
                 </div>
               </div>
-              <div style={{ height: '12px', background: 'var(--bg-input)', borderRadius: '6px', overflow: 'hidden', marginBottom: '8px' }} title={isEn ? 'Current' : 'الحالي'}>
+              <div style={{ height: '12px', background: 'var(--bg-input)', borderRadius: '6px', overflow: 'hidden', marginBottom: '8px' }}>
                 <div style={{ height: '100%', width: `${Math.min(100, housingRatio)}%`, background: housingColor, transition: 'width 0.8s ease' }}></div>
               </div>
-              <div style={{ height: '12px', background: 'var(--bg-input)', borderRadius: '6px', overflow: 'hidden' }} title={isEn ? 'Target' : 'الهدف'}>
+              <div style={{ height: '12px', background: 'var(--bg-input)', borderRadius: '6px', overflow: 'hidden' }}>
                 <div style={{ height: '100%', width: `${Math.min(100, impHousingRatio)}%`, background: impHousingColor, opacity: 0.8, border: '1px dashed rgba(255,255,255,0.5)', transition: 'width 0.8s ease' }}></div>
               </div>
               <div style={{ marginTop: '1rem', fontSize: '0.85rem', color: housingRatio > 28 ? 'var(--danger)' : 'var(--text-muted)' }}>
                 {housingRatio > 28 ? (isEn ? 'Warning: Exceeds 28% of income' : 'تنبيه: السكن يتجاوز 28% من الدخل') : (isEn ? 'Within healthy limits' : 'ضمن الحدود الصحية')}
               </div>
             </div>
-          </Tippy>
 
           {/* 3. Debt Ratio */}
           {/* FLUTTER: DEBT_WARNING_WIDGET */}
-          <Tippy content={<div style={{ textAlign: isEn ? 'left' : 'right', fontSize: '0.85rem' }}>{isEn ? "Monthly installments vs. Gross income. Standard: 36% is safe; 40%+ is the danger zone." : "الأقساط الشهرية مقابل الدخل. المعيار: 36% آمن، وأكثر من 40% يعتبر منطقة خطر."}</div>}>
-            <div className="glass-panel" style={{ padding: '1.5rem', borderTop: `4px solid ${debtColor}`, cursor: 'help' }}>
+            <div title={isEn ? "Monthly installments vs. Gross income. Standard: 36% is safe; 40%+ is the danger zone." : "الأقساط الشهرية مقابل الدخل. المعيار: 36% آمن، وأكثر من 40% يعتبر منطقة خطر."} className="glass-panel" style={{ padding: '1.5rem', borderTop: `4px solid ${debtColor}`, cursor: 'help' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1rem' }}>
                 <span style={{ fontWeight: 'bold', color: 'var(--text-secondary)' }}>{isEn ? 'Debt Ratio (<15%)' : 'مؤشر الديون (<15%)'}</span>
                 <div style={{ textAlign: isEn ? 'right' : 'left' }}>
@@ -626,10 +596,10 @@ export default function IncomeStatement() {
                   <div style={{ fontWeight: 'bold', fontSize: '1.1rem', color: impDebtColor }}>{impDebtRatio.toFixed(1)}% <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{isEn ? '(Target)' : '(مستهدف)'}</span></div>
                 </div>
               </div>
-              <div style={{ height: '12px', background: 'var(--bg-input)', borderRadius: '6px', overflow: 'hidden', marginBottom: '8px' }} title={isEn ? 'Current' : 'الحالي'}>
+              <div style={{ height: '12px', background: 'var(--bg-input)', borderRadius: '6px', overflow: 'hidden', marginBottom: '8px' }}>
                 <div style={{ height: '100%', width: `${Math.min(100, debtRatio)}%`, background: debtColor, transition: 'width 0.8s ease' }}></div>
               </div>
-              <div style={{ height: '12px', background: 'var(--bg-input)', borderRadius: '6px', overflow: 'hidden' }} title={isEn ? 'Target' : 'الهدف'}>
+              <div style={{ height: '12px', background: 'var(--bg-input)', borderRadius: '6px', overflow: 'hidden' }}>
                 <div style={{ height: '100%', width: `${Math.min(100, impDebtRatio)}%`, background: impDebtColor, opacity: 0.8, border: '1px dashed rgba(255,255,255,0.5)', transition: 'width 0.8s ease' }}></div>
               </div>
               <div style={{ marginTop: '1rem', fontSize: '0.85rem', color: 'var(--text-muted)' }}>
@@ -645,14 +615,12 @@ export default function IncomeStatement() {
                 </div>
               )}
             </div>
-          </Tippy>
 
         </div>
       </div>
 
       {/* Smart Action Call */}
-      <Tippy content={<div style={{ textAlign: isEn ? 'left' : 'right', fontSize: '0.85rem' }}>{isEn ? `Calculated via (Income - Essentials). Reducing luxury spend by 10% increases this to ${formatCurrency(totalSavings + (otherExpTotal * 0.10))} ${currency}.` : `محسوبة عبر (الدخل - الأساسيات). تقليل الصرف الكمالي بـ 10% يرفع الادخار إلى ${formatCurrency(totalSavings + (otherExpTotal * 0.10))} ${currency}.`}</div>}>
-        <div className="glass-panel" style={{ padding: '1.5rem', marginTop: '2rem', border: '1px dashed var(--accent-save)', borderRadius: 'var(--radius)', textAlign: 'center', cursor: 'help', background: 'rgba(62,207,142,0.02)' }}>
+        <div title={isEn ? `Calculated via (Income - Essentials). Reducing luxury spend by 10% increases this to ${formatCurrency(totalSavings + (otherExpTotal * 0.10))} ${currency}.` : `محسوبة عبر (الدخل - الأساسيات). تقليل الصرف الكمالي بـ 10% يرفع الادخار إلى ${formatCurrency(totalSavings + (otherExpTotal * 0.10))} ${currency}.`} className="glass-panel" style={{ padding: '1.5rem', marginTop: '2rem', border: '1px dashed var(--accent-save)', borderRadius: 'var(--radius)', textAlign: 'center', cursor: 'help', background: 'rgba(62,207,142,0.02)' }}>
           <div style={{ fontWeight: 'bold', color: 'var(--text-primary)', marginBottom: '0.5rem', fontSize: '1.1rem' }}>
             {isEn ? 'Smart Action Call' : 'التوجيه الذكي'}
           </div>
@@ -660,7 +628,6 @@ export default function IncomeStatement() {
             {isEn ? `You have ${formatCurrency(totalSavings)} ${currency} of free cash flow. Prioritize an emergency fund first!` : `لديك ${formatCurrency(totalSavings)} ${currency} كتدفق نقدي حر. أعطِ الأولوية لصندوق الطوارئ أولاً!`}
           </div>
         </div>
-      </Tippy>
 
       {/* Manual Save Footer */}
       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', marginTop: '1.5rem', gap: '1.5rem', flexWrap: 'wrap' }}>

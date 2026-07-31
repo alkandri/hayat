@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Check } from 'lucide-react';
 
 export default function FinancialNumberInput(props) {
-  const { style, value, onChange, onBlur, className, ...rest } = props;
+  const { style, value, onChange, onBlur, className, currency = 'KWD', ...rest } = props;
   const [isFocused, setIsFocused] = useState(false);
   const [showSaved, setShowSaved] = useState(false);
   const timerRef = useRef(null);
@@ -52,10 +52,10 @@ export default function FinancialNumberInput(props) {
     if (isNaN(numValue)) return value;
 
     try {
-      // Using Intl.NumberFormat for KWD
+      // Using Intl.NumberFormat for currency
       return new Intl.NumberFormat('ar-KW', { 
         style: 'currency', 
-        currency: 'KWD',
+        currency: currency,
         minimumFractionDigits: 0,
         maximumFractionDigits: 3
       }).format(numValue);

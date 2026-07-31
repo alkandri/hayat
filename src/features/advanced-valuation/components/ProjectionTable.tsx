@@ -14,6 +14,7 @@ import {
   getCurrencySymbol,
 } from "../lib/formatter";
 import { FinValue } from "./ui/FinValue";
+import FinancialNumberInput from "@/shared/ui/FinancialNumberInput";
 
 const cellPad: React.CSSProperties = { padding: "0.65rem 1rem" };
 
@@ -63,14 +64,12 @@ const Year1Input: React.FC<{
         boxShadow: "inset 0 1px 3px rgba(0,0,0,0.05)",
       }}
     >
-      <span style={{ color: "var(--text-muted)", fontSize: "0.8rem" }}>
-        {getCurrencySymbol(currency).trim()}
-      </span>
-      <input
-        type="number"
+      <FinancialNumberInput
+        min={0}
         step="0.01"
         className="fin"
         value={displayStr}
+        currency={currency}
         onChange={(e) => {
           const str = e.target.value;
           setDisplayStr(str); // update display immediately (responsive UX)

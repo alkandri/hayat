@@ -3,7 +3,6 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
 import { useFinanceData } from '@/shared/lib/context/FinanceContext';
-import { useFinanceStore } from '@/shared/store/financeStore';
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
 import { useToast } from '@/shared/lib/context/ToastContext';
 import { useAuth } from '@/shared/lib/context/AuthContext';
@@ -15,6 +14,8 @@ import {
   Trophy, Star, ThumbsUp, PartyPopper, Rocket, ClipboardList, Banknote, CheckCircle2, Target, Info, MessageSquare, Loader2
 } from 'lucide-react';
 import ExportPdfButton from '@/shared/ui/ExportPdfButton';
+import { toneForAmount, FINANCE_TONE_CLASSES } from '@/utils/financeColor';
+import { KpiCardGrid } from '@/components/KpiCardGrid';
 
 const AssetAllocationChart = lazy(() => import('@/shared/ui/AssetAllocationChart'));
 const HistoricalChart = lazy(() => import('@/shared/ui/HistoricalChart'));
@@ -99,6 +100,7 @@ export default function Dashboard() {
   const assets = bs.assets || {};
   const liab = bs.liabilities || {};
   const foreignAssets = bs.foreignAssets || [];
+  const customAssets = bs.customAssets || [];
   
   const customLiabs = bs.customLiabs || [];
   const getCustomSumL = (cat) => customLiabs.filter(c => c.category === cat || (!c.category && cat === 'other')).reduce((s, c) => s + (Number(c.amount)||0), 0);
@@ -123,13 +125,25 @@ export default function Dashboard() {
   
   const houseRatio = mIncome > 0 ? (houseExp / mIncome) * 100 : null;
   const debtRatio = mIncome > 0 ? (debtExp / mIncome) * 100 : null;
-  const storeAssets = useFinanceStore(state => state.totalAssets());
-  const storeLiab = useFinanceStore(state => state.totalLiabilities());
-  const storeNW = useFinanceStore(state => state.netWorth());
+  const customSumA = customAssets.reduce((s, c) => s + (Number(c.amount)||0), 0);
+  const customSumL = customLiabs.reduce((s, c) => s + (Number(c.amount)||0), 0);
+  const foreignSumA = foreignAssets.reduce((s, fa) => s + ((Number(fa.amount)||0) * (Number(fa.fxRate)||1)), 0);
+
+  const ddDebtsSum = ddDebts.reduce((s, d) => s + (Number(d.balance)||0), 0);
   
-  const totalAssets = storeAssets * hhMult;
-  const totalLiab = storeLiab * hhMult;
-  const netWorth = storeNW * hhMult;
+  const storePortfolio = financialData?.portfolioJournal?.holdings || [];
+  const portfolioSum = storePortfolio.reduce((s, h) => {
+    const price = (h.currentPrice && h.currentPrice > 0) ? h.currentPrice : h.avgPrice;
+    return s + ((Number(h.quantity) || 0) * (Number(price) || 0));
+  }, 0);
+
+  const liveAssets = Object.values(assets).reduce((s, v) => s + (Number(v)||0), 0) + customSumA + foreignSumA + portfolioSum;
+  const liveLiab = Object.values(bs.liabilities || {}).reduce((s, v) => s + (Number(v)||0), 0) + customSumL + ddDebtsSum;
+  const liveNW = liveAssets - liveLiab;
+  
+  const totalAssets = liveAssets * hhMult;
+  const totalLiab = liveLiab * hhMult;
+  const netWorth = liveNW * hhMult;
   
   const solvency = totalAssets > 0 ? (netWorth / totalAssets) * 100 : null;
   const dte = netWorth > 0 ? (totalLiab / netWorth) * 100 : null;
@@ -311,7 +325,7 @@ export default function Dashboard() {
             </p>
             <button className="btn btn-primary" onClick={() => {
               setShowPopup(false);
-              window.dispatchEvent(new CustomEvent('navigate', { detail: 2 }));
+              navigate('/income-statement');
             }} style={{ width: '100%' }}>
               {isEn ? 'Go to Income Statement' : 'الذهاب لقائمة الدخل'}
             </button>
@@ -376,6 +390,8 @@ export default function Dashboard() {
               addToast(isHousehold ? (isEn ? 'Household mode disabled' : 'تم إيقاف وضع الأسرة') : (isEn ? 'Household mode active' : 'تم تفعيل وضع الأسرة المدمج'), 'success');
             }} 
             title={isEn ? 'Household mode doubles your income and expenses to simulate a joint family budget.' : 'يقوم وضع الأسرة بمضاعفة أرقامك المالية لمحاكاة ميزانية مشتركة مع شريك حياتك.'}
+            aria-pressed={isHousehold}
+            aria-label={isEn ? 'Household Mode' : 'وضع الأسرة'}
             style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', gap: '0.5rem', background: isHousehold ? 'var(--accent-blue)' : 'var(--bg-card)', border: '1px solid var(--glass-border)', padding: '1rem', borderRadius: '16px', color: isHousehold ? '#fff' : 'var(--text-primary)', cursor: 'pointer', transition: '0.2s', boxShadow: '0 2px 8px rgba(0,0,0,0.1)', minWidth: '120px', textAlign: 'center' }} 
             onMouseOver={e => e.currentTarget.style.transform = 'translateY(-2px)'} 
             onMouseOut={e => e.currentTarget.style.transform = 'translateY(0)'}
@@ -538,7 +554,7 @@ export default function Dashboard() {
       </Suspense>
 
       {/* HERO ROW */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 320px) minmax(0, 1fr)', gap: '1.5rem' }}>
+      <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-6">
         
         {/* Speedometer */}
           <div data-tour="step-speedometer" className="glass-panel" style={{ padding: '2rem 1.5rem', textAlign: 'center', position: 'relative', overflow: 'visible', height: 'auto', minHeight: '100%', display: 'flex', flexDirection: 'column', gap: '1rem', alignItems: 'center' }}>
@@ -686,63 +702,79 @@ export default function Dashboard() {
                 </button>
               </div>
             </div>
-            <AnimatedCounter 
-              value={showUSD ? netWorth / fxRate : netWorth} 
-              formatCurrencyFn={formatCurrency} 
-              currency={showUSD ? 'USD' : currency} 
-              isDanger={netWorth < 0} 
-              style={{ fontSize: '3rem', color: netWorth >= 0 ? 'var(--save)' : 'var(--danger)' }}
-            />
-            {financialData?.lastUpdated && (
-              <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: '0.2rem', fontStyle: 'italic' }}>
-                {isEn ? 'Last updated: ' : 'آخر تحديث: '}
-                {new Date(financialData.lastUpdated).toLocaleTimeString(isEn ? 'en-US' : 'ar-KW', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+            {totalAssets === 0 && totalLiab === 0 ? (
+              <div style={{ padding: '2rem 1rem', textAlign: 'center', background: 'rgba(255,255,255,0.02)', borderRadius: 'var(--radius)', border: '1px dashed var(--border)', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', marginTop: '1rem' }}>
+                <div style={{ fontSize: '1.2rem', color: 'var(--text-secondary)', marginBottom: '0.5rem' }}>
+                  {isEn ? 'No Balance Sheet Data' : 'لا توجد بيانات للميزانية'}
+                </div>
+                <div style={{ fontSize: '0.9rem', color: 'var(--text-muted)' }}>
+                  {isEn ? 'Complete your Balance Sheet to see your Net Worth.' : 'أكمل ميزانيتك العمومية لرؤية صافي ثروتك هنا.'}
+                </div>
+                <button onClick={() => navigate('/balance-sheet')} className="btn-primary" style={{ marginTop: '1.5rem', alignSelf: 'center', padding: '0.5rem 1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                  <PlusCircle size={16} /> {isEn ? 'Set Up Balance Sheet' : 'إعداد الميزانية العمومية'}
+                </button>
               </div>
-            )}
-            
-            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap', marginTop: '1.5rem', flex: 1 }}>
-              <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '1rem', textAlign: 'center', minWidth: '100px' }}>
-                <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{isEn ? 'Total Assets' : 'إجمالي الأصول'}</div>
-                <AnimatedCounter value={showUSD ? totalAssets / fxRate : totalAssets} formatCurrencyFn={formatCurrency} currency={showUSD ? 'USD' : currency} isDanger={false} style={{ fontSize: '1.25rem', color: 'var(--protect)' }} />
-              </div>
-              <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.5rem', color: 'var(--text-muted)' }}>−</div>
-              <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '1rem', textAlign: 'center', minWidth: '100px' }}>
-                <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{isEn ? 'Total Liabilities' : 'إجمالي الالتزامات'}</div>
-                <AnimatedCounter value={showUSD ? totalLiab / fxRate : totalLiab} formatCurrencyFn={formatCurrency} currency={showUSD ? 'USD' : currency} isDanger={true} style={{ fontSize: '1.25rem' }} />
-              </div>
-            </div>
+            ) : (
+              <>
+                <AnimatedCounter 
+                  value={showUSD ? netWorth / fxRate : netWorth} 
+                  formatCurrencyFn={formatCurrency} 
+                  currency={showUSD ? 'USD' : currency} 
+                  className={FINANCE_TONE_CLASSES[toneForAmount(netWorth, { zeroIsNeutral: true })]}
+                  style={{ fontSize: '3rem' }}
+                />
+                {financialData?.lastUpdated && (
+                  <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: '0.2rem', fontStyle: 'italic' }}>
+                    {isEn ? 'Last updated: ' : 'آخر تحديث: '}
+                    {new Date(financialData.lastUpdated).toLocaleTimeString(isEn ? 'en-US' : 'ar-KW', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+                  </div>
+                )}
+                
+                <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap', marginTop: '1.5rem', flex: 1 }}>
+                  <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '1rem', textAlign: 'center', minWidth: '100px' }}>
+                    <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{isEn ? 'Total Assets' : 'إجمالي الأصول'}</div>
+                    <AnimatedCounter value={showUSD ? totalAssets / fxRate : totalAssets} formatCurrencyFn={formatCurrency} currency={showUSD ? 'USD' : currency} isDanger={false} style={{ fontSize: '1.25rem', color: 'var(--protect)' }} />
+                  </div>
+                  <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.5rem', color: 'var(--text-muted)' }}>−</div>
+                  <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '1rem', textAlign: 'center', minWidth: '100px' }}>
+                    <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{isEn ? 'Total Liabilities' : 'إجمالي الالتزامات'}</div>
+                    <AnimatedCounter value={showUSD ? totalLiab / fxRate : totalLiab} formatCurrencyFn={formatCurrency} currency={showUSD ? 'USD' : currency} isDanger={true} style={{ fontSize: '1.25rem' }} />
+                  </div>
+                </div>
 
-            {/* DEBT FREEDOM PROGRESS BAR (GAMIFICATION) */}
-            <div style={{ marginTop: '1.5rem', background: 'rgba(255,255,255,0.02)', padding: '1rem', borderRadius: 'var(--radius)', border: '1px solid var(--glass-border)', boxShadow: '0 4px 6px rgba(0,0,0,0.05)' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem', fontSize: '0.85rem' }}>
-                <span style={{ color: 'var(--text-secondary)' }}>{isEn ? 'Debt Freedom' : 'مؤشر التحرر من الديون'}</span>
-                <span style={{ fontWeight: 'bold', color: totalLiab === 0 ? 'var(--save)' : 'var(--text-primary)' }}>
-                  {totalAssets === 0 ? '0%' : formatPct(Math.max(0, 100 - (totalLiab / totalAssets * 100)))}
-                </span>
-              </div>
-              <div style={{ 
-                height: '14px', 
-                background: 'rgba(0, 0, 0, 0.25)', 
-                borderRadius: '20px', 
-                overflow: 'hidden', 
-                display: 'flex', 
-                border: '1px solid rgba(255, 255, 255, 0.05)'
-              }}>
-                <div style={{ 
-                  width: `${totalAssets === 0 ? 0 : Math.max(0, Math.min(100, 100 - (totalLiab / totalAssets * 100)))}%`, 
-                  background: 'linear-gradient(90deg, #10b981, #059669)', 
-                  transition: 'width 1.5s cubic-bezier(0.4, 0, 0.2, 1)',
-                  borderRadius: '20px'
-                }}></div>
-              </div>
-              {totalLiab === 0 && totalAssets > 0 ? (
-                <div style={{ fontSize: '0.8rem', color: 'var(--save)', marginTop: '0.75rem', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '0.3rem', fontWeight: 'bold' }}><PartyPopper size={16} /> {isEn ? 'You are completely debt-free!' : 'أنت متحرر مالياً من الديون بالكامل!'}</div>
-              ) : netWorth > 0 ? (
-                <div style={{ fontSize: '0.8rem', color: 'var(--protect)', marginTop: '0.75rem', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '0.3rem' }}><Sparkles size={16} /> {isEn ? 'Your assets cover all your liabilities. Great job!' : 'ثروتك تغطي جميع التزاماتك بنجاح! استمر!'}</div>
-              ) : (
-                <div style={{ fontSize: '0.8rem', color: 'var(--danger)', marginTop: '0.75rem', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '0.3rem' }}><Rocket size={16} /> {isEn ? 'Keep pushing to flip your net worth positive!' : 'استمر في العمل لتقليل التزاماتك وتحقيق ثروة موجبة!'}</div>
-              )}
-            </div>
+                {/* DEBT FREEDOM PROGRESS BAR (GAMIFICATION) */}
+                <div style={{ marginTop: '1.5rem', background: 'rgba(255,255,255,0.02)', padding: '1rem', borderRadius: 'var(--radius)', border: '1px solid var(--glass-border)', boxShadow: '0 4px 6px rgba(0,0,0,0.05)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem', fontSize: '0.85rem' }}>
+                    <span style={{ color: 'var(--text-secondary)' }}>{isEn ? 'Debt Freedom' : 'مؤشر التحرر من الديون'}</span>
+                    <span style={{ fontWeight: 'bold', color: totalLiab === 0 ? 'var(--save)' : 'var(--text-primary)' }}>
+                      {totalAssets === 0 ? '0%' : formatPct(Math.max(0, 100 - (totalLiab / totalAssets * 100)))}
+                    </span>
+                  </div>
+                  <div style={{ 
+                    height: '14px', 
+                    background: 'rgba(0, 0, 0, 0.25)', 
+                    borderRadius: '20px', 
+                    overflow: 'hidden', 
+                    display: 'flex', 
+                    border: '1px solid rgba(255, 255, 255, 0.05)'
+                  }}>
+                    <div style={{ 
+                      width: `${totalAssets === 0 ? 0 : Math.max(0, Math.min(100, 100 - (totalLiab / totalAssets * 100)))}%`, 
+                      background: 'linear-gradient(90deg, #10b981, #059669)', 
+                      transition: 'width 1.5s cubic-bezier(0.4, 0, 0.2, 1)',
+                      borderRadius: '20px'
+                    }}></div>
+                  </div>
+                  {totalLiab === 0 && totalAssets > 0 ? (
+                    <div style={{ fontSize: '0.8rem', color: 'var(--save)', marginTop: '0.75rem', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '0.3rem', fontWeight: 'bold' }}><PartyPopper size={16} /> {isEn ? 'You are completely debt-free!' : 'أنت متحرر مالياً من الديون بالكامل!'}</div>
+                  ) : netWorth > 0 ? (
+                    <div style={{ fontSize: '0.8rem', color: 'var(--protect)', marginTop: '0.75rem', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '0.3rem' }}><Sparkles size={16} /> {isEn ? 'Your assets cover all your liabilities. Great job!' : 'ثروتك تغطي جميع التزاماتك بنجاح! استمر!'}</div>
+                  ) : (
+                    <div style={{ fontSize: '0.8rem', color: 'var(--danger)', marginTop: '0.75rem', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '0.3rem' }}><Rocket size={16} /> {isEn ? 'Keep pushing to flip your net worth positive!' : 'استمر في العمل لتقليل التزاماتك وتحقيق ثروة موجبة!'}</div>
+                  )}
+                </div>
+              </>
+            )}
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: '1rem', marginTop: '1.5rem', borderTop: '1px solid var(--border)', paddingTop: '1.5rem' }}>
               <div>
@@ -767,14 +799,52 @@ export default function Dashboard() {
       </div>
 
       {/* Ratios Row */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '1rem' }}>
-        <RatioCard title={isEn ? "Savings Rate" : "الادخار"} val={savRate} target={isEn ? "Target 20% | Limit 10%" : "المستهدف \u200E20% | حد \u200E10%"} isBad={savRate !== null && savRate < 10} isWarn={savRate !== null && savRate >= 10 && savRate < 20} tooltipText={isEn ? "(Income - Expenses) / Income. Global Limit is 10%." : "(الدخل - المصروفات) ÷ الدخل. الحد العالمي الأدنى هو \u200E10%."} />
-        <RatioCard title={isEn ? "Housing Burden" : "السكن"} val={houseRatio} target={isEn ? "Target <28% | Limit 30%" : "المستهدف <\u200E28% | حد \u200E30%"} isBad={houseRatio > 30} isWarn={houseRatio > 28 && houseRatio <= 30} tooltipText={isEn ? "Housing Costs / Income. Rule of 28% or 30%." : "تكاليف السكن ÷ الدخل. قاعدة الـ \u200E28% أو \u200E30%."} />
-        <RatioCard title={isEn ? "Debt Drain (DTI)" : "الالتزامات (DTI)"} val={debtRatio} target={isEn ? "Target <10% | Limit 15%" : "المستهدف <\u200E10% | حد \u200E15%"} isBad={debtRatio > 15} isWarn={debtRatio > 10 && debtRatio <= 15} tooltipText={isEn ? "Debt Payments / Income. Global Limit is 15%." : "أقساط الالتزامات ÷ الدخل. الحد العالمي الأقصى هو \u200E15%."} />
-        <RatioCard title={isEn ? "Life Ins. Cover" : "التأمين"} val={null} customVal={lifeInsRatio !== null ? `${formatNum(lifeInsRatio, 1)}×` : '—'} target={isEn ? "Target 10.0×" : "المستهدف 10.0×"} isNeutral={lifeInsRatio === null || lifeInsRatio >= 10} isBad={lifeInsRatio !== null && lifeInsRatio < 5} tooltipText={isEn ? "Life Insurance / Annual Income" : "مبلغ التأمين ÷ الدخل السنوي"} />
-        <RatioCard title={isEn ? "FI Progress" : "الاستقلال المالي"} val={fiPct} target={isEn ? "Target 100%" : "المستهدف \u200E100%"} isNeutral={true} tooltipText={isEn ? "Net Worth / FI Target (25x Expenses)" : "صافي الثروة ÷ هدف الاستقلال (25 ضعف المصروفات)"} />
-        <RatioCard title={isEn ? "Retire Horizon" : "سنوات التقاعد"} val={null} target={isEn ? `${formatNum(Math.max(0, 60 - currentAge))} Years` : `${formatNum(Math.max(0, 60 - currentAge))} سنة`} isNeutral={true} tooltipText={isEn ? "Years remaining to age 60" : "السنوات المتبقية لسن 60"} />
-      </div>
+      <KpiCardGrid
+        cards={[
+          {
+            label: isEn ? "Savings Rate" : "الادخار",
+            value: savRate !== null ? formatPct(savRate) : "—",
+            target: isEn ? "Target 20% | Limit 10%" : "المستهدف \u200E20% | حد \u200E10%",
+            tooltipText: isEn ? "(Income - Expenses) / Income. Global Limit is 10%." : "(الدخل - المصروفات) ÷ الدخل. الحد العالمي الأدنى هو \u200E10%.",
+            tone: (savRate !== null && savRate < 10) ? 'text-[var(--danger)]' : (savRate !== null && savRate >= 10 && savRate < 20) ? 'text-[var(--accent-gold)]' : 'text-[var(--save)]'
+          },
+          {
+            label: isEn ? "Housing Burden" : "السكن",
+            value: formatPct(houseRatio),
+            target: isEn ? "Target <28% | Limit 30%" : "المستهدف <\u200E28% | حد \u200E30%",
+            tooltipText: isEn ? "Housing Costs / Income. Rule of 28% or 30%." : "تكاليف السكن ÷ الدخل. قاعدة الـ \u200E28% أو \u200E30%.",
+            tone: houseRatio > 30 ? 'text-[var(--danger)]' : (houseRatio > 28 && houseRatio <= 30) ? 'text-[var(--accent-gold)]' : 'text-[var(--save)]'
+          },
+          {
+            label: isEn ? "Debt Drain (DTI)" : "الالتزامات (DTI)",
+            value: formatPct(debtRatio),
+            target: isEn ? "Target <10% | Limit 15%" : "المستهدف <\u200E10% | حد \u200E15%",
+            tooltipText: isEn ? "Debt Payments / Income. Global Limit is 15%." : "أقساط الالتزامات ÷ الدخل. الحد العالمي الأقصى هو \u200E15%.",
+            tone: debtRatio > 15 ? 'text-[var(--danger)]' : (debtRatio > 10 && debtRatio <= 15) ? 'text-[var(--accent-gold)]' : 'text-[var(--save)]'
+          },
+          {
+            label: isEn ? "Life Ins. Cover" : "التأمين",
+            value: lifeInsRatio !== null ? `${formatNum(lifeInsRatio, 1)}×` : '—',
+            target: isEn ? "Target 10.0×" : "المستهدف 10.0×",
+            tooltipText: isEn ? "Life Insurance / Annual Income" : "مبلغ التأمين ÷ الدخل السنوي",
+            tone: (lifeInsRatio === null || lifeInsRatio >= 10) ? 'text-[var(--text-muted)]' : (lifeInsRatio !== null && lifeInsRatio < 5) ? 'text-[var(--danger)]' : 'text-[var(--text-primary)]'
+          },
+          {
+            label: isEn ? "FI Progress" : "الاستقلال المالي",
+            value: formatPct(fiPct),
+            target: isEn ? "Target 100%" : "المستهدف \u200E100%",
+            tooltipText: isEn ? "Net Worth / FI Target (25x Expenses)" : "صافي الثروة ÷ هدف الاستقلال (25 ضعف المصروفات)",
+            tone: 'text-[var(--text-muted)]'
+          },
+          {
+            label: isEn ? "Retire Horizon" : "سنوات التقاعد",
+            value: isEn ? `${formatNum(Math.max(0, 60 - currentAge))} Years` : `${formatNum(Math.max(0, 60 - currentAge))} سنة`,
+            target: isEn ? "Target: 60" : "المستهدف: بلوغ سن 60",
+            tooltipText: isEn ? "Years remaining to age 60" : "السنوات المتبقية لسن 60",
+            tone: 'text-[var(--text-muted)]'
+          }
+        ]}
+      />
 
       {/* GLOBAL BENCHMARKS ANALYSIS */}
       <Suspense fallback={<WidgetSkeleton height="350px" />}>

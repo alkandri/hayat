@@ -22,7 +22,8 @@ export default function CompareWidget({ rows, lang = "en" }) {
   return (
     <div className="rounded-[2rem] border border-slate-100 bg-white p-6 shadow-soft">
       <h3 className="mb-2 text-sm font-semibold text-slate-700">{t("compareTitle")}</h3>
-      <ResponsiveContainer width="100%" height={210}>
+      <div className="min-w-0 w-full" style={{ minWidth: 260, minHeight: 260 }}>
+<ResponsiveContainer width="100%" height={210}>
         <BarChart data={rows} margin={{ left: 4, right: 8, top: 16, bottom: 4 }}>
           <XAxis dataKey="name" tick={{ fontSize: 12, fill: "#475569" }} axisLine={false} tickLine={false} />
           <YAxis tick={{ fontSize: 11, fill: "#94a3b8" }} axisLine={false} tickLine={false} width={40} unit="%" />
@@ -34,6 +35,7 @@ export default function CompareWidget({ rows, lang = "en" }) {
           </Bar>
         </BarChart>
       </ResponsiveContainer>
+</div>
       {(() => {
         const me = rows.find((r) => r.isPortfolio);
         const bench = rows.find((r) => !r.isPortfolio);

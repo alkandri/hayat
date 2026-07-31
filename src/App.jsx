@@ -18,6 +18,7 @@ import { useLanguage } from '@/shared/lib/context/LanguageContext';
 import { useAuth } from '@/shared/lib/context/AuthContext';
 import { useToast } from '@/shared/lib/context/ToastContext';
 import { Globe, Rocket, Sunrise, Coffee, MoonStar, KeyRound, Loader2, MessageSquare, BookOpen } from 'lucide-react';
+import { purgeLegacyGeminiKeys } from '@/bootstrap/purgeLegacyKeys';
 import './index.css';
 
 const GlobalLoader = ({ isEn }) => (
@@ -121,6 +122,12 @@ function App() {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [location.pathname]);
+  
+  // Purge leaked Gemini API keys from localStorage
+  useEffect(() => {
+    purgeLegacyGeminiKeys();
+  }, []);
+
   const { isDataLoading, financialData } = useFinanceData();
   const { lang, toggleLanguage } = useLanguage();
   const { addToast } = useToast();

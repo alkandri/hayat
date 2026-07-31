@@ -159,9 +159,6 @@ export default function TopAIGuide() {
       let responseText = "";
       const systemInstruction = buildUserContext();
 
-      const userApiKey = financialData?.settings?.aiApiKey || '';
-      const isGroq = userApiKey.startsWith('gsk_') || userApiKey.startsWith('sk-or-');
-
       const res = await fetch('/api/ai', {
         method: 'POST',
         headers: {
@@ -170,9 +167,7 @@ export default function TopAIGuide() {
         body: JSON.stringify({
           messages,
           systemInstruction,
-          text,
-          userApiKey,
-          isGroq
+          text
         })
       });
 

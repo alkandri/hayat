@@ -156,15 +156,24 @@ export const GuidedTour: React.FC = () => {
   const close = () => {
     setTourStep(-1);
     // Mark tour as seen even when skipped mid-way, so it doesn't reopen next session
-    if (typeof window !== "undefined")
-      localStorage.setItem("tour_seen", "true");
+    if (typeof window !== "undefined") {
+      try {
+        localStorage.setItem("hayat_stock_tour_seen", "true");
+        localStorage.setItem("tour_seen", "true");
+      } catch (e) {}
+    }
   };
+
   const next = () => {
     if (tourStep < STEPS.length - 1) setTourStep(tourStep + 1);
     else {
       close();
-      if (typeof window !== "undefined")
-        localStorage.setItem("tour_seen", "true");
+      if (typeof window !== "undefined") {
+        try {
+          localStorage.setItem("hayat_stock_tour_seen", "true");
+          localStorage.setItem("tour_seen", "true");
+        } catch (e) {}
+      }
     }
   };
 

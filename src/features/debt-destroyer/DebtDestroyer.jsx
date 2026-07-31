@@ -109,7 +109,7 @@ export default function DebtDestroyer() {
   };
 
   const payoff = calculatePayoff();
-  const yearsToPayoff = payoff.months > 0 ? formatNum(payoff.months / 12, 1) : '∞';
+  const yearsToPayoff = payoff.months >= 0 ? formatNum(payoff.months / 12, 1) : '∞';
 
   return (
     <div className="animate-fade-in-up screen-container" style={{ maxWidth: '1000px' }}>
@@ -148,7 +148,7 @@ export default function DebtDestroyer() {
         <div style={{ flex: 1, minWidth: '200px' }}>
           <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{isEn ? 'Debt-Free In' : 'التحرر من الديون خلال'}</div>
           <div style={{ fontSize: '2.5rem', fontFamily: 'var(--font-display)', fontWeight: 'bold', color: 'var(--save)' }}>
-            {payoff.months === -1 ? (isEn ? 'Never' : 'أبدًا (زد الدفعات)') : `${yearsToPayoff} ${isEn ? 'Yrs' : 'سنة'}`}
+            {totalDebt === 0 ? (isEn ? 'Debt Free!' : 'متحرر من الديون!') : payoff.months === -1 ? (isEn ? 'Never' : 'أبدًا (زد الدفعات)') : `${yearsToPayoff} ${isEn ? 'Yrs' : 'سنة'}`}
           </div>
         </div>
       </div>
@@ -189,15 +189,15 @@ export default function DebtDestroyer() {
                 <div style={{ display: 'flex', gap: '0.5rem' }}>
                   <div style={{ flex: 1 }}>
                     <label style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{isEn ? 'Balance' : 'المتبقي'}</label>
-                    <FinancialNumberInput min="0" className="input-field" value={d.balance || ''} onChange={(e) => handleUpdate(d.id, 'balance', e.target.value)} style={{ padding: '0.5rem', color: 'var(--danger)', fontWeight: 'bold' }} />
+                    <FinancialNumberInput min={0} className="input-field" value={d.balance || ''} onChange={e => handleUpdate(d.id, 'balance', e.target.value)} style={{ padding: '0.5rem', color: 'var(--danger)', fontWeight: 'bold' }} />
                   </div>
                   <div style={{ flex: 1 }}>
                     <label style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{isEn ? 'Rate %' : 'الفائدة %'}</label>
-                    <FinancialNumberInput min="0" max="100" className="input-field" value={d.rate || ''} onChange={(e) => handleUpdate(d.id, 'rate', e.target.value)} style={{ padding: '0.5rem' }} />
+                    <FinancialNumberInput min={0} max={100} className="input-field" value={d.rate || ''} onChange={e => handleUpdate(d.id, 'rate', e.target.value)} style={{ padding: '0.5rem' }} />
                   </div>
                   <div style={{ flex: 1 }}>
                     <label style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{isEn ? 'Min Pmt' : 'القسط الأدنى'}</label>
-                    <FinancialNumberInput min="0" className="input-field" value={d.minPayment || ''} onChange={(e) => handleUpdate(d.id, 'minPayment', e.target.value)} style={{ padding: '0.5rem' }} />
+                    <FinancialNumberInput min={0} className="input-field" value={d.minPayment || ''} onChange={e => handleUpdate(d.id, 'minPayment', e.target.value)} style={{ padding: '0.5rem' }} />
                   </div>
                 </div>
               </div>
@@ -222,10 +222,10 @@ export default function DebtDestroyer() {
             <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
               <span style={{ fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--save)' }}>+</span>
               <FinancialNumberInput 
-                min="0"
+                min={0}
                 className="input-field" 
                 value={extraPayment || ''} 
-                onChange={(e) => setExtraPayment(e.target.value)} 
+                onChange={e => setExtraPayment(e.target.value)} 
                 style={{ fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--save)' }} 
               />
               <span style={{ color: 'var(--text-muted)' }}>/ {isEn ? 'mo' : 'شهر'}</span>
@@ -235,22 +235,27 @@ export default function DebtDestroyer() {
           <div style={{ background: 'rgba(255,255,255,0.03)', padding: '1.5rem', borderRadius: 'var(--radius)', border: '1px solid var(--border)' }}>
             <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '0.5rem' }}>{isEn ? 'Strategy Visualization' : 'الخطة الزمنية المتوقعة'}</div>
             
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginTop: '1rem' }}>
+             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginTop: '1rem' }}>
                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem' }}>
                  <span>{isEn ? 'Total Interest Paid' : 'إجمالي الفوائد المدفوعة'}</span>
                  <span style={{ color: 'var(--danger)', fontWeight: 'bold' }}>
-                   {payoff.interest === -1 
+                   {totalDebt === 0 ? formatCurrency(0, currency) : payoff.interest === -1 
                      ? (isEn ? "Not calculable - current payment doesn't cover interest" : "غير قابل للحساب - الدفعة الحالية لا تغطي الفوائد")
                      : formatCurrency(payoff.interest, currency)}
                  </span>
                </div>
-               {payoff.months !== -1 && (
+               {totalDebt === 0 ? (
+                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem' }}>
+                   <span>{isEn ? 'Months to Freedom' : 'أشهر حتى التحرر'}</span>
+                   <span style={{ color: 'var(--save)', fontWeight: 'bold' }}>0 {isEn ? 'Months' : 'شهر'}</span>
+                 </div>
+               ) : payoff.months !== -1 && (
                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem' }}>
                    <span>{isEn ? 'Months to Freedom' : 'أشهر حتى التحرر'}</span>
                    <span style={{ color: 'var(--save)', fontWeight: 'bold' }}>{payoff.months} {isEn ? 'Months' : 'شهر'}</span>
                  </div>
                )}
-            </div>
+             </div>
             
             {sortedDebts.length > 0 && (
               <div style={{ marginTop: '1.5rem' }}>

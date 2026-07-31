@@ -27,7 +27,8 @@ export default function IncomeCalendar({ data, currency, lang = "en" }) {
       {total <= 0 ? (
         <p className="py-12 text-center text-sm text-slate-400">{t("noProjectedIncome")}</p>
       ) : (
-        <ResponsiveContainer width="100%" height={220}>
+        <div className="min-w-0 w-full" style={{ minWidth: 260, minHeight: 260 }}>
+<ResponsiveContainer width="100%" height={220}>
           <BarChart data={data} margin={{ left: 4, right: 8, top: 8, bottom: 4 }}>
             <CartesianGrid vertical={false} stroke="#f1f5f9" />
             <XAxis dataKey="label" tickFormatter={(v) => localize(lang, v)} tick={{ fontSize: 11, fill: "#64748b" }} axisLine={false} tickLine={false} />
@@ -36,6 +37,7 @@ export default function IncomeCalendar({ data, currency, lang = "en" }) {
             <Bar dataKey="amount" fill="#16a34a" radius={[4, 4, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
+</div>
       )}
       <p className="mt-1 text-[11px] text-slate-400">{t("forecastNote")}</p>
     </div>

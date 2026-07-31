@@ -328,7 +328,8 @@ export default function Diversification() {
                    </h4>
                    {pieData.length > 0 ? (
                      <div style={{ width: '100%', height: '240px', position: 'relative' }}>
-                       <ResponsiveContainer width="100%" height="100%">
+                       <div className="min-w-0 w-full" style={{ minWidth: 260, minHeight: 260 }}>
+<ResponsiveContainer width="100%" height="100%">
                          <PieChart>
                            <Pie
                              data={pieData}
@@ -357,6 +358,7 @@ export default function Diversification() {
                             />
                          </PieChart>
                        </ResponsiveContainer>
+</div>
                      </div>
                    ) : (
                      <div style={{ color: 'var(--text-muted)', fontSize: '0.95rem', margin: 'auto', textAlign: 'center', padding: '2rem' }}>

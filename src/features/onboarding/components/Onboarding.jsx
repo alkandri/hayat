@@ -427,9 +427,9 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
           type="button"
           onClick={() => setShowFeaturesModal(true)} 
           style={{ 
-            background: 'rgba(167, 243, 208, 0.04)', 
-            border: '1px solid rgba(167, 243, 208, 0.2)', 
-            color: 'var(--accent-green, #10b981)', 
+            background: 'rgba(20, 184, 166, 0.04)', 
+            border: '1px solid rgba(20, 184, 166, 0.3)', 
+            color: 'var(--accent-teal, #14b8a6)', 
             cursor: 'pointer', 
             fontSize: '0.775rem', 
             fontWeight: '600',
@@ -1490,7 +1490,7 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
           <div style={{ marginTop: '2rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '12px' }}>
             <div style={{ display: 'flex' }}>
               {[1, 2, 3, 4, 5].map((i) => (
-                <div key={i} style={{ width: '28px', height: '28px', borderRadius: '50%', background: `var(--accent-primary)`, border: '2px solid var(--bg-card)', marginLeft: i > 1 ? '-10px' : '0', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff' }}>
+                <div key={i} style={{ width: '28px', height: '28px', borderRadius: '50%', background: `var(--accent-primary)`, border: '2px solid var(--bg-card)', marginInlineStart: i > 1 ? '-10px' : '0', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff' }}>
                   <User size={14} />
                 </div>
               ))}

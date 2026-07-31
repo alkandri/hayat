@@ -21,172 +21,7 @@ export const SystemTab = ({ isEn, onClearData, onClearSession, onLoadDemo }) => 
 
   return (
     <div className="animate-fade-in-up">
-      <div className="glass-panel" style={{ padding: '1.5rem', marginBottom: '1.5rem' }}>
-         <h4 style={{ color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '1rem', borderBottom: '1px solid var(--border)', paddingBottom: '0.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-           <span>{isEn ? 'AI Smart Copilot' : 'إعدادات المرشد الذكي'}</span>
-           <button 
-             type="button"
-             onClick={() => setShowApiHelp(!showApiHelp)} 
-             style={{ background: 'transparent', border: 'none', color: 'var(--accent-blue)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.85rem', textTransform: 'none', fontWeight: 'bold' }}
-           >
-             <HelpCircle size={16} /> {isEn ? 'How to setup?' : 'كيف أحصل عليه؟'}
-           </button>
-         </h4>
 
-         <div style={{ marginBottom: '1.5rem' }}>
-           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-             <label className="form-label" style={{ margin: 0 }}>
-               {isEn ? 'AI Smart Assistant Provider' : 'مزود خدمة المرشد الذكي'}
-             </label>
-           </div>
-
-           {/* Provider Selection */}
-           <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1.5rem' }}>
-             <button
-               type="button"
-               onClick={() => setApiHelpProvider('groq')}
-               style={{
-                 flex: 1, padding: '0.75rem', borderRadius: '8px',
-                 border: apiHelpProvider === 'groq' ? '2px solid var(--accent-blue)' : '1px solid var(--border)',
-                 background: apiHelpProvider === 'groq' ? 'rgba(59, 130, 246, 0.1)' : 'transparent',
-                 color: apiHelpProvider === 'groq' ? 'var(--accent-blue)' : 'var(--text-secondary)',
-                 fontWeight: apiHelpProvider === 'groq' ? 'bold' : 'normal', cursor: 'pointer',
-                 transition: 'all 0.2s ease'
-               }}
-             >
-               Groq {isEn ? '(Recommended)' : '(موصى به)'}
-             </button>
-             <button
-               type="button"
-               onClick={() => setApiHelpProvider('gemini')}
-               style={{
-                 flex: 1, padding: '0.75rem', borderRadius: '8px',
-                 border: apiHelpProvider === 'gemini' ? '2px solid var(--accent-blue)' : '1px solid var(--border)',
-                 background: apiHelpProvider === 'gemini' ? 'rgba(59, 130, 246, 0.1)' : 'transparent',
-                 color: apiHelpProvider === 'gemini' ? 'var(--accent-blue)' : 'var(--text-secondary)',
-                 fontWeight: apiHelpProvider === 'gemini' ? 'bold' : 'normal', cursor: 'pointer',
-                 transition: 'all 0.2s ease'
-               }}
-             >
-               Google Gemini
-             </button>
-           </div>
-
-           {/* Guide Content */}
-           <div className="animate-fade-in-up" style={{ 
-              marginBottom: '1.5rem', padding: '1.5rem', background: 'var(--surface-light)', 
-              borderRadius: '16px', border: '1px solid var(--border)',
-              boxShadow: '0 4px 20px rgba(0,0,0,0.05)'
-            }}>
-              {apiHelpProvider === 'gemini' ? (
-                <div className="animate-fade-in-up" style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-                  <div style={{ display: 'flex', gap: '1rem', alignItems: 'flex-start' }}>
-                    <div style={{ background: 'var(--accent-blue)', color: '#fff', width: '28px', height: '28px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', flexShrink: 0, boxShadow: '0 2px 8px rgba(59, 130, 246, 0.3)' }}>1</div>
-                    <div style={{ flex: 1 }}>
-                      <strong style={{ display: 'block', color: 'var(--text-primary)', marginBottom: '0.5rem' }}>
-                        {isEn ? 'Visit Google AI Studio' : 'الدخول إلى منصة Google AI'}
-                      </strong>
-                      <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" className="btn btn-primary" style={{ padding: '0.5rem 1rem', fontSize: '0.9rem', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
-                        {isEn ? 'Open Google AI Studio' : 'افتح موقع Google AI Studio'} ↗
-                      </a>
-                      <p style={{ margin: '0.5rem 0 0 0', fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-                        {isEn ? '(Sign in with your normal Google/Gmail account if asked)' : '(سجل الدخول بحسابك العادي في جوجل / Gmail إذا طلب منك)'}
-                      </p>
-                    </div>
-                  </div>
-                  
-                  <div style={{ display: 'flex', gap: '1rem', alignItems: 'flex-start' }}>
-                    <div style={{ background: 'var(--accent-blue)', color: '#fff', width: '28px', height: '28px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', flexShrink: 0, boxShadow: '0 2px 8px rgba(59, 130, 246, 0.3)' }}>2</div>
-                    <div style={{ flex: 1 }}>
-                      <strong style={{ display: 'block', color: 'var(--text-primary)', marginBottom: '0.25rem' }}>
-                        {isEn ? 'Generate the Key' : 'إنشاء ونسخ المفتاح'}
-                      </strong>
-                      <div style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', lineHeight: '1.5' }}>
-                        {isEn ? (
-                          <>Click on the blue button <b>&quot;Create API key&quot;</b>, then select <b>&quot;Create API key in new project&quot;</b>. Wait a few seconds, then copy the generated key.</>
-                        ) : (
-                          <>اضغط على الزر الأزرق <b>&quot;Create API key&quot;</b> (إنشاء مفتاح)، ثم اختر <b>&quot;Create API key in new project&quot;</b>. انتظر ثوانٍ، ثم قم بنسخ المفتاح الذي سيظهر لك.</>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div style={{ display: 'flex', gap: '1rem', alignItems: 'flex-start' }}>
-                    <div style={{ background: 'var(--accent-blue)', color: '#fff', width: '28px', height: '28px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', flexShrink: 0, boxShadow: '0 2px 8px rgba(59, 130, 246, 0.3)' }}>3</div>
-                    <div style={{ flex: 1 }}>
-                      <strong style={{ display: 'block', color: 'var(--text-primary)', marginBottom: '0.25rem' }}>
-                        {isEn ? 'Activate your Copilot' : 'تفعيل المساعد الذكي'}
-                      </strong>
-                      <div style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: '0.5rem' }}>
-                        {isEn ? 'Paste the copied key (starts with AIza...) in the field below:' : 'ألصق المفتاح المنسوخ (الذي يبدأ بـ AIza...) في الحقل المخصص بالأسفل:'}
-                      </div>
-                      <input 
-                        className="input-field" 
-                        type="password" 
-                        placeholder="AIza..." 
-                        {...register('aiApiKey')}
-                        style={{ letterSpacing: '0.1em', width: '100%' }}
-                      />
-                    </div>
-                  </div>
-                </div>
-              ) : (
-                <div className="animate-fade-in-up" style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-                  <div style={{ display: 'flex', gap: '1rem', alignItems: 'flex-start' }}>
-                    <div style={{ background: 'var(--accent-blue)', color: '#fff', width: '28px', height: '28px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', flexShrink: 0, boxShadow: '0 2px 8px rgba(59, 130, 246, 0.3)' }}>1</div>
-                    <div style={{ flex: 1 }}>
-                      <strong style={{ display: 'block', color: 'var(--text-primary)', marginBottom: '0.5rem' }}>
-                        {isEn ? 'Visit GroqCloud' : 'الدخول إلى منصة GroqCloud'}
-                      </strong>
-                      <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer" className="btn btn-primary" style={{ padding: '0.5rem 1rem', fontSize: '0.9rem', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
-                        {isEn ? 'Open Groq API Console' : 'افتح موقع Groq API'} ↗
-                      </a>
-                      <p style={{ margin: '0.5rem 0 0 0', fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-                        {isEn ? '(Sign in with your Google or GitHub account)' : '(سجل الدخول بحسابك في جوجل أو جيت هاب)'}
-                      </p>
-                    </div>
-                  </div>
-                  
-                  <div style={{ display: 'flex', gap: '1rem', alignItems: 'flex-start' }}>
-                    <div style={{ background: 'var(--accent-blue)', color: '#fff', width: '28px', height: '28px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', flexShrink: 0, boxShadow: '0 2px 8px rgba(59, 130, 246, 0.3)' }}>2</div>
-                    <div style={{ flex: 1 }}>
-                      <strong style={{ display: 'block', color: 'var(--text-primary)', marginBottom: '0.25rem' }}>
-                        {isEn ? 'Generate the Key' : 'إنشاء ونسخ المفتاح'}
-                      </strong>
-                      <div style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', lineHeight: '1.5' }}>
-                        {isEn ? (
-                          <>Click on the <b>&quot;Create API Key&quot;</b> button. Copy the generated key immediately and keep it safe.</>
-                        ) : (
-                          <>اضغط على الزر <b>&quot;Create API Key&quot;</b> (إنشاء مفتاح). قم بنسخ المفتاح الذي سيظهر لك فوراً واحتفظ به.</>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div style={{ display: 'flex', gap: '1rem', alignItems: 'flex-start' }}>
-                    <div style={{ background: 'var(--accent-blue)', color: '#fff', width: '28px', height: '28px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', flexShrink: 0, boxShadow: '0 2px 8px rgba(59, 130, 246, 0.3)' }}>3</div>
-                    <div style={{ flex: 1 }}>
-                      <strong style={{ display: 'block', color: 'var(--text-primary)', marginBottom: '0.25rem' }}>
-                        {isEn ? 'Activate your Copilot' : 'تفعيل المساعد الذكي'}
-                      </strong>
-                      <div style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: '0.5rem' }}>
-                        {isEn ? 'Paste the copied key (starts with gsk_...) in the field below:' : 'ألصق المفتاح المنسوخ (الذي يبدأ بـ gsk_...) في الحقل المخصص بالأسفل:'}
-                      </div>
-                      <input 
-                        className="input-field" 
-                        type="password" 
-                        placeholder="gsk_..." 
-                        {...register('aiApiKey')}
-                        style={{ letterSpacing: '0.1em', width: '100%' }}
-                      />
-                    </div>
-                  </div>
-                </div>
-              )}
-           </div>
-         </div>
-
-      </div>
 
       <div className="glass-panel" style={{ padding: '1.5rem', marginBottom: '1.5rem' }}>
          <h4 style={{ color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '1rem', borderBottom: '1px solid var(--border)', paddingBottom: '0.5rem' }}>
@@ -297,10 +132,11 @@ export const SystemTab = ({ isEn, onClearData, onClearSession, onLoadDemo }) => 
          )}
 
          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-           <span style={{ fontSize: '0.9rem', color: 'var(--text-primary)' }}>{isEn ? 'Pin Sidebar by Default' : 'تثبيت القائمة الجانبية افتراضياً'}</span>
+           <span style={{ fontSize: '0.9rem', color: 'var(--text-primary)' }} id="pin-sidebar-label">{isEn ? 'Pin Sidebar by Default' : 'تثبيت القائمة الجانبية افتراضياً'}</span>
            <label style={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }}>
-             <div tabIndex={0} role="button"
+             <div tabIndex={0} role="switch" aria-checked={sidebarPinned} aria-labelledby="pin-sidebar-label"
                onClick={() => setValue('sidebarPinned', !sidebarPinned, { shouldDirty: true })}
+               onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setValue('sidebarPinned', !sidebarPinned, { shouldDirty: true }); } }}
                style={{
                  width: '42px', height: '24px', borderRadius: '12px', position: 'relative', cursor: 'pointer',
                  background: sidebarPinned ? 'var(--accent-save)' : 'var(--border)',
@@ -321,10 +157,11 @@ export const SystemTab = ({ isEn, onClearData, onClearSession, onLoadDemo }) => 
          </div>
 
          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-           <span style={{ fontSize: '0.9rem', color: 'var(--text-primary)' }}>{isEn ? 'Show Quick Actions' : 'إظهار أزرار الإجراءات السريعة'}</span>
+           <span style={{ fontSize: '0.9rem', color: 'var(--text-primary)' }} id="show-quick-actions-label">{isEn ? 'Show Quick Actions' : 'إظهار أزرار الإجراءات السريعة'}</span>
            <label style={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }}>
-             <div tabIndex={0} role="button"
+             <div tabIndex={0} role="switch" aria-checked={watch('showQuickActions')} aria-labelledby="show-quick-actions-label"
                onClick={() => setValue('showQuickActions', !watch('showQuickActions'), { shouldDirty: true })}
+               onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setValue('showQuickActions', !watch('showQuickActions'), { shouldDirty: true }); } }}
                style={{
                  width: '42px', height: '24px', borderRadius: '12px', position: 'relative', cursor: 'pointer',
                  background: watch('showQuickActions') ? 'var(--accent-save)' : 'var(--border)',
@@ -352,6 +189,9 @@ export const SystemTab = ({ isEn, onClearData, onClearSession, onLoadDemo }) => 
            <label style={{ position: 'relative', display: 'inline-block', width: '50px', height: '28px' }}>
              <input 
                type="checkbox" 
+               role="switch"
+               aria-checked={enablePushNotifications !== false}
+               aria-label={isEn ? 'Enable Push Notifications' : 'تفعيل إشعارات المتصفح'}
                checked={enablePushNotifications !== false} 
                onChange={e => {
                  setValue('enablePushNotifications', e.target.checked, { shouldDirty: true });

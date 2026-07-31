@@ -132,12 +132,21 @@ export default function MainLayout({ navMode, userName, children }) {
 
   const [showShortcuts, setShowShortcuts] = useState(false);
   const [tourActive, setTourActive] = useState(() => {
-    const completed = localStorage.getItem(`hayat_${currentUser?.name || 'default'}_tour_completed`) === 'true';
-    return !completed && location.pathname === '/';
+    if (typeof window !== 'undefined') {
+      const completed = localStorage.getItem('hayat_app_tour_completed') === 'true';
+      return !completed && location.pathname === '/';
+    }
+    return false;
   });
 
   const handleCloseTour = () => {
-    localStorage.setItem(`hayat_${currentUser?.name || 'default'}_tour_completed`, 'true');
+    try {
+      localStorage.setItem('hayat_app_tour_completed', 'true');
+      // Also set the old key just in case
+      localStorage.setItem(`hayat_${currentUser?.name || 'default'}_tour_completed`, 'true');
+    } catch (err) {
+      console.warn('Failed to save tour state:', err);
+    }
     setTourActive(false);
   };
 
@@ -372,7 +381,7 @@ export default function MainLayout({ navMode, userName, children }) {
       className={`sidebar-nav-item ${pathname === path ? 'active' : ''}`}
       style={{
         display: 'flex', alignItems: 'center', gap: isSidebarCollapsed ? '0' : '0.75rem', width: '100%',
-        padding: isSidebarCollapsed ? '0.75rem 0' : '0.75rem 1rem',
+        padding: isSidebarCollapsed ? '0.75rem 0' : '0.85rem 1rem', minHeight: '44px',
         marginBottom: '0.2rem', border: 'none', borderRadius: '100px',
         background: pathname === path ? activeBg : 'transparent',
         color: pathname === path ? activeColor : 'var(--text-secondary)',
@@ -606,7 +615,7 @@ export default function MainLayout({ navMode, userName, children }) {
         </aside>
         )}
 
-        <main ref={mainRef} className="glass-panel custom-scroll main-content" style={{ flex: 1, minWidth: 0, padding: '2rem', paddingBottom: isFloating ? '6rem' : '2rem', overflowY: 'auto' }}>
+        <main ref={mainRef} className="glass-panel custom-scroll main-content" style={{ flex: 1, minWidth: 0, padding: '2rem', paddingBottom: '6rem', overflowY: 'auto' }}>
           <PageTransitionWrapper>
             <Suspense fallback={
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '300px', color: 'var(--text-primary)' }}>

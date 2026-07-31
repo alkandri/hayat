@@ -186,8 +186,8 @@ export default function RetirementPlanner() {
         </div>
 
         <GrowthChart data={chartPts} maxVal={Math.max(nestEgg, chartPts[chartPts.length-1]?.value || 0)}>
-          <LegendItem color="var(--accent-make)" label={isEn ? "Projected Wealth" : "ثروتك المستقبلية المتوقعة"} />
-          <LegendItem color="var(--accent-save)" label={isEn ? "Goal Surpassed" : "بلوغ الهدف وتجاوزه"} />
+          <LegendItem color="var(--accent-make)" label={isEn ? "Projected Wealth" : "ثروتك المستقبلية المتوقعة"}  wrapperStyle={{ fontSize: 12, whiteSpace: 'normal', overflowWrap: 'break-word' }} layout="horizontal" />
+          <LegendItem color="var(--accent-save)" label={isEn ? "Goal Surpassed" : "بلوغ الهدف وتجاوزه"}  wrapperStyle={{ fontSize: 12, whiteSpace: 'normal', overflowWrap: 'break-word' }} layout="horizontal" />
         </GrowthChart>
       </div>
 

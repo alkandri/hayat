@@ -725,7 +725,8 @@ export default function PortfolioJournal() {
               <PieChartIcon size={24} /> {isEn ? 'Sector Allocation' : 'توزيع قطاعات المحفظة'}
             </h3>
             <div style={{ width: '100%', height: '350px', direction: 'ltr' }}>
-              <ResponsiveContainer width="100%" height="100%">
+              <div className="min-w-0 w-full" style={{ minWidth: 260, minHeight: 260 }}>
+<ResponsiveContainer width="100%" height="100%">
                 <PieChart margin={{ top: 10, right: 10, bottom: 10, left: 10 }}>
                   <Pie
                     data={sectorChartData}
@@ -754,6 +755,7 @@ export default function PortfolioJournal() {
                    />
                 </PieChart>
               </ResponsiveContainer>
+</div>
             </div>
           </div>
         )}

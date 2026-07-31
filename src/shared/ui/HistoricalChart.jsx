@@ -70,51 +70,51 @@ export default function HistoricalChart({ netWorth = 0, mSavings = 0, liquid = 0
     );
   }
 
-
-
   return (
     <div style={{ width: '100%', height: '300px', minWidth: 0, minHeight: 300 }}>
       {isMounted && (
-        <ResponsiveContainer width="99%" height="100%">
-          <LineChart data={history} margin={{ top: 5, right: 20, left: 20, bottom: 5 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
-          <XAxis 
-            dataKey="date" 
-            stroke="var(--text-muted)" 
-            tick={{ fontSize: 12 }} 
-            tickMargin={10} 
-            axisLine={false} 
-            tickLine={false} 
-          />
-          <YAxis 
-            yAxisId="left"
-            stroke="var(--text-muted)" 
-            tick={{ fontSize: 12 }} 
-            axisLine={false} 
-            tickLine={false} 
-            tickFormatter={(val) => formatNum(val)}
-          />
-          <Tooltip content={<CustomTooltip currencySymbol={financialData?.settings?.currencySymbol} isEn={isEn} />} />
-          <Line 
-            yAxisId="left"
-            type="monotone" 
-            dataKey="netWorth" 
-            stroke="var(--accent-protect)" 
-            strokeWidth={3} 
-            dot={{ r: 4, fill: 'var(--bg-card)', strokeWidth: 2 }} 
-            activeDot={{ r: 6 }} 
-          />
-          <Line 
-            yAxisId="left"
-            type="monotone" 
-            dataKey="savings" 
-            stroke="var(--accent-save)" 
-            strokeWidth={2} 
-            strokeDasharray="5 5"
-            dot={false} 
-          />
-          </LineChart>
-        </ResponsiveContainer>
+        <div className="min-w-0 w-full" style={{ minWidth: 260, minHeight: 260 }}>
+          <ResponsiveContainer width="99%" height={300}>
+            <LineChart data={history} margin={{ top: 5, right: 20, left: 20, bottom: 5 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+              <XAxis 
+                dataKey="date" 
+                stroke="var(--text-muted)" 
+                tick={{ fontSize: 12 }} 
+                tickMargin={10} 
+                axisLine={false} 
+                tickLine={false} 
+              />
+              <YAxis 
+                yAxisId="left"
+                stroke="var(--text-muted)" 
+                tick={{ fontSize: 12 }} 
+                axisLine={false} 
+                tickLine={false} 
+                tickFormatter={(val) => formatNum(val)}
+              />
+              <Tooltip content={<CustomTooltip currencySymbol={financialData?.settings?.currencySymbol} isEn={isEn} />} />
+              <Line 
+                yAxisId="left"
+                type="monotone" 
+                dataKey="netWorth" 
+                stroke="var(--accent-protect)" 
+                strokeWidth={3} 
+                dot={{ r: 4, fill: 'var(--bg-card)', strokeWidth: 2 }} 
+                activeDot={{ r: 6 }} 
+              />
+              <Line 
+                yAxisId="left"
+                type="monotone" 
+                dataKey="savings" 
+                stroke="var(--accent-save)" 
+                strokeWidth={2} 
+                strokeDasharray="5 5"
+                dot={false} 
+              />
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
       )}
     </div>
   );

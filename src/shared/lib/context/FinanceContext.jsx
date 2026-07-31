@@ -38,7 +38,6 @@ export const EMPTY_DATA = {
       ssTax: 0,
       otherTax: 0,
       isProUser: false,
-      aiApiKey: '',
       navStyle: 'sidebar',
       floatingDockItems: ['/', '/analytics', '/terminal', '/what-if', '/settings']
     },

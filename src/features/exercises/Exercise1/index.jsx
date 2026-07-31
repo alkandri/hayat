@@ -163,8 +163,8 @@ export default function Exercise1() {
         </div>
 
         <GrowthChart data={e1ChartData} maxVal={e1Fv}>
-          <LegendItem color="var(--accent-protect)" label={isEn ? "Amount Invested" : "المبلغ المستثمر"} />
-          <LegendItem color="var(--accent-save)" label={isEn ? "Interest Earned" : "الأرباح (الفائدة)"} />
+          <LegendItem color="var(--accent-protect)" label={isEn ? "Amount Invested" : "المبلغ المستثمر"}  wrapperStyle={{ fontSize: 12, whiteSpace: 'normal', overflowWrap: 'break-word' }} layout="horizontal" />
+          <LegendItem color="var(--accent-save)" label={isEn ? "Interest Earned" : "الأرباح (الفائدة)"}  wrapperStyle={{ fontSize: 12, whiteSpace: 'normal', overflowWrap: 'break-word' }} layout="horizontal" />
         </GrowthChart>
       </div>
 

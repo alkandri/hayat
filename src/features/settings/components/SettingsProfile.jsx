@@ -47,13 +47,14 @@ export default function SettingsProfile() {
     sidebarPinned: false,
     enablePushNotifications: true,
     showQuickActions: false,
+    navStyle: 'sidebar',
+    floatingDockItems: [],
   };
 
   const p = financialData?.settings && financialData.settings.isProfileComplete !== undefined ? financialData.settings : defaultProfile;
   const initialValues = {
     ...p,
-    firstName: currentUser?.name || p.firstName || '',
-    aiApiKey: p.aiApiKey || ''
+    firstName: currentUser?.name || p.firstName || ''
   };
 
   const methods = useForm({

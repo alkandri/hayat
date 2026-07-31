@@ -1,27 +1,30 @@
 // @ts-nocheck
-'use client';
+"use client";
 
-import React, { useCallback, useEffect, useRef } from 'react';
-import { useStockStore, useT } from '@/features/advanced-valuation/store/useStockStore';
-import { useValuation } from '@/features/advanced-valuation/hooks/useValuation';
-import { getStockByTicker } from '../lib/stocks';
-import { loadSession, saveSession } from '../lib/sessionStorage';
-import { useLanguage } from '@/shared/lib/context/LanguageContext';
-import { useTheme } from '@/shared/lib/context/ThemeContext';
-import { useFinanceData } from '@/shared/lib/context/FinanceContext';
-import { SCENARIO_KEYS } from '../lib/calculator';
-import { PageHeader } from './PageHeader';
-import { KPIStrip } from './KPIStrip';
-import { StockSearch } from './StockSearch';
-import { AssumptionsEditor } from './AssumptionsEditor';
-import { ProjectionSection } from './ProjectionSection';
-import { CalculationSection } from './CalculationSection';
-import { TourModal } from './TourModal';
-import { GuidedTour } from './GuidedTour';
-import { MarginOfSafety } from './MarginOfSafety';
-import { SensitivityTable } from './SensitivityTable';
-import { NewsFeed } from './NewsFeed';
-import { ComparisonView } from './ComparisonView';
+import React, { useCallback, useEffect, useRef } from "react";
+import {
+  useStockStore,
+  useT,
+} from "@/features/advanced-valuation/store/useStockStore";
+import { useValuation } from "@/features/advanced-valuation/hooks/useValuation";
+import { getStockByTicker } from "../lib/stocks";
+import { loadSession, saveSession } from "../lib/sessionStorage";
+import { useLanguage } from "@/shared/lib/context/LanguageContext";
+import { useTheme } from "@/shared/lib/context/ThemeContext";
+import { useFinanceData } from "@/shared/lib/context/FinanceContext";
+import { SCENARIO_KEYS } from "../lib/calculator";
+import { PageHeader } from "./PageHeader";
+import { KPIStrip } from "./KPIStrip";
+import { StockSearch } from "./StockSearch";
+import { AssumptionsEditor } from "./AssumptionsEditor";
+import { ProjectionSection } from "./ProjectionSection";
+import { CalculationSection } from "./CalculationSection";
+import { TourModal } from "./TourModal";
+import { GuidedTour } from "./GuidedTour";
+import { MarginOfSafety } from "./MarginOfSafety";
+import { SensitivityTable } from "./SensitivityTable";
+import { NewsFeed } from "./NewsFeed";
+import { ComparisonView } from "./ComparisonView";
 
 interface StockValuationPageProps {
   embedded?: boolean;
@@ -31,33 +34,33 @@ export const StockValuationPage: React.FC<StockValuationPageProps> = ({
   embedded = false,
 }) => {
   const t = useT();
-  const setShowTour      = useStockStore((s: any) => s.setShowTour);
-  const setTourStep      = useStockStore((s: any) => s.setTourStep);
+  const setShowTour = useStockStore((s: any) => s.setShowTour);
+  const setTourStep = useStockStore((s: any) => s.setTourStep);
   const setSelectedStock = useStockStore((s: any) => s.setSelectedStock);
-  const setAssumptions   = useStockStore((s: any) => s.setAssumptions);
+  const setAssumptions = useStockStore((s: any) => s.setAssumptions);
   const setOverrideYear1 = useStockStore((s: any) => s.setOverrideYear1);
-  const setTheme         = useStockStore((s: any) => s.setTheme);
-  const setLang          = useStockStore((s: any) => s.setLang);
-  const togglePrivacy    = useStockStore((s: any) => s.togglePrivacy);
+  const setTheme = useStockStore((s: any) => s.setTheme);
+  const setLang = useStockStore((s: any) => s.setLang);
+  const togglePrivacy = useStockStore((s: any) => s.togglePrivacy);
   const setMarginOfSafety = useStockStore((s: any) => s.setMarginOfSafety);
-  const applyMarketMode  = useStockStore((s: any) => s.applyMarketMode);
-  const setSessionToast  = useStockStore((s: any) => s.setSessionToast);
-  const sessionToast     = useStockStore((s: any) => s.sessionToast);
-  const compareMode      = useStockStore((s: any) => s.compareMode);
+  const applyMarketMode = useStockStore((s: any) => s.applyMarketMode);
+  const setSessionToast = useStockStore((s: any) => s.setSessionToast);
+  const sessionToast = useStockStore((s: any) => s.sessionToast);
+  const compareMode = useStockStore((s: any) => s.compareMode);
 
   // Snapshot of store fields needed for session saving
-  const selectedStock    = useStockStore((s: any) => s.selectedStock);
-  const assumptions      = useStockStore((s: any) => s.assumptions);
-  const overrideYear1    = useStockStore((s: any) => s.overrideYear1);
-  const theme            = useStockStore((s: any) => s.theme);
-  const lang             = useStockStore((s: any) => s.lang);
-  const isPrivacy        = useStockStore((s: any) => s.isPrivacy);
-  const marginOfSafety   = useStockStore((s: any) => s.marginOfSafety);
-  const marketMode       = useStockStore((s: any) => s.marketMode);
+  const selectedStock = useStockStore((s: any) => s.selectedStock);
+  const assumptions = useStockStore((s: any) => s.assumptions);
+  const overrideYear1 = useStockStore((s: any) => s.overrideYear1);
+  const theme = useStockStore((s: any) => s.theme);
+  const lang = useStockStore((s: any) => s.lang);
+  const isPrivacy = useStockStore((s: any) => s.isPrivacy);
+  const marginOfSafety = useStockStore((s: any) => s.marginOfSafety);
+  const marketMode = useStockStore((s: any) => s.marketMode);
 
   // Sync site currency from FinanceContext
   const { financialData } = useFinanceData();
-  const siteCurrency = financialData?.settings?.currencySymbol || 'KWD';
+  const siteCurrency = financialData?.settings?.currencySymbol || "KWD";
   const setSiteCurrency = useStockStore((s: any) => s.setSiteCurrency);
 
   useEffect(() => {
@@ -92,8 +95,15 @@ export const StockValuationPage: React.FC<StockValuationPageProps> = ({
     const session = loadSession();
     if (!session) {
       // Show welcome tour on first visit
-      if (!embedded && !localStorage.getItem('tour_seen')) {
-        setTourStep(0);
+      if (!embedded) {
+        try {
+          const hasSeen =
+            localStorage.getItem("hayat_stock_tour_seen") ||
+            localStorage.getItem("tour_seen");
+          if (!hasSeen) {
+            setTourStep(0);
+          }
+        } catch (e) {}
       }
       return;
     }
@@ -103,7 +113,7 @@ export const StockValuationPage: React.FC<StockValuationPageProps> = ({
     setLang(session.lang);
     if (session.isPrivacy) togglePrivacy();
     if (session.marginOfSafety !== 0) setMarginOfSafety(session.marginOfSafety);
-    if (session.marketMode !== 'normal') applyMarketMode(session.marketMode);
+    if (session.marketMode !== "normal") applyMarketMode(session.marketMode);
 
     // Restore stock — getStockByTicker gives us the local DB entry (name, sector, etc.)
     if (session.ticker) {
@@ -125,9 +135,9 @@ export const StockValuationPage: React.FC<StockValuationPageProps> = ({
           nameAr: session.ticker,
           price: 0,
           eps: 0,
-          sector: 'Consumer',
-          currency: 'USD',
-          exchange: '',
+          sector: "Consumer",
+          currency: "USD",
+          exchange: "",
         };
         setSelectedStock(placeholder);
         setAssumptions(session.assumptions);
@@ -137,32 +147,51 @@ export const StockValuationPage: React.FC<StockValuationPageProps> = ({
         });
 
         // Trigger fetchQuote to hydrate real data
-        import('../../portfolios/services/quoteService').then(({ fetchQuote }) => {
-          useStockStore.getState().setFetchingFinancials(true);
-          fetchQuote(session.ticker!).then(({ quote, error }) => {
-            if (!error && quote) {
-              if (useStockStore.getState().selectedStock?.ticker === session.ticker) {
-                useStockStore.getState().updateSelectedStock({
-                  ...(typeof quote.regularMarketPrice === 'number' ? { price: quote.regularMarketPrice } : {}),
-                  ...(typeof quote.epsTrailingTwelveMonths === 'number' && quote.epsTrailingTwelveMonths > 0 ? { eps: quote.epsTrailingTwelveMonths } : {}),
-                  ...(typeof quote.currency === 'string' && quote.currency ? { currency: quote.currency } : {}),
-                  ...(typeof quote.shortName === 'string' && quote.shortName ? { name: quote.shortName, nameAr: quote.shortName } : {}),
-                  ...(typeof quote.exchange === 'string' && quote.exchange ? { exchange: quote.exchange } : {}),
-                });
+        import("../../portfolios/services/quoteService").then(
+          ({ fetchQuote }) => {
+            useStockStore.getState().setFetchingFinancials(true);
+            fetchQuote(session.ticker!).then(({ quote, error }) => {
+              if (!error && quote) {
+                if (
+                  useStockStore.getState().selectedStock?.ticker ===
+                  session.ticker
+                ) {
+                  useStockStore.getState().updateSelectedStock({
+                    ...(typeof quote.regularMarketPrice === "number"
+                      ? { price: quote.regularMarketPrice }
+                      : {}),
+                    ...(typeof quote.epsTrailingTwelveMonths === "number" &&
+                    quote.epsTrailingTwelveMonths > 0
+                      ? { eps: quote.epsTrailingTwelveMonths }
+                      : {}),
+                    ...(typeof quote.currency === "string" && quote.currency
+                      ? { currency: quote.currency }
+                      : {}),
+                    ...(typeof quote.shortName === "string" && quote.shortName
+                      ? { name: quote.shortName, nameAr: quote.shortName }
+                      : {}),
+                    ...(typeof quote.exchange === "string" && quote.exchange
+                      ? { exchange: quote.exchange }
+                      : {}),
+                  });
+                }
               }
-            }
-            if (useStockStore.getState().selectedStock?.ticker === session.ticker) {
-              useStockStore.getState().setFetchingFinancials(false);
-            }
-          });
-        });
+              if (
+                useStockStore.getState().selectedStock?.ticker ===
+                session.ticker
+              ) {
+                useStockStore.getState().setFetchingFinancials(false);
+              }
+            });
+          },
+        );
       }
     }
 
     // Toast notification
-    setSessionToast(t('session.restored'));
+    setSessionToast(t("session.restored"));
     setTimeout(() => setSessionToast(null), 4000);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // ── Feature 4: Session Save (debounced, 800ms after last change) ──────────
@@ -178,12 +207,23 @@ export const StockValuationPage: React.FC<StockValuationPageProps> = ({
       marketMode,
       savedAt: Date.now(),
     });
-  }, [selectedStock, assumptions, overrideYear1, theme, lang, isPrivacy, marginOfSafety, marketMode]);
+  }, [
+    selectedStock,
+    assumptions,
+    overrideYear1,
+    theme,
+    lang,
+    isPrivacy,
+    marginOfSafety,
+    marketMode,
+  ]);
 
   useEffect(() => {
     if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
     saveTimerRef.current = setTimeout(doSave, 800);
-    return () => { if (saveTimerRef.current) clearTimeout(saveTimerRef.current); };
+    return () => {
+      if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+    };
   }, [doSave]);
 
   // ── PostMessage API (embed integration) ───────────────────────────────────
@@ -191,15 +231,15 @@ export const StockValuationPage: React.FC<StockValuationPageProps> = ({
     if (!embedded) return;
     const handler = (event: MessageEvent) => {
       const { type } = event.data || {};
-      if (type === 'SET_STOCK') {
+      if (type === "SET_STOCK") {
         const stock = getStockByTicker(event.data.ticker);
         if (stock) setSelectedStock(stock);
       }
-      if (type === 'SET_THEME') setTheme(event.data.theme);
-      if (type === 'SET_LANGUAGE') setLang(event.data.lang);
+      if (type === "SET_THEME") setTheme(event.data.theme);
+      if (type === "SET_LANGUAGE") setLang(event.data.lang);
     };
-    window.addEventListener('message', handler);
-    return () => window.removeEventListener('message', handler);
+    window.addEventListener("message", handler);
+    return () => window.removeEventListener("message", handler);
   }, [embedded, setSelectedStock, setTheme, setLang]);
 
   // ── PostMessage: broadcast valuation result to parent ─────────────────────
@@ -207,13 +247,13 @@ export const StockValuationPage: React.FC<StockValuationPageProps> = ({
     if (!embedded) return;
     window.parent.postMessage(
       {
-        type: 'VALUATION_COMPLETE',
+        type: "VALUATION_COMPLETE",
         data: {
           estimatedPrice: Number(valuation.weightedPrice.toFixed(2)),
           upside: Number(valuation.upside.toFixed(1)),
         },
       },
-      '*'
+      "*",
     );
   }, [embedded, valuation.weightedPrice, valuation.upside]);
 
@@ -232,7 +272,7 @@ export const StockValuationPage: React.FC<StockValuationPageProps> = ({
       <main
         id="valuation-content"
         className="screen-container mx-auto flex flex-col gap-6 p-6 w-full min-w-0"
-        style={{ paddingBlockEnd: embedded ? undefined : '6rem' }}
+        style={{ paddingBlockEnd: embedded ? undefined : "6rem" }}
       >
         <PageHeader />
 
@@ -246,18 +286,28 @@ export const StockValuationPage: React.FC<StockValuationPageProps> = ({
             </div>
 
             {/* zIndex keeps search dropdown above later siblings */}
-            <div className="animate-fade-in-up stagger-2 relative" style={{ zIndex: 100 }} data-tour="search">
+            <div
+              className="animate-fade-in-up stagger-2 relative"
+              style={{ zIndex: 100 }}
+              data-tour="search"
+            >
               <StockSearch />
             </div>
 
             {/* News feed (Feature 7) — visible only when stock selected */}
             <NewsFeed />
 
-            <div className="animate-fade-in-up stagger-2 relative" style={{ zIndex: 1 }}>
+            <div
+              className="animate-fade-in-up stagger-2 relative"
+              style={{ zIndex: 1 }}
+            >
               <AssumptionsEditor />
             </div>
 
-            <div className="animate-fade-in-up stagger-3" data-tour="projection">
+            <div
+              className="animate-fade-in-up stagger-3"
+              data-tour="projection"
+            >
               <ProjectionSection />
             </div>
 
@@ -274,12 +324,12 @@ export const StockValuationPage: React.FC<StockValuationPageProps> = ({
             {/* Disclaimer */}
             <p
               style={{
-                color: 'var(--text-muted)',
-                fontSize: '0.8rem',
-                textAlign: 'center',
+                color: "var(--text-muted)",
+                fontSize: "0.8rem",
+                textAlign: "center",
               }}
             >
-              {t('disclaimer')}
+              {t("disclaimer")}
             </p>
           </>
         )}
