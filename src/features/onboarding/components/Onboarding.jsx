@@ -427,9 +427,9 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
           type="button"
           onClick={() => setShowFeaturesModal(true)} 
           style={{ 
-            background: 'rgba(20, 184, 166, 0.04)', 
-            border: '1px solid rgba(20, 184, 166, 0.3)', 
-            color: 'var(--accent-teal, #14b8a6)', 
+            background: 'rgba(0, 106, 108, 0.04)', 
+            border: '1px solid rgba(0, 106, 108, 0.2)', 
+            color: 'var(--accent-teal, #006a6c)', 
             cursor: 'pointer', 
             fontSize: '0.775rem', 
             fontWeight: '600',
