@@ -172,8 +172,7 @@ export default function TopAIGuide() {
       });
 
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'AI API Error');
-      responseText = data.text;
+      responseText = data.text ?? data.userMessage;
 
       setMessages(prev => [...prev, {
         role: 'ai',

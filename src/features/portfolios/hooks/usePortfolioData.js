@@ -14,8 +14,8 @@ const OVERRIDES_KEY = "myportfolios.costOverrides.v1";
 const SCHEMA_VERSION = 1;
 
 export function usePortfolioData(userId = "default") {
-  const [portfolios, setPortfolios] = useLocalStorage(`${PORTFOLIOS_KEY}.${userId}`, seedPortfolios);
-  const [transactions, setTransactions] = useLocalStorage(`${TX_KEY}.${userId}`, seedTransactions);
+  const [portfolios, setPortfolios] = useLocalStorage(`${PORTFOLIOS_KEY}.${userId}`, []);
+  const [transactions, setTransactions] = useLocalStorage(`${TX_KEY}.${userId}`, []);
   const [targets, setTargets] = useLocalStorage(`${TARGETS_KEY}.${userId}`, defaultTargets);
   const [incomeTarget, setIncomeTarget] = useLocalStorage(`${INCOME_KEY}.${userId}`, DEFAULT_INCOME_TARGET);
   const [costOverrides, setCostOverrides] = useLocalStorage(`${OVERRIDES_KEY}.${userId}`, {});
@@ -157,8 +157,8 @@ export function usePortfolioData(userId = "default") {
   );
 
   const resetToSeed = useCallback(() => {
-    setPortfolios(seedPortfolios);
-    setTransactions(seedTransactions);
+    setPortfolios([]);
+    setTransactions([]);
     setTargets(defaultTargets);
     setIncomeTarget(DEFAULT_INCOME_TARGET);
     setCostOverrides({});

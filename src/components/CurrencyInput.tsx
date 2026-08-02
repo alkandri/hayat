@@ -32,20 +32,31 @@ export function CurrencyInput({
   const [error, setError] = useState<string | null>(null);
 
   function handleChange(raw: string) {
-    const next = raw === "" ? 0 : Number(raw);
-    if (Number.isNaN(next)) return;
-    if (next < min) {
+    const next = raw === "" ? "" : Number(raw);
+    if (raw !== "" && Number.isNaN(next as number)) return;
+
+    // Clear error while typing if within bounds
+    if (next !== "" && (next as number) >= min && (next as number) <= max) {
+      setError(null);
+    }
+
+    onChange(next as any); // Let the raw number through temporarily while typing
+  }
+
+  function handleBlur() {
+    if (value === "") return;
+    const num = Number(value);
+    if (Number.isNaN(num)) return;
+
+    if (num < min) {
       setError(`لا يمكن إدخال رقم أقل من ${min.toLocaleString()}`);
       onChange(min);
-      return;
-    }
-    if (next > max) {
+    } else if (num > max) {
       setError(`الحد الأقصى المسموح هو ${max.toLocaleString()} د.ك`);
       onChange(max);
-      return;
+    } else {
+      setError(null);
     }
-    setError(null);
-    onChange(next);
   }
 
   return (
@@ -65,6 +76,7 @@ export function CurrencyInput({
         value={value}
         placeholder={placeholder}
         onChange={(e) => handleChange(e.target.value)}
+        onBlur={handleBlur}
         aria-invalid={!!error}
         className={`w-full min-w-0 truncate rounded-lg border px-3 py-2 ${error ? "border-rose-400 outline-rose-400" : "border-slate-300"} ${className}`}
       />

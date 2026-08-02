@@ -81,8 +81,16 @@ exports.handler = async (event) => {
   } catch (err) {
     console.warn(`[SEARCH ERROR] Error fetching query '${query}': ${err.message}`);
     return {
-      statusCode: 500,
-      body: JSON.stringify({ error: "Internal server error fetching search results" }),
+      statusCode: 200,
+      headers: {
+        "Content-Type": "application/json",
+        "Access-Control-Allow-Origin": "*",
+      },
+      body: JSON.stringify({
+        results: [],
+        degraded: true,
+        reason: 'search_unavailable'
+      }),
     };
   }
 };

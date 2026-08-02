@@ -176,7 +176,7 @@ export const api = {
       }
     }
     
-    const normalizedPin = (pin || '1234').trim().normalize('NFC');
+    const normalizedPin = pin ? pin.trim().normalize('NFC') : '';
     const pinHash = await hashPin(normalizedPin);
     
     // Decouple PIN from users_list
@@ -407,7 +407,7 @@ export const api = {
     const newUser = { 
       name, 
       email, 
-      pin: await hashPin(pin || '1234'),
+      pin: await hashPin(pin ? pin.trim().normalize('NFC') : ''),
       role,
       status: 'active',
       disabledModules: {},

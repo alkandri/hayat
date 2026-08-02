@@ -65,11 +65,8 @@ export function formatPct(n, decimals = 1) {
   const numStr = new Intl.NumberFormat('en-US', { numberingSystem: 'latn', style: 'decimal', maximumFractionDigits: decimals }).format(Math.abs(n));
   const sign = n < 0 ? '-' : '';
   
-  if (isAr) {
-    return `%${sign}${numStr}`;
-  } else {
-    return `${sign}${numStr}%`;
-  }
+  // Always format as LTR (number then %) to maintain consistency with hardcoded UI strings (like 40%)
+  return `\u202A${sign}${numStr}%\u202C`;
 }
 
 export function formatCurrency(n, curSymbol = '', exact = false) {

@@ -11,7 +11,12 @@ export default async function handler(req, res) {
     const finalKey = process.env.GEMINI_API_KEY;
     
     if (!finalKey) {
-      return res.status(500).json({ error: 'GEMINI_API_KEY is not configured on the server.' });
+      console.error('[api/ai] GEMINI_API_KEY missing from environment');
+      return res.status(200).json({
+        text: null,
+        unavailable: true,
+        userMessage: 'المساعد الذكي غير متاح حاليًا. حاول مرة أخرى لاحقًا أو تواصل مع الدعم.',
+      });
     }
 
     // Default to Gemini API
@@ -40,9 +45,10 @@ export default async function handler(req, res) {
     const prompt = `[SYSTEM INSTRUCTION (Do not reply to this directly, just keep it in mind): ${systemInstruction}]\n\nUser: ${text}`;
     const result = await chat.sendMessage(prompt);
     
-    res.status(200).json({ text: result.response.text() });
+    const replyText = result.response.text();
+    res.status(200).json({ text: replyText, unavailable: !replyText, userMessage: replyText ? null : 'لم يتمكن المساعد من توليد رد.' });
   } catch (error) {
-    console.error('AI API Error:', error);
-    res.status(500).json({ error: error.message ? `Backend Error: ${error.message}` : 'Internal Server Error' });
+    console.error('[api/ai] unhandled error:', error instanceof Error ? error.message : error);
+    res.status(200).json({ text: null, unavailable: true, userMessage: 'حدث خطأ غير متوقع. حاول مرة أخرى.' });
   }
 }

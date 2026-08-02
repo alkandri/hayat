@@ -118,6 +118,7 @@ export default function HayatAICopilot() {
             <input 
               type="text" 
               className="input-field" 
+              aria-label="Ask Hayat AI"
               placeholder={isEn ? "Ask me anything..." : "اسألني أي شيء..."}
               value={inputValue}
               onChange={e => setInputValue(e.target.value)}

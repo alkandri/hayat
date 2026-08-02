@@ -195,35 +195,10 @@ export default function PortfolioJournal() {
     setState(prev => ({ ...prev, currencyPref: prev.currencyPref === 'usd' ? 'local' : 'usd' }));
   };
 
-  // API fetcher
+  // API fetcher (Replaced with static mock data per H5 audit)
   const fetchMarketData = async (tickers) => {
-    try {
-      const symbols = tickers.join(',');
-      const url = `https://api.allorigins.win/raw?url=${encodeURIComponent(`https://query1.finance.yahoo.com/v7/finance/quote?symbols=${symbols}`)}`;
-      
-      const response = await fetch(url);
-      if (!response.ok) throw new Error('API fetch failed');
-      const json = await response.json();
-      
-      const data = {};
-      if (json && json.quoteResponse && json.quoteResponse.result) {
-        json.quoteResponse.result.forEach(stock => {
-          data[stock.symbol] = {
-            currentPrice: Number(stock.regularMarketPrice?.toFixed(2) || 0),
-            dailyChange: Number(stock.regularMarketChange?.toFixed(2) || 0),
-            dailyChangePct: Number(stock.regularMarketChangePercent?.toFixed(2) || 0),
-            beta: Number(stock.beta?.toFixed(2) || 1.0)
-          };
-        });
-        
-        return data;
-      } else {
-        throw new Error('Invalid API response format');
-      }
-    } catch (error) {
-      console.warn('Real-time API failed or symbols missing:', error);
-      return {};
-    }
+    console.warn("Live ticker fetching is disabled for this static demo version.");
+    return {};
   };
 
   useEffect(() => {

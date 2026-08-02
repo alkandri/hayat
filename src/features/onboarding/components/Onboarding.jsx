@@ -223,7 +223,7 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
         hasError = true;
       }
       
-      if (!pin || pin.trim().length < 4 || pin.trim().length > 5 || !/^[a-zA-Z0-9]{4,5}$/.test(pin)) {
+      if (pin && (pin.trim().length < 4 || pin.trim().length > 5 || !/^[a-zA-Z0-9]{4,5}$/.test(pin))) {
         newErrors.pin = isEn ? 'PIN/Code must be 4 or 5 characters (letters & numbers allowed).' : 'الرمز يجب أن يتكون من 4 أو 5 خانات (أرقام وحروف).';
         hasError = true;
       }
@@ -1429,7 +1429,7 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
                   id="manualEmail"
                   type={name.trim().toLowerCase() === 'user' ? "password" : "email"}
                   className="input-field"
-                  placeholder={name.trim().toLowerCase() === 'user' ? "1234" : "example@email.com"}
+                  placeholder={name.trim().toLowerCase() === 'user' ? "••••" : "example@email.com"}
                   value={email}
                   onChange={(e) => {
                     setEmail(e.target.value);

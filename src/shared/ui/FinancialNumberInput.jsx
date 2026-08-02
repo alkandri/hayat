@@ -19,6 +19,16 @@ export default function FinancialNumberInput(props) {
     if (props.onFocus) props.onFocus(e);
   };
 
+  const handleKeyDown = (e) => {
+    const minVal = rest.min !== undefined ? Number(rest.min) : 0;
+    if ((minVal >= 0 && e.key === '-') || e.key === 'e' || e.key === 'E') {
+      e.preventDefault();
+    }
+    if (props.onKeyDown) {
+      props.onKeyDown(e);
+    }
+  };
+
   const handleBlur = (e) => {
     setIsFocused(false);
     
@@ -29,17 +39,36 @@ export default function FinancialNumberInput(props) {
       setShowSaved(false);
     }, 1500);
 
-    if (onBlur) onBlur(e);
-  };
+    // Enforce bounds on blur
+    let numValue = Number(value);
+    if (!isNaN(numValue) && value !== '') {
+      const minVal = rest.min !== undefined ? Number(rest.min) : 0;
+      const maxVal = rest.max !== undefined ? Number(rest.max) : 9999999;
+      
+      let changed = false;
+      if (numValue < minVal) {
+        numValue = minVal;
+        changed = true;
+      } else if (numValue > maxVal) {
+        numValue = maxVal;
+        changed = true;
+      }
+      
+      if (changed && onChange) {
+        // Create a synthetic event
+        const syntheticEvent = {
+          ...e,
+          target: {
+            ...e.target,
+            value: numValue.toString(),
+            name: e.target.name
+          }
+        };
+        onChange(syntheticEvent);
+      }
+    }
 
-  const handleKeyDown = (e) => {
-    const minVal = rest.min !== undefined ? Number(rest.min) : 0;
-    if ((minVal >= 0 && e.key === '-') || e.key === 'e' || e.key === 'E') {
-      e.preventDefault();
-    }
-    if (props.onKeyDown) {
-      props.onKeyDown(e);
-    }
+    if (onBlur) onBlur(e);
   };
 
   // Formatting logic

@@ -227,7 +227,7 @@ function App() {
 
   const isDemoUser = ['hamad (demo)', 'حمد (تجريبي)', 'demo user', 'guest', 'ضيف', 'user'].includes(userName?.toLowerCase()) || userName?.toLowerCase().includes('demo') || userName?.includes('تجريب');
   const isStaff = currentUser && ['superadmin', 'admin', 'employee'].includes(currentUser.role);
-  const needsPinSetup = currentUser && (!currentUser.pin || (currentUser.pin === '1234' && !isStaff)) && !isDemoUser && !isStaff;
+  const needsPinSetup = false;
 
   const renderContent = () => {
     if (!userName) return <Onboarding onComplete={handleRegistration} onDemoSelect={handleStartDemo} />;

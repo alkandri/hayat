@@ -541,7 +541,7 @@ export default function MainLayout({ navMode, userName, children }) {
                   if (mainRef.current) mainRef.current.scrollTop = 0;
                 }} 
                 className="btn btn-secondary" 
-                style={{ padding: '0.5rem', borderRadius: '50%', width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer' }} 
+                style={{ padding: '0.5rem', borderRadius: '50%', width: '44px', height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer' }} 
                 title={isEn ? "Privacy Mode" : "وضع الخصوصية"}
                 aria-label={isEn ? "Toggle Privacy Mode" : "تبديل وضع الخصوصية"}
               >
@@ -554,7 +554,7 @@ export default function MainLayout({ navMode, userName, children }) {
                   if (mainRef.current) mainRef.current.scrollTop = 0;
                 }} 
                 className="btn btn-secondary" 
-                style={{ padding: '0.5rem', borderRadius: '50%', width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer' }} 
+                style={{ padding: '0.5rem', borderRadius: '50%', width: '44px', height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer' }} 
                 title={isEn ? "Settings" : "الإعدادات"}
                 aria-label={isEn ? "Settings" : "الإعدادات"}
               >
@@ -568,7 +568,7 @@ export default function MainLayout({ navMode, userName, children }) {
                     if (mainRef.current) mainRef.current.scrollTop = 0;
                   }} 
                   className="btn btn-secondary" 
-                  style={{ padding: '0.5rem', borderRadius: '50%', width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer' }} 
+                  style={{ padding: '0.5rem', borderRadius: '50%', width: '44px', height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer' }} 
                   title={isEn ? "Toggle Theme" : "تبديل المظهر"}
                   aria-label={isEn ? "Toggle Theme" : "تبديل المظهر"}
                 >

@@ -288,7 +288,7 @@ export default function MyPortfolios() {
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 basis-full md:basis-auto">
           <select value={selectedId} onChange={(e) => setSelectedId(e.target.value)} className="rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-sm">
             <option value="ALL">{t("allPortfolios")}</option>
             {portfolios.map((p) => (<option key={p.id} value={p.id}>{p.name}</option>))}
@@ -303,6 +303,9 @@ export default function MyPortfolios() {
           <select value={autoMs} onChange={(e) => setAutoMs(Number(e.target.value))} title={t("autoRefresh")} className="rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-sm">
             {AUTO_OPTIONS.map((o) => (<option key={o.ms} value={o.ms}>{t("auto")}: {o.key === "off" ? t("off") : o.key}</option>))}
           </select>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 basis-full lg:basis-auto lg:ms-auto">
           <button onClick={() => refresh(true)} className="rounded-full border border-slate-200 bg-white px-4 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50">{t("refresh")}</button>
           <button onClick={() => setShowManager(true)} className="rounded-full border border-slate-200 bg-white px-4 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50">{t("manage")}</button>
           <button onClick={() => setShowForm((s) => !s)} className="rounded-full bg-violet-500 px-5 py-1.5 text-sm font-semibold text-white shadow-soft transition hover:bg-violet-600">{showForm ? t("close") : t("add")}</button>

@@ -236,25 +236,20 @@ export default function DebtDestroyer() {
             <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '0.5rem' }}>{isEn ? 'Strategy Visualization' : 'الخطة الزمنية المتوقعة'}</div>
             
              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginTop: '1rem' }}>
-               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem' }}>
-                 <span>{isEn ? 'Total Interest Paid' : 'إجمالي الفوائد المدفوعة'}</span>
-                 <span style={{ color: 'var(--danger)', fontWeight: 'bold' }}>
-                   {totalDebt === 0 ? formatCurrency(0, currency) : payoff.interest === -1 
-                     ? (isEn ? "Not calculable - current payment doesn't cover interest" : "غير قابل للحساب - الدفعة الحالية لا تغطي الفوائد")
-                     : formatCurrency(payoff.interest, currency)}
-                 </span>
-               </div>
-               {totalDebt === 0 ? (
+               {payoff.months !== -1 && (
                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem' }}>
-                   <span>{isEn ? 'Months to Freedom' : 'أشهر حتى التحرر'}</span>
-                   <span style={{ color: 'var(--save)', fontWeight: 'bold' }}>0 {isEn ? 'Months' : 'شهر'}</span>
-                 </div>
-               ) : payoff.months !== -1 && (
-                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem' }}>
-                   <span>{isEn ? 'Months to Freedom' : 'أشهر حتى التحرر'}</span>
-                   <span style={{ color: 'var(--save)', fontWeight: 'bold' }}>{payoff.months} {isEn ? 'Months' : 'شهر'}</span>
+                   <span>{isEn ? 'Total Interest Paid' : 'إجمالي الفوائد المدفوعة'}</span>
+                   <span style={{ color: 'var(--danger)', fontWeight: 'bold' }}>
+                     {totalDebt === 0 ? formatCurrency(0, currency) : formatCurrency(payoff.interest, currency)}
+                   </span>
                  </div>
                )}
+               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem' }}>
+                 <span>{isEn ? 'Months to Freedom' : 'أشهر حتى التحرر'}</span>
+                 <span style={{ color: 'var(--save)', fontWeight: 'bold' }}>
+                    {totalDebt === 0 ? '0' : payoff.months === -1 ? (isEn ? '∞' : '∞') : payoff.months} {isEn ? 'Months' : 'شهر'}
+                 </span>
+               </div>
              </div>
             
             {sortedDebts.length > 0 && (
@@ -266,8 +261,8 @@ export default function DebtDestroyer() {
                 <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: '0.5rem', lineHeight: 1.5 }}>
                   {payoff.months === -1
                     ? (isEn 
-                        ? "This debt will not be paid off at current payment levels - increase the monthly payment" 
-                        : "هذا الدين لن يُسدد بمستويات الدفع الحالية - الرجاء زيادة الدفعة الشهرية")
+                        ? "Warning: Your current payment doesn't cover the interest! This debt will never be paid off. Please increase your monthly payment." 
+                        : "تحذير: الدفعة الحالية لا تغطي الفوائد! هذا الدين لن يُسدد أبداً. الرجاء زيادة الدفعة الشهرية.")
                     : (isEn 
                         ? `Pay the minimum on everything else. Attack "${sortedDebts[0].name}" with ${formatCurrency(sortedDebts[0].minPayment + Number(extraPayment), currency)}/mo until it's gone!` 
                         : `ادفع الحد الأدنى للبقية. سدد "${sortedDebts[0].name}" بقيمة ${formatCurrency(sortedDebts[0].minPayment + Number(extraPayment), currency)} شهرياً حتى يختفي تماماً!`)}

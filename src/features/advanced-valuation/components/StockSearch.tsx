@@ -1,14 +1,17 @@
 // @ts-nocheck
-'use client';
+"use client";
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { useStockStore, useT } from '@/features/advanced-valuation/store/useStockStore';
-import { searchStocks, type Stock } from '../lib/stocks';
-import { fetchQuote } from '../../portfolios/services/quoteService';
-import { useDebouncedValue } from '../hooks/useDebouncedValue';
-import { GlassPanel } from './ui/GlassPanel';
-import { FinValue } from './ui/FinValue';
-import { formatCurrency } from '../lib/formatter';
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import {
+  useStockStore,
+  useT,
+} from "@/features/advanced-valuation/store/useStockStore";
+import { searchStocks, type Stock } from "../lib/stocks";
+import { fetchQuote } from "../../portfolios/services/quoteService";
+import { useDebouncedValue } from "../hooks/useDebouncedValue";
+import { GlassPanel } from "./ui/GlassPanel";
+import { FinValue } from "./ui/FinValue";
+import { formatCurrency } from "../lib/formatter";
 
 interface ApiSearchResult {
   ticker: string;
@@ -18,10 +21,10 @@ interface ApiSearchResult {
 /** Guess currency from ticker suffix for API-found stocks */
 function guessCurrency(ticker: string): string {
   const t = ticker.toUpperCase();
-  if (t.endsWith('.SR')) return 'SAR';
-  if (t.endsWith('.KW')) return 'KWD';
-  if (t.endsWith('.AE')) return 'AED';
-  return 'USD';
+  if (t.endsWith(".SR")) return "SAR";
+  if (t.endsWith(".KW")) return "KWD";
+  if (t.endsWith(".AE")) return "AED";
+  return "USD";
 }
 
 /**
@@ -38,18 +41,21 @@ export const StockSearch: React.FC = () => {
   const setSelectedStock = useStockStore((s: any) => s.setSelectedStock);
   const updateSelectedStock = useStockStore((s: any) => s.updateSelectedStock);
   const fetchingFinancials = useStockStore((s: any) => s.fetchingFinancials);
-  const setFetchingFinancials = useStockStore((s: any) => s.setFetchingFinancials);
+  const setFetchingFinancials = useStockStore(
+    (s: any) => s.setFetchingFinancials,
+  );
 
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [apiResults, setApiResults] = useState<ApiSearchResult[]>([]);
   const [searchLoading, setSearchLoading] = useState(false);
+  const [apiError, setApiError] = useState<string | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
   // 1) Local results — instant, no delay
   const localResults = useMemo(
     () => (query.trim().length >= 1 ? searchStocks(query) : []),
-    [query]
+    [query],
   );
 
   // 2) API results — 400ms debounce
@@ -59,13 +65,26 @@ export const StockSearch: React.FC = () => {
     if (q.length < 1) {
       setApiResults([]);
       setSearchLoading(false);
+      setApiError(null);
       return;
     }
     const controller = new AbortController();
     setSearchLoading(true);
-    fetch(`/api/search?q=${encodeURIComponent(q)}`, { signal: controller.signal })
+    setApiError(null);
+    fetch(`/api/search?q=${encodeURIComponent(q)}`, {
+      signal: controller.signal,
+    })
       .then((res) => (res.ok ? res.json() : { results: [] }))
-      .then((data) => setApiResults(Array.isArray(data?.results) ? data.results : []))
+      .then((data) => {
+        if (data.degraded) {
+          setApiError(
+            lang === "ar"
+              ? "تعذّر البحث عن الرمز حاليًا. حاول مرة أخرى أو أدخل الرمز يدويًا."
+              : "Search is currently unavailable. Please try again or enter the symbol manually.",
+          );
+        }
+        setApiResults(Array.isArray(data?.results) ? data.results : []);
+      })
       .catch(() => setApiResults([]))
       .finally(() => setSearchLoading(false));
     return () => controller.abort();
@@ -74,7 +93,9 @@ export const StockSearch: React.FC = () => {
   // 3) Merge: local first, then API, dedupe by UPPERCASE ticker
   const merged = useMemo(() => {
     const seen = new Set(localResults.map((s: any) => s.ticker.toUpperCase()));
-    const extra = apiResults.filter((r) => r?.ticker && !seen.has(r.ticker.toUpperCase()));
+    const extra = apiResults.filter(
+      (r) => r?.ticker && !seen.has(r.ticker.toUpperCase()),
+    );
     return { local: localResults, api: extra };
   }, [localResults, apiResults]);
 
@@ -83,12 +104,15 @@ export const StockSearch: React.FC = () => {
   // Close dropdown on outside click
   useEffect(() => {
     const onDocMouseDown = (e: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(e.target as Node)
+      ) {
         setOpen(false);
       }
     };
-    document.addEventListener('mousedown', onDocMouseDown);
-    return () => document.removeEventListener('mousedown', onDocMouseDown);
+    document.addEventListener("mousedown", onDocMouseDown);
+    return () => document.removeEventListener("mousedown", onDocMouseDown);
   }, []);
 
   // Fetch REAL price/EPS for the selected ticker; keep fallback data on failure
@@ -96,15 +120,26 @@ export const StockSearch: React.FC = () => {
     setFetchingFinancials(true);
     try {
       const { quote, error } = await fetchQuote(ticker);
-      if (error || !quote) throw new Error('financials fetch failed');
+      if (error || !quote) throw new Error("financials fetch failed");
       // Ignore stale responses if the user switched stocks meanwhile
       if (useStockStore.getState().selectedStock?.ticker !== ticker) return;
       updateSelectedStock({
-        ...(typeof quote.regularMarketPrice === 'number' ? { price: quote.regularMarketPrice } : {}),
-        ...(typeof quote.epsTrailingTwelveMonths === 'number' && quote.epsTrailingTwelveMonths > 0 ? { eps: quote.epsTrailingTwelveMonths } : {}),
-        ...(typeof quote.currency === 'string' && quote.currency ? { currency: quote.currency } : {}),
-        ...(typeof quote.shortName === 'string' && quote.shortName ? { name: quote.shortName } : {}),
-        ...(typeof quote.exchange === 'string' && quote.exchange ? { exchange: quote.exchange } : {}),
+        ...(typeof quote.regularMarketPrice === "number"
+          ? { price: quote.regularMarketPrice }
+          : {}),
+        ...(typeof quote.epsTrailingTwelveMonths === "number" &&
+        quote.epsTrailingTwelveMonths > 0
+          ? { eps: quote.epsTrailingTwelveMonths }
+          : {}),
+        ...(typeof quote.currency === "string" && quote.currency
+          ? { currency: quote.currency }
+          : {}),
+        ...(typeof quote.shortName === "string" && quote.shortName
+          ? { name: quote.shortName }
+          : {}),
+        ...(typeof quote.exchange === "string" && quote.exchange
+          ? { exchange: quote.exchange }
+          : {}),
       });
     } catch {
       // API down → local/fallback data stays in place
@@ -118,7 +153,7 @@ export const StockSearch: React.FC = () => {
   // Select local stock: full data immediately, then refresh with real data
   const selectLocal = (stock: Stock) => {
     setSelectedStock(stock);
-    setQuery('');
+    setQuery("");
     setOpen(false);
     void fetchFinancials(stock.ticker);
   };
@@ -131,25 +166,25 @@ export const StockSearch: React.FC = () => {
       nameAr: result.name,
       price: 0,
       eps: 0,
-      sector: 'Consumer', // unknown sector → Consumer defaults (safe fallback)
+      sector: "Consumer", // unknown sector → Consumer defaults (safe fallback)
       currency: guessCurrency(result.ticker),
-      exchange: '',
+      exchange: "",
     };
     setSelectedStock(placeholder);
-    setQuery('');
+    setQuery("");
     setOpen(false);
     void fetchFinancials(result.ticker);
   };
 
   const itemStyle: React.CSSProperties = {
-    background: 'transparent',
-    border: 'none',
-    borderRadius: 'var(--md-sys-shape-corner-medium)',
-    cursor: 'pointer',
-    transition: 'var(--transition-smooth)',
-    color: 'var(--text-primary)',
-    fontFamily: 'inherit',
-    fontSize: '0.95rem',
+    background: "transparent",
+    border: "none",
+    borderRadius: "var(--md-sys-shape-corner-medium)",
+    cursor: "pointer",
+    transition: "var(--transition-smooth)",
+    color: "var(--text-primary)",
+    fontFamily: "inherit",
+    fontSize: "0.95rem",
   };
 
   return (
@@ -164,16 +199,25 @@ export const StockSearch: React.FC = () => {
         <span
           aria-hidden
           className="absolute top-1/2 -translate-y-1/2 start-4"
-          style={{ color: 'var(--text-muted)', pointerEvents: 'none' }}
+          style={{ color: "var(--text-muted)", pointerEvents: "none" }}
         >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
             <circle cx="11" cy="11" r="8" />
             <path d="m21 21-4.3-4.3" />
           </svg>
         </span>
         <input
           className="input-field ps-12"
-          placeholder={t('searchPlaceholder')}
+          placeholder={t("searchPlaceholder")}
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);
@@ -182,7 +226,7 @@ export const StockSearch: React.FC = () => {
           onFocus={() => setOpen(true)}
           role="combobox"
           aria-expanded={showDropdown}
-          aria-label={t('searchPlaceholder')}
+          aria-label={t("searchPlaceholder")}
         />
       </div>
 
@@ -193,9 +237,24 @@ export const StockSearch: React.FC = () => {
           style={{ zIndex: 200 }}
           role="listbox"
         >
-          {merged.local.length === 0 && merged.api.length === 0 && !searchLoading && (
-            <div className="p-3" style={{ color: 'var(--text-muted)' }}>
-              {t('symbolNotAvailable', 'This symbol is not currently available')}
+          {merged.local.length === 0 &&
+            merged.api.length === 0 &&
+            !searchLoading &&
+            !apiError && (
+              <div className="p-3" style={{ color: "var(--text-muted)" }}>
+                {t(
+                  "symbolNotAvailable",
+                  "This symbol is not currently available",
+                )}
+              </div>
+            )}
+
+          {apiError && !searchLoading && (
+            <div
+              className="p-3 text-sm"
+              style={{ color: "var(--error, #e57373)" }}
+            >
+              {apiError}
             </div>
           )}
 
@@ -212,16 +271,24 @@ export const StockSearch: React.FC = () => {
               }}
               className="w-full text-start p-3 flex items-center justify-between gap-3"
               style={itemStyle}
-              onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--bg-hover)')}
-              onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
+              onMouseEnter={(e) =>
+                (e.currentTarget.style.background = "var(--bg-hover)")
+              }
+              onMouseLeave={(e) =>
+                (e.currentTarget.style.background = "transparent")
+              }
             >
               <span className="flex items-center gap-3">
-                <span className="fin font-bold" dir="ltr" style={{ color: 'var(--accent-make)' }}>
+                <span
+                  className="fin font-bold"
+                  dir="ltr"
+                  style={{ color: "var(--accent-make)" }}
+                >
                   {stock.ticker}
                 </span>
-                <span>{lang === 'ar' ? stock.nameAr : stock.name}</span>
+                <span>{lang === "ar" ? stock.nameAr : stock.name}</span>
               </span>
-              <span style={{ color: 'var(--text-muted)', fontSize: '0.8rem' }}>
+              <span style={{ color: "var(--text-muted)", fontSize: "0.8rem" }}>
                 {stock.sector}
               </span>
             </button>
@@ -240,16 +307,26 @@ export const StockSearch: React.FC = () => {
               }}
               className="w-full text-start p-3 flex items-center justify-between gap-3"
               style={itemStyle}
-              onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--bg-hover)')}
-              onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
+              onMouseEnter={(e) =>
+                (e.currentTarget.style.background = "var(--bg-hover)")
+              }
+              onMouseLeave={(e) =>
+                (e.currentTarget.style.background = "transparent")
+              }
             >
               <span className="flex items-center gap-3">
-                <span className="fin font-bold" dir="ltr" style={{ color: 'var(--accent-make)' }}>
+                <span
+                  className="fin font-bold"
+                  dir="ltr"
+                  style={{ color: "var(--accent-make)" }}
+                >
                   {result.ticker}
                 </span>
                 <span>{result.name}</span>
               </span>
-              <span style={{ color: 'var(--text-muted)', fontSize: '0.8rem' }}>API</span>
+              <span style={{ color: "var(--text-muted)", fontSize: "0.8rem" }}>
+                API
+              </span>
             </button>
           ))}
 
@@ -257,10 +334,10 @@ export const StockSearch: React.FC = () => {
           {searchLoading && (
             <div
               className="flex items-center gap-2 p-3"
-              style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}
+              style={{ color: "var(--text-muted)", fontSize: "0.85rem" }}
             >
               <span className="inline-spinner" aria-hidden />
-              {t('searching')}
+              {t("searching")}
             </div>
           )}
         </GlassPanel>
@@ -269,14 +346,17 @@ export const StockSearch: React.FC = () => {
       {/* Selected stock info */}
       {selectedStock && (
         <div className="flex items-center gap-3 mt-3 flex-wrap">
-          <span className="font-bold" style={{ color: 'var(--accent-make)' }}>
-            {lang === 'ar' ? selectedStock.nameAr : selectedStock.name}
+          <span className="font-bold" style={{ color: "var(--accent-make)" }}>
+            {lang === "ar" ? selectedStock.nameAr : selectedStock.name}
           </span>
           <FinValue value={selectedStock.ticker} className="font-bold" />
-          <span style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
-            {selectedStock.sector} ·{' '}
+          <span style={{ color: "var(--text-secondary)", fontSize: "0.9rem" }}>
+            {selectedStock.sector} ·{" "}
             <FinValue
-              value={formatCurrency(selectedStock.price, selectedStock.currency)}
+              value={formatCurrency(
+                selectedStock.price,
+                selectedStock.currency,
+              )}
               privacy
             />
           </span>
@@ -286,30 +366,34 @@ export const StockSearch: React.FC = () => {
             target="_blank"
             rel="noopener noreferrer"
             style={{
-              color: 'var(--accent-make)',
-              fontSize: '0.85rem',
-              textDecoration: 'underline',
+              color: "var(--accent-make)",
+              fontSize: "0.85rem",
+              textDecoration: "underline",
               fontWeight: 600,
             }}
           >
-            {t('earnings')} ↗
+            {t("earnings")} ↗
           </a>
           {fetchingFinancials && (
             <span
               className="flex items-center gap-2"
-              style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}
+              style={{ color: "var(--text-muted)", fontSize: "0.85rem" }}
             >
               <span className="inline-spinner" aria-hidden />
-              {t('loadingMarketData')}
+              {t("loadingMarketData")}
             </span>
           )}
           <button
             type="button"
             onClick={() => setSelectedStock(null)}
             className="btn btn-secondary"
-            style={{ padding: '0.25rem 0.9rem', fontSize: '0.8rem', width: 'auto' }}
+            style={{
+              padding: "0.25rem 0.9rem",
+              fontSize: "0.8rem",
+              width: "auto",
+            }}
           >
-            {t('clear')}
+            {t("clear")}
           </button>
         </div>
       )}

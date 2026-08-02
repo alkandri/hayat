@@ -438,7 +438,7 @@ input[type="number"] {
   display: none !important;
 }
 
-@media (max-width: 860px) {
+@media (max-width: 767px) {
   .desktop-sidebar {
     display: none !important;
   }
@@ -895,7 +895,7 @@ input[type="number"] {
   
   --text-primary: #ffffff;
   --text-secondary: rgba(255, 255, 255, 0.7);
-  --text-muted: rgba(255, 255, 255, 0.4);
+  --text-muted: rgba(255, 255, 255, 0.6);
   
   --accent-green: #38b2ac;
   --accent-primary: #38b2ac;
@@ -1124,7 +1124,7 @@ input[type=text], input[type=number], input[type=password], input[type=email], s
 /* Accessibility Global Rules */
 :focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; border-radius: 4px; }
 :focus:not(:focus-visible) { outline: none; }
-button, a[role="button"], [role="tab"], .icon-btn { min-block-size: 44px; min-inline-size: 44px; display: inline-flex; align-items: center; justify-content: center; }
+.btn, a[role="button"], [role="tab"], .icon-btn { min-block-size: 44px; min-inline-size: 44px; display: inline-flex; align-items: center; justify-content: center; }
 .skip-link { position: absolute; inset-inline-start: -9999px; }
 .skip-link:focus { inset-inline-start: 1rem; top: 1rem; z-index: 1000; background: var(--bg-primary); padding: .5rem 1rem; border: 2px solid var(--focus-ring); border-radius: 4px; }
 
@@ -1138,10 +1138,10 @@ button, a[role="button"], [role="tab"], .icon-btn { min-block-size: 44px; min-in
 /* Breakpoints & Layout */
 :root { --bp-sm: 375px; --bp-md: 768px; --bp-lg: 1024px; --bp-xl: 1280px; --bp-2xl: 1536px; }
 .app-shell { display: grid; grid-template-columns: 1fr; gap: 0; }
-@media (min-width: 1024px) { .app-shell:not(.floating) { grid-template-columns: auto 1fr; gap: 2rem; } }
+@media (min-width: 768px) { .app-shell:not(.floating) { grid-template-columns: auto 1fr; gap: 2rem; } }
 .sidebar { position: fixed; inset-inline-start: 0; top: 0; bottom: 0; transform: translateX(100%); z-index: 50; }
 [dir='ltr'] .sidebar { transform: translateX(-100%); }
-@media (min-width: 1024px) { .sidebar { position: static; transform: none; z-index: 1; } }
+@media (min-width: 768px) { .sidebar { position: static; transform: none; z-index: 1; } }
 
 /* Fluid Typography & Spacing */
 :root {

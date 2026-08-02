@@ -157,7 +157,7 @@ export default function TopHeader() {
               </div>
             </button>
             {isDemoUser && (
-              <button onClick={() => setShowConfirm(true)} className="btn btn-primary" style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem', background: 'var(--accent-gold)', borderColor: 'var(--accent-gold)', color: 'var(--text-on-gold)', display: 'flex', alignItems: 'center', gap: '0.35rem', cursor: 'pointer', minHeight: '44px', minWidth: '44px', justifyContent: 'center' }}>
+              <button aria-label={isEn ? "Start My Journey" : "بدء رحلتي الحقيقية"} onClick={() => setShowConfirm(true)} className="btn btn-primary" style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem', background: 'var(--accent-gold)', borderColor: 'var(--accent-gold)', color: 'var(--text-on-gold)', display: 'flex', alignItems: 'center', gap: '0.35rem', cursor: 'pointer', minHeight: '44px', minWidth: '44px', justifyContent: 'center' }}>
                  <Rocket size={14} /> {isEn ? 'Start My Journey' : 'بدء رحلتي الحقيقية'}
               </button>
             )}
