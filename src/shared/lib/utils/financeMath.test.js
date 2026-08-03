@@ -118,8 +118,8 @@ describe('Formatting and Presentation Functions', () => {
 
   describe('formatPct (Percentage formatter)', () => {
     it('should append % and prepend Left-to-Right Mark', () => {
-      expect(formatPct(15.5)).toBe('15.5%');
-      expect(formatPct(0)).toBe('0%');
+      expect(formatPct(15.5)).toBe('\u202a15.5%\u202c');
+      expect(formatPct(0)).toBe('\u202a0%\u202c');
     });
 
     it('should return fallback dash for non-finite values', () => {
