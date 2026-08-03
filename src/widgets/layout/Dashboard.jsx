@@ -208,7 +208,7 @@ export default function Dashboard() {
     
     // Check if snapshot for this month already exists
     const existingIndex = history.findIndex(h => h.date === currentMonth);
-    const newSnapshot = { id: Date.now().toString(), date: currentMonth, netWorth: netWorth, savings: liquid };
+    const newSnapshot = { id: crypto.randomUUID(), date: currentMonth, netWorth: netWorth, savings: liquid };
     
     let newHistory;
     if (existingIndex >= 0) {

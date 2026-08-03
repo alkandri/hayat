@@ -63,6 +63,7 @@ export default function AdvisorMarketplace() {
           {advisors.map(advisor => (
             <div key={advisor.id} className="glass-panel hover-effect" style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column' }}>
               <div style={{ display: 'flex', gap: '1rem', marginBottom: '1.5rem', alignItems: 'center', flexDirection: isEn ? 'row' : 'row-reverse' }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={advisor.image} alt={advisor.name} style={{ width: '80px', height: '80px', borderRadius: '50%', objectFit: 'cover', border: '2px solid var(--accent-gold)' }} />
                 <div style={{ flex: 1, textAlign: isEn ? 'left' : 'right' }}>
                   <h3 style={{ fontSize: '1.2rem', color: 'var(--text-primary)', marginBottom: '0.2rem' }}>{advisor.name}</h3>

@@ -1,5 +1,10 @@
 import eslintConfigNext from "eslint-config-next";
 
-export default [
-  ...eslintConfigNext
+const config = [
+  ...eslintConfigNext,
+  {
+    ignores: ["coverage/**", "public/**"]
+  }
 ];
+
+export default config;

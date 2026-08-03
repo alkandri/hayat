@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
@@ -79,7 +79,7 @@ export default function SelfAssessment() {
   }, [financialData]);
 
   // Helper helper to save session to local storage
-  const saveSessionToStorage = (index, answersMap, elapsedSecs, submittedFlag, attempts) => {
+  const saveSessionToStorage = useCallback((index, answersMap, elapsedSecs, submittedFlag, attempts) => {
     localStorage.setItem(`hayat_${currentUser?.name || 'default'}_self_assessment_session`, JSON.stringify({
       currentQuestionIndex: index,
       answers: answersMap,
@@ -87,7 +87,7 @@ export default function SelfAssessment() {
       isCurrentSubmitted: submittedFlag,
       attemptsCount: attempts
     }));
-  };
+  }, [currentUser?.name]);
 
   // Initialize view if already completed or session cached
   useEffect(() => {
@@ -116,7 +116,7 @@ export default function SelfAssessment() {
       setView('intro');
       setAttemptsCount(1);
     }
-  }, [savedAssessment]);
+  }, [savedAssessment, currentUser?.name]);
 
   // Keep a mutable ref for timer tick updates to avoid restarting the interval on state changes
   const stateRef = useRef();
@@ -142,7 +142,7 @@ export default function SelfAssessment() {
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [view, isPaused, showConfirmEnd]);
+  }, [view, isPaused, showConfirmEnd, saveSessionToStorage]);
 
   // Format time in MM:SS
   const formatTime = (seconds) => {

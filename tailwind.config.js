@@ -1,5 +1,5 @@
 /** @type {import('tailwindcss').Config} */
-export default {
+const config = {
   content: [
     "./src/components/BBTerminal/**/*.{js,ts,jsx,tsx}",
     "./src/features/portfolios/**/*.{js,ts,jsx,tsx}",
@@ -58,4 +58,6 @@ export default {
     preflight: false,
   },
   plugins: [],
-}
+};
+
+export default config;

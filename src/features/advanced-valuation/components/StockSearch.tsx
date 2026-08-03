@@ -88,7 +88,7 @@ export const StockSearch: React.FC = () => {
       .catch(() => setApiResults([]))
       .finally(() => setSearchLoading(false));
     return () => controller.abort();
-  }, [debouncedQuery]);
+  }, [debouncedQuery, lang]);
 
   // 3) Merge: local first, then API, dedupe by UPPERCASE ticker
   const merged = useMemo(() => {
@@ -226,6 +226,7 @@ export const StockSearch: React.FC = () => {
           onFocus={() => setOpen(true)}
           role="combobox"
           aria-expanded={showDropdown}
+          aria-controls="stock-search-list"
           aria-label={t("searchPlaceholder")}
         />
       </div>
@@ -233,6 +234,7 @@ export const StockSearch: React.FC = () => {
       {/* Dropdown */}
       {showDropdown && (
         <GlassPanel
+          id="stock-search-list"
           className="absolute mt-2 w-full max-h-80 overflow-y-auto p-2 start-0"
           style={{ zIndex: 200 }}
           role="listbox"
