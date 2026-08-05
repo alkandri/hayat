@@ -172,7 +172,7 @@ export default function TopAIGuide() {
       });
 
       const data = await res.json();
-      responseText = data.text ?? data.userMessage;
+      responseText = data.text || data.userMessage || (isEn ? "I'm sorry, I couldn't generate a response." : "عذراً، لم أتمكن من توليد رد.");
 
       setMessages(prev => [...prev, {
         role: 'ai',

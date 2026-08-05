@@ -1,5 +1,5 @@
 
-export const selectMetrics = (financialData, hhMult = 1) => {
+export const selectMetrics = (financialData, hhMult = 1, storeState = null) => {
   const dInc = financialData?.incomeStatement?.income || {};
   const dExp = financialData?.incomeStatement?.expenses || {};
   const cSum = (sec) => (financialData?.incomeStatement?.custom?.[sec] || []).reduce((s, i) => s + (Number(i.value) || 0), 0) * hhMult;
@@ -26,7 +26,7 @@ export const selectMetrics = (financialData, hhMult = 1) => {
   const mortgagePmt = Number(dExp.mortgage) || 0;
   const houseExp = ((dExp.rent||0) + mortgagePmt + (dExp.utilities||0) + (dExp.cable||0) + (dExp.homeIns||0) + (dExp.propTax||0) + (dExp.homeMaint||0) + (dExp.furniture||0)) * hhMult + cSum('expHousing');
 
-  const ddDebts = financialData?.debtDestroyer?.debts || [];
+  const ddDebts = storeState?.debts ? storeState.debts : (financialData?.debtDestroyer?.debts || []);
   const ddMinPayments = ddDebts.reduce((sum, d) => sum + (Number(d.minPayment) || 0), 0) * hhMult;
   const explicitDebtExp = ((Number(dExp.carPmt) || 0) + (Number(dExp.otherLoans) || 0) + (Number(dExp.studentLoans) || 0) + (Number(dExp.ccInterest) || 0) + (Number(dExp.otherDebt) || 0)) * hhMult;
   const debtExp = Math.max(explicitDebtExp, ddMinPayments);
@@ -41,7 +41,7 @@ export const selectMetrics = (financialData, hhMult = 1) => {
   const foreignSumA = foreignAssets.reduce((s, fa) => s + ((Number(fa.amount)||0) * (Number(fa.fxRate)||1)), 0);
   const ddDebtsSum = ddDebts.reduce((s, d) => s + (Number(d.balance)||0), 0);
 
-  const storePortfolio = financialData?.portfolioJournal?.holdings || [];
+  const storePortfolio = storeState?.portfolio ? storeState.portfolio : (financialData?.portfolioJournal?.holdings || []);
   const portfolioSum = storePortfolio.reduce((s, h) => { const price = (h.currentPrice && h.currentPrice > 0) ? h.currentPrice : h.avgPrice; return s + ((Number(h.quantity) || 0) * (Number(price) || 0)); }, 0);
 
   const liveAssets = Object.values(assets).reduce((s, v) => s + (Number(v)||0), 0) + customSumA + foreignSumA + portfolioSum;

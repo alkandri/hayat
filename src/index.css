@@ -752,6 +752,18 @@ input[type="number"] {
 
 @media screen { .print-only { display: none !important; } }
 
+/* Global Accessibility - Touch Targets */
+button, 
+input[type="button"], 
+input[type="submit"], 
+input[type="reset"], 
+.touch-target,
+[role="button"],
+a.button-like {
+  min-height: 44px;
+  min-width: 44px;
+}
+
 /* Contact & Support Center Premium Styles */
 .interactive-card {
   transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s ease, border-color 0.3s ease;

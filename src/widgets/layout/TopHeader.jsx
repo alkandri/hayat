@@ -136,16 +136,16 @@ export default function TopHeader() {
         flexWrap: 'wrap',
         gap: '1rem'
       }}>
-        <h2 style={{ fontSize: '1.15rem', color: 'var(--accent-green)', margin: 0, padding: 0, display: 'flex', alignItems: 'center', flexShrink: 0 }}>
+        <h2 style={{ fontSize: '1.15rem', color: 'var(--accent-green)', margin: 0, padding: 0, display: 'flex', alignItems: 'center' }}>
           {getSmartGreeting()}
         </h2>
         
-        <div style={{ flex: 1, display: 'flex', justifyContent: 'center' }}>
+        <div style={{ flex: '1 1 300px', display: 'flex', justifyContent: 'center' }}>
           <TopAIGuide />
         </div>
 
         {!hideTools && (
-          <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', flexShrink: 0, justifyContent: 'flex-end' }}>
+          <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', flex: '1 1 auto' }}>
             <button onClick={() => router.push('/help-center')} className="btn btn-secondary" style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '0.35rem', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer', minHeight: '44px', minWidth: '44px', justifyContent: 'center' }} title={isEn ? "Help & Glossary" : "المساعدة والمصطلحات"} aria-label={isEn ? "Help & Glossary" : "المساعدة والمصطلحات"}>
               <div style={{ pointerEvents: 'none', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
                 <BookOpen size={14} /> <span className="hide-on-mobile">{isEn ? 'Help' : 'المساعدة'}</span>

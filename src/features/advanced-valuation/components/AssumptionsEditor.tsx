@@ -11,7 +11,7 @@ import {
   SCENARIO_KEYS,
   type ScenarioKey,
 } from "../lib/calculator";
-import { CurrencyInput } from "@/components/CurrencyInput";
+import FinancialNumberInput from "@/shared/ui/FinancialNumberInput";
 import { GlassPanel } from "./ui/GlassPanel";
 
 type Field =
@@ -95,7 +95,8 @@ export const AssumptionsEditor: React.FC = () => {
                 }
                 style={{
                   background: "var(--bg-hover)",
-                  color: "var(--text-secondary)",
+                  color: "var(--text-primary)",
+                  fontWeight: "500",
                   padding: "0.75rem 1rem",
                   fontSize: "0.9rem",
                 }}
@@ -108,7 +109,7 @@ export const AssumptionsEditor: React.FC = () => {
                   style={{ background: "var(--bg-panel)", padding: "0.5rem" }}
                 >
                   <div className="relative">
-                    <CurrencyInput
+                    <FinancialNumberInput
                       name={`${row.field}_${scenario}`}
                       className="input-field input-field-sm fin text-center"
                       dir="ltr"
@@ -130,8 +131,12 @@ export const AssumptionsEditor: React.FC = () => {
                             : 100
                       }
                       step={row.field === "exitMultiple" ? 1 : 0.5}
-                      onChange={(val) =>
-                        setAssumption(scenario, row.field, val)
+                      onChange={(e: any) =>
+                        setAssumption(
+                          scenario,
+                          row.field,
+                          Number(e.target.value),
+                        )
                       }
                       // aria-label is not directly supported by CurrencyInput right now, but since we have row.suffix it's mostly self-explanatory visually.
                     />

@@ -6,6 +6,7 @@ import { useFinanceData } from '@/shared/lib/context/FinanceContext';
 import { selectMetrics } from '@/shared/lib/context/selectors';
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
 import { useToast } from '@/shared/lib/context/ToastContext';
+import { useFinanceStore } from '@/shared/store/financeStore';
 import { useAuth } from '@/shared/lib/context/AuthContext';
 import { formatCurrency, formatPct, formatNum, getSavingsRate } from '@/shared/lib/utils/financeMath';
 import AnimatedCounter from '@/shared/ui/AnimatedCounter';
@@ -80,7 +81,9 @@ export default function Dashboard() {
   const fxRate = settings.fxRate || 1;
   
   const hhMult = isHousehold ? 2 : 1;
-  const metrics = selectMetrics(financialData, hhMult);
+  const storeDebts = useFinanceStore(s => s.debts);
+  const storePortfolio = useFinanceStore(s => s.portfolio);
+  const metrics = selectMetrics(financialData, hhMult, { debts: storeDebts, portfolio: storePortfolio });
   const { 
     mIncome, mExpenses, mSavings, savRate, rawIncome, taxSum, baseExpenses, customExpSum, houseExp, debtExp, foodExp, 
     houseRatio, debtRatio, totalAssets, totalLiab, netWorth, solvency, dte, liquid, efMonths, monthlyInvested, investRate, 
@@ -610,16 +613,16 @@ export default function Dashboard() {
           <div data-tour="step-networth" className="glass-panel" style={{ padding: '2rem', display: 'flex', flexDirection: 'column', position: 'relative', overflow: 'visible', height: 'auto', minHeight: '100%' }}>
             <div style={{ position: 'absolute', top: 0, right: 0, width: '250px', height: '250px', background: 'radial-gradient(circle at top right, rgba(183,148,244,0.1), transparent 70%)', pointerEvents: 'none' }}></div>
             
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.5rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.5rem', flexWrap: 'wrap', gap: '0.5rem' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                 <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-muted)', fontWeight: 'bold' }}>{isEn ? 'Your Net Worth — (Assets Minus Liabilities)' : 'صافي الأصول = الأصول - الالتزامات'}</div>
                 <div title={isEn ? "Verified match (NW = Assets - Liab)" : "تم التحقق (الأصول - الالتزامات)"} style={{ color: 'var(--accent-protect)', display: 'flex' }}><CheckCircle2 size={14} /></div>
               </div>
               <div className="no-print" style={{ display: 'flex', gap: '0.5rem' }}>
-                <button onClick={saveSnapshot} style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', background: 'rgba(52,211,153,0.1)', border: '1px solid var(--save)', color: 'var(--save)', borderRadius: '6px', padding: '4px 8px', fontSize: '0.7rem', cursor: 'pointer', transition: '0.2s' }}>
+                <button aria-label={isEn ? 'Save Snapshot' : 'حفظ اللقطة'} onClick={saveSnapshot} style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', background: 'rgba(52,211,153,0.1)', border: '1px solid var(--save)', color: 'var(--save)', borderRadius: '6px', padding: '4px 8px', fontSize: '0.7rem', cursor: 'pointer', transition: '0.2s' }}>
                   <Printer size={12} /> {isEn ? 'Save Snapshot' : 'حفظ اللقطة'}
                 </button>
-                <button onClick={() => setShowUSD(!showUSD)} style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border)', color: 'var(--text-muted)', borderRadius: '6px', padding: '4px 8px', fontSize: '0.7rem', cursor: 'pointer', transition: '0.2s' }}>
+                <button aria-label={isEn ? 'Toggle Currency' : 'تبديل العملة'} onClick={() => setShowUSD(!showUSD)} style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border)', color: 'var(--text-muted)', borderRadius: '6px', padding: '4px 8px', fontSize: '0.7rem', cursor: 'pointer', transition: '0.2s' }}>
                   {showUSD ? currency : 'USD'} <RefreshCcw size={12} />
                 </button>
               </div>

@@ -267,11 +267,19 @@ export default function OnboardingTour({ active, onClose }) {
               </button>
             )}
             <button 
-              onClick={currentStep === steps.length - 1 ? onClose : handleNext} 
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                if (currentStep === steps.length - 1) {
+                  onClose();
+                } else {
+                  handleNext();
+                }
+              }} 
               className="btn btn-primary" 
               style={{ padding: '0.4rem 1rem', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '4px', background: 'var(--accent-gold)', color: 'var(--text-on-gold)', border: 'none', fontWeight: 'bold', cursor: 'pointer' }}
             >
-              {currentStep === steps.length - 1 ? (isEn ? "Finish" : "إنهاء") : (isEn ? "Next" : "التالي")}
+              {currentStep === steps.length - 1 ? (isEn ? "Finish" : "تم") : (isEn ? "Next" : "التالي")}
               {currentStep < steps.length - 1 && (isEn ? <ArrowRight size={14} /> : <ArrowLeft size={14} />)}
             </button>
           </div>

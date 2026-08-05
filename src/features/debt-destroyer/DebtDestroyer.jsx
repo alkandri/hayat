@@ -236,14 +236,14 @@ export default function DebtDestroyer() {
             <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '0.5rem' }}>{isEn ? 'Strategy Visualization' : 'الخطة الزمنية المتوقعة'}</div>
             
              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginTop: '1rem' }}>
-               {payoff.months !== -1 && (
-                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem' }}>
-                   <span>{isEn ? 'Total Interest Paid' : 'إجمالي الفوائد المدفوعة'}</span>
-                   <span style={{ color: 'var(--danger)', fontWeight: 'bold' }}>
-                     {totalDebt === 0 ? formatCurrency(0, currency) : formatCurrency(payoff.interest, currency)}
-                   </span>
-                 </div>
-               )}
+               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem' }}>
+                 <span>{isEn ? 'Total Interest Paid' : 'إجمالي الفوائد المدفوعة'}</span>
+                 <span style={{ color: 'var(--danger)', fontWeight: 'bold' }}>
+                   {payoff.months === -1 
+                     ? (isEn ? 'Uncalculable — current payment does not cover interest' : 'غير قابل للحساب — الدفعة الحالية لا تغطي الفائدة')
+                     : (totalDebt === 0 ? formatCurrency(0, currency) : formatCurrency(payoff.interest, currency))}
+                 </span>
+               </div>
                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem' }}>
                  <span>{isEn ? 'Months to Freedom' : 'أشهر حتى التحرر'}</span>
                  <span style={{ color: 'var(--save)', fontWeight: 'bold' }}>
@@ -261,8 +261,8 @@ export default function DebtDestroyer() {
                 <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: '0.5rem', lineHeight: 1.5 }}>
                   {payoff.months === -1
                     ? (isEn 
-                        ? "Warning: Your current payment doesn't cover the interest! This debt will never be paid off. Please increase your monthly payment." 
-                        : "تحذير: الدفعة الحالية لا تغطي الفوائد! هذا الدين لن يُسدد أبداً. الرجاء زيادة الدفعة الشهرية.")
+                        ? "This debt will not disappear at current repayment rates — a higher monthly payment is required." 
+                        : "لن تختفي هذه الالتزام بمعدلات السداد الحالية — يلزم رفع الدفعة الشهرية")
                     : (isEn 
                         ? `Pay the minimum on everything else. Attack "${sortedDebts[0].name}" with ${formatCurrency(sortedDebts[0].minPayment + Number(extraPayment), currency)}/mo until it's gone!` 
                         : `ادفع الحد الأدنى للبقية. سدد "${sortedDebts[0].name}" بقيمة ${formatCurrency(sortedDebts[0].minPayment + Number(extraPayment), currency)} شهرياً حتى يختفي تماماً!`)}
