@@ -38,3 +38,5 @@ BB-Terminal-Backup/
 .next
 
 coverage
+
+tsconfig.tsbuildinfo
