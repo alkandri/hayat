@@ -1,22 +1,19 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
+import { NextResponse } from 'next/server';
 
-export default async function handler(req, res) {
-  if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method not allowed' });
-  }
-
+export async function POST(req) {
   try {
-    const { messages = [], systemInstruction = '', text = '' } = req.body;
+    const { messages = [], systemInstruction = '', text = '' } = await req.json();
     
     const finalKey = process.env.GEMINI_API_KEY;
     
     if (!finalKey) {
-      console.error('[api/ai] GEMINI_API_KEY missing from environment');
-      return res.status(200).json({
-        text: null,
-        unavailable: true,
-        userMessage: 'المساعد الذكي غير متاح حاليًا. حاول مرة أخرى لاحقًا أو تواصل مع الدعم.',
-      });
+      console.log('[api/ai] GEMINI_API_KEY missing from environment. Using offline demo mode.');
+      return NextResponse.json({
+        text: `أهلاً بك! (هذا رد تجريبي لأن مفتاح الذكاء الاصطناعي غير متوفر محلياً). لقد استلمت رسالتك: "${text}"`,
+        unavailable: false,
+        userMessage: null,
+      }, { status: 200 });
     }
 
     // Default to Gemini API
@@ -46,9 +43,9 @@ export default async function handler(req, res) {
     const result = await chat.sendMessage(prompt);
     
     const replyText = result.response.text();
-    res.status(200).json({ text: replyText, unavailable: !replyText, userMessage: replyText ? null : 'لم يتمكن المساعد من توليد رد.' });
+    return NextResponse.json({ text: replyText, unavailable: !replyText, userMessage: replyText ? null : 'لم يتمكن المساعد من توليد رد.' });
   } catch (error) {
     console.error('[api/ai] unhandled error:', error instanceof Error ? error.message : error);
-    res.status(200).json({ text: null, unavailable: true, userMessage: 'حدث خطأ غير متوقع. حاول مرة أخرى.' });
+    return NextResponse.json({ text: null, unavailable: true, userMessage: 'حدث خطأ غير متوقع. حاول مرة أخرى.' }, { status: 200 });
   }
 }

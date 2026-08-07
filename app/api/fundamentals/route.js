@@ -1,11 +1,17 @@
-import { parseSymbolsParam } from './_lib/tickers.js';
+import { parseSymbolsParam } from '../_lib/tickers.js';
+import { NextResponse } from 'next/server';
 
 const SUMMARY_URL = (s) =>
   `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(s)}?interval=1mo&range=1y&events=div`;
 
-export default async function handler(req, res) {
-  const { symbols } = parseSymbolsParam(req.query.symbols);
-  if (symbols.length === 0) { res.status(400).json({ error: 'symbols required' }); return; }
+export async function GET(req) {
+  const { searchParams } = new URL(req.url);
+  const symbolsQuery = searchParams.get('symbols') || '';
+  const { symbols } = parseSymbolsParam(symbolsQuery);
+  
+  if (symbols.length === 0) { 
+    return NextResponse.json({ error: 'symbols required' }, { status: 400 }); 
+  }
 
   const results = await Promise.all(symbols.map(async (symbol) => {
     try {
@@ -33,6 +39,7 @@ export default async function handler(req, res) {
     }
   }));
 
-  res.setHeader('Cache-Control', 's-maxage=3600, stale-while-revalidate=86400');
-  res.status(200).json({ fundamentals: results, ts: Date.now() });
+  const response = NextResponse.json({ fundamentals: results, ts: Date.now() });
+  response.headers.set('Cache-Control', 's-maxage=3600, stale-while-revalidate=86400');
+  return response;
 }

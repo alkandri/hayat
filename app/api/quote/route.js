@@ -1,4 +1,5 @@
-import { parseSymbolsParam, KW_INDEX_BASKET } from './_lib/tickers.js';
+import { parseSymbolsParam, KW_INDEX_BASKET } from '../_lib/tickers.js';
+import { NextResponse } from 'next/server';
 
 const CHART_URL = (s) =>
   `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(s)}?interval=1d&range=5d`;
@@ -41,16 +42,19 @@ function buildSyntheticKwIndex(quotes) {
   };
 }
 
-export default async function handler(req, res) {
-  const { symbols, expandIndex } = parseSymbolsParam(req.query.symbols);
+export async function GET(req) {
+  const { searchParams } = new URL(req.url);
+  const symbolsQuery = searchParams.get('symbols') || '';
+  const { symbols, expandIndex } = parseSymbolsParam(symbolsQuery);
   if (symbols.length === 0) {
-    res.status(400).json({ error: 'symbols query param required' });
-    return;
+    return NextResponse.json({ error: 'symbols query param required' }, { status: 400 });
   }
   const results = await Promise.all(symbols.map(fetchQuote));
   if (expandIndex) {
     results.push(buildSyntheticKwIndex(results));
   }
-  res.setHeader('Cache-Control', 's-maxage=60, stale-while-revalidate=300');
-  res.status(200).json({ quotes: results, ts: Date.now() });
+  
+  const response = NextResponse.json({ quotes: results, ts: Date.now() });
+  response.headers.set('Cache-Control', 's-maxage=60, stale-while-revalidate=300');
+  return response;
 }
