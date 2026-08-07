@@ -267,18 +267,27 @@ export default function RecommendationsWidget({ metrics }) {
                 key={idx}
                 onClick={() => setCurrentIndex(idx)}
                 style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  width: '44px',
+                  height: '44px',
+                  background: 'transparent',
+                  border: 'none',
+                  padding: 0,
+                  cursor: 'pointer',
+                  outline: 'none'
+                }}
+                title={isEn ? `Go to slide ${idx + 1}` : `الانتقال للشريحة ${idx + 1}`}
+              >
+                <div style={{
                   width: isActive ? '18px' : '8px',
                   height: '8px',
                   borderRadius: '4px',
                   background: isActive ? 'var(--accent-gold)' : 'rgba(255, 255, 255, 0.15)',
-                  border: 'none',
-                  padding: 0,
-                  cursor: 'pointer',
-                  transition: 'all 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
-                  outline: 'none'
-                }}
-                title={isEn ? `Go to slide ${idx + 1}` : `الانتقال للشريحة ${idx + 1}`}
-              />
+                  transition: 'all 0.25s cubic-bezier(0.4, 0, 0.2, 1)'
+                }} />
+              </button>
             );
           })}
         </div>
