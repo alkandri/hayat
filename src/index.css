@@ -1150,10 +1150,10 @@ input[type=text], input[type=number], input[type=password], input[type=email], s
 /* Breakpoints & Layout */
 :root { --bp-sm: 375px; --bp-md: 768px; --bp-lg: 1024px; --bp-xl: 1280px; --bp-2xl: 1536px; }
 .app-shell { display: grid; grid-template-columns: 1fr; gap: 0; }
-@media (min-width: 768px) { .app-shell:not(.floating) { grid-template-columns: auto 1fr; gap: 2rem; } }
+@media (min-width: 860px) { .app-shell:not(.floating) { grid-template-columns: auto 1fr; gap: 2rem; } }
 .sidebar { position: fixed; inset-inline-start: 0; top: 0; bottom: 0; transform: translateX(100%); z-index: 50; }
 [dir='ltr'] .sidebar { transform: translateX(-100%); }
-@media (min-width: 768px) { .sidebar { position: static; transform: none; z-index: 1; } }
+@media (min-width: 860px) { .sidebar { position: static; transform: none; z-index: 1; } }
 
 /* Fluid Typography & Spacing */
 :root {
@@ -1169,3 +1169,21 @@ input[type=text], input[type=number], input[type=password], input[type=email], s
 img, video { aspect-ratio: attr(width) / attr(height); }
 .async-card { min-height: var(--space-8); }
 
+/* TopHeader utility group responsive wrap */
+.header-utility-group {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-direction: row;
+  justify-content: flex-end;
+  flex: 1 1 auto;
+}
+
+@media (max-width: 950px) {
+  .header-utility-group {
+    flex-wrap: wrap;
+    flex-basis: 100%;
+    justify-content: center;
+    margin-top: 0.5rem;
+  }
+}

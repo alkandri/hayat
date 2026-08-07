@@ -1,3 +1,4 @@
+import FinancialNumberInput from '@/shared/ui/FinancialNumberInput';
 import { useState, useEffect } from 'react';
 import { useFinanceData } from '@/shared/lib/context/FinanceContext';
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
@@ -772,7 +773,7 @@ export default function StockValuations() {
                                     {m.label} <HelpCircle size={12} style={{ color: 'var(--text-muted)' }} />
                                     <span className="tooltip-text">{m.desc}</span>
                                   </span>
-                                  <input type="number" step="any" min="0" className="input-field" style={{ padding: '0.5rem', textAlign: isEn ? 'left' : 'right', fontSize: '0.9rem' }} value={stock[m.key] === 0 ? '0' : stock[m.key] || ''} onChange={e => handleChange('valueStocks', stock.id, m.key, e.target.value)} />
+                                  <FinancialNumberInput step="any" min="0" className="input-field" style={{ padding: '0.5rem', textAlign: isEn ? 'left' : 'right', fontSize: '0.9rem' }} value={stock[m.key] === 0 ? '0' : stock[m.key] || ''} onChange={e => handleChange('valueStocks', stock.id, m.key, e.target.value)} />
                                </label>
                              ))}
                            </div>
@@ -965,7 +966,7 @@ export default function StockValuations() {
                                     {m.label} <HelpCircle size={12} style={{ color: 'var(--text-muted)' }} />
                                     <span className="tooltip-text">{m.desc}</span>
                                   </span>
-                                  <input type="number" step="any" min="0" className="input-field" style={{ padding: '0.5rem', textAlign: isEn ? 'left' : 'right', fontSize: '0.9rem' }} value={stock[m.key] === 0 ? '0' : stock[m.key] || ''} onChange={e => handleChange('growthStocks', stock.id, m.key, e.target.value)} />
+                                  <FinancialNumberInput step="any" min="0" className="input-field" style={{ padding: '0.5rem', textAlign: isEn ? 'left' : 'right', fontSize: '0.9rem' }} value={stock[m.key] === 0 ? '0' : stock[m.key] || ''} onChange={e => handleChange('growthStocks', stock.id, m.key, e.target.value)} />
                                </label>
                              ))}
                            </div>

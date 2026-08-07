@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
+import { createUserScopedStorage } from './createUserScopedStorage';
 
 export const useFinanceStore = create(
   persist(
@@ -103,7 +104,7 @@ export const useFinanceStore = create(
     }),
     {
       name: 'hayat_finance_store',
-      storage: createJSONStorage(() => localStorage),
+      storage: createUserScopedStorage('hayat_finance_store'),
     }
   )
 );

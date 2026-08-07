@@ -1,3 +1,4 @@
+import FinancialNumberInput from '@/shared/ui/FinancialNumberInput';
 import React, { useState, useEffect } from 'react';
 import ErrorBoundary from '@/shared/ui/ErrorBoundary';
 import { useFinanceData, isDemoUser } from '@/shared/lib/context/FinanceContext';
@@ -110,11 +111,11 @@ export default function MakeMoney() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <div>
                 <label style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{isEn ? 'Daily Cost' : 'التكلفة اليومية'}</label>
-                <input type="number" min="0" value={t1Args.daily === 0 ? '' : t1Args.daily} onChange={e=>setT1Args({...t1Args, daily: Number(e.target.value)})} style={{ width:'100%', padding:'0.5rem', background:'var(--bg-input)', border:'1px solid var(--border)', borderRadius:'var(--radius-sm)', color:'var(--text-primary)' }}/>
+                <FinancialNumberInput min="0" value={t1Args.daily === 0 ? '' : t1Args.daily} onChange={e=>setT1Args({...t1Args, daily: Number(e.target.value)})} style={{ width:'100%', padding:'0.5rem', background:'var(--bg-input)', border:'1px solid var(--border)', borderRadius:'var(--radius-sm)', color:'var(--text-primary)' }}/>
               </div>
               <div>
                 <label style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{isEn ? 'Return Rate (%)' : 'نسبة العائد السنوي (%)'}</label>
-                <input type="number" min="0" value={t1Args.rate === 0 ? '' : t1Args.rate} onChange={e=>setT1Args({...t1Args, rate: Number(e.target.value)})} style={{ width:'100%', padding:'0.5rem', background:'var(--bg-input)', border:'1px solid var(--border)', borderRadius:'var(--radius-sm)', color:'var(--text-primary)' }}/>
+                <FinancialNumberInput min="0" value={t1Args.rate === 0 ? '' : t1Args.rate} onChange={e=>setT1Args({...t1Args, rate: Number(e.target.value)})} style={{ width:'100%', padding:'0.5rem', background:'var(--bg-input)', border:'1px solid var(--border)', borderRadius:'var(--radius-sm)', color:'var(--text-primary)' }}/>
               </div>
               <div>
                 <label style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{isEn ? 'Years' : 'السنوات'}: {t1Args.years}</label>
@@ -152,7 +153,7 @@ export default function MakeMoney() {
               </div>
               <div>
                 <label style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{isEn ? 'Cost' : 'سعر الغرض'}</label>
-                <input type="number" min="0" value={t2Args.cost === 0 ? '' : t2Args.cost} onChange={e=>setT2Args({...t2Args, cost: Number(e.target.value)})} style={{ width:'100%', padding:'0.5rem', background:'var(--bg-input)', border:'1px solid var(--border)', borderRadius:'var(--radius-sm)', color:'var(--text-primary)' }}/>
+                <FinancialNumberInput min="0" value={t2Args.cost === 0 ? '' : t2Args.cost} onChange={e=>setT2Args({...t2Args, cost: Number(e.target.value)})} style={{ width:'100%', padding:'0.5rem', background:'var(--bg-input)', border:'1px solid var(--border)', borderRadius:'var(--radius-sm)', color:'var(--text-primary)' }}/>
               </div>
             </div>
             
@@ -177,7 +178,7 @@ export default function MakeMoney() {
               <div className="tooltip-text" style={{ bottom: 'auto', top: '100%', marginTop: '8px' }}>{isEn ? 'Rule of 72: A quick mathematical shortcut. Divide 72 by your expected annual return rate, and you get the approximate number of years it takes for your investment to double.' : 'قاعدة 72: اختصار رياضي لحساب سرعة مضاعفة المال. بقسمة الرقم 72 على نسبة الأرباح السنوية، ستحصل على عدد السنوات اللازمة ليتضاعف مبلغك الاستثماري مرتين.'}</div>
             </h4>
             <div style={{ marginBottom: '1rem', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{isEn ? 'Years to double your money.' : 'سنوات اللازمة ليضاعف استثمارك الحالي نفسه.'}</div>
-            <input type="number" min="0" value={t3Args.rate === 0 ? '' : t3Args.rate} onChange={e=>setT3Args({...t3Args, rate: Number(e.target.value)})} style={{ width:'100%', padding:'0.5rem', background:'var(--bg-input)', border:'1px solid var(--border)', borderRadius:'var(--radius-sm)', color:'var(--text-primary)' }}/>
+            <FinancialNumberInput min="0" value={t3Args.rate === 0 ? '' : t3Args.rate} onChange={e=>setT3Args({...t3Args, rate: Number(e.target.value)})} style={{ width:'100%', padding:'0.5rem', background:'var(--bg-input)', border:'1px solid var(--border)', borderRadius:'var(--radius-sm)', color:'var(--text-primary)' }}/>
             <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.8rem', fontWeight: 'bold', color: 'var(--accent-make)', marginTop: '0.5rem' }}>{formatNum(t3Yrs, 1)} {isEn ? 'Years' : 'سنوات'}</div>
           </div>
           
@@ -187,7 +188,7 @@ export default function MakeMoney() {
               <div className="tooltip-text" style={{ bottom: 'auto', top: '100%', marginTop: '8px' }}>{isEn ? 'Opportunity cost of throwing away rent over 30 years if invested instead.' : 'قيمة الإيجار الضائعة كفرصة استثمار خلال فترة الدفع لو تم استثمارها بدلاً من دفعها للإيجار.'}</div>
             </h4>
             <div style={{ marginBottom: '1rem', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{isEn ? 'What is rent costing your future wealth?' : 'ما هي الكلفة الحقيقية للإيجار على ثروتك المستقبلية؟'}</div>
-            <input type="number" min="0" value={t6Args.rent === 0 ? '' : t6Args.rent} onChange={e=>setT6Args({...t6Args, rent: Number(e.target.value)})} style={{ width:'100%', padding:'0.5rem', background:'var(--bg-input)', border:'1px solid var(--border)', borderRadius:'var(--radius-sm)', color:'var(--text-primary)' }} placeholder={isEn ? "Monthly Rent" : "الإيجار الشهري"}/>
+            <FinancialNumberInput min="0" value={t6Args.rent === 0 ? '' : t6Args.rent} onChange={e=>setT6Args({...t6Args, rent: Number(e.target.value)})} style={{ width:'100%', padding:'0.5rem', background:'var(--bg-input)', border:'1px solid var(--border)', borderRadius:'var(--radius-sm)', color:'var(--text-primary)' }} placeholder={isEn ? "Monthly Rent" : "الإيجار الشهري"}/>
             
             <div style={{ background: 'rgba(246,173,85,0.08)', border: '1px solid rgba(246,173,85,0.25)', borderRadius: 'var(--radius)', padding: '1.5rem', marginTop: '1rem' }}>
               <div className="tooltip-container" style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
@@ -427,7 +428,7 @@ export default function MakeMoney() {
                   </label>
                   <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
                     <input type="range" min="0" max="100000" step="500" value={ciArgs.principal} onChange={e=>setCiArgs({...ciArgs, principal: Number(e.target.value)})} style={{ flex: 1 }}/>
-                    <input type="number" min="0" value={ciArgs.principal === 0 ? '' : ciArgs.principal} onChange={e=>setCiArgs({...ciArgs, principal: Number(e.target.value)})} style={{ width:'80px', padding:'0.5rem', background:'var(--bg-input)', border:'1px solid var(--border)', borderRadius:'var(--radius-sm)', color:'var(--text-primary)' }}/>
+                    <FinancialNumberInput min="0" value={ciArgs.principal === 0 ? '' : ciArgs.principal} onChange={e=>setCiArgs({...ciArgs, principal: Number(e.target.value)})} style={{ width:'80px', padding:'0.5rem', background:'var(--bg-input)', border:'1px solid var(--border)', borderRadius:'var(--radius-sm)', color:'var(--text-primary)' }}/>
                   </div>
                 </div>
                 <div>
@@ -442,7 +443,7 @@ export default function MakeMoney() {
                   </div>
                   <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
                     <input type="range" min="0" max="5000" step="50" value={ciArgs.monthly} onChange={e=>setCiArgs({...ciArgs, monthly: Number(e.target.value)})} style={{ flex: 1 }}/>
-                    <input type="number" min="0" value={ciArgs.monthly === 0 ? '' : ciArgs.monthly} onChange={e=>setCiArgs({...ciArgs, monthly: Number(e.target.value)})} style={{ width:'80px', padding:'0.5rem', background:'var(--bg-input)', border:'1px solid var(--border)', borderRadius:'var(--radius-sm)', color:'var(--text-primary)' }}/>
+                    <FinancialNumberInput min="0" value={ciArgs.monthly === 0 ? '' : ciArgs.monthly} onChange={e=>setCiArgs({...ciArgs, monthly: Number(e.target.value)})} style={{ width:'80px', padding:'0.5rem', background:'var(--bg-input)', border:'1px solid var(--border)', borderRadius:'var(--radius-sm)', color:'var(--text-primary)' }}/>
                   </div>
                 </div>
                 <div>
@@ -452,7 +453,7 @@ export default function MakeMoney() {
                   </label>
                   <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
                     <input type="range" min="0" max="20" step="0.5" value={ciArgs.rate} onChange={e=>setCiArgs({...ciArgs, rate: Number(e.target.value)})} style={{ flex: 1 }}/>
-                    <input type="number" min="0" step="0.5" value={ciArgs.rate === 0 ? '' : ciArgs.rate} onChange={e=>setCiArgs({...ciArgs, rate: Number(e.target.value)})} style={{ width:'80px', padding:'0.5rem', background:'var(--bg-input)', border:'1px solid var(--border)', borderRadius:'var(--radius-sm)', color:'var(--text-primary)' }}/>
+                    <FinancialNumberInput min="0" step="0.5" value={ciArgs.rate === 0 ? '' : ciArgs.rate} onChange={e=>setCiArgs({...ciArgs, rate: Number(e.target.value)})} style={{ width:'80px', padding:'0.5rem', background:'var(--bg-input)', border:'1px solid var(--border)', borderRadius:'var(--radius-sm)', color:'var(--text-primary)' }}/>
                   </div>
                 </div>
                 <div>
@@ -474,7 +475,7 @@ export default function MakeMoney() {
                   </div>
                   <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
                     <input type="range" min="1" max="60" value={ciArgs.years} onChange={e=>setCiArgs({...ciArgs, years: Number(e.target.value)})} style={{ flex: 1 }}/>
-                    <input type="number" min="1" max="60" value={ciArgs.years} onChange={e=>setCiArgs({...ciArgs, years: Number(e.target.value)})} style={{ width:'80px', padding:'0.5rem', background:'var(--bg-input)', border:'1px solid var(--border)', borderRadius:'var(--radius-sm)', color:'var(--text-primary)' }}/>
+                    <FinancialNumberInput min="1" max="60" value={ciArgs.years} onChange={e=>setCiArgs({...ciArgs, years: Number(e.target.value)})} style={{ width:'80px', padding:'0.5rem', background:'var(--bg-input)', border:'1px solid var(--border)', borderRadius:'var(--radius-sm)', color:'var(--text-primary)' }}/>
                   </div>
                 </div>
               </div>
@@ -659,11 +660,11 @@ export default function MakeMoney() {
 
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: '2rem' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            <div><label style={{ fontSize:'0.8rem', color:'var(--text-secondary)' }}>{isEn ? 'Initial Principal' : 'رأس المال الأولي'}</label><input type="number" min="0" value={feeArgs.principal === 0 ? '' : feeArgs.principal} onChange={e=>setFeeArgs({...feeArgs, principal: Number(e.target.value)})} style={{ width:'100%', padding:'0.5rem', background:'var(--bg-input)', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: '8px' }} placeholder="10000" /></div>
-            <div><label style={{ fontSize:'0.8rem', color:'var(--text-secondary)' }}>{isEn ? 'Monthly Investment' : 'الاستثمار الشهري'}</label><input type="number" min="0" value={feeArgs.monthly === 0 ? '' : feeArgs.monthly} onChange={e=>setFeeArgs({...feeArgs, monthly: Number(e.target.value)})} style={{ width:'100%', padding:'0.5rem', background:'var(--bg-input)', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: '8px' }} placeholder="300" /></div>
-            <div><label style={{ fontSize:'0.8rem', color:'var(--text-secondary)' }}>{isEn ? 'Gross Return (%)' : 'العائد الكلي قبل الخصم'}</label><input type="number" min="0" value={feeArgs.rate === 0 ? '' : feeArgs.rate} onChange={e=>setFeeArgs({...feeArgs, rate: Number(e.target.value)})} style={{ width:'100%', padding:'0.5rem', background:'var(--bg-input)', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: '8px' }} placeholder="9.5" /></div>
-            <div><label style={{ fontSize:'0.8rem', color:'var(--text-secondary)' }}>{isEn ? 'Mutual Fund Fee (%)' : 'رسوم الصندوق التقليدي (%)'}</label><input type="number" min="0" value={feeArgs.mf === 0 ? '' : feeArgs.mf} onChange={e=>setFeeArgs({...feeArgs, mf: Number(e.target.value)})} style={{ width:'100%', padding:'0.5rem', background:'var(--bg-input)', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: '8px' }} placeholder="2.5" /></div>
-            <div><label style={{ fontSize:'0.8rem', color:'var(--text-secondary)' }}>{isEn ? 'ETF Fee (%)' : 'رسوم الصندوق المنخفض الـ ETF (%)'}</label><input type="number" min="0" value={feeArgs.etf === 0 ? '' : feeArgs.etf} onChange={e=>setFeeArgs({...feeArgs, etf: Number(e.target.value)})} style={{ width:'100%', padding:'0.5rem', background:'var(--bg-input)', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: '8px' }} placeholder="0.09" /></div>
+            <div><label style={{ fontSize:'0.8rem', color:'var(--text-secondary)' }}>{isEn ? 'Initial Principal' : 'رأس المال الأولي'}</label><FinancialNumberInput min="0" value={feeArgs.principal === 0 ? '' : feeArgs.principal} onChange={e=>setFeeArgs({...feeArgs, principal: Number(e.target.value)})} style={{ width:'100%', padding:'0.5rem', background:'var(--bg-input)', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: '8px' }} placeholder="10000" /></div>
+            <div><label style={{ fontSize:'0.8rem', color:'var(--text-secondary)' }}>{isEn ? 'Monthly Investment' : 'الاستثمار الشهري'}</label><FinancialNumberInput min="0" value={feeArgs.monthly === 0 ? '' : feeArgs.monthly} onChange={e=>setFeeArgs({...feeArgs, monthly: Number(e.target.value)})} style={{ width:'100%', padding:'0.5rem', background:'var(--bg-input)', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: '8px' }} placeholder="300" /></div>
+            <div><label style={{ fontSize:'0.8rem', color:'var(--text-secondary)' }}>{isEn ? 'Gross Return (%)' : 'العائد الكلي قبل الخصم'}</label><FinancialNumberInput min="0" value={feeArgs.rate === 0 ? '' : feeArgs.rate} onChange={e=>setFeeArgs({...feeArgs, rate: Number(e.target.value)})} style={{ width:'100%', padding:'0.5rem', background:'var(--bg-input)', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: '8px' }} placeholder="9.5" /></div>
+            <div><label style={{ fontSize:'0.8rem', color:'var(--text-secondary)' }}>{isEn ? 'Mutual Fund Fee (%)' : 'رسوم الصندوق التقليدي (%)'}</label><FinancialNumberInput min="0" value={feeArgs.mf === 0 ? '' : feeArgs.mf} onChange={e=>setFeeArgs({...feeArgs, mf: Number(e.target.value)})} style={{ width:'100%', padding:'0.5rem', background:'var(--bg-input)', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: '8px' }} placeholder="2.5" /></div>
+            <div><label style={{ fontSize:'0.8rem', color:'var(--text-secondary)' }}>{isEn ? 'ETF Fee (%)' : 'رسوم الصندوق المنخفض الـ ETF (%)'}</label><FinancialNumberInput min="0" value={feeArgs.etf === 0 ? '' : feeArgs.etf} onChange={e=>setFeeArgs({...feeArgs, etf: Number(e.target.value)})} style={{ width:'100%', padding:'0.5rem', background:'var(--bg-input)', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: '8px' }} placeholder="0.09" /></div>
             <div><label style={{ fontSize:'0.8rem', color:'var(--text-secondary)' }}>{isEn ? 'Years' : 'السنوات'}: {feeArgs.years}</label><input type="range" min="1" max="60" value={feeArgs.years} onChange={e=>setFeeArgs({...feeArgs, years: Number(e.target.value)})} style={{ width:'100%' }}/></div>
           </div>
           
@@ -709,15 +710,15 @@ export default function MakeMoney() {
         
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: '2rem' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-             <div><label style={{ fontSize:'0.8rem', color:'var(--text-muted)' }}>{isEn ? 'Home Price' : 'قيمة العقار'}</label><input type="number" min="0" value={mArgs.price === 0 ? '' : mArgs.price} onChange={e=>setMArgs({...mArgs, price: Number(e.target.value)})} style={{ width:'100%', padding:'0.5rem', background:'var(--bg-input)', border:'1px solid var(--border)', borderRadius:'var(--radius-sm)', color: 'var(--text-primary)' }} placeholder="400000" /></div>
-             <div><label style={{ fontSize:'0.8rem', color:'var(--text-muted)' }}>{isEn ? 'Down Payment' : 'الدفعة المقدمة'}</label><input type="number" min="0" value={mArgs.down === 0 ? '' : mArgs.down} onChange={e=>setMArgs({...mArgs, down: Number(e.target.value)})} style={{ width:'100%', padding:'0.5rem', background:'var(--bg-input)', border:'1px solid var(--border)', borderRadius:'var(--radius-sm)', color: 'var(--text-primary)' }} placeholder="100000" /></div>
-             <div><label style={{ fontSize:'0.8rem', color:'var(--text-muted)' }}>{isEn ? 'Fixed Rate (%)' : 'الفائدة الثابتة (%)'}</label><input type="number" min="0" value={mArgs.rate === 0 ? '' : mArgs.rate} onChange={e=>setMArgs({...mArgs, rate: Number(e.target.value)})} style={{ width:'100%', padding:'0.5rem', background:'var(--bg-input)', border:'1px solid var(--border)', borderRadius:'var(--radius-sm)', color: 'var(--text-primary)' }} placeholder="5.0" /></div>
-             <div><label style={{ fontSize:'0.8rem', color:'var(--text-muted)' }}>{isEn ? 'Variable Rate Worst-Case (%)' : 'أسوأ سيناريو للفائدة المتغيرة (%)'}</label><input type="number" min="0" value={mArgs.varRate === 0 ? '' : mArgs.varRate} onChange={e=>setMArgs({...mArgs, varRate: Number(e.target.value)})} style={{ width:'100%', padding:'0.5rem', background:'var(--bg-input)', border:'1px solid var(--border)', borderRadius:'var(--radius-sm)', color: 'var(--text-primary)' }} placeholder="8.0" /></div>
+             <div><label style={{ fontSize:'0.8rem', color:'var(--text-muted)' }}>{isEn ? 'Home Price' : 'قيمة العقار'}</label><FinancialNumberInput min="0" value={mArgs.price === 0 ? '' : mArgs.price} onChange={e=>setMArgs({...mArgs, price: Number(e.target.value)})} style={{ width:'100%', padding:'0.5rem', background:'var(--bg-input)', border:'1px solid var(--border)', borderRadius:'var(--radius-sm)', color: 'var(--text-primary)' }} placeholder="400000" /></div>
+             <div><label style={{ fontSize:'0.8rem', color:'var(--text-muted)' }}>{isEn ? 'Down Payment' : 'الدفعة المقدمة'}</label><FinancialNumberInput min="0" value={mArgs.down === 0 ? '' : mArgs.down} onChange={e=>setMArgs({...mArgs, down: Number(e.target.value)})} style={{ width:'100%', padding:'0.5rem', background:'var(--bg-input)', border:'1px solid var(--border)', borderRadius:'var(--radius-sm)', color: 'var(--text-primary)' }} placeholder="100000" /></div>
+             <div><label style={{ fontSize:'0.8rem', color:'var(--text-muted)' }}>{isEn ? 'Fixed Rate (%)' : 'الفائدة الثابتة (%)'}</label><FinancialNumberInput min="0" value={mArgs.rate === 0 ? '' : mArgs.rate} onChange={e=>setMArgs({...mArgs, rate: Number(e.target.value)})} style={{ width:'100%', padding:'0.5rem', background:'var(--bg-input)', border:'1px solid var(--border)', borderRadius:'var(--radius-sm)', color: 'var(--text-primary)' }} placeholder="5.0" /></div>
+             <div><label style={{ fontSize:'0.8rem', color:'var(--text-muted)' }}>{isEn ? 'Variable Rate Worst-Case (%)' : 'أسوأ سيناريو للفائدة المتغيرة (%)'}</label><FinancialNumberInput min="0" value={mArgs.varRate === 0 ? '' : mArgs.varRate} onChange={e=>setMArgs({...mArgs, varRate: Number(e.target.value)})} style={{ width:'100%', padding:'0.5rem', background:'var(--bg-input)', border:'1px solid var(--border)', borderRadius:'var(--radius-sm)', color: 'var(--text-primary)' }} placeholder="8.0" /></div>
              <div>
                <label style={{ fontSize:'0.8rem', color:'var(--text-muted)' }}>{isEn ? 'Loan Term (Years)' : 'مدة القرض (سنوات)'}: {mArgs.term}</label>
                <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
                  <input type="range" min="1" max="40" value={mArgs.term} onChange={e=>setMArgs({...mArgs, term: Number(e.target.value)})} style={{ flex: 1 }}/>
-                 <input type="number" min="1" max="40" value={mArgs.term} onChange={e=>setMArgs({...mArgs, term: Number(e.target.value)})} style={{ width:'70px', padding:'0.4rem', background:'var(--bg-input)', border:'1px solid var(--border)', borderRadius:'var(--radius-sm)', color: 'var(--text-primary)' }}/>
+                 <FinancialNumberInput min="1" max="40" value={mArgs.term} onChange={e=>setMArgs({...mArgs, term: Number(e.target.value)})} style={{ width:'70px', padding:'0.4rem', background:'var(--bg-input)', border:'1px solid var(--border)', borderRadius:'var(--radius-sm)', color: 'var(--text-primary)' }}/>
                </div>
              </div>
           </div>
@@ -766,10 +767,10 @@ export default function MakeMoney() {
            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem', marginTop: '1.5rem' }}>
              
              <div>
-                <div><label style={{ fontSize:'0.8rem', color:'var(--text-muted)' }}>{isEn ? 'Monthly Expenses Needed in Retirement' : 'مصاريفك الشهرية التي تحتاجها للتقاعد'}</label><input type="number" min="0" value={rArgs.monthlyNeed === 0 ? '' : rArgs.monthlyNeed} onChange={e=>setRArgs({...rArgs, monthlyNeed: Number(e.target.value)})} style={{ width:'100%', padding:'0.5rem', background:'var(--bg-input)', border:'1px solid var(--border)', borderRadius:'var(--radius-sm)', color:'var(--text-primary)' }}/></div>
-                <div style={{ marginTop: '0.5rem' }}><label style={{ fontSize:'0.8rem', color:'var(--text-muted)' }}>{isEn ? 'Current Savings Dedicated to Retirement' : 'المدخرات الحالية المخصصة للتقاعد'}</label><input type="number" min="0" value={rArgs.current === 0 ? '' : rArgs.current} onChange={e=>setRArgs({...rArgs, current: Number(e.target.value)})} style={{ width:'100%', padding:'0.5rem', background:'var(--bg-input)', border:'1px solid var(--border)', borderRadius:'var(--radius-sm)', color:'var(--text-primary)' }}/></div>
-                <div style={{ marginTop: '0.5rem' }}><label style={{ fontSize:'0.8rem', color:'var(--text-muted)' }}>{isEn ? 'Current Monthly Savings' : 'الادخار الشهري الحالي المخصص للتقاعد'}</label><input type="number" min="0" value={rArgs.monthlySavings === 0 ? '' : rArgs.monthlySavings} onChange={e=>setRArgs({...rArgs, monthlySavings: Number(e.target.value)})} style={{ width:'100%', padding:'0.5rem', background:'var(--bg-input)', border:'1px solid var(--border)', borderRadius:'var(--radius-sm)', color:'var(--text-primary)' }}/></div>
-                <div style={{ marginTop: '0.5rem' }}><label style={{ fontSize:'0.8rem', color:'var(--text-muted)' }}>{isEn ? 'Years Until Retire' : 'السنوات حتى التقاعد'}</label><input type="number" min="0" value={rArgs.years === 0 ? '' : rArgs.years} onChange={e=>setRArgs({...rArgs, years: Number(e.target.value)})} style={{ width:'100%', padding:'0.5rem', background:'var(--bg-input)', border:'1px solid var(--border)', borderRadius:'var(--radius-sm)', color:'var(--text-primary)' }}/></div>
+                <div><label style={{ fontSize:'0.8rem', color:'var(--text-muted)' }}>{isEn ? 'Monthly Expenses Needed in Retirement' : 'مصاريفك الشهرية التي تحتاجها للتقاعد'}</label><FinancialNumberInput min="0" value={rArgs.monthlyNeed === 0 ? '' : rArgs.monthlyNeed} onChange={e=>setRArgs({...rArgs, monthlyNeed: Number(e.target.value)})} style={{ width:'100%', padding:'0.5rem', background:'var(--bg-input)', border:'1px solid var(--border)', borderRadius:'var(--radius-sm)', color:'var(--text-primary)' }}/></div>
+                <div style={{ marginTop: '0.5rem' }}><label style={{ fontSize:'0.8rem', color:'var(--text-muted)' }}>{isEn ? 'Current Savings Dedicated to Retirement' : 'المدخرات الحالية المخصصة للتقاعد'}</label><FinancialNumberInput min="0" value={rArgs.current === 0 ? '' : rArgs.current} onChange={e=>setRArgs({...rArgs, current: Number(e.target.value)})} style={{ width:'100%', padding:'0.5rem', background:'var(--bg-input)', border:'1px solid var(--border)', borderRadius:'var(--radius-sm)', color:'var(--text-primary)' }}/></div>
+                <div style={{ marginTop: '0.5rem' }}><label style={{ fontSize:'0.8rem', color:'var(--text-muted)' }}>{isEn ? 'Current Monthly Savings' : 'الادخار الشهري الحالي المخصص للتقاعد'}</label><FinancialNumberInput min="0" value={rArgs.monthlySavings === 0 ? '' : rArgs.monthlySavings} onChange={e=>setRArgs({...rArgs, monthlySavings: Number(e.target.value)})} style={{ width:'100%', padding:'0.5rem', background:'var(--bg-input)', border:'1px solid var(--border)', borderRadius:'var(--radius-sm)', color:'var(--text-primary)' }}/></div>
+                <div style={{ marginTop: '0.5rem' }}><label style={{ fontSize:'0.8rem', color:'var(--text-muted)' }}>{isEn ? 'Years Until Retire' : 'السنوات حتى التقاعد'}</label><FinancialNumberInput min="0" value={rArgs.years === 0 ? '' : rArgs.years} onChange={e=>setRArgs({...rArgs, years: Number(e.target.value)})} style={{ width:'100%', padding:'0.5rem', background:'var(--bg-input)', border:'1px solid var(--border)', borderRadius:'var(--radius-sm)', color:'var(--text-primary)' }}/></div>
              </div>
 
              <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>

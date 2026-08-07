@@ -13,7 +13,7 @@ export async function GET(req) {
     const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (HayatApp/1.0)' } });
     
     if (!r.ok) { 
-      return NextResponse.json({ error: `upstream ${r.status}`, results: [] }, { status: 502 }); 
+      return NextResponse.json({ error: `upstream ${r.status}`, results: [], degraded: true }, { status: 200 }); 
     }
     
     const j = await r.json();
@@ -29,6 +29,6 @@ export async function GET(req) {
     response.headers.set('Cache-Control', 's-maxage=604800'); // 7 days
     return response;
   } catch (e) {
-    return NextResponse.json({ error: e?.message, results: [] }, { status: 500 });
+    return NextResponse.json({ error: e?.message, results: [], degraded: true }, { status: 200 });
   }
 }

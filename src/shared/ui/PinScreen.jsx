@@ -85,15 +85,27 @@ export default function PinScreen({ onUnlock }) {
 
   const handleKeyPress = useCallback((num) => {
     if (cooldownTime > 0 || recoveryStep !== 'none') return;
-    if (pin.length < expectedLength) {
-      verifyAndSetPin(pin + num);
-    }
-  }, [cooldownTime, pin, expectedLength, verifyAndSetPin, recoveryStep]);
+    setPin(prev => {
+      if (prev.length >= expectedLength) return prev;
+      const next = prev + num;
+      if (next.length === expectedLength) {
+        verifyAndSetPin(next);
+      } else {
+        setError(false);
+      }
+      return next;
+    });
+  }, [cooldownTime, expectedLength, verifyAndSetPin, recoveryStep]);
 
   const handleBackspace = useCallback(() => {
     if (cooldownTime > 0 || recoveryStep !== 'none') return;
-    verifyAndSetPin(pin.slice(0, -1));
-  }, [cooldownTime, pin, verifyAndSetPin, recoveryStep]);
+    setPin(prev => {
+      if (prev.length === 0) return prev;
+      const next = prev.slice(0, -1);
+      verifyAndSetPin(next);
+      return next;
+    });
+  }, [cooldownTime, verifyAndSetPin, recoveryStep]);
 
   const handleSubmit = useCallback(async (e) => {
     e?.preventDefault();
@@ -251,8 +263,8 @@ export default function PinScreen({ onUnlock }) {
               </h2>
               <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '2rem', lineHeight: 1.5 }}>
                 {isEn 
-                  ? `We will send a recovery code to your registered email: ${currentUser?.email}` 
-                  : `سنقوم بإرسال رمز استعادة إلى بريدك الإلكتروني المسجل: ${currentUser?.email}`}
+                  ? `We will send a recovery code to your registered email${currentUser?.email ? `: ${currentUser.email}` : '.'}` 
+                  : `سنقوم بإرسال رمز استعادة إلى بريدك الإلكتروني المسجل${currentUser?.email ? `: ${currentUser.email}` : '.'}`}
               </p>
               <div style={{ display: 'flex', gap: '1rem' }}>
                 <button 

@@ -4,9 +4,10 @@
  * API prices and EPS are NOT persisted — always re-fetched on restore.
  */
 
-import type { Assumptions, OverrideYear1 } from './calculator';
-import type { Theme } from '@/features/advanced-valuation/store/useStockStore';
-import type { Lang } from './i18n';
+import type { Assumptions, OverrideYear1 } from "./calculator";
+import type { Theme } from "@/features/advanced-valuation/store/useStockStore";
+import type { Lang } from "./i18n";
+import { useAuthStore } from "@/features/auth/store/useAuthStore";
 
 export interface SessionData {
   ticker: string | null;
@@ -16,26 +17,31 @@ export interface SessionData {
   lang: Lang;
   isPrivacy: boolean;
   marginOfSafety: number;
-  marketMode: 'bear' | 'normal' | 'bull';
+  marketMode: "bear" | "normal" | "bull";
   savedAt: number; // timestamp
 }
 
-const SESSION_KEY = 'hayatech_stockval_session';
+const SESSION_BASE_KEY = "hayatech_stockval_session";
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 
+function getSessionKey(): string {
+  const user = useAuthStore.getState().currentUser;
+  return user?.name ? `${SESSION_BASE_KEY}_${user.name}` : SESSION_BASE_KEY;
+}
+
 export function saveSession(data: SessionData): void {
-  if (typeof window === 'undefined') return;
+  if (typeof window === "undefined") return;
   try {
-    localStorage.setItem(SESSION_KEY, JSON.stringify(data));
+    localStorage.setItem(getSessionKey(), JSON.stringify(data));
   } catch {
     // localStorage might be full or disabled
   }
 }
 
 export function loadSession(): SessionData | null {
-  if (typeof window === 'undefined') return null;
+  if (typeof window === "undefined") return null;
   try {
-    const raw = localStorage.getItem(SESSION_KEY);
+    const raw = localStorage.getItem(getSessionKey());
     if (!raw) return null;
     const data = JSON.parse(raw) as SessionData;
     // Expire stale sessions
@@ -50,9 +56,9 @@ export function loadSession(): SessionData | null {
 }
 
 export function clearSession(): void {
-  if (typeof window === 'undefined') return;
+  if (typeof window === "undefined") return;
   try {
-    localStorage.removeItem(SESSION_KEY);
+    localStorage.removeItem(getSessionKey());
   } catch {
     // ignore
   }

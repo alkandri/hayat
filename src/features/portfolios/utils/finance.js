@@ -90,7 +90,9 @@ export function valuePosition(position, quote, fxToBase = 1) {
   price = display.value;
   ccy = display.currency;
 
-  const prevClose = toNum(quote && quote.previousClose);
+  let prevClose = toNum(quote && quote.previousClose);
+  if (prevClose != null) prevClose = toDisplayPrice(prevClose, quote.currency).value;
+  
   const qty = position.quantity;
 
   const hasPrice = price != null && qty > 0;
@@ -104,7 +106,9 @@ export function valuePosition(position, quote, fxToBase = 1) {
   // Daily movement — prefer the proxy's own change/changePercent, falling back to
   // price − previousClose. Robust to a missing previousClose so the Day Change
   // card never freezes at zero when the quote carries a change value.
-  const qChange = toNum(quote && quote.change);
+  let qChange = toNum(quote && quote.change);
+  if (qChange != null) qChange = toDisplayPrice(qChange, quote.currency).value;
+  
   const qChangePct = toNum(quote && quote.changePercent);
   const dayChangePerShare =
     qChange != null ? qChange : price != null && prevClose != null ? price - prevClose : 0;
@@ -112,7 +116,9 @@ export function valuePosition(position, quote, fxToBase = 1) {
   const dayChangePct =
     qChangePct != null ? qChangePct : prevClose && price != null ? (dayChangePerShare / prevClose) * 100 : 0;
 
-  const divRate = toNum(quote && quote.dividendRate);
+  let divRate = toNum(quote && quote.dividendRate);
+  if (divRate != null) divRate = toDisplayPrice(divRate, quote.currency).value;
+  
   const divYield = toNum(quote && quote.dividendYield);
   const perShareDiv =
     divRate != null ? divRate : divYield != null && price != null ? divYield * price : 0;

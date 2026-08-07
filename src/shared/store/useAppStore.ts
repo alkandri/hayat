@@ -1,5 +1,6 @@
-import { create } from 'zustand';
-import { persist, createJSONStorage } from 'zustand/middleware';
+import { create } from "zustand";
+import { persist, createJSONStorage } from "zustand/middleware";
+import { createUserScopedStorage } from "./createUserScopedStorage";
 
 interface AppState {
   isSidebarOpen: boolean;
@@ -13,12 +14,13 @@ export const useAppStore = create<AppState>()(
     (set) => ({
       isSidebarOpen: true,
       activeModule: null,
-      toggleSidebar: () => set((state) => ({ isSidebarOpen: !state.isSidebarOpen })),
+      toggleSidebar: () =>
+        set((state) => ({ isSidebarOpen: !state.isSidebarOpen })),
       setActiveModule: (module) => set({ activeModule: module }),
     }),
     {
-      name: 'hayat-app-storage',
-      storage: createJSONStorage(() => localStorage),
-    }
-  )
+      name: "hayat-app-storage",
+      storage: createUserScopedStorage("hayat-app-storage"),
+    },
+  ),
 );

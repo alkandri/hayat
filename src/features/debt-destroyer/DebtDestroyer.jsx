@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import FinancialNumberInput from '@/shared/ui/FinancialNumberInput';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
@@ -8,7 +9,6 @@ import { useFinanceStore } from '@/shared/store/financeStore';
 import { formatCurrency, formatNum } from '@/shared/lib/utils/financeMath';
 import { Flame, Plus, Trash2, TrendingDown, Target, Save, CheckCircle, ArrowRight, ArrowLeft } from 'lucide-react';
 import { useToast } from '@/shared/lib/context/ToastContext';
-import FinancialNumberInput from '@/shared/ui/FinancialNumberInput';
 
 export default function DebtDestroyer() {
   const router = useRouter();
@@ -162,7 +162,7 @@ export default function DebtDestroyer() {
           </h3>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', maxHeight: '500px', overflowY: 'auto', paddingRight: '0.5rem' }} className="custom-scroll">
-            {sortedDebts.map((d, index) => (
+            {storeDebts.map((d, index) => (
               <div key={d.id} style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', background: 'var(--bg-card)', padding: '1rem', borderRadius: 'var(--radius)', border: '1px solid var(--glass-border)' }}>
                 
                 <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
@@ -264,8 +264,8 @@ export default function DebtDestroyer() {
                         ? "This debt will not disappear at current repayment rates — a higher monthly payment is required." 
                         : "لن تختفي هذه الالتزام بمعدلات السداد الحالية — يلزم رفع الدفعة الشهرية")
                     : (isEn 
-                        ? `Pay the minimum on everything else. Attack "${sortedDebts[0].name}" with ${formatCurrency(sortedDebts[0].minPayment + Number(extraPayment), currency)}/mo until it's gone!` 
-                        : `ادفع الحد الأدنى للبقية. سدد "${sortedDebts[0].name}" بقيمة ${formatCurrency(sortedDebts[0].minPayment + Number(extraPayment), currency)} شهرياً حتى يختفي تماماً!`)}
+                        ? `Pay the minimum on everything else. Attack "${sortedDebts[0].name}" with ${formatCurrency(Number(sortedDebts[0].minPayment) + Number(extraPayment), currency)}/mo until it's gone!` 
+                        : `ادفع الحد الأدنى للبقية. سدد "${sortedDebts[0].name}" بقيمة ${formatCurrency(Number(sortedDebts[0].minPayment) + Number(extraPayment), currency)} شهرياً حتى يختفي تماماً!`)}
                 </p>
               </div>
             )}
