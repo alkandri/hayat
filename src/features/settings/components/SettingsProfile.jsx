@@ -52,9 +52,16 @@ export default function SettingsProfile() {
   };
 
   const p = financialData?.settings && financialData.settings.isProfileComplete !== undefined ? financialData.settings : defaultProfile;
+  
+  const currentFullName = currentUser?.name || p.firstName || '';
+  const nameParts = currentFullName.trim().split(/\s+/);
+  const currentFirstName = nameParts[0] || '';
+  const currentLastName = nameParts.length > 1 ? nameParts.slice(1).join(' ') : '';
+
   const initialValues = {
     ...p,
-    firstName: currentUser?.name || p.firstName || ''
+    firstName: currentFirstName,
+    lastName: currentLastName
   };
 
   const methods = useForm({
@@ -79,11 +86,12 @@ export default function SettingsProfile() {
   }, [isDirty]);
 
   const onSubmit = async (data) => {
-    const settingsData = { ...data, isProfileComplete: true };
+    const newFullName = `${data.firstName || ''} ${data.lastName || ''}`.trim();
+    const settingsData = { ...data, isProfileComplete: true, firstName: newFullName };
 
-    if (data.firstName && data.firstName !== currentUser?.name) {
+    if (newFullName && newFullName !== currentUser?.name) {
       try {
-        await updateUserName(currentUser.name, data.firstName);
+        await updateUserName(currentUser.name, newFullName);
         addToast(isEn ? 'Name updated successfully! Reloading...' : 'تم تحديث الاسم بنجاح! جاري إعادة التحميل...', 'success');
         setTimeout(() => window.location.reload(), 1000);
         return;

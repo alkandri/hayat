@@ -93,20 +93,37 @@ export const IdentityTab = ({ isEn, onAutoSave }) => {
          <h4 style={{ color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '1rem', borderBottom: '1px solid var(--border)', paddingBottom: '0.5rem' }}>
            {isEn ? 'Identity & Preferences' : 'الهوية والتفضيلات'}
          </h4>
-         <div style={{ marginBottom: '1rem' }}>
-           <label className="form-label">{isEn ? 'First and Last Name' : 'الاسم الأول والأخير'}</label>
-           <input 
-             className="input-field" 
-             type="text" 
-             {...register('firstName', {
-               onBlur: () => {
-                 if (onAutoSave && dirtyFields.firstName) {
-                   onAutoSave();
+         <div style={{ marginBottom: '1rem', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+           <div>
+             <label className="form-label">{isEn ? 'First Name' : 'الاسم الأول'}</label>
+             <input 
+               className="input-field" 
+               type="text" 
+               {...register('firstName', {
+                 onBlur: () => {
+                   if (onAutoSave && dirtyFields.firstName) {
+                     onAutoSave();
+                   }
                  }
-               }
-             })}
-             placeholder={isEn ? "e.g. Ahmed Ali" : "مثال: أحمد علي"} 
-           />
+               })}
+               placeholder={isEn ? "e.g. Ahmed" : "مثال: أحمد"} 
+             />
+           </div>
+           <div>
+             <label className="form-label">{isEn ? 'Last Name' : 'الاسم الأخير'}</label>
+             <input 
+               className="input-field" 
+               type="text" 
+               {...register('lastName', {
+                 onBlur: () => {
+                   if (onAutoSave && dirtyFields.lastName) {
+                     onAutoSave();
+                   }
+                 }
+               })}
+               placeholder={isEn ? "e.g. Ali" : "مثال: علي"} 
+             />
+           </div>
          </div>
          <div style={{ marginBottom: '1.5rem' }}>
            <label className="form-label">{isEn ? 'Favorite charity' : 'الجمعية الخيرية المفضلة'}</label>
