@@ -227,6 +227,31 @@ export const SystemTab = ({ isEn, onClearData, onClearSession, onLoadDemo }) => 
               )}
             />
          </div>
+
+         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '1.5rem' }}>
+           <span style={{ fontSize: '0.9rem', color: 'var(--text-primary)' }} id="require-pin-label">{isEn ? 'Require PIN on Login' : 'تفعيل قفل الجلسة برمز سري'}</span>
+           <label style={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }}>
+             <div tabIndex={0} role="switch" aria-checked={watch('requireSessionPin')} aria-labelledby="require-pin-label"
+               onClick={() => setValue('requireSessionPin', !watch('requireSessionPin'), { shouldDirty: true })}
+               onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setValue('requireSessionPin', !watch('requireSessionPin'), { shouldDirty: true }); } }}
+               style={{
+                 width: '42px', height: '24px', borderRadius: '12px', position: 'relative', cursor: 'pointer',
+                 background: watch('requireSessionPin') ? 'var(--accent-save)' : 'var(--border)',
+                 transition: 'background 0.3s ease',
+                 boxShadow: watch('requireSessionPin') ? '0 0 8px rgba(62,207,142,0.4)' : 'none'
+               }}
+             >
+               <div style={{
+                 position: 'absolute', top: '3px',
+                 left: watch('requireSessionPin') ? '21px' : '3px',
+                 width: '18px', height: '18px', borderRadius: '50%',
+                 background: '#fff',
+                 transition: 'left 0.3s ease',
+                 boxShadow: '0 1px 4px rgba(0,0,0,0.3)'
+               }} />
+             </div>
+           </label>
+         </div>
       </div>
 
       <div className="glass-panel" style={{ padding: '1.5rem' }}>

@@ -32,9 +32,11 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
   const activeProfiles = users ? users.filter(u => !u.hideFromLogin && !['superadmin', 'admin', 'employee'].includes(u.role) && u.name !== 'حمد (تجريبي)' && u.name !== 'Hamad (Demo)') : [];
 
   const [name, setName] = useState('');
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
   const [pin, setPin] = useState('');
-  const [errors, setErrors] = useState({ name: '', email: '', pin: '' });
+  const [errors, setErrors] = useState({ name: '', firstName: '', lastName: '', email: '', pin: '' });
   const [mode, setMode] = useState('landing');
   const [prevUsers, setPrevUsers] = useState(null);
 
@@ -171,34 +173,35 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
   const handleSubmit = (e) => {
     e.preventDefault();
     const nameRegex = /^[\p{L}\s]+$/u;
-    let newErrors = { name: '', email: '', pin: '' };
+    let newErrors = { firstName: '', lastName: '', email: '', pin: '' };
     let hasError = false;
     
-    if (!name.trim()) {
-      newErrors.name = isEn ? 'Please enter your full name to continue.' : 'يرجى إدخال اسمك الأول والأخير للمتابعة.';
+    if (!firstName.trim()) {
+      newErrors.firstName = isEn ? 'Please enter your first name.' : 'يرجى إدخال اسمك الأول.';
       hasError = true;
-    } else if (!nameRegex.test(name.trim())) {
-      newErrors.name = isEn ? 'Name can only contain letters and spaces.' : 'الاسم يجب أن يحتوي على أحرف فقط ولا يُسمح بالرموز أو الأرقام.';
-      hasError = true;
-    } else if (name.trim().length > 50) {
-      newErrors.name = isEn ? 'Name is too long (maximum 50 characters).' : 'الاسم طويل جداً (الحد الأقصى 50 حرفاً).';
-      hasError = true;
-    } else if (name.trim().length < 2) {
-      newErrors.name = isEn ? 'Name is too short.' : 'الاسم قصير جداً.';
+    } else if (!nameRegex.test(firstName.trim())) {
+      newErrors.firstName = isEn ? 'First name can only contain letters.' : 'الاسم الأول يجب أن يحتوي على أحرف فقط.';
       hasError = true;
     }
 
-    if (!email.trim() || !email.includes('@') || !email.includes('.')) {
+    if (!lastName.trim()) {
+      newErrors.lastName = isEn ? 'Please enter your last name.' : 'يرجى إدخال اسمك الأخير.';
+      hasError = true;
+    } else if (!nameRegex.test(lastName.trim())) {
+      newErrors.lastName = isEn ? 'Last name can only contain letters.' : 'الاسم الأخير يجب أن يحتوي على أحرف فقط.';
+      hasError = true;
+    }
+
+    const fullName = `${firstName.trim()} ${lastName.trim()}`;
+    if (fullName.length > 50) {
+      newErrors.lastName = isEn ? 'Full name is too long (maximum 50 characters).' : 'الاسم بالكامل طويل جداً (الحد الأقصى 50 حرفاً).';
+      hasError = true;
+    }
+
+    if (!email || !email.trim() || !email.includes('@') || !email.includes('.')) {
       newErrors.email = isEn ? 'Please enter a valid email address.' : 'يرجى إدخال بريد إلكتروني صحيح.';
       hasError = true;
     }
-    
-    if (!pin || pin.trim().length < 4 || pin.trim().length > 5 || !/^[a-zA-Z0-9]{4,5}$/.test(pin)) {
-      newErrors.pin = isEn ? 'PIN/Code must be 4 or 5 characters (letters & numbers allowed).' : 'الرمز يجب أن يتكون من 4 أو 5 خانات (أرقام وحروف).';
-      hasError = true;
-    }
-    
-    setErrors(newErrors);
     
     if (!hasError) {
       onComplete({ name: name.trim(), email: email.trim(), pin: pin.trim(), isNew: true });
@@ -333,7 +336,7 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
     }
   };
 
-  const handleLogin = (userName) => {
+  const handleLogin = async (userName) => {
     const userObj = users.find(u => u.name === userName);
     if (!userObj) {
       addToast(isEn ? 'User not found' : 'المستخدم غير موجود', 'error');
@@ -350,9 +353,22 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
       return;
     }
     
-    setSelectedUserForPin(userObj);
-    setPinVerificationInput('');
-    setPinVerificationError('');
+    try {
+      const financialData = await api.getFinancialData(userObj.name);
+      const requireSessionPin = financialData?.settings?.requireSessionPin ?? false;
+      
+      if (requireSessionPin) {
+        setSelectedUserForPin(userObj);
+        setPinVerificationInput('');
+        setPinVerificationError('');
+      } else {
+        onComplete({ name: userObj.name, email: userObj.email || '', isNew: false });
+      }
+    } catch (err) {
+      console.error('Failed to get settings for user:', err);
+      // Fallback to no pin as per new default
+      onComplete({ name: userObj.name, email: userObj.email || '', isNew: false });
+    }
   };
 
   const renderFooterLinks = () => {
@@ -1263,9 +1279,11 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
               <button 
                 onClick={() => {
                   setName('');
+                  setFirstName('');
+                  setLastName('');
                   setEmail('');
                   setPin('');
-                  setErrors({ name: '', email: '', pin: '' });
+                  setErrors({ name: '', firstName: '', lastName: '', email: '', pin: '' });
                   setMode('manual-login');
                 }} 
                 className="btn btn-secondary" 
@@ -1286,27 +1304,51 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
             </div>
           ) : mode === 'register' ? (
             <form onSubmit={handleSubmit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '1rem', width: '100%' }}>
-              <div style={{ textAlign: isEn ? 'left' : 'right' }}>
-                <label htmlFor="firstName" style={{ display: 'block', marginBottom: '0.4rem', fontWeight: '500', color: 'var(--text-primary)', fontSize: '0.9rem' }}>
-                  {isEn ? "First and Last Name" : "الاسم الأول والأخير"}
-                </label>
-                <input
-                  id="firstName"
-                  type="text"
-                  className="input-field"
-                  placeholder={isEn ? "e.g., Ahmed Ali" : "مثال: أحمد علي"}
-                  value={name}
-                  onChange={(e) => {
-                    setName(e.target.value);
-                    if(errors.name) setErrors({...errors, name: ''});
-                  }}
-                  dir={isEn ? 'ltr' : 'rtl'}
-                  autoComplete="name"
-                  maxLength={50}
-                  style={{ width: '100%', fontSize: '0.95rem', padding: '0.8rem 1rem' }}
-                  autoFocus
-                />
-                {errors.name && <p style={{ color: 'var(--accent-red)', fontSize: '0.875rem', marginTop: '0.5rem' }}>{errors.name}</p>}
+              <div style={{ display: 'flex', gap: '1rem', textAlign: isEn ? 'left' : 'right' }}>
+                <div style={{ flex: 1 }}>
+                  <label htmlFor="firstName" style={{ display: 'block', marginBottom: '0.4rem', fontWeight: '500', color: 'var(--text-primary)', fontSize: '0.9rem' }}>
+                    {isEn ? "First Name" : "الاسم الأول"}
+                  </label>
+                  <input
+                    id="firstName"
+                    type="text"
+                    className="input-field"
+                    placeholder={isEn ? "Ahmed" : "أحمد"}
+                    value={firstName}
+                    onChange={(e) => {
+                      setFirstName(e.target.value);
+                      if(errors.firstName) setErrors({...errors, firstName: ''});
+                    }}
+                    dir={isEn ? 'ltr' : 'rtl'}
+                    autoComplete="given-name"
+                    maxLength={25}
+                    style={{ width: '100%', fontSize: '0.95rem', padding: '0.8rem 1rem' }}
+                    autoFocus
+                  />
+                  {errors.firstName && <p style={{ color: 'var(--accent-red)', fontSize: '0.875rem', marginTop: '0.5rem' }}>{errors.firstName}</p>}
+                </div>
+                
+                <div style={{ flex: 1 }}>
+                  <label htmlFor="lastName" style={{ display: 'block', marginBottom: '0.4rem', fontWeight: '500', color: 'var(--text-primary)', fontSize: '0.9rem' }}>
+                    {isEn ? "Last Name" : "الاسم الأخير"}
+                  </label>
+                  <input
+                    id="lastName"
+                    type="text"
+                    className="input-field"
+                    placeholder={isEn ? "Ali" : "علي"}
+                    value={lastName}
+                    onChange={(e) => {
+                      setLastName(e.target.value);
+                      if(errors.lastName) setErrors({...errors, lastName: ''});
+                    }}
+                    dir={isEn ? 'ltr' : 'rtl'}
+                    autoComplete="family-name"
+                    maxLength={25}
+                    style={{ width: '100%', fontSize: '0.95rem', padding: '0.8rem 1rem' }}
+                  />
+                  {errors.lastName && <p style={{ color: 'var(--accent-red)', fontSize: '0.875rem', marginTop: '0.5rem' }}>{errors.lastName}</p>}
+                </div>
               </div>
 
               <div style={{ textAlign: isEn ? 'left' : 'right' }}>
@@ -1331,30 +1373,6 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
                 {errors.email && <p style={{ color: 'var(--accent-red)', fontSize: '0.875rem', marginTop: '0.5rem' }}>{errors.email}</p>}
               </div>
 
-              <div style={{ textAlign: isEn ? 'left' : 'right' }}>
-                <label htmlFor="pin" style={{ display: 'block', marginBottom: '0.4rem', fontWeight: '500', color: 'var(--text-primary)', fontSize: '0.9rem' }}>
-                  {isEn ? "Session PIN / Code (4-5 characters)" : "رمز قفل الجلسة (4-5 خانات)"}
-                </label>
-                <input
-                  id="pin"
-                  type="password"
-                  className="input-field"
-                  placeholder="•••••"
-                  value={pin}
-                  onChange={(e) => {
-                    const val = e.target.value.replace(/[^a-zA-Z0-9]/g, '');
-                    if (val.length <= 5) {
-                      setPin(val);
-                      if(errors.pin) setErrors({...errors, pin: ''});
-                    }
-                  }}
-                  dir="ltr"
-                  maxLength={5}
-                  style={{ width: '100%', fontSize: '1.2rem', padding: '0.8rem 1rem', letterSpacing: '0.5rem', textAlign: 'center' }}
-                />
-                {errors.pin && <p style={{ color: 'var(--accent-red)', fontSize: '0.875rem', marginTop: '0.5rem' }}>{errors.pin}</p>}
-              </div>
-
               <button type="submit" className="btn btn-primary" style={{ marginTop: '0.5rem', width: '100%', padding: '0.85rem', fontSize: '1.05rem', background: '#0f172a', color: '#fff' }}>
                 {isEn ? "Save my profile (in this browser)" : "حفظ ملفي الشخصي (في هذا المتصفح)"}
               </button>
@@ -1367,9 +1385,11 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
                   type="button" 
                   onClick={() => {
                     setName('');
+                    setFirstName('');
+                    setLastName('');
                     setEmail('');
                     setPin('');
-                    setErrors({ name: '', email: '', pin: '' });
+                    setErrors({ name: '', firstName: '', lastName: '', email: '', pin: '' });
                     setMode('manual-login');
                   }} 
                   className="btn btn-secondary" 

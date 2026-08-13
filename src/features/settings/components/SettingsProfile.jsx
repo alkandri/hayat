@@ -49,6 +49,7 @@ export default function SettingsProfile() {
     showQuickActions: false,
     navStyle: 'sidebar',
     floatingDockItems: [],
+    requireSessionPin: false,
   };
 
   const p = financialData?.settings && financialData.settings.isProfileComplete !== undefined ? financialData.settings : defaultProfile;
