@@ -541,7 +541,7 @@ export const api = {
       globalLockTerminal: false,
       globalLockAdvisors: false,
       globalLockExercises: false,
-      requireSessionPin: true
+      requireSessionPin: false
     };
     return settingsStr ? { ...defaultSettings, ...JSON.parse(settingsStr) } : defaultSettings;
   },

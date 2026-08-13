@@ -204,7 +204,7 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
     }
     
     if (!hasError) {
-      onComplete({ name: name.trim(), email: email.trim(), pin: pin.trim(), isNew: true });
+      onComplete({ name: fullName, email: email.trim(), pin: pin.trim(), isNew: true });
     }
   };
 
@@ -265,8 +265,16 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
           return;
         }
         
-        if (!isDemoInput && (matchedUser.email !== email.trim() || matchedUser.pin !== pin.trim())) {
-          addToast(isEn ? 'Incorrect Email or PIN' : 'البريد الإلكتروني أو الرمز السري غير صحيح', 'error');
+        if (!isDemoInput && matchedUser.email !== email.trim()) {
+          addToast(isEn ? 'Incorrect Email' : 'البريد الإلكتروني غير صحيح', 'error');
+          return;
+        }
+
+        const financialData = await api.getFinancialData(matchedUser.name);
+        const requireSessionPin = financialData?.settings?.requireSessionPin ?? false;
+
+        if (!isDemoInput && requireSessionPin && matchedUser.pin !== pin.trim()) {
+          addToast(isEn ? 'Incorrect PIN' : 'الرمز السري غير صحيح', 'error');
           return;
         }
 
@@ -1466,7 +1474,7 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
               {name.trim().toLowerCase() !== 'user' && (
                 <div style={{ textAlign: isEn ? 'left' : 'right' }}>
                   <label htmlFor="manualPin" style={{ display: 'block', marginBottom: '0.4rem', fontWeight: '500', color: 'var(--text-primary)', fontSize: '0.9rem' }}>
-                    {isEn ? "Login PIN/Code (4-5 characters)" : "رمز قفل الجلسة (4-5 خانات)"}
+                    {isEn ? "Session PIN (If Enabled)" : "رمز قفل الجلسة (إن وجد)"}
                   </label>
                   <input
                     id="manualPin"
