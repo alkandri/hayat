@@ -151,6 +151,28 @@ export default function MainLayout({ navMode, userName, children }) {
   };
 
   useEffect(() => {
+    const preventNegativeInput = (e) => {
+      if (e.target.tagName === 'INPUT' && e.target.type === 'number') {
+        if (e.key === '-' || e.key === 'e' || e.key === 'E') {
+          e.preventDefault();
+        }
+      }
+    };
+    const preventNegativePaste = (e) => {
+      if (e.target.tagName === 'INPUT' && e.target.type === 'number') {
+        const paste = (e.clipboardData || window.clipboardData).getData('text');
+        if (paste.includes('-')) e.preventDefault();
+      }
+    };
+    document.addEventListener('keydown', preventNegativeInput);
+    document.addEventListener('paste', preventNegativePaste);
+    return () => {
+      document.removeEventListener('keydown', preventNegativeInput);
+      document.removeEventListener('paste', preventNegativePaste);
+    };
+  }, []);
+
+  useEffect(() => {
     const handleReplayTour = () => {
       if (location.pathname !== '/') {
         navigate('/');

@@ -99,13 +99,7 @@ export const IdentityTab = ({ isEn, onAutoSave }) => {
              <input 
                className="input-field" 
                type="text" 
-               {...register('firstName', {
-                 onBlur: () => {
-                   if (onAutoSave && dirtyFields.firstName) {
-                     onAutoSave();
-                   }
-                 }
-               })}
+               {...register('firstName')}
                placeholder={isEn ? "e.g. Ahmed" : "مثال: أحمد"} 
              />
            </div>
@@ -114,13 +108,7 @@ export const IdentityTab = ({ isEn, onAutoSave }) => {
              <input 
                className="input-field" 
                type="text" 
-               {...register('lastName', {
-                 onBlur: () => {
-                   if (onAutoSave && dirtyFields.lastName) {
-                     onAutoSave();
-                   }
-                 }
-               })}
+               {...register('lastName')}
                placeholder={isEn ? "e.g. Ali" : "مثال: علي"} 
              />
            </div>

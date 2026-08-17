@@ -166,7 +166,7 @@ export default function SettingsProfile() {
           
           {/* Action Buttons */}
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', alignItems: 'center' }}>
-             <button type="submit" disabled={!isDirty} className="btn-primary" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.8rem 2rem', fontSize: '1.1rem', opacity: isDirty ? 1 : 0.5 }}>
+             <button type="submit" className="btn-primary" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.8rem 2rem', fontSize: '1.1rem', opacity: isDirty ? 1 : 0.8 }}>
                <Check size={18} /> {isEn ? 'Save Changes' : 'حفظ التعديلات'}
              </button>
              <button type="button" className="btn-secondary" onClick={handleExportData} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.8rem 1rem', background: 'rgba(99,179,237,0.1)', color: 'var(--accent-protect)', border: '1px solid rgba(99,179,237,0.3)' }}>

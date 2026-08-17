@@ -53,9 +53,9 @@ export default function PinScreen({ onUnlock }) {
   }, [CORRECT_PIN, currentUser, updateUserPin]);
 
   const isDemo = currentUser && currentUser.name && (
-    ['hamad (demo)', 'حمد (تجريبي)', 'demo user', 'guest', 'ضيف', 'user'].includes(currentUser.name.toLowerCase()) || 
-    currentUser.name.toLowerCase().includes('demo') || 
-    currentUser.name.includes('تجريب')
+    ['hamad (demo)', 'حمد (تجريبي)', 'demo user', 'guest', 'ضيف'].includes(currentUser.name.toLowerCase()) || 
+    currentUser.name.toLowerCase() === 'user' ||
+    currentUser.name.toLowerCase() === 'demo'
   );
 
   const verifyAndSetPin = useCallback(async (newPinVal) => {
@@ -419,7 +419,7 @@ export default function PinScreen({ onUnlock }) {
           {cooldownTime > 0 
             ? (isEn ? `Too many attempts. Try again in ${cooldownTime}s.` : `محاولات كثيرة خاطئة. حاول مجدداً بعد ${cooldownTime} ثانية.`)
             : isDemo 
-              ? (isEn ? `Demo PIN: ${CORRECT_PIN.length === 64 ? '1234' : CORRECT_PIN}` : `الرمز التجريبي: ${CORRECT_PIN.length === 64 ? '1234' : CORRECT_PIN}`)
+              ? (isEn ? `Demo PIN: 1234` : `الرمز التجريبي: 1234`)
               : (isEn ? 'Enter your PIN to resume.' : 'أدخل الرمز السري للمتابعة.')
           }
         </p>
