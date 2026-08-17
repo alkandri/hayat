@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 /**
  * Feature 9: Margin of Safety
@@ -15,18 +15,23 @@
  *   adjustedValue >= currentPrice → stock SAFE TO BUY     → GREEN (#55d6a3)
  */
 
-import React from 'react';
-import { useStockStore, useT } from '@/features/advanced-valuation/store/useStockStore';
-import { useValuation } from '@/features/advanced-valuation/hooks/useValuation';
-import { formatCurrency, formatPercent } from '../lib/formatter';
-import { GlassPanel } from './ui/GlassPanel';
+import React from "react";
+import {
+  useStockStore,
+  useT,
+} from "@/features/advanced-valuation/store/useStockStore";
+import { useValuation } from "@/features/advanced-valuation/hooks/useValuation";
+import { formatCurrency, formatPercent } from "../lib/formatter";
+import { GlassPanel } from "./ui/GlassPanel";
 
 export const MarginOfSafety: React.FC = () => {
   const t = useT();
-  const marginOfSafety   = useStockStore((s: any) => s.marginOfSafety);   // 0–50 integer
+  const marginOfSafety = useStockStore((s: any) => s.marginOfSafety); // 0–50 integer
   const setMarginOfSafety = useStockStore((s: any) => s.setMarginOfSafety);
-  const selectedStock    = useStockStore((s: any) => s.selectedStock);
-  const currency         = useStockStore((s: any) => s.siteCurrency);
+  const selectedStock = useStockStore((s: any) => s.selectedStock);
+  const currency = useStockStore(
+    (s: any) => s.selectedStock?.currency || s.siteCurrency,
+  );
   const { weightedPrice } = useValuation();
 
   // ── Core calculation ────────────────────────────────────────────────────────
@@ -41,29 +46,42 @@ export const MarginOfSafety: React.FC = () => {
 
   // "Safe to buy" only when the discounted fair value is AT OR ABOVE market price.
   // If even a discounted estimate is below the market price, the stock is still expensive.
-  const isSafe: boolean = currentPrice !== null && adjustedValue >= currentPrice;
+  const isSafe: boolean =
+    currentPrice !== null && adjustedValue >= currentPrice;
 
   // Colors: use CSS variables, no hardcoded hex (per design rules)
-  const safeColor   = 'var(--accent-green)';  // #55d6a3
-  const dangerColor = 'var(--accent-red)';    // #f43f5e
+  const safeColor = "var(--accent-green)"; // #55d6a3
+  const dangerColor = "var(--accent-red)"; // #f43f5e
 
-  const badgeColor = marginOfSafety > 0
-    ? (isSafe ? safeColor : dangerColor)
-    : 'var(--text-muted)';
+  const badgeColor =
+    marginOfSafety > 0
+      ? isSafe
+        ? safeColor
+        : dangerColor
+      : "var(--text-muted)";
 
   // ── Adjusted upside vs current price ────────────────────────────────────────
-  const adjustedUpside = currentPrice !== null && currentPrice > 0
-    ? ((adjustedValue - currentPrice) / currentPrice) * 100
-    : 0;
+  const adjustedUpside =
+    currentPrice !== null && currentPrice > 0
+      ? ((adjustedValue - currentPrice) / currentPrice) * 100
+      : 0;
 
   return (
     <GlassPanel className="p-5" data-tour="margin-of-safety">
       {/* Title row */}
       <div className="flex items-center justify-between flex-wrap gap-2 mb-4">
         <div>
-          <div style={{ fontWeight: 600, fontSize: '1rem' }}>{t('margin.title')}</div>
-          <div style={{ color: 'var(--text-muted)', fontSize: '0.8rem', marginBlockStart: '0.2rem' }}>
-            {t('margin.description')}
+          <div style={{ fontWeight: 600, fontSize: "1rem" }}>
+            {t("margin.title")}
+          </div>
+          <div
+            style={{
+              color: "var(--text-muted)",
+              fontSize: "0.8rem",
+              marginBlockStart: "0.2rem",
+            }}
+          >
+            {t("margin.description")}
           </div>
         </div>
         <span
@@ -71,9 +89,9 @@ export const MarginOfSafety: React.FC = () => {
           dir="ltr"
           style={{
             fontWeight: 700,
-            fontSize: '1.2rem',
-            color: 'var(--accent-make)',
-            fontVariantNumeric: 'tabular-nums',
+            fontSize: "1.2rem",
+            color: "var(--accent-make)",
+            fontVariantNumeric: "tabular-nums",
           }}
         >
           {marginOfSafety}%
@@ -88,17 +106,21 @@ export const MarginOfSafety: React.FC = () => {
         step={5}
         value={marginOfSafety}
         onChange={(e) => setMarginOfSafety(Number(e.target.value))}
-        aria-label={t('margin.title')}
-        style={{ width: '100%', accentColor: 'var(--accent-make)', cursor: 'pointer' }}
+        aria-label={t("margin.title")}
+        style={{
+          width: "100%",
+          accentColor: "var(--accent-make)",
+          cursor: "pointer",
+        }}
       />
       <div
         dir="ltr"
         style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          fontSize: '0.75rem',
-          color: 'var(--text-muted)',
-          marginBlockStart: '0.25rem',
+          display: "flex",
+          justifyContent: "space-between",
+          fontSize: "0.75rem",
+          color: "var(--text-muted)",
+          marginBlockStart: "0.25rem",
         }}
       >
         <span>0%</span>
@@ -111,14 +133,20 @@ export const MarginOfSafety: React.FC = () => {
         <div
           className="mt-4 p-3"
           style={{
-            background: 'var(--bg-hover)',
-            borderRadius: 'var(--md-sys-shape-corner-medium)',
+            background: "var(--bg-hover)",
+            borderRadius: "var(--md-sys-shape-corner-medium)",
             border: `1px solid ${badgeColor}`,
           }}
         >
           {/* Label row */}
-          <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBlockEnd: '0.3rem' }}>
-            {t('margin.withSafety')} {marginOfSafety}%
+          <div
+            style={{
+              fontSize: "0.8rem",
+              color: "var(--text-muted)",
+              marginBlockEnd: "0.3rem",
+            }}
+          >
+            {t("margin.withSafety")} {marginOfSafety}%
           </div>
 
           {/* Adjusted value — this IS the discounted number */}
@@ -127,9 +155,9 @@ export const MarginOfSafety: React.FC = () => {
             dir="ltr"
             style={{
               fontWeight: 700,
-              fontSize: '1.3rem',
-              color: 'var(--accent-make)',
-              fontVariantNumeric: 'tabular-nums',
+              fontSize: "1.3rem",
+              color: "var(--accent-make)",
+              fontVariantNumeric: "tabular-nums",
             }}
           >
             {formatCurrency(adjustedValue, currency)}
@@ -139,26 +167,35 @@ export const MarginOfSafety: React.FC = () => {
           {currentPrice !== null && (
             <div
               style={{
-                marginBlockStart: '0.4rem',
-                fontSize: '0.85rem',
+                marginBlockStart: "0.4rem",
+                fontSize: "0.85rem",
                 color: badgeColor,
                 fontWeight: 600,
               }}
             >
               {isSafe
-                ? `${t('margin.safeToBuy')} ${formatCurrency(currentPrice, currency)}`
-                : `${t('margin.stillOvervalued')} ${marginOfSafety}%`}
+                ? `${t("margin.safeToBuy")} ${formatCurrency(currentPrice, currency)}`
+                : `${t("margin.stillOvervalued")} ${marginOfSafety}%`}
             </div>
           )}
 
           {/* Adjusted upside % */}
           {currentPrice !== null && (
-            <div style={{ marginBlockStart: '0.3rem', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-              {t('upsideDownside')}:{' '}
+            <div
+              style={{
+                marginBlockStart: "0.3rem",
+                fontSize: "0.78rem",
+                color: "var(--text-muted)",
+              }}
+            >
+              {t("upsideDownside")}:{" "}
               <span
                 className="fin"
                 dir="ltr"
-                style={{ color: isSafe ? safeColor : dangerColor, fontVariantNumeric: 'tabular-nums' }}
+                style={{
+                  color: isSafe ? safeColor : dangerColor,
+                  fontVariantNumeric: "tabular-nums",
+                }}
               >
                 {formatPercent(adjustedUpside)}
               </span>

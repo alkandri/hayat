@@ -97,7 +97,9 @@ const Year1Input: React.FC<{
 
 export const ProjectionTable: React.FC = () => {
   const t = useT();
-  const currency = useStockStore((s: any) => s.siteCurrency);
+  const currency = useStockStore(
+    (s: any) => s.selectedStock?.currency || s.siteCurrency,
+  );
   const selectedStock = useStockStore((s: any) => s.selectedStock);
   const { scenarios } = useValuation();
 

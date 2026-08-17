@@ -217,6 +217,14 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     try {
       const { useFinanceStore } = await import("@/shared/store/financeStore");
       const { useAppStore } = await import("@/shared/store/useAppStore");
+      // Explicitly clear in-memory state so prior user data doesn't persist if new user has no saved data
+      useFinanceStore.setState({
+        assets: [],
+        liabilities: [],
+        debts: [],
+        portfolio: [],
+      });
+      useAppStore.setState({ isSidebarOpen: true, activeModule: null });
       useFinanceStore.persist.rehydrate();
       useAppStore.persist.rehydrate();
     } catch (e) {
@@ -235,6 +243,14 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     try {
       const { useFinanceStore } = await import("@/shared/store/financeStore");
       const { useAppStore } = await import("@/shared/store/useAppStore");
+      // Explicitly clear in-memory state to purge current user's data on logout
+      useFinanceStore.setState({
+        assets: [],
+        liabilities: [],
+        debts: [],
+        portfolio: [],
+      });
+      useAppStore.setState({ isSidebarOpen: true, activeModule: null });
       useFinanceStore.persist.rehydrate();
       useAppStore.persist.rehydrate();
     } catch (e) {

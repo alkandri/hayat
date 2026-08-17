@@ -71,6 +71,29 @@ export default function FinancialNumberInput(props) {
     if (onBlur) onBlur(e);
   };
 
+  const handleChange = (e) => {
+    let val = e.target.value;
+    const minVal = rest.min !== undefined ? Number(rest.min) : 0;
+    
+    // Strip minus if min is 0 or greater
+    if (minVal >= 0 && val.includes('-')) {
+      val = val.replace(/-/g, '');
+    }
+    
+    // Strip scientific notation chars that might be pasted
+    val = val.replace(/[eE]/g, '');
+
+    // Prevent massive pasting exceeding max length (15 digits)
+    if (val.replace(/[^0-9]/g, '').length > 15) {
+      return; // Ignore the change
+    }
+
+    if (onChange) {
+      const syntheticEvent = { ...e, target: { ...e.target, value: val, name: e.target.name } };
+      onChange(syntheticEvent);
+    }
+  };
+
   // Formatting logic
   const getDisplayValue = () => {
     if (isFocused || value === '' || value === null || value === undefined) {
@@ -110,7 +133,7 @@ export default function FinancialNumberInput(props) {
         style={{ ...mergedStyle, width: '100%' }}
         className={className}
         value={getDisplayValue()}
-        onChange={onChange}
+        onChange={handleChange}
         onFocus={handleFocus}
         onBlur={handleBlur}
         onKeyDown={handleKeyDown}

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-export const SliderWithTooltip = ({ min, max, value, onChange, color = 'var(--accent-protect)', isEn }) => {
+export const SliderWithTooltip = ({ min, max, value, onChange, onAfterChange, color = 'var(--accent-protect)', isEn }) => {
   const [dragging, setDragging] = useState(false);
   const isZero = value === 0 || value === null || value === undefined;
   const displayVal = isZero ? '—' : value;
@@ -44,9 +44,9 @@ export const SliderWithTooltip = ({ min, max, value, onChange, color = 'var(--ac
         max={max}
         value={effectiveValForPct}
         onMouseDown={() => setDragging(true)}
-        onMouseUp={() => setDragging(false)}
+        onMouseUp={(e) => { setDragging(false); if(onAfterChange) onAfterChange(Number(e.target.value)); }}
         onTouchStart={() => setDragging(true)}
-        onTouchEnd={() => setDragging(false)}
+        onTouchEnd={(e) => { setDragging(false); if(onAfterChange) onAfterChange(Number(e.target.value)); }}
         onChange={e => onChange(Number(e.target.value))}
         style={{ width: '100%', accentColor: color }}
       />

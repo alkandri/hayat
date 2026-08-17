@@ -140,12 +140,12 @@ export default function TopHeader() {
           {getSmartGreeting()}
         </h2>
         
-        <div style={{ flex: '1 1 300px', display: 'flex', justifyContent: 'center' }}>
+        <div style={{ flex: '1 1 300px', minWidth: '280px', display: 'flex', justifyContent: 'center' }}>
           <TopAIGuide />
         </div>
 
         {!hideTools && (
-          <div className="header-utility-group">
+          <div className="header-utility-group" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', justifyContent: 'flex-end', flex: '1 1 auto' }}>
             <button onClick={() => router.push('/help-center')} className="btn btn-secondary" style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '0.35rem', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer', minHeight: '44px', minWidth: '44px', justifyContent: 'center' }} title={isEn ? "Help & Glossary" : "المساعدة والمصطلحات"} aria-label={isEn ? "Help & Glossary" : "المساعدة والمصطلحات"}>
               <div style={{ pointerEvents: 'none', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
                 <BookOpen size={14} /> <span className="hide-on-mobile">{isEn ? 'Help' : 'المساعدة'}</span>

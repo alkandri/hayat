@@ -1,7 +1,7 @@
 import { useFormContext, Controller } from 'react-hook-form';
 import { SliderWithTooltip } from './SliderWithTooltip';
 
-export const FinancialTab = ({ isEn }) => {
+export const FinancialTab = ({ isEn, onAutoSave }) => {
   const { register, control, watch, setValue } = useFormContext();
   const risk = watch('risk');
 
@@ -20,7 +20,7 @@ export const FinancialTab = ({ isEn }) => {
              name="age"
              control={control}
              render={({ field }) => (
-               <SliderWithTooltip min={18} max={80} value={field.value} onChange={field.onChange} isEn={isEn} />
+               <SliderWithTooltip min={18} max={80} value={field.value} onChange={field.onChange} onAfterChange={() => onAutoSave && onAutoSave()} isEn={isEn} />
              )}
            />
          </div>
@@ -33,13 +33,13 @@ export const FinancialTab = ({ isEn }) => {
              name="retirementAge"
              control={control}
              render={({ field }) => (
-               <SliderWithTooltip min={40} max={90} value={field.value} onChange={field.onChange} color="var(--accent-save)" isEn={isEn} />
+               <SliderWithTooltip min={40} max={90} value={field.value} onChange={field.onChange} onAfterChange={() => onAutoSave && onAutoSave()} color="var(--accent-save)" isEn={isEn} />
              )}
            />
          </div>
          <div>
            <label className="form-label">{isEn ? 'Expected investment return (%)' : 'عائد الاستثمار السنوي المتوقع (%)'}</label>
-           <input className="input-field" type="number" min="0" step="0.1" {...register('investReturn', { valueAsNumber: true })} />
+           <input className="input-field" type="number" min="0" step="0.1" {...register('investReturn', { valueAsNumber: true })} onBlur={() => onAutoSave && onAutoSave()} />
            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '0.3rem' }}>
              {isEn ? 'Historical avg S&P 500 ≈ 9.5%' : 'المتوسط التاريخي لـ S&P 500 هو 9.5%'}
            </div>
@@ -59,7 +59,7 @@ export const FinancialTab = ({ isEn }) => {
                <button 
                  key={r}
                  type="button"
-                 onClick={() => setValue('risk', r, { shouldDirty: true })}
+                 onClick={() => { setValue('risk', r, { shouldDirty: true }); if (onAutoSave) onAutoSave(); }}
                  style={{ 
                    padding: '0.4rem 1rem', borderRadius: '20px', fontSize: '0.8rem', cursor: 'pointer',
                    border: `1px solid ${risk === r ? `var(--accent-${r === 'conservative' ? 'protect' : r === 'moderate' ? 'save' : 'make'})` : 'var(--border)'}`,
@@ -74,14 +74,14 @@ export const FinancialTab = ({ isEn }) => {
          </div>
          <div style={{ marginBottom: '1rem' }}>
            <label className="form-label">{isEn ? 'Estimated monthly expenses (for FI)' : 'الإنفاق الشهري المقدر (لحساب الاستقلال)'}</label>
-           <input className="input-field" type="number" min="0" step="50" placeholder="1500" {...register('monthlyExpenses', { valueAsNumber: true })} />
+           <input className="input-field" type="number" min="0" step="50" placeholder="1500" {...register('monthlyExpenses', { valueAsNumber: true })} onBlur={() => onAutoSave && onAutoSave()} />
            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '0.3rem' }}>
              {isEn ? 'Updates from Income Statement later' : 'سيتم المزامنة مع قائمة الدخل لاحقًا'}
            </div>
          </div>
          <div>
            <label className="form-label">{isEn ? 'Life insurance payout' : 'مبلغ تأمين الحياة (إن وجد)'}</label>
-           <input className="input-field" type="number" min="0" step="1000" placeholder="50000" {...register('lifeInsurance', { valueAsNumber: true })} />
+           <input className="input-field" type="number" min="0" step="1000" placeholder="50000" {...register('lifeInsurance', { valueAsNumber: true })} onBlur={() => onAutoSave && onAutoSave()} />
          </div>
       </div>
     </div>

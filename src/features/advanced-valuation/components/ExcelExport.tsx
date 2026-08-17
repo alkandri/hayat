@@ -44,7 +44,9 @@ export function useExcelExport() {
       workbook.created = new Date();
 
       const ticker = selectedStock?.ticker ?? "DEMO";
-      const currency = useStockStore.getState().siteCurrency;
+      const currency =
+        useStockStore.getState().selectedStock?.currency ||
+        useStockStore.getState().siteCurrency;
       const sym = getCurrencySymbol(currency).trim();
       const today = new Date().toISOString().slice(0, 10);
 

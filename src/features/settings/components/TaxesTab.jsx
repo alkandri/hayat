@@ -1,6 +1,6 @@
 import { useFormContext } from 'react-hook-form';
 
-export const TaxesTab = ({ isEn }) => {
+export const TaxesTab = ({ isEn, onAutoSave }) => {
   const { register, watch, setValue } = useFormContext();
   const hasTaxes = watch('hasTaxes');
 
@@ -14,7 +14,7 @@ export const TaxesTab = ({ isEn }) => {
            <label style={{ display: 'flex', alignItems: 'center', cursor: 'pointer', gap: '0.6rem' }}>
              <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{isEn ? 'Enable' : 'تفعيل'}</span>
              <div tabIndex={0} role="button"
-               onClick={() => setValue('hasTaxes', !hasTaxes, { shouldDirty: true })}
+               onClick={() => { setValue('hasTaxes', !hasTaxes, { shouldDirty: true }); if(onAutoSave) onAutoSave(); }}
                style={{
                  width: '42px', height: '24px', borderRadius: '12px', position: 'relative', cursor: 'pointer',
                  background: hasTaxes ? 'var(--accent-save)' : 'var(--border)',
@@ -39,24 +39,24 @@ export const TaxesTab = ({ isEn }) => {
              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '1rem', marginBottom: '1rem' }}>
                 <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', height: '100%' }}>
                   <label className="form-label">{isEn ? 'Federal Tax' : 'ضريبة اتحادية'}</label>
-                  <input className="input-field" type="number" min="0" step="0.5" {...register('fedTax', { valueAsNumber: true })} style={{ marginTop: 'auto' }} />
+                  <input className="input-field" type="number" min="0" step="0.5" {...register('fedTax', { valueAsNumber: true })} style={{ marginTop: 'auto' }} onBlur={() => onAutoSave && onAutoSave()} />
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', height: '100%' }}>
                   <label className="form-label">{isEn ? 'Social Security' : 'التأمينات الاجتماعية'}</label>
-                  <input className="input-field" type="number" min="0" step="0.5" {...register('ssTax', { valueAsNumber: true })} style={{ marginTop: 'auto' }} />
+                  <input className="input-field" type="number" min="0" step="0.5" {...register('ssTax', { valueAsNumber: true })} style={{ marginTop: 'auto' }} onBlur={() => onAutoSave && onAutoSave()} />
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', height: '100%' }}>
                   <label className="form-label">{isEn ? 'State Tax' : 'ضريبة محلية'}</label>
-                  <input className="input-field" type="number" min="0" step="0.5" {...register('stateTax', { valueAsNumber: true })} style={{ marginTop: 'auto' }} />
+                  <input className="input-field" type="number" min="0" step="0.5" {...register('stateTax', { valueAsNumber: true })} style={{ marginTop: 'auto' }} onBlur={() => onAutoSave && onAutoSave()} />
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', height: '100%' }}>
                   <label className="form-label">{isEn ? 'Other Tax' : 'ضرائب أخرى'}</label>
-                  <input className="input-field" type="number" min="0" step="0.5" {...register('otherTax', { valueAsNumber: true })} style={{ marginTop: 'auto' }} />
+                  <input className="input-field" type="number" min="0" step="0.5" {...register('otherTax', { valueAsNumber: true })} style={{ marginTop: 'auto' }} onBlur={() => onAutoSave && onAutoSave()} />
                 </div>
              </div>
              <div>
                 <label className="form-label">{isEn ? 'Tax Deadline' : 'موعد تقديم الإقرار الضريبي'}</label>
-                <input className="input-field" type="text" placeholder={isEn ? "December 31" : "31 ديسمبر"} {...register('taxDeadline')} />
+                <input className="input-field" type="text" placeholder={isEn ? "December 31" : "31 ديسمبر"} {...register('taxDeadline')} onBlur={() => onAutoSave && onAutoSave()} />
              </div>
            </>
          ) : (
@@ -72,11 +72,11 @@ export const TaxesTab = ({ isEn }) => {
          </h4>
          <div style={{ marginBottom: '1rem' }}>
            <label className="form-label">{isEn ? 'Education program' : 'برنامج توفير تعليم الأبناء'}</label>
-           <input className="input-field" type="text" placeholder={isEn ? "MetLife" : "برنامج تعليم المستقبل"} {...register('eduProgram')} />
+           <input className="input-field" type="text" placeholder={isEn ? "MetLife" : "برنامج تعليم المستقبل"} {...register('eduProgram')} onBlur={() => onAutoSave && onAutoSave()} />
          </div>
          <div style={{ marginBottom: '1rem' }}>
            <label className="form-label">{isEn ? 'Primary Goal' : 'الهدف المالي الرئيسي'}</label>
-           <select className="input-field" {...register('primaryGoal')}>
+           <select className="input-field" {...register('primaryGoal')} onBlur={() => onAutoSave && onAutoSave()}>
              <option value="retirement">{isEn ? 'Retirement Freedom' : 'الاستقلال والتقاعد'}</option>
              <option value="home">{isEn ? 'Buy a Home' : 'شراء منزل'}</option>
              <option value="education">{isEn ? 'Children Education' : 'تعليم الأبناء'}</option>
@@ -84,7 +84,7 @@ export const TaxesTab = ({ isEn }) => {
          </div>
          <div>
            <label className="form-label">{isEn ? 'Dependents' : 'المعالين (للإنفاق)'}</label>
-           <input className="input-field" type="number" min="0" step="1" {...register('dependents', { valueAsNumber: true })} />
+           <input className="input-field" type="number" min="0" step="1" {...register('dependents', { valueAsNumber: true })} onBlur={() => onAutoSave && onAutoSave()} />
          </div>
       </div>
     </div>

@@ -26,7 +26,9 @@ const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 
 function getSessionKey(): string {
   const user = useAuthStore.getState().currentUser;
-  return user?.name ? `${SESSION_BASE_KEY}_${user.name}` : SESSION_BASE_KEY;
+  return user?.name
+    ? `${SESSION_BASE_KEY}_${user.name}`
+    : `${SESSION_BASE_KEY}_GUEST`;
 }
 
 export function saveSession(data: SessionData): void {
@@ -41,6 +43,10 @@ export function saveSession(data: SessionData): void {
 export function loadSession(): SessionData | null {
   if (typeof window === "undefined") return null;
   try {
+    // Wipe any legacy un-namespaced sessions to prevent cross-contamination
+    if (localStorage.getItem(SESSION_BASE_KEY)) {
+      localStorage.removeItem(SESSION_BASE_KEY);
+    }
     const raw = localStorage.getItem(getSessionKey());
     if (!raw) return null;
     const data = JSON.parse(raw) as SessionData;

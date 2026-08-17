@@ -228,8 +228,8 @@ export default function SettingsProfile() {
           {/* Content Area */}
           <div style={{ flex: 1, minWidth: 0 }}>
             {activeTab === 'identity' && <IdentityTab isEn={isEn} onAutoSave={handleSubmit(onSubmit)} />}
-            {activeTab === 'financial' && <FinancialTab isEn={isEn} />}
-            {activeTab === 'taxes' && <TaxesTab isEn={isEn} />}
+            {activeTab === 'financial' && <FinancialTab isEn={isEn} onAutoSave={handleSubmit(onSubmit)} />}
+            {activeTab === 'taxes' && <TaxesTab isEn={isEn} onAutoSave={handleSubmit(onSubmit)} />}
             {activeTab === 'system' && (
               <SystemTab 
                 isEn={isEn} 

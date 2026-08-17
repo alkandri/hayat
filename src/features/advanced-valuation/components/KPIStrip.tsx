@@ -35,7 +35,9 @@ const CurrentPriceCard: React.FC = () => {
 /** Card 2: Estimated Stock Value (gold, privacy-aware) */
 const EstimatedValueCard: React.FC = () => {
   const t = useT();
-  const currency = useStockStore((s: any) => s.siteCurrency);
+  const currency = useStockStore(
+    (s: any) => s.selectedStock?.currency || s.siteCurrency,
+  );
   const fetchingFinancials = useStockStore((s: any) => s.fetchingFinancials);
   const selectedStock = useStockStore((s: any) => s.selectedStock);
   const { weightedPrice } = useValuation();
