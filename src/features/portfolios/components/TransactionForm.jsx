@@ -35,11 +35,13 @@ export default function TransactionForm({ portfolios, onAdd, lang = "en" }) {
 
   useEffect(() => {
     if (!form.portfolioId && portfolios?.length > 0) {
-      setForm((f) => ({
-        ...f,
-        portfolioId: String(portfolios[0].id),
-        currency: portfolios[0].baseCurrency || f.currency,
-      }));
+      setTimeout(() => {
+        setForm((f) => ({
+          ...f,
+          portfolioId: String(portfolios[0].id),
+          currency: portfolios[0].baseCurrency || f.currency,
+        }));
+      }, 0);
     }
   }, [portfolios, form.portfolioId]);
 

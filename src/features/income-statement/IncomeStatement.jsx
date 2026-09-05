@@ -193,7 +193,6 @@ export default function IncomeStatement() {
       window.removeEventListener('beforeunload', handleBeforeUnload);
       handleBeforeUnload();
     };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [updateExerciseDataSync]);
 
   // Sync back to context
@@ -201,7 +200,6 @@ export default function IncomeStatement() {
     updateExerciseData('incomeStatement', { income: incArgs, expenses: expArgs, improvedIncome: impIncArgs, improvedExpenses: impExpArgs, custom, targetTotalIncome: impTotalInc, targetTotalExpenses: impTotalExp });
     updateExerciseData('exercise2', { totalIncome: totalInc });
     updateExerciseData('exercise3', { totalExpenses: totalExp, totalIncome: totalInc });
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [incArgs, expArgs, impIncArgs, impExpArgs, custom, impTotalInc, impTotalExp, totalInc, totalExp, updateExerciseData]);
 
   const hInc = (e) => setIncArgs({ ...incArgs, [e.target.name]: Number(e.target.value) });

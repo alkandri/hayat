@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, lazy, Suspense } from 'react';
+import { useState, useEffect, useRef, lazy, Suspense, useCallback } from 'react';
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
 import {
@@ -97,7 +97,7 @@ export default function MainLayout({ navMode, userName, children }) {
   const { currentUser } = useAuth();
   const isEn = lang === 'en';
   const router = useRouter();
-  const navigate = (path) => router.push(path);
+  const navigate = useCallback((path) => router.push(path), [router]);
   const pathname = usePathname();
   const location = { pathname };
   const isStaff = currentUser && ['superadmin', 'admin', 'employee'].includes(currentUser.role);
@@ -212,8 +212,9 @@ export default function MainLayout({ navMode, userName, children }) {
   });
   
   useEffect(() => {
-    setCollapsedSections(prev => {
-      const p = pathname;
+    setTimeout(() => {
+      setCollapsedSections(prev => {
+        const p = pathname;
       const savePaths = ['/income-statement', '/analytics', '/annual-tracker'];
       const protectPaths = ['/balance-sheet', '/debt-destroyer', '/protection-audit', '/doc-organizer', '/bank-comparison'];
       const makePaths = ['/portfolio-journal', '/make-money', '/bonds-discovery', '/commodities', '/reits-discovery', '/diversification', '/time-machine'];
@@ -236,6 +237,7 @@ export default function MainLayout({ navMode, userName, children }) {
         bonus: !isBonus
       };
     });
+    }, 0);
   }, [pathname]);
 
   const mainRef = useRef(null);

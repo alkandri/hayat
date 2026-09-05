@@ -116,7 +116,6 @@ export default function AnnualTracker() {
       }
       setIsInitialized(true);
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isDataLoading, financialData, isInitialized]);
 
   const stateRef = useRef(state);
@@ -136,7 +135,6 @@ export default function AnnualTracker() {
       window.removeEventListener('beforeunload', handleBeforeUnload);
       handleBeforeUnload();
     };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isInitialized, updateExerciseDataSync]);
 
   // Handle normal background saving

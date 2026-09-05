@@ -71,7 +71,7 @@ export const IdentityTab = ({ isEn, onAutoSave }) => {
       }
     };
     fetchFx();
-  }, [currencySymbol, setValue, watch]);
+  }, [currencySymbol, setValue, watch, reset]);
 
   const handleCountryChange = (e) => {
     const selectedCtry = e.target.value;

@@ -139,37 +139,39 @@ export default function BalanceSheet() {
 
   useEffect(() => {
     if (!isDataLoading && !isInitialized) {
-      const currentBs = financialData?.balanceSheet || {};
+      setTimeout(() => {
+        const currentBs = financialData?.balanceSheet || {};
+        
+        const newAArgs = { ...(currentBs.assets || {}) };
+        Object.keys(newAArgs).forEach(k => { if (k.startsWith('ca_')) delete newAArgs[k]; });
+        setAArgs(newAArgs);
       
-      const newAArgs = { ...(currentBs.assets || {}) };
-      Object.keys(newAArgs).forEach(k => { if (k.startsWith('ca_')) delete newAArgs[k]; });
-      setAArgs(newAArgs);
+        const newLArgs = { ...(currentBs.liabilities || {}) };
+        Object.keys(newLArgs).forEach(k => { if (k.startsWith('cl_')) delete newLArgs[k]; });
+        setLArgs(newLArgs);
       
-      const newLArgs = { ...(currentBs.liabilities || {}) };
-      Object.keys(newLArgs).forEach(k => { if (k.startsWith('cl_')) delete newLArgs[k]; });
-      setLArgs(newLArgs);
+        setLifeIns(currentBs.life_ins_payout || financialData?.settings?.lifeInsurance || 0);
+        setEfTgt(currentBs.efTarget || 6);
       
-      setLifeIns(currentBs.life_ins_payout || financialData?.settings?.lifeInsurance || 0);
-      setEfTgt(currentBs.efTarget || 6);
+        const rawA = currentBs.customAssets || [];
+        setCustomAssets(rawA.map(c => {
+          if (c.amount === undefined && currentBs.assets?.[c.id] !== undefined) {
+            return { ...c, amount: Number(currentBs.assets[c.id]) };
+          }
+          return { ...c, amount: Number(c.amount) || 0 };
+        }));
       
-      const rawA = currentBs.customAssets || [];
-      setCustomAssets(rawA.map(c => {
-        if (c.amount === undefined && currentBs.assets?.[c.id] !== undefined) {
-          return { ...c, amount: Number(currentBs.assets[c.id]) };
-        }
-        return { ...c, amount: Number(c.amount) || 0 };
-      }));
+        const rawL = currentBs.customLiabs || [];
+        setCustomLiabs(rawL.map(c => {
+          if (c.amount === undefined && currentBs.liabilities?.[c.id] !== undefined) {
+            return { ...c, amount: Number(currentBs.liabilities[c.id]) };
+          }
+          return { ...c, amount: Number(c.amount) || 0 };
+        }));
       
-      const rawL = currentBs.customLiabs || [];
-      setCustomLiabs(rawL.map(c => {
-        if (c.amount === undefined && currentBs.liabilities?.[c.id] !== undefined) {
-          return { ...c, amount: Number(currentBs.liabilities[c.id]) };
-        }
-        return { ...c, amount: Number(c.amount) || 0 };
-      }));
-      
-      setForeignAssets(currentBs.foreignAssets || []);
-      setIsInitialized(true);
+        setForeignAssets(currentBs.foreignAssets || []);
+        setIsInitialized(true);
+      }, 0);
     }
   }, [isDataLoading, financialData, isInitialized]);
 
@@ -211,7 +213,6 @@ export default function BalanceSheet() {
       window.removeEventListener('beforeunload', handleBeforeUnload);
       handleBeforeUnload();
     };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isInitialized, updateExerciseDataSync]);
 
   useEffect(() => {
