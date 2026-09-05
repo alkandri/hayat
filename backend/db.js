@@ -1,7 +1,8 @@
 const fs = require('fs/promises');
 const path = require('path');
 
-const DB_DIR = path.join(process.cwd(), 'data');
+const isVercel = process.env.VERCEL === '1' || process.env.VERCEL;
+const DB_DIR = isVercel ? path.join('/tmp', 'data') : path.join(process.cwd(), 'data');
 const DB_FILE = path.join(DB_DIR, 'db.json');
 const CREDS_FILE = path.join(DB_DIR, 'credentials.json');
 
