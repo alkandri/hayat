@@ -72,7 +72,7 @@ export default function TaxAndDreams() {
   const currencySymbol = settings?.currency || (isEn ? 'KWD' : 'د.ك');
 
   return (
-    <div className="center-content" style={{ direction: isEn ? 'ltr' : 'rtl' }}>
+    <div className="center-content" style={{}}>
       <div className="animate-fade-in-up" style={{ width: '100%', maxWidth: '1000px', textAlign: isEn ? 'left' : 'right' }}>
         
         {/* PART 1: THE TAX MONSTER */}

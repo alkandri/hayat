@@ -8,6 +8,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
 import { useAuth } from '@/shared/lib/context/AuthContext';
+import { getGeminiKey } from '@/config/constants';
+
 export default function TopAIGuide() {
   const { lang } = useLanguage();
   const { financialData } = useFinanceData();
@@ -167,7 +169,8 @@ export default function TopAIGuide() {
         body: JSON.stringify({
           messages,
           systemInstruction,
-          text
+          text,
+          apiKey: financialData?.settings?.geminiKey
         })
       });
 
@@ -227,8 +230,7 @@ export default function TopAIGuide() {
           background: 'var(--bg-input)', border: '1px solid var(--border)',
           borderRadius: '100px', padding: '0.6rem 1.2rem', cursor: 'text',
           boxShadow: isOpen ? '0 0 0 2px var(--accent-blue)' : 'none',
-          transition: 'all 0.2s ease',
-          direction: isEn ? 'ltr' : 'rtl'
+          transition: 'all 0.2s ease'
         }}
       >
         <Sparkles size={20} color="var(--accent-blue)" style={{ flexShrink: 0 }} />
@@ -302,8 +304,7 @@ export default function TopAIGuide() {
             width: '100%', minWidth: '350px',
             background: 'var(--bg-secondary)', border: '1px solid var(--border)',
             borderRadius: '12px', padding: '0.5rem 0',
-            boxShadow: '0 4px 20px rgba(0,0,0,0.2)', zIndex: 10000,
-            direction: isEn ? 'ltr' : 'rtl'
+            boxShadow: '0 4px 20px rgba(0,0,0,0.2)', zIndex: 10000
           }}
         >
           <div style={{ padding: '0.5rem 1.2rem', fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 'bold' }}>
@@ -353,8 +354,7 @@ export default function TopAIGuide() {
             display: 'flex', flexDirection: 'column',
             zIndex: 9999, borderRadius: '16px', overflow: 'hidden',
             boxShadow: '0 10px 40px rgba(0,0,0,0.3)',
-            border: '1px solid var(--border)',
-            direction: isEn ? 'ltr' : 'rtl'
+            border: '1px solid var(--border)'
           }}
         >
           {/* Header */}

@@ -15,6 +15,7 @@ import {
   RefreshCcw, AlertTriangle, AlertCircle, Home, CreditCard, TrendingUp, Users,
   Trophy, Star, ThumbsUp, PartyPopper, Rocket, ClipboardList, Banknote, CheckCircle2, Target, Info, MessageSquare, Loader2
 } from 'lucide-react';
+import { PieChart, Pie, Cell, Tooltip as RechartsTooltip } from 'recharts';
 import ExportPdfButton from '@/shared/ui/ExportPdfButton';
 import { toneForAmount, FINANCE_TONE_CLASSES } from '@/utils/financeColor';
 import { KpiCardGrid } from '@/components/KpiCardGrid';
@@ -419,8 +420,8 @@ export default function Dashboard() {
                 </h3>
                 <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', margin: 0, lineHeight: 1.5 }}>
                   {isEn 
-                    ? `You scored ${sa.score}/70 points. Track your recommendations to optimize your wealth growth plan.`
-                    : `أحرزت درجة ${sa.score} من 70. تتبع التوصيات المخصصة لك في صفحة التقييم لرفع الكفاءة.`}
+                    ? `You scored ${sa.score}/100 points. Track your recommendations to optimize your wealth growth plan.`
+                    : `أحرزت درجة ${sa.score} من 100. تتبع التوصيات المخصصة لك في صفحة التقييم لرفع الكفاءة.`}
                 </p>
               </div>
             </div>
@@ -486,63 +487,61 @@ export default function Dashboard() {
             <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '4px', background: 'linear-gradient(90deg, #d31510, #e59f00, #00a325, #004b87, #7e0095)' }}></div>
             <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-muted)', fontWeight: 'bold' }}>{isEn ? 'Financial Health Score' : 'مؤشر الصحة المالية'}</div>
             
-            <svg viewBox="-20 -15 325 175" style={{ width: '100%', maxWidth: '310px', margin: '0 auto', display: 'block' }} title={isEn ? "Current Status: " + grade.label : "الوضع الحالي: " + grade.label}>
-              {/* Background inactive track */}
-              <path d="M 30 140 A 110 110 0 0 1 250 140" fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth="22" strokeLinecap="round" />
-              
-              {/* 5 Colored segments with gaps */}
-              {(() => {
-                const isAr = !isEn;
-                const paths = [
-                  { d: "M 30 140 A 110 110 0 0 1 47.5 80.4", ltrColor: '#d31510', rtlColor: '#7e0095' },
-                  { d: "M 51.9 74.1 A 110 110 0 0 1 101.7 36.9", ltrColor: '#e59f00', rtlColor: '#004b87' },
-                  { d: "M 108.9 34.5 A 110 110 0 0 1 171.1 34.5", ltrColor: '#00a325', rtlColor: '#00a325' },
-                  { d: "M 178.3 36.9 A 110 110 0 0 1 228.1 74.1", ltrColor: '#004b87', rtlColor: '#e59f00' },
-                  { d: "M 232.5 80.4 A 110 110 0 0 1 250 140", ltrColor: '#7e0095', rtlColor: '#d31510' }
-                ];
+            <div style={{ width: '100%', maxWidth: '310px', margin: '0 auto', display: 'flex', justifyContent: 'center' }}>
+              <PieChart width={310} height={175} aria-label={isEn ? "Current Status: " + grade.label : "الوضع الحالي: " + grade.label}>
+                <Pie
+                  data={[
+                    { name: isEn ? 'Critical (0-200)' : 'حرج (0-200)', value: 200, fill: !isEn ? '#7e0095' : '#d31510' },
+                    { name: isEn ? 'Poor (200-400)' : 'ضعيف (200-400)', value: 200, fill: !isEn ? '#004b87' : '#e59f00' },
+                    { name: isEn ? 'Fair (400-600)' : 'مقبول (400-600)', value: 200, fill: '#00a325' },
+                    { name: isEn ? 'Good (600-800)' : 'جيد (600-800)', value: 200, fill: !isEn ? '#e59f00' : '#004b87' },
+                    { name: isEn ? 'Excellent (800-1000)' : 'ممتاز (800-1000)', value: 200, fill: !isEn ? '#d31510' : '#7e0095' }
+                  ]}
+                  cx={155}
+                  cy={160}
+                  startAngle={180}
+                  endAngle={0}
+                  innerRadius={105}
+                  outerRadius={135}
+                  paddingAngle={5}
+                  dataKey="value"
+                  stroke="none"
+                >
+                  {[0,1,2,3,4].map((entry, index) => (
+                    <Cell key={`cell-${index}`} />
+                  ))}
+                </Pie>
+                <RechartsTooltip 
+                  formatter={(value, name) => [null, name]}
+                  contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+                />
                 
-                return paths.map((p, idx) => (
-                  <path
-                    key={idx}
-                    d={p.d}
-                    fill="none"
-                    stroke={isAr ? p.rtlColor : p.ltrColor}
-                    strokeWidth="22"
-                    strokeLinecap="round"
-                  />
-                ));
-              })()}
-
-              {/* Needle pivot and needle line */}
-              <line 
-                x1="140" 
-                y1="140" 
-                x2="140" 
-                y2="40" 
-                stroke="var(--text-primary)" 
-                strokeWidth="4" 
-                strokeLinecap="round" 
-                style={{ 
-                  transition: 'transform 1.4s cubic-bezier(0.34, 1.56, 0.64, 1)', 
-                  transformOrigin: '140px 140px', 
-                  transform: `rotate(${!isEn ? -needleAngle : needleAngle}deg)` 
-                }} 
-              />
-              <circle cx="140" cy="140" r="10" fill="#1f2937" stroke="var(--text-primary)" strokeWidth="3"/>
-              <circle cx="140" cy="140" r="3" fill="#ffffff" />
-              
-              {/* Mirrored values under scale ticks */}
-              <text x="-5" y="144" fontFamily="var(--font-mono)" fontSize="11" fontWeight="bold" fill="var(--text-secondary)" textAnchor="middle">{!isEn ? 1000 : 0}</text>
-              <text x="36" y="32" fontFamily="var(--font-mono)" fontSize="11" fontWeight="bold" fill="var(--text-secondary)" textAnchor="middle">{!isEn ? 750 : 250}</text>
-              <text x="140" y="-4" fontFamily="var(--font-mono)" fontSize="11" fontWeight="bold" fill="var(--text-secondary)" textAnchor="middle">500</text>
-              <text x="244" y="32" fontFamily="var(--font-mono)" fontSize="11" fontWeight="bold" fill="var(--text-secondary)" textAnchor="middle">{!isEn ? 250 : 750}</text>
-              <text x="285" y="144" fontFamily="var(--font-mono)" fontSize="11" fontWeight="bold" fill="var(--text-secondary)" textAnchor="middle">{!isEn ? 0 : 1000}</text>
-            </svg>
+                {/* Needle */}
+                <line 
+                  x1="155" y1="160" x2="155" y2="60" 
+                  stroke="var(--text-primary)" strokeWidth="4" strokeLinecap="round" 
+                  style={{ 
+                    transition: 'transform 1.4s cubic-bezier(0.34, 1.56, 0.64, 1)', 
+                    transformOrigin: '155px 160px', 
+                    transform: `rotate(${!isEn ? -needleAngle : needleAngle}deg)` 
+                  }} 
+                />
+                <circle cx="155" cy="160" r="10" fill="#1f2937" stroke="var(--text-primary)" strokeWidth="3"/>
+                <circle cx="155" cy="160" r="3" fill="#ffffff" />
+                
+                {/* Scale ticks */}
+                <text x="15" y="165" fontFamily="var(--font-mono)" fontSize="11" fontWeight="bold" fill="var(--text-secondary)" textAnchor="middle">{!isEn ? 1000 : 0}</text>
+                <text x="45" y="45" fontFamily="var(--font-mono)" fontSize="11" fontWeight="bold" fill="var(--text-secondary)" textAnchor="middle">{!isEn ? 750 : 250}</text>
+                <text x="155" y="10" fontFamily="var(--font-mono)" fontSize="11" fontWeight="bold" fill="var(--text-secondary)" textAnchor="middle">500</text>
+                <text x="265" y="45" fontFamily="var(--font-mono)" fontSize="11" fontWeight="bold" fill="var(--text-secondary)" textAnchor="middle">{!isEn ? 250 : 750}</text>
+                <text x="295" y="165" fontFamily="var(--font-mono)" fontSize="11" fontWeight="bold" fill="var(--text-secondary)" textAnchor="middle">{!isEn ? 0 : 1000}</text>
+              </PieChart>
+            </div>
 
             {/* Score display */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem', marginTop: '-0.5rem' }}>
               <div style={{ fontFamily: 'var(--font-display)', fontSize: '3.75rem', fontWeight: 900, color: 'var(--text-primary)', lineHeight: 1 }}>
-                {score !== null ? formatNum(speedVal) : '—'}
+                {score !== null ? formatNum(speedVal) : '-'}
               </div>
               <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', fontWeight: 'bold' }}>
                 {isEn 
@@ -615,7 +614,7 @@ export default function Dashboard() {
             
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.5rem', flexWrap: 'wrap', gap: '0.5rem' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-muted)', fontWeight: 'bold' }}>{isEn ? 'Your Net Worth — (Assets Minus Liabilities)' : 'صافي الأصول = الأصول - الالتزامات'}</div>
+                <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-muted)', fontWeight: 'bold' }}>{isEn ? 'Your Net Worth: (Assets Minus Liabilities)' : 'صافي الأصول = الأصول - الالتزامات'}</div>
                 <div title={isEn ? "Verified match (NW = Assets - Liab)" : "تم التحقق (الأصول - الالتزامات)"} style={{ color: 'var(--accent-protect)', display: 'flex' }}><CheckCircle2 size={14} /></div>
               </div>
               <div className="no-print" style={{ display: 'flex', gap: '0.5rem' }}>
@@ -708,7 +707,7 @@ export default function Dashboard() {
               </div>
               <div title={isEn ? "Monthly debt payments ÷ Monthly gross income" : "إجمالي أقساط الديون الشهرية ÷ إجمالي الدخل الشهري"}>
                 <div style={{ fontSize: '0.78rem', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '0.2rem' }}>{isEn ? "Debt Burden" : "نسبة عبء الدين"}</div>
-                <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.2rem', fontWeight: 'bold', color: totalDti > 40 ? 'var(--danger)' : totalDti > 30 ? 'var(--accent-gold)' : 'var(--text-primary)' }}>{mIncome === 0 ? '—' : formatPct(totalDti)}</div>
+                <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.2rem', fontWeight: 'bold', color: totalDti > 40 ? 'var(--danger)' : totalDti > 30 ? 'var(--accent-gold)' : 'var(--text-primary)' }}>{mIncome === 0 ? '-' : formatPct(totalDti)}</div>
               </div>
               <div>
                 <div style={{ fontSize: '0.78rem', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '0.2rem' }}>{isEn ? 'Debt/Equity' : 'الدين للملكية'}</div>
@@ -728,7 +727,7 @@ export default function Dashboard() {
         cards={[
           {
             label: isEn ? "Savings Rate" : "الادخار",
-            value: savRate !== null ? formatPct(savRate) : "—",
+            value: savRate !== null ? formatPct(savRate) : "-",
             target: isEn ? "Target 20% | Limit 10%" : "المستهدف \u200E20% | حد \u200E10%",
             tooltipText: isEn ? "(Income - Expenses) / Income. Global Limit is 10%." : "(الدخل - المصروفات) ÷ الدخل. الحد العالمي الأدنى هو \u200E10%.",
             tone: (savRate !== null && savRate < 10) ? 'text-[var(--danger)]' : (savRate !== null && savRate >= 10 && savRate < 20) ? 'text-[var(--accent-gold)]' : 'text-[var(--save)]'
@@ -749,7 +748,7 @@ export default function Dashboard() {
           },
           {
             label: isEn ? "Life Ins. Cover" : "التأمين",
-            value: lifeInsRatio !== null ? `${formatNum(lifeInsRatio, 1)}×` : '—',
+            value: lifeInsRatio !== null ? `${formatNum(lifeInsRatio, 1)}×` : '-',
             target: isEn ? "Target 10.0×" : "المستهدف 10.0×",
             tooltipText: isEn ? "Life Insurance / Annual Income" : "مبلغ التأمين ÷ الدخل السنوي",
             tone: (lifeInsRatio === null || lifeInsRatio >= 10) ? 'text-[var(--text-muted)]' : (lifeInsRatio !== null && lifeInsRatio < 5) ? 'text-[var(--danger)]' : 'text-[var(--text-primary)]'
@@ -850,7 +849,7 @@ export default function Dashboard() {
             <span style={{ display: 'flex', alignItems: 'center' }}><TrendingUp size={20} color="var(--accent-protect)" /></span> {isEn ? 'Asset Allocation' : 'توزيع الأصول'}
           </h3>
           <Suspense fallback={<WidgetSkeleton height="280px" />}>
-            <AssetAllocationChart />
+            <AssetAllocationChart showUSD={showUSD} fxRate={fxRate} />
           </Suspense>
         </div>
 
@@ -865,7 +864,7 @@ export default function Dashboard() {
               : 'يوضح هذا الرسم البياني مسار نمو صافي ثروتك وسيولتك النقدية. خيار "تهيئة مسار الثروة" سيقوم بتوليد مسار متوقع لـ 12 شهراً قادماً بناءً على معدل ادخارك الشهري الحالي.'}
           </p>
           <Suspense fallback={<WidgetSkeleton height="300px" />}>
-            <HistoricalChart netWorth={netWorth} mSavings={mSavings} liquid={liquid} />
+            <HistoricalChart netWorth={netWorth} mSavings={mSavings} liquid={liquid} showUSD={showUSD} fxRate={fxRate} />
           </Suspense>
         </div>
         
@@ -875,7 +874,7 @@ export default function Dashboard() {
             <span style={{ display: 'flex', alignItems: 'center' }}><Target size={20} color="var(--accent-blue)" /></span> {isEn ? 'Financial Goals Progress' : 'متابعة الأهداف المالية'}
           </h3>
           <Suspense fallback={<WidgetSkeleton height="250px" />}>
-            <GoalsWidget />
+            <GoalsWidget showUSD={showUSD} fxRate={fxRate} />
           </Suspense>
         </div>
 

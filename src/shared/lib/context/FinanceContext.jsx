@@ -1,5 +1,5 @@
 "use client";
-import { createContext, useContext, useState, useEffect, useRef } from 'react';
+import { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react';
 import { useLocalStorage } from '@/shared/hooks/useLocalStorage';
 import { useAuth } from './AuthContext';
 import { api } from '@/shared/api/api';
@@ -173,12 +173,7 @@ export const DEMO_DATA = {
       { id: 'g1', name: 'Emergency Fund', target: 10000, current: 8000, targetDate: '2025-12-01', icon: 'ShieldCheck', color: '#10b981' },
       { id: 'g2', name: 'House Downpayment', target: 50000, current: 15000, targetDate: '2028-06-01', icon: 'Home', color: '#3b82f6' }
     ],
-    selfAssessment: {
-      score: 45,
-      responses: { q1: 'a2', q2: 'a2', q3: 'a2', q4: 'a3', q5: 'a3', q6: 'a2', q7: 'a2' },
-      completedAt: '2026-05-21T12:00:00.000Z',
-      persona: 'builder'
-    }
+    selfAssessment: null
 };
 
 export const consolidateFinancialData = (data) => {
@@ -232,10 +227,11 @@ export const consolidateFinancialData = (data) => {
 
 export const getEmptyData = (lang) => {
   const isEn = lang === 'en';
+  const base = JSON.parse(JSON.stringify(EMPTY_DATA));
   return {
-    ...EMPTY_DATA,
+    ...base,
     settings: {
-      ...EMPTY_DATA.settings,
+      ...base.settings,
       currency: isEn ? 'KWD' : 'دينار'
     },
     bankComparison: []
@@ -245,15 +241,16 @@ export const getEmptyData = (lang) => {
 export const getDemoData = (lang) => {
   const isEn = lang === 'en';
   const name = isEn ? 'Demo User' : 'مستخدم تجريبي';
+  const base = JSON.parse(JSON.stringify(DEMO_DATA));
   return {
-    ...DEMO_DATA,
+    ...base,
     settings: {
-      ...DEMO_DATA.settings,
+      ...base.settings,
       firstName: name,
       currency: isEn ? 'KWD' : 'دينار',
       charity: isEn ? 'Direct Aid' : 'جمعية العون المباشر'
     },
-    exercise1: { ...DEMO_DATA.exercise1, ex2_item: isEn ? 'Land Cruiser' : 'سيارة Land Cruiser' },
+    exercise1: { ...base.exercise1, ex2_item: isEn ? 'Land Cruiser' : 'سيارة Land Cruiser' },
     exercise2: { incomeSources: [
       { id: 1, name: isEn ? 'Base Salary' : 'الراتب الأساسي', amount: 3200, category: 'W-2', notes: isEn ? 'Fixed monthly salary' : 'راتب شهري ثابت' },
       { id: 2, name: isEn ? 'Rental Income' : 'إيراد عقار استثماري', amount: 450, category: 'Rental', notes: isEn ? 'Monthly rent' : 'إيجار شهري مستلم' },
@@ -313,7 +310,7 @@ export const FinanceProvider = ({ children }) => {
       return 'en';
     }
   })();
-  const userName = currentUser?.name || '';
+  const userName = currentUser?.id || currentUser?.name || '';
   const isDemo = isDemoUser(userName);
   const initialData = consolidateFinancialData(isDemo ? getDemoData(initialLang) : getEmptyData(initialLang));
 
@@ -335,7 +332,11 @@ export const FinanceProvider = ({ children }) => {
     const loadData = async () => {
       setIsDataLoading(true);
       try {
-        const uName = currentUser ? currentUser.name : 'guest';
+        const uName = currentUser ? (currentUser.id || currentUser.name) : 'guest';
+        // Fix C-5: Prevent stale data leak across sessions by clearing immediately
+        if (mounted) {
+          setFinancialData(isDemoUser(uName) ? consolidateFinancialData(getDemoData(initialLang)) : consolidateFinancialData(getEmptyData(initialLang)));
+        }
         let data = await api.getFinancialData(uName);
         
         if (data === null) {
@@ -372,7 +373,7 @@ export const FinanceProvider = ({ children }) => {
   const saveTimeoutRef = useRef(null);
 
   // Optimistic background save (debounced to prevent race conditions)
-  const saveInBackground = (newData) => {
+  const saveInBackground = useCallback((newData) => {
     if (saveTimeoutRef.current) {
       clearTimeout(saveTimeoutRef.current);
     }
@@ -380,7 +381,7 @@ export const FinanceProvider = ({ children }) => {
     setIsSaving(true);
     saveTimeoutRef.current = setTimeout(async () => {
       try {
-        const userName = currentUser ? currentUser.name : 'guest';
+        const userName = currentUser ? (currentUser.id || currentUser.name) : 'guest';
         await api.saveFinancialData(userName, newData);
       } catch (err) {
         console.error('Failed to save data', err);
@@ -388,7 +389,7 @@ export const FinanceProvider = ({ children }) => {
         setIsSaving(false);
       }
     }, 1500);
-  };
+  }, [currentUser]);
 
   const togglePrivacyMode = () => {
     setPrivacyMode(prev => {
@@ -405,7 +406,12 @@ export const FinanceProvider = ({ children }) => {
     import('@/shared/lib/utils/financeMath').then(m => m.setFinancePrivacyMode(privacyMode));
   }, [privacyMode]);
 
-  const updateExerciseData = (exerciseKey, data) => {
+  const financialDataRef = useRef(initialData);
+  useEffect(() => {
+    financialDataRef.current = financialData;
+  }, [financialData]);
+
+  const updateExerciseData = useCallback((exerciseKey, data) => {
     setFinancialData((prev) => {
       const newData = {
         ...prev,
@@ -417,9 +423,23 @@ export const FinanceProvider = ({ children }) => {
       saveInBackground(newData);
       return newData;
     });
-  };
+  }, [saveInBackground]);
 
-  const updateFinancialData = (key, data) => {
+  const updateExerciseDataSync = useCallback((exerciseKey, data) => {
+    const prev = financialDataRef.current;
+    const newData = {
+      ...prev,
+      [exerciseKey]: {
+        ...prev[exerciseKey],
+        ...data,
+      },
+    };
+    financialDataRef.current = newData; // Ensure back-to-back calls see each other's changes
+    const userName = currentUser ? (currentUser.id || currentUser.name) : 'guest';
+    api.saveFinancialDataSync(userName, newData);
+  }, [currentUser]);
+
+  const updateFinancialData = useCallback((key, data) => {
     setFinancialData((prev) => {
       const newData = {
         ...prev,
@@ -428,7 +448,111 @@ export const FinanceProvider = ({ children }) => {
       saveInBackground(newData);
       return newData;
     });
-  };
+  }, [saveInBackground]);
+
+  const convertAllFinancialData = useCallback((ratio) => {
+    setFinancialData((prev) => {
+      const applyRatio = (val) => (typeof val === 'number' ? Number((val * ratio).toFixed(2)) : val);
+      const convertObj = (obj) => {
+        if (!obj) return obj;
+        const newObj = { ...obj };
+        Object.keys(newObj).forEach(k => {
+          if (typeof newObj[k] === 'number') newObj[k] = applyRatio(newObj[k]);
+        });
+        return newObj;
+      };
+
+      const newData = {
+        ...prev,
+        exercise1: {
+          ...prev.exercise1,
+          dailyCoffeeCost: applyRatio(prev.exercise1?.dailyCoffeeCost),
+          ex2_cost: applyRatio(prev.exercise1?.ex2_cost)
+        },
+        exercise2: {
+          ...prev.exercise2,
+          incomeSources: (prev.exercise2?.incomeSources || []).map(s => ({ ...s, amount: applyRatio(s.amount) }))
+        },
+        exercise3: {
+          ...prev.exercise3,
+          expenses: (prev.exercise3?.expenses || []).map(e => ({ ...e, amount: applyRatio(e.amount) })),
+          totalIncome: applyRatio(prev.exercise3?.totalIncome),
+          totalExpenses: applyRatio(prev.exercise3?.totalExpenses)
+        },
+        incomeStatement: {
+          ...prev.incomeStatement,
+          income: convertObj(prev.incomeStatement?.income),
+          expenses: convertObj(prev.incomeStatement?.expenses),
+          improvedExpenses: prev.incomeStatement?.improvedExpenses ? convertObj(prev.incomeStatement.improvedExpenses) : undefined
+        },
+        budget: {
+          ...prev.budget,
+          current: convertObj(prev.budget?.current),
+          target: convertObj(prev.budget?.target)
+        },
+        exercise7: {
+          ...prev.exercise7,
+          totalAssets: applyRatio(prev.exercise7?.totalAssets),
+          totalLiabilities: applyRatio(prev.exercise7?.totalLiabilities)
+        },
+        balanceSheet: {
+          ...prev.balanceSheet,
+          assets: convertObj(prev.balanceSheet?.assets),
+          liabilities: convertObj(prev.balanceSheet?.liabilities),
+          life_ins_payout: applyRatio(prev.balanceSheet?.life_ins_payout),
+          foreignAssets: (prev.balanceSheet?.foreignAssets || []).map(f => ({ ...f, amount: applyRatio(f.amount) }))
+        },
+        riskManagement: {
+          ...prev.riskManagement,
+          lifeInsurancePayout: applyRatio(prev.riskManagement?.lifeInsurancePayout)
+        },
+        retirement: {
+          ...prev.retirement,
+          monthlySavings: applyRatio(prev.retirement?.monthlySavings)
+        },
+        education: {
+          ...prev.education,
+          goalCost: applyRatio(prev.education?.goalCost),
+          monthlySavings: applyRatio(prev.education?.monthlySavings)
+        },
+        taxAndDreams: {
+          ...prev.taxAndDreams,
+          annualSavings: applyRatio(prev.taxAndDreams?.annualSavings),
+          dreamCost: applyRatio(prev.taxAndDreams?.dreamCost)
+        },
+        feeImpact: {
+          ...prev.feeImpact,
+          monthlySavings: applyRatio(prev.feeImpact?.monthlySavings)
+        },
+        portfolioJournal: {
+          ...prev.portfolioJournal,
+          entries: (prev.portfolioJournal?.entries || []).map(e => ({ ...e, price: applyRatio(e.price), amount: applyRatio(e.amount), fees: applyRatio(e.fees) }))
+        },
+        mortgageCalc: {
+          ...prev.mortgageCalc,
+          scenarios: {
+            s1: { ...prev.mortgageCalc?.scenarios?.s1, size: applyRatio(prev.mortgageCalc?.scenarios?.s1?.size) },
+            s2: { ...prev.mortgageCalc?.scenarios?.s2, size: applyRatio(prev.mortgageCalc?.scenarios?.s2?.size) },
+            s3: { ...prev.mortgageCalc?.scenarios?.s3, size: applyRatio(prev.mortgageCalc?.scenarios?.s3?.size) }
+          }
+        },
+        simulatorData: {
+          ...prev.simulatorData,
+          assetCost: applyRatio(prev.simulatorData?.assetCost),
+          downPayment: applyRatio(prev.simulatorData?.downPayment)
+        },
+        history: (prev.history || []).map(h => ({ ...h, netWorth: applyRatio(h.netWorth), savings: applyRatio(h.savings) })),
+        goals: (prev.goals || []).map(g => ({ ...g, target: applyRatio(g.target), current: applyRatio(g.current) })),
+        debtDestroyer: {
+          ...prev.debtDestroyer,
+          extraPayment: applyRatio(prev.debtDestroyer?.extraPayment),
+          debts: (prev.debtDestroyer?.debts || []).map(d => ({ ...d, balance: applyRatio(d.balance), minimumPayment: applyRatio(d.minimumPayment) }))
+        }
+      };
+      saveInBackground(newData);
+      return newData;
+    });
+  }, [saveInBackground]);
 
   const clearFinancialData = () => {
     const newData = consolidateFinancialData(getEmptyData(initialLang));
@@ -471,7 +595,21 @@ export const FinanceProvider = ({ children }) => {
   };
 
   return (
-    <FinanceContext.Provider value={{ financialData, isDataLoading, isSaving, updateExerciseData, updateFinancialData, clearFinancialData, loadDemoFinancialData, exportData, importData, privacyMode, togglePrivacyMode }}>
+    <FinanceContext.Provider value={{ 
+      financialData, 
+      isDataLoading, 
+      isSaving, 
+      updateExerciseData, 
+      updateExerciseDataSync,
+      updateFinancialData, 
+      convertAllFinancialData,
+      clearFinancialData, 
+      loadDemoFinancialData, 
+      exportData, 
+      importData, 
+      privacyMode, 
+      togglePrivacyMode 
+    }}>
       {children}
     </FinanceContext.Provider>
   );

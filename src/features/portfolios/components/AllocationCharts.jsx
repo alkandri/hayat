@@ -1,4 +1,4 @@
-// AllocationCharts.jsx — Soft UI donuts (by asset type + by broker). Center shows
+// AllocationCharts.jsx: Soft UI donuts (by asset type + by broker). Center shows
 // the largest slice's share with a muted "Total" label; legend lists each slice
 // as "● Label (pct%)". No labels inside the slices. Bilingual.
 import React from "react";

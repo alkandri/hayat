@@ -132,24 +132,24 @@ const MiniCalculator = ({ formulaType, isEn, activeTotals, onReset }) => {
     if (rate < 10) {
       color = '#ef4444';
       zoneText = isEn 
-        ? '🔴 Danger Zone — Minimize discretionary spending' 
-        : '🔴 منطقة خطر — قلل من المصروفات الكمالية فوراً';
+        ? '🔴 Danger Zone: Minimize discretionary spending' 
+        : '🔴 منطقة خطر: قلل من المصروفات الكمالية فوراً';
     } else if (rate < 20) {
       color = '#eab308';
       zoneText = isEn 
-        ? '🟡 Acceptable — Push forward to hit the 20% golden target' 
-        : '🟡 مقبول — اضغط على مصاريفك لتصل إلى الهدف الذهبي 20%';
+        ? '🟡 Acceptable: Push forward to hit the 20% golden target' 
+        : '🟡 مقبول: اضغط على مصاريفك لتصل إلى الهدف الذهبي 20%';
     } else if (rate < 50) {
       color = '#22c55e';
       zoneText = isEn 
-        ? '🟢 Excellent — You are efficiently building wealth' 
-        : '🟢 ممتاز — أنت تبني ثروتك بطريقة ذكية وفعالة';
+        ? '🟢 Excellent: You are efficiently building wealth' 
+        : '🟢 ممتاز: أنت تبني ثروتك بطريقة ذكية وفعالة';
       Icon = CheckCircle2;
     } else {
       color = '#f59e0b';
       zoneText = isEn 
-        ? '🚀 Exceptional — The Fast Track to Financial Independence' 
-        : '🚀 استثنائي — أنت في المسار السريع نحو الاستقلال المالي';
+        ? 'Exceptional: The Fast Track to Financial Independence' 
+        : 'استثنائي: أنت في المسار السريع نحو الاستقلال المالي';
       Icon = CheckCircle2;
     }
 
@@ -230,19 +230,19 @@ const MiniCalculator = ({ formulaType, isEn, activeTotals, onReset }) => {
     if (dti <= 36) {
       color = '#22c55e';
       zoneText = isEn 
-        ? '🟢 Secure Zone — Debt levels are well-managed and safe' 
-        : '🟢 منطقة آمنة — نسبة ديونك مدروسة وتحت السيطرة';
+        ? '🟢 Secure Zone: Debt levels are well-managed and safe' 
+        : '🟢 منطقة آمنة: نسبة ديونك مدروسة وتحت السيطرة';
       Icon = CheckCircle2;
     } else if (dti <= 42) {
       color = '#eab308';
       zoneText = isEn 
-        ? '🟡 Caution Zone — New credit lines should be avoided' 
-        : '🟡 منطقة حذر — يفضل تجنب فتح أي خطوط ائتمان أو قروض جديدة';
+        ? '🟡 Caution Zone: New credit lines should be avoided' 
+        : '🟡 منطقة حذر: يفضل تجنب فتح أي خطوط ائتمان أو قروض جديدة';
     } else {
       color = '#ef4444';
       zoneText = isEn 
-        ? '🔴 High Risk — Critical limit; institutions will reject further leverage' 
-        : '🔴 مخاطر عالية — تجاوزت الحد الحرج؛ سترفض الجهات التمويلية إقراضك';
+        ? '🔴 High Risk: Critical limit; institutions will reject further leverage' 
+        : '🔴 مخاطر عالية: تجاوزت الحد الحرج؛ سترفض الجهات التمويلية إقراضك';
     }
 
     return (
@@ -282,8 +282,8 @@ const MiniCalculator = ({ formulaType, isEn, activeTotals, onReset }) => {
 
     let color = isOverburdened ? '#ef4444' : '#22c55e';
     let zoneText = isOverburdened
-      ? (isEn ? '🔴 High Burden (>28%) — Consider downsizing housing costs.' : '🔴 عبء سكن مرتفع (>28%) — تكاليف السكن تتجاوز الحدود الآمنة.')
-      : (isEn ? '🟢 Safe Housing Budget (<= 28%).' : '🟢 نطاق سكن آمن (<= 28%) — مصاريف السكن تقع ضمن الحدود الموصى بها.');
+      ? (isEn ? '🔴 High Burden (>28%): Consider downsizing housing costs.' : '🔴 عبء سكن مرتفع (>28%): تكاليف السكن تتجاوز الحدود الآمنة.')
+      : (isEn ? '🟢 Safe Housing Budget (<= 28%).' : '🟢 نطاق سكن آمن (<= 28%): مصاريف السكن تقع ضمن الحدود الموصى بها.');
     
     let Icon = isOverburdened ? ShieldAlert : CheckCircle2;
 
@@ -734,7 +734,7 @@ export default function HelpCenter() {
   );
 
   return (
-    <div className="animate-fade-in-up" style={{ width: '100%', maxWidth: '950px', margin: '0 auto', paddingBottom: '4rem', direction: isEn ? 'ltr' : 'rtl' }}>
+    <div className="animate-fade-in-up" style={{ width: '100%', maxWidth: '950px', margin: '0 auto', paddingBottom: '4rem' }}>
       
       {/* Header */}
       <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>

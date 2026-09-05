@@ -225,7 +225,6 @@ export default function OnboardingTour({ active, onClose }) {
           boxShadow: '0 10px 30px rgba(0, 0, 0, 0.5), 0 0 10px rgba(230, 157, 0, 0.15)',
           borderRadius: 'var(--radius)',
           transition: 'all 0.3s ease',
-          direction: isEn ? 'ltr' : 'rtl',
           ...popoverStyle 
         }}
       >

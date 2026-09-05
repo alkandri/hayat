@@ -2,7 +2,7 @@
 
 /**
  * Feature 6: Sensitivity Analysis / What-If Table
- * Uses the existing calculateValuation function — no new math.
+ * Uses the existing calculateValuation function: no new math.
  * Shows how estimated value changes as one assumption varies ±10/20%.
  */
 

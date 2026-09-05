@@ -257,9 +257,9 @@ export default function TimeMachine() {
         <h4 style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: rate < 8 ? 'var(--accent-save)' : 'var(--accent-gold)', marginBottom: '0.75rem', fontSize: '1.1rem' }}>
           <TrendingUp size={20} />
           {rate < 8 ? (
-            isEn ? '🚀 Double Your Time Power' : '🚀 ضاعف قوتك الزمنية'
+            isEn ? 'Double Your Time Power' : 'ضاعف قوتك الزمنية'
           ) : (
-            isEn ? '🚀 Excellent Investment Return Target' : '🚀 هدف استثماري ممتاز'
+            isEn ? 'Excellent Investment Return Target' : 'هدف استثماري ممتاز'
           )}
         </h4>
         <p style={{ color: 'var(--text-primary)', lineHeight: '1.7', fontSize: '0.95rem', margin: 0 }}>

@@ -1,9 +1,9 @@
-// excelExport.js — Professional multi-sheet Excel report via SheetJS (xlsx).
+// excelExport.js: Professional multi-sheet Excel report via SheetJS (xlsx).
 //
 // Per request: SheetJS is imported STATICALLY at the top so the `XLSX` object is
 // always in local scope (no dynamic-import / scope issues). A CDN fallback kicks
 // in only if the bundled copy is somehow unavailable at runtime, so the user can
-// always export. Pure utility — owns sheet layout, localized headers, per-cell
+// always export. Pure utility: owns sheet layout, localized headers, per-cell
 // number formats (currency-precision aware), column widths, and a frozen header.
 import * as XLSXStatic from "xlsx";
 

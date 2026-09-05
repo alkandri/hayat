@@ -1,4 +1,4 @@
-// RebalancingAlerts.jsx — current vs. target allocation, flags drift > threshold. Bilingual.
+// RebalancingAlerts.jsx: current vs. target allocation, flags drift > threshold. Bilingual.
 import React from "react";
 import { formatCurrency, formatPercent } from '../utils/format';
 import { makeT, localize } from '../utils/i18n';

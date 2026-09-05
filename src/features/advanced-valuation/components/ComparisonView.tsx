@@ -271,7 +271,7 @@ export const ComparisonView: React.FC = () => {
             />
           ))}
 
-          {/* Slot 2 — appears after "Add Stock" */}
+          {/* Slot 2: appears after "Add Stock" */}
           {showThirdSlot && (
             <div style={{ flex: 1, minWidth: "180px", position: "relative" }}>
               <SlotSearch
@@ -303,7 +303,7 @@ export const ComparisonView: React.FC = () => {
             </div>
           )}
 
-          {/* "Add Stock" button — max 3 slots total */}
+          {/* "Add Stock" button: max 3 slots total */}
           {showAddBtn && (
             <div
               style={{
@@ -415,7 +415,7 @@ export const ComparisonView: React.FC = () => {
                         >
                           {res
                             ? formatCurrency(res.weightedPrice, stock.currency)
-                            : "—"}
+                            : "-"}
                         </td>
                         <td
                           className="fin text-center"
@@ -428,7 +428,7 @@ export const ComparisonView: React.FC = () => {
                                 : "var(--accent-red)",
                           }}
                         >
-                          {res ? formatPercent(res.upside) : "—"}
+                          {res ? formatPercent(res.upside) : "-"}
                         </td>
                         <td
                           className="fin text-center"
@@ -440,7 +440,7 @@ export const ComparisonView: React.FC = () => {
                                 res.scenarios.normal.projections[9].profit,
                                 stock.currency,
                               )
-                            : "—"}
+                            : "-"}
                         </td>
                       </tr>
                     );
@@ -450,7 +450,7 @@ export const ComparisonView: React.FC = () => {
             </div>
           </GlassPanel>
 
-          {/* Overlaid profit chart — shows all 3 stocks when present */}
+          {/* Overlaid profit chart: shows all 3 stocks when present */}
           <GlassPanel className="p-5">
             <h3
               style={{
@@ -459,7 +459,7 @@ export const ComparisonView: React.FC = () => {
                 fontWeight: 600,
               }}
             >
-              {t("chart.projection")} — {t("normalCase")}
+              {t("chart.projection")}: {t("normalCase")}
             </h3>
             <div dir="ltr" style={{ width: "100%", height: 280 }}>
               <div

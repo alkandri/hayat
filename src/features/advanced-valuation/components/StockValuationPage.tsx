@@ -115,7 +115,7 @@ export const StockValuationPage: React.FC<StockValuationPageProps> = ({
     if (session.marginOfSafety !== 0) setMarginOfSafety(session.marginOfSafety);
     if (session.marketMode !== "normal") applyMarketMode(session.marketMode);
 
-    // Restore stock — getStockByTicker gives us the local DB entry (name, sector, etc.)
+    // Restore stock: getStockByTicker gives us the local DB entry (name, sector, etc.)
     if (session.ticker) {
       const stock = getStockByTicker(session.ticker);
       if (stock) {
@@ -294,7 +294,7 @@ export const StockValuationPage: React.FC<StockValuationPageProps> = ({
               <StockSearch />
             </div>
 
-            {/* News feed (Feature 7) — visible only when stock selected */}
+            {/* News feed (Feature 7): visible only when stock selected */}
             <NewsFeed />
 
             <div

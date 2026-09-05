@@ -1,4 +1,4 @@
-// useLocalStorage.js — persistent React state backed by localStorage.
+// useLocalStorage.js: persistent React state backed by localStorage.
 // SSR-safe (guards window), tolerant of corrupt JSON, and syncs across tabs.
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -31,7 +31,7 @@ export function useLocalStorage(key, initialValue) {
             window.localStorage.setItem(keyRef.current, JSON.stringify(next));
           }
         } catch {
-          /* quota or serialization error — keep in-memory value */
+          /* quota or serialization error: keep in-memory value */
         }
         return next;
       });

@@ -33,7 +33,7 @@ export function ToastProvider({ children }) {
         aria-atomic="true"
         style={{
         position: 'fixed',
-        bottom: '80px', // Above bottom tab bar if it exists
+        top: '20px', // Moved from bottom to top to avoid overlapping action buttons
         left: 0,
         right: 0,
         zIndex: 9999,
@@ -64,8 +64,7 @@ export function ToastProvider({ children }) {
               gap: '8px',
               fontWeight: 'bold',
               fontSize: '0.9rem',
-              border: '1px solid rgba(255,255,255,0.2)',
-              pointerEvents: 'auto'
+              border: '1px solid rgba(255,255,255,0.2)'
             }}
           >
             {toast.type === 'success' && <CheckCircle2 size={18} />}

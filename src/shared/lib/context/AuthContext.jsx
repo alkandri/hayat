@@ -12,36 +12,7 @@ export const AuthProvider = ({ children }) => {
     initAuth();
   }, [initAuth]);
 
-  // Implement session timeout (BUG-STORE-11)
-  useEffect(() => {
-    let timeoutId;
-    
-    const resetTimeout = () => {
-      clearTimeout(timeoutId);
-      if (store.currentUser) {
-        // 15 minutes = 15 * 60 * 1000 = 900000 ms
-        timeoutId = setTimeout(() => {
-          store.logout();
-        }, 900000);
-      }
-    };
-
-    if (store.currentUser) {
-      resetTimeout();
-      window.addEventListener('mousemove', resetTimeout);
-      window.addEventListener('keydown', resetTimeout);
-      window.addEventListener('scroll', resetTimeout);
-      window.addEventListener('click', resetTimeout);
-    }
-
-    return () => {
-      clearTimeout(timeoutId);
-      window.removeEventListener('mousemove', resetTimeout);
-      window.removeEventListener('keydown', resetTimeout);
-      window.removeEventListener('scroll', resetTimeout);
-      window.removeEventListener('click', resetTimeout);
-    };
-  }, [store]);
+  // Session timeout is now configurable via Screen Lock Settings, so the hardcoded 15-minute logout is removed.
 
   return (
     <AuthContext.Provider value={store}>

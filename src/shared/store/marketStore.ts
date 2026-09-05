@@ -1,4 +1,4 @@
-// src/store/marketStore.ts — banner rule
+// src/store/marketStore.ts: banner rule
 /*
 const quotes = await getQuotes(symbols);
 setMarketState({

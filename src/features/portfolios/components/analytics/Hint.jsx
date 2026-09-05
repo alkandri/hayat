@@ -1,4 +1,4 @@
-// Hint.jsx — accessible tooltip that triggers on desktop hover AND mobile tap.
+// Hint.jsx: accessible tooltip that triggers on desktop hover AND mobile tap.
 // Wraps any trigger node; shows a small bubble on hover/focus/click and hides on
 // leave/blur/outside-tap. Keeps the native `title` too as a final fallback.
 import React, { useState, useRef, useEffect } from "react";

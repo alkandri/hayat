@@ -1,4 +1,4 @@
-// InvestmentsTable.jsx — sortable + filterable holdings matrix with inline CRUD:
+// InvestmentsTable.jsx: sortable + filterable holdings matrix with inline CRUD:
 // editable Avg Cost (manual override), ± quantity nudges, and per-row delete.
 // Bilingual. Estimated rows show a real market-price warning, never a mirrored cost.
 // Condensed "financial terminal" typography with aligned Grade + 7D sparkline columns.
@@ -22,7 +22,7 @@ const COLUMNS = [
   { key: "unrealizedBase", labelKey: "colPnl", align: "right", sortable: true },
 ];
 
-// Editable average-cost field — commits on Enter or blur, clears override if emptied.
+// Editable average-cost field: commits on Enter or blur, clears override if emptied.
 function AvgCostCell({ r, onAvgCostChange, overridden, t }) {
   const [val, setVal] = useState(String(r.avgCostAsset ?? ""));
   useEffect(() => {
@@ -140,7 +140,7 @@ export default function InvestmentsTable({ rows, baseCurrency, lang = "en", onDe
             )}
           </div>
         ) : (
-          <span className="text-slate-300" title={t("marketPriceUnavailable")}>—</span>
+          <span className="text-slate-300" title={t("marketPriceUnavailable")}>-</span>
         );
       case "marketValueBase":
         return (

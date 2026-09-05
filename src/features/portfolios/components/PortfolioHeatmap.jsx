@@ -1,6 +1,6 @@
-// PortfolioHeatmap.jsx — treemap: box area ∝ weight, color ∝ total P/L %.
+// PortfolioHeatmap.jsx: treemap: box area ∝ weight, color ∝ total P/L %.
 // Coloring is driven by unrealizedPct, so manual AVG COST overrides flow through
-// instantly — lower your cost and the block turns greener on the next render.
+// instantly: lower your cost and the block turns greener on the next render.
 // Bilingual. Hover shows stock name, current price, and total P/L.
 import React, { useMemo } from "react";
 import { Treemap, ResponsiveContainer, Tooltip } from "recharts";
@@ -8,7 +8,7 @@ import { formatCurrency, formatPercent } from '../utils/format';
 import { makeT, localize } from '../utils/i18n';
 
 function heatColor(pct) {
-  // null/undefined/NaN P&L is treated as 0 (flat) — never grey.
+  // null/undefined/NaN P&L is treated as 0 (flat): never grey.
   const v = Number.isFinite(pct) ? pct : 0;
   const cap = Math.max(-25, Math.min(25, v)) / 25; // clamp magnitude to +/-25% -> [-1, 1]
   if (cap < 0) return `hsl(0, 70%, ${88 + cap * 42}%)`;   // red = loss

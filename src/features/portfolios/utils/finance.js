@@ -1,4 +1,4 @@
-// finance.js — pure, deterministic financial math for MyPortfolios.
+// finance.js: pure, deterministic financial math for MyPortfolios.
 // All money math goes through these helpers so valuation/P&L stay consistent.
 //
 // Conventions:
@@ -91,6 +91,7 @@ export function valuePosition(position, quote, fxToBase = 1) {
   ccy = display.currency;
 
   let prevClose = toNum(quote && quote.previousClose);
+  if (prevClose === 0) prevClose = null; // Guard against 0 inflating day change to full price
   if (prevClose != null) prevClose = toDisplayPrice(prevClose, quote.currency).value;
   
   const qty = position.quantity;
@@ -103,7 +104,7 @@ export function valuePosition(position, quote, fxToBase = 1) {
   const unrealizedPct =
     hasPrice && position.costBasisBase > 0 ? (unrealizedBase / position.costBasisBase) * 100 : 0;
 
-  // Daily movement — prefer the proxy's own change/changePercent, falling back to
+  // Daily movement: prefer the proxy's own change/changePercent, falling back to
   // price − previousClose. Robust to a missing previousClose so the Day Change
   // card never freezes at zero when the quote carries a change value.
   let qChange = toNum(quote && quote.change);
@@ -193,7 +194,9 @@ export function computePortfolio(portfolio, transactions, quotes, fxQuotes, over
     if (position.quantity <= 0) continue;
 
     const quote = quotes[ticker] || null;
-    const assetCcy = (quote && quote.currency) || txs[0].currency || base;
+    let assetCcy = (quote && quote.currency) || txs[0].currency || base;
+    if (assetCcy === "GBp" || assetCcy === "GBX") assetCcy = "GBP";
+    if (assetCcy === "KWF") assetCcy = "KWD";
     const fxLive = resolveFxRate(assetCcy, base, fxQuotes);
     const fxToBase = fxLive != null ? fxLive : Number(txs[txs.length - 1].fxRate) || 1;
 
@@ -335,7 +338,7 @@ export function benchmarkComparison(portfolioReturnPct, benchmarkQuote) {
   };
 }
 
-// Unique, de-duplicated ticker list for the fundamentals fetch — a Set guarantees
+// Unique, de-duplicated ticker list for the fundamentals fetch: a Set guarantees
 // each symbol is requested once regardless of how many portfolios hold it.
 export function uniqueTickers(items = []) {
   return [...new Set(items.map((it) => (typeof it === "string" ? it : it && it.ticker)).filter(Boolean))];
@@ -380,7 +383,7 @@ export function computeRebalance(holdings, targets = {}, thresholdPct = 5) {
 }
 
 // ============================================================================
-// ADVANCED ANALYTICS — sector, dividends calendar, health, consensus, S/W.
+// ADVANCED ANALYTICS: sector, dividends calendar, health, consensus, S/W.
 // `fundamentals` is a map: ticker -> {
 //   sector, industry, frequency, exDividendDate, recommendationKey,
 //   recommendationMean, analyst: { strongBuy, buy, hold, sell, strongSell } }
@@ -469,7 +472,7 @@ export function diversificationScore(holdings, sectorAlloc = []) {
   const live = holdings.filter((h) => h.marketValueBase > 0);
   const total = live.reduce((s, h) => s + h.marketValueBase, 0);
   if (live.length === 0 || total <= 0) {
-    return { score: 0, grade: "—", effectiveN: 0, maxHoldingPct: 0, maxSectorPct: 0, assetTypes: 0, factors: [] };
+    return { score: 0, grade: "-", effectiveN: 0, maxHoldingPct: 0, maxSectorPct: 0, assetTypes: 0, factors: [] };
   }
   const weights = live.map((h) => h.marketValueBase / total);
   const hhi = weights.reduce((s, w) => s + w * w, 0);

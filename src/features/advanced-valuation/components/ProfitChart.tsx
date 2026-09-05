@@ -128,7 +128,7 @@ export const ProfitChart: React.FC = () => {
   }, []);
 
   // BUG 1 FIX: build exactly 10 data points (Year 1–10) from the projection results.
-  // No zero-padding or index-0 placeholder — data[0] maps directly to Year 1 profit.
+  // No zero-padding or index-0 placeholder: data[0] maps directly to Year 1 profit.
   const data = scenarios.normal.projections.map((p, i) => ({
     year: p.year, // 1 … 10
     worst:
@@ -273,7 +273,7 @@ export const ProfitChart: React.FC = () => {
               />
               <Legend wrapperStyle={{ fontSize: "0.85rem" }} />
 
-              {/* Reference line at current price — projection mode only.
+              {/* Reference line at current price: projection mode only.
                 In discounted mode this line is hidden (see corner label above)
                 because stock price and discounted profits are not comparable scales. */}
               {mode === "projection" && currentPrice && (

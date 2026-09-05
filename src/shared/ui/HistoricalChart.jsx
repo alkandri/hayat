@@ -9,12 +9,12 @@ const CustomTooltip = ({ active, payload, label, currencySymbol, isEn }) => {
     return (
       <div className="glass-panel" style={{ padding: '0.75rem', border: '1px solid var(--border)', fontSize: '0.85rem', display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
         <p style={{ color: 'var(--text-secondary)', fontWeight: 'bold' }}>{label}</p>
-        <div style={{ color: 'var(--accent-protect)', display: 'flex', justifyContent: 'space-between', gap: '1rem', direction: isEn ? 'ltr' : 'rtl' }}>
+        <div style={{ color: 'var(--accent-protect)', display: 'flex', justifyContent: 'space-between', gap: '1rem' }}>
           <span>{isEn ? 'Net Worth:' : 'الصافي:'}</span>
           <span style={{ direction: 'ltr' }}>{formatCurrency(payload[0].value, currencySymbol)}</span>
         </div>
         {payload[1] && (
-          <div style={{ color: 'var(--accent-save)', display: 'flex', justifyContent: 'space-between', gap: '1rem', direction: isEn ? 'ltr' : 'rtl' }}>
+          <div style={{ color: 'var(--accent-save)', display: 'flex', justifyContent: 'space-between', gap: '1rem' }}>
             <span>{isEn ? 'Savings:' : 'السيولة:'}</span>
             <span style={{ direction: 'ltr' }}>{formatCurrency(payload[1].value, currencySymbol)}</span>
           </div>
@@ -25,7 +25,7 @@ const CustomTooltip = ({ active, payload, label, currencySymbol, isEn }) => {
   return null;
 };
 
-export default function HistoricalChart({ netWorth = 0, mSavings = 0, liquid = 0 }) {
+export default function HistoricalChart({ netWorth = 0, mSavings = 0, liquid = 0, showUSD = false, fxRate = 1 }) {
   const { financialData, updateFinancialData } = useFinanceData();
   const { lang } = useLanguage();
   const isEn = lang === 'en';
@@ -47,15 +47,26 @@ export default function HistoricalChart({ netWorth = 0, mSavings = 0, liquid = 0
       newHistory.push({
         id: `sim_${i}`,
         date: monthStr,
-        netWorth: netWorth + (mSavings * i),
-        savings: liquid + (mSavings * i)
+        netWorth: showUSD ? (netWorth + (mSavings * i)) / fxRate : (netWorth + (mSavings * i)),
+        liquid: showUSD ? (liquid + (mSavings * i * 0.2)) / fxRate : (liquid + (mSavings * i * 0.2)),
+        goals: 0
       });
       d.setMonth(d.getMonth() + 1);
     }
     updateFinancialData('history', newHistory);
   };
 
-  if (history.length === 0) {
+  const activeCurrency = showUSD ? 'USD' : (financialData?.settings?.currencySymbol || (isEn ? 'KWD' : 'د.ك'));
+
+  // Ensure history is mapped with the correct currency values if showUSD is active
+  const displayHistory = (history.length > 0 ? history : []).map(item => ({
+    ...item,
+    netWorth: showUSD ? (item.netWorth / fxRate) : item.netWorth,
+    liquid: showUSD ? (item.liquid / fxRate) : item.liquid,
+    goals: showUSD ? (item.goals / fxRate) : item.goals,
+  }));
+
+  if (displayHistory.length === 0) {
     return (
       <div style={{ height: '300px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '1rem', color: 'var(--text-muted)' }}>
         <p>{isEn ? 'No historical data available. Start your wealth trajectory!' : 'لا توجد بيانات تاريخية. ابدأ برسم مسار ثروتك المستقبلية!'}</p>
@@ -74,8 +85,8 @@ export default function HistoricalChart({ netWorth = 0, mSavings = 0, liquid = 0
     <div style={{ width: '100%', height: '300px', minWidth: 0, minHeight: 300 }}>
       {isMounted && (
         <div className="min-w-0 w-full" style={{ minWidth: 260, minHeight: 260 }}>
-          <ResponsiveContainer width="99%" height={300}>
-            <LineChart data={history} margin={{ top: 5, right: 20, left: 20, bottom: 5 }}>
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart data={displayHistory} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
               <XAxis 
                 dataKey="date" 
@@ -93,7 +104,7 @@ export default function HistoricalChart({ netWorth = 0, mSavings = 0, liquid = 0
                 tickLine={false} 
                 tickFormatter={(val) => formatNum(val)}
               />
-              <Tooltip content={<CustomTooltip currencySymbol={financialData?.settings?.currencySymbol} isEn={isEn} />} />
+              <Tooltip content={<CustomTooltip currencySymbol={activeCurrency} isEn={isEn} />} />
               <Line 
                 yAxisId="left"
                 type="monotone" 

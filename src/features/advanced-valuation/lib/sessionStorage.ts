@@ -1,7 +1,7 @@
 /**
- * Session Persistence — Feature 4
+ * Session Persistence: Feature 4
  * Saves/restores user session to localStorage.
- * API prices and EPS are NOT persisted — always re-fetched on restore.
+ * API prices and EPS are NOT persisted: always re-fetched on restore.
  */
 
 import type { Assumptions, OverrideYear1 } from "./calculator";
@@ -27,8 +27,8 @@ const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 function getSessionKey(): string {
   const user = useAuthStore.getState().currentUser;
   return user?.name
-    ? `${SESSION_BASE_KEY}_${user.name}`
-    : `${SESSION_BASE_KEY}_GUEST`;
+    ? `${user.name}_${SESSION_BASE_KEY}`
+    : `GUEST_${SESSION_BASE_KEY}`;
 }
 
 export function saveSession(data: SessionData): void {

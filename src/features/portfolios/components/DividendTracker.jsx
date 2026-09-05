@@ -1,4 +1,4 @@
-// DividendTracker.jsx — estimated annual/monthly dividend income. Bilingual.
+// DividendTracker.jsx: estimated annual/monthly dividend income. Bilingual.
 import React, { useMemo } from "react";
 import { formatCurrency, formatPercent } from '../utils/format';
 import { makeT } from '../utils/i18n';

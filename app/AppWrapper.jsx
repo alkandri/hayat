@@ -8,6 +8,7 @@ import MainLayout from '@/widgets/layout/MainLayout';
 import Onboarding from '@/features/onboarding/components/Onboarding';
 import TopHeader from '@/widgets/layout/TopHeader';
 import MobileBlocker from '@/shared/ui/MobileBlocker';
+import ErrorBoundary from '@/shared/ui/ErrorBoundary';
 
 const GlobalLoader = ({ isEn }) => (
   <div style={{ position: 'fixed', inset: 0, zIndex: 99999, background: 'var(--bg-primary)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: 'var(--text-primary)' }}>
@@ -73,10 +74,13 @@ export default function AppWrapper({ children }) {
   const handleRegistration = async (userData) => {
     try {
       if (userData.isNew) {
-        await register(userData.name, userData.email, userData.pin || '1234');
+        await register({ name: userData.name, email: userData.email, pin: userData.pin || '1234' });
+        await login(userData.name);
+        addToast(isEn ? 'Profile saved successfully!' : 'تم حفظ الملف الشخصي بنجاح!', 'success');
+      } else {
+        await login(userData.name);
+        addToast(isEn ? 'Logged in successfully' : 'تم تسجيل الدخول بنجاح', 'success');
       }
-      await login(userData.name);
-      addToast(isEn ? 'Logged in successfully' : 'تم تسجيل الدخول بنجاح', 'success');
     } catch (e) {
       addToast(e.message, 'error');
     }
@@ -88,7 +92,7 @@ export default function AppWrapper({ children }) {
       await login(demoName);
     } catch (e) {
       if (e.message.includes('not found')) {
-        await register(demoName, 'demo@hayat.com', '1234');
+        await register({ name: demoName, email: 'demo@hayat.com', pin: '1234' });
         await login(demoName);
       } else {
         addToast(e.message, 'error');
@@ -107,9 +111,7 @@ export default function AppWrapper({ children }) {
     );
   }
   
-  if (currentUser && !currentUser.pin) {
-    return <ForcePinSetup userName={currentUser.name} role={currentUser.role} updateUserPin={updateUserPin} isEn={isEn} />;
-  }
+  // Removed forced PIN setup logic here so it is opt-in from settings.
 
   return (
     <div className="screen-container">
@@ -118,9 +120,11 @@ export default function AppWrapper({ children }) {
       </a>
       <MobileBlocker />
       {currentUser && <TopHeader />}
-      <MainLayout navMode="sidebar" userName={currentUser.name}>
-        {children}
-      </MainLayout>
+      <ErrorBoundary>
+        <MainLayout navMode="sidebar" userName={currentUser.name}>
+          {children}
+        </MainLayout>
+      </ErrorBoundary>
     </div>
   );
 }

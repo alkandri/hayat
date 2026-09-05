@@ -3,7 +3,7 @@ import { useState } from 'react';
 export const SliderWithTooltip = ({ min, max, value, onChange, onAfterChange, color = 'var(--accent-protect)', isEn }) => {
   const [dragging, setDragging] = useState(false);
   const isZero = value === 0 || value === null || value === undefined;
-  const displayVal = isZero ? '—' : value;
+  const displayVal = isZero ? '-' : value;
   const effectiveValForPct = isZero ? min : value;
   const rawPct = ((effectiveValForPct - min) / (max - min)) * 100;
   const pct = isEn ? rawPct : 100 - rawPct;

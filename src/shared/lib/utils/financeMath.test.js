@@ -110,9 +110,9 @@ describe('Formatting and Presentation Functions', () => {
     });
 
     it('should return fallback dash for non-finite values', () => {
-      expect(formatNum(null)).toBe('—');
-      expect(formatNum(undefined)).toBe('—');
-      expect(formatNum(Infinity)).toBe('—');
+      expect(formatNum(null)).toBe('-');
+      expect(formatNum(undefined)).toBe('-');
+      expect(formatNum(Infinity)).toBe('-');
     });
   });
 
@@ -123,7 +123,7 @@ describe('Formatting and Presentation Functions', () => {
     });
 
     it('should return fallback dash for non-finite values', () => {
-      expect(formatPct(null)).toBe('—');
+      expect(formatPct(null)).toBe('-');
     });
   });
 

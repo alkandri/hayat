@@ -1,4 +1,4 @@
-// MyPortfolios.jsx — dashboard container. Wires data + live quotes + fundamentals
+// MyPortfolios.jsx: dashboard container. Wires data + live quotes + fundamentals
 // into metrics, charts, heatmap, rebalancing, and an advanced analytics suite.
 // Bilingual (EN/AR) with an RTL-aware layout.
 import React, { useEffect, useMemo, useRef, useState } from "react";
@@ -151,8 +151,8 @@ export default function MyPortfolios() {
 
   // Fundamentals key off the stable transaction-derived ticker list (the same
   // source useQuotes uses) so the fetch fires on page load independent of the
-  // quotes/view pipeline — Grades + Analyst data hydrate even before prices land.
-  const fundSymbols = uniqueTickers(data.tickers); // Set-deduped — no redundant fundamentals calls
+  // quotes/view pipeline: Grades + Analyst data hydrate even before prices land.
+  const fundSymbols = uniqueTickers(data.tickers); // Set-deduped: no redundant fundamentals calls
   const { fundamentals, status: fundStatus } = useFundamentals(fundSymbols);
 
   const bench = benchmarkComparison(view.totals.unrealizedPct, benchmarkQuotes.SPY);
@@ -197,7 +197,7 @@ export default function MyPortfolios() {
   };
   const handleAvgCostChange = (row, value) => data.setCostOverride(row.portfolioId, row.ticker, value);
 
-  // ---- Excel report (SheetJS) — Summary / Transactions / Current Holdings ----
+  // ---- Excel report (SheetJS): Summary / Transactions / Current Holdings ----
   const buildExcelReport = () => {
     const nameById = Object.fromEntries(portfolios.map((p) => [p.id, p.name]));
     const summary = results.map((r) => ({
@@ -264,13 +264,13 @@ export default function MyPortfolios() {
 
 
   // Live-state, derived strictly from a successful fetch that produced real
-  // prices. There is no mock/demo mode — this simply reflects whether live
+  // prices. There is no mock/demo mode: this simply reflects whether live
   // quotes hydrated the holdings on the last refresh.
   const livePriceCount = view.holdings.filter((h) => h.priceAvailable).length;
   const isLive = status === "success" && livePriceCount > 0;
 
   return (
-    <div dir={rtl ? "rtl" : "ltr"} className="portfolios-container mx-auto w-full space-y-4 px-4 py-4 sm:px-8 sm:py-5">
+    <div className="portfolios-container mx-auto w-full space-y-4 px-4 py-4 sm:px-8 sm:py-5">
       <div className="sticky top-0 z-20 -mx-4 mb-1 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-canvas/80 px-4 py-3 backdrop-blur supports-[backdrop-filter]:bg-canvas/70 sm:-mx-8 sm:px-8">
         <div>
           <h1 className="text-xl font-bold text-slate-900">{t("appTitle")}</h1>

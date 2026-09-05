@@ -1,4 +1,4 @@
-// StockHealthGrade.jsx — letter grade (A–F) badge. Uses the fundamental health
+// StockHealthGrade.jsx: letter grade (A–F) badge. Uses the fundamental health
 // grade (P/E + ROE) when available; otherwise falls back to a TECHNICAL MOMENTUM
 // grade from the 7-day sparkline so every ticker (Gulf, crypto) shows a letter.
 // Momentum grades carry a subtle inset ring + a distinct hover explanation.
@@ -12,7 +12,7 @@ const QUALITY = { A: "qStrong", B: "qGood", C: "qFair", D: "qWeak", F: "qPoor" }
 export default function StockHealthGrade({ fund, spark, lang = "en" }) {
   const t = makeT(lang);
   const g = resolveStockGrade(fund || {}, spark);
-  if (g.overall === "—") return <span className="text-xs text-slate-300">—</span>;
+  if (g.overall === "-") return <span className="text-xs text-slate-300">-</span>;
 
   const color = GRADE_COLORS[g.overall] || "#94a3b8";
   const momentum = g.source === "momentum";

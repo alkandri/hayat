@@ -12,7 +12,7 @@ import { TaxesTab } from './TaxesTab';
 import { SystemTab } from './SystemTab';
 
 export default function SettingsProfile() {
-  const { financialData, updateExerciseData, exportData, importData, clearFinancialData, loadDemoFinancialData } = useFinanceData();
+  const { financialData, updateExerciseData, exportData, importData, clearFinancialData, loadDemoFinancialData, convertAllFinancialData } = useFinanceData();
   const { lang } = useLanguage();
   const { addToast } = useToast();
   const { currentUser, logout, updateUserName } = useAuth();
@@ -60,6 +60,7 @@ export default function SettingsProfile() {
   const currentLastName = nameParts.length > 1 ? nameParts.slice(1).join(' ') : '';
 
   const initialValues = {
+    ...defaultProfile,
     ...p,
     firstName: currentFirstName,
     lastName: currentLastName
@@ -67,6 +68,7 @@ export default function SettingsProfile() {
 
   const methods = useForm({
     defaultValues: initialValues,
+    values: initialValues, // Keeps form state in sync when financialData loads/updates, resetting isDirty
     mode: 'onChange'
   });
 
@@ -90,6 +92,11 @@ export default function SettingsProfile() {
     const newFullName = `${data.firstName || ''} ${data.lastName || ''}`.trim();
     const settingsData = { ...data, isProfileComplete: true, firstName: newFullName };
 
+    const oldCurrency = p.currencySymbol || 'KWD';
+    const newCurrency = settingsData.currencySymbol || 'KWD';
+    const oldFxRate = p.fxRate || 1;
+    const newFxRate = settingsData.fxRate || 1;
+
     if (newFullName && newFullName !== currentUser?.name) {
       try {
         await updateUserName(currentUser.name, newFullName);
@@ -100,6 +107,12 @@ export default function SettingsProfile() {
         addToast(err.message, 'error');
         return;
       }
+    }
+
+    if (oldCurrency !== newCurrency && oldFxRate !== newFxRate && newFxRate > 0) {
+      const ratio = newFxRate / oldFxRate;
+      convertAllFinancialData(ratio);
+      addToast(isEn ? 'Financial data converted to new currency.' : 'تم تحويل البيانات المالية للعملة الجديدة.', 'success');
     }
 
     updateExerciseData('settings', settingsData);

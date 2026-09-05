@@ -101,28 +101,44 @@ export default function ModuleGuard({ moduleId, children }) {
       }}>
         <div style={{
           padding: '1.25rem',
-          background: lockType === 'global' ? 'rgba(245, 158, 11, 0.1)' : 'rgba(239, 68, 68, 0.1)',
-          color: lockType === 'global' ? 'var(--accent-gold)' : '#ef4444',
+          background: lockType === 'global' ? 'rgba(56, 189, 248, 0.1)' : 'rgba(212, 175, 55, 0.1)',
+          color: lockType === 'global' ? 'var(--accent-blue)' : 'var(--accent-gold)',
           borderRadius: '50%',
           marginBottom: '1.5rem',
-          border: lockType === 'global' ? '1px solid rgba(245, 158, 11, 0.2)' : '1px solid rgba(239, 68, 68, 0.2)',
-          boxShadow: lockType === 'global' ? '0 0 20px rgba(245, 158, 11, 0.15)' : '0 0 20px rgba(239, 68, 68, 0.15)'
+          border: lockType === 'global' ? '1px solid rgba(56, 189, 248, 0.2)' : '1px solid rgba(212, 175, 55, 0.2)',
+          boxShadow: lockType === 'global' ? '0 0 20px rgba(56, 189, 248, 0.15)' : '0 0 20px rgba(212, 175, 55, 0.15)'
         }}>
           {lockType === 'global' ? <ShieldAlert size={36} /> : <Lock size={36} />}
         </div>
         
+        <div style={{
+          background: lockType === 'global' ? 'var(--accent-blue)' : 'var(--accent-gold)',
+          color: lockType === 'global' ? '#fff' : 'var(--text-on-gold)',
+          padding: '4px 12px',
+          borderRadius: '20px',
+          fontSize: '0.75rem',
+          fontWeight: 'bold',
+          textTransform: 'uppercase',
+          letterSpacing: '1px',
+          marginBottom: '1rem'
+        }}>
+          {lockType === 'global' ? (isEn ? 'Coming Soon' : 'قريباً') : (isEn ? 'PRO Feature' : 'ميزة للمحترفين')}
+        </div>
+
         <h3 style={{ fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--text-primary)', marginBottom: '0.75rem' }}>
-          {isEn ? 'Feature Locked By Admin' : 'الميزة مقفلة من قِبل الإدارة'}
+          {lockType === 'global' 
+            ? (isEn ? 'Under Construction' : 'تحت الإنشاء') 
+            : (isEn ? 'Unlock PRO Features' : 'افتح ميزات المحترفين (PRO)')}
         </h3>
         
         <p style={{ color: 'var(--text-secondary)', lineHeight: '1.6', fontSize: '0.95rem', marginBottom: '2rem', maxWidth: '400px' }}>
           {lockType === 'global' 
             ? (isEn 
-                ? 'This module is temporarily locked for all users due to scheduled maintenance or updates.' 
-                : 'تم إيقاف هذا القسم مؤقتاً لجميع المستخدمين نظراً لأعمال الصيانة أو التحديثات المجدولة.')
+                ? 'This module is currently being built or updated. It will be available soon!' 
+                : 'هذا القسم قيد الإنشاء أو التحديث حالياً، وسيكون متاحاً قريباً!')
             : (isEn 
-                ? 'Your profile does not have permission to access this module. Please contact support to request access.' 
-                : 'حسابك الشخصي لا يملك صلاحية كافية لتصفح هذا القسم. يرجى التواصل مع الدعم الفني أو المشرف لطلب التنشيط.')
+                ? 'Your profile does not have permission to access this module. Please upgrade to PRO.' 
+                : 'حسابك الشخصي لا يملك صلاحية كافية لتصفح هذا القسم. يرجى الترقية لحساب المحترفين (PRO).')
           }
         </p>
 
@@ -135,12 +151,13 @@ export default function ModuleGuard({ moduleId, children }) {
             borderRadius: '12px', 
             padding: '0.75rem 2rem', 
             fontSize: '0.9rem', 
-            background: lockType === 'global' ? 'var(--accent-gold)' : 'var(--accent-primary)',
-            color: lockType === 'global' ? 'var(--text-on-gold)' : 'var(--text-on-primary)',
-            fontWeight: '600'
+            background: lockType === 'global' ? 'var(--accent-blue)' : 'var(--accent-gold)',
+            color: lockType === 'global' ? '#fff' : 'var(--text-on-gold)',
+            fontWeight: '600',
+            textDecoration: 'none'
           }}
         >
-          {isEn ? 'Contact Support & Admin' : 'التواصل مع الإدارة'}
+          {lockType === 'global' ? (isEn ? 'Learn More' : 'اكتشف المزيد') : (isEn ? 'Contact Support to Upgrade' : 'تواصل مع الإدارة للترقية')}
         </a>
       </div>
     );

@@ -18,7 +18,7 @@ const CustomTooltip = ({ active, payload, currencySymbol }) => {
 
 
 
-export default function AssetAllocationChart() {
+export default function AssetAllocationChart({ showUSD = false, fxRate = 1 }) {
   const { financialData } = useFinanceData();
   const { lang } = useLanguage();
   const isEn = lang === 'en';
@@ -44,11 +44,13 @@ export default function AssetAllocationChart() {
   const realEstate = (assets.home_val || 0) + (assets.rental_prop || 0) + getCustomTotal('real_estate');
   const other = (assets.car_val || 0) + (assets.collectibles || 0) + (assets.owed_to_you || 0) + getCustomTotal('personal');
 
+  const activeCurrency = showUSD ? 'USD' : (financialData?.settings?.currencySymbol || (isEn ? 'KWD' : 'د.ك'));
+
   const data = [
-    { name: isEn ? 'Cash' : 'نقد', value: cash, color: 'var(--accent-green)' },
-    { name: isEn ? 'Investments' : 'استثمارات', value: investments, color: 'var(--accent-blue)' },
-    { name: isEn ? 'Real Estate' : 'عقار', value: realEstate, color: 'var(--accent-gold)' },
-    { name: isEn ? 'Other' : 'أخرى', value: other, color: 'var(--accent-dash)' }
+    { name: isEn ? 'Cash & Equivalents' : 'نقد وما يعادله', value: showUSD ? cash / fxRate : cash, color: 'var(--save)' },
+    { name: isEn ? 'Investments' : 'استثمارات', value: showUSD ? investments / fxRate : investments, color: 'var(--invest)' },
+    { name: isEn ? 'Real Estate' : 'عقارات', value: showUSD ? realEstate / fxRate : realEstate, color: 'var(--real-estate, #1e3a8a)' },
+    { name: isEn ? 'Other Assets' : 'أصول أخرى', value: showUSD ? other / fxRate : other, color: 'var(--other, #64748b)' }
   ].filter(d => d.value > 0);
 
   if (data.length === 0) {
@@ -69,9 +71,9 @@ export default function AssetAllocationChart() {
             data={data}
             cx="50%"
             cy="50%"
-            innerRadius={45}
-            outerRadius={75}
-            paddingAngle={5}
+            innerRadius={70}
+            outerRadius={95}
+            paddingAngle={3}
             dataKey="value"
             stroke="none"
           >
@@ -79,10 +81,11 @@ export default function AssetAllocationChart() {
               <Cell key={`cell-${index}`} fill={entry.color} />
             ))}
           </Pie>
-          <Tooltip content={<CustomTooltip currencySymbol={financialData?.settings?.currencySymbol} />} />
+          <Tooltip content={<CustomTooltip currencySymbol={activeCurrency} />} />
           <Legend 
             verticalAlign="bottom" 
             height={36} 
+            wrapperStyle={{ fontSize: '0.8rem', color: 'var(--text-secondary)', paddingTop: '10px' }}
             iconType="circle" 
             formatter={(value, entry) => {
               const val = entry.payload.value;

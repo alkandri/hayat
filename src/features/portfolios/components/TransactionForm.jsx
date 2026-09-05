@@ -1,4 +1,4 @@
-// TransactionForm.jsx — add a buy/sell transaction with ticker autofetch +
+// TransactionForm.jsx: add a buy/sell transaction with ticker autofetch +
 // an explicit Verify step (✅ Valid / ❌ Not found) against the live quote
 // function before saving. Bilingual.
 import React, { useCallback, useRef, useState } from "react";
@@ -28,17 +28,34 @@ function ccyForTicker(ticker) {
 
 export default function TransactionForm({ portfolios, onAdd, lang = "en" }) {
   const t = makeT(lang);
-  const [form, setForm] = useState({ ...EMPTY, portfolioId: portfolios[0]?.id || "", currency: portfolios[0]?.baseCurrency || "" });
+  const [form, setForm] = useState({ ...EMPTY, portfolioId: String(portfolios[0]?.id || ""), currency: portfolios[0]?.baseCurrency || "" });
   const [lookup, setLookup] = useState({ state: "idle", msg: "" });
   const [errs, setErrs] = useState({});
   const debounceRef = useRef(null);
 
+  useEffect(() => {
+    if (!form.portfolioId && portfolios?.length > 0) {
+      setForm((f) => ({
+        ...f,
+        portfolioId: String(portfolios[0].id),
+        currency: portfolios[0].baseCurrency || f.currency,
+      }));
+    }
+  }, [portfolios, form.portfolioId]);
+
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
 
-  const onPortfolioChange = (id) => {
-    const base = portfolios.find((p) => p.id === id)?.baseCurrency;
-    setForm((f) => ({ ...f, portfolioId: id, currency: ccyForTicker(f.ticker) || base || f.currency }));
+  const handlePortfolioChange = (e) => {
+    const val = e.target.value;
+    const base = portfolios.find((p) => String(p.id) === String(val))?.baseCurrency;
+    setForm((f) => ({
+      ...f,
+      portfolioId: val,
+      currency: ccyForTicker(f.ticker) || base || f.currency,
+    }));
   };
+
+
 
   const runLookup = useCallback(async (ticker) => {
     if (!ticker) return;
@@ -80,7 +97,7 @@ export default function TransactionForm({ portfolios, onAdd, lang = "en" }) {
   const submit = (ev) => {
     ev.preventDefault();
     if (!validate()) return;
-    const base = portfolios.find((p) => p.id === form.portfolioId)?.baseCurrency;
+    const base = portfolios.find((p) => String(p.id) === String(form.portfolioId))?.baseCurrency;
     onAdd({
       portfolioId: form.portfolioId,
       assetType: form.assetType,
@@ -120,9 +137,15 @@ export default function TransactionForm({ portfolios, onAdd, lang = "en" }) {
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <div className="col-span-2 md:col-span-1">
           <label className={LabelClass}>{t("portfolio")}</label>
-          <select value={form.portfolioId} onChange={(e) => onPortfolioChange(e.target.value)} className={`${field} ${errClass("portfolioId")}`}>
-            <option value="">{t("selectEllipsis")}</option>
-            {portfolios.map((p) => (<option key={p.id} value={p.id}>{p.name} ({p.baseCurrency})</option>))}
+          <select 
+            id="portfolioId"
+            name="portfolioId"
+            value={form.portfolioId} 
+            onChange={handlePortfolioChange} 
+            className={`${field} ${errClass("portfolioId")}`}
+          >
+            <option value="" disabled>{t("selectEllipsis")}</option>
+            {portfolios.map((p) => (<option key={p.id} value={String(p.id)}>{p.name} ({p.baseCurrency})</option>))}
           </select>
         </div>
         <div>

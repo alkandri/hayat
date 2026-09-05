@@ -1,9 +1,12 @@
-'use client';
+"use client";
 
-import React from 'react';
-import { useStockStore, useT } from '@/features/advanced-valuation/store/useStockStore';
+import React from "react";
+import {
+  useStockStore,
+  useT,
+} from "@/features/advanced-valuation/store/useStockStore";
 
-/** Privacy Mode toggle — btn-primary when active */
+/** Privacy Mode toggle: btn-primary when active */
 export const PrivacyToggle: React.FC = () => {
   const t = useT();
   const isPrivacy = useStockStore((s: any) => s.isPrivacy);
@@ -12,12 +15,22 @@ export const PrivacyToggle: React.FC = () => {
   return (
     <button
       type="button"
-      className={`btn ${isPrivacy ? 'btn-primary' : 'btn-secondary'}`}
+      className={`btn ${isPrivacy ? "btn-primary" : "btn-secondary"}`}
       onClick={togglePrivacy}
       aria-pressed={isPrivacy}
-      style={{ width: 'auto' }}
+      style={{ width: "auto" }}
     >
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden
+      >
         {isPrivacy ? (
           <>
             <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
@@ -32,7 +45,7 @@ export const PrivacyToggle: React.FC = () => {
           </>
         )}
       </svg>
-      <span className="btn-text-mobile-hide">{t('privacy')}</span>
+      <span className="btn-text-mobile-hide">{t("privacy")}</span>
     </button>
   );
 };

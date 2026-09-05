@@ -41,8 +41,8 @@ export default function ProPaywall({ children, featureName, featureNameAr }) {
         </div>
         <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', opacity: 0.9 }}>
           {isEn 
-            ? '— Premium Pro feature unlocked temporarily for beta.'
-            : '— ميزة "برو" متاحة للجميع مجاناً خلال الفترة الحالية.'}
+            ? '- Premium Pro feature unlocked temporarily for beta.'
+            : '- ميزة "برو" متاحة للجميع مجاناً خلال الفترة الحالية.'}
         </span>
       </div>
       

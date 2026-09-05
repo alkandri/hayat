@@ -85,8 +85,7 @@ export default function MobileBlocker() {
       justifyContent: 'center',
       alignItems: 'center',
       padding: '2rem',
-      textAlign: 'center',
-      direction: isEn ? 'ltr' : 'rtl'
+      textAlign: 'center'
     }}>
       <div style={{
         background: 'rgba(56, 189, 248, 0.1)',

@@ -48,7 +48,6 @@ export default function KeyboardShortcutsModal({ isOpen, onClose }) {
           padding: '1.75rem',
           position: 'relative',
           boxShadow: '0 20px 40px rgba(0, 0, 0, 0.4)',
-          direction: isEn ? 'ltr' : 'rtl',
           animation: 'fade-in 0.2s ease'
         }}
         onClick={e => e.stopPropagation()}

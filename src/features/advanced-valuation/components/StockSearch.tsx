@@ -52,13 +52,13 @@ export const StockSearch: React.FC = () => {
   const [apiError, setApiError] = useState<string | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // 1) Local results — instant, no delay
+  // 1) Local results: instant, no delay
   const localResults = useMemo(
     () => (query.trim().length >= 1 ? searchStocks(query) : []),
     [query],
   );
 
-  // 2) API results — 400ms debounce
+  // 2) API results: 400ms debounce
   const debouncedQuery = useDebouncedValue(query, 400);
   useEffect(() => {
     const q = debouncedQuery.trim();
@@ -195,7 +195,7 @@ export const StockSearch: React.FC = () => {
       data-tour="search"
     >
       <div className="relative">
-        {/* Search icon — inline-start side */}
+        {/* Search icon: inline-start side */}
         <span
           aria-hidden
           className="absolute top-1/2 -translate-y-1/2 start-4"
@@ -260,7 +260,7 @@ export const StockSearch: React.FC = () => {
             </div>
           )}
 
-          {/* Local results — instant */}
+          {/* Local results: instant */}
           {merged.local.map((stock) => (
             <button
               key={stock.ticker}
@@ -296,7 +296,7 @@ export const StockSearch: React.FC = () => {
             </button>
           ))}
 
-          {/* API results — after local */}
+          {/* API results: after local */}
           {merged.api.map((result) => (
             <button
               key={result.ticker}

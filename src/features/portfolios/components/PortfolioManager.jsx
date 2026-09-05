@@ -1,4 +1,4 @@
-// PortfolioManager.jsx — modal to Create / Edit / Delete portfolios.
+// PortfolioManager.jsx: modal to Create / Edit / Delete portfolios.
 // Each portfolio carries { id, name, baseCurrency, description }. CRUD is wired
 // to usePortfolioData (addPortfolio/updatePortfolio/removePortfolio), which
 // persists the custom list to localStorage. Bilingual + RTL aware.
@@ -42,7 +42,6 @@ export default function PortfolioManager({ portfolios, onAdd, onUpdate, onRemove
 
   return (
     <div
-      dir={rtl ? "rtl" : "ltr"}
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm"
       onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >

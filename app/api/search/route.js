@@ -1,6 +1,13 @@
 import { NextResponse } from 'next/server';
+import { checkRateLimit } from '../../../src/shared/lib/ratelimit.js';
 
 export async function GET(req) {
+  const ip = req.ip || req.headers.get('x-forwarded-for') || '127.0.0.1';
+  const rateLimit = await checkRateLimit(ip);
+  if (!rateLimit.success) {
+    return NextResponse.json({ error: 'Rate limit exceeded' }, { status: 429 });
+  }
+
   const { searchParams } = new URL(req.url);
   const q = (searchParams.get('q') || '').trim();
   

@@ -23,7 +23,13 @@ export default function PinScreen({ onUnlock }) {
 
   const getCurrentUser = useCallback(() => {
     try {
-      const users = JSON.parse(window.localStorage.getItem('finance_app_users_list') ?? '[]');
+      let users = [];
+      try {
+        const parsed = JSON.parse(window.localStorage.getItem('finance_app_users_list') || '[]');
+        users = Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        users = [];
+      }
       const currentMeta = JSON.parse(window.localStorage.getItem('finance_app_current_user') ?? '{}');
       return users.find(u => u.name === currentMeta.name) ?? null;
     } catch {
@@ -38,9 +44,9 @@ export default function PinScreen({ onUnlock }) {
 
   const isMatch = useCallback(async (entered) => {
     const normalizedPin = entered.trim().normalize('NFC');
-    const result = await verifyPin(normalizedPin, CORRECT_PIN);
+    const result = await verifyPin(normalizedPin, CORRECT_PIN, currentUser?.name);
     
-    if (CORRECT_PIN.length !== 64 && !CORRECT_PIN.includes(':')) {
+    if (CORRECT_PIN && CORRECT_PIN.length !== 64 && !CORRECT_PIN.includes(':')) {
       return entered === CORRECT_PIN;
     }
 
@@ -127,15 +133,11 @@ export default function PinScreen({ onUnlock }) {
     }
   }, [cooldownTime, pin, isMatch, failedAttempts, onUnlock, recoveryStep]);
 
-  // Keep hidden input focused for physical keyboard & mobile soft keyboard
+  // Keep hidden input focused initially for physical keyboard & mobile soft keyboard
   useEffect(() => {
     inputRef.current?.focus();
-    const interval = setInterval(() => {
-      if (document.activeElement !== inputRef.current && recoveryStep === 'none') {
-        inputRef.current?.focus();
-      }
-    }, 1000);
-    return () => clearInterval(interval);
+    // Removed the setInterval that steals focus back to the hidden input
+    // This allows users to TAB through the keypad buttons if they want to.
   }, [recoveryStep]);
 
   // Listen to physical keyboard events
@@ -146,11 +148,13 @@ export default function PinScreen({ onUnlock }) {
         handleBackspace();
       } else if (e.key === 'Enter' && pin.length === expectedLength) {
         handleSubmit();
+      } else if (/^[0-9]$/.test(e.key)) {
+        handleKeyPress(e.key);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [pin, expectedLength, handleBackspace, handleSubmit, recoveryStep]);
+  }, [pin, expectedLength, handleBackspace, handleSubmit, handleKeyPress, recoveryStep]);
 
   // Cooldown timer
   useEffect(() => {
@@ -211,9 +215,14 @@ export default function PinScreen({ onUnlock }) {
         hashed = await hashPin(normalizedPin);
       }
       
-      const usersStr = window.localStorage.getItem('finance_app_users_list') ?? '[]';
-      const users = JSON.parse(usersStr);
-      const updated = users.map(u => 
+      let usersList = [];
+      try {
+        const parsed = JSON.parse(window.localStorage.getItem('finance_app_users_list') || '[]');
+        usersList = Array.isArray(parsed) ? parsed : [];
+      } catch(e) {
+        usersList = [];
+      }
+      const updated = usersList.map(u => 
         u.email === currentUser.email ? { ...u, pin: hashed, pinLength: normalizedPin.length, hasChangedPin: true } : u
       );
       window.localStorage.setItem('finance_app_users_list', JSON.stringify(updated));
@@ -389,10 +398,12 @@ export default function PinScreen({ onUnlock }) {
       <input
         ref={inputRef}
         type="password"
+        inputMode="numeric"
+        pattern="[0-9]*"
         value={pin}
         onChange={(e) => {
           if (recoveryStep !== 'none') return;
-          const val = e.target.value.replace(/[^a-zA-Z0-9]/g, '');
+          const val = e.target.value.replace(/[^0-9]/g, '');
           if (val.length <= expectedLength) {
             verifyAndSetPin(val);
           }

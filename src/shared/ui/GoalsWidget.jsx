@@ -14,7 +14,7 @@ const ICONS = {
   Target: <Target size={18} />
 };
 
-export default function GoalsWidget() {
+export default function GoalsWidget({ showUSD = false, fxRate = 1 }) {
   const { financialData } = useFinanceData();
   const { lang } = useLanguage();
   const isEn = lang === 'en';
@@ -111,7 +111,12 @@ export default function GoalsWidget() {
       });
     }
 
-    return generated;
+    // Map to active currency
+    return generated.map(g => ({
+      ...g,
+      target: showUSD ? g.target / fxRate : g.target,
+      current: showUSD ? g.current / fxRate : g.current
+    }));
   };
 
   const goals = generateGoals();
@@ -125,12 +130,15 @@ export default function GoalsWidget() {
     );
   }
 
+  const activeCurrency = showUSD ? 'USD' : (financialData?.settings?.currencySymbol || (isEn ? 'KWD' : 'د.ك'));
+
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '1rem' }}>
       {goals.map((goal, idx) => {
         const actualProgress = goal.target > 0 ? Math.max(0, (goal.current / goal.target) * 100) : 0;
         const progress = Math.min(100, actualProgress);
         const iconNode = ICONS[goal.icon] || <Target size={18} />;
+        const isComplete = actualProgress >= 100;
         
         return (
           <div key={idx} style={{ background: 'rgba(255,255,255,0.02)', padding: '1rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}>
@@ -166,11 +174,11 @@ export default function GoalsWidget() {
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: 'var(--text-muted)', flexDirection: 'row' }}>
               <span>
                 <span style={{opacity: 0.7, marginRight: isEn ? '4px' : '0', marginLeft: isEn ? '0' : '4px'}}>{isEn ? 'Current:' : 'الحالي:'}</span>
-                {formatCurrency(goal.current, financialData?.settings?.currencySymbol)}
+                {formatCurrency(goal.current, activeCurrency)}
               </span>
               <span>
                 <span style={{opacity: 0.7, marginRight: isEn ? '4px' : '0', marginLeft: isEn ? '0' : '4px'}}>{isEn ? 'Target:' : 'المستهدف:'}</span>
-                {formatCurrency(goal.target, financialData?.settings?.currencySymbol)}
+                {formatCurrency(goal.target, activeCurrency)}
               </span>
             </div>
             

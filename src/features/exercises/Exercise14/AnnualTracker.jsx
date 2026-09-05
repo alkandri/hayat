@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useFinanceData } from '@/shared/lib/context/FinanceContext';
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
 import { formatCurrency } from '@/shared/lib/utils/financeMath';
@@ -46,7 +46,7 @@ const AR_FIELD_NAMES = {
 export default function AnnualTracker() {
   const { lang } = useLanguage();
   const isEn = lang === 'en';
-  const { financialData, updateExerciseData } = useFinanceData();
+  const { financialData, updateExerciseData, updateExerciseDataSync, isDataLoading } = useFinanceData();
   const settings = financialData?.settings || {};
 
   const incomeStatement = financialData?.incomeStatement || {};
@@ -60,6 +60,7 @@ export default function AnnualTracker() {
 
   const [state, setState] = useState(financialData?.annualTracker || { months: {} });
   const [expandedCats, setExpandedCats] = useState({});
+  const [isInitialized, setIsInitialized] = useState(false);
 
   const handleKeyDown = (e) => {
     if (e.key === 'Tab') {
@@ -88,35 +89,61 @@ export default function AnnualTracker() {
   };
 
   useEffect(() => {
-    // Merge actual months consolidated fields to prevent data loss
-    let modified = false;
-    const newMonths = { ...state.months };
-    
-    Object.keys(newMonths).forEach(monthId => {
-      const mData = newMonths[monthId] || {};
-      if (mData.water > 0 || mData.internet > 0 || mData.streaming > 0) {
-        newMonths[monthId] = {
-          ...mData,
-          utilities: (Number(mData.utilities) || 0) + (Number(mData.water) || 0),
-          cable: (Number(mData.cable) || 0) + (Number(mData.internet) || 0) + (Number(mData.streaming) || 0),
-          water: 0,
-          internet: 0,
-          streaming: 0
-        };
-        modified = true;
+    if (!isDataLoading && !isInitialized) {
+      let modified = false;
+      const loadedState = financialData?.annualTracker || { months: {} };
+      const newMonths = { ...loadedState.months };
+      
+      Object.keys(newMonths).forEach(monthId => {
+        const mData = newMonths[monthId] || {};
+        if (mData.water > 0 || mData.internet > 0 || mData.streaming > 0) {
+          newMonths[monthId] = {
+            ...mData,
+            utilities: (Number(mData.utilities) || 0) + (Number(mData.water) || 0),
+            cable: (Number(mData.cable) || 0) + (Number(mData.internet) || 0) + (Number(mData.streaming) || 0),
+            water: 0,
+            internet: 0,
+            streaming: 0
+          };
+          modified = true;
+        }
+      });
+      
+      if (modified) {
+        setState({ ...loadedState, months: newMonths });
+      } else {
+        setState(loadedState);
       }
-    });
-    
-    if (modified) {
-      setState(prev => ({ ...prev, months: newMonths }));
+      setIsInitialized(true);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [isDataLoading, financialData, isInitialized]);
+
+  const stateRef = useRef(state);
+  useEffect(() => {
+    stateRef.current = state;
+  }, [state]);
 
   useEffect(() => {
-    updateExerciseData('annualTracker', state);
+    if (!isInitialized) return;
+    
+    // Ensure data persists even on fast unmounts or beforeunload
+    const handleBeforeUnload = () => {
+      updateExerciseDataSync('annualTracker', stateRef.current);
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+      handleBeforeUnload();
+    };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state]);
+  }, [isInitialized, updateExerciseDataSync]);
+
+  // Handle normal background saving
+  useEffect(() => {
+    if (!isInitialized) return;
+    updateExerciseData('annualTracker', state);
+  }, [state, isInitialized, updateExerciseData]);
 
   const toggleCat = (catId) => {
     setExpandedCats(prev => ({ ...prev, [catId]: !prev[catId] }));
@@ -125,13 +152,15 @@ export default function AnnualTracker() {
   const handleActualChange = (monthId, fieldKey, value) => {
     setState(prev => {
       const monthData = prev.months[monthId] || {};
+      const parsed = parseFloat(value);
+      const finalValue = (value === "" || Number.isNaN(parsed) || parsed < 0) ? "" : parsed;
       return {
         ...prev,
         months: {
           ...prev.months,
           [monthId]: {
             ...monthData,
-            [fieldKey]: Math.max(0, Number(value))
+            [fieldKey]: finalValue
           }
         }
       };
@@ -161,7 +190,7 @@ export default function AnnualTracker() {
   };
 
   const isMonthLogged = (monthId) => {
-    return state.months[monthId] && Object.values(state.months[monthId]).some(v => v > 0);
+    return state.months[monthId] && Object.values(state.months[monthId]).some(v => v !== "");
   };
 
   let totalVarIncome = 0;
@@ -185,6 +214,14 @@ export default function AnnualTracker() {
 
   const ytdVariance = totalVarIncome + totalVarExpense;
   const currentYear = new Date().getFullYear();
+
+  if (!isInitialized) {
+    return (
+      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '50vh', color: 'var(--text-muted)' }}>
+        {isEn ? 'Loading Annual Tracker...' : 'جاري تحميل المتتبع السنوي...'}
+      </div>
+    );
+  }
 
   return (
     <div className="center-content">
@@ -270,7 +307,7 @@ export default function AnnualTracker() {
                         const actual = getActualSum(cat, m.id);
                         const detailsSum = getActualDetailsSum(cat, m.id);
                         const hasDetails = detailsSum > 0;
-                        const mainValue = state.months[m.id]?.[`__main_${cat.id}`] || '';
+                        const mainValue = state.months[m.id]?.[`__main_${cat.id}`] ?? "";
                         
                         return (
                           <td key={`${cat.id}-${m.id}`} colSpan={2} style={{ padding: 0, borderRight: '1px solid var(--border)' }}>
@@ -292,8 +329,8 @@ export default function AnnualTracker() {
                                      onKeyDown={handleKeyDown}
                                      style={{ 
                                        width: '100%', padding: '0.4rem', 
-                                       background: actual > 0 ? (cat.isIncome ? 'rgba(16, 185, 129, 0.15)' : 'rgba(239, 68, 68, 0.15)') : 'rgba(255,255,255,0.03)', 
-                                       border: `1px solid ${actual > 0 ? (cat.isIncome ? 'rgba(16, 185, 129, 0.4)' : 'rgba(239, 68, 68, 0.4)') : 'var(--border)'}`, 
+                                       background: mainValue !== "" ? (cat.isIncome ? 'rgba(16, 185, 129, 0.15)' : 'rgba(239, 68, 68, 0.15)') : 'rgba(255,255,255,0.03)', 
+                                       border: `1px solid ${mainValue !== "" ? (cat.isIncome ? 'rgba(16, 185, 129, 0.4)' : 'rgba(239, 68, 68, 0.4)') : 'var(--border)'}`, 
                                        borderRadius: '4px', textAlign: 'center', color: 'var(--text-primary)', outline: 'none', fontSize: '0.95rem'
                                      }} 
                                    />
@@ -314,7 +351,7 @@ export default function AnnualTracker() {
                             ↳ {isEn ? EN_FIELD_NAMES[field] || field : AR_FIELD_NAMES[field] || field}
                           </td>
                           {MONTHS.map(m => {
-                             const actual = state.months[m.id]?.[field] || 0;
+                             const actual = state.months[m.id]?.[field] ?? "";
                              return (
                                <td key={`${field}-${m.id}`} colSpan={2} style={{ padding: 0, borderRight: '1px solid var(--border)' }}>
                                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', height: '100%' }}>
@@ -325,7 +362,7 @@ export default function AnnualTracker() {
                                       <input 
                                         type="number" min="0"
                                         placeholder="0"
-                                        value={actual === 0 ? '' : actual}
+                                        value={actual}
                                         onChange={(e) => handleActualChange(m.id, field, e.target.value)}
                                         onKeyDown={handleKeyDown}
                                         style={{ width: '100%', padding: '0.3rem', background: 'transparent', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '4px', textAlign: 'center', color: 'var(--text-primary)', fontSize: '0.85rem' }} 
@@ -349,7 +386,7 @@ export default function AnnualTracker() {
                             <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Sparkles size={16} /> {cItem.label || (isEn ? 'Custom Item' : 'بند مخصص')}</span>
                           </td>
                           {MONTHS.map(m => {
-                             const actual = state.months[m.id]?.[fieldKey] || 0;
+                             const actual = state.months[m.id]?.[fieldKey] ?? "";
                              return (
                                <td key={`${fieldKey}-${m.id}`} colSpan={2} style={{ padding: 0, borderRight: '1px solid var(--border)' }}>
                                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', height: '100%' }}>
@@ -360,7 +397,7 @@ export default function AnnualTracker() {
                                       <input 
                                         type="number" min="0"
                                         placeholder="0"
-                                        value={actual === 0 ? '' : actual}
+                                        value={actual}
                                         onChange={(e) => handleActualChange(m.id, fieldKey, e.target.value)}
                                         onKeyDown={handleKeyDown}
                                         style={{ width: '100%', padding: '0.3rem', background: 'transparent', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '4px', textAlign: 'center', color: 'var(--text-primary)', fontSize: '0.85rem' }} 

@@ -1,10 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useFinanceData } from '@/shared/lib/context/FinanceContext';
 import { useFinanceStore } from '@/shared/store/financeStore';
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
 import { useToast } from '@/shared/lib/context/ToastContext';
 import { formatCurrency } from '@/shared/lib/utils/financeMath';
 import AnimatedCounter from '@/shared/ui/AnimatedCounter';
+import FinancialNumberInput from '@/shared/ui/FinancialNumberInput';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { toneForAmount, FINANCE_TONE_CLASSES } from '@/utils/financeColor';
@@ -14,18 +15,18 @@ import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 
 const Row = ({ label, name, val, onChange, isLiab, pctBase, isEn, action }) => {
   const v = Number(val) || 0;
-  const pct = pctBase > 0 ? ((v / pctBase) * 100).toFixed(1) : '—';
+  const pct = pctBase > 0 ? ((v / pctBase) * 100).toFixed(1) : '-';
   return (
     <div style={{ display: 'grid', gridTemplateColumns: action ? 'minmax(0,1fr) 120px 60px 40px' : 'minmax(0,1fr) 120px 80px', gap: '8px', alignItems: 'center', padding: '8px 16px', borderBottom: '1px solid rgba(255,255,255,0.03)' }}>
       <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
         {label}
       </div>
-      <input 
-        type="number" min="0" name={name} value={v === 0 ? '' : v} onChange={onChange}
+      <FinancialNumberInput 
+        min={0} name={name} value={v === 0 ? '' : v} onChange={onChange}
         style={{ width: '100%', background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '6px 10px', color: 'var(--text-primary)', textAlign: isEn ? 'left' : 'right', outline: 'none' }}
         placeholder="0"
       />
-      <div style={{ fontSize: '0.75rem', color: isLiab ? 'var(--danger)' : 'var(--text-muted)', textAlign: isEn ? 'right' : 'left', fontFamily: 'var(--font-mono)' }}>{pct !== '—' ? `${pct}%` : '—'}</div>
+      <div style={{ fontSize: '0.75rem', color: isLiab ? 'var(--danger)' : 'var(--text-muted)', textAlign: isEn ? 'right' : 'left', fontFamily: 'var(--font-mono)' }}>{pct !== '-' ? `${pct}%` : '-'}</div>
       {action && <div style={{ display: 'flex', justifyContent: 'center' }}>{action}</div>}
     </div>
   );
@@ -33,12 +34,12 @@ const Row = ({ label, name, val, onChange, isLiab, pctBase, isEn, action }) => {
 
 const CustomRow = ({ itm, val, onValChange, onLabelChange, onRemove, isLiab, pctBase, isEn }) => {
   const v = Number(val) || 0;
-  const pct = pctBase > 0 ? ((v / pctBase) * 100).toFixed(1) : '—';
+  const pct = pctBase > 0 ? ((v / pctBase) * 100).toFixed(1) : '-';
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 120px 60px 30px', gap: '8px', alignItems: 'center', padding: '8px 16px', borderBottom: '1px solid rgba(255,255,255,0.03)' }}>
       <input type="text" value={itm.label} onChange={(e) => onLabelChange(itm.id, e.target.value)} style={{ width: '100%', background: 'transparent', border: 'none', borderBottom: '1px dashed var(--border)', color: 'var(--text-secondary)', outline: 'none', fontSize: '0.85rem', padding: '4px' }} placeholder={isEn ? "Label" : "الوصف"} />
-      <input type="number" min="0" value={v === 0 ? '' : v} onChange={(e) => onValChange(e, itm.id)} style={{ width: '100%', background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '6px 10px', color: 'var(--text-primary)', textAlign: isEn ? 'left' : 'right', outline: 'none' }} placeholder="0" />
-      <div style={{ fontSize: '0.75rem', color: isLiab ? 'var(--danger)' : 'var(--text-muted)', textAlign: isEn ? 'right' : 'left', fontFamily: 'var(--font-mono)' }}>{pct !== '—' ? `${pct}%` : '—'}</div>
+      <FinancialNumberInput min={0} value={v === 0 ? '' : v} onChange={(e) => onValChange(e, itm.id)} style={{ width: '100%', background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '6px 10px', color: 'var(--text-primary)', textAlign: isEn ? 'left' : 'right', outline: 'none' }} placeholder="0" />
+      <div style={{ fontSize: '0.75rem', color: isLiab ? 'var(--danger)' : 'var(--text-muted)', textAlign: isEn ? 'right' : 'left', fontFamily: 'var(--font-mono)' }}>{pct !== '-' ? `${pct}%` : '-'}</div>
       <button aria-label="Remove item" onClick={() => onRemove(itm.id)} style={{ background: 'transparent', border: 'none', color: 'var(--danger)', cursor: 'pointer', fontSize: '1.2rem', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>×</button>
     </div>
   );
@@ -56,9 +57,9 @@ const ForeignRow = ({ itm, onUpdate, onRemove, isEn, baseCurrencySymbol }) => {
       </div>
       <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexDirection: isEn ? 'row' : 'row-reverse' }}>
         <input type="text" value={itm.currency} onChange={(e) => onUpdate(itm.id, 'currency', e.target.value)} style={{ width: '60px', background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '6px', color: 'var(--text-primary)', textAlign: 'center', outline: 'none', fontSize: '0.8rem' }} placeholder="USD" />
-        <input type="number" min="0" value={amount === 0 ? '' : amount} onChange={(e) => onUpdate(itm.id, 'amount', e.target.value)} style={{ flex: 1, background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '6px 10px', color: 'var(--text-primary)', outline: 'none' }} placeholder={isEn ? "Foreign Amount" : "القيمة الأجنبية"} />
+        <FinancialNumberInput min={0} value={amount === 0 ? '' : amount} onChange={(e) => onUpdate(itm.id, 'amount', e.target.value)} style={{ flex: 1, background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '6px 10px', color: 'var(--text-primary)', outline: 'none' }} placeholder={isEn ? "Foreign Amount" : "القيمة الأجنبية"} />
         <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>×</div>
-        <input type="number" min="0" step="0.0001" value={fx === 0 ? '' : fx} onChange={(e) => onUpdate(itm.id, 'fxRate', e.target.value)} style={{ width: '80px', background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '6px 10px', color: 'var(--text-primary)', outline: 'none' }} placeholder="Rate" title={isEn ? "Exchange Rate to Base Currency" : "سعر الصرف للعملة الأساسية"} />
+        <FinancialNumberInput min={0} value={fx === 0 ? '' : fx} onChange={(e) => onUpdate(itm.id, 'fxRate', e.target.value)} style={{ width: '80px', background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '6px 10px', color: 'var(--text-primary)', outline: 'none' }} placeholder="Rate" title={isEn ? "Exchange Rate to Base Currency" : "سعر الصرف للعملة الأساسية"} />
         <div style={{ fontSize: '0.85rem', fontWeight: 'bold', color: 'var(--accent-protect)', minWidth: '80px', textAlign: isEn ? 'right' : 'left' }}>
           {formatCurrency(total, baseCurrencySymbol)}
         </div>
@@ -68,12 +69,12 @@ const ForeignRow = ({ itm, onUpdate, onRemove, isEn, baseCurrencySymbol }) => {
 };
 
 const Subtotal = ({ label, val, isLiab, pctBase, isEn }) => {
-  const pct = pctBase > 0 ? ((val / pctBase) * 100).toFixed(1) : '—';
+  const pct = pctBase > 0 ? ((val / pctBase) * 100).toFixed(1) : '-';
   return (
     <div style={{ display: 'grid', gridTemplateColumns: '1fr 120px 80px', gap: '8px', alignItems: 'center', padding: '10px 16px', background: isLiab ? 'rgba(252,129,129,0.05)' : 'rgba(99,179,237,0.05)', borderTop: `1px solid ${isLiab ? 'rgba(252,129,129,0.15)' : 'rgba(99,179,237,0.15)'}`, borderBottom: `1px solid ${isLiab ? 'rgba(252,129,129,0.15)' : 'rgba(99,179,237,0.15)'}` }}>
       <div style={{ fontSize: '0.85rem', color: 'var(--text-primary)', fontWeight: 'bold' }}>{label}</div>
       <div style={{ fontSize: '0.9rem', fontWeight: 'bold', color: isLiab ? 'var(--danger)' : 'var(--text-primary)', textAlign: isEn ? 'left' : 'right', fontFamily: 'var(--font-mono)' }}>{formatCurrency(val, '')}</div>
-      <div style={{ fontSize: '0.75rem', fontWeight: 'bold', color: isLiab ? 'var(--danger)' : 'var(--accent-protect)', textAlign: isEn ? 'right' : 'left', fontFamily: 'var(--font-mono)' }}>{pct !== '—' ? `${pct}%` : '—'}</div>
+      <div style={{ fontSize: '0.75rem', fontWeight: 'bold', color: isLiab ? 'var(--danger)' : 'var(--accent-protect)', textAlign: isEn ? 'right' : 'left', fontFamily: 'var(--font-mono)' }}>{pct !== '-' ? `${pct}%` : '-'}</div>
     </div>
   );
 };
@@ -86,7 +87,7 @@ const GroupHeader = ({ title }) => (
 
 
 export default function BalanceSheet() {
-  const { financialData, updateExerciseData } = useFinanceData();
+  const { financialData, updateExerciseData, updateExerciseDataSync, isDataLoading } = useFinanceData();
   const { lang } = useLanguage();
   const { addToast } = useToast();
   const router = useRouter();
@@ -132,13 +133,89 @@ export default function BalanceSheet() {
   });
 
   const [foreignAssets, setForeignAssets] = useState(bs.foreignAssets || []);
+  const [isInitialized, setIsInitialized] = useState(false);
 
   const { setBalanceSheetAssets, setBalanceSheetLiabilities } = useFinanceStore();
 
   useEffect(() => {
-    updateExerciseData('balanceSheet', {
-      assets: aArgs, liabilities: lArgs, life_ins_payout: lifeIns, efTarget: efTgt, customAssets, customLiabs, foreignAssets
-    });
+    if (!isDataLoading && !isInitialized) {
+      const currentBs = financialData?.balanceSheet || {};
+      
+      const newAArgs = { ...(currentBs.assets || {}) };
+      Object.keys(newAArgs).forEach(k => { if (k.startsWith('ca_')) delete newAArgs[k]; });
+      setAArgs(newAArgs);
+      
+      const newLArgs = { ...(currentBs.liabilities || {}) };
+      Object.keys(newLArgs).forEach(k => { if (k.startsWith('cl_')) delete newLArgs[k]; });
+      setLArgs(newLArgs);
+      
+      setLifeIns(currentBs.life_ins_payout || financialData?.settings?.lifeInsurance || 0);
+      setEfTgt(currentBs.efTarget || 6);
+      
+      const rawA = currentBs.customAssets || [];
+      setCustomAssets(rawA.map(c => {
+        if (c.amount === undefined && currentBs.assets?.[c.id] !== undefined) {
+          return { ...c, amount: Number(currentBs.assets[c.id]) };
+        }
+        return { ...c, amount: Number(c.amount) || 0 };
+      }));
+      
+      const rawL = currentBs.customLiabs || [];
+      setCustomLiabs(rawL.map(c => {
+        if (c.amount === undefined && currentBs.liabilities?.[c.id] !== undefined) {
+          return { ...c, amount: Number(currentBs.liabilities[c.id]) };
+        }
+        return { ...c, amount: Number(c.amount) || 0 };
+      }));
+      
+      setForeignAssets(currentBs.foreignAssets || []);
+      setIsInitialized(true);
+    }
+  }, [isDataLoading, financialData, isInitialized]);
+
+  // Calculations needed for ref and syncing
+  const customSumA = customAssets.reduce((s, c) => s + (Number(c.amount)||0), 0);
+  const customSumL = customLiabs.reduce((s, c) => s + (Number(c.amount)||0), 0);
+  const foreignSumA = foreignAssets.reduce((s, fa) => s + ((Number(fa.amount)||0) * (Number(fa.fxRate)||1)), 0);
+  
+  const storeDebts = useFinanceStore(state => state.debts);
+  const ddDebtsSum = storeDebts.reduce((s, d) => s + (Number(d.balance)||0), 0);
+  
+  const storePortfolio = useFinanceStore(state => state.portfolio);
+  const portfolioSum = storePortfolio.reduce((s, h) => {
+    const price = (h.currentPrice && h.currentPrice > 0) ? h.currentPrice : h.avgPrice;
+    return s + ((Number(h.quantity) || 0) * (Number(price) || 0));
+  }, 0);
+
+  const tA = Object.values(aArgs).reduce((s, v) => s + (Number(v)||0), 0) + customSumA + foreignSumA + portfolioSum;
+  const tL = Object.values(lArgs).reduce((s, v) => s + (Number(v)||0), 0) + customSumL + ddDebtsSum;
+  
+  const stateRef = useRef({ aArgs, lArgs, lifeIns, efTgt, customAssets, customLiabs, foreignAssets, tA, tL });
+  useEffect(() => {
+    stateRef.current = { aArgs, lArgs, lifeIns, efTgt, customAssets, customLiabs, foreignAssets, tA, tL };
+  }, [aArgs, lArgs, lifeIns, efTgt, customAssets, customLiabs, foreignAssets, tA, tL]);
+
+  useEffect(() => {
+    if (!isInitialized) return;
+    
+    const handleBeforeUnload = () => {
+      const s = stateRef.current;
+      updateExerciseDataSync('balanceSheet', {
+        assets: s.aArgs, liabilities: s.lArgs, customAssets: s.customAssets, customLiabs: s.customLiabs, foreignAssets: s.foreignAssets, life_ins_payout: s.lifeIns, efTarget: s.efTgt
+      });
+      updateExerciseDataSync('exercise7', { totalAssets: s.tA, totalLiabilities: s.tL });
+    };
+    
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+      handleBeforeUnload();
+    };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isInitialized, updateExerciseDataSync]);
+
+  useEffect(() => {
+    if (!isInitialized) return;
     
     // Sync to global store
     const bsAssets = [
@@ -157,10 +234,8 @@ export default function BalanceSheet() {
     
     const tA = Object.values(aArgs).reduce((s, v) => s + (Number(v)||0), 0) + customAssets.reduce((s, c) => s + (Number(c.amount)||0), 0) + foreignAssets.reduce((s, fa) => s + ((Number(fa.amount)||0) * (Number(fa.fxRate)||1)), 0);
     const tL = Object.values(lArgs).reduce((s, v) => s + (Number(v)||0), 0) + customLiabs.reduce((s, c) => s + (Number(c.amount)||0), 0);
-    updateExerciseData('exercise7', { totalAssets: tA, totalLiabilities: tL });
     
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [aArgs, lArgs, lifeIns, efTgt, customAssets, customLiabs, foreignAssets]);
+  }, [isInitialized, aArgs, lArgs, customAssets, customLiabs, foreignAssets, lifeIns, efTgt, tA, tL, setBalanceSheetAssets, setBalanceSheetLiabilities]);
 
   const hA = (e) => setAArgs({ ...aArgs, [e.target.name]: Math.max(0, Number(e.target.value)) });
   const hL = (e) => setLArgs({ ...lArgs, [e.target.name]: Math.max(0, Number(e.target.value)) });
@@ -187,22 +262,6 @@ export default function BalanceSheet() {
   // Custom sums
   const getCustomSumA = (cat) => customAssets.filter(c => c.category === cat || (!c.category && cat === 'personal')).reduce((s, c) => s + (Number(c.amount)||0), 0);
   const getCustomSumL = (cat) => customLiabs.filter(c => c.category === cat || (!c.category && cat === 'other')).reduce((s, c) => s + (Number(c.amount)||0), 0);
-  const customSumA = customAssets.reduce((s, c) => s + (Number(c.amount)||0), 0);
-  const customSumL = customLiabs.reduce((s, c) => s + (Number(c.amount)||0), 0);
-  const foreignSumA = foreignAssets.reduce((s, fa) => s + ((Number(fa.amount)||0) * (Number(fa.fxRate)||1)), 0);
-
-  const storeDebts = useFinanceStore(state => state.debts);
-  const ddDebtsSum = storeDebts.reduce((s, d) => s + (Number(d.balance)||0), 0);
-  
-  const storePortfolio = useFinanceStore(state => state.portfolio);
-  const portfolioSum = storePortfolio.reduce((s, h) => {
-    const price = (h.currentPrice && h.currentPrice > 0) ? h.currentPrice : h.avgPrice;
-    return s + ((Number(h.quantity) || 0) * (Number(price) || 0));
-  }, 0);
-
-  // Totals
-  const tA = Object.values(aArgs).reduce((s, v) => s + (Number(v)||0), 0) + customSumA + foreignSumA + portfolioSum;
-  const tL = Object.values(lArgs).reduce((s, v) => s + (Number(v)||0), 0) + customSumL + ddDebtsSum;
   const nw = tA - tL;
 
   // Subtotals
@@ -266,6 +325,14 @@ export default function BalanceSheet() {
   const getSolvColor = (val) => val >= 50 ? 'var(--accent-save)' : (val >= 20 ? 'var(--accent-make)' : 'var(--danger)');
   const getInvColor = (val) => val >= 50 ? 'var(--accent-save)' : (val >= 20 ? 'var(--accent-make)' : 'var(--danger)');
 
+  if (!isInitialized) {
+    return (
+      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '50vh', color: 'var(--text-muted)' }}>
+        {isEn ? 'Loading Balance Sheet...' : 'جاري تحميل الميزانية العمومية...'}
+      </div>
+    );
+  }
+
   return (
     <div className="animate-fade-in-up" style={{ width: '100%', maxWidth: '1000px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '2rem', paddingBottom: '3rem' }}>
       
@@ -298,7 +365,7 @@ export default function BalanceSheet() {
           </div>
           
           <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '1rem', fontStyle: 'italic' }}>
-            {isEn ? '"Buy land — they\'re not making it anymore." Your assets grow. Your liabilities shrink.' : '"اشترِ الأصول لتنمو، وقلص الالتزامات للمركز القوي."'}
+            {isEn ? '"Buy land: they\'re not making it anymore." Your assets grow. Your liabilities shrink.' : '"اشترِ الأصول لتنمو، وقلص الالتزامات للمركز القوي."'}
           </div>
         </div>
         
@@ -367,7 +434,7 @@ export default function BalanceSheet() {
             </div>
           )}
 
-          <GroupHeader title={isEn ? "Liquid Assets — Cash & Bank" : "السيولة"} />
+          <GroupHeader title={isEn ? "Liquid Assets: Cash & Bank" : "السيولة"} />
           <Row isEn={isEn} label={isEn ? 'Checking Account' : 'الحساب الجاري'} name="checking" val={aArgs.checking} onChange={hA} pctBase={tA} />
           <Row isEn={isEn} label={isEn ? 'Savings Account' : 'حساب التوفير / الودائع'} name="savings" val={aArgs.savings} onChange={hA} pctBase={tA} />
           <Row isEn={isEn} label={isEn ? 'Cash on Hand' : 'كاش نقدي'} name="cash" val={aArgs.cash} onChange={hA} pctBase={tA} />
@@ -408,7 +475,7 @@ export default function BalanceSheet() {
             <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 120px 80px', gap: '8px', alignItems: 'center', padding: '8px 16px', borderBottom: '1px solid rgba(255,255,255,0.03)', opacity: 0.8 }}>
               <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{isEn ? 'Portfolio Journal (Auto)' : 'محفظة الأوراق المالية (تلقائي)'}</div>
               <input type="number" readOnly value={portfolioSum} style={{ width: '100%', background: 'rgba(255,255,255,0.05)', border: '1px solid transparent', borderRadius: 'var(--radius-sm)', padding: '6px 10px', color: 'var(--accent-blue)', textAlign: isEn ? 'left' : 'right', outline: 'none' }} />
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textAlign: isEn ? 'right' : 'left', fontFamily: 'var(--font-mono)' }}>{tA > 0 ? ((portfolioSum / tA) * 100).toFixed(1) : '—'}%</div>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textAlign: isEn ? 'right' : 'left', fontFamily: 'var(--font-mono)' }}>{tA > 0 ? ((portfolioSum / tA) * 100).toFixed(1) : '-'}%</div>
             </div>
           )}
           <div style={{ padding: '0.5rem', textAlign: 'center' }}>
@@ -522,7 +589,7 @@ export default function BalanceSheet() {
             <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 120px 80px', gap: '8px', alignItems: 'center', padding: '8px 16px', borderBottom: '1px solid rgba(255,255,255,0.03)', opacity: 0.8 }}>
               <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{isEn ? 'Debt Destroyer (Auto)' : 'خطة سداد الديون (تلقائي)'}</div>
               <input type="number" readOnly value={ddDebtsSum} style={{ width: '100%', background: 'rgba(252,129,129,0.05)', border: '1px solid transparent', borderRadius: 'var(--radius-sm)', padding: '6px 10px', color: 'var(--danger)', textAlign: isEn ? 'left' : 'right', outline: 'none' }} />
-              <div style={{ fontSize: '0.75rem', color: 'var(--danger)', textAlign: isEn ? 'right' : 'left', fontFamily: 'var(--font-mono)' }}>{tL > 0 ? ((ddDebtsSum / tL) * 100).toFixed(1) : '—'}%</div>
+              <div style={{ fontSize: '0.75rem', color: 'var(--danger)', textAlign: isEn ? 'right' : 'left', fontFamily: 'var(--font-mono)' }}>{tL > 0 ? ((ddDebtsSum / tL) * 100).toFixed(1) : '-'}%</div>
             </div>
           )}
           <div style={{ padding: '0.5rem', textAlign: 'center' }}>
@@ -573,7 +640,7 @@ export default function BalanceSheet() {
               <br/><span style={{ opacity: 0.8 }}>{isEn ? 'Measures debt pressure on your income.' : 'تحذر المستخدم إذا تجاوزت ديونه النسبة الآمنة من دخله.'}</span>
             </div>
           </div>
-          <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.75rem', fontWeight: 800, color: getDtiColor(dtiRatio) }}>{dtiRatio !== null ? dtiRatio.toFixed(1) + '%' : '—'}</div>
+          <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.75rem', fontWeight: 800, color: getDtiColor(dtiRatio) }}>{dtiRatio !== null ? dtiRatio.toFixed(1) + '%' : '-'}</div>
           <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{isEn ? 'Total Monthly Debt ÷ Gross Monthly Income' : 'إجمالي الديون الشهرية ÷ إجمالي الدخل (يتطلب إدخال الدخل)'}</div>
           <div style={{ height: '6px', background: 'var(--bg-input)', borderRadius: '3px', margin: '0.75rem 0' }}><div style={{ height: '100%', width: `${Math.min(100, dtiRatio || 0)}%`, background: getDtiColor(dtiRatio), borderRadius: '3px', transition: '0.5s' }}></div></div>
         </div>
@@ -718,7 +785,7 @@ export default function BalanceSheet() {
           
           <div style={{ background: 'rgba(255,255,255,0.03)', padding: '1.25rem', borderRadius: 'var(--radius)' }}>
             <div style={{ fontSize: '0.85rem', fontWeight: 'bold', marginBottom: '0.5rem', color: 'var(--text-primary)' }}>{isEn ? 'Lost Job Coverage' : 'سنوات النجاة (وفقد الوظيفة)'}</div>
-            <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--text-primary)' }}>{ljR !== null ? `${ljR.toFixed(1)} ${isEn ? 'Years' : 'سنوات'}` : '—'}</div>
+            <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--text-primary)' }}>{ljR !== null ? `${ljR.toFixed(1)} ${isEn ? 'Years' : 'سنوات'}` : '-'}</div>
             <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
               <span style={{ color: ljR >= 1 ? 'var(--accent-protect)' : 'var(--danger)', fontWeight: 'bold' }}>
                 {ljR !== null ? (ljR >= 1 ? <CheckCircle size={14} style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: '4px' }} /> : <AlertTriangle size={14} style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: '4px' }} />) : ''}
@@ -730,7 +797,7 @@ export default function BalanceSheet() {
           <div style={{ background: 'rgba(255,255,255,0.03)', padding: '1.25rem', borderRadius: 'var(--radius)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
             <div>
               <div style={{ fontSize: '0.85rem', fontWeight: 'bold', marginBottom: '0.5rem', color: 'var(--text-primary)' }}>{isEn ? 'Catastrophe Coverage' : 'غطاء أمان الأسرة (Life Ins)'}</div>
-              <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--text-primary)', marginBottom: '0.5rem' }}>{liR !== null ? `${liR.toFixed(1)}x ${isEn ? 'Years' : 'سنوات'}` : '—'}</div>
+              <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--text-primary)', marginBottom: '0.5rem' }}>{liR !== null ? `${liR.toFixed(1)}x ${isEn ? 'Years' : 'سنوات'}` : '-'}</div>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
               <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{isEn ? 'Your Life Insurance Payout:' : 'مبلغ تأمين الحياة المتوقع لك:'}</label>

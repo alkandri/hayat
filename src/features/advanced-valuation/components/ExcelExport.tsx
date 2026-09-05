@@ -34,7 +34,7 @@ export function useExcelExport() {
   const exportExcel = async () => {
     setGenerating(true);
     try {
-      // Dynamic import — runtime only
+      // Dynamic import: runtime only
 
       const ExcelJS: any = await import("exceljs" as never).then(
         (m: any) => m.default ?? m,
@@ -63,7 +63,7 @@ export function useExcelExport() {
       };
 
       summary.addRow([`Date: ${today}`]);
-      summary.addRow([`Ticker: ${ticker} — ${selectedStock?.name ?? ""}`]);
+      summary.addRow([`Ticker: ${ticker}: ${selectedStock?.name ?? ""}`]);
       summary.addRow([]);
 
       const kpiHeader = summary.addRow(["Metric", "Value"]);
@@ -82,14 +82,14 @@ export function useExcelExport() {
       const kpiRows = [
         [
           "Current Price",
-          selectedStock ? `${sym}${fmtNum(selectedStock.price)}` : "—",
+          selectedStock ? `${sym}${fmtNum(selectedStock.price)}` : "-",
         ],
         ["Estimated Value", `${sym}${fmtNum(valuation.weightedPrice)}`],
         [
           "Upside / Downside",
           selectedStock
             ? `${valuation.upside >= 0 ? "+" : ""}${fmtNum(valuation.upside, 1)}%`
-            : "—",
+            : "-",
         ],
       ];
       kpiRows.forEach((row) => summary.addRow(row));

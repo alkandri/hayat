@@ -89,7 +89,7 @@ export const NewsFeed: React.FC = () => {
               fontSize: "0.9rem",
             }}
           >
-            — {ticker}
+            : {ticker}
           </span>
         )}
       </h3>

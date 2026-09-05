@@ -70,7 +70,7 @@ export default function RetirementPlanner() {
           <div style={{ fontStyle: 'italic', color: 'var(--text-secondary)', marginBottom: '0.5rem', lineHeight: 1.6 }}>
             {isEn ? '"You need about 75% of your current annual expenses to retire comfortably. Use the 300× monthly multiplier: if you need $3,000/month, you need $900,000 saved. Start now and thank your younger self later."' : '"ستحتاج في مرحلة التقاعد إلى ما يقارب 75% من قيمة مصاريفك الحالية. ولحساب إجمالي الثروة المطلوبة استخدم قاعدة الـ 300 ضعف: إن كنت تحتاج ألف دينار شهرياً، فعش التقاعد يجب أن يكون 300 ألف."'}
           </div>
-          <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>— {isEn ? 'Course · Exercise #10 · Retirement Needs Calculator' : 'الدورة · تمرين #10 · حاسبة احتياجات سن التقاعد'}</div>
+          <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>- {isEn ? 'Course · Exercise #10 · Retirement Needs Calculator' : 'الدورة · تمرين #10 · حاسبة احتياجات سن التقاعد'}</div>
         </div>
       </div>
 
@@ -91,7 +91,7 @@ export default function RetirementPlanner() {
 
       <div className="glass-panel accent-make" style={{ padding: '2rem' }}>
         <h3 style={{ fontSize: '1.25rem', color: 'var(--text-primary)', marginBottom: '0.5rem', display: 'flex', gap: '8px', alignItems: 'center' }}>
-          <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Target size={24} /> {isEn ? 'Exercise #10 — How Much Do You Need to Retire?' : 'تمرين #10 — ما هو حجم الثروة (عش التقاعد) لتحقيق الهدف؟'}</span>
+          <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Target size={24} /> {isEn ? 'Exercise #10: How Much Do You Need to Retire?' : 'تمرين #10: ما هو حجم الثروة (عش التقاعد) لتحقيق الهدف؟'}</span>
         </h3>
         <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', lineHeight: 1.6, marginBottom: '2rem' }}>
           {isEn ? 'Pre-filled from your Settings profile and Income Statement. Uses the 300× monthly multiplier and accounts for inflation.' : 'مملوءة بناءً على قائمة الدخل الخاصة بك. تستخدم قاعدة الـ 300 ضعف الشهري لتحديد الثروة المستهدفة بناءً على التضخم المتوقع.'}
@@ -193,7 +193,7 @@ export default function RetirementPlanner() {
 
       <div className="glass-panel accent-protect" style={{ padding: '2rem' }}>
         <h3 style={{ fontSize: '1.25rem', color: 'var(--text-primary)', marginBottom: '0.5rem', display: 'flex', gap: '8px', alignItems: 'center' }}>
-          <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><PieChart size={24} /> {isEn ? 'Portfolio Allocation — 110 Minus Your Age Rule' : 'توزيع الأصول — خطة استراتيجية (110 - عمرك)'}</span>
+          <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><PieChart size={24} /> {isEn ? 'Portfolio Allocation: 110 Minus Your Age Rule' : 'توزيع الأصول: خطة استراتيجية (110 - عمرك)'}</span>
         </h3>
         <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', lineHeight: 1.6, marginBottom: '2rem' }}>
           {isEn ? 'From the course: take 110 minus your current age. That is the % to keep in higher-risk investments (stocks, ETFs). The rest goes in lower-risk.' : 'خطة الدورة المعتمدة: قاعدة مئة وعشرة ناقص عمرك، استقطع هذه النسبة لتوجيهها لأصول المخاطرة العالية (نمو)، والمتبقي للسندات والأصول الثابتة قليلة الخطر.'}

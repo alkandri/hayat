@@ -628,7 +628,7 @@ export default function StockValuations() {
 
   return (
     <ProPaywall featureName="Live Stock Valuations" featureNameAr="التقييم الحي للأسهم">
-      <div className="center-content" style={{ paddingBottom: '4rem', direction: isEn ? 'ltr' : 'rtl' }}>
+      <div className="center-content" style={{ paddingBottom: '4rem' }}>
         <div className="animate-fade-in-up" style={{ width: '100%', maxWidth: '1200px', textAlign: isEn ? 'left' : 'right' }}>
           
           <header style={{ marginBottom: '3rem', textAlign: 'center', position: 'relative' }}>
@@ -773,7 +773,7 @@ export default function StockValuations() {
                                     {m.label} <HelpCircle size={12} style={{ color: 'var(--text-muted)' }} />
                                     <span className="tooltip-text">{m.desc}</span>
                                   </span>
-                                  <FinancialNumberInput step="any" min="0" className="input-field" style={{ padding: '0.5rem', textAlign: isEn ? 'left' : 'right', fontSize: '0.9rem' }} value={stock[m.key] === 0 ? '0' : stock[m.key] || ''} onChange={e => handleChange('valueStocks', stock.id, m.key, e.target.value)} />
+                                  <FinancialNumberInput formatAs="number" step="any" min="0" className="input-field" style={{ padding: '0.5rem', textAlign: isEn ? 'left' : 'right', fontSize: '0.9rem' }} value={stock[m.key] === 0 ? '0' : stock[m.key] || ''} onChange={e => handleChange('valueStocks', stock.id, m.key, e.target.value)} />
                                </label>
                              ))}
                            </div>
@@ -966,7 +966,7 @@ export default function StockValuations() {
                                     {m.label} <HelpCircle size={12} style={{ color: 'var(--text-muted)' }} />
                                     <span className="tooltip-text">{m.desc}</span>
                                   </span>
-                                  <FinancialNumberInput step="any" min="0" className="input-field" style={{ padding: '0.5rem', textAlign: isEn ? 'left' : 'right', fontSize: '0.9rem' }} value={stock[m.key] === 0 ? '0' : stock[m.key] || ''} onChange={e => handleChange('growthStocks', stock.id, m.key, e.target.value)} />
+                                  <FinancialNumberInput formatAs="number" step="any" min="0" className="input-field" style={{ padding: '0.5rem', textAlign: isEn ? 'left' : 'right', fontSize: '0.9rem' }} value={stock[m.key] === 0 ? '0' : stock[m.key] || ''} onChange={e => handleChange('growthStocks', stock.id, m.key, e.target.value)} />
                                </label>
                              ))}
                            </div>

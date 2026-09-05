@@ -54,13 +54,13 @@ export function setFinancePrivacyMode(mode) {
 }
 
 export function formatNum(n, decimals = 0) {
-  if (n === null || n === undefined || !isFinite(n)) return '—';
+  if (n === null || n === undefined || !isFinite(n)) return '-';
   const str = new Intl.NumberFormat('en-US', { numberingSystem: 'latn', style: 'decimal', maximumFractionDigits: decimals }).format(Math.abs(n));
   return n < 0 ? `(${str})` : str;
 }
 
 export function formatPct(n, decimals = 1) {
-  if (n === null || n === undefined || !isFinite(n)) return '—';
+  if (n === null || n === undefined || !isFinite(n)) return '-';
   const isAr = appLang === 'ar';
   const numStr = new Intl.NumberFormat('en-US', { numberingSystem: 'latn', style: 'decimal', maximumFractionDigits: decimals }).format(Math.abs(n));
   const sign = n < 0 ? '-' : '';

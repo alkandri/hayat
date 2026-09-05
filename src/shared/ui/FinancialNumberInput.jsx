@@ -1,16 +1,21 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Check } from 'lucide-react';
+import { useLanguage } from '@/shared/lib/context/LanguageContext';
 
 export default function FinancialNumberInput(props) {
-  const { style, value, onChange, onBlur, className, currency = 'KWD', ...rest } = props;
+  const { style, value, onChange, onBlur, className, currency = 'KWD', formatAs = 'currency', ...rest } = props;
+  const { lang } = useLanguage();
   const [isFocused, setIsFocused] = useState(false);
   const [showSaved, setShowSaved] = useState(false);
+  const [validationMsg, setValidationMsg] = useState(null);
   const timerRef = useRef(null);
+  const validationTimerRef = useRef(null);
 
   // Clear timeout on unmount
   useEffect(() => {
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current);
+      if (validationTimerRef.current) clearTimeout(validationTimerRef.current);
     };
   }, []);
 
@@ -21,8 +26,18 @@ export default function FinancialNumberInput(props) {
 
   const handleKeyDown = (e) => {
     const minVal = rest.min !== undefined ? Number(rest.min) : 0;
-    if ((minVal >= 0 && e.key === '-') || e.key === 'e' || e.key === 'E') {
+    if (e.key === 'e' || e.key === 'E') {
       e.preventDefault();
+    }
+    if (e.key === '-' && minVal >= 0) {
+      e.preventDefault();
+      
+      const isEn = lang === 'en';
+      setValidationMsg(isEn ? 'Negative not allowed' : 'السالب غير مسموح');
+      if (validationTimerRef.current) clearTimeout(validationTimerRef.current);
+      validationTimerRef.current = setTimeout(() => {
+        setValidationMsg(null);
+      }, 2000);
     }
     if (props.onKeyDown) {
       props.onKeyDown(e);
@@ -75,9 +90,16 @@ export default function FinancialNumberInput(props) {
     let val = e.target.value;
     const minVal = rest.min !== undefined ? Number(rest.min) : 0;
     
-    // Strip minus if min is 0 or greater
+    // Reject negative
     if (minVal >= 0 && val.includes('-')) {
-      val = val.replace(/-/g, '');
+      val = val.replace(/-/g, ''); // Strip minus sign instead of clearing
+      
+      const isEn = lang === 'en';
+      setValidationMsg(isEn ? 'Negative not allowed' : 'السالب غير مسموح');
+      if (validationTimerRef.current) clearTimeout(validationTimerRef.current);
+      validationTimerRef.current = setTimeout(() => {
+        setValidationMsg(null);
+      }, 2000);
     }
     
     // Strip scientific notation chars that might be pasted
@@ -104,8 +126,17 @@ export default function FinancialNumberInput(props) {
     if (isNaN(numValue)) return value;
 
     try {
+      // Use decimal style if formatAs is 'number', else use currency
+      if (formatAs === 'number') {
+        return new Intl.NumberFormat(lang === 'en' ? 'en-US' : 'ar-KW', { 
+          style: 'decimal',
+          minimumFractionDigits: 0,
+          maximumFractionDigits: 3
+        }).format(numValue);
+      }
+      
       // Using Intl.NumberFormat for currency
-      return new Intl.NumberFormat('ar-KW', { 
+      return new Intl.NumberFormat(lang === 'en' ? 'en-US' : 'ar-KW', { 
         style: 'currency', 
         currency: currency,
         minimumFractionDigits: 0,
@@ -139,7 +170,24 @@ export default function FinancialNumberInput(props) {
         onKeyDown={handleKeyDown}
         {...rest}
       />
-      {showSaved && (
+      {validationMsg && (
+        <span 
+          style={{ 
+            position: 'absolute', 
+            right: '8px', 
+            color: 'var(--danger)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '4px',
+            fontSize: '0.75rem',
+            animation: 'fadeInOut 1.5s forwards',
+            pointerEvents: 'none'
+          }}
+        >
+          {validationMsg}
+        </span>
+      )}
+      {!validationMsg && showSaved && (
         <span 
           style={{ 
             position: 'absolute', 

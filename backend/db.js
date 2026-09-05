@@ -1,0 +1,59 @@
+const fs = require('fs/promises');
+const path = require('path');
+
+const DB_DIR = path.join(process.cwd(), 'data');
+const DB_FILE = path.join(DB_DIR, 'db.json');
+const CREDS_FILE = path.join(DB_DIR, 'credentials.json');
+
+async function ensureDB() {
+  try {
+    await fs.access(DB_DIR);
+  } catch {
+    await fs.mkdir(DB_DIR, { recursive: true });
+  }
+
+  try {
+    await fs.access(DB_FILE);
+  } catch {
+    await fs.writeFile(DB_FILE, JSON.stringify({}));
+  }
+
+  try {
+    await fs.access(CREDS_FILE);
+  } catch {
+    await fs.writeFile(CREDS_FILE, JSON.stringify({}));
+  }
+}
+
+async function getUserData(username) {
+  await ensureDB();
+  const data = await fs.readFile(DB_FILE, 'utf-8');
+  const db = JSON.parse(data);
+  return db[username] || null;
+}
+
+async function saveUserData(username, userData) {
+  await ensureDB();
+  const data = await fs.readFile(DB_FILE, 'utf-8');
+  const db = JSON.parse(data);
+  db[username] = userData;
+  await fs.writeFile(DB_FILE, JSON.stringify(db, null, 2));
+}
+
+async function getCredentials() {
+  await ensureDB();
+  const data = await fs.readFile(CREDS_FILE, 'utf-8');
+  return JSON.parse(data);
+}
+
+async function saveCredentials(creds) {
+  await ensureDB();
+  await fs.writeFile(CREDS_FILE, JSON.stringify(creds, null, 2));
+}
+
+module.exports = {
+  getUserData,
+  saveUserData,
+  getCredentials,
+  saveCredentials
+};

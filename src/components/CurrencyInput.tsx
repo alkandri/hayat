@@ -14,7 +14,7 @@ interface CurrencyInputProps {
 }
 
 const DEFAULT_MIN = 0; // financial line items in this app are never legitimately negative
-const DEFAULT_MAX = 10_000_000; // KWD — well above any realistic personal-finance figure, blocks fat-finger overflow
+const DEFAULT_MAX = 10_000_000; // KWD: well above any realistic personal-finance figure, blocks fat-finger overflow
 
 export function CurrencyInput({
   name,

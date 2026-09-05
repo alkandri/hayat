@@ -1,19 +1,19 @@
 // @ts-nocheck
-// Zustand store — COMPONENT-ARCHITECTURE.md §2 (+ real-time data + Year-1 override + Features 4/9/10)
-import { create } from 'zustand';
+// Zustand store: COMPONENT-ARCHITECTURE.md §2 (+ real-time data + Year-1 override + Features 4/9/10)
+import { create } from "zustand";
 import {
   Assumptions,
   DEFAULT_ASSUMPTIONS,
   NO_OVERRIDES,
   OverrideYear1,
   ScenarioKey,
-} from '../lib/calculator';
-import type { Stock } from '../lib/stocks';
-import { getStockDefaults } from '../lib/stockDefaults';
-import { translate, type Lang } from '../lib/i18n';
+} from "../lib/calculator";
+import type { Stock } from "../lib/stocks";
+import { getStockDefaults } from "../lib/stockDefaults";
+import { translate, type Lang } from "../lib/i18n";
 
-export type Theme = 'dark' | 'light' | 'executive';
-export type MarketMode = 'bear' | 'normal' | 'bull';
+export type Theme = "dark" | "light" | "executive";
+export type MarketMode = "bear" | "normal" | "bull";
 
 // ── Market mode default assumption presets ──────────────────────────────────
 // Normal = DEFAULT_ASSUMPTIONS (unchanged).
@@ -22,14 +22,50 @@ export type MarketMode = 'bear' | 'normal' | 'bull';
 const MARKET_MODE_ASSUMPTIONS: Record<MarketMode, Assumptions> = {
   normal: DEFAULT_ASSUMPTIONS,
   bear: {
-    worst:  { growthY1Y5: 3,  growthY6Y10: 1,  requiredReturn: 10, exitMultiple: 5,  probability: 30 },
-    normal: { growthY1Y5: 8,  growthY6Y10: 7,  requiredReturn: 10, exitMultiple: 18, probability: 50 },
-    best:   { growthY1Y5: 13, growthY6Y10: 8,  requiredReturn: 10, exitMultiple: 23, probability: 20 },
+    worst: {
+      growthY1Y5: 3,
+      growthY6Y10: 1,
+      requiredReturn: 10,
+      exitMultiple: 5,
+      probability: 30,
+    },
+    normal: {
+      growthY1Y5: 8,
+      growthY6Y10: 7,
+      requiredReturn: 10,
+      exitMultiple: 18,
+      probability: 50,
+    },
+    best: {
+      growthY1Y5: 13,
+      growthY6Y10: 8,
+      requiredReturn: 10,
+      exitMultiple: 23,
+      probability: 20,
+    },
   },
   bull: {
-    worst:  { growthY1Y5: 7,  growthY6Y10: 4,  requiredReturn: 10, exitMultiple: 9,  probability: 20 },
-    normal: { growthY1Y5: 12, growthY6Y10: 9,  requiredReturn: 10, exitMultiple: 22, probability: 50 },
-    best:   { growthY1Y5: 17, growthY6Y10: 12, requiredReturn: 10, exitMultiple: 27, probability: 30 },
+    worst: {
+      growthY1Y5: 7,
+      growthY6Y10: 4,
+      requiredReturn: 10,
+      exitMultiple: 9,
+      probability: 20,
+    },
+    normal: {
+      growthY1Y5: 12,
+      growthY6Y10: 9,
+      requiredReturn: 10,
+      exitMultiple: 22,
+      probability: 50,
+    },
+    best: {
+      growthY1Y5: 17,
+      growthY6Y10: 12,
+      requiredReturn: 10,
+      exitMultiple: 27,
+      probability: 30,
+    },
   },
 };
 
@@ -62,7 +98,11 @@ interface StockStore {
 
   // Assumptions
   assumptions: Assumptions;
-  setAssumption: (scenario: ScenarioKey, field: keyof Assumptions['worst'], value: number) => void;
+  setAssumption: (
+    scenario: ScenarioKey,
+    field: keyof Assumptions["worst"],
+    value: number,
+  ) => void;
   setAssumptions: (assumptions: Assumptions) => void;
   /** True once the user has manually edited any assumption field */
   assumptionsUserModified: boolean;
@@ -77,7 +117,7 @@ interface StockStore {
 
   // Feature 10: Market Mode
   marketMode: MarketMode;
-  /** Apply a market mode — resets assumptions to the mode preset. */
+  /** Apply a market mode: resets assumptions to the mode preset. */
   applyMarketMode: (mode: MarketMode) => void;
 
   // Feature 4: Session toast notification
@@ -104,17 +144,17 @@ interface StockStore {
 }
 
 export const useStockStore = create<StockStore>((set) => ({
-  theme: 'dark',
+  theme: "dark",
   setTheme: (theme) => {
     set({ theme });
   },
 
-  lang: 'ar',
+  lang: "ar",
   setLang: (lang) => {
     set({ lang });
   },
 
-  siteCurrency: 'KWD',
+  siteCurrency: "KWD",
   setSiteCurrency: (c) => set({ siteCurrency: c }),
 
   isPrivacy: false,
@@ -133,7 +173,7 @@ export const useStockStore = create<StockStore>((set) => ({
     set((state) =>
       state.selectedStock
         ? { selectedStock: { ...state.selectedStock, ...partial } }
-        : {}
+        : {},
     ),
 
   fetchingFinancials: false,
@@ -149,7 +189,8 @@ export const useStockStore = create<StockStore>((set) => ({
         [scenario]: { ...state.assumptions[scenario], [field]: value },
       },
     })),
-  setAssumptions: (assumptions) => set({ assumptions, assumptionsUserModified: true }),
+  setAssumptions: (assumptions) =>
+    set({ assumptions, assumptionsUserModified: true }),
 
   overrideYear1: { ...NO_OVERRIDES },
   setOverrideYear1: (scenario, value) =>
@@ -159,10 +200,11 @@ export const useStockStore = create<StockStore>((set) => ({
 
   // Feature 9
   marginOfSafety: 0,
-  setMarginOfSafety: (pct) => set({ marginOfSafety: Math.max(0, Math.min(50, pct)) }),
+  setMarginOfSafety: (pct) =>
+    set({ marginOfSafety: Math.max(0, Math.min(50, pct)) }),
 
   // Feature 10
-  marketMode: 'normal',
+  marketMode: "normal",
   applyMarketMode: (mode) =>
     set({
       marketMode: mode,
@@ -180,8 +222,8 @@ export const useStockStore = create<StockStore>((set) => ({
   // Tour
   showTour: false,
   setShowTour: (show) => {
-    if (!show && typeof window !== 'undefined') {
-      localStorage.setItem('stockTourSeen', '1');
+    if (!show && typeof window !== "undefined") {
+      localStorage.setItem("stockTourSeen", "1");
     }
     set({ showTour: show });
   },
@@ -193,7 +235,8 @@ export const useStockStore = create<StockStore>((set) => ({
   // Feature 5
   compareMode: false,
   compareStocks: [null, null, null],
-  setCompareMode: (on) => set({ compareMode: on, compareStocks: [null, null, null] }),
+  setCompareMode: (on) =>
+    set({ compareMode: on, compareStocks: [null, null, null] }),
   setCompareStock: (index, stock) =>
     set((state) => {
       const next = [...state.compareStocks];

@@ -1,11 +1,11 @@
 // fundamentalsService.js
-// Relative endpoint — Vite proxies /.netlify/functions -> :8888, and netlify dev
+// Relative endpoint: Vite proxies /.netlify/functions -> :8888, and netlify dev
 // serves it on 8888 directly. No port/host hardcoding.
 //
 // The serverless function returns: { fundamentals: { SYM: {...} }, errors: {} }.
 // This service maps that shape straight onto the holdings keyed by ticker. It also
 // tolerates a raw Yahoo quoteSummary array as a defensive fallback (keyed by the
-// item's own symbol — never positionally). 6-hour cache; chunked; abortable;
+// item's own symbol: never positionally). 6-hour cache; chunked; abortable;
 // one retry on transient 5xx/429 so a flaky crumb handshake doesn't blank grades.
 const ENDPOINT = "/api/fundamentals";
 const CACHE_TTL = 6 * 60 * 60 * 1000; // 6 hours

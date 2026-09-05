@@ -71,105 +71,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         }
       }
 
-      const usersStr =
-        window.localStorage.getItem("finance_app_users_list") || "[]";
-      let allUsers = [];
-      try {
-        allUsers = JSON.parse(usersStr);
-      } catch {
-        /* ignore */
-      }
-      if (!Array.isArray(allUsers)) allUsers = [];
-
-      const defaultAdmins = [
-        {
-          name: "s1234",
-          email: "gm@financeos.com",
-          pin: await legacyHashPin("1234"),
-          role: "superadmin",
-          status: "active",
-          disabledModules: {},
-          created_at: new Date().toISOString(),
-          last_active: new Date().toISOString(),
-        },
-        {
-          name: "m1234",
-          email: "manager@financeos.com",
-          pin: await legacyHashPin("1234"),
-          role: "admin",
-          status: "active",
-          disabledModules: {},
-          created_at: new Date().toISOString(),
-          last_active: new Date().toISOString(),
-        },
-        {
-          name: "e1234",
-          email: "employee@financeos.com",
-          pin: await legacyHashPin("1234"),
-          role: "employee",
-          status: "active",
-          disabledModules: {},
-          created_at: new Date().toISOString(),
-          last_active: new Date().toISOString(),
-        },
-        {
-          name: "user",
-          email: "user@hayat.com",
-          pin: await legacyHashPin("1234"),
-          role: "user",
-          status: "active",
-          disabledModules: {},
-          created_at: new Date().toISOString(),
-          last_active: new Date().toISOString(),
-        },
-      ];
-
-      let listChanged = false;
-      const oldDemoNames = [
-        "المدير العام (تجريبي)",
-        "General Manager (Demo)",
-        "المدير (تجريبي)",
-        "Manager (Demo)",
-        "الموظف (تجريبي)",
-        "Employee (Demo)",
-      ];
-      const initialLen = allUsers.length;
-      allUsers = allUsers.filter((u) => !oldDemoNames.includes(u.name));
-      if (allUsers.length !== initialLen) listChanged = true;
-
-      defaultAdmins.forEach((admin) => {
-        const existingIdx = allUsers.findIndex((u) => u.name === admin.name);
-        if (existingIdx === -1) {
-          const credsStr = window.localStorage.getItem(
-            "finance_app_credentials",
-          );
-          const creds = credsStr ? JSON.parse(credsStr) : {};
-          creds[admin.name] = admin.pin;
-          window.localStorage.setItem(
-            "finance_app_credentials",
-            JSON.stringify(creds),
-          );
-          const safeAdmin = { ...admin };
-          // @ts-ignore
-          delete safeAdmin.pin;
-          allUsers.push(safeAdmin);
-          listChanged = true;
-        } else {
-          const existing = allUsers[existingIdx];
-          // @ts-ignore
-          if (existing.pin !== admin.pin) {
-            allUsers[existingIdx] = { ...existing, pin: admin.pin };
-            listChanged = true;
-          }
-        }
-      });
-
-      if (listChanged) {
-        window.localStorage.setItem(
-          "finance_app_users_list",
-          JSON.stringify(allUsers),
-        );
-      }
+      // Removed seeded accounts and demo credentials injection
 
       const [sessionUser, fetchedUsers] = await Promise.all([
         legacyApi.getSession(),
@@ -196,6 +98,29 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   register: async (payload) => {
     const newUser = await legacyApi.register(payload);
     set({ users: await legacyApi.getAllUsers(), currentUser: newUser });
+
+    // Fix C-5: Rehydrate dynamically scoped stores for new user
+    try {
+      const { useFinanceStore } = await import("@/shared/store/financeStore");
+      const { useAppStore } = await import("@/shared/store/useAppStore");
+      const { useStockStore } =
+        await import("@/features/advanced-valuation/store/useStockStore");
+
+      useFinanceStore.setState({
+        assets: [],
+        liabilities: [],
+        debts: [],
+        portfolio: [],
+      });
+      useAppStore.setState({ isSidebarOpen: true, activeModule: null });
+      useStockStore.setState({ selectedStock: null });
+
+      useFinanceStore.persist.rehydrate();
+      useAppStore.persist.rehydrate();
+    } catch (e) {
+      console.error("Rehydration failed during register", e);
+    }
+
     return newUser;
   },
 

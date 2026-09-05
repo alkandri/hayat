@@ -1,5 +1,5 @@
 // quoteService.js
-// Official relative endpoint — Vite proxies /.netlify/functions -> :8888,
+// Official relative endpoint: Vite proxies /.netlify/functions -> :8888,
 // and netlify dev serves it on 8888 directly. No port/host hardcoding.
 const ENDPOINT = "/api/quote";
 const CACHE_TTL = 30 * 1000; // 30 ثانية

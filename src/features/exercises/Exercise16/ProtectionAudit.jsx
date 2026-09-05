@@ -58,7 +58,7 @@ export default function ProtectionAudit() {
   }, [isAllDone, state.completedTasks.length]);
 
   return (
-      <div className="center-content" style={{ position: 'relative', overflow: 'hidden', borderRadius: '16px', direction: isEn ? 'ltr' : 'rtl' }}>
+      <div className="center-content" style={{ position: 'relative', overflow: 'hidden', borderRadius: '16px' }}>
         {showConfetti && (
           <div className="animate-fade-in-up" style={{ position: 'absolute', top: '20px', left: 0, right: 0, margin: '0 auto', width: '90%', maxWidth: '500px', background: 'rgba(16, 185, 129, 0.95)', border: '1px solid var(--accent-green)', zIndex: 9999, display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1rem 1.5rem', borderRadius: '12px', boxShadow: '0 10px 30px rgba(0,0,0,0.3)', backdropFilter: 'blur(10px)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>

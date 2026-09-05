@@ -1,4 +1,4 @@
-// DividendSafetyBadge.jsx — compact "Dividend Safety" chip next to the yield.
+// DividendSafetyBadge.jsx: compact "Dividend Safety" chip next to the yield.
 // Renders nothing when the holding pays no dividend. Hint wrapper makes the
 // explanation tap-friendly on mobile as well as hover on desktop.
 import React from "react";

@@ -1,4 +1,4 @@
-// SectorAllocation.jsx — horizontal sector-exposure bars. Percentages render
+// SectorAllocation.jsx: horizontal sector-exposure bars. Percentages render
 // INSIDE each bar (right-aligned, white); bars under 5% move their label OUTSIDE
 // to the right in muted gray (clipping guard). Bilingual.
 import React from "react";

@@ -1,4 +1,4 @@
-// usePortfolioData.js — relational state for portfolios + transactions.
+// usePortfolioData.js: relational state for portfolios + transactions.
 // Persists to localStorage and exposes CRUD + JSON import/export + rebalance
 // targets + an annual income goal.
 

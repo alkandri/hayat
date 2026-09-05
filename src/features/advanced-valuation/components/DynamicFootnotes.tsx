@@ -1,12 +1,15 @@
-'use client';
+"use client";
 
-import React from 'react';
-import { useStockStore, useT } from '@/features/advanced-valuation/store/useStockStore';
-import { useValuation } from '@/features/advanced-valuation/hooks/useValuation';
-import { generateAlphaNote, generateBetaNote } from '../lib/calculator';
-import { GlassPanel } from './ui/GlassPanel';
+import React from "react";
+import {
+  useStockStore,
+  useT,
+} from "@/features/advanced-valuation/store/useStockStore";
+import { useValuation } from "@/features/advanced-valuation/hooks/useValuation";
+import { generateAlphaNote, generateBetaNote } from "../lib/calculator";
+import { GlassPanel } from "./ui/GlassPanel";
 
-/** Dynamic Footnotes — FEATURES.md §7 */
+/** Dynamic Footnotes: FEATURES.md §7 */
 export const DynamicFootnotes: React.FC = () => {
   const t = useT();
   const lang = useStockStore((s: any) => s.lang);
@@ -15,21 +18,33 @@ export const DynamicFootnotes: React.FC = () => {
 
   const alpha = selectedStock
     ? generateAlphaNote(upside, selectedStock.sector, lang)
-    : t('alphaDefault');
+    : t("alphaDefault");
   const beta = selectedStock
     ? generateBetaNote(upside, selectedStock.sector, lang)
-    : t('betaDefault');
+    : t("betaDefault");
 
   return (
     <GlassPanel
       className="p-5"
-      style={{ borderInlineStart: '3px solid var(--accent-make)' }}
+      style={{ borderInlineStart: "3px solid var(--accent-make)" }}
     >
-      <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', margin: 0 }}>
-        <strong style={{ color: 'var(--accent-make)' }}>α</strong> — {alpha}
+      <p
+        style={{
+          fontSize: "0.9rem",
+          color: "var(--text-secondary)",
+          margin: 0,
+        }}
+      >
+        <strong style={{ color: "var(--accent-make)" }}>α</strong>: {alpha}
       </p>
-      <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', margin: '0.6rem 0 0' }}>
-        <strong style={{ color: 'var(--accent-make)' }}>β</strong> — {beta}
+      <p
+        style={{
+          fontSize: "0.9rem",
+          color: "var(--text-secondary)",
+          margin: "0.6rem 0 0",
+        }}
+      >
+        <strong style={{ color: "var(--accent-make)" }}>β</strong>: {beta}
       </p>
     </GlassPanel>
   );

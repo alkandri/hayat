@@ -1,4 +1,4 @@
-// IncomeGoalProgress.jsx — progress toward a user-defined annual income target. Bilingual.
+// IncomeGoalProgress.jsx: progress toward a user-defined annual income target. Bilingual.
 import React from "react";
 import { formatCurrency } from '../../utils/format';
 import { makeT } from '../../utils/i18n';

@@ -1,4 +1,4 @@
-// useQuotes.js — fetches live asset quotes + required FX pairs, with manual and
+// useQuotes.js: fetches live asset quotes + required FX pairs, with manual and
 // optional auto-refresh. Derives the set of FX symbols from the assets' currencies
 // vs. each portfolio's base currency.
 

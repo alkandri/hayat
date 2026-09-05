@@ -102,7 +102,7 @@ export default function Meeting() {
                    <optgroup key={cat.categoryId} label={cat.category} style={{ background: 'var(--bg-card)', color: 'var(--accent-gold)', fontWeight: 'bold' }}>
                      {cat.mentors.map(m => (
                        <option key={m.id} value={m.id} style={{ color: 'var(--text-primary)', background: 'var(--bg-card)' }}>
-                         {m.name} — {m.desc}
+                         {m.name}: {m.desc}
                        </option>
                      ))}
                    </optgroup>

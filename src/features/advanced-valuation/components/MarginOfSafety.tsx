@@ -2,7 +2,7 @@
 
 /**
  * Feature 9: Margin of Safety
- * Slider 0–50%. Display-level adjustment only — does NOT touch calculations.
+ * Slider 0–50%. Display-level adjustment only: does NOT touch calculations.
  *
  * Formula (explicit):
  *   marginDecimal  = marginOfSafety / 100          e.g. 10 → 0.10
@@ -98,7 +98,7 @@ export const MarginOfSafety: React.FC = () => {
         </span>
       </div>
 
-      {/* Slider — sends integer 0, 5, 10, … 50 to store */}
+      {/* Slider: sends integer 0, 5, 10, … 50 to store */}
       <input
         type="range"
         min={0}
@@ -128,7 +128,7 @@ export const MarginOfSafety: React.FC = () => {
         <span>50%</span>
       </div>
 
-      {/* Result card — only when a margin is applied */}
+      {/* Result card: only when a margin is applied */}
       {marginOfSafety > 0 && (
         <div
           className="mt-4 p-3"
@@ -149,7 +149,7 @@ export const MarginOfSafety: React.FC = () => {
             {t("margin.withSafety")} {marginOfSafety}%
           </div>
 
-          {/* Adjusted value — this IS the discounted number */}
+          {/* Adjusted value: this IS the discounted number */}
           <div
             className="fin"
             dir="ltr"

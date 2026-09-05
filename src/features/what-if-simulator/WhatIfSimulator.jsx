@@ -35,10 +35,21 @@ export default function WhatIfSimulator() {
   const [shockMonths, setShockMonths] = useState(6);
 
   // Baseline Math
-  const dInc = financialData?.incomeStatement?.income || {};
-  const dExp = financialData?.incomeStatement?.expenses || {};
-  const mIncomeOrig = Object.values(dInc).reduce((a, b) => a + (Number(b) || 0), 0);
-  const mExpensesOrig = Object.values(dExp).reduce((a, b) => a + (Number(b) || 0), 0);
+  const ex3 = financialData?.exercise3 || {};
+  let mIncomeOrig = Number(ex3.totalIncome) || 
+    Object.values(financialData?.incomeStatement?.income || {}).reduce((a, b) => a + (Number(b) || 0), 0) ||
+    (financialData?.exercise2?.incomeSources || []).reduce((a, b) => a + (Number(b.amount) || 0), 0);
+    
+  const mExpensesOrig = Number(ex3.totalExpenses) || 
+    Object.values(financialData?.incomeStatement?.expenses || {}).reduce((a, b) => a + (Number(b) || 0), 0) ||
+    Number(financialData?.settings?.monthlyExpenses) || 0;
+  
+  // UX Fix for C-6: If the user hasn't entered any income but has expenses, assume they break even.
+  // Otherwise, an Economic Shock mathematically evaluates to 0 impact (losing 0 income = 0 difference).
+  if (mIncomeOrig === 0 && mExpensesOrig > 0) {
+    mIncomeOrig = mExpensesOrig;
+  }
+  
   const mSavingsOrig = mIncomeOrig - mExpensesOrig;
 
   const assets = financialData?.balanceSheet?.assets || {};

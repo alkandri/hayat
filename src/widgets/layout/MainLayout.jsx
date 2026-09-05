@@ -53,7 +53,6 @@ import FloatingDock from './FloatingDock';
 import ProTag from '@/shared/ui/ProTag';
 import OnboardingTour from '@/shared/ui/OnboardingTour';
 import KeyboardShortcutsModal from '@/shared/ui/KeyboardShortcutsModal';
-import HayatAICopilot from '@/shared/ui/HayatAICopilot';
 const HelpCenter = lazy(() => import('@/shared/ui/HelpCenter'));
 const ContactCenter = lazy(() => import('@/shared/ui/ContactCenter'));
 
@@ -62,7 +61,7 @@ const NotFound = () => {
   const { currentUser } = useAuth();
   const isEn = lang === 'en';
   const router = useRouter();
-  const navigate = router.push;
+  const navigate = (path) => router.push(path);
   const isStaff = currentUser && ['superadmin', 'admin', 'employee'].includes(currentUser.role);
   return (
     <div className="center-content animate-fade-in-up" style={{ textAlign: 'center', padding: '6rem 2rem' }}>
@@ -98,11 +97,11 @@ export default function MainLayout({ navMode, userName, children }) {
   const { currentUser } = useAuth();
   const isEn = lang === 'en';
   const router = useRouter();
-  const navigate = router.push;
+  const navigate = (path) => router.push(path);
   const pathname = usePathname();
   const location = { pathname };
   const isStaff = currentUser && ['superadmin', 'admin', 'employee'].includes(currentUser.role);
-  
+
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => {
     if (typeof window !== 'undefined' && window.innerWidth <= 860) return true;
     const isPinned = financialData?.settings?.sidebarPinned ?? true;
@@ -186,14 +185,59 @@ export default function MainLayout({ navMode, userName, children }) {
     return () => window.removeEventListener('replay-tour', handleReplayTour);
   }, [location.pathname, navigate]);
 
-  const [collapsedSections, setCollapsedSections] = useState({
-    overview: false,
-    save: true,
-    protect: true,
-    make: true,
-    future: true,
-    bonus: true
+  const [collapsedSections, setCollapsedSections] = useState(() => {
+    const p = pathname;
+    const savePaths = ['/income-statement', '/analytics', '/annual-tracker'];
+    const protectPaths = ['/balance-sheet', '/debt-destroyer', '/protection-audit', '/doc-organizer', '/bank-comparison'];
+    const makePaths = ['/portfolio-journal', '/make-money', '/bonds-discovery', '/commodities', '/reits-discovery', '/diversification', '/time-machine'];
+    const futurePaths = ['/education-planner', '/tax-dreams', '/meeting', '/smart-habits', '/make-checklist'];
+    const bonusPaths = ['/ticker-help', '/advisors', '/offers'];
+
+    const isSave = savePaths.includes(p);
+    const isProtect = protectPaths.includes(p);
+    const isMake = makePaths.includes(p);
+    const isFuture = futurePaths.includes(p);
+    const isBonus = bonusPaths.includes(p);
+    
+    const isOverview = !(isSave || isProtect || isMake || isFuture || isBonus);
+
+    return {
+      overview: !isOverview,
+      save: !isSave,
+      protect: !isProtect,
+      make: !isMake,
+      future: !isFuture,
+      bonus: !isBonus
+    };
   });
+  
+  useEffect(() => {
+    setCollapsedSections(prev => {
+      const p = pathname;
+      const savePaths = ['/income-statement', '/analytics', '/annual-tracker'];
+      const protectPaths = ['/balance-sheet', '/debt-destroyer', '/protection-audit', '/doc-organizer', '/bank-comparison'];
+      const makePaths = ['/portfolio-journal', '/make-money', '/bonds-discovery', '/commodities', '/reits-discovery', '/diversification', '/time-machine'];
+      const futurePaths = ['/education-planner', '/tax-dreams', '/meeting', '/smart-habits', '/make-checklist'];
+      const bonusPaths = ['/ticker-help', '/advisors', '/offers'];
+  
+      const isSave = savePaths.includes(p);
+      const isProtect = protectPaths.includes(p);
+      const isMake = makePaths.includes(p);
+      const isFuture = futurePaths.includes(p);
+      const isBonus = bonusPaths.includes(p);
+      const isOverview = !(isSave || isProtect || isMake || isFuture || isBonus);
+  
+      return {
+        overview: !isOverview,
+        save: !isSave,
+        protect: !isProtect,
+        make: !isMake,
+        future: !isFuture,
+        bonus: !isBonus
+      };
+    });
+  }, [pathname]);
+
   const mainRef = useRef(null);
 
   // Scroll Restoration Logic
@@ -385,39 +429,63 @@ export default function MainLayout({ navMode, userName, children }) {
     );
   };
 
-  const renderSidebarLink = (path, title, emoji, activeColor, activeBg, isSmall = false, isPro = false, customStyle = null) => (
+  const ComingSoonTag = () => {
+    return (
+      <span style={{ 
+        background: 'rgba(56, 189, 248, 0.1)', 
+        color: 'var(--accent-blue)', 
+        padding: '2px 6px', 
+        borderRadius: '4px', 
+        fontSize: '0.65rem', 
+        fontWeight: 'bold', 
+        marginLeft: isEn ? 'auto' : '0',
+        marginRight: isEn ? '0' : 'auto'
+      }}>
+        {isEn ? 'SOON' : 'قريباً'}
+      </span>
+    );
+  };
+
+  const renderSidebarLink = (path, title, emoji, activeColor, activeBg, isSmall = false, isPro = false, customStyle = null, isComingSoon = false) => {
+    const isActive = pathname === path;
+    
+    return (
     <Link
       href={path}
-      onClick={() => {
-        if (isPro) {
+      onClick={(e) => {
+        if (isComingSoon) {
+          e.preventDefault();
+          addToast(isEn ? 'This feature is coming soon!' : 'هذه الميزة قادمة قريباً!', 'info');
+          return;
+        } else if (isPro) {
           addToast(
             isEn ? 'Pro features are temporarily free right now!' : 'ميزات المحترفين (PRO) مجانية ومتاحة لك حالياً!',
             'success'
           );
         }
-        window.scrollTo(0, 0);
-        if (mainRef.current) {
+        if (mainRef.current && !isComingSoon) {
           mainRef.current.scrollTop = 0;
         }
       }}
-      className={`sidebar-nav-item ${pathname === path ? 'active' : ''}`}
+      className={`sidebar-nav-item ${isActive ? 'active' : ''}`}
       style={{
         display: 'flex', alignItems: 'center', gap: isSidebarCollapsed ? '0' : '0.75rem', width: '100%',
-        padding: isSidebarCollapsed ? '0.75rem 0' : '0.85rem 1rem', minHeight: '44px',
-        marginBottom: '0.2rem', border: 'none', borderRadius: '100px',
-        background: pathname === path ? activeBg : 'transparent',
-        color: pathname === path ? activeColor : 'var(--text-secondary)',
+        padding: isSidebarCollapsed ? '0.75rem 0' : '0.75rem 1rem', minHeight: '44px',
+        marginBottom: '0.2rem', border: 'none', borderRadius: '12px',
+        background: isActive ? activeBg : 'transparent',
+        color: isActive ? activeColor : 'var(--text-secondary)',
         cursor: 'pointer', textAlign: isEn ? 'left' : 'right', transition: 'all 0.2s cubic-bezier(0.2, 0, 0, 1)', flexDirection: 'row',
         justifyContent: isSidebarCollapsed ? 'center' : 'flex-start',
         textDecoration: 'none',
-        ...(customStyle ? (typeof customStyle === 'function' ? customStyle(pathname === path) : customStyle) : {})
+        outline: 'none',
+        ...(customStyle ? (typeof customStyle === 'function' ? customStyle(isActive) : customStyle) : {})
       }}
       title={isSidebarCollapsed ? title : undefined}
     >
         <>
           <div style={{
-            background: isSmall ? 'transparent' : (pathname === path ? activeColor : 'var(--bg-secondary)'),
-            color: isSmall ? (pathname === path ? activeColor : 'var(--text-secondary)') : (pathname === path ? (theme !== 'light' ? '#000' : '#fff') : 'var(--text-secondary)'),
+            background: isSmall ? 'transparent' : (isActive ? activeColor : 'var(--bg-secondary)'),
+            color: isSmall ? (isActive ? activeColor : 'var(--text-secondary)') : (isActive ? (theme !== 'light' ? '#000' : '#fff') : 'var(--text-secondary)'),
             width: isSmall && !isSidebarCollapsed ? 'auto' : '28px', height: isSmall && !isSidebarCollapsed ? 'auto' : '28px', borderRadius: '8px',
             display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: isSmall && !isSidebarCollapsed ? '0.6rem' : '0.8rem',
             fontWeight: 'bold', flexShrink: 0
@@ -427,7 +495,7 @@ export default function MainLayout({ navMode, userName, children }) {
           {!isSidebarCollapsed && (
             <span style={{ 
               fontSize: isSmall ? '0.85rem' : '0.95rem', 
-              fontWeight: pathname === path ? 'bold' : 'normal', 
+              fontWeight: isActive ? 'bold' : 'normal', 
               flex: 1, 
               textAlign: isEn ? 'left' : 'right', 
               lineHeight: '1.4', 
@@ -441,12 +509,14 @@ export default function MainLayout({ navMode, userName, children }) {
               }} title={title}>
                 {title}
               </span>
-              {isPro && <ProTag />}
+              {isPro && !isComingSoon && <ProTag />}
+              {isComingSoon && <ComingSoonTag />}
             </span>
           )}
         </>
     </Link>
-  );
+    );
+  };
 
   const getIconForId = (id) => {
     const icons = {
@@ -503,22 +573,22 @@ export default function MainLayout({ navMode, userName, children }) {
                     {renderSidebarLink('/', t('exTitles.dash'), <LayoutDashboard size={18} />, 'var(--accent-dash)', 'rgba(183, 148, 244, 0.1)')}
                     {renderSidebarLink('/self-assessment', t('selfAssessment.title'), <ClipboardList size={18} />, 'var(--accent-gold)', 'rgba(204, 164, 59, 0.1)')}
                     {renderSidebarLink('/what-if', isEn ? 'Smart What-If Lab' : 'مختبر القرارات', <FlaskConical size={18} />, 'var(--accent-blue)', 'rgba(56, 189, 248, 0.1)', false, true)}
-                    {renderSidebarLink('/terminal', isEn ? 'Pro Terminal' : 'منصة التداول (Pro)', <Terminal size={18} />, '#8c5000', 'rgba(140, 80, 0, 0.1)', false, true)}
+                    {renderSidebarLink('/terminal', isEn ? 'Pro Terminal' : 'منصة التداول (Pro)', <Terminal size={18} />, '#8c5000', 'rgba(140, 80, 0, 0.1)', false, true, null, true)}
                     {renderSidebarLink('/advanced-valuation', isEn ? 'DCF Valuation' : 'التقييم المتقدم للأسهم', <LineChart size={18} />, 'var(--accent-make)', 'rgba(246, 173, 85, 0.1)', false, true)}
                   </>
                 )}
 
-                {renderSectionHeader('save', <><Wallet size={16} /> {isEn ? 'Save Money' : 'وفر المال (Save)'}</>, 'var(--accent-save)')}
+                {renderSectionHeader('save', <><Wallet size={16} /> {isEn ? 'Save Money' : 'وفر المال (Save)'}</>, 'var(--accent-save)', '/analytics')}
                 {(!collapsedSections.save || isSidebarCollapsed) && exercises.filter(ex => [2, 5, 14].includes(ex.id)).map(ex =>
                   <div key={ex.id}>{renderSidebarLink(ex.path, ex.title, getIconForId(ex.id), 'var(--accent-save)', 'rgba(62, 207, 142, 0.1)', true)}</div>
                 )}
 
-                {renderSectionHeader('protect', <><Shield size={16} /> {isEn ? 'Protect Money' : 'الأمان المالي'}</>, 'var(--accent-protect)')}
+                {renderSectionHeader('protect', <><Shield size={16} /> {isEn ? 'Protect Money' : 'الأمان المالي'}</>, 'var(--accent-protect)', '/protection-audit')}
                 {(!collapsedSections.protect || isSidebarCollapsed) && exercises.filter(ex => [8, 9, 16, 13, 15].includes(ex.id)).map(ex =>
                   <div key={ex.id}>{renderSidebarLink(ex.path, ex.title, getIconForId(ex.id), 'var(--accent-protect)', 'rgba(99, 179, 237, 0.1)', true)}</div>
                 )}
 
-                {renderSectionHeader('make', <><LineChart size={16} /> {isEn ? 'Make Money' : 'تنمية الأموال'}</>, 'var(--accent-make)')}
+                {renderSectionHeader('make', <><LineChart size={16} /> {isEn ? 'Make Money' : 'تنمية الأموال'}</>, 'var(--accent-make)', '/portfolio-journal')}
                 {(!collapsedSections.make || isSidebarCollapsed) && exercises.filter(ex => [1, 20, 21, 23, 24, 26].includes(ex.id)).map(ex =>
                   <div key={ex.id}>{renderSidebarLink(ex.path, ex.title, getIconForId(ex.id), 'var(--accent-make)', 'rgba(246, 173, 85, 0.1)', true, ex.id === 26)}</div>
                 )}
@@ -653,24 +723,24 @@ export default function MainLayout({ navMode, userName, children }) {
         {isFloating ? (
             <FloatingDock />
           ) : (
-            <div className="mobile-tab-bar" style={{ direction: isEn ? 'ltr' : 'rtl' }}>
-            <Link href="/" onClick={() => { window.scrollTo(0, 0); if (mainRef.current) mainRef.current.scrollTop = 0; }} style={{ background: 'transparent', border: 'none', color: pathname === '/' ? 'var(--accent-dash)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', textDecoration: 'none' }}>
+            <div className="mobile-tab-bar">
+            <Link href="/" onClick={() => { if (mainRef.current) mainRef.current.scrollTop = 0; }} style={{ background: 'transparent', border: 'none', color: pathname === '/' ? 'var(--accent-dash)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', textDecoration: 'none' }}>
               <LayoutDashboard size={24} />
               <span style={{ fontSize: '0.65rem', fontWeight: pathname === '/' ? 'bold' : 'normal' }}>{isEn ? 'Dash' : 'الرئيسية'}</span>
             </Link>
-            <Link href="/analytics" onClick={() => { window.scrollTo(0, 0); if (mainRef.current) mainRef.current.scrollTop = 0; }} style={{ background: 'transparent', border: 'none', color: pathname === '/analytics' ? 'var(--accent-save)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', textDecoration: 'none' }}>
+            <Link href="/analytics" onClick={() => { if (mainRef.current) mainRef.current.scrollTop = 0; }} style={{ background: 'transparent', border: 'none', color: pathname === '/analytics' ? 'var(--accent-save)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', textDecoration: 'none' }}>
               <Wallet size={24} />
               <span style={{ fontSize: '0.65rem', fontWeight: pathname === '/analytics' ? 'bold' : 'normal' }}>{isEn ? 'Save' : 'توفير'}</span>
             </Link>
-            <Link href="/protection-audit" onClick={() => { window.scrollTo(0, 0); if (mainRef.current) mainRef.current.scrollTop = 0; }} style={{ background: 'transparent', border: 'none', color: pathname === '/protection-audit' ? 'var(--accent-protect)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', textDecoration: 'none' }}>
+            <Link href="/protection-audit" onClick={() => { if (mainRef.current) mainRef.current.scrollTop = 0; }} style={{ background: 'transparent', border: 'none', color: pathname === '/protection-audit' ? 'var(--accent-protect)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', textDecoration: 'none' }}>
               <ShieldCheck size={24} />
               <span style={{ fontSize: '0.65rem', fontWeight: pathname === '/protection-audit' ? 'bold' : 'normal' }}>{isEn ? 'Protect' : 'حماية'}</span>
             </Link>
-            <Link href="/portfolio-journal" onClick={() => { window.scrollTo(0, 0); if (mainRef.current) mainRef.current.scrollTop = 0; }} style={{ background: 'transparent', border: 'none', color: pathname === '/portfolio-journal' ? 'var(--accent-make)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', textDecoration: 'none' }}>
+            <Link href="/portfolio-journal" onClick={() => { if (mainRef.current) mainRef.current.scrollTop = 0; }} style={{ background: 'transparent', border: 'none', color: pathname === '/portfolio-journal' ? 'var(--accent-make)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', textDecoration: 'none' }}>
               <LineChart size={24} />
               <span style={{ fontSize: '0.65rem', fontWeight: pathname === '/portfolio-journal' ? 'bold' : 'normal' }}>{isEn ? 'Invest' : 'استثمار'}</span>
             </Link>
-            <Link href="/settings" onClick={() => { window.scrollTo(0, 0); if (mainRef.current) mainRef.current.scrollTop = 0; }} style={{ background: 'transparent', border: 'none', color: pathname === '/settings' ? 'var(--text-primary)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', textDecoration: 'none' }}>
+            <Link href="/settings" onClick={() => { if (mainRef.current) mainRef.current.scrollTop = 0; }} style={{ background: 'transparent', border: 'none', color: pathname === '/settings' ? 'var(--text-primary)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', textDecoration: 'none' }}>
               <Settings size={24} />
               <span style={{ fontSize: '0.65rem', fontWeight: pathname === '/settings' ? 'bold' : 'normal' }}>{isEn ? 'Settings' : 'إعدادات'}</span>
             </Link>

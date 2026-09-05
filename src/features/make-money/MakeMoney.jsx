@@ -97,14 +97,14 @@ export default function MakeMoney() {
         <div style={{ background: 'var(--accent-make-dim)', borderRadius: 'var(--radius)', padding: '1rem 1.5rem', display: 'flex', gap: '1rem' }}>
           <MessageCircle size={32} color="var(--accent-make)" style={{ flexShrink: 0 }} />
           <div>
-            <div style={{ fontStyle: 'italic', color: 'var(--text-secondary)' }}>{isEn ? '"Small daily savings can lead to a fortune later in life. It all adds up. The earlier you start, the better — but it\'s never too late."' : '"المدخرات اليومية الصغيرة تصنع ثروات طائلة لاحقاً. كل فلس يهم. كلما بدأت أبكر كان أفضل."'}</div>
-            <div style={{ fontSize: '0.75rem', fontFamily: 'var(--font-mono)', color: 'var(--text-muted)', marginTop: '0.25rem' }}>{isEn ? '— Course Principle · Time Value of Money' : '— القاعدة الذهبية · القيمة الزمنية للمال'}</div>
+            <div style={{ fontStyle: 'italic', color: 'var(--text-secondary)' }}>{isEn ? '"Small daily savings can lead to a fortune later in life. It all adds up. The earlier you start, the better: but it\'s never too late."' : '"المدخرات اليومية الصغيرة تصنع ثروات طائلة لاحقاً. كل فلس يهم. كلما بدأت أبكر كان أفضل."'}</div>
+            <div style={{ fontSize: '0.75rem', fontFamily: 'var(--font-mono)', color: 'var(--text-muted)', marginTop: '0.25rem' }}>{isEn ? '- Course Principle · Time Value of Money' : '- القاعدة الذهبية · القيمة الزمنية للمال'}</div>
           </div>
         </div>
 
         {/* T1 */}
         <div className="glass-panel accent-make" style={{ padding: '1.5rem' }}>
-          <h4 style={{ fontSize: '1.1rem', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Coffee size={18} /> {isEn ? 'Example 1 — Daily Habit Savings' : 'المثال 1 — مدخرات العادات اليومية (قهوة، سجائر)'}</h4>
+          <h4 style={{ fontSize: '1.1rem', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Coffee size={18} /> {isEn ? 'Example 1: Daily Habit Savings' : 'المثال 1: مدخرات العادات اليومية (قهوة، سجائر)'}</h4>
           <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '1.5rem' }}>{isEn ? 'How much will you save by eliminating one daily expense and investing it instead?' : 'كم ستوفر وتجني إذا تخليت عن عادة يومية واحدة واستثمرت قيمتها؟'}</div>
           
           <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: '1rem' }}>
@@ -142,7 +142,7 @@ export default function MakeMoney() {
 
         {/* T2 */}
         <div className="glass-panel accent-make" style={{ padding: '1.5rem' }}>
-          <h4 style={{ fontSize: '1.1rem', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Car size={18} /> {isEn ? 'Example 2 — Opportunity Cost' : 'المثال 2 — التكلفة البديلة لمشترياتك'}</h4>
+          <h4 style={{ fontSize: '1.1rem', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Car size={18} /> {isEn ? 'Example 2: Opportunity Cost' : 'المثال 2: التكلفة البديلة لمشترياتك'}</h4>
           <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '1.5rem' }}>{isEn ? 'What is that expensive purchase REALLY costing you if you invested the money instead?' : 'كم تكلفك مشترياتك حقاً لو استثمرت قيمتها بدلاً من الصرف؟'}</div>
           
           <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: '1rem' }}>
@@ -184,7 +184,7 @@ export default function MakeMoney() {
           
           <div className="glass-panel accent-make" style={{ padding: '1.5rem' }}>
             <h4 className="tooltip-container" style={{ fontSize: '1rem', marginBottom: '0.5rem', color: 'var(--text-primary)' }}>
-              <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}><Home size={18} /> {isEn ? 'Example 3 — The True Cost of Rent' : 'المثال 3 — الكلفة الحقيقية للإيجار'} <Info size={14} /></span>
+              <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}><Home size={18} /> {isEn ? 'Example 3: The True Cost of Rent' : 'المثال 3: الكلفة الحقيقية للإيجار'} <Info size={14} /></span>
               <div className="tooltip-text" style={{ bottom: 'auto', top: '100%', marginTop: '8px' }}>{isEn ? 'Opportunity cost of throwing away rent over 30 years if invested instead.' : 'قيمة الإيجار الضائعة كفرصة استثمار خلال فترة الدفع لو تم استثمارها بدلاً من دفعها للإيجار.'}</div>
             </h4>
             <div style={{ marginBottom: '1rem', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{isEn ? 'What is rent costing your future wealth?' : 'ما هي الكلفة الحقيقية للإيجار على ثروتك المستقبلية؟'}</div>
@@ -392,7 +392,7 @@ export default function MakeMoney() {
             <div><div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>{isEn ? 'FI Target' : 'الرقم المستهدف'}</div><div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--accent-save)' }}>{formatCurrency(fiNum, currency)}</div></div>
             <div><div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>{isEn ? 'Current NW' : 'ثروتك الحالية'}</div><div style={{ fontSize: '1.25rem', fontWeight: 'bold', color: 'var(--accent-protect)' }}>{formatCurrency(curNw, currency)}</div></div>
             <div><div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>{isEn ? 'Progress' : 'نسبة الإنجاز'}</div><div style={{ fontSize: '1.25rem', fontWeight: 'bold', color: 'var(--accent-save)' }}>{formatPct(fiPct)}</div></div>
-            <div><div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>{isEn ? 'Savings Rate' : 'معدل ادخارك'}</div><div style={{ fontSize: '1.25rem', fontWeight: 'bold', color: 'var(--text-primary)' }}>{mIncome>0 ? formatPct((mSavings/mIncome)*100) : '—'}</div></div>
+            <div><div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>{isEn ? 'Savings Rate' : 'معدل ادخارك'}</div><div style={{ fontSize: '1.25rem', fontWeight: 'bold', color: 'var(--text-primary)' }}>{mIncome>0 ? formatPct((mSavings/mIncome)*100) : '-'}</div></div>
           </div>
           <div style={{ 
             height: '14px', 

@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Feature 3: Improved Guided Tour — 9-step spotlight overlay
+ * Feature 3: Improved Guided Tour: 9-step spotlight overlay
  * Uses box-shadow technique to create a rectangular "cutout" spotlight.
  * Tooltip positioned near the target element with accent-make pulsing border.
  */
@@ -112,15 +112,28 @@ export const GuidedTour: React.FC = () => {
     };
     setRect(spotlight);
 
-    // Tooltip: prefer below, shift above if no space
-    const tH = tooltipRef.current?.offsetHeight ?? 180;
-    const vH = window.innerHeight;
-    const spaceBelow = vH - (r.bottom + PAD + 12);
-    const tipTop =
-      spaceBelow > tH ? r.bottom + PAD + 12 : r.top - PAD - tH - 12;
-
+    // Tooltip positioning
+    const tH = tooltipRef.current?.offsetHeight ?? 220;
     const tipW = 300;
-    const tipLeft = Math.max(8, Math.min(r.left, window.innerWidth - tipW - 8));
+    const vH = window.innerHeight;
+
+    let tipTop = r.bottom + PAD + 12;
+    let tipLeft = Math.max(
+      8,
+      Math.min(r.left + r.width / 2 - tipW / 2, window.innerWidth - tipW - 8),
+    );
+
+    // Adjust boundaries vertically to avoid screen clipping
+    if (tipTop + tH > vH - 12) {
+      // Try putting it above the element
+      if (r.top - PAD - tH - 12 > 12) {
+        tipTop = r.top - PAD - tH - 12;
+      } else {
+        // Position inside the viewport limits
+        tipTop = Math.max(12, vH - tH - 12);
+      }
+    }
+
     setTooltipPos({ top: tipTop, left: tipLeft });
   }, [step]);
 
@@ -234,7 +247,17 @@ export const GuidedTour: React.FC = () => {
           pointerEvents: "auto",
         }}
       >
-        <GlassPanel className="p-5">
+        <div
+          className="glass-panel p-5"
+          style={{
+            background: "var(--bg-card)",
+            border: "1px solid var(--accent-make)",
+            boxShadow:
+              "0 10px 30px rgba(0, 0, 0, 0.5), 0 0 10px rgba(246, 173, 85, 0.2)",
+            borderRadius: "var(--radius)",
+            transition: "all 0.3s ease",
+          }}
+        >
           {/* Step counter */}
           <div
             style={{
@@ -317,7 +340,7 @@ export const GuidedTour: React.FC = () => {
               {tourStep < STEPS.length - 1 ? (isEn ? "→" : "←") : "✓"}
             </button>
           </div>
-        </GlassPanel>
+        </div>
       </div>
     </>
   );

@@ -41,7 +41,7 @@ export default function BondsDiscovery() {
   ];
 
   return (
-    <div className="center-content" style={{ paddingBottom: '4rem', direction: isEn ? 'ltr' : 'rtl' }}>
+    <div className="center-content" style={{ paddingBottom: '4rem' }}>
       <div className="animate-fade-in-up" style={{ width: '100%', maxWidth: '1000px', textAlign: isEn ? 'left' : 'right' }}>
         
         <header style={{ marginBottom: '3rem', textAlign: 'center' }}>

@@ -62,17 +62,17 @@ export default function MoneyIn() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
               <div>
                 <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>الراتب الشهري (Salary)</label>
-                <FinancialNumberInput name="salary_current" className="input-field" value={current.salary || ''} onChange={handleCurrentChange} placeholder="مثال: 3000" />
+                <FinancialNumberInput min={0} name="salary_current" className="input-field" value={current.salary || ''} onChange={handleCurrentChange} placeholder="مثال: 3000" />
               </div>
               
               <div>
                 <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>العمولات أو المكافآت (Bonuses)</label>
-                <FinancialNumberInput name="bonus_current" className="input-field" value={current.bonus || ''} onChange={handleCurrentChange} />
+                <FinancialNumberInput min={0} name="bonus_current" className="input-field" value={current.bonus || ''} onChange={handleCurrentChange} />
               </div>
               
               <div>
                 <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>أعمال حرة أو دخل أخر (Other)</label>
-                <FinancialNumberInput name="otherIncome_current" className="input-field" value={current.otherIncome || ''} onChange={handleCurrentChange} />
+                <FinancialNumberInput min={0} name="otherIncome_current" className="input-field" value={current.otherIncome || ''} onChange={handleCurrentChange} />
               </div>
 
               <div style={{ marginTop: '1rem', paddingTop: '1rem', borderTop: '2px dashed var(--glass-border)', textAlign: 'center' }}>
@@ -91,17 +91,17 @@ export default function MoneyIn() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
               <div>
                 <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>الراتب المستهدف</label>
-                <FinancialNumberInput name="salary_target" className="input-field" value={target.salary || ''} onChange={handleTargetChange} />
+                <FinancialNumberInput min={0} name="salary_target" className="input-field" value={target.salary || ''} onChange={handleTargetChange} />
               </div>
               
               <div>
                 <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>مكافآت مستهدفة للتطوير</label>
-                <FinancialNumberInput name="bonus_target" className="input-field" value={target.bonus || ''} onChange={handleTargetChange} />
+                <FinancialNumberInput min={0} name="bonus_target" className="input-field" value={target.bonus || ''} onChange={handleTargetChange} />
               </div>
               
               <div>
                 <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>تنمية دخل جانبي (Side Hustle)</label>
-                <FinancialNumberInput name="otherIncome_target" className="input-field" value={target.otherIncome || ''} onChange={handleTargetChange} />
+                <FinancialNumberInput min={0} name="otherIncome_target" className="input-field" value={target.otherIncome || ''} onChange={handleTargetChange} />
               </div>
 
               <div style={{ marginTop: '1rem', paddingTop: '1rem', borderTop: '2px dashed rgba(16, 185, 129, 0.3)', textAlign: 'center' }}>

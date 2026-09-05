@@ -5,6 +5,7 @@ import { useTheme } from '@/shared/lib/context/ThemeContext';
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
 import { SliderWithTooltip } from './SliderWithTooltip';
 import { getNavItems } from '@/shared/lib/utils/navigationConfig';
+import { SecuritySettings } from '../SecuritySettings';
 
 export const SystemTab = ({ isEn, onClearData, onClearSession, onLoadDemo }) => {
   const { register, watch, setValue, control } = useFormContext();
@@ -28,33 +29,6 @@ export const SystemTab = ({ isEn, onClearData, onClearSession, onLoadDemo }) => 
            {isEn ? 'Display Preferences' : 'تفضيلات العرض'}
          </h4>
          
-         <div style={{ marginTop: '1.5rem', marginBottom: '1.5rem' }}>
-           <label className="form-label">{isEn ? 'Application Theme' : 'مظهر التطبيق'}</label>
-           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.5rem', marginTop: '0.5rem' }}>
-             {[
-               { id: 'dark', labelEn: 'Dark', labelAr: 'داكن' },
-               { id: 'light', labelEn: 'Light', labelAr: 'فاتح' },
-               { id: 'executive', labelEn: 'Executive', labelAr: 'متميز (برو)' }
-             ].map(t => (
-               <button
-                 type="button"
-                 key={t.id}
-                 onClick={() => setSpecificTheme(t.id)}
-                 style={{
-                   padding: '0.5rem', borderRadius: '8px', 
-                   border: theme === t.id ? '1px solid var(--accent-gold)' : '1px solid var(--border)',
-                   background: theme === t.id ? 'rgba(212, 175, 55, 0.1)' : 'var(--bg-input)', 
-                   color: 'var(--text-primary)',
-                   cursor: 'pointer', fontSize: '0.85rem'
-                 }}
-                 className="hover-effect"
-               >
-                 {isEn ? t.labelEn : t.labelAr}
-               </button>
-             ))}
-           </div>
-         </div>
-
          {/* Navigation Preference Section */}
          <div style={{ marginTop: '1.5rem', marginBottom: '1.5rem' }}>
            <label className="form-label">{isEn ? 'Navigation Layout' : 'شكل قائمة التصفح'}</label>
@@ -214,45 +188,38 @@ export const SystemTab = ({ isEn, onClearData, onClearSession, onLoadDemo }) => 
            </label>
          </div>
 
-         <div style={{ marginTop: '1.5rem' }}>
-            <label style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-secondary)', marginBottom: '0.25rem' }}>
-              <span>{isEn ? 'Screen Lock Timeout (Minutes)' : 'مدة قفل الشاشة (بالدقائق)'}</span>
-              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{isEn ? '1 - 15' : '1 - 15'}</span>
-            </label>
-            <Controller
-              name="lockTimeout"
-              control={control}
-              render={({ field }) => (
-                <SliderWithTooltip min={1} max={15} value={field.value} onChange={field.onChange} color="var(--accent-protect)" isEn={isEn} />
-              )}
-            />
+         {/* Security Settings: Auto-Lock and PIN */}
+         <div style={{ marginTop: '1.5rem', paddingTop: '1.5rem', borderTop: '1px solid var(--border)' }}>
+            <SecuritySettings />
          </div>
-
-         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '1.5rem' }}>
-           <span style={{ fontSize: '0.9rem', color: 'var(--text-primary)' }} id="require-pin-label">{isEn ? 'Require PIN on Login' : 'تفعيل قفل الجلسة برمز سري'}</span>
-           <label style={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }}>
-             <div tabIndex={0} role="switch" aria-checked={watch('requireSessionPin')} aria-labelledby="require-pin-label"
-               onClick={() => setValue('requireSessionPin', !watch('requireSessionPin'), { shouldDirty: true })}
-               onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setValue('requireSessionPin', !watch('requireSessionPin'), { shouldDirty: true }); } }}
+          
+          {/* Gemini API Key Configuration */}
+          <div style={{ marginTop: '1.5rem', paddingTop: '1.5rem', borderTop: '1px solid var(--border)' }}>
+             <label style={{ display: 'block', fontSize: '0.9rem', color: 'var(--text-primary)', marginBottom: '0.5rem', fontWeight: 'bold' }}>
+               {isEn ? 'AI Copilot Settings' : 'إعدادات المساعد الذكي'}
+             </label>
+             <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '1rem' }}>
+               {isEn ? 'Provide your Google Gemini API Key to enable the AI Copilot. Otherwise, it will run in demo mode.' : 'أدخل مفتاح Google Gemini API لتفعيل المساعد الذكي، أو سيتم استخدام الوضع التجريبي.'}
+             </p>
+             <input
+               type="password"
+               {...register('geminiKey')}
+               placeholder={isEn ? 'Enter Gemini API Key (AIzaSy...)' : 'أدخل مفتاح Gemini API (AIzaSy...)'}
                style={{
-                 width: '42px', height: '24px', borderRadius: '12px', position: 'relative', cursor: 'pointer',
-                 background: watch('requireSessionPin') ? 'var(--accent-save)' : 'var(--border)',
-                 transition: 'background 0.3s ease',
-                 boxShadow: watch('requireSessionPin') ? '0 0 8px rgba(62,207,142,0.4)' : 'none'
+                 width: '100%',
+                 background: 'var(--bg-input)',
+                 border: '1px solid var(--border)',
+                 borderRadius: '8px',
+                 padding: '0.75rem',
+                 color: 'var(--text-primary)',
+                 fontSize: '0.9rem',
+                 outline: 'none',
+                 textAlign: 'left',
+                 fontFamily: 'monospace'
                }}
-             >
-               <div style={{
-                 position: 'absolute', top: '3px',
-                 left: watch('requireSessionPin') ? '21px' : '3px',
-                 width: '18px', height: '18px', borderRadius: '50%',
-                 background: '#fff',
-                 transition: 'left 0.3s ease',
-                 boxShadow: '0 1px 4px rgba(0,0,0,0.3)'
-               }} />
-             </div>
-           </label>
-         </div>
-      </div>
+             />
+          </div>
+       </div>
 
       <div className="glass-panel" style={{ padding: '1.5rem' }}>
          <h4 style={{ color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '1rem', borderBottom: '1px solid var(--border)', paddingBottom: '0.5rem' }}>

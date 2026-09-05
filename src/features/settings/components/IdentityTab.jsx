@@ -16,7 +16,7 @@ const COUNTRIES_CURRENCIES = [
 ];
 
 export const IdentityTab = ({ isEn, onAutoSave }) => {
-  const { register, watch, setValue, formState: { dirtyFields } } = useFormContext();
+  const { register, watch, setValue, reset, formState: { dirtyFields } } = useFormContext();
   const { currentUser } = useAuth();
   const [isFxLoading, setIsFxLoading] = useState(false);
   const currencySymbol = watch('currencySymbol');
@@ -28,7 +28,10 @@ export const IdentityTab = ({ isEn, onAutoSave }) => {
       if(!currencySymbol) return;
       if(currencySymbol === 'USD') {
         const currentFx = watch('fxRate');
-        if(currentFx !== 1) setValue('fxRate', 1, { shouldDirty: true });
+        if(currentFx !== 1) {
+          const currentValues = watch();
+          reset({ ...currentValues, fxRate: 1 });
+        }
         return;
       }
       setIsFxLoading(true);
@@ -57,7 +60,8 @@ export const IdentityTab = ({ isEn, onAutoSave }) => {
         if (rateVsUsd) {
           const calculatedRate = Number(rateVsUsd.toFixed(5));
           if (watch('fxRate') !== calculatedRate) {
-            setValue('fxRate', calculatedRate, { shouldDirty: true });
+            const currentValues = watch();
+            reset({ ...currentValues, fxRate: calculatedRate });
           }
         }
       } catch (err) {
@@ -75,8 +79,8 @@ export const IdentityTab = ({ isEn, onAutoSave }) => {
     if (matched && matched.sym !== currencySymbol) {
       const proceed = window.confirm(
          isEn 
-         ? "Changing your currency will NOT automatically convert your previously saved financial numbers across the dashboard. Proceed?" 
-         : "تغيير العملة لن يقوم بتحويل أرقامك المالية السابقة في البرنامج تلقائياً. هل أنت متأكد من المتابعة؟"
+         ? "Changing your currency WILL automatically convert your previously saved financial numbers across the dashboard using the latest exchange rates. Proceed?" 
+         : "تغيير العملة سيقوم بتحويل أرقامك المالية السابقة في البرنامج تلقائياً بناءً على أحدث أسعار الصرف. هل أنت متأكد من المتابعة؟"
       );
       if (!proceed) return;
       setValue('country', selectedCtry, { shouldDirty: true });

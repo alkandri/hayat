@@ -1,4 +1,4 @@
-// seed.js — initial sample data. Demonstrates KWD-base portfolios holding both
+// seed.js: initial sample data. Demonstrates KWD-base portfolios holding both
 // local (KFH.KW) and foreign (AAPL/MSFT, USD) assets so FX conversion is visible.
 
 export const BASE_CURRENCIES = ["KWD", "USD", "EUR", "GBP", "SAR", "AED"];

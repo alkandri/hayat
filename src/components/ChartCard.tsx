@@ -7,7 +7,7 @@ export function ChartCard({
 }) {
   return (
     // minWidth/minHeight on the wrapper is what silences the Recharts "width(0) height(0)" warning
-    // seen in Finding D6 — ResponsiveContainer needs a non-zero-size parent on first paint.
+    // seen in Finding D6: ResponsiveContainer needs a non-zero-size parent on first paint.
     <div className="min-w-0 w-full" style={{ minWidth: 260, minHeight: 260 }}>
       <ResponsiveContainer width="100%" height={280}>
         <PieChart>

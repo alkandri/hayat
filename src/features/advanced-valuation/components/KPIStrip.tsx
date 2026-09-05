@@ -12,7 +12,7 @@ import { formatCurrency, formatPercent } from "../lib/formatter";
 import { KPICard } from "./ui/KPICard";
 import { GlassPanel } from "./ui/GlassPanel";
 
-/** Card 1: Current Market Price — in the stock's own currency */
+/** Card 1: Current Market Price: in the stock's own currency */
 const CurrentPriceCard: React.FC = () => {
   const t = useT();
   const selectedStock = useStockStore((s: any) => s.selectedStock);
@@ -23,7 +23,7 @@ const CurrentPriceCard: React.FC = () => {
       value={
         selectedStock
           ? formatCurrency(selectedStock.price, selectedStock.currency)
-          : "—"
+          : "-"
       }
       subtext={t("asOfToday")}
       privacy
@@ -44,7 +44,7 @@ const EstimatedValueCard: React.FC = () => {
   return (
     <KPICard
       label={t("estimatedValue")}
-      value={selectedStock ? formatCurrency(weightedPrice, currency) : "—"}
+      value={selectedStock ? formatCurrency(weightedPrice, currency) : "-"}
       subtext={t("basedOnAssumptions")}
       valueColor="var(--accent-make)"
       privacy
@@ -62,7 +62,7 @@ const UpsideDownsideCard: React.FC = () => {
   return (
     <KPICard
       label={t("upsideDownside")}
-      value={selectedStock ? formatPercent(upside) : "—"}
+      value={selectedStock ? formatPercent(upside) : "-"}
       valueColor={isGain ? "var(--accent-green)" : "var(--accent-red)"}
       loading={fetchingFinancials}
       badge={
@@ -77,7 +77,7 @@ const UpsideDownsideCard: React.FC = () => {
   );
 };
 
-/** Card 4: Consensus Grade — horizontal gauge Bearish → Bullish */
+/** Card 4: Consensus Grade: horizontal gauge Bearish → Bullish */
 const ConsensusGradeCard: React.FC = () => {
   const t = useT();
   const selectedStock = useStockStore((s: any) => s.selectedStock);
@@ -96,7 +96,7 @@ const ConsensusGradeCard: React.FC = () => {
       <div>
         <div className="kpi-label">{t("consensusGrade")}</div>
         <div className="kpi-value" style={{ fontSize: "1.1rem" }}>
-          {selectedStock ? t(label) : "—"}
+          {selectedStock ? t(label) : "-"}
         </div>
       </div>
       <div className="mt-auto">
@@ -137,7 +137,7 @@ const ConsensusGradeCard: React.FC = () => {
   );
 };
 
-/** KPI Strip — CSS Grid: 4 columns */
+/** KPI Strip: CSS Grid: 4 columns */
 export const KPIStrip: React.FC = () => (
   <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 items-stretch">
     <div data-tour="kpi-price" className="flex flex-col">

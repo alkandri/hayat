@@ -108,13 +108,13 @@ export default function MortgageCalculator() {
           <div style={{ fontStyle: 'italic', color: 'var(--text-secondary)', marginBottom: '0.5rem', lineHeight: 1.6 }}>
             {isEn ? '"The best investment you might ever make is your house. Never let your mortgage exceed 2× your annual pre-tax income. Always choose a fixed rate over a variable rate."' : '"أفضل استثمار قد تقوم به في حياتك هو منزلك المباشر. لا تدع قرضك العقاري يتجاوز ضعف دخلك السنوي أبداً. واختر دائماً نسبة الفائدة الثابتة وتجنب المتغيرة."'}
           </div>
-          <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>— {isEn ? 'Course · Exercise #22 · Mortgage Calculator' : 'الدورة · تمرين #22 · حاسبة الرهن العقاري'}</div>
+          <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>- {isEn ? 'Course · Exercise #22 · Mortgage Calculator' : 'الدورة · تمرين #22 · حاسبة الرهن العقاري'}</div>
         </div>
       </div>
 
       <div className="glass-panel accent-blue" style={{ padding: '2rem' }}>
         <h3 style={{ fontSize: '1.25rem', color: 'var(--text-primary)', marginBottom: '0.5rem', display: 'flex', gap: '8px', alignItems: 'center' }}>
-          <Home size={24} /> <span>{isEn ? 'Exercise #22 — Mortgage Calculator' : 'تمرين #22 — حاسبة الرهن العقاري العملاقة'}</span>
+          <Home size={24} /> <span>{isEn ? 'Exercise #22: Mortgage Calculator' : 'تمرين #22: حاسبة الرهن العقاري العملاقة'}</span>
         </h3>
         <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', lineHeight: 1.6, marginBottom: '2rem' }}>
           {isEn ? 'Calculate monthly payments, total interest paid, and compare fixed vs variable rates. See the full amortization schedule below.' : 'احسب القسط الشهري، إجمالي الفوائد، وقارن بين أسوأ سيناريوهات الفائدة المتغيرة مقابل الثابتة. وتتبع جدول السداد الكامل في الأسفل.'}
@@ -130,7 +130,7 @@ export default function MortgageCalculator() {
             <input type="number" min="0" className="input-field" value={down} onChange={e => setDown(Number(e.target.value))} />
           </div>
           <div>
-            <label className="input-label">{isEn ? 'Annual Rate — Fixed (%)' : 'معدل الفائدة السنوي — الثابت (%)'}</label>
+            <label className="input-label">{isEn ? 'Annual Rate: Fixed (%)' : 'معدل الفائدة السنوي: الثابت (%)'}</label>
             <input type="number" min="0" step="0.1" className="input-field" value={rate} onChange={e => setRate(Number(e.target.value))} />
           </div>
           <div>
@@ -143,7 +143,7 @@ export default function MortgageCalculator() {
             </select>
           </div>
           <div>
-            <label className="input-label">{isEn ? 'Annual Rate — Variable/Worst Case (%)' : 'الفائدة المتغيرة — أسوأ سيناريو (%)'}</label>
+            <label className="input-label">{isEn ? 'Annual Rate: Variable/Worst Case (%)' : 'الفائدة المتغيرة: أسوأ سيناريو (%)'}</label>
             <input type="number" min="0" step="0.1" className="input-field" value={varRate} onChange={e => setVarRate(Number(e.target.value))} />
           </div>
           <div>

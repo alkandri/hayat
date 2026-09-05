@@ -190,7 +190,7 @@ export default function SelfAssessment() {
     const question = QUESTIONS_CONFIG.find(q => q.id === questionId);
     if (!question) return 0;
     const optionId = optionObj ? (optionObj.selected || optionObj) : null;
-    return optionId === question.correctAnswer ? 10 : 0;
+    return optionId === question.correctAnswer ? (question.maxPoints || 10) : 0;
   };
 
   const getFeedbackText = (qId, selectedOption) => {
@@ -239,9 +239,9 @@ export default function SelfAssessment() {
 
     // Determine Persona
     let persona = 'beginner';
-    if (totalScore >= 170) {
+    if (totalScore >= 85) {
       persona = 'master';
-    } else if (totalScore >= 110) {
+    } else if (totalScore >= 55) {
       persona = 'builder';
     }
 
@@ -260,11 +260,10 @@ export default function SelfAssessment() {
       const finalAnswers = stateRef.current?.answers || answers;
       const answeredCount = Object.keys(finalAnswers).length;
       
-      if (answeredCount === 0) {
-        setFinishError(isEn ? 'Please answer at least one question.' : 'يرجى الإجابة على سؤال واحد على الأقل.');
+      if (answeredCount < QUESTIONS_CONFIG.length) {
+        setFinishError(isEn ? 'Please answer all questions before submitting.' : 'يرجى الإجابة على جميع الأسئلة قبل التقديم.');
         return;
       }
-      // Allowed partial completion
 
 
       const { score, persona, categoryScores } = calculateResults(finalAnswers);
@@ -588,7 +587,6 @@ export default function SelfAssessment() {
           alignItems: 'center',
           justifyContent: 'center',
           padding: '2rem',
-          direction: isEn ? 'ltr' : 'rtl',
           textAlign: 'center'
         }} className="animate-fade-in">
           <div style={{
@@ -674,8 +672,7 @@ export default function SelfAssessment() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          padding: '1.5rem',
-          direction: isEn ? 'ltr' : 'rtl'
+          padding: '1.5rem'
         }} className="animate-fade-in">
           <div style={{
             background: theme === 'light' ? '#ffffff' : '#1e1e1e',
@@ -828,8 +825,7 @@ export default function SelfAssessment() {
           justifyContent: 'space-between',
           gap: '1rem',
           boxShadow: theme === 'light' ? '0 8px 32px 0 rgba(0, 0, 0, 0.06)' : '0 8px 32px 0 rgba(0, 0, 0, 0.37)',
-          flexWrap: 'wrap',
-          direction: isEn ? 'ltr' : 'rtl'
+          flexWrap: 'wrap'
         }} className="glass-panel">
           
           {/* Attempt Counter Badge */}
@@ -1065,7 +1061,7 @@ export default function SelfAssessment() {
         <div className="glass-panel animate-fade-in-up" style={{ padding: '2.5rem' }}>
           
           {/* Section Category Header */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', direction: isEn ? 'ltr' : 'rtl' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
             <span style={{ 
               fontSize: '0.85rem', 
               color: 'var(--accent-gold)', 
@@ -1414,6 +1410,8 @@ export default function SelfAssessment() {
               </div>
 
               {/* Certificate Download Card Section */}
+              {Object.keys(answers).length >= QUESTIONS_CONFIG.length && (
+              <>
               <div style={{ 
                 width: '100%', 
                 marginTop: '1.5rem', 
@@ -1483,6 +1481,7 @@ export default function SelfAssessment() {
                   </button>
                 </div>
               </div>
+
 
               {/* Social Share Buttons */}
               <div style={{ 
@@ -1582,6 +1581,8 @@ export default function SelfAssessment() {
                   </a>
                 </div>
               </div>
+              </>
+              )}
 
               <button 
                 onClick={handleRetake} 
@@ -1880,7 +1881,6 @@ export default function SelfAssessment() {
           <div style={{ position: 'absolute', left: '-9999px', top: '-9999px' }}>
             <div 
               ref={certificateRef} 
-              dir={isEn ? 'ltr' : 'rtl'}
               style={{
                 width: '1122px',
                 height: '793px',
@@ -1896,7 +1896,6 @@ export default function SelfAssessment() {
                 justifyContent: 'space-between',
                 border: '18px solid #d4af37', // Luxury gold outer border
                 boxShadow: 'inset 0 0 0 6px #1a202c', // Dark inner border line
-                direction: isEn ? 'ltr' : 'rtl',
                 overflow: 'hidden'
               }}
             >
@@ -2014,7 +2013,7 @@ export default function SelfAssessment() {
                   <RadarChart width={310} height={230} cx="50%" cy="50%" outerRadius="75%" data={radarData}>
                     <PolarGrid stroke="#e2e8f0" />
                     <PolarAngleAxis dataKey="subject" tick={{ fill: '#2d3748', fontSize: 9, fontWeight: 'bold' }} />
-                    <PolarRadiusAxis angle={90} domain={[0, 50]} tick={{ fill: '#718096', fontSize: 8 }} />
+                    <PolarRadiusAxis angle={90} domain={[0, 25]} tick={{ fill: '#718096', fontSize: 8 }} />
                     <Radar name="Score" dataKey="A" stroke="#d4af37" fill="#d4af37" fillOpacity={0.3} />
                   </RadarChart>
 
@@ -2022,19 +2021,19 @@ export default function SelfAssessment() {
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px', width: '100%', marginTop: '10px', borderTop: '1px solid #e2e8f0', paddingTop: '10px', fontSize: '0.75rem' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', padding: '0 5px' }}>
                       <span style={{ color: '#718096' }}>{isEn ? 'Budgeting:' : 'الادخار:'}</span>
-                      <span style={{ fontWeight: 'bold' }}>{results.categoryScores.budgeting}/50</span>
+                      <span style={{ fontWeight: 'bold' }}>{results.categoryScores.budgeting}/25</span>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', padding: '0 5px' }}>
                       <span style={{ color: '#718096' }}>{isEn ? 'Investing:' : 'الاستثمار:'}</span>
-                      <span style={{ fontWeight: 'bold' }}>{results.categoryScores.investing}/50</span>
+                      <span style={{ fontWeight: 'bold' }}>{results.categoryScores.investing}/25</span>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', padding: '0 5px' }}>
                       <span style={{ color: '#718096' }}>{isEn ? 'Protection:' : 'الحماية:'}</span>
-                      <span style={{ fontWeight: 'bold' }}>{results.categoryScores.protection}/50</span>
+                      <span style={{ fontWeight: 'bold' }}>{results.categoryScores.protection}/25</span>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', padding: '0 5px' }}>
                       <span style={{ color: '#718096' }}>{isEn ? 'Future:' : 'التخطيط:'}</span>
-                      <span style={{ fontWeight: 'bold' }}>{results.categoryScores.future}/50</span>
+                      <span style={{ fontWeight: 'bold' }}>{results.categoryScores.future}/25</span>
                     </div>
                   </div>
                 </div>
@@ -2095,7 +2094,7 @@ export default function SelfAssessment() {
                   <div style={{ display: 'flex', justifyContent: 'space-around', fontSize: '0.75rem', color: '#2d3748', marginBottom: '4px' }}>
                     <div>
                       <span style={{ color: '#718096' }}>{isEn ? 'Score:' : 'الدرجة:'}</span>{' '}
-                      <span style={{ fontWeight: 'bold' }}>{results.score}/200</span>
+                      <span style={{ fontWeight: 'bold' }}>{results.score}/100</span>
                     </div>
                     <div>
                       <span style={{ color: '#718096' }}>{isEn ? 'Time:' : 'الوقت:'}</span>{' '}

@@ -27,7 +27,7 @@ export function usePdfExport() {
   const exportPdf = async () => {
     setGenerating(true);
     try {
-      // Dynamically import — only runs client-side, graceful fail if not installed
+      // Dynamically import: only runs client-side, graceful fail if not installed
       const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
         import("html2canvas" as never) as Promise<{
           default: (
@@ -96,7 +96,7 @@ export function usePdfExport() {
           label: t("currentPrice"),
           value: selectedStock
             ? formatCurrency(selectedStock.price, currency)
-            : "—",
+            : "-",
         },
         {
           label: t("estimatedValue"),
@@ -104,7 +104,7 @@ export function usePdfExport() {
         },
         {
           label: t("upsideDownside"),
-          value: selectedStock ? formatPercent(valuation.upside) : "—",
+          value: selectedStock ? formatPercent(valuation.upside) : "-",
         },
       ];
 

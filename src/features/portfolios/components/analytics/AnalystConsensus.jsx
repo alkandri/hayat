@@ -1,4 +1,4 @@
-// AnalystConsensus.jsx — portfolio-wide analyst view. The master bar is the
+// AnalystConsensus.jsx: portfolio-wide analyst view. The master bar is the
 // VALUE-WEIGHTED Buy/Hold/Sell consensus (each holding weighted by its current
 // market value); the list below shows ALL covered holdings. Bilingual.
 import React from "react";

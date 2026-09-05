@@ -1,4 +1,4 @@
-// DCF Calculation Engine — Stock Valuation
+// DCF Calculation Engine: Stock Valuation
 // Converted from TypeScript to Vanilla JS
 
 export const SCENARIO_KEYS = ['worst', 'normal', 'best'];
@@ -135,20 +135,20 @@ export function calculateMomentumGrade(prices7d, prices30d) {
 export function generateAlphaNote(upside, sector, lang) {
   if (lang === 'ar') {
     if (upside > 0) {
-      return `تفوق الأداء بمقدار ${upside.toFixed(1)}% — يعود الفضل بشكل رئيسي إلى تخصيص الأصول والاختيار الجيد للأسهم في قطاع ${sector}.`;
+      return `تفوق الأداء بمقدار ${upside.toFixed(1)}%: يعود الفضل بشكل رئيسي إلى تخصيص الأصول والاختيار الجيد للأسهم في قطاع ${sector}.`;
     }
-    return `أداء أضعف بمقدار ${Math.abs(upside).toFixed(1)}% — فكر في مراجعة الافتراضات أو التقلبات القطاعية في ${sector}.`;
+    return `أداء أضعف بمقدار ${Math.abs(upside).toFixed(1)}%: فكر في مراجعة الافتراضات أو التقلبات القطاعية في ${sector}.`;
   }
   if (upside > 0) {
-    return `Outperformance of ${upside.toFixed(1)}% — primarily driven by Asset Allocation and strong Stock Selection in ${sector} sector.`;
+    return `Outperformance of ${upside.toFixed(1)}%: primarily driven by Asset Allocation and strong Stock Selection in ${sector} sector.`;
   }
-  return `Underperformance of ${Math.abs(upside).toFixed(1)}% — consider reviewing assumptions or ${sector} sector volatility.`;
+  return `Underperformance of ${Math.abs(upside).toFixed(1)}%: consider reviewing assumptions or ${sector} sector volatility.`;
 }
 
 export function generateBetaNote(upside, sector, lang) {
   const impliedBeta = (1 + Math.abs(upside) / 200).toFixed(2);
   if (lang === 'ar') {
-    return `معامل بيتا المقترح: ${impliedBeta} — يتأثر ب${upside > 0 ? 'فرص' : 'مخاطر'} قطاع ${sector}.`;
+    return `معامل بيتا المقترح: ${impliedBeta}: يتأثر ب${upside > 0 ? 'فرص' : 'مخاطر'} قطاع ${sector}.`;
   }
-  return `Implied Beta: ${impliedBeta} — influenced by ${sector} sector ${upside > 0 ? 'opportunities' : 'risk'}.`;
+  return `Implied Beta: ${impliedBeta}: influenced by ${sector} sector ${upside > 0 ? 'opportunities' : 'risk'}.`;
 }

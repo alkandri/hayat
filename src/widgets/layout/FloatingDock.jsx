@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 
 import { getNavItems } from '@/shared/lib/utils/navigationConfig';
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
@@ -12,6 +12,8 @@ export default function FloatingDock() {
   const isEn = lang === 'en';
   const { financialData } = useFinanceData();
   const location = usePathname();
+  const router = useRouter();
+  const navigate = (path) => router.push(path);
   const [isMoreOpen, setIsMoreOpen] = useState(false);
   const moreMenuRef = useRef(null);
 
@@ -60,8 +62,7 @@ export default function FloatingDock() {
           WebkitBackdropFilter: 'blur(16px)',
           borderRadius: '100px',
           boxShadow: '0 8px 32px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0,0,0,0.05)',
-          border: '1px solid rgba(255, 255, 255, 0.4)',
-          direction: isEn ? 'ltr' : 'rtl'
+          border: '1px solid rgba(255, 255, 255, 0.4)'
         }}
       >
         {displayedItems.map((item, index) => {
@@ -72,7 +73,7 @@ export default function FloatingDock() {
               key={index}
               href={item.path}
               title={item.title}
-              onClick={() => window.scrollTo(0, 0)}
+              onClick={() => { window.scrollTo(0, 0); }}
               style={{
                 display: 'flex',
                 alignItems: 'center',
@@ -156,8 +157,7 @@ export default function FloatingDock() {
                 display: 'grid',
                 gridTemplateColumns: 'repeat(3, 1fr)',
                 gap: '8px',
-                zIndex: 1001,
-                direction: isEn ? 'ltr' : 'rtl'
+                zIndex: 1001
               }}
               className="custom-scroll"
             >

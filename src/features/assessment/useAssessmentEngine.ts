@@ -20,7 +20,7 @@ export function useAssessmentEngine(questions: Question[]) {
   const [result, setResult] = useState<AssessmentResult | null>(null);
   const [finishError, setFinishError] = useState<string | null>(null);
 
-  // ✅ Synchronous mirror — finish() NEVER reads stale React state (kills the Q20 race)
+  // ✅ Synchronous mirror: finish() NEVER reads stale React state (kills the Q20 race)
   const answersRef = useRef<AnswersMap>({});
   const [, forceRender] = useState(0);
 
@@ -43,7 +43,7 @@ export function useAssessmentEngine(questions: Question[]) {
   );
 
   /**
-   * ✅ THE FIX — finish() never silently returns:
+   * ✅ THE FIX: finish() never silently returns:
    *  complete → full score | partial → partial score | zero → visible error | throw → error step
    */
   const finish = useCallback(() => {
@@ -52,7 +52,7 @@ export function useAssessmentEngine(questions: Question[]) {
       setFinishError(
         "لم تُجب على أي سؤال بعد. أجب على سؤال واحد على الأقل لعرض نتيجة جزئية.",
       );
-      return; // visible message — NOT a silent return
+      return; // visible message: NOT a silent return
     }
     setStep("computing");
     setFinishError(null);

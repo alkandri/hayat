@@ -501,7 +501,7 @@ export default function AdminControlPanel() {
   });
 
   return (
-    <div className="container" style={{ padding: '2rem 1rem', maxWidth: '1200px', margin: '0 auto', direction: isEn ? 'ltr' : 'rtl' }}>
+    <div className="container" style={{ padding: '2rem 1rem', maxWidth: '1200px', margin: '0 auto' }}>
       
       {/* Premium Header */}
       <div style={{
@@ -1367,8 +1367,7 @@ export default function AdminControlPanel() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          padding: '1rem',
-          direction: isEn ? 'ltr' : 'rtl'
+          padding: '1rem'
         }}>
           <div className="glass-panel animate-fade-in-up" style={{
             background: 'var(--bg-card)',
@@ -2163,8 +2162,7 @@ export default function AdminControlPanel() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          padding: '1rem',
-          direction: isEn ? 'ltr' : 'rtl'
+          padding: '1rem'
         }}>
           <form 
             onSubmit={handleCreateStaff}

@@ -1,4 +1,4 @@
-// AssetClassDonut.jsx — Soft UI donut of asset-class distribution. Center shows
+// AssetClassDonut.jsx: Soft UI donut of asset-class distribution. Center shows
 // the largest slice's share with a muted "Total" label; legend lists "Label (pct%)".
 // No in-slice labels. Bilingual (EN/AR).
 import React from "react";

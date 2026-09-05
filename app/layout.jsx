@@ -15,7 +15,7 @@ export const viewport = {
 export const metadata = {
   metadataBase: new URL('https://hayat.app'),
   title: { default: 'حياة | منصتك المالية الذكية', template: '%s | حياة' },
-  description: 'حياة — منصة الإدارة المالية الشخصية: خطط، وفّر، استثمر، وحلّل ثروتك بذكاء. دعم كامل للسوق الكويتي.',
+  description: 'حياة: منصة الإدارة المالية الشخصية: خطط، وفّر، استثمر، وحلّل ثروتك بذكاء. دعم كامل للسوق الكويتي.',
   applicationName: 'حياة',
   alternates: { canonical: '/' },
   openGraph: {
@@ -61,7 +61,7 @@ const jetBrainsMono = JetBrains_Mono({
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="ar" dir="rtl" className={`${notoSansArabic.variable} ${jetBrainsMono.variable}`}>
+    <html lang="ar" dir="rtl" className={`${notoSansArabic.variable} ${jetBrainsMono.variable}`} suppressHydrationWarning>
       <head>
         <OrganizationJsonLd />
         <link rel="preconnect" href="https://query1.finance.yahoo.com" />

@@ -1,4 +1,4 @@
-// BenchmarkComparison.jsx — portfolio return vs. benchmark on a shared scale. Bilingual.
+// BenchmarkComparison.jsx: portfolio return vs. benchmark on a shared scale. Bilingual.
 import React from "react";
 import { formatPercent } from '../utils/format';
 import { makeT } from '../utils/i18n';

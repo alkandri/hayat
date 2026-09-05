@@ -1,5 +1,5 @@
-import React from 'react';
-import { useAssessmentEngine } from './useAssessmentEngine';
+import React from "react";
+import { useAssessmentEngine } from "./useAssessmentEngine";
 
 // Mock Modal to satisfy imports if missing
 const Modal = ({ children, onClose, dir }: any) => (
@@ -23,15 +23,29 @@ export function ConfirmFinishModal({ engine, onClose }: Props) {
       <h3>هل أنت متأكد؟</h3>
       {partial && (
         <p className="text-sm text-amber-600">
-          أجبت على {answeredCount} من {TOTAL} — ستُحتسب نتيجتك من الأسئلة المُجابة فقط.
+          أجبت على {answeredCount} من {TOTAL}: ستُحتسب نتيجتك من الأسئلة
+          المُجابة فقط.
         </p>
       )}
-      <button className="btn btn-primary w-full"
-        onClick={() => { finish(); onClose(); }}>  {/* ✅ always calls finish */}
+      <button
+        className="btn btn-primary w-full"
+        onClick={() => {
+          finish();
+          onClose();
+        }}
+      >
+        {" "}
+        {/* ✅ always calls finish */}
         نعم، إنهاء وعرض النتيجة
       </button>
-      {finishError && <p role="alert" className="text-red-600 text-sm mt-2">{finishError}</p>}
-      <button className="btn btn-secondary w-full mt-2" onClick={onClose}>لا، متابعة الاختبار</button>
+      {finishError && (
+        <p role="alert" className="text-red-600 text-sm mt-2">
+          {finishError}
+        </p>
+      )}
+      <button className="btn btn-secondary w-full mt-2" onClick={onClose}>
+        لا، متابعة الاختبار
+      </button>
     </Modal>
   );
 }

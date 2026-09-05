@@ -1,12 +1,16 @@
-'use client';
+"use client";
 
-import React from 'react';
-import { useStockStore, useT, type Theme } from '@/features/advanced-valuation/store/useStockStore';
-import { PrivacyToggle } from './PrivacyToggle';
-import { ExportDropdown } from './ExportDropdown';
-import { MarketModeToggle } from './MarketModeToggle';
+import React from "react";
+import {
+  useStockStore,
+  useT,
+  type Theme,
+} from "@/features/advanced-valuation/store/useStockStore";
+import { PrivacyToggle } from "./PrivacyToggle";
+import { ExportDropdown } from "./ExportDropdown";
+import { MarketModeToggle } from "./MarketModeToggle";
 
-const THEMES: Theme[] = ['dark', 'light', 'executive'];
+const THEMES: Theme[] = ["dark", "light", "executive"];
 
 export const PageHeader: React.FC = () => {
   const t = useT();
@@ -19,13 +23,18 @@ export const PageHeader: React.FC = () => {
   const setCompareMode = useStockStore((s: any) => s.setCompareMode);
 
   return (
-    <header style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+    <header style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
       {/* Top row: title + controls */}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 style={{ color: 'var(--accent-make)' }}>{t('title')}</h1>
-          <p style={{ color: 'var(--text-secondary)', marginBlockStart: '0.25rem' }}>
-            {t('subtitle')}
+          <h1 style={{ color: "var(--accent-make)" }}>{t("title")}</h1>
+          <p
+            style={{
+              color: "var(--text-secondary)",
+              marginBlockStart: "0.25rem",
+            }}
+          >
+            {t("subtitle")}
           </p>
         </div>
 
@@ -38,16 +47,18 @@ export const PageHeader: React.FC = () => {
             type="button"
             className="btn btn-secondary"
             onClick={() => setCompareMode(!compareMode)}
-            style={{ width: 'auto' }}
+            style={{ width: "auto" }}
             aria-pressed={compareMode}
           >
-            <span className="btn-text-mobile-hide">{compareMode ? t('compare.back') : t('compare.title')}</span>
+            <span className="btn-text-mobile-hide">
+              {compareMode ? t("compare.back") : t("compare.title")}
+            </span>
             <span aria-hidden>⇄</span>
           </button>
         </div>
       </div>
 
-      {/* Second row: Market Mode Toggle (bear/normal/bull) — affects assumptions */}
+      {/* Second row: Market Mode Toggle (bear/normal/bull): affects assumptions */}
       <div className="no-print">
         <MarketModeToggle />
       </div>

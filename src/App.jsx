@@ -155,9 +155,6 @@ function App() {
         if (userName) {
           localStorage.removeItem(`finance_app_data_${userName}`);
         }
-        localStorage.removeItem('finance_app_data_حمد (تجريبي)');
-        localStorage.removeItem('finance_app_data_Demo User');
-        localStorage.removeItem('finance_app_data_Hamad (Demo)');
         login(name.trim());
         setTimeout(() => {
           window.location.reload();
@@ -168,35 +165,6 @@ function App() {
     } else {
       addToast(lang === 'en' ? 'Name is required to start.' : 'الاسم مطلوب للبدء.', 'error');
     }
-  };
-
-  const handleStartDemo = () => {
-    const demoData = getDemoData(lang);
-    const demoName = 'user';
-    
-    const existingUsersStr = window.localStorage.getItem('finance_app_users_list');
-    let usersList = [];
-    try { usersList = existingUsersStr ? JSON.parse(existingUsersStr) : []; } catch { usersList = []; }
-    const existingIdx = usersList.findIndex(u => u.name === demoName);
-    const demoUserObj = { name: demoName, email: 'user@hayat.com', pin: '1234', role: 'user', status: 'active', disabledModules: {} };
-    if (existingIdx === -1) {
-      usersList.push(demoUserObj);
-    } else {
-      usersList[existingIdx] = { ...usersList[existingIdx], pin: '1234', role: 'user' };
-    }
-    window.localStorage.setItem('finance_app_users_list', JSON.stringify(usersList));
-    
-    window.localStorage.setItem('finance_app_current_user', JSON.stringify(demoUserObj));
-    window.localStorage.setItem(`finance_app_data_${demoName}`, JSON.stringify(demoData));
-    window.localStorage.setItem(`finance_app_navMode_${demoName}`, JSON.stringify('sidebar'));
-    
-    // Always force the slideshow to appear when starting the interactive demo
-    window.localStorage.removeItem('hayat_slides_completed_user');
-    
-    window.localStorage.removeItem('finance_app_userName');
-    window.localStorage.removeItem('finance_app_data_guest');
-    
-    window.location.reload();
   };
 
   const handleRegistration = async ({ name, email, pin, role = 'user', adminKey, isNew }) => {
@@ -230,7 +198,7 @@ function App() {
   const needsPinSetup = false;
 
   const renderContent = () => {
-    if (!userName) return <Onboarding onComplete={handleRegistration} onDemoSelect={handleStartDemo} />;
+    if (!userName) return <Onboarding onComplete={handleRegistration} />;
     
     if (currentUser?.status === 'suspended') {
       return (

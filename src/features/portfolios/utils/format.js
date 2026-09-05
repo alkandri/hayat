@@ -1,4 +1,4 @@
-// format.js — display formatting helpers (currency, percent, dates).
+// format.js: display formatting helpers (currency, percent, dates).
 
 const CCY_DECIMALS = { KWD: 3, BHD: 3, OMR: 3, JPY: 0 };
 
@@ -13,9 +13,9 @@ export function setPrivacyMode(on) { _privacy = !!on; }
 export function isPrivacyMode() { return _privacy; }
 
 export function formatCurrency(value, currency = "", opts = {}) {
-  if (value == null || !isFinite(value)) return "—";
+  if (value == null || !isFinite(value)) return "-";
   // Resolve the currency defensively: a missing/blank code must NOT silently
-  // fall back to a misleading "$" — format as a plain number instead.
+  // fall back to a misleading "$": format as a plain number instead.
   const ccy = typeof currency === "string" && currency.trim() ? currency.trim() : null;
   if (_privacy) return ccy ? `${ccy} ${MASK}` : MASK;
   if (!ccy) {
@@ -36,7 +36,7 @@ export function formatCurrency(value, currency = "", opts = {}) {
 }
 
 export function formatNumber(value, dp = 2) {
-  if (value == null || !isFinite(value)) return "—";
+  if (value == null || !isFinite(value)) return "-";
   return new Intl.NumberFormat(undefined, {
     minimumFractionDigits: dp,
     maximumFractionDigits: dp,
@@ -44,13 +44,13 @@ export function formatNumber(value, dp = 2) {
 }
 
 export function formatPercent(value, dp = 2) {
-  if (value == null || !isFinite(value)) return "—";
+  if (value == null || !isFinite(value)) return "-";
   const sign = value > 0 ? "+" : "";
   return `${sign}${value.toFixed(dp)}%`;
 }
 
 export function formatSigned(value, currency, dp) {
-  if (value == null || !isFinite(value)) return "—";
+  if (value == null || !isFinite(value)) return "-";
   const sign = value > 0 ? "+" : value < 0 ? "−" : "";
   return `${sign}${formatCurrency(Math.abs(value), currency, { dp })}`;
 }
@@ -62,7 +62,7 @@ export function pnlClass(value) {
 }
 
 export function formatDate(d) {
-  if (!d) return "—";
+  if (!d) return "-";
   const date = new Date(d);
-  return isNaN(date) ? "—" : date.toISOString().slice(0, 10);
+  return isNaN(date) ? "-" : date.toISOString().slice(0, 10);
 }

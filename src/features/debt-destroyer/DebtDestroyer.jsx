@@ -80,7 +80,7 @@ export default function DebtDestroyer() {
         let payment = d.minPayment + extraToApply;
         
         // Guard against negative amortization: if interest exceeds payment, debt will grow forever
-        if (interest > 0 && payment <= interest) {
+        if (payment <= interest) {
           return { months: -1, interest: -1 };
         }
 
@@ -240,7 +240,7 @@ export default function DebtDestroyer() {
                  <span>{isEn ? 'Total Interest Paid' : 'إجمالي الفوائد المدفوعة'}</span>
                  <span style={{ color: 'var(--danger)', fontWeight: 'bold' }}>
                    {payoff.months === -1 
-                     ? (isEn ? 'Uncalculable — current payment does not cover interest' : 'غير قابل للحساب — الدفعة الحالية لا تغطي الفائدة')
+                     ? (isEn ? 'Uncalculable: current payment does not cover interest' : 'غير قابل للحساب: الدفعة الحالية لا تغطي الفائدة')
                      : (totalDebt === 0 ? formatCurrency(0, currency) : formatCurrency(payoff.interest, currency))}
                  </span>
                </div>
@@ -261,8 +261,8 @@ export default function DebtDestroyer() {
                 <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: '0.5rem', lineHeight: 1.5 }}>
                   {payoff.months === -1
                     ? (isEn 
-                        ? "This debt will not disappear at current repayment rates — a higher monthly payment is required." 
-                        : "لن تختفي هذه الالتزام بمعدلات السداد الحالية — يلزم رفع الدفعة الشهرية")
+                        ? "This debt will not disappear at current repayment rates: a higher monthly payment is required." 
+                        : "لن تختفي هذه الالتزام بمعدلات السداد الحالية: يلزم رفع الدفعة الشهرية")
                     : (isEn 
                         ? `Pay the minimum on everything else. Attack "${sortedDebts[0].name}" with ${formatCurrency(Number(sortedDebts[0].minPayment) + Number(extraPayment), currency)}/mo until it's gone!` 
                         : `ادفع الحد الأدنى للبقية. سدد "${sortedDebts[0].name}" بقيمة ${formatCurrency(Number(sortedDebts[0].minPayment) + Number(extraPayment), currency)} شهرياً حتى يختفي تماماً!`)}

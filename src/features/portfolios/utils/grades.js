@@ -1,7 +1,7 @@
-// grades.js — pure, deterministic scoring for the "Alpha" features.
+// grades.js: pure, deterministic scoring for the "Alpha" features.
 // Inputs come from the fundamentals proxy (trailingPE/forwardPE, returnOnEquity,
-// recommendationMean, payoutRatio). All helpers return null/"—" when the data is
-// absent (graceful blanks — common for Gulf/KWD tickers and crypto).
+// recommendationMean, payoutRatio). All helpers return null/"-" when the data is
+// absent (graceful blanks: common for Gulf/KWD tickers and crypto).
 
 const LETTER_VALUE = { A: 5, B: 4, C: 3, D: 2, F: 1 };
 const VALUE_LETTER = { 5: "A", 4: "B", 3: "C", 2: "D", 1: "F" };
@@ -22,7 +22,7 @@ export const GRADE_COLORS = {
   C: "#f59e0b",
   D: "#ea580c",
   F: "#dc2626",
-  "—": "#94a3b8",
+  "-": "#94a3b8",
 };
 
 // Valuation grade from P/E (forward preferred, else trailing).
@@ -61,15 +61,15 @@ export function healthGrade(fund) {
     overall = VALUE_LETTER[Math.max(1, Math.min(5, avg))];
   }
   return {
-    overall: overall || "—",
-    valuation: v || "—",
-    profitability: p || "—",
+    overall: overall || "-",
+    valuation: v || "-",
+    profitability: p || "-",
     pe: numLike(fund && fund.forwardPE) != null ? numLike(fund && fund.forwardPE) : numLike(fund && fund.trailingPE),
     roe: numLike(fund && fund.returnOnEquity),
   };
 }
 
-// Technical momentum grade from the 7-day price sparkline — the fallback when no
+// Technical momentum grade from the 7-day price sparkline: the fallback when no
 // fundamentals (P/E, ROE) exist (Gulf equities, crypto). Maps trend % to A–F.
 export function momentumGrade(spark) {
   if (!Array.isArray(spark) || spark.length < 2) return null;
@@ -88,13 +88,13 @@ export function momentumGrade(spark) {
 
 // Resolve a displayable grade for ANY ticker: fundamental health grade when P/E or
 // ROE is available, else a technical momentum grade from the sparkline, so every
-// holding shows a letter (only blank '—' when there is no data at all).
+// holding shows a letter (only blank '-' when there is no data at all).
 export function resolveStockGrade(fund, spark) {
   const h = healthGrade(fund || {});
-  if (h.overall !== "—") return { ...h, source: "fundamental" };
+  if (h.overall !== "-") return { ...h, source: "fundamental" };
   const m = momentumGrade(spark);
-  if (m) return { overall: m.letter, valuation: "—", profitability: "—", pe: null, roe: null, source: "momentum", chg: m.chg };
-  return { overall: "—", valuation: "—", profitability: "—", pe: null, roe: null, source: "none" };
+  if (m) return { overall: m.letter, valuation: "-", profitability: "-", pe: null, roe: null, source: "momentum", chg: m.chg };
+  return { overall: "-", valuation: "-", profitability: "-", pe: null, roe: null, source: "none" };
 }
 
 // Dividend safety from payout ratio (preferred) or yield heuristic.

@@ -1,5 +1,5 @@
-// Zod validation schemas — CALCULATION-ENGINE.md §4
-import { z } from 'zod';
+// Zod validation schemas: CALCULATION-ENGINE.md §4
+import { z } from "zod";
 
 export const scenarioSchema = z.object({
   growthY1Y5: z.number().min(-50).max(100),
@@ -18,10 +18,12 @@ export const assumptionsSchema = z
   .refine(
     (data) => {
       const total =
-        data.worst.probability + data.normal.probability + data.best.probability;
+        data.worst.probability +
+        data.normal.probability +
+        data.best.probability;
       return Math.abs(total - 100) < 0.5;
     },
-    { message: 'Total probability must equal 100%' }
+    { message: "Total probability must equal 100%" },
   );
 
 export type AssumptionsInput = z.infer<typeof assumptionsSchema>;

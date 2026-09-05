@@ -162,7 +162,7 @@ export const AssumptionsEditor: React.FC = () => {
         </div>
       </div>
 
-      {/* Probability validation — real-time */}
+      {/* Probability validation: real-time */}
       <div
         role="status"
         className="mt-4 font-bold"

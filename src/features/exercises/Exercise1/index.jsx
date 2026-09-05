@@ -107,15 +107,15 @@ export default function Exercise1() {
         <div style={{ display: 'flex', alignItems: 'center' }}><MessageCircle size={32} color="var(--accent-make)" /></div>
         <div>
           <div style={{ fontStyle: 'italic', color: 'var(--text-secondary)', marginBottom: '0.5rem', lineHeight: 1.6 }}>
-            {isEn ? '"Small daily savings can lead to a fortune later in life. It all adds up. The earlier you start, the better — but it\'s never too late."' : '"المدخرات اليومية البسيطة قد تقود إلى ثروة طائلة في المستقبل. الأرقام تتراكم، وكلما بدأت مبكراً كان أفضل — لكن لم يفت الأوان أبداً."'}
+            {isEn ? '"Small daily savings can lead to a fortune later in life. It all adds up. The earlier you start, the better: but it\'s never too late."' : '"المدخرات اليومية البسيطة قد تقود إلى ثروة طائلة في المستقبل. الأرقام تتراكم، وكلما بدأت مبكراً كان أفضل: لكن لم يفت الأوان أبداً."'}
           </div>
-          <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>— {isEn ? 'Course Principle · Exercise #1 · Time Value of Money' : 'مبدأ الدورة · تمرين #1 · القيمة الزمنية للنقود'}</div>
+          <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>- {isEn ? 'Course Principle · Exercise #1 · Time Value of Money' : 'مبدأ الدورة · تمرين #1 · القيمة الزمنية للنقود'}</div>
         </div>
       </div>
 
       {/* Ex 1 */}
       <div className="glass-panel accent-make" style={{ padding: '2rem' }}>
-        <CardHeader icon={<Coffee size={24} color="var(--accent-make)" />} title={isEn ? "Example 1 of 6 — Daily Habit Savings" : "مثال 1 من 6 — مدخرات العادات اليومية (قهوة، شاي، إلخ)"} subtitle={isEn ? "How much will you save by eliminating one daily expense and investing it instead? The results will blow you away." : "كم سيتجمع لديك إذا تخلصت من مصروف يومي واحد ووجهته للاستثمار بدلاً من ذلك؟ العب بالأرقام، فالنتائج ستذهلك."} />
+        <CardHeader icon={<Coffee size={24} color="var(--accent-make)" />} title={isEn ? "Example 1 of 6: Daily Habit Savings" : "مثال 1 من 6: مدخرات العادات اليومية (قهوة، شاي، إلخ)"} subtitle={isEn ? "How much will you save by eliminating one daily expense and investing it instead? The results will blow you away." : "كم سيتجمع لديك إذا تخلصت من مصروف يومي واحد ووجهته للاستثمار بدلاً من ذلك؟ العب بالأرقام، فالنتائج ستذهلك."} />
         
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '1.5rem', marginBottom: '2rem' }}>
           <div>
@@ -170,7 +170,7 @@ export default function Exercise1() {
 
       {/* Ex 2 */}
       <div className="glass-panel accent-make" style={{ padding: '2rem' }}>
-        <CardHeader icon={<Car size={24} color="var(--accent-make)" />} title={isEn ? "Example 2 of 6 — Opportunity Cost" : "مثال 2 من 6 — تكلفة الفرصة البديلة"} subtitle={isEn ? "What is that expensive purchase REALLY costing you? See what it would be worth if you invested it instead." : "ما هي التكلفة الحقيقية لعمليات الشراء الكبيرة؟ وضعنا كمثال سيارة اللاند كروزر لمعرفة قيمتها لو تم استثمار مبلغها بدلاً من ذلك."} />
+        <CardHeader icon={<Car size={24} color="var(--accent-make)" />} title={isEn ? "Example 2 of 6: Opportunity Cost" : "مثال 2 من 6: تكلفة الفرصة البديلة"} subtitle={isEn ? "What is that expensive purchase REALLY costing you? See what it would be worth if you invested it instead." : "ما هي التكلفة الحقيقية لعمليات الشراء الكبيرة؟ وضعنا كمثال سيارة اللاند كروزر لمعرفة قيمتها لو تم استثمار مبلغها بدلاً من ذلك."} />
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '1.5rem', marginBottom: '2rem' }}>
           <div>
             <label className="input-label">{isEn ? 'Item Name' : 'اسم السلعة / المشتريات'}</label>
@@ -200,7 +200,7 @@ export default function Exercise1() {
 
       {/* Ex 3 */}
       <div className="glass-panel accent-make" style={{ padding: '2rem' }}>
-        <CardHeader icon={<Calculator size={24} color="var(--accent-make)" />} title={isEn ? "Example 3 of 6 — Rule of 72" : "مثال 3 من 6 — قاعدة الـ 72 (متى يتضاعف مالي؟)"} subtitle={isEn ? "Divide 72 by your interest rate to find how many years it takes for your money to double." : "اقسم 72 على معدل العائد لتعرف عدد السنوات الدقيقة المطلوبة ليتضاعف رأس مالك مرة واحدة."} />
+        <CardHeader icon={<Calculator size={24} color="var(--accent-make)" />} title={isEn ? "Example 3 of 6: Rule of 72" : "مثال 3 من 6: قاعدة الـ 72 (متى يتضاعف مالي؟)"} subtitle={isEn ? "Divide 72 by your interest rate to find how many years it takes for your money to double." : "اقسم 72 على معدل العائد لتعرف عدد السنوات الدقيقة المطلوبة ليتضاعف رأس مالك مرة واحدة."} />
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr)', gap: '1.5rem', marginBottom: '2rem' }}>
           <div>
             <label className="input-label">{isEn ? 'Starting Amount' : 'المبلغ المبدئي'}</label>
@@ -232,7 +232,7 @@ export default function Exercise1() {
 
       {/* Ex 4 */}
       <div className="glass-panel accent-make" style={{ padding: '2rem' }}>
-        <CardHeader icon={<Target size={24} color="var(--accent-make)" />} title={isEn ? "Example 4 of 6 — Reaching a Target Goal" : "مثال 4 من 6 — كم أحتاج لأصل لهدفي؟"} subtitle={isEn ? "Work backwards: enter your target amount and see exactly how much you need to save per day." : "هندسة عكسية: أدخل المبلغ المستهدف (مثلاً مليون) وشاهد كم يطلب منك أن توفر في اليوم الواحد لتحقيقه."} />
+        <CardHeader icon={<Target size={24} color="var(--accent-make)" />} title={isEn ? "Example 4 of 6: Reaching a Target Goal" : "مثال 4 من 6: كم أحتاج لأصل لهدفي؟"} subtitle={isEn ? "Work backwards: enter your target amount and see exactly how much you need to save per day." : "هندسة عكسية: أدخل المبلغ المستهدف (مثلاً مليون) وشاهد كم يطلب منك أن توفر في اليوم الواحد لتحقيقه."} />
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '1.5rem', marginBottom: '2rem' }}>
           <div>
             <label className="input-label">{isEn ? 'Target Amount' : 'المبلغ المستهدف (الهدف)'}</label>
@@ -271,7 +271,7 @@ export default function Exercise1() {
 
       {/* Ex 5 */}
       <div className="glass-panel accent-make" style={{ padding: '2rem' }}>
-        <CardHeader icon={<Globe size={24} color="var(--accent-make)" />} title={isEn ? "Example 5 of 6 — Save for Charity" : "مثال 5 من 6 — بناء صدقة جارية ضخمة"} subtitle={isEn ? "How much do you need to save to leave a massive legacy for your charity?" : "كم تحتاج للادخار لترك مليار كامل كصدقة جارية بعد عمر طويل؟"} />
+        <CardHeader icon={<Globe size={24} color="var(--accent-make)" />} title={isEn ? "Example 5 of 6: Save for Charity" : "مثال 5 من 6: بناء صدقة جارية ضخمة"} subtitle={isEn ? "How much do you need to save to leave a massive legacy for your charity?" : "كم تحتاج للادخار لترك مليار كامل كصدقة جارية بعد عمر طويل؟"} />
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '1.5rem', marginBottom: '2rem' }}>
           <div>
             <label className="input-label">{isEn ? 'Legacy Goal Amount' : 'المبلغ الخيري المستهدف'}</label>
@@ -301,7 +301,7 @@ export default function Exercise1() {
 
       {/* Ex 6 */}
       <div className="glass-panel accent-make" style={{ padding: '2rem' }}>
-        <CardHeader icon={<Home size={24} color="var(--accent-make)" />} title={isEn ? "Example 6 of 6 — The True Cost of Renting" : "مثال 6 من 6 — التكلفة الحقيقية للإيجار"} subtitle={isEn ? "See what your rent payments would be worth if you owned your home and invested the difference." : "ماذا لو استثمرت كل مبالغ الإيجار التي دفعتها في حياتك بدلاً من إعطائها للمالك للمجهول؟"} />
+        <CardHeader icon={<Home size={24} color="var(--accent-make)" />} title={isEn ? "Example 6 of 6: The True Cost of Renting" : "مثال 6 من 6: التكلفة الحقيقية للإيجار"} subtitle={isEn ? "See what your rent payments would be worth if you owned your home and invested the difference." : "ماذا لو استثمرت كل مبالغ الإيجار التي دفعتها في حياتك بدلاً من إعطائها للمالك للمجهول؟"} />
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '1.5rem', marginBottom: '2rem' }}>
           <div>
             <label className="input-label">{isEn ? 'Monthly Rent' : 'قسط الإيجار الشهري'}</label>

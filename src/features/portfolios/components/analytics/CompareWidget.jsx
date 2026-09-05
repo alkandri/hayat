@@ -1,4 +1,4 @@
-// CompareWidget.jsx — portfolio return vs. major indices. Bilingual.
+// CompareWidget.jsx: portfolio return vs. major indices. Bilingual.
 import React from "react";
 import { BarChart, Bar, XAxis, YAxis, Cell, ResponsiveContainer, Tooltip, ReferenceLine, LabelList } from "recharts";
 import { formatPercent } from '../../utils/format';

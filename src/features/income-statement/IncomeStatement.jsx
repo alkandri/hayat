@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
@@ -14,8 +14,8 @@ import { KpiCardGrid } from '@/components/KpiCardGrid';
 const Row = ({ label, name, val, impVal, onChange, onImpChange, totalIncome, impTotalIncome, isEn, isExp, placeholder = "0" }) => {
   const v = Number(val) || 0;
   const iv = Number(impVal) || 0;
-  const pct = totalIncome > 0 ? ((v / totalIncome) * 100).toFixed(1) : '—';
-  const impPct = impTotalIncome > 0 ? ((iv / impTotalIncome) * 100).toFixed(1) : '—';
+  const pct = totalIncome > 0 ? ((v / totalIncome) * 100).toFixed(1) : '-';
+  const impPct = impTotalIncome > 0 ? ((iv / impTotalIncome) * 100).toFixed(1) : '-';
   
   const isImproved = isExp ? (iv > 0 && iv < v) : (iv > v);
   const arrowColor = isImproved ? (isExp ? 'var(--accent-save)' : 'var(--accent-protect)') : 'var(--border)';
@@ -26,25 +26,25 @@ const Row = ({ label, name, val, impVal, onChange, onImpChange, totalIncome, imp
     <div style={{ display: 'grid', gridTemplateColumns: '1fr 90px 45px 24px 90px 45px', gap: '8px', alignItems: 'center', padding: '12px 16px', borderBottom: '1px solid var(--border)' }}>
       <div style={{ fontSize: '0.95rem', color: 'var(--text-primary)', fontWeight: 'bold' }}>{label}</div>
       <FinancialNumberInput min={0} name={`${name}_current`} value={v === 0 ? '' : v} onChange={e => onChange({ target: { name, value: e.target.value } })} style={{ width: '100%', background: 'rgba(236,201,75,0.1)', border: '1px solid rgba(236,201,75,0.4)', borderRadius: 'var(--radius-sm)', padding: '6px 10px', color: 'var(--text-primary)', textAlign: isEn ? 'left' : 'right', outline: 'none' }} placeholder={placeholder} />
-      <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textAlign: isEn ? 'right' : 'left', fontFamily: 'var(--font-mono)' }}>{pct !== '—' ? `${pct}%` : '—'}</div>
+      <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textAlign: isEn ? 'right' : 'left', fontFamily: 'var(--font-mono)' }}>{pct !== '-' ? `${pct}%` : '-'}</div>
       
       <div style={{ textAlign: 'center', color: arrowColor, transform: arrowScale, opacity: arrowOpacity, transition: 'all 0.3s ease' }}>
         {isEn ? <ArrowRight size={14} /> : <ArrowLeft size={14} />}
       </div>
       
       <FinancialNumberInput min={0} name={`${name}_target`} value={iv === 0 ? '' : iv} onChange={e => onImpChange({ target: { name, value: e.target.value } })} style={{ width: '100%', background: 'rgba(66,153,225,0.1)', border: '1px solid rgba(66,153,225,0.4)', borderRadius: 'var(--radius-sm)', padding: '6px 10px', color: 'var(--text-primary)', textAlign: isEn ? 'left' : 'right', outline: 'none' }} placeholder={placeholder} />
-      <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textAlign: isEn ? 'right' : 'left', fontFamily: 'var(--font-mono)' }}>{impPct !== '—' ? `${impPct}%` : '—'}</div>
+      <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textAlign: isEn ? 'right' : 'left', fontFamily: 'var(--font-mono)' }}>{impPct !== '-' ? `${impPct}%` : '-'}</div>
     </div>
   );
 };
 
 const Subtotal = ({ label, val, impVal, isExp = false, totalIncome, impTotalIncome, isEn, formatCurrency, warningThreshold = null }) => {
   const pctRaw = totalIncome > 0 ? (val / totalIncome) : 0;
-  const pct = totalIncome > 0 ? (pctRaw * 100).toFixed(1) : '—';
+  const pct = totalIncome > 0 ? (pctRaw * 100).toFixed(1) : '-';
   const isWarning = warningThreshold && pctRaw > warningThreshold;
 
   const impPctRaw = impTotalIncome > 0 ? (impVal / impTotalIncome) : 0;
-  const impPct = impTotalIncome > 0 ? (impPctRaw * 100).toFixed(1) : '—';
+  const impPct = impTotalIncome > 0 ? (impPctRaw * 100).toFixed(1) : '-';
   const isImpWarning = warningThreshold && impPctRaw > warningThreshold;
 
   const isImproved = isExp ? (impVal > 0 && impVal < val) : (impVal > val);
@@ -55,14 +55,14 @@ const Subtotal = ({ label, val, impVal, isExp = false, totalIncome, impTotalInco
       <div style={{ fontSize: '0.85rem', color: isWarning ? 'var(--danger)' : 'var(--text-primary)', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '4px' }}>{label} {isWarning && <AlertTriangle size={14} />}</div>
       
       <div style={{ fontSize: '0.85rem', fontWeight: 'bold', color: isWarning ? 'var(--danger)' : (isExp ? 'var(--danger)' : 'var(--accent-save)'), textAlign: isEn ? 'left' : 'right', fontFamily: 'var(--font-mono)' }}>{formatCurrency(val, '')}</div>
-      <div style={{ fontSize: '0.7rem', fontWeight: 'bold', color: isWarning ? 'var(--danger)' : (isExp ? 'var(--danger)' : 'var(--accent-save)'), textAlign: isEn ? 'right' : 'left', fontFamily: 'var(--font-mono)' }}>{pct !== '—' ? `${pct}%` : '—'}</div>
+      <div style={{ fontSize: '0.7rem', fontWeight: 'bold', color: isWarning ? 'var(--danger)' : (isExp ? 'var(--danger)' : 'var(--accent-save)'), textAlign: isEn ? 'right' : 'left', fontFamily: 'var(--font-mono)' }}>{pct !== '-' ? `${pct}%` : '-'}</div>
 
       <div style={{ textAlign: 'center', color: arrowColor, opacity: isImproved ? 1 : 0.3, transform: isImproved ? 'scale(1.2)' : 'scale(1)' }}>
         {isEn ? <ArrowRight size={14} /> : <ArrowLeft size={14} />}
       </div>
 
       <div style={{ fontSize: '0.85rem', fontWeight: 'bold', color: isImpWarning ? 'var(--danger)' : (isExp ? 'var(--danger)' : 'var(--accent-protect)'), textAlign: isEn ? 'left' : 'right', fontFamily: 'var(--font-mono)' }}>{formatCurrency(impVal, '')}</div>
-      <div style={{ fontSize: '0.7rem', fontWeight: 'bold', color: isImpWarning ? 'var(--danger)' : (isExp ? 'var(--danger)' : 'var(--accent-protect)'), textAlign: isEn ? 'right' : 'left', fontFamily: 'var(--font-mono)' }}>{impPct !== '—' ? `${impPct}%` : '—'}</div>
+      <div style={{ fontSize: '0.7rem', fontWeight: 'bold', color: isImpWarning ? 'var(--danger)' : (isExp ? 'var(--danger)' : 'var(--accent-protect)'), textAlign: isEn ? 'right' : 'left', fontFamily: 'var(--font-mono)' }}>{impPct !== '-' ? `${impPct}%` : '-'}</div>
     </div>
   );
 };
@@ -90,8 +90,8 @@ const ColumnHeaders = ({ isEn }) => (
 const CustomRow = ({ item, onLabel, onNote, onValue, onImpValue, onRemove, totalIncome, impTotalIncome, isEn, isExp }) => {
   const v = Number(item.value) || 0;
   const iv = Number(item.impValue) || 0;
-  const pct = totalIncome > 0 ? ((v / totalIncome) * 100).toFixed(1) : '—';
-  const impPct = impTotalIncome > 0 ? ((iv / impTotalIncome) * 100).toFixed(1) : '—';
+  const pct = totalIncome > 0 ? ((v / totalIncome) * 100).toFixed(1) : '-';
+  const impPct = impTotalIncome > 0 ? ((iv / impTotalIncome) * 100).toFixed(1) : '-';
   
   const isImproved = isExp ? (iv > 0 && iv < v) : (iv > v);
   const arrowColor = isImproved ? (isExp ? 'var(--accent-save)' : 'var(--accent-protect)') : 'var(--border)';
@@ -101,14 +101,14 @@ const CustomRow = ({ item, onLabel, onNote, onValue, onImpValue, onRemove, total
       <input aria-label={isEn ? "Custom Category Name" : "اسم البند المخصص"} value={item.label} onChange={e => onLabel(e.target.value)} placeholder={isEn ? 'Name…' : 'اسم البند…'} style={{ background: 'transparent', border: 'none', borderBottom: '1px dashed var(--border)', color: 'var(--text-primary)', fontSize: '0.9rem', outline: 'none', padding: '2px 4px', textAlign: isEn ? 'left' : 'right', width: '100%', minWidth: 0, textOverflow: 'ellipsis', overflow: 'hidden' }} />
       <input aria-label={isEn ? "Why reduce this? Note" : "سبب تقليل المصروف؟ أو ملاحظة"} title={isEn ? "Why reduce this? Note" : "سبب تقليل المصروف؟ أو ملاحظة"} value={item.note || ''} onChange={e => onNote && onNote(e.target.value)} placeholder={isEn ? 'Why reduce this? Note...' : 'سبب تقليل المصروف؟ أو ملاحظة...'} style={{ background: 'transparent', border: 'none', borderBottom: '1px dashed rgba(255,255,255,0.1)', color: 'var(--text-secondary)', fontSize: '0.8rem', outline: 'none', padding: '2px 4px', textAlign: isEn ? 'left' : 'right', width: '100%', minWidth: 0, textOverflow: 'ellipsis', overflow: 'hidden' }} />
       <FinancialNumberInput min={0} name={`custom_${item.id}_current`} value={v === 0 ? '' : v} onChange={e => onValue(e.target.value)} placeholder="0" style={{ width: '100%', background: 'rgba(236,201,75,0.1)', border: '1px solid rgba(236,201,75,0.4)', borderRadius: 'var(--radius-sm)', padding: '6px', color: 'var(--text-primary)', textAlign: isEn ? 'left' : 'right', outline: 'none' }} />
-      <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textAlign: isEn ? 'right' : 'left', fontFamily: 'var(--font-mono)' }}>{pct !== '—' ? `${pct}%` : '—'}</div>
+      <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textAlign: isEn ? 'right' : 'left', fontFamily: 'var(--font-mono)' }}>{pct !== '-' ? `${pct}%` : '-'}</div>
 
       <div style={{ textAlign: 'center', color: arrowColor, opacity: isImproved ? 1 : 0.3, transform: isImproved ? 'scale(1.2)' : 'scale(1)' }}>
         {isEn ? <ArrowRight size={14} /> : <ArrowLeft size={14} />}
       </div>
 
       <FinancialNumberInput min={0} name={`custom_${item.id}_target`} value={iv === 0 ? '' : iv} onChange={e => onImpValue(e.target.value)} placeholder="0" style={{ width: '100%', background: 'rgba(66,153,225,0.1)', border: '1px solid rgba(66,153,225,0.4)', borderRadius: 'var(--radius-sm)', padding: '6px', color: 'var(--text-primary)', textAlign: isEn ? 'left' : 'right', outline: 'none' }} />
-      <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textAlign: isEn ? 'right' : 'left', fontFamily: 'var(--font-mono)' }}>{impPct !== '—' ? `${impPct}%` : '—'}</div>
+      <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textAlign: isEn ? 'right' : 'left', fontFamily: 'var(--font-mono)' }}>{impPct !== '-' ? `${impPct}%` : '-'}</div>
       
       <button aria-label={isEn ? 'Delete row' : 'حذف البند'} onClick={onRemove} title={isEn ? 'Delete row' : 'حذف البند'} style={{ background: 'rgba(252,129,129,0.1)', border: '1px solid rgba(252,129,129,0.3)', borderRadius: '6px', cursor: 'pointer', color: 'var(--danger)', fontSize: '0.8rem', padding: '4px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Trash2 size={14} /></button>
     </div>
@@ -118,7 +118,7 @@ const CustomRow = ({ item, onLabel, onNote, onValue, onImpValue, onRemove, total
 export default function IncomeStatement() {
   const router = useRouter();
   const navigate = (path) => router.push(path);
-  const { financialData, updateExerciseData } = useFinanceData();
+  const { financialData, updateExerciseData, updateExerciseDataSync } = useFinanceData();
   const { lang } = useLanguage();
   const { addToast } = useToast();
   const isEn = lang === 'en';
@@ -171,19 +171,38 @@ export default function IncomeStatement() {
     return { tax, housing, car, food, other, total: tax + housing + car + food + other };
   };
 
+  const totalInc = Object.values(incArgs).reduce((s, v) => s + (Number(v)||0), 0) + cSum('incJob') + cSum('incOther');
+  const { total: totalExp } = getExpensesTotals(expArgs, false);
+  const impTotalInc = Object.values(impIncArgs).reduce((s, v) => s + (Number(v)||0), 0) + cImpSum('incJob') + cImpSum('incOther');
+  const { total: impTotalExp } = getExpensesTotals(impExpArgs, true);
+
+  const stateRef = useRef({ incArgs, expArgs, impIncArgs, impExpArgs, custom, impTotalInc, impTotalExp, totalInc, totalExp });
+  useEffect(() => {
+    stateRef.current = { incArgs, expArgs, impIncArgs, impExpArgs, custom, impTotalInc, impTotalExp, totalInc, totalExp };
+  }, [incArgs, expArgs, impIncArgs, impExpArgs, custom, impTotalInc, impTotalExp, totalInc, totalExp]);
+
+  useEffect(() => {
+    const handleBeforeUnload = () => {
+      const s = stateRef.current;
+      updateExerciseDataSync('incomeStatement', { income: s.incArgs, expenses: s.expArgs, improvedIncome: s.impIncArgs, improvedExpenses: s.impExpArgs, custom: s.custom, targetTotalIncome: s.impTotalInc, targetTotalExpenses: s.impTotalExp });
+      updateExerciseDataSync('exercise3', { expenses: [], totalIncome: s.totalInc, totalExpenses: s.totalExp });
+    };
+    
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+      handleBeforeUnload();
+    };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [updateExerciseDataSync]);
+
   // Sync back to context
   useEffect(() => {
-    const totalInc = Object.values(incArgs).reduce((s, v) => s + (Number(v)||0), 0) + cSum('incJob') + cSum('incOther');
-    const { total: totalExp } = getExpensesTotals(expArgs, false);
-    
-    const impTotalInc = Object.values(impIncArgs).reduce((s, v) => s + (Number(v)||0), 0) + cImpSum('incJob') + cImpSum('incOther');
-    const { total: impTotalExp } = getExpensesTotals(impExpArgs, true);
-
     updateExerciseData('incomeStatement', { income: incArgs, expenses: expArgs, improvedIncome: impIncArgs, improvedExpenses: impExpArgs, custom, targetTotalIncome: impTotalInc, targetTotalExpenses: impTotalExp });
     updateExerciseData('exercise2', { totalIncome: totalInc });
     updateExerciseData('exercise3', { totalExpenses: totalExp, totalIncome: totalInc });
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [incArgs, expArgs, impIncArgs, impExpArgs, custom]);
+  }, [incArgs, expArgs, impIncArgs, impExpArgs, custom, impTotalInc, impTotalExp, totalInc, totalExp, updateExerciseData]);
 
   const hInc = (e) => setIncArgs({ ...incArgs, [e.target.name]: Number(e.target.value) });
   const hExp = (e) => setExpArgs({ ...expArgs, [e.target.name]: Number(e.target.value) });
@@ -318,7 +337,7 @@ export default function IncomeStatement() {
           <div style={{ fontStyle: 'italic', color: 'var(--text-secondary)', marginBottom: '0.5rem', lineHeight: 1.6 }}>
             {isEn ? '"Don\'t save what is left after spending. Instead, spend what is left after saving."' : '"لا تدخر ما يتبقى بعد الإنفاق، بل أنفق ما يتبقى بعد الادخار."'}
           </div>
-          <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>— Warren Buffett</div>
+          <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>- Warren Buffett</div>
         </div>
       </div>
 

@@ -21,7 +21,7 @@ const cellPad: React.CSSProperties = { padding: "0.65rem 1rem" };
 /**
  * Editable Year-1 EPS cell.
  *
- * PRECISION INVARIANT — overrideYear1 in the store is set ONLY by user
+ * PRECISION INVARIANT: overrideYear1 in the store is set ONLY by user
  * keystrokes, never by React renders. This prevents the rounding round-trip:
  *
  *   calculated (full float) → toFixed(2) → displayed as "8.27"
@@ -39,7 +39,7 @@ const Year1Input: React.FC<{
   const override = useStockStore((s: any) => s.overrideYear1[scenario]);
   const setOverrideYear1 = useStockStore((s: any) => s.setOverrideYear1);
 
-  // Local display-only string — never fed back into calculations.
+  // Local display-only string: never fed back into calculations.
   const [displayStr, setDisplayStr] = useState(calculated.toFixed(2));
 
   // Sync display when stock changes (calculated changes) or override is cleared.
@@ -78,7 +78,7 @@ const Year1Input: React.FC<{
           // Empty / invalid → null so calculator uses full-precision baseEPS × growth.
           setOverrideYear1(scenario, str === "" || isNaN(n) ? null : n);
         }}
-        aria-label={`Year 1 EPS — ${scenario}`}
+        aria-label={`Year 1 EPS: ${scenario}`}
         style={{
           width: "72px",
           background: "transparent",
@@ -109,7 +109,7 @@ export const ProjectionTable: React.FC = () => {
     { key: "best", label: t("bestCaseUpside"), color: "var(--accent-green)" },
   ] as const;
 
-  // BUG 2 FIX: reference raw ScenarioResult properties directly — no intermediate
+  // BUG 2 FIX: reference raw ScenarioResult properties directly: no intermediate
   // rounding or recalculation. formatCurrency is applied at the final JSX render step.
   type ScenarioProp =
     | "lastYearProfit"
@@ -131,7 +131,7 @@ export const ProjectionTable: React.FC = () => {
       prop: "totalDiscountedProfit",
     },
     { code: "C", labelKey: "saleMultiple", prop: null }, // rendered separately as a multiple
-    // Row D: s.exitValue = s.lastYearProfit × exitMultiple — full precision, never rounded
+    // Row D: s.exitValue = s.lastYearProfit × exitMultiple: full precision, never rounded
     { code: "D", labelKey: "estimatedCompanyValue", prop: "exitValue" },
     { code: "E", labelKey: "estimatedValueToday", prop: "exitValueToday" },
     { code: "F", labelKey: "totalValueToday", prop: "totalValue" },
@@ -185,7 +185,7 @@ export const ProjectionTable: React.FC = () => {
                           currency={currency}
                         />
                       ) : (
-                        <FinValue value="—" />
+                        <FinValue value="-" />
                       )
                     ) : (
                       <FinValue
@@ -195,7 +195,7 @@ export const ProjectionTable: React.FC = () => {
                                 scenarios[key].projections[i].profit,
                                 currency,
                               )
-                            : "—"
+                            : "-"
                         }
                         privacy
                       />
@@ -234,7 +234,7 @@ export const ProjectionTable: React.FC = () => {
                               scenarios[key].projections[i].discountedProfit,
                               currency,
                             )
-                          : "—"
+                          : "-"
                       }
                       privacy
                     />
@@ -245,7 +245,7 @@ export const ProjectionTable: React.FC = () => {
           ))}
         </tbody>
 
-        {/* Summary rows — top border in --accent-make */}
+        {/* Summary rows: top border in --accent-make */}
         <tfoot>
           {summaryRows.map((row, idx) => (
             <tr key={row.labelKey}>
@@ -296,7 +296,7 @@ export const ProjectionTable: React.FC = () => {
                               scenarios[key].exitValue /
                                 Math.max(scenarios[key].lastYearProfit, 1e-9),
                             )
-                          : "—"
+                          : "-"
                       }
                     />
                   ) : (
@@ -309,7 +309,7 @@ export const ProjectionTable: React.FC = () => {
                               scenarios[key][row.prop] as number,
                               currency,
                             )
-                          : "—"
+                          : "-"
                       }
                       privacy
                     />

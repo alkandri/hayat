@@ -1,4 +1,4 @@
-// useFundamentals.js — loads per-ticker fundamentals (sector, analyst trend,
+// useFundamentals.js: loads per-ticker fundamentals (sector, analyst trend,
 // valuation/profitability, dividend timing). Fires on mount as soon as there are
 // tickers. Hardened hydration: if the first pass returns slowly or some US
 // tickers are still missing, it retries ONLY the missing symbols (cached hits are
@@ -35,7 +35,7 @@ export function useFundamentals(symbols) {
         try {
           // Re-request the full set each pass; the service serves cached (already
           // resolved) tickers instantly and only re-hits the network for the ones
-          // still missing — so retries are cheap and never redundant.
+          // still missing: so retries are cheap and never redundant.
           const res = await fetchFundamentals(wanted, { signal: ctrl.signal });
           got = res.fundamentals;
         } catch (e) {

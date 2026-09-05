@@ -11,7 +11,7 @@ import { FinValue } from "./ui/FinValue";
 
 const cellPad: React.CSSProperties = { padding: "0.65rem 1rem" };
 
-/** Weighted Price Calculation Table — FEATURES.md §6 */
+/** Weighted Price Calculation Table: FEATURES.md §6 */
 export const CalculationTable: React.FC = () => {
   const t = useT();
   const assumptions = useStockStore((s: any) => s.assumptions);
@@ -86,7 +86,7 @@ export const CalculationTable: React.FC = () => {
               <td className="text-center" style={cellPad}>
                 <FinValue
                   value={
-                    selectedStock ? formatCurrency(row.value, currency) : "—"
+                    selectedStock ? formatCurrency(row.value, currency) : "-"
                   }
                   privacy
                 />
@@ -96,7 +96,7 @@ export const CalculationTable: React.FC = () => {
                   value={
                     selectedStock
                       ? formatCurrency((row.value * row.prob) / 100, currency)
-                      : "—"
+                      : "-"
                   }
                   privacy
                 />
@@ -119,7 +119,7 @@ export const CalculationTable: React.FC = () => {
             <td className="text-center" style={cellPad}>
               <FinValue
                 value={
-                  selectedStock ? formatCurrency(weightedPrice, currency) : "—"
+                  selectedStock ? formatCurrency(weightedPrice, currency) : "-"
                 }
                 privacy
               />

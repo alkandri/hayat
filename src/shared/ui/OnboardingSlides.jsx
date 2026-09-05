@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
 import { Banknote, ShieldAlert, TrendingUp, X } from 'lucide-react';
 
@@ -45,6 +45,18 @@ export default function OnboardingSlides({ onComplete }) {
       setStep(prev => prev - 1);
     }
   };
+  
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'ArrowRight') {
+        isRTL ? handlePrev() : handleNext();
+      } else if (e.key === 'ArrowLeft') {
+        isRTL ? handleNext() : handlePrev();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [step, isRTL]);
 
   const currentSlide = slides[step];
 

@@ -1,4 +1,4 @@
-// MetricsSummary.jsx — top KPI row.
+// MetricsSummary.jsx: top KPI row.
 import React from "react";
 import { formatCurrency, formatPercent } from '../utils/format';
 import { makeT } from '../utils/i18n';

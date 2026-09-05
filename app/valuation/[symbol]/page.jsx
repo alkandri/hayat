@@ -12,7 +12,7 @@ export async function generateMetadata({ params }) {
   
   return {
     title: `تقييم سهم ${s}`,
-    description: `التقييم المتقدم لسهم ${s}: السعر ${q?.price ?? '—'}، التحليل المالي والقيمة العادلة.`,
+    description: `التقييم المتقدم لسهم ${s}: السعر ${q?.price ?? '-'}، التحليل المالي والقيمة العادلة.`,
     alternates: { canonical: `/valuation/${s.toLowerCase()}` },
     openGraph: { 
       title: `تقييم ${s} | حياة`, 

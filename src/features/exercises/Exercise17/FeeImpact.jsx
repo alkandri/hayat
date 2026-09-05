@@ -90,9 +90,9 @@ export default function FeeImpact() {
         <div style={{ display: 'flex', alignItems: 'center' }}><AlertTriangle size={32} color="var(--danger)" /></div>
         <div>
           <div style={{ fontStyle: 'italic', color: 'var(--text-secondary)', marginBottom: '0.5rem', lineHeight: 1.6 }}>
-            {isEn ? '"A 3% fee can cost you over half your wealth over 50 years. 95% of mutual funds cannot beat index funds — yet they charge up to 5% more in fees. This is why I only recommend low-cost ETFs."' : '"استقطاع ضئيل بنسبة 3% كرسوم إدارة، من الممكن أن يدمر نصف ثروتك على مدار 50 عاماً. 95٪ من صناديق الاستثمار المشتركة لا تتغلب على السوق وتتقاضى رسوماً خيالية. لهذا السبب ننصح بصناديق المؤشرات ذات الرسوم المنخفضة (ETFs)."'}
+            {isEn ? '"A 3% fee can cost you over half your wealth over 50 years. 95% of mutual funds cannot beat index funds: yet they charge up to 5% more in fees. This is why I only recommend low-cost ETFs."' : '"استقطاع ضئيل بنسبة 3% كرسوم إدارة، من الممكن أن يدمر نصف ثروتك على مدار 50 عاماً. 95٪ من صناديق الاستثمار المشتركة لا تتغلب على السوق وتتقاضى رسوماً خيالية. لهذا السبب ننصح بصناديق المؤشرات ذات الرسوم المنخفضة (ETFs)."'}
           </div>
-          <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>— {isEn ? 'Course · Exercise #17 · Avoid Damaging Fees' : 'الدورة · تمرين #17 · تجنب أضرار الرسوم'}</div>
+          <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>- {isEn ? 'Course · Exercise #17 · Avoid Damaging Fees' : 'الدورة · تمرين #17 · تجنب أضرار الرسوم'}</div>
         </div>
       </div>
 
