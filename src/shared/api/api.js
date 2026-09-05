@@ -202,6 +202,7 @@ export const api = {
       users = [];
     }
     
+    if (!name || typeof name !== 'string' || name.trim().length === 0) throw new Error('Valid name is required');
     if (name.length > 50) throw new Error('Name exceeds 50 characters');
     const existingUser = users.find(u => u.name === name);
     if (existingUser) {
@@ -438,6 +439,7 @@ export const api = {
     const usersStr = (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null }).getItem('finance_app_users_list');
     const users = usersStr ? JSON.parse(usersStr) : [];
     
+    if (!name || typeof name !== 'string' || name.trim().length === 0) throw new Error('Valid name is required');
     if (name.length > 50) throw new Error('Name exceeds 50 characters');
     const existingUser = users.find(u => u.name.toLowerCase() === name.toLowerCase());
     if (existingUser) {
