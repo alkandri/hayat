@@ -15,7 +15,6 @@ export const SecurityProvider = ({ children }) => {
   const userName = currentUser?.name || '';
   const isDemoUser = ['hamad (demo)', 'حمد (تجريبي)', 'demo user', 'guest', 'ضيف', 'user'].includes(userName.toLowerCase()) || userName.toLowerCase().includes('demo') || userName.includes('تجريب');
 
-  const requireSessionPin = financialData?.settings?.requireSessionPin === true;
   const lockTimeoutMinutes = financialData?.settings?.lockTimeout || 3;
   const INACTIVITY_LIMIT = lockTimeoutMinutes * 60 * 1000;
 
@@ -23,7 +22,7 @@ export const SecurityProvider = ({ children }) => {
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current);
     }
-    if (isDemoUser || !requireSessionPin) {
+    if (isDemoUser) {
       return;
     }
     if (!isLocked) {
@@ -31,14 +30,14 @@ export const SecurityProvider = ({ children }) => {
         setIsLocked(true);
       }, INACTIVITY_LIMIT);
     }
-  }, [isLocked, INACTIVITY_LIMIT, isDemoUser, requireSessionPin]);
+  }, [isLocked, INACTIVITY_LIMIT, isDemoUser]);
 
-  if ((isDemoUser || !requireSessionPin) && isLocked) {
+  if (isDemoUser && isLocked) {
     setIsLocked(false);
   }
 
   useEffect(() => {
-    if (isDemoUser || !requireSessionPin) {
+    if (isDemoUser) {
       return;
     }
 

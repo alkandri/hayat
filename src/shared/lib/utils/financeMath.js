@@ -2,12 +2,13 @@
  * Future Value of an Annuity (regular monthly payments)
  * FV = PMT * [((1+r)^n - 1)/r]
  */
-export function fvAnnuity(pmt, rAnnual, years, freq = 12) {
+export function fvAnnuity(pmt, rAnnual, years, freq = 12, isAnnuityDue = false) {
   const r = rAnnual / 100 / freq;
   const n = years * freq;
   if (n <= 0) return 0;
   if (r === 0) return pmt * n;
-  return pmt * (Math.pow(1 + r, n) - 1) / r;
+  const factor = isAnnuityDue ? (1 + r) : 1;
+  return pmt * ((Math.pow(1 + r, n) - 1) / r) * factor;
 }
 
 /**
@@ -22,12 +23,13 @@ export function fvLump(pv, rAnnual, years) {
 /**
  * Payment required to reach a Future Value
  */
-export function pmtForFV(fv, rAnnual, years, freq = 12) {
+export function pmtForFV(fv, rAnnual, years, freq = 12, isAnnuityDue = false) {
   const r = rAnnual / 100 / freq;
   const n = years * freq;
   if (n <= 0) return 0;
   if (r === 0) return fv / n;
-  return fv * r / (Math.pow(1 + r, n) - 1);
+  const factor = isAnnuityDue ? (1 + r) : 1;
+  return (fv * r) / ((Math.pow(1 + r, n) - 1) * factor);
 }
 
 /**

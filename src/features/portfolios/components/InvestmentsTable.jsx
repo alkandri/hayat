@@ -19,6 +19,7 @@ const COLUMNS = [
   { key: "currentPriceAsset", labelKey: "colPrice", align: "right", sortable: true },
   { key: "trend", labelKey: "colTrend", align: "center", sortable: false },
   { key: "marketValueBase", labelKey: "colValue", align: "right", sortable: true },
+  { key: "dayChangeBase", labelKey: "dailyChange", align: "right", sortable: true },
   { key: "unrealizedBase", labelKey: "colPnl", align: "right", sortable: true },
 ];
 
@@ -151,10 +152,19 @@ export default function InvestmentsTable({ rows, baseCurrency, lang = "en", onDe
         );
       case "unrealizedBase":
         return (
-          <span dir="ltr" className={`inline-block ${pnlClass(r.unrealizedBase)}`}>
+          <span dir="ltr" className={inline-block }>
             {formatCurrency(r.unrealizedBase, baseCurrency)}
             <span className="ml-1 text-xs">({formatPercent(r.unrealizedPct)})</span>
           </span>
+        );
+      case "dayChangeBase":
+        return r.priceAvailable ? (
+          <span dir="ltr" className={inline-block }>
+            {formatCurrency(r.dayChangeBase, baseCurrency)}
+            <span className="ml-1 text-xs">({formatPercent(r.dayChangePct)})</span>
+          </span>
+        ) : (
+          <span className="text-slate-300">-</span>
         );
       default:
         return r[col.key];
@@ -179,7 +189,7 @@ export default function InvestmentsTable({ rows, baseCurrency, lang = "en", onDe
         </select>
       </div>
 
-      <div className="overflow-x-auto rounded-b-[2rem]">
+      <div className="w-full min-w-0 overflow-x-auto rounded-b-[2rem]">
         <table className="w-full min-w-[1200px] whitespace-nowrap text-[13px] tabular-nums tracking-tight [font-feature-settings:'tnum']">
           <thead>
             <tr className="border-b border-slate-100 text-[11px] font-bold uppercase tracking-wider text-slate-400">

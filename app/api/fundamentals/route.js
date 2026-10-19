@@ -1,11 +1,12 @@
 import { parseSymbolsParam } from '../_lib/tickers.js';
 import { NextResponse } from 'next/server';
 
+export const dynamic = 'force-dynamic';
 const SUMMARY_URL = (s) =>
   `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(s)}?interval=1mo&range=1y&events=div`;
 
 export async function GET(req) {
-  const { searchParams } = new URL(req.url);
+  const searchParams = req.nextUrl?.searchParams || new URL(req.url, 'http://localhost').searchParams;
   const symbolsQuery = searchParams.get('symbols') || '';
   const { symbols } = parseSymbolsParam(symbolsQuery);
   

@@ -106,10 +106,7 @@ export const SensitivityTable: React.FC = () => {
   const lang = useStockStore((s: any) => s.lang);
   const assumptions = useStockStore((s: any) => s.assumptions);
   const selectedStock = useStockStore((s: any) => s.selectedStock);
-  const { weightedPrice } = useValuation();
-  const currency = useStockStore(
-    (s: any) => s.selectedStock?.currency || s.siteCurrency,
-  );
+  const currency = selectedStock?.currency || "USD";
   const currentPrice = selectedStock?.price ?? null;
   const baseEPS = selectedStock?.eps ?? 1.0;
 

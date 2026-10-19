@@ -1,9 +1,18 @@
 import { parseSymbolsParam, KW_INDEX_BASKET } from '../_lib/tickers.js';
 import { NextResponse } from 'next/server';
-import { checkRateLimit } from '../../../src/shared/lib/ratelimit.js';
+import { checkRateLimit } from '@/shared/lib/ratelimit';
 
+export const dynamic = 'force-dynamic';
 const CHART_URL = (s) =>
   `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(s)}?interval=1d&range=5d`;
+
+const SUBUNIT = {
+  KWF: { factor: 1000, major: 'KWD' },
+  GBp: { factor: 100, major: 'GBP' },
+  GBX: { factor: 100, major: 'GBP' },
+  ZAc: { factor: 100, major: 'ZAR' },
+  ILA: { factor: 100, major: 'ILS' },
+};
 
 async function fetchQuote(symbol) {
   try {
@@ -12,21 +21,62 @@ async function fetchQuote(symbol) {
     });
     if (!r.ok) return { symbol, price: null, currency: null, previousClose: null, changePercent: null, marketState: null, error: `upstream ${r.status}` };
     const j = await r.json();
-    const meta = j?.chart?.result?.[0]?.meta;
-    if (!meta?.regularMarketPrice) {
+    const meta = j && j.chart && j.chart.result && j.chart.result[0] ? j.chart.result[0].meta : null;
+    if (!meta || !meta.regularMarketPrice) {
       return { symbol, price: null, currency: null, previousClose: null, changePercent: null, marketState: null, error: 'no data' };
     }
-    const prev = meta.chartPreviousClose ?? meta.previousClose ?? null;
+    let price = meta.regularMarketPrice;
+    let prev = meta.chartPreviousClose ?? meta.previousClose ?? null;
+    let currency = meta.currency ?? null;
+
+    const sub = currency && SUBUNIT[currency];
+    if (sub) {
+      if (price != null) price = price / sub.factor;
+      if (prev != null) prev = prev / sub.factor;
+      currency = sub.major;
+    } else if (symbol && typeof symbol === 'string') {
+      const symUpper = symbol.toUpperCase();
+      if (symUpper.endsWith('.KW')) {
+        if (price != null && price > 5) price = price / 1000;
+        if (prev != null && prev > 5) prev = prev / 1000;
+        currency = 'KWD';
+      } else if (symUpper.endsWith('.L')) {
+        if (price != null && price > 100) price = price / 100;
+        if (prev != null && prev > 100) prev = prev / 100;
+        currency = 'GBP';
+      }
+    }
+
+    if (price && prev) {
+      const symUpper = symbol && typeof symbol === 'string' ? symbol.toUpperCase() : '';
+      if (symUpper.endsWith('.KW') || (currency === 'KWD')) {
+        if (prev / price > 5) prev = prev / 1000;
+        else if (price / prev > 5) price = price / 1000;
+      } else if (symUpper.endsWith('.L') || (currency === 'GBP')) {
+        if (prev / price > 5) prev = prev / 100;
+        else if (price / prev > 5) price = price / 100;
+      } else {
+        if (prev / price > 200) prev = prev / 1000;
+        else if (price / prev > 200) price = price / 1000;
+        else if (prev / price > 20) prev = prev / 100;
+        else if (price / prev > 20) price = price / 100;
+      }
+    }
+
+    const officialPct = meta.regularMarketChangePercent != null ? Number(meta.regularMarketChangePercent) : null;
+    const computedPct = prev && price ? ((price - prev) / prev) * 100 : null;
+    const changePercent = officialPct != null && !isNaN(officialPct) ? officialPct : computedPct;
+
     return {
       symbol,
-      price: meta.regularMarketPrice,
-      currency: meta.currency ?? null,
+      price,
+      currency,
       previousClose: prev,
-      changePercent: prev ? ((meta.regularMarketPrice - prev) / prev) * 100 : null,
+      changePercent,
       marketState: meta.marketState ?? null,
     };
   } catch (e) {
-    return { symbol, price: null, currency: null, previousClose: null, changePercent: null, marketState: null, error: e?.message ?? 'fetch failed' };
+    return { symbol, price: null, currency: null, previousClose: null, changePercent: null, marketState: null, error: e && e.message ? e.message : 'fetch failed' };
   }
 }
 
@@ -38,30 +88,52 @@ function buildSyntheticKwIndex(quotes) {
     : null;
   return {
     symbol: '^KWSE', price: null, currency: 'KWD', previousClose: null,
-    changePercent: avgChange, marketState: basket[0]?.marketState ?? null,
+    changePercent: avgChange, marketState: basket[0] && basket[0].marketState ? basket[0].marketState : null,
     synthetic: true,
   };
 }
 
 export async function GET(req) {
-  const ip = req.ip || req.headers.get('x-forwarded-for') || '127.0.0.1';
-  const rateLimit = await checkRateLimit(ip);
-  if (!rateLimit.success) {
-    return NextResponse.json({ error: 'Rate limit exceeded' }, { status: 429 });
-  }
+  try {
+    let rateLimit = { success: true };
+    try {
+      rateLimit = await checkRateLimit(req.ip || (req.headers && typeof req.headers.get === 'function' ? req.headers.get('x-forwarded-for') : null) || '127.0.0.1');
+    } catch (importErr) {
+      console.warn("Ratelimit check failed", importErr);
+    }
 
-  const { searchParams } = new URL(req.url);
-  const symbolsQuery = searchParams.get('symbols') || '';
-  const { symbols, expandIndex } = parseSymbolsParam(symbolsQuery);
-  if (symbols.length === 0) {
-    return NextResponse.json({ error: 'symbols query param required' }, { status: 400 });
+    if (!rateLimit.success) {
+      return NextResponse.json({ error: 'Rate limit exceeded' }, { status: 429 });
+    }
+
+    let symbolsQuery = '';
+    if (req.nextUrl && req.nextUrl.searchParams) {
+      symbolsQuery = req.nextUrl.searchParams.get('symbols') || '';
+    } else if (req.url) {
+      const urlObj = new URL(req.url, 'http://localhost');
+      symbolsQuery = urlObj.searchParams.get('symbols') || '';
+    }
+
+    const { symbols, expandIndex } = parseSymbolsParam(symbolsQuery);
+    if (symbols.length === 0) {
+      return NextResponse.json({ error: 'symbols query param required' }, { status: 400 });
+    }
+    const results = await Promise.all(symbols.map(fetchQuote));
+    if (expandIndex) {
+      results.push(buildSyntheticKwIndex(results));
+    }
+    
+    return NextResponse.json({ quotes: results, ts: Date.now() }, {
+      status: 200,
+      headers: { 'Cache-Control': 's-maxage=60, stale-while-revalidate=300' }
+    });
+  } catch (e) {
+    console.error("Quote API Error:", e);
+    return NextResponse.json({ 
+      error: e && e.message ? e.message : String(e), 
+      quotes: [], 
+      ts: Date.now(), 
+      degraded: true 
+    }, { status: 200 });
   }
-  const results = await Promise.all(symbols.map(fetchQuote));
-  if (expandIndex) {
-    results.push(buildSyntheticKwIndex(results));
-  }
-  
-  const response = NextResponse.json({ quotes: results, ts: Date.now() });
-  response.headers.set('Cache-Control', 's-maxage=60, stale-while-revalidate=300');
-  return response;
 }

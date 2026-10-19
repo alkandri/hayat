@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Search, BookOpen, ChevronRight, X, Sparkles, Calculator, RefreshCw, ShieldAlert, CheckCircle2, ChevronDown, ChevronUp, Copy, Check, Bookmark } from 'lucide-react';
+import { HelpCircle, ChevronDown, ChevronRight, CheckCircle2, AlertCircle, RefreshCw, X, Search, FileText, PieChart, Calculator, TrendingUp, Building, ArrowRight, Video, FileText as FileTextIcon, MonitorPlay, Zap, ExternalLink, BookOpen, Sparkles, ShieldAlert, Copy, Check, Bookmark } from 'lucide-react';
+import FinancialNumberInput from '@/shared/ui/FinancialNumberInput';
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -166,11 +167,11 @@ const MiniCalculator = ({ formulaType, isEn, activeTotals, onReset }) => {
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
           <div>
             <label style={labelStyle}>{isEn ? 'Monthly Savings' : 'الادخار الشهري'}</label>
-            <input type="number" value={savings === 0 ? '' : savings} onChange={e => setSavings(Math.max(0, Number(e.target.value)))} style={inputStyle} placeholder="0" />
+            <FinancialNumberInput min={0} max={999999999} value={savings === 0 ? '' : savings} onChange={e => setSavings(Math.min(999999999, Math.max(0, Number(e.target.value))))} style={inputStyle} placeholder="0" />
           </div>
           <div>
             <label style={labelStyle}>{isEn ? 'Net Income' : 'صافي الدخل'}</label>
-            <input type="number" value={netIncome === 0 ? '' : netIncome} onChange={e => setNetIncome(Math.max(0, Number(e.target.value)))} style={inputStyle} placeholder="0" />
+            <FinancialNumberInput min={0} max={999999999} value={netIncome === 0 ? '' : netIncome} onChange={e => setNetIncome(Math.min(999999999, Math.max(0, Number(e.target.value))))} style={inputStyle} placeholder="0" />
           </div>
         </div>
         <div style={{ ...resultContainerStyle, background: `${color}15`, color: color, border: `1px solid ${color}33` }}>
@@ -200,11 +201,11 @@ const MiniCalculator = ({ formulaType, isEn, activeTotals, onReset }) => {
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
           <div>
             <label style={labelStyle}>{isEn ? 'Gross Salary' : 'الراتب الإجمالي'}</label>
-            <input type="number" value={gross === 0 ? '' : gross} onChange={e => setGross(Math.max(0, Number(e.target.value)))} style={inputStyle} placeholder="0" />
+            <FinancialNumberInput max={999999999} min={0} value={gross === 0 ? '' : gross} onChange={e => setGross(Number(e.target.value) || 0)} style={inputStyle} placeholder="0" />
           </div>
           <div>
             <label style={labelStyle}>{isEn ? 'PIFSS Deduction' : 'استقطاع التأمينات'}</label>
-            <input type="number" value={pifss === 0 ? '' : pifss} onChange={e => setPifss(Math.max(0, Number(e.target.value)))} style={inputStyle} placeholder="0" />
+            <FinancialNumberInput max={999999999} min={0} value={pifss === 0 ? '' : pifss} onChange={e => setPifss(Number(e.target.value) || 0)} style={inputStyle} placeholder="0" />
           </div>
         </div>
         <div style={{ ...resultContainerStyle, background: 'rgba(34,197,94,0.15)', color: '#22c55e', border: '1px solid rgba(34,197,94,0.3)' }}>
@@ -258,11 +259,11 @@ const MiniCalculator = ({ formulaType, isEn, activeTotals, onReset }) => {
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
           <div>
             <label style={labelStyle}>{isEn ? 'Monthly Debt Payments' : 'أقساط الديون الشهرية'}</label>
-            <input type="number" value={debt === 0 ? '' : debt} onChange={e => setDebt(Math.max(0, Number(e.target.value)))} style={inputStyle} placeholder="0" />
+            <FinancialNumberInput max={999999999} min={0} value={debt === 0 ? '' : debt} onChange={e => setDebt(Number(e.target.value) || 0)} style={inputStyle} placeholder="0" />
           </div>
           <div>
             <label style={labelStyle}>{isEn ? 'Gross Income' : 'إجمالي الدخل الشهري'}</label>
-            <input type="number" value={dtiIncome === 0 ? '' : dtiIncome} onChange={e => setDtiIncome(Math.max(0, Number(e.target.value)))} style={inputStyle} placeholder="0" />
+            <FinancialNumberInput max={999999999} min={0} value={dtiIncome === 0 ? '' : dtiIncome} onChange={e => setDtiIncome(Number(e.target.value) || 0)} style={inputStyle} placeholder="0" />
           </div>
         </div>
         <div style={{ ...resultContainerStyle, background: `${color}15`, color: color, border: `1px solid ${color}33` }}>
@@ -300,11 +301,11 @@ const MiniCalculator = ({ formulaType, isEn, activeTotals, onReset }) => {
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
           <div>
             <label style={labelStyle}>{isEn ? 'Housing Expenses' : 'إجمالي تكاليف السكن'}</label>
-            <input type="number" value={housing === 0 ? '' : housing} onChange={e => setHousing(Math.max(0, Number(e.target.value)))} style={inputStyle} placeholder="0" />
+            <FinancialNumberInput max={999999999} min={0} value={housing === 0 ? '' : housing} onChange={e => setHousing(Number(e.target.value) || 0)} style={inputStyle} placeholder="0" />
           </div>
           <div>
             <label style={labelStyle}>{isEn ? 'Gross Income' : 'إجمالي الدخل'}</label>
-            <input type="number" value={housingIncome === 0 ? '' : housingIncome} onChange={e => setHousingIncome(Math.max(0, Number(e.target.value)))} style={inputStyle} placeholder="0" />
+            <FinancialNumberInput max={999999999} min={0} value={housingIncome === 0 ? '' : housingIncome} onChange={e => setHousingIncome(Number(e.target.value) || 0)} style={inputStyle} placeholder="0" />
           </div>
         </div>
         <div style={{ ...resultContainerStyle, background: `${color}15`, color: color, border: `1px solid ${color}33` }}>

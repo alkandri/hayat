@@ -50,8 +50,8 @@ export default function RecommendationsWidget({ metrics }) {
       badgeColor: 'rgba(99, 179, 237, 0.1)',
       title: isEn ? "Optimize High Debt Burden" : "معالجة عبء الديون المرتفع",
       msg: isEn
-        ? `Your debt-to-income ratio is high (${formatPct(debtRatio, 1)}). Using a structured payoff method like Debt Snowball can help you regain control and save on interest.`
-        : `تستقطع الديون نسبة عالية من دخلك (${formatPct(debtRatio, 1)}). استخدام استراتيجية منهجية مثل كرة الثلج سيساعدك على استعادة السيطرة وتوفير الفوائد.`,
+        ? `Your debt-to-income ratio is high (${formatPct(debtRatio, 1)}). Using a structured payoff method like Debt Destroyer can help you regain control and save on interest.`
+        : `تستقطع الديون نسبة عالية من دخلك (${formatPct(debtRatio, 1)}). استخدام استراتيجية منهجية مثل مدمر الديون سيساعدك على استعادة السيطرة وتوفير الفوائد.`,
       btnText: isEn ? "Launch Debt Destroyer" : "تشغيل مدمر الديون",
       path: '/debt-destroyer'
     });

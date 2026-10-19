@@ -1,3 +1,4 @@
+import FinancialNumberInput from '@/shared/ui/FinancialNumberInput';
 // IncomeGoalProgress.jsx: progress toward a user-defined annual income target. Bilingual.
 import React from "react";
 import { formatCurrency } from '../../utils/format';
@@ -15,8 +16,7 @@ export default function IncomeGoalProgress({ annual, target, currency, onTargetC
         <h3 className="text-sm font-semibold text-slate-700">{t("incomeGoal")}</h3>
         <div className="flex items-center gap-1 text-sm">
           <span className="text-slate-400">{t("target")}</span>
-          <input
-            type="number" min="0" step="any" value={target}
+          <FinancialNumberInput step="any" value={target}
             onChange={(e) => onTargetChange(Number(e.target.value) || 0)}
             className="w-24 rounded border border-slate-200 px-2 py-0.5 text-right tabular-nums focus:border-violet-400 focus:outline-none"
           />

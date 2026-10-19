@@ -5,7 +5,6 @@ import { useTheme } from '@/shared/lib/context/ThemeContext';
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
 import { SliderWithTooltip } from './SliderWithTooltip';
 import { getNavItems } from '@/shared/lib/utils/navigationConfig';
-import { SecuritySettings } from '../SecuritySettings';
 
 export const SystemTab = ({ isEn, onClearData, onClearSession, onLoadDemo }) => {
   const { register, watch, setValue, control } = useFormContext();
@@ -188,37 +187,8 @@ export const SystemTab = ({ isEn, onClearData, onClearSession, onLoadDemo }) => 
            </label>
          </div>
 
-         {/* Security Settings: Auto-Lock and PIN */}
-         <div style={{ marginTop: '1.5rem', paddingTop: '1.5rem', borderTop: '1px solid var(--border)' }}>
-            <SecuritySettings />
-         </div>
-          
-          {/* Gemini API Key Configuration */}
-          <div style={{ marginTop: '1.5rem', paddingTop: '1.5rem', borderTop: '1px solid var(--border)' }}>
-             <label style={{ display: 'block', fontSize: '0.9rem', color: 'var(--text-primary)', marginBottom: '0.5rem', fontWeight: 'bold' }}>
-               {isEn ? 'AI Copilot Settings' : 'إعدادات المساعد الذكي'}
-             </label>
-             <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '1rem' }}>
-               {isEn ? 'Provide your Google Gemini API Key to enable the AI Copilot. Otherwise, it will run in demo mode.' : 'أدخل مفتاح Google Gemini API لتفعيل المساعد الذكي، أو سيتم استخدام الوضع التجريبي.'}
-             </p>
-             <input
-               type="password"
-               {...register('geminiKey')}
-               placeholder={isEn ? 'Enter Gemini API Key (AIzaSy...)' : 'أدخل مفتاح Gemini API (AIzaSy...)'}
-               style={{
-                 width: '100%',
-                 background: 'var(--bg-input)',
-                 border: '1px solid var(--border)',
-                 borderRadius: '8px',
-                 padding: '0.75rem',
-                 color: 'var(--text-primary)',
-                 fontSize: '0.9rem',
-                 outline: 'none',
-                 textAlign: 'left',
-                 fontFamily: 'monospace'
-               }}
-             />
-          </div>
+
+
        </div>
 
       <div className="glass-panel" style={{ padding: '1.5rem' }}>

@@ -28,7 +28,7 @@ const AnimatedCounter = ({ value, formatCurrencyFn, currency, isDanger, style = 
   }, [value]);
 
   return (
-    <div className={className} style={{ fontFamily: 'var(--font-display)', fontSize: '3rem', fontWeight: 800, color: className ? undefined : (isDanger ? 'var(--danger)' : 'var(--accent-save)'), lineHeight: 1, ...style }}>
+    <div className={className} style={{ fontFamily: 'var(--font-display)', fontSize: '3rem', fontWeight: 800, color: isDanger ? 'var(--danger)' : (className ? undefined : 'var(--accent-save)'), lineHeight: 1, ...style }}>
       {formatCurrencyFn(displayValue, currency)}
     </div>
   );

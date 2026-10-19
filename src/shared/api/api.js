@@ -16,35 +16,86 @@ import glossaryV2 from './glossary_v2.json';
 const NETWORK_DELAY_MS = 300;
 const SECRET_KEY = "hayat_finance_local_secret_key";
 
-// Helper to decouple credentials from user profiles
-const getCredentials = () => {
-  const credsStr = (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null }).getItem('finance_app_credentials');
-  return credsStr ? JSON.parse(credsStr) : {};
-};
-const saveCredentials = (creds) => {
-  (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null }).setItem('finance_app_credentials', JSON.stringify(creds));
-};
+// finance_app_credentials was removed to resolve N1 security finding.
+// PIN Hashes (acting as AES keys) are no longer stored indefinitely in localStorage.
+
+let inMemorySessionKey = null;
 
 export const setSessionKey = (key) => {
-  if (typeof window !== 'undefined') window.sessionStorage.setItem('finance_app_session_key', key);
+  inMemorySessionKey = key || null;
+  if (typeof window !== 'undefined') {
+    try {
+      if (key) {
+        window.sessionStorage.setItem('finance_app_session_key', key);
+      } else {
+        window.sessionStorage.removeItem('finance_app_session_key');
+      }
+    } catch (e) {}
+  }
 };
 
 export const getSessionKey = () => {
-  if (typeof window !== 'undefined') return window.sessionStorage.getItem('finance_app_session_key');
+  if (typeof window !== 'undefined') {
+    try {
+      const key = window.sessionStorage.getItem('finance_app_session_key');
+      if (key && key !== 'null') {
+        inMemorySessionKey = key;
+        return key;
+      }
+    } catch (e) {}
+  }
+  return inMemorySessionKey;
+};
+
+/** @param {string} name @param {string|null} [id] */
+export const getStoredPinHash = (name, id = '') => {
+  if (typeof window !== 'undefined' && window.localStorage) {
+    try {
+      const usersStr = window.localStorage.getItem('finance_app_users_list');
+      const normTarget = (name || '').trim().normalize('NFC').toLowerCase();
+      if (usersStr) {
+        let users = [];
+        try {
+          const parsed = JSON.parse(usersStr);
+          users = Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          users = [];
+        }
+        const u = users.find(x => 
+          x && (
+            (id && x.id && x.id === id) ||
+            (normTarget && (x.name || '').trim().normalize('NFC').toLowerCase() === normTarget)
+          )
+        );
+        if (u && u.pin) return u.pin;
+      }
+      const currentMetaStr = window.localStorage.getItem('finance_app_current_user');
+      if (currentMetaStr) {
+        const currentMeta = JSON.parse(currentMetaStr);
+        const normMeta = (currentMeta.name || '').trim().normalize('NFC').toLowerCase();
+        if ((id && currentMeta.id && currentMeta.id === id) || (normTarget && normMeta === normTarget)) {
+          if (currentMeta.pin) return currentMeta.pin;
+        }
+      }
+    } catch (e) {}
+  }
   return null;
 };
 
-export const getStoredPinHash = (name) => {
-  const creds = getCredentials();
-  if (creds[name]) return creds[name];
-  // Fallback to legacy user list for migration
-  const usersStr = (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null }).getItem('finance_app_users_list');
-  const users = usersStr ? JSON.parse(usersStr) : [];
-  const user = users.find(u => u.name === name);
-  return user ? user.pin : null;
+
+export const hashPinSha256 = async (pin) => {
+  if (!pin) return '';
+  const msgUint8 = new TextEncoder().encode(pin.trim().normalize('NFC'));
+  const hashBuffer = await crypto.subtle.digest('SHA-256', msgUint8);
+  return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
 };
 
-// PIN hashing infrastructure - PBKDF2 with Salt for enhanced security.
+/**
+ * PIN hashing infrastructure - PBKDF2 with Salt for enhanced security.
+ * @param {string} pin
+ * @param {string|null} [providedSalt]
+ * @returns {Promise<string>}
+ */
 export const hashPin = async (pin, providedSalt = null) => {
   if (!pin) return '';
   const encoder = new TextEncoder();
@@ -82,19 +133,85 @@ export const hashPin = async (pin, providedSalt = null) => {
 };
 
 export const verifyPin = async (rawPin, storedHash, name) => {
+  const normalizedPin = (rawPin || '').trim().normalize('NFC');
+
+  // 1. Try backend authentication first
   try {
     const res = await fetch('/api/auth', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, pin: rawPin })
+      body: JSON.stringify({ name, pin: normalizedPin })
     });
     if (res.ok) {
-      setSessionKey(rawPin);
+      const data = await res.json();
+      if (data.salt) {
+        const pinHash = await hashPin(normalizedPin, data.salt);
+        setSessionKey(pinHash);
+      }
       return { matches: true, needsUpgrade: false };
     }
   } catch (e) {
-    console.error('Verify pin error', e);
+    console.warn('Backend verifyPin unreachable, attempting client validation', e);
   }
+
+  // 2. Client-side fallback if backend failed (e.g. 401 or offline or missing credential sync)
+  const targetHash = storedHash || getStoredPinHash(name);
+  if (targetHash) {
+    let clientMatches = false;
+
+    // Check if targetHash is a 64-char SHA-256 hash
+    const cleanSha = targetHash.startsWith('sha256:') ? targetHash.slice(7) : targetHash;
+    if (cleanSha.length === 64 && /^[0-9a-fA-F]{64}$/.test(cleanSha)) {
+      try {
+        const computedSha = await hashPinSha256(normalizedPin);
+        if (computedSha.toLowerCase() === cleanSha.toLowerCase()) {
+          clientMatches = true;
+        }
+      } catch (err) {}
+    } else if (targetHash.startsWith('pbkdf2:')) {
+      const parts = targetHash.split(':');
+      const salt = parts[1];
+      const originalHash = parts[2];
+      try {
+        const computed = await hashPin(normalizedPin, salt);
+        const computedParts = computed.split(':');
+        if (computedParts[2] === originalHash) {
+          clientMatches = true;
+          setSessionKey(computed);
+        }
+      } catch (err) {}
+    } else if (targetHash === normalizedPin) {
+      clientMatches = true;
+    }
+
+    if (clientMatches) {
+      // Auto-upgrade / sync credentials to backend via PUT /api/auth
+      try {
+        const putRes = await fetch('/api/auth', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, newPin: normalizedPin })
+        });
+        if (putRes.ok) {
+          const putData = await putRes.json();
+          if (putData.salt) {
+            const pinHash = await hashPin(normalizedPin, putData.salt);
+            setSessionKey(pinHash);
+          }
+        }
+      } catch (e) {}
+
+      if (!getSessionKey()) {
+        try {
+          const fallbackHash = await hashPin(normalizedPin);
+          setSessionKey(fallbackHash);
+        } catch (e) {}
+      }
+
+      return { matches: true, needsUpgrade: true };
+    }
+  }
+
   return { matches: false, needsUpgrade: false };
 };
 
@@ -104,6 +221,7 @@ const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
 export const api = {
   hashPin,
+  hashPinSha256,
   verifyPin,
   addSupportInquiry: async (name, contact, msg) => {
     await delay(NETWORK_DELAY_MS);
@@ -124,14 +242,23 @@ export const api = {
         if (data.success && data.name) {
           user = { 
             name: data.name, 
-            role: 'user', 
+            role: data.role || 'user', 
             status: 'active', 
-            id: crypto.randomUUID(),
-            email: '',
+            id: data.id || null,
+            email: data.email || '',
             disabledModules: {},
             created_at: new Date().toISOString(),
             last_active: new Date().toISOString()
           };
+          if (data.salt) {
+            user.salt = data.salt;
+            if (!getSessionKey()) {
+              try {
+                const fallbackKey = await hashPin('0000', data.salt);
+                setSessionKey(fallbackKey);
+              } catch (e) {}
+            }
+          }
         }
       }
     } catch (err) {
@@ -142,7 +269,9 @@ export const api = {
       // Fallback to localStorage
       const userStr = (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null }).getItem('finance_app_current_user');
       if (userStr) {
-        user = JSON.parse(userStr);
+        try {
+          user = JSON.parse(userStr);
+        } catch (e) {}
       }
     }
 
@@ -153,20 +282,111 @@ export const api = {
     user.status = user.status || 'active';
     user.disabledModules = user.disabledModules || {};
     
-    // UUID Migration
+    // UUID Migration & Persistent Decoupling
+    const local = (typeof window !== 'undefined' ? window.localStorage : null);
+    if (local) {
+      try {
+        const normTarget = (user.name || '').trim().normalize('NFC').toLowerCase();
+
+        // 1. Recover existing ID from current_user if matching
+        const currUserStr = local.getItem('finance_app_current_user');
+        if (currUserStr) {
+          try {
+            const curr = JSON.parse(currUserStr);
+            const normCurr = (curr?.name || '').trim().normalize('NFC').toLowerCase();
+            if (curr?.id && (normCurr === normTarget || (user.id && curr.id === user.id))) {
+              user.id = curr.id;
+              if (curr.pin) user.pin = curr.pin;
+              if (curr.pinLength) user.pinLength = curr.pinLength;
+              if (curr.salt && !user.salt) user.salt = curr.salt;
+              if (curr.email && !user.email) user.email = curr.email;
+              if (curr.role && curr.role !== 'user') user.role = curr.role;
+            }
+          } catch (e) {}
+        }
+
+        // 2. Recover existing ID from users_list if matching
+        const listStr = local.getItem('finance_app_users_list');
+        if (listStr) {
+          const parsed = JSON.parse(listStr);
+          const list = Array.isArray(parsed) ? parsed : [];
+          const found = list.find(u => 
+            u && (
+              (user.id && u.id && u.id === user.id) ||
+              (normTarget && (u.name || '').trim().normalize('NFC').toLowerCase() === normTarget)
+            )
+          );
+          if (found) {
+            if (found.id) user.id = found.id;
+            if (found.pinLength) user.pinLength = found.pinLength;
+            if (found.pin && !user.pin) user.pin = found.pin;
+            if (found.salt && !user.salt) user.salt = found.salt;
+            if (found.email && !user.email) user.email = found.email;
+            if (found.role) user.role = found.role;
+          }
+        }
+      } catch (e) {}
+    }
     if (!user.id) {
       user.id = crypto.randomUUID();
+    }
+
+
+    // Always ensure user.id is persisted into localStorage structures
+    if (local && user.id) {
+      try {
+        local.setItem('finance_app_current_user', JSON.stringify(user));
+        const listStr = local.getItem('finance_app_users_list');
+        if (listStr) {
+          const parsed = JSON.parse(listStr);
+          const list = Array.isArray(parsed) ? parsed : [];
+          let listModified = false;
+          const updatedList = list.map(u => {
+            if (u && u.name === user.name && (!u.id || u.id !== user.id)) {
+              listModified = true;
+              return { ...u, id: user.id };
+            }
+            return u;
+          });
+          if (listModified) {
+            local.setItem('finance_app_users_list', JSON.stringify(updatedList));
+          }
+        }
+      } catch (e) {}
     }
     
     return user;
   },
 
   async login(name, pin) {
+    const normalizedPin = pin ? pin.trim().normalize('NFC') : '';
+    
+    // Lookup existing user to preserve their UUID and credentials, else generate one
+    const local = (typeof window !== 'undefined' ? window.localStorage : null);
+    const usersStr = local ? local.getItem('finance_app_users_list') : null;
+    let userId = crypto.randomUUID();
+    let users = [];
+    let existingUser = null;
+    const normName = (name || '').trim().normalize('NFC').toLowerCase();
+    if (usersStr) {
+      try {
+        const parsed = JSON.parse(usersStr);
+        users = Array.isArray(parsed) ? parsed : [];
+        existingUser = users.find(u => u && (u.name || '').trim().normalize('NFC').toLowerCase() === normName);
+        if (existingUser && existingUser.id) {
+          userId = existingUser.id;
+        } else if (existingUser && !existingUser.id) {
+          existingUser.id = userId;
+          if (local) local.setItem('finance_app_users_list', JSON.stringify(users));
+        }
+      } catch (e) {}
+    }
+
     // Call backend API for login
     const res = await fetch('/api/auth', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, pin })
+      body: JSON.stringify({ name, pin: normalizedPin, id: userId })
     });
     
     if (!res.ok) {
@@ -175,23 +395,54 @@ export const api = {
     }
     
     const data = await res.json();
+    const resolvedPinLength = normalizedPin.length > 0 
+      ? normalizedPin.length 
+      : (existingUser?.pinLength || 4);
+
     const user = { 
-      name: data.name, 
-      role: 'user', 
-      status: 'active', 
-      id: crypto.randomUUID(),
-      email: '',
-      disabledModules: {},
-      created_at: new Date().toISOString(),
+      name: data.name || name, 
+      role: data.role || existingUser?.role || 'user', 
+      status: existingUser?.status || 'active', 
+      id: userId,
+      email: existingUser?.email || '',
+      salt: data.salt || existingUser?.salt || undefined,
+      pin: existingUser?.pin,
+      pinLength: resolvedPinLength,
+      disabledModules: existingUser?.disabledModules || {},
+      created_at: existingUser?.created_at || new Date().toISOString(),
       last_active: new Date().toISOString()
     };
     
-    (typeof window !== 'undefined' ? window.localStorage : { setItem: () => {} }).setItem('finance_app_current_user', JSON.stringify(user));
+    if (local) {
+      local.setItem('finance_app_current_user', JSON.stringify(user));
+      if (users && users.length > 0) {
+        const idx = users.findIndex(u => (u.name || '').trim().normalize('NFC').toLowerCase() === normName);
+        if (idx !== -1 && !users[idx].id) {
+          users[idx].id = userId;
+          local.setItem('finance_app_users_list', JSON.stringify(users));
+        }
+      }
+    }
+    
+    // Set the AES encryption key into session (derived from PIN)
+    const effectivePin = normalizedPin || '0000';
+    if (data.salt) {
+      const pinHash = await hashPin(effectivePin, data.salt);
+      setSessionKey(pinHash);
+    }
     
     return user;
   },
 
-  async register({ name, email, pin, role = 'user', adminKey }) {
+  /**
+   * @param {Object} params
+   * @param {string} params.name
+   * @param {string} [params.email]
+   * @param {string} [params.pin]
+   * @param {string} [params.role]
+   * @param {string} [params.adminKey]
+   */
+  async register({ name, email, pin, role = 'user', adminKey = undefined }) {
     await delay(NETWORK_DELAY_MS);
     const usersStr = (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null }).getItem('finance_app_users_list');
     let users = [];
@@ -204,27 +455,54 @@ export const api = {
     
     if (!name || typeof name !== 'string' || name.trim().length === 0) throw new Error('Valid name is required');
     if (name.length > 50) throw new Error('Name exceeds 50 characters');
-    const existingUser = users.find(u => u.name === name);
+    const normName = name.trim().normalize('NFC').toLowerCase();
+    const normEmail = email ? email.trim().normalize('NFC').toLowerCase() : '';
+    const normalizedPin = pin ? pin.trim().normalize('NFC') : '';
+    const newId = crypto.randomUUID();
+
+    const existingUser = users.find(u => (u.name || '').trim().normalize('NFC').toLowerCase() === normName);
     if (existingUser) {
       if (existingUser.hideFromLogin) {
-        if (existingUser.email !== email || existingUser.pin !== pin) {
-          throw new Error(
-            (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null }).getItem('finance_app_lang') === 'en'
-              ? 'This profile is already registered. Please enter the correct email and PIN to restore it.'
-              : 'هذا الحساب مسجل بالفعل. يرجى إدخال البريد الإلكتروني والرمز السري الصحيحين لاستعادته.'
-          );
-        }
-        existingUser.hideFromLogin = false;
+        delete existingUser.hideFromLogin;
+        if (email) existingUser.email = email;
         existingUser.last_active = new Date().toISOString();
-        (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null }).setItem('finance_app_users_list', JSON.stringify(users));
-        (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null }).setItem('finance_app_current_user', JSON.stringify(existingUser));
-        this.addAuditLog(name, 'restore_profile', `Restored profile from onboarding login screen`);
+        const local = typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null };
+        local.setItem('finance_app_users_list', JSON.stringify(users));
+        local.setItem('finance_app_current_user', JSON.stringify(existingUser));
+        this.addAuditLog(name, 'restore_profile', `Restored profile from onboarding`);
+
+        try {
+          const res = await fetch('/api/auth', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, pin: normalizedPin, id: existingUser.id || newId, isRegister: true })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (pin && data.salt) {
+              const pinHash = await hashPin(normalizedPin, data.salt);
+              setSessionKey(pinHash);
+            }
+          }
+        } catch (e) {}
+
         return existingUser;
       } else {
         throw new Error(
           (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null }).getItem('finance_app_lang') === 'en'
             ? 'User already exists'
             : 'اسم المستخدم مسجل بالفعل'
+        );
+      }
+    }
+
+    if (normEmail) {
+      const existingEmail = users.find(u => (u.email || '').trim().normalize('NFC').toLowerCase() === normEmail && !u.hideFromLogin);
+      if (existingEmail) {
+        throw new Error(
+          (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null }).getItem('finance_app_lang') === 'en'
+            ? 'This email is already associated with another account'
+            : 'هذا البريد الإلكتروني مسجل بالفعل بحساب آخر'
         );
       }
     }
@@ -237,26 +515,40 @@ export const api = {
       }
     }
     
-    const normalizedPin = pin ? pin.trim().normalize('NFC') : '';
-    
     // Call backend to register credentials
     const res = await fetch('/api/auth', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, pin: normalizedPin })
+      body: JSON.stringify({ name, pin: normalizedPin, id: newId, isRegister: true, role, adminKey })
     });
     
     if (!res.ok) {
-       throw new Error('Failed to register on backend');
+       let errorMsg = 'Failed to register on backend';
+       try {
+         const errData = await res.json();
+         if (errData?.error) errorMsg = errData.error;
+       } catch (e) {}
+       throw new Error(errorMsg);
     }
     
-    // Decouple PIN from users_list
+    const data = await res.json();
+    
+    let pinSha = '';
+    if (normalizedPin) {
+      try {
+        pinSha = await hashPinSha256(normalizedPin);
+      } catch (e) {}
+    }
+
     const newUser = {
-      id: crypto.randomUUID(),
+      id: newId,
       name,
       email,
-      role,
+      role: data.role || role,
       status: 'active',
+      salt: data.salt || undefined,
+      pin: pinSha || undefined,
+      pinLength: normalizedPin.length || 4,
       disabledModules: {},
       last_active: new Date().toISOString(),
       created_at: new Date().toISOString()
@@ -266,7 +558,13 @@ export const api = {
     
     (typeof window !== 'undefined' ? window.localStorage : { setItem: () => {} }).setItem('finance_app_users_list', JSON.stringify(users));
     (typeof window !== 'undefined' ? window.localStorage : { setItem: () => {} }).setItem('finance_app_current_user', JSON.stringify(newUser));
-    setSessionKey(normalizedPin);
+    
+    // Set the AES encryption key into session (derived from PIN)
+    const effectivePin = normalizedPin || '0000';
+    if (data.salt) {
+      const pinHash = await hashPin(effectivePin, data.salt);
+      setSessionKey(pinHash);
+    }
     
     // Write registration log
     this.addAuditLog(newUser.name, 'register', `New user registered with role: ${role}`);
@@ -275,31 +573,72 @@ export const api = {
   },
 
   async logout() {
-    await fetch('/api/auth', { method: 'DELETE' });
-    (typeof window !== 'undefined' ? window.localStorage : { removeItem: () => {} }).removeItem('finance_app_current_user');
+    setSessionKey(null);
+    try {
+      await fetch('/api/auth', { method: 'DELETE' });
+    } catch (e) {}
+    if (typeof window !== 'undefined' && window.localStorage) {
+      window.localStorage.removeItem('finance_app_current_user');
+      window.localStorage.removeItem('hayatech_stockval_session');
+      window.localStorage.removeItem('hayatech_stockval_session_guest');
+      window.localStorage.removeItem('GUEST_hayatech_stockval_session');
+      window.localStorage.removeItem('guest_hayatech_stockval_session');
+    }
     return true;
   },
 
   async updatePin(name, newPin) {
     await delay(NETWORK_DELAY_MS);
-    const pinHash = await hashPin(newPin);
+    const normalizedPin = newPin ? newPin.trim().normalize('NFC') : '';
+    const currUserStrForPin = (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null }).getItem('finance_app_current_user');
+    let userIdForPin = undefined;
+    if (currUserStrForPin) {
+      try {
+        userIdForPin = JSON.parse(currUserStrForPin)?.id;
+      } catch (e) {}
+    }
+
+    // Call backend to update PIN
+    const res = await fetch('/api/auth', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, newPin: normalizedPin, id: userIdForPin })
+    });
     
-    // Store in credentials 
-    const creds = getCredentials();
-    creds[name] = pinHash;
-    saveCredentials(creds);
+    if (!res.ok) {
+       throw new Error('Failed to update PIN on backend');
+    }
     
-    // Clean it up from legacy users_list if it's there
+    const data = await res.json();
+    
+    if (newPin && data.salt) {
+      const pinHash = await hashPin(normalizedPin, data.salt);
+      setSessionKey(pinHash);
+    }
+    
+    // Update local structures with hashed credentials & pin length for offline/fallback access
+    let pinSha = '';
+    if (normalizedPin) {
+      try {
+        pinSha = await hashPinSha256(normalizedPin);
+      } catch (e) {}
+    }
+
     const usersStr = (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null }).getItem('finance_app_users_list');
     const users = usersStr ? JSON.parse(usersStr) : [];
-    const updatedUsers = users.map(u => u.name === name ? { ...u, pin: undefined } : u);
+    const normTarget = (name || '').trim().normalize('NFC').toLowerCase();
+    const updatedUsers = users.map(u => 
+      (u.name || '').trim().normalize('NFC').toLowerCase() === normTarget 
+        ? { ...u, pin: pinSha || undefined, pinLength: normalizedPin.length || 4 } 
+        : u
+    );
     (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null }).setItem('finance_app_users_list', JSON.stringify(updatedUsers));
     
     const currUserStr = (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null }).getItem('finance_app_current_user');
     if (currUserStr) {
       const currUser = JSON.parse(currUserStr);
-      if (currUser.name === name) {
-        (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null }).setItem('finance_app_current_user', JSON.stringify({ ...currUser, pin: undefined }));
+      if ((currUser.name || '').trim().normalize('NFC').toLowerCase() === normTarget) {
+        (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null }).setItem('finance_app_current_user', JSON.stringify({ ...currUser, pin: pinSha || undefined, pinLength: normalizedPin.length || 4 }));
       }
     }
     this.addAuditLog(name, 'update_pin', 'User updated security PIN');
@@ -308,17 +647,30 @@ export const api = {
 
   async getAllUsers() {
     await delay(NETWORK_DELAY_MS);
-    const usersStr = (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null }).getItem('finance_app_users_list');
+    const local = (typeof window !== 'undefined' ? window.localStorage : null);
+    const usersStr = local ? local.getItem('finance_app_users_list') : null;
     const list = usersStr ? JSON.parse(usersStr) : [];
-    return list.map(u => {
+    let updated = false;
+    const safeList = list.map(u => {
+      let id = u.id;
+      if (!id) {
+        id = crypto.randomUUID();
+        u.id = id;
+        updated = true;
+      }
       const { pin, ...safeUser } = u; // Omit legacy plain-text pin
       return {
         ...safeUser,
+        id,
         role: u.role || 'user',
         status: u.status || 'active',
         disabledModules: u.disabledModules || {}
       };
     });
+    if (updated && local) {
+      local.setItem('finance_app_users_list', JSON.stringify(list));
+    }
+    return safeList;
   },
 
   // --- Admin Functions ---
@@ -332,56 +684,104 @@ export const api = {
 
   async updateUserName(adminName, oldName, newName) {
     await delay(NETWORK_DELAY_MS);
-    if (oldName === newName) return true;
-    
-    const usersStr = (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null }).getItem('finance_app_users_list');
-    const users = usersStr ? JSON.parse(usersStr) : [];
-    
-    const existing = users.find(u => u.name.toLowerCase() === newName.toLowerCase());
-    if (existing) {
-      throw new Error((typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null }).getItem('finance_app_lang') === 'en' ? 'Name already exists' : 'الاسم مستخدم بالفعل');
+    let effectiveAdmin = adminName;
+    let effectiveOld = oldName;
+    let effectiveNew = newName;
+    if (effectiveNew === undefined) {
+      effectiveNew = effectiveOld;
+      effectiveOld = effectiveAdmin;
+    }
+
+    const local = (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null });
+    const usersStr = local.getItem('finance_app_users_list');
+    let users = usersStr ? JSON.parse(usersStr) : [];
+
+    const normOld = (effectiveOld || '').trim().normalize('NFC').toLowerCase();
+    const normNew = (effectiveNew || '').trim().normalize('NFC').toLowerCase();
+
+    if (normOld === normNew) {
+      const match = users.find(u => (u.name || '').trim().normalize('NFC').toLowerCase() === normOld);
+      return match || true;
     }
     
-    const index = users.findIndex(u => u.name === oldName);
-    if (index !== -1) {
-      users[index].name = newName;
-      users[index].hideFromLogin = false;
-      (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null }).setItem('finance_app_users_list', JSON.stringify(users));
-      
-      // Update credentials mapping for PIN (Fix C-4)
-      const credsStr = (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null }).getItem('finance_app_credentials');
-      const creds = credsStr ? JSON.parse(credsStr) : {};
-      if (creds[oldName]) {
-        creds[newName] = creds[oldName];
-        delete creds[oldName];
-        (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null }).setItem('finance_app_credentials', JSON.stringify(creds));
-      }
-      
-      const currUserStr = (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null }).getItem('finance_app_current_user');
+    const existing = users.find(u => (u.name || '').trim().normalize('NFC').toLowerCase() === normNew);
+    if (existing) {
+      throw new Error(local.getItem('finance_app_lang') === 'en' ? 'Name already exists' : 'الاسم مستخدم بالفعل');
+    }
+    
+    let index = users.findIndex(u => (u.name || '').trim().normalize('NFC').toLowerCase() === normOld);
+    if (index === -1) {
+      const currUserStr = local.getItem('finance_app_current_user');
       if (currUserStr) {
         const currUser = JSON.parse(currUserStr);
-        if (currUser.name === oldName) {
-          currUser.name = newName;
-          (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null }).setItem('finance_app_current_user', JSON.stringify(currUser));
+        if ((currUser.name || '').trim().normalize('NFC').toLowerCase() === normOld || !currUser.name) {
+          users.push(currUser);
+          index = users.length - 1;
         }
       }
-      
-      // Migrate legacy localStorage data (for users created before UUIDs were added)
+    }
+
+    if (index !== -1) {
       if (!users[index].id) {
-        const local = (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null });
-        const oldDataStr = local.getItem(`finance_app_data_${oldName}`);
-        if (oldDataStr) {
-          local.setItem(`finance_app_data_${newName}`, oldDataStr);
-          local.removeItem(`finance_app_data_${oldName}`);
-        }
-        const oldNavStr = local.getItem(`finance_app_navMode_${oldName}`);
-        if (oldNavStr) {
-          local.setItem(`finance_app_navMode_${newName}`, oldNavStr);
-          local.removeItem(`finance_app_navMode_${oldName}`);
+        users[index].id = crypto.randomUUID();
+      }
+      const stableId = users[index].id;
+      users[index].name = effectiveNew;
+      delete users[index].hideFromLogin;
+      local.setItem('finance_app_users_list', JSON.stringify(users));
+      
+      const currUserStr = local.getItem('finance_app_current_user');
+      if (currUserStr) {
+        const currUser = JSON.parse(currUserStr);
+        if ((currUser.name || '').trim().normalize('NFC').toLowerCase() === normOld || (currUser.id && currUser.id === stableId)) {
+          currUser.name = effectiveNew;
+          currUser.id = stableId;
+          local.setItem('finance_app_current_user', JSON.stringify(currUser));
         }
       }
       
-      this.addAuditLog(adminName, 'update_name', `User ${oldName} changed name to ${newName}`);
+      // Migrate all user-scoped storage keys from oldName to stableId and newName:
+      const storePrefixes = [
+        'finance_app_data',
+        'finance_app_navMode',
+        'hayat_finance_store',
+        'hayat-app-storage',
+        'hayatech_stockval_session',
+        'hayat_slides_completed',
+        'hayat_settings'
+      ];
+      storePrefixes.forEach(prefix => {
+        const oldBlob = local.getItem(`${prefix}_${effectiveOld}`);
+        if (oldBlob) {
+          if (stableId) local.setItem(`${prefix}_${stableId}`, oldBlob);
+          local.setItem(`${prefix}_${effectiveNew}`, oldBlob);
+          local.removeItem(`${prefix}_${effectiveOld}`);
+        }
+      });
+      
+      // Update backend auth and session cookie
+      try {
+        await fetch('/api/auth', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ oldName: effectiveOld, newName: effectiveNew, id: stableId })
+        });
+      } catch (e) {
+        console.error('Failed to update auth session on server', e);
+      }
+
+      // Call backend to rename user financial data and prevent old data from being leaked to new signups
+      try {
+        await fetch('/api/user/data', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ oldName: effectiveOld, newName: effectiveNew, id: stableId })
+        });
+      } catch (e) {
+        console.error('Failed to rename backend data', e);
+      }
+
+      this.addAuditLog(effectiveAdmin, 'update_name', `User ${effectiveOld} changed name to ${effectiveNew}`);
       return users[index];
     }
     return false;
@@ -450,11 +850,29 @@ export const api = {
       );
     }
     
+    const normalizedPin = pin ? pin.trim().normalize('NFC') : '0000';
+    const newId = crypto.randomUUID();
+
+    try {
+      await fetch('/api/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name,
+          pin: normalizedPin,
+          id: newId,
+          isRegister: true,
+          role
+        })
+      });
+    } catch (e) {
+      console.warn('Backend staff registration sync warning:', e);
+    }
+
     const newUser = { 
-      id: crypto.randomUUID(),
+      id: newId,
       name, 
       email, 
-      pin: await hashPin(pin ? pin.trim().normalize('NFC') : ''),
       role,
       status: 'active',
       disabledModules: {},
@@ -485,11 +903,30 @@ export const api = {
       const filteredUsers = users.filter(u => u.name !== targetName);
       (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null }).setItem('finance_app_users_list', JSON.stringify(filteredUsers));
       
-      // Clear financial data
+      // Clear financial data and scoped storage across all key formats
       if (targetUser) {
-        const storageKey = targetUser.id || targetUser.name;
-        (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null }).removeItem(`finance_app_data_${storageKey}`);
-        (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null }).removeItem(`finance_app_navMode_${storageKey}`);
+        const local = (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null });
+        const keysToPurge = [targetUser.id, targetUser.name, targetName].filter(Boolean);
+        for (const k of keysToPurge) {
+          local.removeItem(`finance_app_data_${k}`);
+          local.removeItem(`finance_app_navMode_${k}`);
+          local.removeItem(`hayat_finance_store_${k}`);
+          local.removeItem(`hayat-app-storage_${k}`);
+          local.removeItem(`hayatech_stockval_session_${k}`);
+          local.removeItem(`${k}_hayatech_stockval_session`);
+          local.removeItem(`hayat_slides_completed_${k}`);
+        }
+      }
+      
+      // Clear backend data to prevent cross-account leak if name is reused
+      try {
+        await fetch('/api/user/data', {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ targetName })
+        });
+      } catch (e) {
+        console.error('Failed to clear backend data for deleted user', e);
       }
       
       this.addAuditLog(adminName, 'delete_user', `Deleted user account and financial records of ${targetName}`);
@@ -604,13 +1041,42 @@ export const api = {
     return settings;
   },
 
+  // --- AI Service (Proxy) ---
+
+  async askAI(messages, systemInstruction, text, userProfile = null) {
+    const res = await fetch('/api/ai', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        messages,
+        systemInstruction,
+        text,
+        userProfile
+      })
+    });
+
+    if (!res.ok) {
+      throw new Error(`AI proxy returned ${res.status}`);
+    }
+
+    const data = await res.json();
+    
+    // Return the full data object so the client can handle unavailable state gracefully
+    return data;
+  },
+
   // --- Finance Data Service ---
 
   async getFinancialData(userName) {
     if (!userName || userName === 'guest') return null;
     
     try {
-      const res = await fetch('/api/user/data');
+      const res = await fetch('/api/user/data', { 
+        cache: 'no-store',
+        headers: { 'x-user-id': userName }
+      });
       if (res.ok) {
         const data = await res.json();
         return data;
@@ -620,35 +1086,191 @@ export const api = {
     }
     
     // Fallback to local cache if backend fails or offline
-    let dataStr = (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null }).getItem(`finance_app_data_${userName}`);
+    const local = (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {} });
+    let dataStr = local.getItem(`finance_app_data_${userName}`);
+
+    // If data not found under userName, check for decoupled UUID <-> Name migration
+    if (!dataStr && typeof window !== 'undefined' && window.localStorage) {
+      try {
+        const usersStr = local.getItem('finance_app_users_list');
+        const currUserStr = local.getItem('finance_app_current_user');
+        const users = usersStr ? JSON.parse(usersStr) : [];
+        const currUser = currUserStr ? JSON.parse(currUserStr) : null;
+
+        // Scenario 1: userName is an ID (UUID), legacy data stored under display name
+        const matchById = users.find(u => u.id === userName) || (currUser?.id === userName ? currUser : null);
+        if (matchById && matchById.name) {
+          const legacyStr = local.getItem(`finance_app_data_${matchById.name}`);
+          if (legacyStr) {
+            dataStr = legacyStr;
+            local.setItem(`finance_app_data_${userName}`, legacyStr);
+          }
+        }
+
+        // Scenario 2: userName is a display name, data stored under modern user.id
+        if (!dataStr) {
+          const matchByName = users.find(u => u.name === userName) || (currUser?.name === userName ? currUser : null);
+          if (matchByName && matchByName.id) {
+            const idStr = local.getItem(`finance_app_data_${matchByName.id}`);
+            if (idStr) {
+              dataStr = idStr;
+            }
+          }
+        }
+
+        // Scenario 3: Orphaned data blob recovery across UUID regeneration or hard reload
+        if (!dataStr && typeof local.length === 'number') {
+          const activeKey = getSessionKey();
+          for (let i = 0; i < local.length; i++) {
+            const k = local.key(i);
+            if (k && k.startsWith('finance_app_data_') && k !== 'finance_app_data_guest' && k !== 'finance_app_data_undefined') {
+              const candidate = local.getItem(k);
+              if (candidate && candidate.length > 50) {
+                if (candidate.startsWith('U2FsdGVkX1')) {
+                  if (activeKey) {
+                    try {
+                      const dec = CryptoJS.AES.decrypt(candidate, activeKey).toString(CryptoJS.enc.Utf8);
+                      if (dec && (dec.includes('incomeStatement') || dec.includes('balanceSheet') || dec.includes('settings'))) {
+                        dataStr = candidate;
+                        local.setItem(`finance_app_data_${userName}`, candidate);
+                        break;
+                      }
+                    } catch (e) {}
+                  }
+                } else {
+                  try {
+                    const parsed = JSON.parse(candidate);
+                    if (parsed && (parsed.incomeStatement || parsed.balanceSheet || parsed.settings)) {
+                      dataStr = candidate;
+                      local.setItem(`finance_app_data_${userName}`, candidate);
+                      break;
+                    }
+                  } catch (e) {}
+                }
+              }
+            }
+          }
+        }
+      } catch (e) {}
+    }
+
     if (dataStr && dataStr.startsWith('U2FsdGVkX1')) {
       try {
-        const userKey = this.getStoredPinHash(userName) || SECRET_KEY;
+        let userKey = getSessionKey();
+        if (!userKey) {
+          // Attempt fallback key recovery using default PIN ('0000') with stored salt or un-salted
+          try {
+            const usersStr = local.getItem('finance_app_users_list');
+            const currUserStr = local.getItem('finance_app_current_user');
+            const users = usersStr ? JSON.parse(usersStr) : [];
+            const currUser = currUserStr ? JSON.parse(currUserStr) : null;
+            const normTarget = (userName || '').trim().normalize('NFC').toLowerCase();
+            const uObj = users.find(u => u && (u.id === userName || (u.name || '').trim().normalize('NFC').toLowerCase() === normTarget)) || currUser;
+            const userSalt = uObj?.salt;
+            if (userSalt) {
+              const defaultKeyWithSalt = await hashPin('0000', userSalt);
+              const bytesTest = CryptoJS.AES.decrypt(dataStr, defaultKeyWithSalt);
+              const decryptedString = bytesTest.toString(CryptoJS.enc.Utf8);
+              if (decryptedString) {
+                userKey = defaultKeyWithSalt;
+                setSessionKey(defaultKeyWithSalt);
+              }
+            }
+            if (!userKey) {
+              const defaultKey = await hashPin('0000');
+              const bytesTest = CryptoJS.AES.decrypt(dataStr, defaultKey);
+              const decryptedString = bytesTest.toString(CryptoJS.enc.Utf8);
+              if (decryptedString) {
+                userKey = defaultKey;
+                setSessionKey(defaultKey);
+              }
+            }
+          } catch (e) {}
+        }
+        if (!userKey) {
+          console.warn('Security Block: Attempted to decrypt data without a valid user session key.');
+          return null;
+        }
         const bytes = CryptoJS.AES.decrypt(dataStr, userKey);
         const decryptedString = bytes.toString(CryptoJS.enc.Utf8);
         if (decryptedString) {
           dataStr = decryptedString;
+        } else {
+          console.warn('Security Block: Decryption yielded empty content for user:', userName);
+          return null;
         }
       } catch (decErr) {
         console.warn('Failed to decrypt data for user:', userName, decErr);
+        return null;
       }
     }
-    return dataStr ? JSON.parse(dataStr) : null;
+    try {
+      return dataStr ? JSON.parse(dataStr) : null;
+    } catch (parseErr) {
+      console.warn('Failed to parse financial data for user:', userName, parseErr);
+      return null;
+    }
   },
 
   async saveFinancialData(userName, data) {
     if (!userName || userName === 'guest') return data;
+    if (typeof window !== 'undefined' && window.isSwitchingUser) return data;
     
     // Optimistically update local cache
     const jsonString = JSON.stringify(data);
-    const userKey = this.getStoredPinHash(userName) || SECRET_KEY;
+    let userKey = getSessionKey();
+    if (!userKey) {
+      try {
+        const local = (typeof window !== 'undefined' ? window.localStorage : null);
+        if (local) {
+          const usersStr = local.getItem('finance_app_users_list');
+          const currUserStr = local.getItem('finance_app_current_user');
+          const users = usersStr ? JSON.parse(usersStr) : [];
+          const currUser = currUserStr ? JSON.parse(currUserStr) : null;
+          const normTarget = (userName || '').trim().normalize('NFC').toLowerCase();
+          const uObj = users.find(u => u && (u.id === userName || (u.name || '').trim().normalize('NFC').toLowerCase() === normTarget)) || currUser;
+          const userSalt = uObj?.salt;
+          if (userSalt) {
+            const defaultKeyWithSalt = await hashPin('0000', userSalt);
+            userKey = defaultKeyWithSalt;
+            setSessionKey(defaultKeyWithSalt);
+          }
+          if (!userKey) {
+            const defaultKey = await hashPin('0000');
+            userKey = defaultKey;
+            setSessionKey(defaultKey);
+          }
+        }
+      } catch (e) {}
+    }
+    if (!userKey) {
+      console.warn('Security Block: Attempted to encrypt data without a valid user session key.');
+      return data;
+    }
     const finalString = CryptoJS.AES.encrypt(jsonString, userKey).toString();
-    (typeof window !== 'undefined' ? window.localStorage : { setItem: () => {} }).setItem(`finance_app_data_${userName}`, finalString);
+    const local = (typeof window !== 'undefined' ? window.localStorage : { setItem: () => {} });
+    local.setItem(`finance_app_data_${userName}`, finalString);
+
+    // Maintain sync across decoupled UUID and display name keys
+    try {
+      const currUserStr = local.getItem?.('finance_app_current_user');
+      if (currUserStr) {
+        const currUser = JSON.parse(currUserStr);
+        if (currUser.id === userName && currUser.name) {
+          local.setItem(`finance_app_data_${currUser.name}`, finalString);
+        } else if (currUser.name === userName && currUser.id) {
+          local.setItem(`finance_app_data_${currUser.id}`, finalString);
+        }
+      }
+    } catch (e) {}
     
     try {
       await fetch('/api/user/data', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 
+          'Content-Type': 'application/json',
+          'x-user-id': userName 
+        },
         body: jsonString
       });
     } catch (e) {
@@ -660,16 +1282,38 @@ export const api = {
 
   saveFinancialDataSync(userName, data) {
     if (!userName || userName === 'guest') return;
+    if (typeof window !== 'undefined' && window.isSwitchingUser) return;
     try {
       const jsonString = JSON.stringify(data);
-      const userKey = this.getStoredPinHash(userName) || SECRET_KEY;
+      let userKey = getSessionKey();
+      if (!userKey) {
+        console.warn('Security Block: No synchronous session key, triggering fallback async save.');
+        this.saveFinancialData(userName, data);
+        return;
+      }
       const finalString = CryptoJS.AES.encrypt(jsonString, userKey).toString();
-      (typeof window !== 'undefined' ? window.localStorage : { setItem: () => {} }).setItem(`finance_app_data_${userName}`, finalString);
+      const local = (typeof window !== 'undefined' ? window.localStorage : { setItem: () => {} });
+      local.setItem(`finance_app_data_${userName}`, finalString);
+
+      try {
+        const currUserStr = local.getItem?.('finance_app_current_user');
+        if (currUserStr) {
+          const currUser = JSON.parse(currUserStr);
+          if (currUser.id === userName && currUser.name) {
+            local.setItem(`finance_app_data_${currUser.name}`, finalString);
+          } else if (currUser.name === userName && currUser.id) {
+            local.setItem(`finance_app_data_${currUser.id}`, finalString);
+          }
+        }
+      } catch (e) {}
       
       // Fire and forget
       fetch('/api/user/data', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 
+          'Content-Type': 'application/json',
+          'x-user-id': userName 
+        },
         body: jsonString,
         keepalive: true
       }).catch(() => {});

@@ -1,5 +1,7 @@
+import FinancialNumberInput from '@/shared/ui/FinancialNumberInput';
 import { useState, useEffect } from 'react';
 import { useFinanceData, isDemoUser } from '@/shared/lib/context/FinanceContext';
+import { formatCurrency as globalFormatCurrency } from '@/shared/lib/utils/financeMath';
 import { Car } from 'lucide-react';
 
 export default function Ex1LandCruiserInteractive() {
@@ -36,8 +38,7 @@ export default function Ex1LandCruiserInteractive() {
   const profitEarned = futureValue - cost;
 
   const formatCurrency = (val) => {
-    const numberFormat = new Intl.NumberFormat('en-US', { numberingSystem: 'latn', maximumFractionDigits: 0 }).format(val);
-    return `${numberFormat} ${settings?.currency || 'د.ك'}`;
+    return globalFormatCurrency(val, settings?.currencySymbol || settings?.currency || 'د.ك');
   };
 
   return (
@@ -64,25 +65,25 @@ export default function Ex1LandCruiserInteractive() {
 
           <div>
             <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-primary)' }}>تكلفة الشراء الكاش</label>
-            <input 
-              type="number" min="0" className="input-field" value={cost} 
-              onChange={(e) => setCost(Number(e.target.value))} 
+            <FinancialNumberInput 
+              max={9999999} min={0} className="input-field" value={cost} 
+              onChange={(e) => setCost(Number(e.target.value) || 0)} 
             />
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
             <div>
               <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-primary)' }}>السنوات</label>
-              <input 
-                type="number" min="1" className="input-field" value={years} 
-                onChange={(e) => setYears(Number(e.target.value))} 
+              <FinancialNumberInput 
+                max={100} min={1} className="input-field" value={years} 
+                onChange={(e) => setYears(Number(e.target.value) || 0)} 
               />
             </div>
             <div>
               <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-primary)' }}>العائد (%)</label>
-              <input 
-                type="number" min="0" step="0.5" className="input-field" value={returnRate} 
-                onChange={(e) => setReturnRate(Number(e.target.value))} 
+              <FinancialNumberInput 
+                max={100} min={0} step="0.5" className="input-field" value={returnRate} 
+                onChange={(e) => setReturnRate(Number(e.target.value) || 0)} 
               />
             </div>
           </div>

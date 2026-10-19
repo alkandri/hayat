@@ -1,117 +1,238 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
+import { Check } from "lucide-react";
+import { useLanguage } from "@/shared/lib/context/LanguageContext";
 
-interface FinancialNumberInputProps extends Omit<
+export interface FinancialNumberInputProps extends Omit<
   React.InputHTMLAttributes<HTMLInputElement>,
-  "onChange" | "value"
+  "value" | "onChange" | "onBlur"
 > {
-  value: number | string;
-  onChange: (e: any) => void;
-  min?: number;
-  max?: number;
-  allowNegative?: boolean;
+  value?: number | string | null;
+  onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onBlur?: (e: React.FocusEvent<HTMLInputElement>) => void;
+  currency?: string;
+  formatAs?: "currency" | "number";
+  min?: number | string;
+  max?: number | string;
 }
 
-export default function FinancialNumberInput({
-  value,
-  onChange,
-  min = 0,
-  max = 9999999999,
-  allowNegative = false,
-  onBlur,
-  ...props
-}: FinancialNumberInputProps) {
-  const [internalValue, setInternalValue] = useState<string>(
-    value?.toString() || "",
-  );
+export default function FinancialNumberInput(props: FinancialNumberInputProps) {
+  const {
+    style,
+    value,
+    onChange,
+    onBlur,
+    className,
+    currency = "KWD",
+    formatAs = "currency",
+    ...rest
+  } = props;
+  const { lang = "ar" } = useLanguage() || {};
+  const [isFocused, setIsFocused] = useState(false);
+  const [showSaved, setShowSaved] = useState(false);
   const [validationMsg, setValidationMsg] = useState<string | null>(null);
-  const validationTimerRef = React.useRef<NodeJS.Timeout | null>(null);
+
+  const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const validationTimerRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Local state for the raw input while focused
+  const [localValue, setLocalValue] = useState<string>("");
 
   useEffect(() => {
     return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
       if (validationTimerRef.current) clearTimeout(validationTimerRef.current);
     };
   }, []);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setInternalValue(value?.toString() || "");
-  }, [value]);
-
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    // Prevent typing 'e', 'E', '+'
-    if (e.key === "e" || e.key === "E" || e.key === "+") {
-      e.preventDefault();
+    if (!isFocused) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setLocalValue(value === null || value === undefined ? "" : String(value));
     }
+  }, [value, isFocused]);
+
+  const showValidation = (msgEn: string, msgAr: string) => {
+    const isEn = lang === "en";
+    setValidationMsg(isEn ? msgEn : msgAr);
+    if (validationTimerRef.current) clearTimeout(validationTimerRef.current);
+    validationTimerRef.current = setTimeout(() => {
+      setValidationMsg(null);
+    }, 2000);
+  };
+
+  const normalizeDigits = (val: string) => {
+    if (!val) return "";
+    return val
+      .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 1632))
+      .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 1776));
+  };
+
+  const parseNumber = (val: string) => {
+    // Convert Arabic and typographical minus signs to standard hyphen
+    let standardVal = normalizeDigits(val);
+    standardVal = standardVal.replace(
+      /[\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/g,
+      "",
+    ); // strip invisible bidirectional markers
+    standardVal = standardVal.replace(/[\u2010-\u2015\u2212\uFF0D]/g, "-"); // convert all dash-like characters to '-'
+    // Strip everything else except digits, dot, and minus
+    const cleanStr = standardVal.replace(/[^0-9.-]/g, "");
+    return Number(cleanStr);
+  };
+
+  const handleFocus = (e: React.FocusEvent<HTMLInputElement>) => {
+    setIsFocused(true);
+    setLocalValue(value === null || value === undefined ? "" : String(value));
+    if (props.onFocus) props.onFocus(e);
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const val = e.target.value;
+    let rawVal = normalizeDigits(e.target.value);
 
-    if (val.includes("-") && !allowNegative) {
-      setValidationMsg("السالب غير مسموح");
-      if (validationTimerRef.current) clearTimeout(validationTimerRef.current);
-      validationTimerRef.current = setTimeout(() => {
-        setValidationMsg(null);
-      }, 2000);
+    // Normalize Arabic/typographical minus signs early for the raw value as well
+    rawVal = rawVal.replace(
+      /[\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/g,
+      "",
+    );
+    rawVal = rawVal.replace(/[\u2010-\u2015\u2212\uFF0D]/g, "-");
 
-      setInternalValue("");
+    if (/[^0-9.,\-eE]/.test(rawVal)) {
+      rawVal = rawVal.replace(/[^0-9.,\-eE]/g, "");
+    }
 
+    const minVal = rest.min !== undefined ? Number(rest.min) : 0;
+    const maxVal = rest.max !== undefined ? Number(rest.max) : 999999999;
+
+    // If the input doesn't allow negatives, instantly reject and zero it out instead of converting to positive
+    if (minVal >= 0 && rawVal.includes("-")) {
+      rawVal = "0";
+      showValidation("Negative not allowed", "السالب غير مسموح");
+    }
+
+    if (rawVal.replace(/[^0-9]/g, "").length > 15) {
+      return;
+    }
+
+    // Check if empty or just typing a minus sign (valid if min < 0)
+    if (rawVal === "" || rawVal === "-") {
+      setLocalValue(rawVal);
+      if (onChange) {
+        const syntheticEvent = {
+          ...e,
+          target: {
+            ...e.target,
+            value: rawVal === "-" ? "" : rawVal,
+            name: e.target.name,
+          },
+        } as React.ChangeEvent<HTMLInputElement>;
+        onChange(syntheticEvent);
+      }
+      return;
+    }
+
+    const numValue = parseNumber(rawVal);
+    let finalStr = rawVal;
+    let clampedValue = numValue;
+
+    if (!isNaN(numValue)) {
+      if (numValue > maxVal) {
+        finalStr = String(maxVal);
+        clampedValue = maxVal;
+        showValidation(`Maximum is ${maxVal}`, `الحد الأقصى ${maxVal}`);
+      } else if (numValue < minVal && rawVal !== "-") {
+        // Cap immediately!
+        finalStr = String(minVal);
+        clampedValue = minVal;
+        showValidation(`Minimum is ${minVal}`, `الحد الأدنى ${minVal}`);
+      }
+    }
+
+    setLocalValue(finalStr);
+
+    if (onChange) {
       const syntheticEvent = {
         ...e,
         target: {
           ...e.target,
-          value: "",
-          name: e.target?.name,
-          id: e.target?.id,
+          value: isNaN(clampedValue) ? "" : String(clampedValue),
+          name: e.target.name,
         },
-      };
-      onChange(syntheticEvent as React.ChangeEvent<HTMLInputElement>);
-      return;
-    }
-
-    // Allow empty string or valid numbers (including partial decimals like '123.')
-    if (val === "" || /^-?\d*\.?\d*$/.test(val)) {
-      setInternalValue(val);
-      onChange(e);
+      } as React.ChangeEvent<HTMLInputElement>;
+      onChange(syntheticEvent);
     }
   };
 
   const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
-    let finalVal = internalValue;
-    if (
-      internalValue === "" ||
-      internalValue === "-" ||
-      internalValue === "."
-    ) {
-      finalVal = min.toString();
-    } else {
-      let num = Number(internalValue);
-      if (isNaN(num)) {
-        finalVal = min.toString();
-      } else {
-        if (num < min) num = min;
-        if (num > max) num = max;
-        finalVal = num.toString();
+    setIsFocused(false);
+
+    setShowSaved(true);
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => {
+      setShowSaved(false);
+    }, 1500);
+
+    const minVal = rest.min !== undefined ? Number(rest.min) : 0;
+    const maxVal = rest.max !== undefined ? Number(rest.max) : 999999999;
+
+    let numValue = parseNumber(localValue);
+
+    if (!isNaN(numValue) && localValue !== "") {
+      if (minVal >= 0 && (numValue < 0 || localValue.includes("-"))) {
+        numValue = 0;
+      }
+      let clamped = Math.max(minVal, Math.min(maxVal, numValue));
+
+      setLocalValue(String(clamped));
+
+      if (onChange) {
+        const syntheticEvent = {
+          ...e,
+          target: { ...e.target, value: String(clamped), name: e.target.name },
+        } as React.ChangeEvent<HTMLInputElement>;
+        onChange(syntheticEvent);
       }
     }
 
-    setInternalValue(finalVal);
+    if (onBlur) onBlur(e);
+  };
 
-    // Create a synthetic-like event to pass the clamped value back to the parent
-    const syntheticEvent = {
-      ...e,
-      target: {
-        ...e.target,
-        value: finalVal,
-        name: e.target?.name,
-        id: e.target?.id,
-      },
-    };
-    onChange(syntheticEvent as React.ChangeEvent<HTMLInputElement>);
-
-    if (onBlur) {
-      onBlur(e);
+  const getDisplayValue = () => {
+    if (isFocused) {
+      return localValue;
     }
+    if (value === "" || value === null || value === undefined) {
+      return "";
+    }
+
+    const numValue = Number(value);
+    if (isNaN(numValue)) return value;
+
+    try {
+      if (formatAs === "number") {
+        return new Intl.NumberFormat(lang === "en" ? "en-US" : "ar-KW", {
+          style: "decimal",
+          minimumFractionDigits: 0,
+          maximumFractionDigits: 3,
+        }).format(numValue);
+      }
+
+      return new Intl.NumberFormat(lang === "en" ? "en-US" : "ar-KW", {
+        style: "currency",
+        currency: currency,
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 3,
+      }).format(numValue);
+    } catch (err) {
+      return value;
+    }
+  };
+
+  const mergedStyle = {
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+    whiteSpace: "nowrap",
+    transition: "all 0.2s var(--ease-standard)",
+    ...style,
   };
 
   return (
@@ -120,34 +241,77 @@ export default function FinancialNumberInput({
         position: "relative",
         display: "flex",
         alignItems: "center",
-        width: "100%",
+        width: style?.width || "100%",
       }}
     >
       <input
         type="text"
         inputMode="decimal"
-        value={internalValue}
-        onKeyDown={handleKeyDown}
+        min={rest.min !== undefined ? rest.min : "0"}
+        max={rest.max !== undefined ? rest.max : "999999999"}
+        style={{ ...mergedStyle, width: "100%" }}
+        className={className}
+        value={
+          getDisplayValue() as string | number | readonly string[] | undefined
+        }
         onChange={handleChange}
+        onFocus={handleFocus}
         onBlur={handleBlur}
-        {...props}
-        style={{ width: "100%", ...props.style }}
+        {...rest}
       />
       {validationMsg && (
         <span
           style={{
             position: "absolute",
-            right: "8px",
-            color: "var(--danger)",
+            bottom: "calc(100% + 4px)",
+            right: lang === "en" ? "auto" : "0",
+            left: lang === "en" ? "0" : "auto",
+            background: "var(--bg-card, #1e293b)",
+            color: "var(--danger, #ef4444)",
+            border: "1px solid rgba(239, 68, 68, 0.4)",
+            borderRadius: "6px",
+            padding: "2px 8px",
+            fontSize: "0.75rem",
+            fontWeight: "600",
+            whiteSpace: "nowrap",
+            boxShadow: "0 4px 12px rgba(0,0,0,0.2)",
+            zIndex: 100,
             display: "flex",
             alignItems: "center",
             gap: "4px",
-            fontSize: "0.75rem",
-            animation: "fadeInOut 1.5s forwards",
+            animation: "fadeInOut 2s forwards",
             pointerEvents: "none",
           }}
         >
           {validationMsg}
+        </span>
+      )}
+      {!validationMsg && showSaved && (
+        <span
+          style={{
+            position: "absolute",
+            bottom: "calc(100% + 4px)",
+            right: lang === "en" ? "auto" : "0",
+            left: lang === "en" ? "0" : "auto",
+            background: "var(--bg-card, #1e293b)",
+            color: "var(--primary-a11y, #10b981)",
+            border: "1px solid rgba(16, 185, 129, 0.3)",
+            borderRadius: "6px",
+            padding: "2px 8px",
+            fontSize: "0.72rem",
+            fontWeight: "600",
+            whiteSpace: "nowrap",
+            boxShadow: "0 4px 12px rgba(0,0,0,0.2)",
+            zIndex: 100,
+            display: "flex",
+            alignItems: "center",
+            gap: "4px",
+            animation: "fadeInOut 1.5s forwards",
+            pointerEvents: "none",
+          }}
+        >
+          {lang === "en" ? "Saved" : "تم الحفظ"}{" "}
+          <Check size={12} strokeWidth={3} />
         </span>
       )}
       <style>{`

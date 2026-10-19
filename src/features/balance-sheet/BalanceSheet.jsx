@@ -4,6 +4,7 @@ import { useFinanceStore } from '@/shared/store/financeStore';
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
 import { useToast } from '@/shared/lib/context/ToastContext';
 import { formatCurrency } from '@/shared/lib/utils/financeMath';
+import { selectMetrics } from '@/shared/lib/context/selectors';
 import AnimatedCounter from '@/shared/ui/AnimatedCounter';
 import FinancialNumberInput from '@/shared/ui/FinancialNumberInput';
 import Link from 'next/link';
@@ -21,8 +22,7 @@ const Row = ({ label, name, val, onChange, isLiab, pctBase, isEn, action }) => {
       <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
         {label}
       </div>
-      <FinancialNumberInput 
-        min={0} name={name} value={v === 0 ? '' : v} onChange={onChange}
+      <FinancialNumberInput name={name} value={v === 0 ? '' : v} onChange={onChange}
         style={{ width: '100%', background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '6px 10px', color: 'var(--text-primary)', textAlign: isEn ? 'left' : 'right', outline: 'none' }}
         placeholder="0"
       />
@@ -38,7 +38,7 @@ const CustomRow = ({ itm, val, onValChange, onLabelChange, onRemove, isLiab, pct
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 120px 60px 30px', gap: '8px', alignItems: 'center', padding: '8px 16px', borderBottom: '1px solid rgba(255,255,255,0.03)' }}>
       <input type="text" value={itm.label} onChange={(e) => onLabelChange(itm.id, e.target.value)} style={{ width: '100%', background: 'transparent', border: 'none', borderBottom: '1px dashed var(--border)', color: 'var(--text-secondary)', outline: 'none', fontSize: '0.85rem', padding: '4px' }} placeholder={isEn ? "Label" : "الوصف"} />
-      <FinancialNumberInput min={0} value={v === 0 ? '' : v} onChange={(e) => onValChange(e, itm.id)} style={{ width: '100%', background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '6px 10px', color: 'var(--text-primary)', textAlign: isEn ? 'left' : 'right', outline: 'none' }} placeholder="0" />
+      <FinancialNumberInput value={v === 0 ? '' : v} onChange={(e) => onValChange(e, itm.id)} style={{ width: '100%', background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '6px 10px', color: 'var(--text-primary)', textAlign: isEn ? 'left' : 'right', outline: 'none' }} placeholder="0" />
       <div style={{ fontSize: '0.75rem', color: isLiab ? 'var(--danger)' : 'var(--text-muted)', textAlign: isEn ? 'right' : 'left', fontFamily: 'var(--font-mono)' }}>{pct !== '-' ? `${pct}%` : '-'}</div>
       <button aria-label="Remove item" onClick={() => onRemove(itm.id)} style={{ background: 'transparent', border: 'none', color: 'var(--danger)', cursor: 'pointer', fontSize: '1.2rem', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>×</button>
     </div>
@@ -57,9 +57,9 @@ const ForeignRow = ({ itm, onUpdate, onRemove, isEn, baseCurrencySymbol }) => {
       </div>
       <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexDirection: isEn ? 'row' : 'row-reverse' }}>
         <input type="text" value={itm.currency} onChange={(e) => onUpdate(itm.id, 'currency', e.target.value)} style={{ width: '60px', background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '6px', color: 'var(--text-primary)', textAlign: 'center', outline: 'none', fontSize: '0.8rem' }} placeholder="USD" />
-        <FinancialNumberInput min={0} value={amount === 0 ? '' : amount} onChange={(e) => onUpdate(itm.id, 'amount', e.target.value)} style={{ flex: 1, background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '6px 10px', color: 'var(--text-primary)', outline: 'none' }} placeholder={isEn ? "Foreign Amount" : "القيمة الأجنبية"} />
+        <FinancialNumberInput value={amount === 0 ? '' : amount} onChange={(e) => onUpdate(itm.id, 'amount', e.target.value)} style={{ flex: 1, background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '6px 10px', color: 'var(--text-primary)', outline: 'none' }} placeholder={isEn ? "Foreign Amount" : "القيمة الأجنبية"} />
         <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>×</div>
-        <FinancialNumberInput min={0} value={fx === 0 ? '' : fx} onChange={(e) => onUpdate(itm.id, 'fxRate', e.target.value)} style={{ width: '80px', background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '6px 10px', color: 'var(--text-primary)', outline: 'none' }} placeholder="Rate" title={isEn ? "Exchange Rate to Base Currency" : "سعر الصرف للعملة الأساسية"} />
+        <FinancialNumberInput value={fx === 0 ? '' : fx} onChange={(e) => onUpdate(itm.id, 'fxRate', e.target.value)} style={{ width: '80px', background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '6px 10px', color: 'var(--text-primary)', outline: 'none' }} placeholder="Rate" title={isEn ? "Exchange Rate to Base Currency" : "سعر الصرف للعملة الأساسية"} />
         <div style={{ fontSize: '0.85rem', fontWeight: 'bold', color: 'var(--accent-protect)', minWidth: '80px', textAlign: isEn ? 'right' : 'left' }}>
           {formatCurrency(total, baseCurrencySymbol)}
         </div>
@@ -134,46 +134,46 @@ export default function BalanceSheet() {
 
   const [foreignAssets, setForeignAssets] = useState(bs.foreignAssets || []);
   const [isInitialized, setIsInitialized] = useState(false);
+  const hasUserEditedRef = useRef(false);
 
   const { setBalanceSheetAssets, setBalanceSheetLiabilities } = useFinanceStore();
 
   useEffect(() => {
-    if (!isDataLoading && !isInitialized) {
-      setTimeout(() => {
-        const currentBs = financialData?.balanceSheet || {};
-        
-        const newAArgs = { ...(currentBs.assets || {}) };
-        Object.keys(newAArgs).forEach(k => { if (k.startsWith('ca_')) delete newAArgs[k]; });
-        setAArgs(newAArgs);
-      
-        const newLArgs = { ...(currentBs.liabilities || {}) };
-        Object.keys(newLArgs).forEach(k => { if (k.startsWith('cl_')) delete newLArgs[k]; });
-        setLArgs(newLArgs);
-      
-        setLifeIns(currentBs.life_ins_payout || financialData?.settings?.lifeInsurance || 0);
-        setEfTgt(currentBs.efTarget || 6);
-      
-        const rawA = currentBs.customAssets || [];
-        setCustomAssets(rawA.map(c => {
-          if (c.amount === undefined && currentBs.assets?.[c.id] !== undefined) {
-            return { ...c, amount: Number(currentBs.assets[c.id]) };
-          }
-          return { ...c, amount: Number(c.amount) || 0 };
-        }));
-      
-        const rawL = currentBs.customLiabs || [];
-        setCustomLiabs(rawL.map(c => {
-          if (c.amount === undefined && currentBs.liabilities?.[c.id] !== undefined) {
-            return { ...c, amount: Number(currentBs.liabilities[c.id]) };
-          }
-          return { ...c, amount: Number(c.amount) || 0 };
-        }));
-      
-        setForeignAssets(currentBs.foreignAssets || []);
-        setIsInitialized(true);
-      }, 0);
-    }
-  }, [isDataLoading, financialData, isInitialized]);
+    if (isDataLoading) return;
+    if (hasUserEditedRef.current) return;
+
+    const currentBs = financialData?.balanceSheet || {};
+    
+    const newAArgs = { ...(currentBs.assets || {}) };
+    Object.keys(newAArgs).forEach(k => { if (k.startsWith('ca_')) delete newAArgs[k]; });
+    setAArgs(newAArgs);
+  
+    const newLArgs = { ...(currentBs.liabilities || {}) };
+    Object.keys(newLArgs).forEach(k => { if (k.startsWith('cl_')) delete newLArgs[k]; });
+    setLArgs(newLArgs);
+  
+    setLifeIns(currentBs.life_ins_payout || financialData?.settings?.lifeInsurance || 0);
+    setEfTgt(currentBs.efTarget || 6);
+  
+    const rawA = currentBs.customAssets || [];
+    setCustomAssets(rawA.map(c => {
+      if (c.amount === undefined && currentBs.assets?.[c.id] !== undefined) {
+        return { ...c, amount: Number(currentBs.assets[c.id]) };
+      }
+      return { ...c, amount: Number(c.amount) || 0 };
+    }));
+  
+    const rawL = currentBs.customLiabs || [];
+    setCustomLiabs(rawL.map(c => {
+      if (c.amount === undefined && currentBs.liabilities?.[c.id] !== undefined) {
+        return { ...c, amount: Number(currentBs.liabilities[c.id]) };
+      }
+      return { ...c, amount: Number(c.amount) || 0 };
+    }));
+  
+    setForeignAssets(currentBs.foreignAssets || []);
+    setIsInitialized(true);
+  }, [isDataLoading, financialData]);
 
   // Calculations needed for ref and syncing
   const customSumA = customAssets.reduce((s, c) => s + (Number(c.amount)||0), 0);
@@ -197,10 +197,26 @@ export default function BalanceSheet() {
     stateRef.current = { aArgs, lArgs, lifeIns, efTgt, customAssets, customLiabs, foreignAssets, tA, tL };
   }, [aArgs, lArgs, lifeIns, efTgt, customAssets, customLiabs, foreignAssets, tA, tL]);
 
+  // Handle normal background saving whenever user edits
+  useEffect(() => {
+    if (!isInitialized || !hasUserEditedRef.current) return;
+    updateExerciseData('balanceSheet', {
+      assets: aArgs,
+      liabilities: lArgs,
+      customAssets,
+      customLiabs,
+      foreignAssets,
+      life_ins_payout: lifeIns,
+      efTarget: efTgt
+    });
+    updateExerciseData('exercise7', { totalAssets: tA, totalLiabilities: tL });
+  }, [isInitialized, aArgs, lArgs, customAssets, customLiabs, foreignAssets, lifeIns, efTgt, tA, tL, updateExerciseData]);
+
   useEffect(() => {
     if (!isInitialized) return;
     
     const handleBeforeUnload = () => {
+      if (!hasUserEditedRef.current) return;
       const s = stateRef.current;
       updateExerciseDataSync('balanceSheet', {
         assets: s.aArgs, liabilities: s.lArgs, customAssets: s.customAssets, customLiabs: s.customLiabs, foreignAssets: s.foreignAssets, life_ins_payout: s.lifeIns, efTarget: s.efTgt
@@ -238,24 +254,63 @@ export default function BalanceSheet() {
     
   }, [isInitialized, aArgs, lArgs, customAssets, customLiabs, foreignAssets, lifeIns, efTgt, tA, tL, setBalanceSheetAssets, setBalanceSheetLiabilities]);
 
-  const hA = (e) => setAArgs({ ...aArgs, [e.target.name]: Math.max(0, Number(e.target.value)) });
-  const hL = (e) => setLArgs({ ...lArgs, [e.target.name]: Math.max(0, Number(e.target.value)) });
+  const hA = (e) => {
+    hasUserEditedRef.current = true;
+    setAArgs({ ...aArgs, [e.target.name]: Math.min(9999999, Math.max(0, Number(e.target.value) || 0)) });
+  };
+  const hL = (e) => {
+    hasUserEditedRef.current = true;
+    setLArgs({ ...lArgs, [e.target.name]: Math.min(9999999, Math.max(0, Number(e.target.value) || 0)) });
+  };
 
-  const hCustomA = (e, id) => setCustomAssets(customAssets.map(c => c.id === id ? { ...c, amount: Math.max(0, Number(e.target.value)) } : c));
-  const hCustomL = (e, id) => setCustomLiabs(customLiabs.map(c => c.id === id ? { ...c, amount: Math.max(0, Number(e.target.value)) } : c));
+  const hCustomA = (e, id) => {
+    hasUserEditedRef.current = true;
+    setCustomAssets(customAssets.map(c => c.id === id ? { ...c, amount: Math.min(9999999, Math.max(0, Number(e.target.value) || 0)) } : c));
+  };
+  const hCustomL = (e, id) => {
+    hasUserEditedRef.current = true;
+    setCustomLiabs(customLiabs.map(c => c.id === id ? { ...c, amount: Math.min(9999999, Math.max(0, Number(e.target.value) || 0)) } : c));
+  };
 
-  const addCustomAsset = (category = 'personal') => setCustomAssets([...customAssets, { id: `ca_${Date.now()}`, label: '', amount: 0, category }]);
-  const addCustomLiab = (category = 'other') => setCustomLiabs([...customLiabs, { id: `cl_${Date.now()}`, label: '', amount: 0, category }]);
+  const addCustomAsset = (category = 'personal') => {
+    hasUserEditedRef.current = true;
+    setCustomAssets([...customAssets, { id: `ca_${Date.now()}`, label: '', amount: 0, category }]);
+  };
+  const addCustomLiab = (category = 'other') => {
+    hasUserEditedRef.current = true;
+    setCustomLiabs([...customLiabs, { id: `cl_${Date.now()}`, label: '', amount: 0, category }]);
+  };
 
-  const handleCustomLabelA = (id, newLabel) => setCustomAssets(customAssets.map(c => c.id === id ? { ...c, label: newLabel } : c));
-  const handleCustomLabelL = (id, newLabel) => setCustomLiabs(customLiabs.map(c => c.id === id ? { ...c, label: newLabel } : c));
+  const handleCustomLabelA = (id, newLabel) => {
+    hasUserEditedRef.current = true;
+    setCustomAssets(customAssets.map(c => c.id === id ? { ...c, label: newLabel } : c));
+  };
+  const handleCustomLabelL = (id, newLabel) => {
+    hasUserEditedRef.current = true;
+    setCustomLiabs(customLiabs.map(c => c.id === id ? { ...c, label: newLabel } : c));
+  };
 
-  const removeCustomA = (id) => setCustomAssets(customAssets.filter(c => c.id !== id));
-  const removeCustomL = (id) => setCustomLiabs(customLiabs.filter(c => c.id !== id));
+  const removeCustomA = (id) => {
+    hasUserEditedRef.current = true;
+    setCustomAssets(customAssets.filter(c => c.id !== id));
+  };
+  const removeCustomL = (id) => {
+    hasUserEditedRef.current = true;
+    setCustomLiabs(customLiabs.filter(c => c.id !== id));
+  };
 
-  const addForeignAsset = () => setForeignAssets([...foreignAssets, { id: `fa_${Date.now()}`, name: '', amount: 0, currency: 'USD', fxRate: settings.fxRate || 1 }]);
-  const updateForeignAsset = (id, field, value) => setForeignAssets(foreignAssets.map(fa => fa.id === id ? { ...fa, [field]: value } : fa));
-  const removeForeignAsset = (id) => setForeignAssets(foreignAssets.filter(fa => fa.id !== id));
+  const addForeignAsset = () => {
+    hasUserEditedRef.current = true;
+    setForeignAssets([...foreignAssets, { id: `fa_${Date.now()}`, name: '', amount: 0, currency: 'USD', fxRate: settings.fxRate || 1 }]);
+  };
+  const updateForeignAsset = (id, field, value) => {
+    hasUserEditedRef.current = true;
+    setForeignAssets(foreignAssets.map(fa => fa.id === id ? { ...fa, [field]: value } : fa));
+  };
+  const removeForeignAsset = (id) => {
+    hasUserEditedRef.current = true;
+    setForeignAssets(foreignAssets.filter(fa => fa.id !== id));
+  };
 
   // FLUTTER_COMMENT: TOTAL_CALCULATION_LOGIC
   // "كل سطر جديد يتم إضافته عبر زر (+) يجب أن يتم تضمين قيمته برمجياً في متغير الـ TotalAssets أو TotalLiabilities لضمان صحة رقم الـ Net Worth النهائي."
@@ -279,11 +334,14 @@ export default function BalanceSheet() {
   const ccD = (Number(lArgs.cc1)||0) + (Number(lArgs.cc2)||0) + (Number(lArgs.cc3)||0) + getCustomSumL('credit_cards');
   const othD = (Number(lArgs.pers_loan)||0) + (Number(lArgs.fam_loans)||0) + (Number(lArgs.tax_owed)||0) + getCustomSumL('other') + ddDebtsSum;
 
+  // Live unified metrics as single source of truth across Dashboard, Balance Sheet & AI Copilot
+  const metrics = selectMetrics(financialData, 1, { debts: storeDebts, portfolio: storePortfolio });
+
   // Income Statement data
   const expSt = financialData?.incomeStatement?.expenses || {};
   const incSt = financialData?.incomeStatement?.income || {};
-  const mExp = Object.values(expSt).reduce((s, v) => s + (Number(v)||0), 0) || (financialData?.exercise3?.totalExpenses) || 0;
-  const mIncome = Object.values(incSt).reduce((s, v) => s + (Number(v)||0), 0) || (financialData?.exercise3?.totalIncome) || 0;
+  const mExp = (metrics?.baseExpenses || metrics?.trueTotalExpenses) || Object.values(expSt).reduce((s, v) => s + (Number(v)||0), 0) || (financialData?.exercise3?.totalExpenses) || 0;
+  const mIncome = (metrics?.rawIncome) || Object.values(incSt).reduce((s, v) => s + (Number(v)||0), 0) || (financialData?.exercise3?.totalIncome) || 0;
   
   // Calculate estimated monthly payments from Balance Sheet liabilities as fallback
   const estMortgage = ((Number(lArgs.mortg_bal)||0) + (Number(lArgs.heloc)||0) + getCustomSumL('mortgage')) * 0.006;
@@ -291,7 +349,10 @@ export default function BalanceSheet() {
   const estCC = ((Number(lArgs.cc1)||0) + (Number(lArgs.cc2)||0) + (Number(lArgs.cc3)||0) + getCustomSumL('credit_cards')) * 0.03;
   const estOther = ((Number(lArgs.pers_loan)||0) + (Number(lArgs.fam_loans)||0) + (Number(lArgs.tax_owed)||0) + getCustomSumL('other')) * 0.02;
 
-  const mDebt = (
+  const ddMinPayments = storeDebts.reduce((s, d) => s + (Number(d.minPayment) || 0), 0) ||
+    (financialData?.debtDestroyer?.debts || []).reduce((s, d) => s + (Number(d.minPayment) || 0), 0);
+
+  const explicitDebt = (
     (Number(expSt.mortgage) || estMortgage) +
     (Number(expSt.carPmt) || estCar) +
     (Number(expSt.ccInterest) || estCC) +
@@ -299,17 +360,19 @@ export default function BalanceSheet() {
     (Number(expSt.studentLoans) || 0) +
     (Number(expSt.otherDebt) || 0)
   );
+
+  const mDebt = metrics?.debtExp || Math.max(explicitDebt, ddMinPayments);
   
-  const mSavings = Math.max(0, mIncome - mExp);
+  const mSavings = (metrics?.mSavings !== null && metrics?.mSavings !== undefined) ? metrics.mSavings : Math.max(0, mIncome - mExp);
   const taxSum = (Number(expSt.fedTax)||0) + (Number(expSt.stateTax)||0) + (Number(expSt.ssTax)||0) + (Number(expSt.hcTax)||0) + (Number(expSt.otherTax)||0);
   const annExpNoTax = (mExp - taxSum) * 12;
 
-  // The Golden Six Ratios & Legacy
-  const liqRatio = mExp > 0 ? (liq / mExp) : 0;
-  const dtiRatio = mIncome > 0 ? (mDebt / mIncome) * 100 : null;
-  const savingsRatio = mIncome > 0 ? (mSavings / mIncome) * 100 : 0;
+  // The Golden Six Ratios & Legacy (Unified with selectMetrics)
+  const liqRatio = (metrics?.efMonths !== null && metrics?.efMonths !== undefined) ? metrics.efMonths : (mExp > 0 ? (liq / mExp) : 0);
+  const dtiRatio = (metrics?.totalDti !== null && metrics?.totalDti !== undefined) ? metrics.totalDti : (mIncome > 0 ? (mDebt / mIncome) * 100 : null);
+  const savingsRatio = (metrics?.savRate !== null && metrics?.savRate !== undefined) ? metrics.savRate : (mIncome > 0 ? (mSavings / mIncome) * 100 : 0);
   const nwProgress = nw; 
-  const solvRatio = tA > 0 ? (nw / tA) * 100 : 0;
+  const solvRatio = (metrics?.solvency !== null && metrics?.solvency !== undefined) ? metrics.solvency : (tA > 0 ? (nw / tA) * 100 : 0);
   const invRatio = nw > 0 ? (inv / nw) * 100 : 0;
 
   const ljR = (nw > 0 && annExpNoTax > 0) ? nw / annExpNoTax : null;
@@ -361,7 +424,7 @@ export default function BalanceSheet() {
                 <span style={{ borderBottom: '1px dotted var(--text-muted)' }}>{isEn ? 'Net Worth' : 'صافي الثروة'}</span>
                 <div className="tooltip-text" style={{ fontSize: '0.85rem', whiteSpace: 'nowrap' }}>{isEn ? '(Total Assets - Total Liabilities)' : '(إجمالي الأصول - إجمالي الالتزامات)'}</div>
               </div>
-              <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.8rem', fontWeight: 'bold', color: nw >= 0 ? 'var(--accent-save)' : 'var(--danger)' }}>{formatCurrency(nw, '')}</div>
+              <div className={FINANCE_TONE_CLASSES[toneForAmount(nw)]} style={{ fontFamily: 'var(--font-display)', fontSize: '1.8rem', fontWeight: 'bold' }}>{formatCurrency(nw, '')}</div>
             </div>
           </div>
           
@@ -475,7 +538,7 @@ export default function BalanceSheet() {
           {portfolioSum > 0 && (
             <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 120px 80px', gap: '8px', alignItems: 'center', padding: '8px 16px', borderBottom: '1px solid rgba(255,255,255,0.03)', opacity: 0.8 }}>
               <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{isEn ? 'Portfolio Journal (Auto)' : 'محفظة الأوراق المالية (تلقائي)'}</div>
-              <input type="number" readOnly value={portfolioSum} style={{ width: '100%', background: 'rgba(255,255,255,0.05)', border: '1px solid transparent', borderRadius: 'var(--radius-sm)', padding: '6px 10px', color: 'var(--accent-blue)', textAlign: isEn ? 'left' : 'right', outline: 'none' }} />
+              <FinancialNumberInput readOnly value={portfolioSum} style={{ width: '100%', background: 'rgba(255,255,255,0.05)', border: '1px solid transparent', borderRadius: 'var(--radius-sm)', padding: '6px 10px', color: 'var(--accent-blue)', textAlign: isEn ? 'left' : 'right', outline: 'none' }} />
               <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textAlign: isEn ? 'right' : 'left', fontFamily: 'var(--font-mono)' }}>{tA > 0 ? ((portfolioSum / tA) * 100).toFixed(1) : '-'}%</div>
             </div>
           )}
@@ -589,7 +652,7 @@ export default function BalanceSheet() {
           {ddDebtsSum > 0 && (
             <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 120px 80px', gap: '8px', alignItems: 'center', padding: '8px 16px', borderBottom: '1px solid rgba(255,255,255,0.03)', opacity: 0.8 }}>
               <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{isEn ? 'Debt Destroyer (Auto)' : 'خطة سداد الديون (تلقائي)'}</div>
-              <input type="number" readOnly value={ddDebtsSum} style={{ width: '100%', background: 'rgba(252,129,129,0.05)', border: '1px solid transparent', borderRadius: 'var(--radius-sm)', padding: '6px 10px', color: 'var(--danger)', textAlign: isEn ? 'left' : 'right', outline: 'none' }} />
+              <FinancialNumberInput readOnly value={ddDebtsSum} style={{ width: '100%', background: 'rgba(252,129,129,0.05)', border: '1px solid transparent', borderRadius: 'var(--radius-sm)', padding: '6px 10px', color: 'var(--danger)', textAlign: isEn ? 'left' : 'right', outline: 'none' }} />
               <div style={{ fontSize: '0.75rem', color: 'var(--danger)', textAlign: isEn ? 'right' : 'left', fontFamily: 'var(--font-mono)' }}>{tL > 0 ? ((ddDebtsSum / tL) * 100).toFixed(1) : '-'}%</div>
             </div>
           )}
@@ -803,9 +866,10 @@ export default function BalanceSheet() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
               <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{isEn ? 'Your Life Insurance Payout:' : 'مبلغ تأمين الحياة المتوقع لك:'}</label>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <input type="number" min="0" placeholder="0" value={lifeIns === 0 ? '' : lifeIns} onChange={e => {
+                <FinancialNumberInput placeholder="0" value={lifeIns === 0 ? '' : lifeIns} onChange={e => {
                   const val = Number(e.target.value);
                   if (val < 0) { addToast(isEn ? 'Negative values are not allowed.' : 'لا يمكن وضع قيمة سالبة.', 'error'); return; }
+                  hasUserEditedRef.current = true;
                   setLifeIns(val);
                 }} style={{ padding: '0.5rem', width: '100%', borderRadius: 'var(--radius)', border: '1px solid var(--border)' }} />
               </div>
@@ -822,9 +886,10 @@ export default function BalanceSheet() {
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{isEn ? 'Target' : 'الهدف'}:</span>
-              <input type="number" min="0" value={efTgt === 0 ? '' : efTgt} onChange={e => {
+              <FinancialNumberInput value={efTgt === 0 ? '' : efTgt} onChange={e => {
                 const val = Number(e.target.value);
                 if (val < 0) { addToast(isEn ? 'Negative values are not allowed.' : 'لا يمكن وضع قيمة سالبة.', 'error'); return; }
+                hasUserEditedRef.current = true;
                 setEfTgt(val);
               }} style={{ background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', color: 'var(--text-primary)', width: '60px', padding: '4px', textAlign: 'center' }} />
               <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{isEn ? 'mo' : 'أشهر'}</span>

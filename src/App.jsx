@@ -47,8 +47,8 @@ const ForcePinSetup = ({ userName, role, updateUserPin, isEn }) => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!pin || pin.length !== 4 || !/^\d{4}$/.test(pin)) {
-      setError(isEn ? 'PIN must be exactly 4 digits' : 'الرمز السري يجب أن يتكون من 4 أرقام فقط');
+    if (!pin || pin.length < 4 || pin.length > 6 || !/^\d{4,6}$/.test(pin)) {
+      setError(isEn ? 'PIN must be 4 to 6 digits' : 'الرمز السري يجب أن يتكون من 4 إلى 6 أرقام');
       return;
     }
     const isStaff = ['superadmin', 'admin', 'employee'].includes(role);
@@ -69,25 +69,41 @@ const ForcePinSetup = ({ userName, role, updateUserPin, isEn }) => {
         </div>
         <h2 style={{ marginBottom: '0.5rem', color: 'var(--text-primary)' }}>{isEn ? 'Set Your Security PIN' : 'قم بتعيين رمزك السري'}</h2>
         <p style={{ color: 'var(--text-secondary)', marginBottom: '2rem', fontSize: '0.9rem' }}>
-          {isEn ? 'To secure your data, please set a 4-digit PIN for your profile.' : 'لحماية بياناتك، يرجى تعيين رمز سري مكون من 4 أرقام لملفك الشخصي.'}
+          {isEn ? 'To secure your data, please set a 4 to 6 digit PIN for your profile.' : 'لحماية بياناتك، يرجى تعيين رمز سري مكون من 4 إلى 6 أرقام لملفك الشخصي.'}
         </p>
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
           <div>
             <input 
               type="password" 
-              maxLength="4" 
+              maxLength={6} 
               inputMode="numeric"
               pattern="[0-9]*"
               autoFocus
               value={pin} 
+              onKeyDown={(e) => {
+                if (e.key === 'Backspace' || e.key === 'Delete') {
+                  setError('');
+                  return;
+                }
+                if (/^\d$/.test(e.key)) {
+                  const hasSelection = e.target.selectionStart !== e.target.selectionEnd;
+                  if (pin.length >= 6 && !hasSelection) {
+                    setError(isEn ? 'Maximum PIN length is 6 digits' : 'الحد الأقصى للرمز السري هو 6 أرقام');
+                  }
+                }
+              }}
               onChange={e => {
-                const val = e.target.value.replace(/\D/g, '').slice(0,4);
-                setPin(val);
-                setError('');
+                const raw = e.target.value.replace(/\D/g, '');
+                if (raw.length > 6) {
+                  setError(isEn ? 'Maximum PIN length is 6 digits' : 'الحد الأقصى للرمز السري هو 6 أرقام');
+                } else if (error && raw.length < 6) {
+                  setError('');
+                }
+                setPin(raw.slice(0, 6));
               }}
               style={{ width: '100%', padding: '1rem', textAlign: 'center', fontSize: '2rem', letterSpacing: '0.5em', background: 'var(--bg-input)', border: '2px solid var(--border)', borderRadius: '12px', color: 'var(--text-primary)' }}
             />
-            {error && <div style={{ color: 'var(--danger)', marginTop: '0.5rem', fontSize: '0.85rem' }}>{error}</div>}
+            {error && <div role="alert" style={{ color: 'var(--danger)', marginTop: '0.5rem', fontSize: '0.85rem' }}>{error}</div>}
           </div>
           <button type="submit" className="btn btn-primary" style={{ padding: '1rem', fontSize: '1.1rem' }}>
             {isEn ? 'Save PIN' : 'حفظ الرمز السري'}
@@ -101,21 +117,30 @@ const ForcePinSetup = ({ userName, role, updateUserPin, isEn }) => {
 function App() {
   const { currentUser, logout, register, login, updateUserPin, isAuthLoading } = useAuth();
   const userName = currentUser?.name || '';
-  const [navMode, setNavMode] = useLocalStorage(currentUser ? `finance_app_navMode_${currentUser.name}` : 'finance_app_navMode', null);
+  const userStorageKey = currentUser ? (currentUser.id || currentUser.name) : '';
+  const [navMode, setNavMode] = useLocalStorage(userStorageKey ? `finance_app_navMode_${userStorageKey}` : 'finance_app_navMode', null);
   const router = useRouter();
   const navigate = (path) => router.push(path);
-  const location = usePathname();
-  const hideTools = location.pathname.startsWith('/advanced-valuation') || location.pathname.startsWith('/stock-valuation');
+  const location = usePathname() || '';
+  const isAdvancedValuation = location.includes('/valuation') || location.includes('/advanced-valuation');
+  const hideTools = location.startsWith('/advanced-valuation') || location.startsWith('/stock-valuation') || isAdvancedValuation;
   const [showConfirm, setShowConfirm] = useState(false);
   const [prevUserName, setPrevUserName] = useState(userName);
   const [slidesCompleted, setSlidesCompleted] = useState(() => {
-    if (!userName) return false;
-    return window.localStorage.getItem(`hayat_slides_completed_${userName}`) === 'true';
+    if (!currentUser) return false;
+    const key = currentUser.id || currentUser.name;
+    return window.localStorage.getItem(`hayat_slides_completed_${key}`) === 'true' ||
+           (currentUser.name ? window.localStorage.getItem(`hayat_slides_completed_${currentUser.name}`) === 'true' : false);
   });
   
   if (userName !== prevUserName) {
     setPrevUserName(userName);
-    setSlidesCompleted(userName ? window.localStorage.getItem(`hayat_slides_completed_${userName}`) === 'true' : false);
+    const key = currentUser?.id || currentUser?.name;
+    const isCompleted = key 
+      ? (window.localStorage.getItem(`hayat_slides_completed_${key}`) === 'true' ||
+         (currentUser?.name ? window.localStorage.getItem(`hayat_slides_completed_${currentUser.name}`) === 'true' : false))
+      : false;
+    setSlidesCompleted(isCompleted);
   }
 
   // Scroll to top on route changes for better UX
@@ -127,6 +152,46 @@ function App() {
   useEffect(() => {
     purgeLegacyGeminiKeys();
   }, []);
+
+  // Backward compatibility: automatically migrate legacy hash routes (e.g., #/debt-destroyer -> /debt-destroyer)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const APP_ROUTES = [
+      '/debt-destroyer', '/income-statement', '/balance-sheet', '/annual-tracker',
+      '/analytics', '/terminal', '/what-if', '/advanced-valuation', '/self-assessment',
+      '/settings', '/help-center', '/contact-center', '/make-money', '/portfolio-journal',
+      '/protection-audit', '/doc-organizer', '/bank-comparison', '/stock-valuations',
+      '/bonds-discovery', '/commodities', '/reits-discovery', '/diversification',
+      '/time-machine', '/education-planner', '/tax-dreams', '/meeting', '/smart-habits',
+      '/make-checklist', '/ticker-help', '/advisors', '/offers', '/control-panel', '/valuation'
+    ];
+
+    const migrateHashRoute = () => {
+      const hash = window.location.hash;
+      if (!hash || hash === '#main-content' || hash.startsWith('#main-content') || hash === '#' || hash === '#/') return;
+
+      const cleanHash = hash.replace(/^#\/?/, '/');
+      const basePath = cleanHash.split('?')[0].split('#')[0];
+      const isMatch = APP_ROUTES.some(r => basePath === r || basePath.startsWith(r + '/'));
+
+      if (isMatch) {
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState(null, '', cleanHash);
+        }
+        router.replace(cleanHash);
+      }
+    };
+
+    migrateHashRoute();
+    window.addEventListener('hashchange', migrateHashRoute);
+    window.addEventListener('popstate', migrateHashRoute);
+
+    return () => {
+      window.removeEventListener('hashchange', migrateHashRoute);
+      window.removeEventListener('popstate', migrateHashRoute);
+    };
+  }, [router]);
 
   const { isDataLoading, financialData } = useFinanceData();
   const { lang, toggleLanguage } = useLanguage();
@@ -147,7 +212,7 @@ function App() {
     setShowConfirm(true);
   };
 
-  const confirmStartJourney = () => {
+  const confirmStartJourney = async () => {
     setShowConfirm(false);
     const name = window.prompt(lang === 'en' ? "Enter your real name:" : "أدخل اسمك الحقيقي لبدء رحلتك:");
     if (name && name.trim() !== '') {
@@ -155,7 +220,7 @@ function App() {
         if (userName) {
           localStorage.removeItem(`finance_app_data_${userName}`);
         }
-        login(name.trim());
+        await login(name.trim());
         setTimeout(() => {
           window.location.reload();
         }, 100);
@@ -168,19 +233,22 @@ function App() {
   };
 
   const handleRegistration = async ({ name, email, pin, role = 'user', adminKey, isNew }) => {
+    const pinToUse = pin || '0000';
     if (isNew) {
       try {
-        await register({ name, email, pin, role, adminKey });
+        await register({ name, email, pin: pinToUse, role, adminKey });
         setNavMode('sidebar');
         setTimeout(() => {
           navigate(role !== 'user' ? '/control-panel' : '/settings');
         }, 100);
       } catch (e) {
+        console.error('[Registration Failure Stack]:', e?.stack || e);
         addToast(e.message, 'error');
+        throw e;
       }
     } else {
       try {
-        const loggedUser = await login(name);
+        const loggedUser = await login(name, pinToUse);
         setNavMode('sidebar');
         if (loggedUser && ['superadmin', 'admin', 'employee'].includes(loggedUser.role)) {
           setTimeout(() => {
@@ -188,12 +256,14 @@ function App() {
           }, 100);
         }
       } catch (e) {
+        console.error('[Login Failure Stack]:', e?.stack || e);
         addToast(e.message, 'error');
+        throw e;
       }
     }
   };
 
-  const isDemoUser = ['hamad (demo)', 'حمد (تجريبي)', 'demo user', 'guest', 'ضيف', 'user'].includes(userName?.toLowerCase()) || userName?.toLowerCase().includes('demo') || userName?.includes('تجريب');
+  const isDemoUser = ['hamad (demo)', 'حمد (تجريبي)', 'demo user', 'guest', 'ضيف'].includes(userName?.toLowerCase());
   const isStaff = currentUser && ['superadmin', 'admin', 'employee'].includes(currentUser.role);
   const needsPinSetup = false;
 
@@ -226,7 +296,11 @@ function App() {
         <OnboardingSlides 
           userName={userName} 
           onComplete={() => {
-            window.localStorage.setItem(`hayat_slides_completed_${userName}`, 'true');
+            const key = currentUser?.id || currentUser?.name || userName;
+            window.localStorage.setItem(`hayat_slides_completed_${key}`, 'true');
+            if (currentUser?.id && currentUser?.name) {
+              window.localStorage.setItem(`hayat_slides_completed_${currentUser.name}`, 'true');
+            }
             setSlidesCompleted(true);
           }} 
         />
@@ -331,6 +405,7 @@ function App() {
           paddingBottom: '0.5rem',
           borderBottom: '1px solid var(--glass-border)',
           flexDirection: 'row',
+          flexWrap: 'wrap',
           gap: '1rem'
         }}>
           <h2 style={{ fontSize: '1.15rem', color: 'var(--accent-green)', margin: 0, padding: 0, display: 'flex', alignItems: 'center', flexShrink: 0 }}>
@@ -338,21 +413,23 @@ function App() {
           </h2>
           
           <div style={{ flex: 1, display: 'flex', justifyContent: 'center' }}>
-            <TopAIGuide />
+            {!location.includes('/contact-center') && <TopAIGuide />}
           </div>
 
           {!hideTools && (
-            <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexDirection: 'row', flexShrink: 0 }}>
+            <div className="header-utility-group">
               <button onClick={() => navigate('/help-center')} className="btn btn-secondary" style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '0.35rem', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer', minHeight: '44px', minWidth: '44px', justifyContent: 'center' }} title={lang === 'en' ? "Help & Glossary" : "المساعدة والمصطلحات"} aria-label={lang === 'en' ? "Help & Glossary" : "المساعدة والمصطلحات"}>
                 <div style={{ pointerEvents: 'none', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
                   <BookOpen size={14} /> <span className="hide-on-mobile">{lang === 'en' ? 'Help' : 'المساعدة'}</span>
                 </div>
               </button>
-              <button tabIndex="0" aria-label={lang === 'en' ? "Change Language" : "تغيير اللغة"} onClick={toggleLanguage} onKeyDown={(e) => { if(e.key === 'Enter') toggleLanguage(); }} className="btn btn-secondary" style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '0.35rem', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer', minHeight: '44px', minWidth: '44px', justifyContent: 'center' }}>
-                <div style={{ pointerEvents: 'none', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                  {lang === 'ar' ? 'English' : 'العربية'} <Globe size={14} />
-                </div>
-              </button>
+              {!isAdvancedValuation && (
+                <button tabIndex="0" aria-label={lang === 'en' ? "Change Language" : "تغيير اللغة"} onClick={toggleLanguage} onKeyDown={(e) => { if(e.key === 'Enter') toggleLanguage(); }} className="btn btn-secondary" style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '0.35rem', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer', minHeight: '44px', minWidth: '44px', justifyContent: 'center' }}>
+                  <div style={{ pointerEvents: 'none', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                    {lang === 'ar' ? 'English' : 'العربية'} <Globe size={14} />
+                  </div>
+                </button>
+              )}
               {isDemoUser && (
                 <button onClick={handleStartJourney} className="btn btn-primary" style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem', background: 'var(--accent-gold)', borderColor: 'var(--accent-gold)', color: 'var(--text-on-gold)', display: 'flex', alignItems: 'center', gap: '0.35rem', cursor: 'pointer', minHeight: '44px', minWidth: '44px', justifyContent: 'center' }}>
                    <Rocket size={14} /> {lang === 'en' ? 'Start My Journey' : 'بدء رحلتي الحقيقية'}

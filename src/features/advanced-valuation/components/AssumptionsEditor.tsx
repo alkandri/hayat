@@ -113,6 +113,7 @@ export const AssumptionsEditor: React.FC = () => {
                       name={`${row.field}_${scenario}`}
                       className="input-field input-field-sm fin text-center"
                       dir="ltr"
+                      formatAs="number"
                       value={assumptions[scenario][row.field]}
                       min={
                         row.field === "exitMultiple"
@@ -129,6 +130,10 @@ export const AssumptionsEditor: React.FC = () => {
                               row.field === "growthY6Y10"
                             ? 40
                             : 100
+                      }
+                      allowNegative={
+                        row.field === "growthY1Y5" ||
+                        row.field === "growthY6Y10"
                       }
                       step={row.field === "exitMultiple" ? 1 : 0.5}
                       onChange={(e: any) =>

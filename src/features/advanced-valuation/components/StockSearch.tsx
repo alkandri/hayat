@@ -83,7 +83,10 @@ export const StockSearch: React.FC = () => {
               : "Search is currently unavailable. Please try again or enter the symbol manually.",
           );
         }
-        setApiResults(Array.isArray(data?.results) ? data.results : []);
+        const mappedResults = Array.isArray(data?.results)
+          ? data.results.map((r: any) => ({ ...r, ticker: r.symbol }))
+          : [];
+        setApiResults(mappedResults);
       })
       .catch(() => setApiResults([]))
       .finally(() => setSearchLoading(false));

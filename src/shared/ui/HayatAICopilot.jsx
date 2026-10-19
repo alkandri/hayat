@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
 import { useFinanceData } from '@/shared/lib/context/FinanceContext';
 import { Bot, Send, X, MessageSquare, Sparkles } from 'lucide-react';
+import { formatMarkdown } from '@/shared/lib/utils/formatMarkdown';
 
 export default function HayatAICopilot() {
   const { lang } = useLanguage();
@@ -105,9 +106,9 @@ export default function HayatAICopilot() {
                   borderBottomRightRadius: m.role === 'user' ? '4px' : '16px',
                   borderBottomLeftRadius: m.role === 'ai' ? '4px' : '16px',
                   lineHeight: '1.4', fontSize: '0.95rem'
-                }}>
-                  {m.text}
-                </div>
+                }}
+                  dangerouslySetInnerHTML={{ __html: formatMarkdown(m.text) }}
+                />
               </div>
             ))}
             <div ref={messagesEndRef} />

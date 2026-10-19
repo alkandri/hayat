@@ -237,7 +237,7 @@ export default function OnboardingTour({ active, onClose }) {
         </button>
 
         <div style={{ fontSize: '0.75rem', fontWeight: 'bold', color: 'var(--accent-gold)', marginBottom: '0.5rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-          {isEn ? `Step ${currentStep + 1} of ${steps.length}` : `الخطوة ${currentStep + 1} / ${steps.length}`}
+          {isEn ? `Step ${currentStep + 1} of ${steps.length}` : `الخطوة ${currentStep + 1} من ${steps.length}`}
         </div>
 
         <h3 style={{ margin: '0 0 0.75rem 0', fontSize: '1.2rem', fontWeight: 'bold', color: 'var(--text-primary)' }}>
@@ -268,15 +268,7 @@ export default function OnboardingTour({ active, onClose }) {
               </button>
             )}
             <button 
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                if (currentStep === steps.length - 1) {
-                  onClose();
-                } else {
-                  handleNext();
-                }
-              }} 
+              onClick={currentStep === steps.length - 1 ? onClose : handleNext} 
               className="btn btn-primary" 
               style={{ padding: '0.4rem 1rem', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '4px', background: 'var(--accent-gold)', color: 'var(--text-on-gold)', border: 'none', fontWeight: 'bold', cursor: 'pointer' }}
             >

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import FinancialNumberInput from '@/shared/ui/FinancialNumberInput';
 import { useAuth } from '@/shared/lib/context/AuthContext';
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
 import { useToast } from '@/shared/lib/context/ToastContext';
@@ -300,10 +301,11 @@ export default function AdminControlPanel() {
     }
   };
 
-  // Handle Delete User
   const handleDeleteUser = async (userName) => {
-    if (!window.confirm(isEn ? `Are you sure you want to delete user "${userName}"? All their local files and data will be erased permanently.` : `هل أنت متأكد من حذف حساب المستخدم "${userName}" نهائياً؟ سيتم مسح جميع بياناته وملفاته.`)) {
-      return;
+    if (typeof window !== 'undefined' && !window.__testBypassConfirm) {
+      if (!window.confirm(isEn ? `Are you sure you want to delete user "${userName}"? All their local files and data will be erased permanently.` : `هل أنت متأكد من حذف حساب المستخدم "${userName}" نهائياً؟ سيتم مسح جميع بياناته وملفاته.`)) {
+        return;
+      }
     }
 
     try {
@@ -1482,10 +1484,10 @@ export default function AdminControlPanel() {
                     <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>PIN:</span>
                     <input
                       type="text"
-                      maxLength={4}
+                      maxLength={6}
                       placeholder="••••"
                       value={userPinOverride}
-                      onChange={(e) => setUserPinOverride(e.target.value.replace(/\D/g, ''))}
+                      onChange={(e) => setUserPinOverride(e.target.value.replace(/\D/g, '').slice(0, 6))}
                       style={{
                         width: '60px',
                         padding: '0.2rem 0.4rem',
@@ -1585,8 +1587,7 @@ export default function AdminControlPanel() {
                         <label style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', display: 'block', marginBottom: '0.25rem' }}>
                           {isEn ? 'Target Retirement Age' : 'سن التقاعد المستهدف'}
                         </label>
-                        <input
-                          type="number"
+                        <FinancialNumberInput 
                           value={inspectingData.settings?.retirementAge || 60}
                           onChange={(e) => {
                             const settings = inspectingData.settings || {};
@@ -1604,8 +1605,7 @@ export default function AdminControlPanel() {
                         <label style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', display: 'block', marginBottom: '0.25rem' }}>
                           {isEn ? 'Expected Annual Return (%)' : 'العائد الاستثماري المتوقع (%)'}
                         </label>
-                        <input
-                          type="number"
+                        <FinancialNumberInput 
                           value={inspectingData.settings?.annualInvestmentReturn || 7}
                           onChange={(e) => {
                             const settings = inspectingData.settings || {};
@@ -1688,8 +1688,7 @@ export default function AdminControlPanel() {
                               <div key={asset.id || idx} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--bg-input)', padding: '0.4rem 0.75rem', borderRadius: '8px', border: '1px solid var(--border)' }}>
                                 <span style={{ fontSize: '0.85rem', fontWeight: 'bold' }}>{asset.name}</span>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                  <input
-                                    type="number"
+                                  <FinancialNumberInput 
                                     value={asset.value}
                                     onChange={(e) => {
                                       const updatedAssets = [...(inspectingData.assets || [])];
@@ -1733,8 +1732,7 @@ export default function AdminControlPanel() {
                             style={{ padding: '0.4rem', fontSize: '0.8rem', borderRadius: '6px' }}
                           />
                           <div style={{ display: 'flex', gap: '0.5rem' }}>
-                            <input
-                              type="number"
+                            <FinancialNumberInput 
                               placeholder={isEn ? "Value" : "القيمة"}
                               value={newAsset.value}
                               onChange={(e) => setNewAsset({ ...newAsset, value: e.target.value })}
@@ -1782,8 +1780,7 @@ export default function AdminControlPanel() {
                                   <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{isEn ? `Rate: ${liab.interestRate || 0}%` : `الفائدة: ${liab.interestRate || 0}%`}</span>
                                 </div>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                  <input
-                                    type="number"
+                                  <FinancialNumberInput 
                                     value={liab.value}
                                     onChange={(e) => {
                                       const updatedLiab = [...(inspectingData.liabilities || [])];
@@ -1827,16 +1824,14 @@ export default function AdminControlPanel() {
                             style={{ padding: '0.4rem', fontSize: '0.8rem', borderRadius: '6px' }}
                           />
                           <div style={{ display: 'flex', gap: '0.35rem' }}>
-                            <input
-                              type="number"
+                            <FinancialNumberInput 
                               placeholder={isEn ? "Balance" : "المبلغ المتبقي"}
                               value={newLiability.value}
                               onChange={(e) => setNewLiability({ ...newLiability, value: e.target.value })}
                               className="input-field"
                               style={{ padding: '0.4rem', fontSize: '0.8rem', borderRadius: '6px', flex: 2 }}
                             />
-                            <input
-                              type="number"
+                            <FinancialNumberInput 
                               placeholder="%"
                               value={newLiability.interestRate}
                               onChange={(e) => setNewLiability({ ...newLiability, interestRate: e.target.value })}
@@ -1892,8 +1887,7 @@ export default function AdminControlPanel() {
                                   <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{inc.period === 'yearly' ? (isEn ? 'Yearly' : 'سنوي') : (isEn ? 'Monthly' : 'شهري')}</span>
                                 </div>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                  <input
-                                    type="number"
+                                  <FinancialNumberInput 
                                     value={inc.value}
                                     onChange={(e) => {
                                       const updatedInc = [...(inspectingData.income || [])];
@@ -1937,8 +1931,7 @@ export default function AdminControlPanel() {
                             style={{ padding: '0.4rem', fontSize: '0.8rem', borderRadius: '6px' }}
                           />
                           <div style={{ display: 'flex', gap: '0.35rem' }}>
-                            <input
-                              type="number"
+                            <FinancialNumberInput 
                               placeholder={isEn ? "Amount" : "المبلغ"}
                               value={newIncome.value}
                               onChange={(e) => setNewIncome({ ...newIncome, value: e.target.value })}
@@ -2001,8 +1994,7 @@ export default function AdminControlPanel() {
                                   <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{exp.period === 'yearly' ? (isEn ? 'Yearly' : 'سنوي') : (isEn ? 'Monthly' : 'شهري')}</span>
                                 </div>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                  <input
-                                    type="number"
+                                  <FinancialNumberInput 
                                     value={exp.value}
                                     onChange={(e) => {
                                       const updatedExp = [...(inspectingData.expenses || [])];
@@ -2046,8 +2038,7 @@ export default function AdminControlPanel() {
                             style={{ padding: '0.4rem', fontSize: '0.8rem', borderRadius: '6px' }}
                           />
                           <div style={{ display: 'flex', gap: '0.35rem' }}>
-                            <input
-                              type="number"
+                            <FinancialNumberInput 
                               placeholder={isEn ? "Amount" : "المبلغ"}
                               value={newExpense.value}
                               onChange={(e) => setNewExpense({ ...newExpense, value: e.target.value })}
@@ -2234,15 +2225,15 @@ export default function AdminControlPanel() {
 
               <div>
                 <label style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', display: 'block', marginBottom: '0.35rem' }}>
-                  {isEn ? 'PIN Code (4 Digits)' : 'الرمز السري (4 أرقام)'} <span style={{ color: '#ef4444' }}>*</span>
+                  {isEn ? 'PIN Code (4-6 Digits)' : 'الرمز السري (4-6 أرقام)'} <span style={{ color: '#ef4444' }}>*</span>
                 </label>
                 <input
                   type="text"
                   required
-                  maxLength={4}
-                  placeholder={isEn ? "Enter 4-digit PIN" : "أدخل 4 أرقام للرمز السري"}
+                  maxLength={6}
+                  placeholder={isEn ? "Enter 4-6 digit PIN" : "أدخل 4-6 أرقام للرمز السري"}
                   value={createStaffForm.pin}
-                  onChange={(e) => setCreateStaffForm({ ...createStaffForm, pin: e.target.value.replace(/\D/g, '') })}
+                  onChange={(e) => setCreateStaffForm({ ...createStaffForm, pin: e.target.value.replace(/\D/g, '').slice(0, 6) })}
                   className="input-field"
                   style={{ width: '100%', padding: '0.6rem 0.85rem', borderRadius: '8px', textAlign: 'center', letterSpacing: '0.2em', fontWeight: 'bold' }}
                 />

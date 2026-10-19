@@ -40,3 +40,11 @@ BB-Terminal-Backup/
 coverage
 
 tsconfig.tsbuildinfo
+
+# Scratch & QA test artifacts
+scratch/
+test-results/
+test_scripts/
+*.png
+temp_inc.txt
+router.push(path)

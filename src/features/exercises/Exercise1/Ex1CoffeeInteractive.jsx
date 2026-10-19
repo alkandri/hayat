@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useFinanceData, isDemoUser } from '@/shared/lib/context/FinanceContext';
+import FinancialNumberInput from '@/shared/ui/FinancialNumberInput';
 
 export default function Ex1CoffeeInteractive() {
   const { financialData, updateExerciseData } = useFinanceData();
@@ -57,25 +58,25 @@ export default function Ex1CoffeeInteractive() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
           <div>
             <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-primary)' }}>المصروف اليومي</label>
-            <input 
-              type="number" min="0" className="input-field" value={dailyCost} 
-              onChange={(e) => setDailyCost(Number(e.target.value))} 
+            <FinancialNumberInput 
+              max={9999999} min={0} className="input-field" value={dailyCost} 
+              onChange={(e) => setDailyCost(Number(e.target.value) || 0)} 
             />
           </div>
 
           <div>
             <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-primary)' }}>العائد المتوقع (%)</label>
-            <input 
-              type="number" min="0" step="0.5" className="input-field" value={returnRate} 
-              onChange={(e) => setReturnRate(Number(e.target.value))} 
+            <FinancialNumberInput 
+              max={100} min={0} step="0.5" className="input-field" value={returnRate} 
+              onChange={(e) => setReturnRate(Number(e.target.value) || 0)} 
             />
           </div>
 
           <div>
             <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-primary)' }}>سنوات الاستثمار</label>
-            <input 
-              type="number" min="1" className="input-field" value={years} 
-              onChange={(e) => setYears(Number(e.target.value))} 
+            <FinancialNumberInput 
+              max={100} min={1} className="input-field" value={years} 
+              onChange={(e) => setYears(Number(e.target.value) || 0)} 
             />
             <span style={{ fontSize: '0.75rem', color: 'var(--accent-gold)', display: 'block', marginTop:'0.2rem'}}>مربوط آلياً بفارق التقاعد</span>
           </div>

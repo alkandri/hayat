@@ -1,8 +1,10 @@
 import { normalizeTicker } from '../_lib/tickers.js';
 import { NextResponse } from 'next/server';
 
+export const dynamic = 'force-dynamic';
+
 export async function GET(req) {
-  const { searchParams } = new URL(req.url);
+  const searchParams = req.nextUrl?.searchParams || new URL(req.url, 'http://localhost').searchParams;
   const symbol = normalizeTicker(searchParams.get('symbol') || '');
   
   if (!symbol) { 
@@ -18,7 +20,10 @@ export async function GET(req) {
     }
     
     const j = await r.json();
-    const news = (j?.news ?? []).map((n) => ({
+    const filteredNews = (j?.news ?? []).filter((n) => 
+      !n.relatedTickers || n.relatedTickers.includes(symbol.toUpperCase())
+    );
+    const news = filteredNews.map((n) => ({
       title: n.title,
       publisher: n.publisher,
       link: n.link,

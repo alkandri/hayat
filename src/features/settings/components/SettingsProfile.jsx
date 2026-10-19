@@ -1,15 +1,16 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useForm, FormProvider } from 'react-hook-form';
 import { useFinanceData } from '@/shared/lib/context/FinanceContext';
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
 import { useToast } from '@/shared/lib/context/ToastContext';
 import { useAuth } from '@/shared/lib/context/AuthContext';
-import { Check, Save, FolderUp, RefreshCw, User, Briefcase, Settings2, ShieldCheck } from 'lucide-react';
+import { Check, Save, FolderUp, RefreshCw, User, Briefcase, Settings2, ShieldCheck, Lock } from 'lucide-react';
 
 import { IdentityTab } from './IdentityTab';
 import { FinancialTab } from './FinancialTab';
 import { TaxesTab } from './TaxesTab';
 import { SystemTab } from './SystemTab';
+import SecurityTab from './SecurityTab';
 
 export default function SettingsProfile() {
   const { financialData, updateExerciseData, exportData, importData, clearFinancialData, loadDemoFinancialData, convertAllFinancialData } = useFinanceData();
@@ -21,7 +22,9 @@ export default function SettingsProfile() {
   const [activeTab, setActiveTab] = useState('identity');
 
   const defaultProfile = {
-    firstName: currentUser?.name || '',
+    firstName: '',
+    lastName: '',
+    fullName: '',
     charity: '',
     country: 'Kuwait',
     currency: 'dinars',
@@ -54,29 +57,57 @@ export default function SettingsProfile() {
 
   const p = financialData?.settings && financialData.settings.isProfileComplete !== undefined ? financialData.settings : defaultProfile;
   
-  const currentFullName = currentUser?.name || p.firstName || '';
-  const nameParts = currentFullName.trim().split(/\s+/);
-  const currentFirstName = nameParts[0] || '';
-  const currentLastName = nameParts.length > 1 ? nameParts.slice(1).join(' ') : '';
+  // Resolve initial First Name and Last Name safely without concatenating compound first names into last name
+  const { currentFirstName, currentLastName } = useMemo(() => {
+    let fName = p.firstName;
+    let lName = p.lastName;
 
-  const initialValues = {
+    // If both firstName and lastName are present as distinct fields in settings, prioritize them
+    if (typeof fName === 'string' && typeof lName === 'string' && (fName || lName)) {
+      // Check if fName was corrupted by legacy code into full name (ends with lName)
+      if (lName && fName.endsWith(` ${lName}`)) {
+        fName = fName.slice(0, -(` ${lName}`).length).trim();
+      }
+      return { currentFirstName: fName, currentLastName: lName };
+    }
+
+    // Fallback: derive from full name (currentUser.name or p.fullName or p.firstName)
+    const rawFull = (currentUser?.name || p.fullName || p.firstName || '').trim();
+    if (!rawFull) {
+      return { currentFirstName: '', currentLastName: '' };
+    }
+    const parts = rawFull.split(/\s+/);
+    return {
+      currentFirstName: parts[0] || '',
+      currentLastName: parts.slice(1).join(' ') || ''
+    };
+  }, [p.firstName, p.lastName, p.fullName, currentUser?.name]);
+
+  const isDemoUser = (name) => {
+    if (!name) return false;
+    const n = name.toLowerCase();
+    return ['hamad (demo)', 'حمد (تجريبي)', 'demo user', 'guest', 'ضيف', 'user'].includes(n) || n.includes('demo') || n.includes('تجريب');
+  };
+  const isDemo = isDemoUser(currentUser?.name);
+
+  const initialValues = useMemo(() => ({
     ...defaultProfile,
     ...p,
     firstName: currentFirstName,
     lastName: currentLastName
-  };
+  }), [JSON.stringify(p), currentFirstName, currentLastName]);
 
   const methods = useForm({
     defaultValues: initialValues,
-    values: initialValues, // Keeps form state in sync when financialData loads/updates, resetting isDirty
+    values: initialValues, // Keeps form state in sync when financialData loads/updates
     mode: 'onChange'
   });
 
-  const { handleSubmit, reset, formState: { isDirty } } = methods;
+  const { handleSubmit, reset, watch, getValues, formState: { dirtyFields, isDirty } } = methods;
 
-  // Removed useBlocker because the app uses <HashRouter> which does not support useBlocker (Data Router only).
+  const currentValues = watch();
 
-  // Window beforeunload (prevents closing tab/window if dirty)
+  // Window beforeunload (prevents navigating away only if dirty)
   useEffect(() => {
     const handleBeforeUnload = (e) => {
       if (isDirty) {
@@ -88,26 +119,37 @@ export default function SettingsProfile() {
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, [isDirty]);
 
-  const onSubmit = async (data) => {
-    const newFullName = `${data.firstName || ''} ${data.lastName || ''}`.trim();
-    const settingsData = { ...data, isProfileComplete: true, firstName: newFullName };
+  const saveSettings = useCallback(async (data, isManual = false) => {
+    const currentData = data || getValues();
+    const first = (currentData.firstName || '').trim();
+    const last = (currentData.lastName || '').trim();
+    const newFullName = `${first} ${last}`.trim();
+
+    const settingsData = { 
+      ...currentData, 
+      isProfileComplete: true, 
+      firstName: first, 
+      lastName: last,
+      fullName: newFullName 
+    };
+
+    // If user modified their name, synchronize it with Auth store
+    let nameChanged = false;
+    if (newFullName && currentUser?.name && newFullName !== currentUser.name && !isDemo) {
+      try {
+        await updateUserName(currentUser.name, newFullName);
+        nameChanged = true;
+      } catch (err) {
+        console.error('Failed to update user name:', err);
+        addToast(err.message || (isEn ? 'Failed to update user name' : 'فشل تحديث الاسم'), 'error');
+        return;
+      }
+    }
 
     const oldCurrency = p.currencySymbol || 'KWD';
     const newCurrency = settingsData.currencySymbol || 'KWD';
     const oldFxRate = p.fxRate || 1;
     const newFxRate = settingsData.fxRate || 1;
-
-    if (newFullName && newFullName !== currentUser?.name) {
-      try {
-        await updateUserName(currentUser.name, newFullName);
-        addToast(isEn ? 'Name updated successfully! Reloading...' : 'تم تحديث الاسم بنجاح! جاري إعادة التحميل...', 'success');
-        setTimeout(() => window.location.reload(), 1000);
-        return;
-      } catch (err) {
-        addToast(err.message, 'error');
-        return;
-      }
-    }
 
     if (oldCurrency !== newCurrency && oldFxRate !== newFxRate && newFxRate > 0) {
       const ratio = newFxRate / oldFxRate;
@@ -116,14 +158,36 @@ export default function SettingsProfile() {
     }
 
     updateExerciseData('settings', settingsData);
-    addToast(isEn ? 'Settings saved successfully' : 'تم حفظ البيانات بنجاح', 'success');
     
-    // Reset form to clear dirty state, but with the new saved data
-    reset(data);
-  };
+    if (isManual) {
+      if (nameChanged) {
+        addToast(isEn ? 'Name updated successfully!' : 'تم تحديث الاسم بنجاح!', 'success');
+      } else {
+        addToast(isEn ? 'Settings saved successfully' : 'تم حفظ الإعدادات بنجاح', 'success');
+      }
+    }
+
+    // Reset form state to the clean data so isDirty becomes false
+    reset({
+      ...currentData,
+      firstName: first,
+      lastName: last
+    });
+  }, [getValues, currentUser?.name, isDemo, updateUserName, p.currencySymbol, p.fxRate, convertAllFinancialData, updateExerciseData, reset, isEn, addToast]);
+
+  // Auto-save debounced
+  useEffect(() => {
+    const timer = setTimeout(async () => {
+      // If nothing has changed, don't trigger unnecessary saves.
+      if (!isDirty) return;
+      saveSettings(currentValues, false);
+    }, 800);
+    return () => clearTimeout(timer);
+  }, [currentValues, isDirty, saveSettings]);
 
   const handleExportData = () => {
     exportData();
+    addToast(isEn ? 'Backup file generated successfully' : 'تم استخراج النسخة الاحتياطية بنجاح', 'success');
   };
 
   const handleImportData = (e) => {
@@ -160,12 +224,13 @@ export default function SettingsProfile() {
     { id: 'identity', icon: User, labelEn: 'Identity', labelAr: 'الهوية' },
     { id: 'financial', icon: Briefcase, labelEn: 'Financial', labelAr: 'المالية' },
     { id: 'taxes', icon: ShieldCheck, labelEn: 'Taxes & Goals', labelAr: 'الضرائب والأهداف' },
-    { id: 'system', icon: Settings2, labelEn: 'System', labelAr: 'النظام' }
+    { id: 'system', icon: Settings2, labelEn: 'System', labelAr: 'النظام' },
+    { id: 'security', icon: Lock, labelEn: 'Security', labelAr: 'الأمان' }
   ];
 
   return (
     <FormProvider {...methods}>
-      <form onSubmit={handleSubmit(onSubmit)} className="animate-fade-in" style={{ padding: '2rem 1rem', maxWidth: '1200px', margin: '0 auto' }}>
+      <form onSubmit={handleSubmit((d) => saveSettings(d, true))} className="animate-fade-in" style={{ padding: '2rem 1rem', maxWidth: '1200px', margin: '0 auto' }}>
         
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem', flexWrap: 'wrap', gap: '1rem' }}>
           <div>
@@ -179,9 +244,30 @@ export default function SettingsProfile() {
           
           {/* Action Buttons */}
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', alignItems: 'center' }}>
-             <button type="submit" className="btn-primary" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.8rem 2rem', fontSize: '1.1rem', opacity: isDirty ? 1 : 0.8 }}>
-               <Check size={18} /> {isEn ? 'Save Changes' : 'حفظ التعديلات'}
+             <button 
+               type="submit" 
+               id="save-settings-btn"
+               data-testid="save-settings-btn"
+               className="btn btn-primary" 
+               style={{ 
+                 display: 'flex', 
+                 alignItems: 'center', 
+                 gap: '0.5rem', 
+                 padding: '0.8rem 1.25rem', 
+                 background: 'var(--accent-primary)', 
+                 color: 'var(--text-on-primary)', 
+                 fontWeight: 'bold', 
+                 borderRadius: '12px',
+                 border: 'none',
+                 cursor: 'pointer'
+               }}
+             >
+               <Check size={18} /> {isEn ? 'Save Changes' : 'حفظ التغييرات'}
              </button>
+             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
+               <Check size={14} style={{ color: 'var(--accent-make)' }} />
+               {isEn ? 'Auto-save active' : 'الحفظ التلقائي مفعّل'}
+             </div>
              <button type="button" className="btn-secondary" onClick={handleExportData} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.8rem 1rem', background: 'rgba(99,179,237,0.1)', color: 'var(--accent-protect)', border: '1px solid rgba(99,179,237,0.3)' }}>
                <Save size={18} /> {isEn ? 'Backup' : 'نسخة احتياطية'}
              </button>
@@ -191,12 +277,6 @@ export default function SettingsProfile() {
              </label>
           </div>
         </div>
-
-        {isDirty && (
-          <div className="animate-fade-in-up" style={{ padding: '1rem', background: 'rgba(246,173,85,0.1)', color: 'var(--accent-make)', border: '1px solid var(--accent-make)', borderRadius: '12px', marginBottom: '1.5rem', fontWeight: 'bold' }}>
-            {isEn ? '⚠️ You have unsaved changes. Please save before leaving this page.' : '⚠️ لديك تغييرات غير محفوظة. يرجى الحفظ قبل مغادرة الصفحة.'}
-          </div>
-        )}
 
         <div style={{ display: 'flex', gap: '2rem', flexDirection: 'row', alignItems: 'flex-start' }} className="settings-layout">
           
@@ -209,18 +289,7 @@ export default function SettingsProfile() {
                 <button
                   key={t.id}
                   type="button"
-                  onClick={() => {
-                    if (isDirty && activeTab !== t.id) {
-                      const proceed = window.confirm(
-                        isEn 
-                        ? "You have unsaved changes on this tab. Are you sure you want to switch tabs?" 
-                        : "لديك تغييرات غير محفوظة في هذه الشاشة. هل أنت متأكد أنك تريد التبديل؟"
-                      );
-                      if (proceed) setActiveTab(t.id);
-                    } else {
-                      setActiveTab(t.id);
-                    }
-                  }}
+                  onClick={() => setActiveTab(t.id)}
                   style={{
                     display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '1rem',
                     borderRadius: '12px', cursor: 'pointer', border: 'none',
@@ -240,9 +309,10 @@ export default function SettingsProfile() {
 
           {/* Content Area */}
           <div style={{ flex: 1, minWidth: 0 }}>
-            {activeTab === 'identity' && <IdentityTab isEn={isEn} onAutoSave={handleSubmit(onSubmit)} />}
-            {activeTab === 'financial' && <FinancialTab isEn={isEn} onAutoSave={handleSubmit(onSubmit)} />}
-            {activeTab === 'taxes' && <TaxesTab isEn={isEn} onAutoSave={handleSubmit(onSubmit)} />}
+            {activeTab === 'identity' && <IdentityTab isEn={isEn} onAutoSave={handleSubmit(saveSettings)} isDemo={isDemo} />}
+            {activeTab === 'financial' && <FinancialTab isEn={isEn} onAutoSave={handleSubmit(saveSettings)} />}
+            {activeTab === 'taxes' && <TaxesTab isEn={isEn} onAutoSave={handleSubmit(saveSettings)} />}
+            {activeTab === 'security' && <SecurityTab isEn={isEn} />}
             {activeTab === 'system' && (
               <SystemTab 
                 isEn={isEn} 

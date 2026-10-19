@@ -1,3 +1,4 @@
+import FinancialNumberInput from '@/shared/ui/FinancialNumberInput';
 ﻿import React, { useState, useEffect } from 'react';
 import { useFinanceData } from '@/shared/lib/context/FinanceContext';
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
@@ -232,8 +233,7 @@ export default function AnnualTracker() {
                                      {formatCurrency(actual, '')}
                                    </div>
                                 ) : (
-                                   <input 
-                                     type="number" min="0"
+                                   <FinancialNumberInput
                                      placeholder={actual === 0 ? '0' : ''}
                                      value={mainValue}
                                      onChange={(e) => handleActualChange(m.id, `__main_${cat.id}`, e.target.value)}
@@ -269,8 +269,7 @@ export default function AnnualTracker() {
                                       {target > 0 ? formatCurrency(target, '') : '-'}
                                     </div>
                                     <div style={{ padding: '0.3rem', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                      <input 
-                                        type="number" min="0"
+                                      <FinancialNumberInput
                                         placeholder="0"
                                         value={actual === 0 ? '' : actual}
                                         onChange={(e) => handleActualChange(m.id, field, e.target.value)}
@@ -303,8 +302,7 @@ export default function AnnualTracker() {
                                       {target > 0 ? formatCurrency(target, '') : '-'}
                                     </div>
                                     <div style={{ padding: '0.3rem', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                      <input 
-                                        type="number" min="0"
+                                      <FinancialNumberInput
                                         placeholder="0"
                                         value={actual === 0 ? '' : actual}
                                         onChange={(e) => handleActualChange(m.id, fieldKey, e.target.value)}

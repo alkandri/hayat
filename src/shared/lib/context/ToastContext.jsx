@@ -64,7 +64,9 @@ export function ToastProvider({ children }) {
               gap: '8px',
               fontWeight: 'bold',
               fontSize: '0.9rem',
-              border: '1px solid rgba(255,255,255,0.2)'
+              border: '1px solid rgba(255,255,255,0.2)',
+              pointerEvents: 'none',
+              userSelect: 'none'
             }}
           >
             {toast.type === 'success' && <CheckCircle2 size={18} />}

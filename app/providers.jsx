@@ -5,7 +5,7 @@ import { FinanceProvider } from '@/shared/lib/context/FinanceContext.jsx'
 import { LanguageProvider } from '@/shared/lib/context/LanguageContext.jsx'
 import { ThemeProvider } from '@/shared/lib/context/ThemeContext.jsx'
 import { ToastProvider } from '@/shared/lib/context/ToastContext.jsx'
-import { SecurityProvider } from '@/shared/lib/context/SecurityContext.jsx'
+import { LockScreenOverlay } from '@/shared/ui/LockScreenOverlay.tsx'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 
@@ -30,9 +30,8 @@ export function Providers({ children }) {
         <ThemeProvider>
           <FinanceProvider>
             <ToastProvider>
-              <SecurityProvider>
-                {children}
-              </SecurityProvider>
+              {children}
+              <LockScreenOverlay />
             </ToastProvider>
           </FinanceProvider>
         </ThemeProvider>

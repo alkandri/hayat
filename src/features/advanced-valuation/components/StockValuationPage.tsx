@@ -89,18 +89,23 @@ export const StockValuationPage: React.FC<StockValuationPageProps> = ({
 
   // ── Feature 4: Session Restore (runs once on mount) ───────────────────────
   useEffect(() => {
-    if (sessionRestored.current) return;
+    if (sessionRestored.current || useStockStore.getState().hasHydratedSession)
+      return;
     sessionRestored.current = true;
+    useStockStore.getState().setHasHydratedSession(true);
 
     const session = loadSession();
+    const profileHasSeen = financialData?.settings?.tourCompleted === true;
+
     if (!session) {
       // Show welcome tour on first visit
       if (!embedded) {
         try {
-          const hasSeen =
+          const localHasSeen =
             localStorage.getItem("hayat_stock_tour_seen") ||
-            localStorage.getItem("tour_seen");
-          if (!hasSeen) {
+            localStorage.getItem("tour_seen") ||
+            localStorage.getItem("tourCompleted");
+          if (!localHasSeen && !profileHasSeen) {
             setTourStep(0);
           }
         } catch (e) {}
@@ -188,9 +193,11 @@ export const StockValuationPage: React.FC<StockValuationPageProps> = ({
       }
     }
 
-    // Toast notification
-    setSessionToast(t("session.restored"));
-    setTimeout(() => setSessionToast(null), 4000);
+    // Toast notification: only notify user if an active stock valuation was actually restored
+    if (session?.ticker) {
+      setSessionToast(t("session.restored"));
+      setTimeout(() => setSessionToast(null), 4000);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -218,7 +225,12 @@ export const StockValuationPage: React.FC<StockValuationPageProps> = ({
     marketMode,
   ]);
 
+  const isFirstSaveRender = useRef(true);
   useEffect(() => {
+    if (isFirstSaveRender.current) {
+      isFirstSaveRender.current = false;
+      return;
+    }
     if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
     saveTimerRef.current = setTimeout(doSave, 800);
     return () => {

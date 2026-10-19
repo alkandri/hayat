@@ -1,5 +1,5 @@
 const { chromium } = require('playwright');
-const BASE = 'http://localhost:5173'; // Assuming dev server runs here, the user gave the vercel app URL but dev server is what we have running!
+const BASE = 'http://localhost:3000'; // Assuming dev server runs here, the user gave the vercel app URL but dev server is what we have running!
 
 // Wait, the user script said `const BASE = 'https://hayatwebversion.vercel.app';`. Let me use what they provided, maybe they deployed it or it's for their production URL?
 // BUT, I'm verifying the fixpack I just wrote. So I MUST point it to localhost!

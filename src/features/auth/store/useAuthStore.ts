@@ -2,8 +2,14 @@ import { create } from "zustand";
 
 // Wait, I will use relative paths just to be safe until TS aliases are fully verified.
 import { api as legacyApi, hashPin as legacyHashPin } from "@/shared/api/api";
+import { useFinanceStore } from "@/shared/store/financeStore";
+import { useAppStore } from "@/shared/store/useAppStore";
+import { useStockStore } from "@/features/advanced-valuation/store/useStockStore";
+
+import { purgeLegacyStorage } from "@/bootstrap/purgeLegacyKeys";
 
 interface User {
+  id?: string;
   name: string;
   email: string;
   role: string;
@@ -22,7 +28,7 @@ interface AuthState {
   initAuth: () => Promise<void>;
   register: (payload: any) => Promise<User>;
   createStaffUser: (payload: any) => Promise<User>;
-  login: (name: string) => Promise<User>;
+  login: (name: string, pin?: string) => Promise<User>;
   logout: () => Promise<void>;
   updateUserPin: (name: string, newPin: string) => Promise<void>;
   updateUserName: (
@@ -32,14 +38,35 @@ interface AuthState {
   refreshUsers: () => Promise<void>;
 }
 
+const getInitialCurrentUser = (): User | null => {
+  if (typeof window !== "undefined" && window.localStorage) {
+    try {
+      const stored = window.localStorage.getItem("finance_app_current_user");
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (parsed && (parsed.name || parsed.id)) {
+          return {
+            ...parsed,
+            role: parsed.role || "user",
+            status: parsed.status || "active",
+            disabledModules: parsed.disabledModules || {},
+          };
+        }
+      }
+    } catch (e) {}
+  }
+  return null;
+};
+
 export const useAuthStore = create<AuthState>((set, get) => ({
   users: [],
-  currentUser: null,
+  currentUser: getInitialCurrentUser(),
   isAuthLoading: true,
 
   initAuth: async () => {
     try {
       set({ isAuthLoading: true });
+      purgeLegacyStorage();
       // Legacy Migration
       const legacyUserName = window.localStorage.getItem(
         "finance_app_userName",
@@ -56,7 +83,13 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           const usersStr = window.localStorage.getItem(
             "finance_app_users_list",
           );
-          const allUsers = usersStr ? JSON.parse(usersStr) : [];
+          let allUsers: any[] = [];
+          try {
+            const parsed = usersStr ? JSON.parse(usersStr) : [];
+            allUsers = Array.isArray(parsed) ? parsed : [];
+          } catch (e) {
+            allUsers = [];
+          }
           if (allUsers.length === 0) {
             const legacyUser = { name: legacyName, email: "", pin: "1234" };
             window.localStorage.setItem(
@@ -78,11 +111,17 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         legacyApi.getAllUsers(),
       ]);
 
-      set({ currentUser: sessionUser, users: fetchedUsers });
+      const prevUser = get().currentUser;
+      const resolvedUser = sessionUser
+        ? {
+            ...sessionUser,
+            id: sessionUser.id || prevUser?.id,
+          }
+        : null;
+
+      set({ currentUser: resolvedUser, users: fetchedUsers });
 
       try {
-        const { useFinanceStore } = await import("@/shared/store/financeStore");
-        const { useAppStore } = await import("@/shared/store/useAppStore");
         useFinanceStore.persist.rehydrate();
         useAppStore.persist.rehydrate();
       } catch (e) {
@@ -96,16 +135,37 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   register: async (payload) => {
+    if (typeof window !== "undefined") {
+      try {
+        localStorage.removeItem("hayatech_stockval_session");
+        localStorage.removeItem("hayatech_stockval_session_guest");
+        localStorage.removeItem("GUEST_hayatech_stockval_session");
+        localStorage.removeItem("guest_hayatech_stockval_session");
+        localStorage.removeItem("myportfolios.portfolios.v1");
+        localStorage.removeItem("myportfolios.transactions.v1");
+        localStorage.removeItem(
+          "myportfolios.portfolios.v1.unauthenticated_dummy_key",
+        );
+        localStorage.removeItem(
+          "myportfolios.transactions.v1.unauthenticated_dummy_key",
+        );
+        localStorage.removeItem(
+          "myportfolios.targets.v1.unauthenticated_dummy_key",
+        );
+        localStorage.removeItem(
+          "myportfolios.incomeTarget.v1.unauthenticated_dummy_key",
+        );
+        localStorage.removeItem(
+          "myportfolios.costOverrides.v1.unauthenticated_dummy_key",
+        );
+      } catch (e) {}
+    }
+
     const newUser = await legacyApi.register(payload);
-    set({ users: await legacyApi.getAllUsers(), currentUser: newUser });
 
-    // Fix C-5: Rehydrate dynamically scoped stores for new user
+    if (typeof window !== "undefined") (window as any).isSwitchingUser = true;
+
     try {
-      const { useFinanceStore } = await import("@/shared/store/financeStore");
-      const { useAppStore } = await import("@/shared/store/useAppStore");
-      const { useStockStore } =
-        await import("@/features/advanced-valuation/store/useStockStore");
-
       useFinanceStore.setState({
         assets: [],
         liabilities: [],
@@ -113,11 +173,21 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         portfolio: [],
       });
       useAppStore.setState({ isSidebarOpen: true, activeModule: null });
-      useStockStore.setState({ selectedStock: null });
+      useStockStore.getState().reset();
+    } catch (e) {}
+
+    set({ users: await legacyApi.getAllUsers(), currentUser: newUser });
+
+    // Fix C-5: Rehydrate dynamically scoped stores for new user
+    try {
+      if (typeof window !== "undefined")
+        (window as any).isSwitchingUser = false;
 
       useFinanceStore.persist.rehydrate();
       useAppStore.persist.rehydrate();
     } catch (e) {
+      if (typeof window !== "undefined")
+        (window as any).isSwitchingUser = false;
       console.error("Rehydration failed during register", e);
     }
 
@@ -134,15 +204,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     return newUser;
   },
 
-  login: async (name) => {
-    const user = await legacyApi.login(name);
-    set({ currentUser: user });
+  login: async (name, pin) => {
+    const user = await legacyApi.login(name, pin);
 
-    // Rehydrate dynamically scoped stores
+    if (typeof window !== "undefined") (window as any).isSwitchingUser = true;
+
     try {
-      const { useFinanceStore } = await import("@/shared/store/financeStore");
-      const { useAppStore } = await import("@/shared/store/useAppStore");
-      // Explicitly clear in-memory state so prior user data doesn't persist if new user has no saved data
       useFinanceStore.setState({
         assets: [],
         liabilities: [],
@@ -150,9 +217,23 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         portfolio: [],
       });
       useAppStore.setState({ isSidebarOpen: true, activeModule: null });
+      useStockStore.getState().reset();
+    } catch (e) {}
+
+    set({ currentUser: user });
+
+    // Rehydrate dynamically scoped stores
+    try {
+      // Explicitly clear in-memory state so prior user data doesn't persist if new user has no saved data
+      // Store already cleared above
+      if (typeof window !== "undefined")
+        (window as any).isSwitchingUser = false;
+
       useFinanceStore.persist.rehydrate();
       useAppStore.persist.rehydrate();
     } catch (e) {
+      if (typeof window !== "undefined")
+        (window as any).isSwitchingUser = false;
       console.error("Rehydration failed", e);
     }
 
@@ -160,15 +241,38 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   logout: async () => {
-    sessionStorage.removeItem("hayat_lock_state");
+    if (typeof window !== "undefined") {
+      try {
+        sessionStorage.removeItem("hayat_lock_state");
+        sessionStorage.removeItem("finance_app_session_key");
+        localStorage.removeItem("hayatech_stockval_session");
+        localStorage.removeItem("hayatech_stockval_session_guest");
+        localStorage.removeItem("GUEST_hayatech_stockval_session");
+        localStorage.removeItem("guest_hayatech_stockval_session");
+        localStorage.removeItem("myportfolios.portfolios.v1");
+        localStorage.removeItem("myportfolios.transactions.v1");
+        localStorage.removeItem(
+          "myportfolios.portfolios.v1.unauthenticated_dummy_key",
+        );
+        localStorage.removeItem(
+          "myportfolios.transactions.v1.unauthenticated_dummy_key",
+        );
+        localStorage.removeItem(
+          "myportfolios.targets.v1.unauthenticated_dummy_key",
+        );
+        localStorage.removeItem(
+          "myportfolios.incomeTarget.v1.unauthenticated_dummy_key",
+        );
+        localStorage.removeItem(
+          "myportfolios.costOverrides.v1.unauthenticated_dummy_key",
+        );
+      } catch (e) {}
+    }
     await legacyApi.logout();
-    set({ currentUser: null });
 
-    // Rehydrate dynamically scoped stores (loads default/null user state)
+    if (typeof window !== "undefined") (window as any).isSwitchingUser = true;
+
     try {
-      const { useFinanceStore } = await import("@/shared/store/financeStore");
-      const { useAppStore } = await import("@/shared/store/useAppStore");
-      // Explicitly clear in-memory state to purge current user's data on logout
       useFinanceStore.setState({
         assets: [],
         liabilities: [],
@@ -176,9 +280,22 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         portfolio: [],
       });
       useAppStore.setState({ isSidebarOpen: true, activeModule: null });
+      useStockStore.getState().reset();
+    } catch (e) {}
+
+    set({ currentUser: null });
+
+    // Rehydrate dynamically scoped stores (loads default/null user state)
+    try {
+      // Explicitly clear in-memory state to purge current user's data on logout
+      if (typeof window !== "undefined")
+        (window as any).isSwitchingUser = false;
+
       useFinanceStore.persist.rehydrate();
       useAppStore.persist.rehydrate();
     } catch (e) {
+      if (typeof window !== "undefined")
+        (window as any).isSwitchingUser = false;
       console.error("Rehydration failed", e);
     }
   },
@@ -194,18 +311,28 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   updateUserName: async (oldName, newName) => {
+    if (!oldName || !newName || oldName === newName) {
+      return get().currentUser;
+    }
     const updatedUser = await legacyApi.updateUserName(
       oldName,
       oldName,
       newName,
     );
-    if (updatedUser) {
+    if (updatedUser && typeof updatedUser === "object") {
       const users = await legacyApi.getAllUsers();
       const { currentUser } = get();
       set({ users });
-      if (currentUser?.name === oldName) {
-        set({ currentUser: updatedUser });
+      if (
+        currentUser?.name === oldName ||
+        (currentUser as any)?.id === (updatedUser as any).id
+      ) {
+        set({ currentUser: updatedUser as any });
       }
+      try {
+        useFinanceStore.persist.rehydrate();
+        useAppStore.persist.rehydrate();
+      } catch (e) {}
     }
     return updatedUser;
   },

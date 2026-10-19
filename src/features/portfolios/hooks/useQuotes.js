@@ -68,7 +68,7 @@ export function useQuotes(portfolios, transactions, options = {}) {
         const benchMap = {};
         for (const [sym, q] of Object.entries(aQ)) {
           if (benchmarks.includes(sym)) benchMap[sym] = q;
-          else assetMap[sym] = q;
+          if (assetSymbols.includes(sym)) assetMap[sym] = q;
         }
 
         // Second pass: FX pairs now that currencies are known.

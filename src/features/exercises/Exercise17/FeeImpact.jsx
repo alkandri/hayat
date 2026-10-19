@@ -1,3 +1,4 @@
+import FinancialNumberInput from '@/shared/ui/FinancialNumberInput';
 import React, { useState, useEffect } from 'react';
 import { useFinanceData, isDemoUser } from '@/shared/lib/context/FinanceContext';
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
@@ -107,23 +108,23 @@ export default function FeeImpact() {
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '1.5rem', marginBottom: '2rem' }}>
           <div>
             <label className="input-label">{isEn ? 'Initial Capital' : 'رأس المال الأولي'}</label>
-            <input type="number" min="0" className="input-field" value={initial === 0 ? '' : initial} onChange={e => setInitial(Number(e.target.value))} />
+            <FinancialNumberInput className="input-field" value={initial === 0 ? '' : initial} onChange={e => setInitial(Number(e.target.value))} />
           </div>
           <div>
             <label className="input-label">{isEn ? 'Monthly Investment Amount' : 'المبلغ المستثمر شهرياً'}</label>
-            <input type="number" min="0" className="input-field" value={monthly === 0 ? '' : monthly} onChange={e => setMonthly(Number(e.target.value))} />
+            <FinancialNumberInput className="input-field" value={monthly === 0 ? '' : monthly} onChange={e => setMonthly(Number(e.target.value))} />
           </div>
           <div>
             <label className="input-label">{isEn ? 'Gross Annual Return (%)' : 'عائد السوق السنوي الإجمالي (%)'}</label>
-            <input type="number" min="0" step="0.5" className="input-field" value={returnRate === 0 ? '' : returnRate} onChange={e => setReturnRate(Number(e.target.value))} />
+            <FinancialNumberInput step="0.5" className="input-field" value={returnRate === 0 ? '' : returnRate} onChange={e => setReturnRate(Number(e.target.value))} />
           </div>
           <div>
             <label className="input-label">{isEn ? 'Mutual Fund Annual Fee (%)' : 'رسوم الصندوق العالية (%)'}</label>
-            <input type="number" min="0" step="0.1" className="input-field" value={mfFee === 0 ? '' : mfFee} onChange={e => setMfFee(Number(e.target.value))} />
+            <FinancialNumberInput step="0.1" className="input-field" value={mfFee === 0 ? '' : mfFee} onChange={e => setMfFee(Number(e.target.value))} />
           </div>
           <div>
             <label className="input-label">{isEn ? 'ETF Annual Fee (%)' : 'رسوم الـ ETF المنخفضة (%)'}</label>
-            <input type="number" min="0" step="0.01" className="input-field" value={etfFee === 0 ? '' : etfFee} onChange={e => setEtfFee(Number(e.target.value))} />
+            <FinancialNumberInput step="0.01" className="input-field" value={etfFee === 0 ? '' : etfFee} onChange={e => setEtfFee(Number(e.target.value))} />
           </div>
           <div>
             <label className="input-label" style={{ display: 'flex', justifyContent: 'space-between' }}>

@@ -11,12 +11,15 @@ import {
   Check, Copy, Clock, ShieldCheck, Compass, HelpCircle, 
   ArrowRight, ArrowLeft, AlertTriangle, User
 } from 'lucide-react';
+import { formatMarkdown } from '@/shared/lib/utils/formatMarkdown';
+import { useFinanceStore } from '@/shared/store/financeStore';
+import { selectMetrics } from '@/shared/lib/context/selectors';
 
 export default function ContactCenter() {
   const router = useRouter();
   const navigate = (path) => router.push(path);
   const { lang } = useLanguage();
-  const { financialData } = useFinanceData();
+  const { financialData, getLiveFinancialData } = useFinanceData();
   const { addToast } = useToast();
   const { currentUser } = useAuth();
   const isEn = lang === 'en';
@@ -135,28 +138,39 @@ export default function ContactCenter() {
     const text = messageText.toLowerCase();
     const userName = currentUser?.name || (isEn ? 'Valued Member' : 'عضو حياة الموقر');
     
-    // Financial data analytics
-    const inc = financialData?.incomeStatement?.income || {};
-    const custom = financialData?.incomeStatement?.custom || {};
+    // Financial data analytics using single source of truth
+    const liveData = getLiveFinancialData ? getLiveFinancialData() : financialData;
+    const store = useFinanceStore.getState();
+    const metrics = selectMetrics(liveData, 1, store);
+
+    const inc = liveData?.incomeStatement?.income || {};
+    const custom = liveData?.incomeStatement?.custom || {};
     const cSum = (sec) => custom[sec]?.reduce((s, i) => s + (Number(i.value) || 0), 0) || 0;
     
-    const totalIncome = Object.values(inc).reduce((s, v) => s + (Number(v) || 0), 0) + cSum('incJob') + cSum('incOther');
+    const totalIncome = Number.isFinite(metrics?.rawIncome) && metrics.rawIncome > 0
+      ? metrics.rawIncome
+      : ((Object.values(inc).reduce((s, v) => s + (Number(v) || 0), 0) + cSum('incJob') + cSum('incOther')) || Number(liveData?.exercise3?.totalIncome) || 0);
     
-    const expArgs = financialData?.incomeStatement?.expenses || {};
+    const expArgs = liveData?.incomeStatement?.expenses || {};
     const housing = (Number(expArgs.rent) || 0) + (Number(expArgs.mortgage) || 0) + (Number(expArgs.utilities) || 0) + (Number(expArgs.cable) || 0) + (Number(expArgs.homeIns) || 0) + (Number(expArgs.propTax) || 0) + (Number(expArgs.homeMaint) || 0) + (Number(expArgs.furniture) || 0) + cSum('expHousing');
     const food = (Number(expArgs.groceries) || 0) + (Number(expArgs.dining) || 0) + (Number(expArgs.coffee) || 0) + (Number(expArgs.otherFood) || 0) + cSum('expFood');
     
-    const totalExpenses = Object.values(expArgs).reduce((s, v) => s + (Number(v) || 0), 0) + ['expTaxes', 'expHousing', 'expCar', 'expFood', 'expOther'].reduce((s, k) => s + cSum(k), 0);
+    const totalExpenses = Number.isFinite(metrics?.mExpenses) && metrics.mExpenses > 0
+      ? metrics.mExpenses
+      : ((Object.values(expArgs).reduce((s, v) => s + (Number(v) || 0), 0) + ['expTaxes', 'expHousing', 'expCar', 'expFood', 'expOther'].reduce((s, k) => s + cSum(k), 0)) || Number(liveData?.exercise3?.totalExpenses) || 0);
     
     const netCashflow = totalIncome - totalExpenses;
-    const savings = netCashflow > 0 ? netCashflow : 0;
+    const savings = Number.isFinite(metrics?.mSavings) ? metrics.mSavings : (netCashflow > 0 ? netCashflow : 0);
+    const savingsRate = metrics?.savRate !== null && metrics?.savRate !== undefined
+      ? Number(Number(metrics.savRate).toFixed(1))
+      : (totalIncome > 0 ? Number(((savings / totalIncome) * 100).toFixed(1)) : 0);
     
-    const totalAssets = Object.values(financialData?.balanceSheet?.assets || {}).reduce((a, b) => a + (Number(b) || 0), 0);
-    const totalLiabilities = Object.values(financialData?.balanceSheet?.liabilities || {}).reduce((a, b) => a + (Number(b) || 0), 0);
-    const netWorth = totalAssets - totalLiabilities;
+    const totalAssets = Number.isFinite(metrics?.totalAssets) ? metrics.totalAssets : Object.values(liveData?.balanceSheet?.assets || {}).reduce((a, b) => a + (Number(b) || 0), 0);
+    const totalLiabilities = Number.isFinite(metrics?.totalLiab) ? metrics.totalLiab : Object.values(liveData?.balanceSheet?.liabilities || {}).reduce((a, b) => a + (Number(b) || 0), 0);
+    const netWorth = Number.isFinite(metrics?.netWorth) ? metrics.netWorth : (totalAssets - totalLiabilities);
     
-    const primaryGoal = financialData?.settings?.primaryGoal || 'retirement';
-    const riskTolerance = financialData?.settings?.riskTolerance || 'medium';
+    const primaryGoal = liveData?.settings?.primaryGoal || 'retirement';
+    const riskTolerance = liveData?.settings?.riskTolerance || 'medium';
 
     if (isEn) {
       if (text.includes('budget') || text.includes('saving') || text.includes('cashflow') || text.includes('optimize') || text.includes('ادخار') || text.includes('ميزانية') || text.includes('توفير')) {
@@ -792,9 +806,10 @@ ${userName}`;
             <div ref={chatContainerRef} className="ai-chat-messages custom-scroll">
               {chatMessages.map((msg, idx) => (
                 <div key={idx} className={msg.sender === 'user' ? 'chat-bubble-user' : 'chat-bubble-ai'}>
-                  <div style={{ whiteSpace: 'pre-wrap', lineHeight: '1.5' }}>
-                    {msg.text}
-                  </div>
+                  <div 
+                    style={{ lineHeight: '1.6' }}
+                    dangerouslySetInnerHTML={{ __html: formatMarkdown(msg.text) }}
+                  />
                   
                   {/* Embedded Action trigger if response contains autofill metadata */}
                   {msg.action && msg.action.type === 'apply_draft' && (

@@ -1,3 +1,4 @@
+import FinancialNumberInput from '@/shared/ui/FinancialNumberInput';
 import React, { useState, useEffect } from 'react';
 import { useFinanceData, isDemoUser } from '@/shared/lib/context/FinanceContext';
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
@@ -120,11 +121,11 @@ export default function Exercise1() {
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '1.5rem', marginBottom: '2rem' }}>
           <div>
             <label className="input-label">{isEn ? 'Daily Cost' : 'التكلفة اليومية'}</label>
-            <input type="number" min="0" className="input-field" value={e1Daily} onChange={e => setE1Daily(Number(e.target.value))} />
+            <FinancialNumberInput className="input-field" value={e1Daily} onChange={e => setE1Daily(Number(e.target.value))} />
           </div>
           <div>
             <label className="input-label">{isEn ? 'Annual Return (%)' : 'معدل العائد السنوي (%)'}</label>
-            <input type="number" min="0" step="0.5" className="input-field" value={e1Rate} onChange={e => setE1Rate(Number(e.target.value))} />
+            <FinancialNumberInput step="0.5" className="input-field" value={e1Rate} onChange={e => setE1Rate(Number(e.target.value))} />
           </div>
           <div>
             <label className="input-label" style={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -178,7 +179,7 @@ export default function Exercise1() {
           </div>
           <div>
             <label className="input-label">{isEn ? 'Cost of the Item' : 'التكلفة الإجمالية'}</label>
-            <input type="number" min="0" className="input-field" value={e2Cost} onChange={e => setE2Cost(Number(e.target.value))} />
+            <FinancialNumberInput className="input-field" value={e2Cost} onChange={e => setE2Cost(Number(e.target.value))} />
           </div>
           <div>
             <label className="input-label" style={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -189,7 +190,7 @@ export default function Exercise1() {
           </div>
           <div>
             <label className="input-label">{isEn ? 'Annual Return (%)' : 'عائد الاستثمار (%)'}</label>
-            <input type="number" min="0" step="0.5" className="input-field" value={e2Rate} onChange={e => setE2Rate(Number(e.target.value))} />
+            <FinancialNumberInput step="0.5" className="input-field" value={e2Rate} onChange={e => setE2Rate(Number(e.target.value))} />
           </div>
         </div>
         <div style={{ background: 'var(--bg-input)', borderRadius: 'var(--radius)', padding: '1.5rem', border: '1px solid var(--glass-border)' }}>
@@ -204,11 +205,11 @@ export default function Exercise1() {
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr)', gap: '1.5rem', marginBottom: '2rem' }}>
           <div>
             <label className="input-label">{isEn ? 'Starting Amount' : 'المبلغ المبدئي'}</label>
-            <input type="number" min="0" className="input-field" value={e3Amount} onChange={e => setE3Amount(Number(e.target.value))} />
+            <FinancialNumberInput className="input-field" value={e3Amount} onChange={e => setE3Amount(Number(e.target.value))} />
           </div>
           <div>
             <label className="input-label">{isEn ? 'Your Interest Rate (%)' : 'العائد الخاص بك (%)'}</label>
-            <input type="number" min="0" step="0.5" className="input-field" value={e3Rate} onChange={e => setE3Rate(Number(e.target.value))} />
+            <FinancialNumberInput step="0.5" className="input-field" value={e3Rate} onChange={e => setE3Rate(Number(e.target.value))} />
           </div>
           <div>
             <label className="input-label">{isEn ? 'Years to Double' : 'سنوات التضاعف'}</label>
@@ -236,11 +237,11 @@ export default function Exercise1() {
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '1.5rem', marginBottom: '2rem' }}>
           <div>
             <label className="input-label">{isEn ? 'Target Amount' : 'المبلغ المستهدف (الهدف)'}</label>
-            <input type="number" min="0" className="input-field" value={e4Target} onChange={e => setE4Target(Number(e.target.value))} />
+            <FinancialNumberInput className="input-field" value={e4Target} onChange={e => setE4Target(Number(e.target.value))} />
           </div>
           <div>
             <label className="input-label">{isEn ? 'Annual Return (%)' : 'معدل العائد (%)'}</label>
-            <input type="number" min="0" step="0.5" className="input-field" value={e4Rate} onChange={e => setE4Rate(Number(e.target.value))} />
+            <FinancialNumberInput step="0.5" className="input-field" value={e4Rate} onChange={e => setE4Rate(Number(e.target.value))} />
           </div>
           <div>
             <label className="input-label" style={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -275,7 +276,7 @@ export default function Exercise1() {
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '1.5rem', marginBottom: '2rem' }}>
           <div>
             <label className="input-label">{isEn ? 'Legacy Goal Amount' : 'المبلغ الخيري المستهدف'}</label>
-            <input type="number" min="0" className="input-field" value={e5Target} onChange={e => setE5Target(Number(e.target.value))} />
+            <FinancialNumberInput className="input-field" value={e5Target} onChange={e => setE5Target(Number(e.target.value))} />
           </div>
           <div>
             <label className="input-label" style={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -286,7 +287,7 @@ export default function Exercise1() {
           </div>
           <div>
             <label className="input-label">{isEn ? 'Aggressive Return (%)' : 'عائد جريء (%)'}</label>
-            <input type="number" min="0" step="0.5" className="input-field" value={e5Rate} onChange={e => setE5Rate(Number(e.target.value))} />
+            <FinancialNumberInput step="0.5" className="input-field" value={e5Rate} onChange={e => setE5Rate(Number(e.target.value))} />
           </div>
           <div>
             <label className="input-label" style={{ color: 'var(--accent-save)' }}>{isEn ? 'Charity Name' : 'اسم الجهة الخيرية'}</label>
@@ -305,11 +306,11 @@ export default function Exercise1() {
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '1.5rem', marginBottom: '2rem' }}>
           <div>
             <label className="input-label">{isEn ? 'Monthly Rent' : 'قسط الإيجار الشهري'}</label>
-            <input type="number" min="0" className="input-field" value={e6Rent} onChange={e => setE6Rent(Number(e.target.value))} />
+            <FinancialNumberInput className="input-field" value={e6Rent} onChange={e => setE6Rent(Number(e.target.value))} />
           </div>
           <div>
             <label className="input-label">{isEn ? 'Potential Investment Return (%)' : 'عائد الاستثمار البديل (%)'}</label>
-            <input type="number" min="0" step="0.5" className="input-field" value={e6Rate} onChange={e => setE6Rate(Number(e.target.value))} />
+            <FinancialNumberInput step="0.5" className="input-field" value={e6Rate} onChange={e => setE6Rate(Number(e.target.value))} />
           </div>
           <div>
             <label className="input-label" style={{ display: 'flex', justifyContent: 'space-between' }}>

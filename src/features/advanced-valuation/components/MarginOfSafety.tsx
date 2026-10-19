@@ -29,9 +29,7 @@ export const MarginOfSafety: React.FC = () => {
   const marginOfSafety = useStockStore((s: any) => s.marginOfSafety); // 0–50 integer
   const setMarginOfSafety = useStockStore((s: any) => s.setMarginOfSafety);
   const selectedStock = useStockStore((s: any) => s.selectedStock);
-  const currency = useStockStore(
-    (s: any) => s.selectedStock?.currency || s.siteCurrency,
-  );
+  const currency = selectedStock?.currency || "USD";
   const { weightedPrice } = useValuation();
 
   // ── Core calculation ────────────────────────────────────────────────────────

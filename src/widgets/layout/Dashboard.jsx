@@ -3,10 +3,11 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
 import { useFinanceData } from '@/shared/lib/context/FinanceContext';
+import { useFinanceStore } from '@/shared/store/financeStore';
 import { selectMetrics } from '@/shared/lib/context/selectors';
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
 import { useToast } from '@/shared/lib/context/ToastContext';
-import { useFinanceStore } from '@/shared/store/financeStore';
+
 import { useAuth } from '@/shared/lib/context/AuthContext';
 import { formatCurrency, formatPct, formatNum, getSavingsRate } from '@/shared/lib/utils/financeMath';
 import AnimatedCounter from '@/shared/ui/AnimatedCounter';
@@ -71,7 +72,7 @@ export default function Dashboard() {
   const isEn = lang === 'en';
 
   const uName = currentUser?.name || '';
-  const isDemoUser = ['hamad (demo)', 'حمد (تجريبي)', 'demo user', 'guest', 'ضيف', 'user'].includes(uName.toLowerCase()) || uName.toLowerCase().includes('demo') || uName.includes('تجريب');
+  const isDemoUser = ['hamad (demo)', 'حمد (تجريبي)', 'demo user', 'guest', 'ضيف'].includes(uName.toLowerCase());
 
   const settings = financialData?.settings || {};
   const currentAge = settings.age || 30;
@@ -82,8 +83,8 @@ export default function Dashboard() {
   const fxRate = settings.fxRate || 1;
   
   const hhMult = isHousehold ? 2 : 1;
-  const storeDebts = useFinanceStore(s => s.debts);
-  const storePortfolio = useFinanceStore(s => s.portfolio);
+  const storeDebts = useFinanceStore(state => state.debts);
+  const storePortfolio = useFinanceStore(state => state.portfolio);
   const metrics = selectMetrics(financialData, hhMult, { debts: storeDebts, portfolio: storePortfolio });
   const { 
     mIncome, mExpenses, mSavings, savRate, rawIncome, taxSum, baseExpenses, customExpSum, houseExp, debtExp, foodExp, 
@@ -234,8 +235,7 @@ export default function Dashboard() {
   ].filter(i => i.v > 0).sort((a,b) => b.v - a.v);
 
   return (
-    <div className="animate-fade-in-up dashboard-container" style={{ width: '100%', maxWidth: '1000px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '1.5rem', paddingBottom: '3rem', position: 'relative' }}>
-      
+    <>
       {!isDemoUser && mIncome === 0 && showPopup && (
         <div style={{
           position: 'fixed', inset: 0, zIndex: 1000,
@@ -249,15 +249,21 @@ export default function Dashboard() {
             <p style={{ color: 'var(--text-secondary)', marginBottom: '2rem', lineHeight: 1.6 }}>
               {isEn ? 'You must complete your financial data to unlock dashboard insights.' : 'يرجى إكمال بيانات قائمة الدخل والمصروفات لكي تظهر البيانات والتحليلات في هذه الشاشة.'}
             </p>
-            <button className="btn btn-primary" onClick={() => {
-              setShowPopup(false);
-              navigate('/income-statement');
-            }} style={{ width: '100%' }}>
+            <button 
+              className="btn btn-primary" 
+              onClick={() => {
+                setShowPopup(false);
+                navigate('/income-statement');
+              }} 
+              style={{ width: '100%', display: 'inline-block', textAlign: 'center' }}
+            >
               {isEn ? 'Go to Income Statement' : 'الذهاب لقائمة الدخل'}
             </button>
           </div>
         </div>
       )}
+
+      <div className="animate-fade-in-up dashboard-container" style={{ width: '100%', maxWidth: '1000px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '1.5rem', paddingBottom: '3rem', position: 'relative' }}>
 
       {/* HEADER SECTION */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem', flexWrap: 'wrap', gap: '0.5rem' }}>
@@ -627,16 +633,27 @@ export default function Dashboard() {
               </div>
             </div>
             {totalAssets === 0 && totalLiab === 0 ? (
-              <div style={{ padding: '2rem 1rem', textAlign: 'center', background: 'rgba(255,255,255,0.02)', borderRadius: 'var(--radius)', border: '1px dashed var(--border)', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', marginTop: '1rem' }}>
-                <div style={{ fontSize: '1.2rem', color: 'var(--text-secondary)', marginBottom: '0.5rem' }}>
-                  {isEn ? 'No Balance Sheet Data' : 'لا توجد بيانات للميزانية'}
+              <div style={{ padding: '2.5rem 1.5rem', textAlign: 'center', background: 'var(--bg-card)', borderRadius: 'var(--radius)', border: '1px solid var(--glass-border)', boxShadow: '0 8px 32px rgba(0, 0, 0, 0.1)', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', marginTop: '1rem', position: 'relative', overflow: 'hidden' }}>
+                <div style={{ position: 'absolute', top: '-50%', left: '-50%', width: '200%', height: '200%', background: 'radial-gradient(circle, rgba(255,255,255,0.03) 0%, transparent 60%)', zIndex: 0, pointerEvents: 'none' }} />
+                <div style={{ position: 'relative', zIndex: 1 }}>
+                  <div style={{ display: 'inline-flex', padding: '1rem', borderRadius: '50%', background: 'rgba(255,255,255,0.05)', marginBottom: '1rem' }}>
+                    <AlertCircle size={32} color="var(--accent-gold)" />
+                  </div>
+                  <div style={{ fontSize: '1.4rem', fontWeight: 'bold', color: 'var(--text-primary)', marginBottom: '0.75rem' }}>
+                    {isEn ? 'Your Net Worth is Waiting' : 'صافي ثروتك بانتظارك'}
+                  </div>
+                  <div style={{ fontSize: '0.95rem', color: 'var(--text-secondary)', marginBottom: '2rem', maxWidth: '400px', margin: '0 auto 2rem auto', lineHeight: 1.5 }}>
+                    {isEn ? 'We need your financial data to calculate your Net Worth. Start by setting up your Income or Balance Sheet.' : 'نحتاج إلى بياناتك المالية لحساب صافي ثروتك. ابدأ بإعداد قائمة الدخل أو الميزانية العمومية.'}
+                  </div>
+                  <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
+                    <button onClick={() => navigate('/income-statement')} className="btn-primary" style={{ padding: '0.75rem 1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem', flex: '1 1 180px', justifyContent: 'center', fontSize: '0.95rem', background: 'var(--accent-save)' }}>
+                      <PlusCircle size={18} /> {isEn ? 'Add Income' : 'إضافة الدخل'}
+                    </button>
+                    <button onClick={() => navigate('/balance-sheet')} className="btn-primary" style={{ padding: '0.75rem 1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem', flex: '1 1 180px', justifyContent: 'center', fontSize: '0.95rem', background: 'var(--accent-make)' }}>
+                      <Scale size={18} /> {isEn ? 'Add Assets' : 'إضافة الأصول'}
+                    </button>
+                  </div>
                 </div>
-                <div style={{ fontSize: '0.9rem', color: 'var(--text-muted)' }}>
-                  {isEn ? 'Complete your Balance Sheet to see your Net Worth.' : 'أكمل ميزانيتك العمومية لرؤية صافي ثروتك هنا.'}
-                </div>
-                <button onClick={() => navigate('/balance-sheet')} className="btn-primary" style={{ marginTop: '1.5rem', alignSelf: 'center', padding: '0.5rem 1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <PlusCircle size={16} /> {isEn ? 'Set Up Balance Sheet' : 'إعداد الميزانية العمومية'}
-                </button>
               </div>
             ) : (
               <>
@@ -645,6 +662,7 @@ export default function Dashboard() {
                   formatCurrencyFn={formatCurrency} 
                   currency={showUSD ? 'USD' : currency} 
                   className={FINANCE_TONE_CLASSES[toneForAmount(netWorth, { zeroIsNeutral: true })]}
+                  isDanger={netWorth < 0}
                   style={{ fontSize: '3rem' }}
                 />
                 {financialData?.lastUpdated && (
@@ -741,10 +759,10 @@ export default function Dashboard() {
           },
           {
             label: isEn ? "Debt Drain (DTI)" : "الالتزامات (DTI)",
-            value: formatPct(debtRatio),
-            target: isEn ? "Target <10% | Limit 15%" : "المستهدف <\u200E10% | حد \u200E15%",
-            tooltipText: isEn ? "Debt Payments / Income. Global Limit is 15%." : "أقساط الالتزامات ÷ الدخل. الحد العالمي الأقصى هو \u200E15%.",
-            tone: debtRatio > 15 ? 'text-[var(--danger)]' : (debtRatio > 10 && debtRatio <= 15) ? 'text-[var(--accent-gold)]' : 'text-[var(--save)]'
+            value: formatPct(totalDti),
+            target: isEn ? "Target <36% | Limit 43%" : "المستهدف <\u200E36% | حد \u200E43%",
+            tooltipText: isEn ? "Total Debt Payments / Gross Income. Target <36%." : "إجمالي أقساط الديون ÷ إجمالي الدخل. المستهدف <\u200E36%.",
+            tone: totalDti > 43 ? 'text-[var(--danger)]' : (totalDti > 36 && totalDti <= 43) ? 'text-[var(--accent-gold)]' : 'text-[var(--save)]'
           },
           {
             label: isEn ? "Life Ins. Cover" : "التأمين",
@@ -937,7 +955,7 @@ export default function Dashboard() {
           {isEn ? 'Schedule Meeting' : 'احجز موعدك الآن'}
         </button>
       </div>
-
     </div>
+    </>
   );
 }

@@ -24,6 +24,8 @@ export const getNavItems = (t, isEn) => {
     { path: '/doc-organizer', title: t('exTitles.e13'), icon: FolderOpen },
     { path: '/bank-comparison', title: t('exTitles.e15'), icon: Building2 },
     { path: '/make-money', title: t('exTitles.e1'), icon: Briefcase },
+    { path: '/portfolio-journal', title: t('exTitles.e18'), icon: NotebookText },
+    { path: '/stock-valuations', title: t('exTitles.e19'), icon: Building },
     { path: '/bonds-discovery', title: t('exTitles.e20'), icon: ScrollText },
     { path: '/commodities', title: t('exTitles.e21'), icon: Droplet },
     { path: '/reits-discovery', title: t('exTitles.e23'), icon: Building2 },

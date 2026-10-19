@@ -3,16 +3,16 @@ import { useLanguage } from '@/shared/lib/context/LanguageContext';
 import { useFinanceData } from '@/shared/lib/context/FinanceContext';
 import { useFinanceStore } from '@/shared/store/financeStore';
 import { Bot, Send, Sparkles, X, ChevronDown, Search, ArrowUpRight, Compass, ThumbsUp, ThumbsDown, CheckCircle2, RotateCcw } from 'lucide-react';
-import { GoogleGenerativeAI } from '@google/generative-ai';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { api } from '@/shared/api/api';
+import { selectMetrics } from '@/shared/lib/context/selectors';
 
 import { useAuth } from '@/shared/lib/context/AuthContext';
-import { getGeminiKey } from '@/config/constants';
+import { formatMarkdown } from '@/shared/lib/utils/formatMarkdown';
 
 export default function TopAIGuide() {
   const { lang } = useLanguage();
-  const { financialData } = useFinanceData();
+  const { financialData, financialDataRef, getLiveFinancialData } = useFinanceData();
   const { currentUser } = useAuth();
   const isEn = lang === 'en';
   const router = useRouter();
@@ -20,7 +20,7 @@ export default function TopAIGuide() {
   
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState(() => {
-    const saved = sessionStorage.getItem(`hayat_${currentUser?.name || 'default'}_aiChat`);
+    const saved = typeof window !== 'undefined' ? sessionStorage.getItem(`hayat_${currentUser?.name || 'default'}_aiChat`) : null;
     if (saved) {
       try {
         return JSON.parse(saved);
@@ -31,10 +31,13 @@ export default function TopAIGuide() {
     ];
   });
   const [inputValue, setInputValue] = useState('');
+  const [panelInputValue, setPanelInputValue] = useState('');
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [hoveredIndex, setHoveredIndex] = useState(-1);
   const [isTyping, setIsTyping] = useState(false);
   const messagesEndRef = useRef(null);
+  const chatMessagesContainerRef = useRef(null);
+  const inputRef = useRef(null);
   const dropdownRef = useRef(null);
 
   const aiSuggestions = isEn ? [
@@ -66,7 +69,7 @@ export default function TopAIGuide() {
     { title: 'بيان الدخل والمصروفات', path: '/income-statement' },
     { title: 'الميزانية العمومية والديون', path: '/balance-sheet' },
     { title: 'المحاكي المالي المستقبلي (التراكم)', path: '/time-machine' },
-    { title: 'مدمر الديون (كرة الثلج)', path: '/debt-destroyer' },
+    { title: 'مدمر الديون', path: '/debt-destroyer' },
     { title: 'مختبر القرارات (المحاكي)', path: '/what-if' },
     { title: 'تدقيق الحماية والأمان', path: '/protection-audit' },
     { title: 'سجل الاستثمارات', path: '/portfolio-journal' },
@@ -85,14 +88,17 @@ export default function TopAIGuide() {
 
   const filteredSuggestions = [...filteredPages, ...filteredAi].slice(0, 8);
 
+  // Scroll messages container internally without scrolling the browser window
   useEffect(() => {
-    if (messagesEndRef.current && isOpen && !showSuggestions) {
-      messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
+    if (chatMessagesContainerRef.current && isOpen && !showSuggestions) {
+      chatMessagesContainerRef.current.scrollTop = chatMessagesContainerRef.current.scrollHeight;
     }
   }, [messages, isOpen, showSuggestions]);
 
   useEffect(() => {
-    sessionStorage.setItem(`hayat_${currentUser?.name || 'default'}_aiChat`, JSON.stringify(messages));
+    if (typeof window !== 'undefined') {
+      sessionStorage.setItem(`hayat_${currentUser?.name || 'default'}_aiChat`, JSON.stringify(messages));
+    }
   }, [messages, currentUser?.name]);
 
   useEffect(() => {
@@ -107,7 +113,6 @@ export default function TopAIGuide() {
   }, []);
 
   const handleFeedback = (index, type) => {
-    // In a real implementation, this would send an API request to log the feedback for RLHF (Reinforcement Learning from Human Feedback)
     setMessages(prev => {
       const newMsg = [...prev];
       if (!newMsg[index].feedback) {
@@ -117,18 +122,49 @@ export default function TopAIGuide() {
     });
   };
 
-  const buildUserContext = () => {
-    const { netWorth, totalAssets, totalLiabilities: debt } = useFinanceStore.getState();
-    const income = financialData?.exercise2?.totalIncome || 0;
+  const buildUserContext = (overrideData = null) => {
+    const store = useFinanceStore.getState();
+    const liveData = overrideData || (getLiveFinancialData ? getLiveFinancialData() : financialData);
+    const metrics = selectMetrics(liveData, 1, store);
 
-    const goal = financialData?.settings?.primaryGoal || (isEn ? 'Financial Freedom' : 'الحرية المالية');
-    const risk = financialData?.settings?.risk || 'moderate';
-    const savings = financialData?.exercise2?.monthlySavings || 0;
-    const savingsRate = income > 0 ? ((savings / income) * 100).toFixed(1) : 0;
-    const age = financialData?.settings?.age || 'Unknown';
-    const name = financialData?.settings?.firstName || 'User';
+    const totalAssets = Number.isFinite(metrics?.totalAssets) ? metrics.totalAssets : 0;
+    const totalLiabilities = Number.isFinite(metrics?.totalLiab) ? metrics.totalLiab : 0;
+    const netWorth = Number.isFinite(metrics?.netWorth) ? metrics.netWorth : (totalAssets - totalLiabilities);
 
-    return `
+    const income = Number.isFinite(metrics?.rawIncome) && metrics.rawIncome > 0 
+      ? metrics.rawIncome 
+      : (Number.isFinite(metrics?.mIncome) ? metrics.mIncome : 0);
+    const expenses = Number.isFinite(metrics?.mExpenses) ? metrics.mExpenses : 0;
+    const savings = Number.isFinite(metrics?.mSavings) ? metrics.mSavings : Math.max(0, income - expenses);
+    const savingsRate = metrics?.savRate !== null && metrics?.savRate !== undefined 
+      ? Number(Number(metrics.savRate).toFixed(1)) 
+      : (income > 0 ? Number(((savings / income) * 100).toFixed(1)) : 0);
+
+    const monthlyDebtPayment = Number.isFinite(metrics?.debtExp) ? metrics.debtExp : 0;
+    const dtiRate = metrics?.totalDti !== null && metrics?.totalDti !== undefined 
+      ? Number(Number(metrics.totalDti).toFixed(1)) 
+      : (income > 0 ? Number(((monthlyDebtPayment / income) * 100).toFixed(1)) : 0);
+
+    const debts = Array.isArray(store.debts) && store.debts.length > 0 
+      ? store.debts 
+      : (Array.isArray(liveData?.debtDestroyer?.debts) ? liveData.debtDestroyer.debts : []);
+    const assets = Array.isArray(store.assets) ? store.assets : [];
+    const portfolio = Array.isArray(store.portfolio) ? store.portfolio : [];
+
+    const incObj = liveData?.incomeStatement?.income || {};
+    const expObj = liveData?.incomeStatement?.expenses || {};
+
+    const currency = liveData?.settings?.currency || 'KWD';
+    const goal = liveData?.settings?.primaryGoal || (isEn ? 'Financial Freedom' : 'الحرية المالية');
+    const risk = liveData?.settings?.risk || 'moderate';
+    const age = liveData?.settings?.age || 'Unknown';
+    const name = currentUser?.name || liveData?.settings?.firstName || 'User';
+
+    const debtsSummary = debts.length > 0 
+      ? debts.map(d => `${d.name || 'Debt'}: Balance ${d.balance} ${currency}, Rate: ${d.rate || d.interestRate || 0}%, Min Payment: ${d.minPayment || 0} ${currency}`).join('; ')
+      : 'No active debts recorded';
+
+    const systemInstruction = `
     You are "Hayat Smart Copilot" (حياة - المرشد الذكي), an elite, highly intelligent financial advisor built specifically for the MENA (Middle East and North Africa) region. 
     You communicate flawlessly in the language the user speaks to you (Arabic or English). 
     CRITICAL: When speaking Arabic, you MUST use ONLY standard, formal Arabic. NEVER mix other languages like Spanish or Greek in the middle of sentences. NEVER use glitch characters.
@@ -139,43 +175,83 @@ export default function TopAIGuide() {
     - Age: ${age}
     - Primary Goal: ${goal}
     - Risk Tolerance: ${risk}
-    - Monthly Income: ${income}
-    - Monthly Savings: ${savings} (Savings Rate: ${savingsRate}%)
-    - Total Debt: ${debt}
-    - Net Worth: ${netWorth}
+    - Currency: ${currency}
+    - Monthly Income: ${income} ${currency}
+    - Monthly Expenses: ${expenses} ${currency}
+    - Monthly Savings: ${savings} ${currency} (Savings Rate: ${savingsRate}%)
+    - Total Debt: ${totalLiabilities} ${currency}
+    - Monthly Debt Service / Payments: ${monthlyDebtPayment} ${currency}
+    - Debt-to-Income (DTI) Rate: ${dtiRate}%
+    - Debts Breakdown: ${debtsSummary}
+    - Total Assets: ${totalAssets} ${currency}
+    - Net Worth: ${netWorth} ${currency}
     
     If the user asks for financial advice, refer to their profile data to give highly personalized, actionable advice. Format your response cleanly using markdown. Keep responses concise unless asked for details.
     `;
+
+    const userProfile = {
+      name,
+      age,
+      primaryGoal: goal,
+      riskTolerance: risk,
+      currency,
+      monthlyIncome: income,
+      monthlyExpenses: expenses,
+      monthlySavings: savings,
+      savingsRate,
+      totalAssets,
+      totalLiabilities,
+      netWorth,
+      monthlyDebtPayment,
+      dtiRate,
+      debts,
+      assets,
+      portfolio,
+      expensesBreakdown: expObj,
+      incomeBreakdown: incObj
+    };
+
+    return { systemInstruction, userProfile };
   };
 
-  const handleSend = async (text = inputValue) => {
-    if (!text.trim()) return;
+  const handleSend = async (textToSend) => {
+    const text = typeof textToSend === 'string' ? textToSend : (panelInputValue.trim() ? panelInputValue : inputValue);
+    if (!text || !text.trim()) return;
 
     const newMsg = { role: 'user', text };
     setMessages(prev => [...prev, newMsg]);
     setInputValue('');
+    setPanelInputValue('');
     setShowSuggestions(false);
     setIsTyping(true);
 
     try {
       let responseText = "";
-      const systemInstruction = buildUserContext();
+      
+      // Always re-read live user state per-message to prevent stale data
+      let liveData = getLiveFinancialData ? getLiveFinancialData() : financialData;
+      const userKey = currentUser ? (currentUser.id || currentUser.name) : 'guest';
+      if (userKey && userKey !== 'guest') {
+        try {
+          const freshData = await api.getFinancialData(userKey);
+          if (freshData && typeof freshData === 'object') {
+            const freshIncome = Object.values(freshData?.incomeStatement?.income || {}).reduce((a, b) => a + (Number(b) || 0), 0) || Number(freshData?.exercise3?.totalIncome) || 0;
+            const currentIncome = Object.values(liveData?.incomeStatement?.income || {}).reduce((a, b) => a + (Number(b) || 0), 0) || Number(liveData?.exercise3?.totalIncome) || 0;
+            if (freshIncome > 0 || !currentIncome) {
+              liveData = { ...liveData, ...freshData };
+              if (financialDataRef) financialDataRef.current = liveData;
+            }
+          }
+        } catch (e) {
+          console.warn('Could not re-fetch live financial data in Copilot:', e);
+        }
+      }
 
-      const res = await fetch('/api/ai', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          messages,
-          systemInstruction,
-          text,
-          apiKey: financialData?.settings?.geminiKey
-        })
-      });
+      const { systemInstruction, userProfile } = buildUserContext(liveData);
 
-      const data = await res.json();
-      responseText = data.text || data.userMessage || (isEn ? "I'm sorry, I couldn't generate a response." : "عذراً، لم أتمكن من توليد رد.");
+      const responseData = await api.askAI(messages, systemInstruction, text, userProfile);
+      
+      responseText = responseData.text ?? responseData.userMessage ?? (isEn ? "Service is currently unavailable." : "الخدمة غير متاحة حالياً.");
 
       setMessages(prev => [...prev, {
         role: 'ai',
@@ -191,16 +267,16 @@ export default function TopAIGuide() {
       let errorText = '';
       if (isKeyError) {
         errorText = isEn 
-          ? `It looks like your AI API Key is missing or invalid. Please check your Settings.\n\nError: ${error.message}` 
-          : `عفواً، يبدو أن مفتاح الذكاء الاصطناعي (API Key) غير موجود أو غير صالح! يرجى التحقق منه في صفحة الإعدادات.\n\nالخطأ: ${error.message}`;
+          ? `Your AI connection is currently using the local financial intelligence engine. You can configure a custom API key in [Settings](/settings).` 
+          : `يعمل المرشد الذكي حالياً عبر محرك الذكاء المالي المحلي لـ "حياة". يمكنك ضبط مفتاح API اختياري في [صفحة الإعدادات](/settings).`;
       } else if (isRegionError) {
         errorText = isEn
-          ? `Gemini API is not supported in your region. Please go to settings and switch to Groq API instead.\n\nError: ${error.message}`
-          : `خدمة Gemini غير مدعومة في دولتك حالياً. يرجى الذهاب للإعدادات واختيار مفتاح Groq كبديل مجاني وسريع جداً.\n\nالخطأ: ${error.message}`;
+          ? `Gemini API is unavailable in this region. The local financial intelligence engine has taken over seamlessly.`
+          : `خدمة Gemini غير متاحة في هذا النطاق، وتم تفعيل محرك الذكاء المالي المحلي لـ "حياة" تلقائياً وبأمان.`;
       } else {
         errorText = isEn 
-          ? `I'm sorry, I encountered an error. Please try again later.\n\nError: ${error.message}`
-          : `عذراً، واجهت خطأ أثناء محاولة توليد الرد. يرجى المحاولة لاحقاً.\n\nتفاصيل الخطأ: ${error.message}`;
+          ? `I encountered a momentary issue processing your request. Please try asking again or check your [Dashboard](/).`
+          : `عذراً، واجه المرشد الذكي مشكلة فنية مؤقتة. يرجى إعادة المحاولة أو مراجعة [لوحة التحكم الرئيسية](/).`;
       }
 
       setMessages(prev => [...prev, {
@@ -212,9 +288,10 @@ export default function TopAIGuide() {
     }
   };
 
+  const parseMarkdown = formatMarkdown;
 
   return (
-    <div ref={dropdownRef} style={{ position: 'relative', width: '100%', maxWidth: '500px', margin: '0 auto' }}>
+    <div ref={dropdownRef} style={{ position: 'relative', width: '100%', maxWidth: '500px', margin: '0 auto', zIndex: 1000 }}>
       {/* Search Input Bar */}
       <div 
         onClick={() => {
@@ -224,6 +301,7 @@ export default function TopAIGuide() {
           } else {
             setShowSuggestions(true);
           }
+          inputRef.current?.focus();
         }}
         style={{
           display: 'flex', alignItems: 'center', gap: '0.75rem',
@@ -239,7 +317,12 @@ export default function TopAIGuide() {
           color: '#000', fontSize: '0.65rem', fontWeight: 'bold', 
           padding: '2px 6px', borderRadius: '4px', flexShrink: 0 
         }}>PRO</span>
+        <label htmlFor="ai-chat-input" className="sr-only" style={{ position: 'absolute', width: '1px', height: '1px', padding: 0, margin: '-1px', overflow: 'hidden', clip: 'rect(0, 0, 0, 0)', whiteSpace: 'nowrap', borderWidth: 0 }}>
+          {isEn ? "Ask the smart financial advisor" : "اسأل المرشد المالي الذكي"}
+        </label>
         <input 
+          ref={inputRef}
+          id="ai-chat-input"
           type="text" 
           aria-label={isEn ? "Ask the smart financial advisor" : "اسأل المرشد المالي الذكي"}
           placeholder={isEn ? "Ask Smart Copilot anything..." : "اسأل المرشد الذكي عن أي موضوع مالي..."}
@@ -347,10 +430,10 @@ export default function TopAIGuide() {
       {/* Dropdown Chat Window */}
       {isOpen && !showSuggestions && (
         <div 
-          className="glass-panel animate-fade-in-up"
+          className="glass-panel animate-fade-in-up custom-scroll"
           style={{
             position: 'absolute', top: '120%', right: isEn ? 'auto' : 0, left: isEn ? 0 : 'auto',
-            width: '100%', minWidth: '350px', height: '400px',
+            width: '100%', minWidth: '350px', height: '440px',
             display: 'flex', flexDirection: 'column',
             zIndex: 9999, borderRadius: '16px', overflow: 'hidden',
             boxShadow: '0 10px 40px rgba(0,0,0,0.3)',
@@ -365,7 +448,7 @@ export default function TopAIGuide() {
               </div>
               <div>
                 <h3 style={{ margin: 0, fontSize: '0.95rem', color: 'var(--text-primary)' }}>{isEn ? 'Hayat Smart Copilot' : 'المرشد الذكي'}</h3>
-                <div style={{ fontSize: '0.75rem', color: 'var(--accent-green)' }}>{isEn ? 'Online' : 'متصل ومستعد للمساعدة'}</div>
+                <div style={{ fontSize: '0.75rem', color: 'var(--accent-green)' }}>{isEn ? 'Online (PRO Intelligence)' : 'متصل وجاهز للتحليل المالي'}</div>
               </div>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
@@ -373,7 +456,10 @@ export default function TopAIGuide() {
                 onClick={() => {
                   setMessages([{ role: 'ai', text: isEn ? "Hi! I'm Hayat Smart Copilot. Ask me anything about your finances or how to use the platform!" : "أهلاً! أنا المرشد الذكي من حياة. اسألني أي شيء يخص أموالك أو عن كيفية استخدام المنصة!" }]);
                   setInputValue('');
-                  sessionStorage.removeItem('hayatAiChat');
+                  setPanelInputValue('');
+                  if (typeof window !== 'undefined') {
+                    sessionStorage.removeItem(`hayat_${currentUser?.name || 'default'}_aiChat`);
+                  }
                 }}
                 style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border)', borderRadius: '6px', padding: '0.3rem 0.6rem', fontSize: '0.75rem', color: 'var(--text-muted)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.3rem', transition: 'all 0.2s' }}
                 onMouseOver={(e) => { e.currentTarget.style.color = 'var(--text-primary)'; e.currentTarget.style.background = 'rgba(255,255,255,0.1)'; }}
@@ -381,14 +467,14 @@ export default function TopAIGuide() {
               >
                 <RotateCcw size={12} /> {isEn ? 'New Chat' : 'محادثة جديدة'}
               </button>
-              <button aria-label={isEn ? "Close Copilot" : "إغلاق المرشد"} onClick={() => setIsOpen(false)} style={{ background: 'transparent', border: 'none', padding: 0, display: 'flex', alignItems: 'center' }}>
+              <button aria-label={isEn ? "Close Copilot" : "إغلاق المرشد"} onClick={() => setIsOpen(false)} style={{ background: 'transparent', border: 'none', padding: 0, display: 'flex', alignItems: 'center', minWidth: '44px', minHeight: '44px', justifyContent: 'center' }}>
                 <X size={18} color="var(--text-muted)" style={{ cursor: 'pointer' }} />
               </button>
             </div>
           </div>
 
           {/* Messages */}
-          <div className="custom-scroll" style={{ flex: 1, padding: '1rem', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '1rem', background: 'var(--bg-primary)' }}>
+          <div ref={chatMessagesContainerRef} className="custom-scroll" style={{ flex: 1, padding: '1rem', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '1rem', background: 'var(--bg-primary)' }}>
             {messages.map((m, i) => (
               <div key={i} style={{ display: 'flex', justifyContent: m.role === 'user' ? 'flex-end' : 'flex-start' }}>
                 <div style={{
@@ -400,7 +486,7 @@ export default function TopAIGuide() {
                   lineHeight: '1.5', fontSize: '0.9rem',
                   position: 'relative'
                 }}>
-                  <div>{m.text}</div>
+                  <div dangerouslySetInnerHTML={{ __html: formatMarkdown(m.text) }} />
                   
                   {m.role === 'ai' && i !== 0 && (
                     <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.5rem', paddingTop: '0.5rem', borderTop: '1px solid rgba(255,255,255,0.05)', justifyContent: 'flex-end' }}>
@@ -446,11 +532,64 @@ export default function TopAIGuide() {
                   fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '0.5rem'
                 }}>
                   <div className="typing-dots"><span>.</span><span>.</span><span>.</span></div>
-                  {isEn ? 'Smart models analyzing context...' : 'جاري المعالجة الذكية والسريعة باستخدام نماذج تعلم الآلة...'}
+                  {isEn ? 'Smart Copilot analyzing your finances...' : 'جاري التحليل الذكي للبيانات المالية...'}
                 </div>
               </div>
             )}
             <div ref={messagesEndRef} />
+          </div>
+
+          {/* Quick Input Bar at the Bottom of Open Panel */}
+          <div style={{
+            padding: '0.6rem 0.8rem',
+            background: 'var(--bg-secondary)',
+            borderTop: '1px solid var(--border)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.5rem'
+          }}>
+            <input
+              type="text"
+              placeholder={isEn ? "Ask Copilot anything..." : "اكتب سؤالك المالي هنا..."}
+              value={panelInputValue}
+              onChange={(e) => setPanelInputValue(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  handleSend(panelInputValue);
+                }
+              }}
+              style={{
+                flex: 1,
+                background: 'var(--bg-input)',
+                border: '1px solid var(--border)',
+                borderRadius: '8px',
+                padding: '0.55rem 0.8rem',
+                color: 'var(--text-primary)',
+                fontSize: '0.85rem',
+                outline: 'none'
+              }}
+            />
+            <button
+              onClick={() => handleSend(panelInputValue)}
+              disabled={!panelInputValue.trim()}
+              aria-label={isEn ? "Send" : "إرسال"}
+              style={{
+                background: panelInputValue.trim() ? 'var(--accent-blue)' : 'var(--bg-input)',
+                color: panelInputValue.trim() ? '#fff' : 'var(--text-muted)',
+                border: 'none',
+                borderRadius: '8px',
+                width: '34px',
+                height: '34px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: panelInputValue.trim() ? 'pointer' : 'default',
+                transition: 'all 0.2s',
+                padding: 0
+              }}
+            >
+              <Send size={15} />
+            </button>
           </div>
         </div>
       )}

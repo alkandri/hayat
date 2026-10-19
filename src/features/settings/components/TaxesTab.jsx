@@ -1,4 +1,5 @@
 import { useFormContext } from 'react-hook-form';
+import FinancialNumberInput from '@/shared/ui/FinancialNumberInput';
 
 export const TaxesTab = ({ isEn, onAutoSave }) => {
   const { register, watch, setValue } = useFormContext();
@@ -39,19 +40,19 @@ export const TaxesTab = ({ isEn, onAutoSave }) => {
              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '1rem', marginBottom: '1rem' }}>
                 <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', height: '100%' }}>
                   <label className="form-label">{isEn ? 'Federal Tax' : 'ضريبة اتحادية'}</label>
-                  <input className="input-field" type="number" min="0" step="0.5" {...register('fedTax', { valueAsNumber: true })} style={{ marginTop: 'auto' }} onBlur={() => onAutoSave && onAutoSave()} />
+                  <FinancialNumberInput className="input-field" step="0.5" {...register('fedTax', { valueAsNumber: true })} style={{ marginTop: 'auto' }} onBlur={() => onAutoSave && onAutoSave()} />
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', height: '100%' }}>
                   <label className="form-label">{isEn ? 'Social Security' : 'التأمينات الاجتماعية'}</label>
-                  <input className="input-field" type="number" min="0" step="0.5" {...register('ssTax', { valueAsNumber: true })} style={{ marginTop: 'auto' }} onBlur={() => onAutoSave && onAutoSave()} />
+                  <FinancialNumberInput className="input-field" step="0.5" {...register('ssTax', { valueAsNumber: true })} style={{ marginTop: 'auto' }} onBlur={() => onAutoSave && onAutoSave()} />
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', height: '100%' }}>
                   <label className="form-label">{isEn ? 'State Tax' : 'ضريبة محلية'}</label>
-                  <input className="input-field" type="number" min="0" step="0.5" {...register('stateTax', { valueAsNumber: true })} style={{ marginTop: 'auto' }} onBlur={() => onAutoSave && onAutoSave()} />
+                  <FinancialNumberInput className="input-field" step="0.5" {...register('stateTax', { valueAsNumber: true })} style={{ marginTop: 'auto' }} onBlur={() => onAutoSave && onAutoSave()} />
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', height: '100%' }}>
                   <label className="form-label">{isEn ? 'Other Tax' : 'ضرائب أخرى'}</label>
-                  <input className="input-field" type="number" min="0" step="0.5" {...register('otherTax', { valueAsNumber: true })} style={{ marginTop: 'auto' }} onBlur={() => onAutoSave && onAutoSave()} />
+                  <FinancialNumberInput className="input-field" step="0.5" {...register('otherTax', { valueAsNumber: true })} style={{ marginTop: 'auto' }} onBlur={() => onAutoSave && onAutoSave()} />
                 </div>
              </div>
              <div>
@@ -84,7 +85,7 @@ export const TaxesTab = ({ isEn, onAutoSave }) => {
          </div>
          <div>
            <label className="form-label">{isEn ? 'Dependents' : 'المعالين (للإنفاق)'}</label>
-           <input className="input-field" type="number" min="0" step="1" {...register('dependents', { valueAsNumber: true })} onBlur={() => onAutoSave && onAutoSave()} />
+           <FinancialNumberInput className="input-field" step="1" {...register('dependents', { valueAsNumber: true })} onBlur={() => onAutoSave && onAutoSave()} />
          </div>
       </div>
     </div>

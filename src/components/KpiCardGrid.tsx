@@ -34,12 +34,25 @@ export function KpiCardGrid({ cards }: { cards: Array<KpiCardProps> }) {
             </p>
           )}
 
-          <p
+          <div
             className={`truncate text-lg sm:text-xl font-bold mt-1 ${c.tone || ""}`}
-            style={{ color: c.tone ? undefined : "var(--text-primary)" }}
+            style={{
+              color:
+                c.tone === "finance-emerald" || c.tone === "save"
+                  ? "var(--accent-save)"
+                  : c.tone === "finance-rose" ||
+                      c.tone === "danger" ||
+                      c.tone === "rose"
+                    ? "var(--danger)"
+                    : c.tone === "gold" || c.tone === "accent-gold"
+                      ? "var(--accent-gold)"
+                      : c.tone === "finance-neutral"
+                        ? "var(--text-muted)"
+                        : "var(--text-primary)",
+            }}
           >
             {c.value}
-          </p>
+          </div>
 
           {c.target && (
             <p

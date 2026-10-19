@@ -1,3 +1,4 @@
+import FinancialNumberInput from '@/shared/ui/FinancialNumberInput';
 import { useState, useEffect } from 'react';
 import { useFinanceData } from '@/shared/lib/context/FinanceContext';
 import { Activity, Shield, CheckCircle2, AlertTriangle } from 'lucide-react';
@@ -178,8 +179,7 @@ export default function BSAnalytics() {
             <label style={{ display: 'block', marginBottom: '1rem', color: 'var(--text-primary)', fontSize: '1.2rem', fontWeight: 'bold' }}>
               {isEn ? 'If you have dependents, enter your Life Insurance policy payout value:' : 'لو كنت متزوجاً ولك أطفال، أدخل قيمة (بوليصة التأمين على الحياة) التي تملكها:'}
             </label>
-            <input 
-              type="number" min="0" step="1000"
+            <FinancialNumberInput step="1000"
               className="input-field" 
               style={{ fontSize: '1.5rem', textAlign: 'center', maxWidth: '300px', borderColor: lifeInsurance > 0 ? 'var(--accent-green)' : 'var(--glass-border)' }}
               placeholder={isEn ? "e.g., 50000" : "مثال: 50,000 د.ك"}

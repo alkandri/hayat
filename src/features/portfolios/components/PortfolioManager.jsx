@@ -11,7 +11,7 @@ const EMPTY = { name: "", baseCurrency: "USD", description: "" };
 export default function PortfolioManager({ portfolios, onAdd, onUpdate, onRemove, onClose, lang = "en" }) {
   const t = makeT(lang);
   const rtl = isRTL(lang);
-  const [editingId, setEditingId] = useState(null); // null = not editing; "" = creating
+  const [editingId, setEditingId] = useState(portfolios?.length === 0 ? "" : null); // null = not editing; "" = creating
   const [form, setForm] = useState(EMPTY);
   const [err, setErr] = useState("");
 

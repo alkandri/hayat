@@ -75,7 +75,18 @@ export default function BankComparison() {
   const isEn = lang === 'en';
   
   const settings = financialData?.settings || {};
-  const country = settings.country || (isEn ? 'your country' : 'دولة إقامتك');
+  const countryNames = {
+    Kuwait: { ar: 'دولة الكويت', en: 'Kuwait' },
+    'Saudi Arabia': { ar: 'المملكة العربية السعودية', en: 'Saudi Arabia' },
+    Saudi: { ar: 'المملكة العربية السعودية', en: 'Saudi Arabia' },
+    UAE: { ar: 'دولة الإمارات', en: 'UAE' },
+    Qatar: { ar: 'دولة قطر', en: 'Qatar' },
+    Bahrain: { ar: 'مملكة البحرين', en: 'Bahrain' },
+    Oman: { ar: 'سلطنة عمان', en: 'Oman' },
+    Egypt: { ar: 'جمهورية مصر العربية', en: 'Egypt' }
+  };
+  const rawCountry = settings.country || 'Kuwait';
+  const country = countryNames[rawCountry]?.[isEn ? 'en' : 'ar'] || (rawCountry === 'Kuwait' ? (isEn ? 'Kuwait' : 'دولة الكويت') : rawCountry) || (isEn ? 'your country' : 'دولة إقامتك');
 
   const getDefaultBanks = () => {
     return [];

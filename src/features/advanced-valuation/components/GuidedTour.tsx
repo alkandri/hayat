@@ -13,6 +13,7 @@ import {
   useT,
 } from "@/features/advanced-valuation/store/useStockStore";
 import { GlassPanel } from "./ui/GlassPanel";
+import { useFinanceData } from "@/shared/lib/context/FinanceContext";
 
 interface TourStep {
   target: string; // data-tour attribute value
@@ -77,6 +78,7 @@ export const GuidedTour: React.FC = () => {
   const t = useT();
   const tourStep = useStockStore((s: any) => s.tourStep);
   const setTourStep = useStockStore((s: any) => s.setTourStep);
+  const { updateFinancialData, financialData } = useFinanceData() as any;
   const [rect, setRect] = useState<SpotlightRect | null>(null);
   const [tooltipPos, setTooltipPos] = useState<{ top: number; left: number }>({
     top: 0,
@@ -168,11 +170,21 @@ export const GuidedTour: React.FC = () => {
 
   const close = () => {
     setTourStep(-1);
+
+    // Save to user profile
+    if (financialData?.settings) {
+      updateFinancialData("settings", {
+        ...financialData.settings,
+        tourCompleted: true,
+      });
+    }
+
     // Mark tour as seen even when skipped mid-way, so it doesn't reopen next session
     if (typeof window !== "undefined") {
       try {
         localStorage.setItem("hayat_stock_tour_seen", "true");
         localStorage.setItem("tour_seen", "true");
+        localStorage.setItem("tourCompleted", "true");
       } catch (e) {}
     }
   };
@@ -181,12 +193,6 @@ export const GuidedTour: React.FC = () => {
     if (tourStep < STEPS.length - 1) setTourStep(tourStep + 1);
     else {
       close();
-      if (typeof window !== "undefined") {
-        try {
-          localStorage.setItem("hayat_stock_tour_seen", "true");
-          localStorage.setItem("tour_seen", "true");
-        } catch (e) {}
-      }
     }
   };
 

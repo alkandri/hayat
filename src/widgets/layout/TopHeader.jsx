@@ -62,7 +62,7 @@ export default function TopHeader() {
         });
         hour = parseInt(formatter.format(currentTime), 10);
       } catch (e) {
-        console.error("Failed to get time in timezone:", timeZone, e);
+        // Fallback to local hour
       }
     }
 
@@ -97,7 +97,7 @@ export default function TopHeader() {
     }
   };
 
-  const confirmStartJourney = () => {
+  const confirmStartJourney = async () => {
     setShowConfirm(false);
     const name = window.prompt(isEn ? "Enter your real name:" : "أدخل اسمك الحقيقي لبدء رحلتك:");
     if (name && name.trim() !== '') {
@@ -105,7 +105,7 @@ export default function TopHeader() {
         if (userName) {
           localStorage.removeItem(`finance_app_data_${userName}`);
         }
-        login(name.trim());
+        await login(name.trim());
         setTimeout(() => {
           window.location.reload();
         }, 100);
@@ -119,27 +119,46 @@ export default function TopHeader() {
 
   return (
     <>
-      <header style={{ 
-        display: 'flex', 
-        justifyContent: 'space-between', 
-        alignItems: 'center',
-        marginBottom: '1rem',
-        paddingTop: '0.25rem',
-        paddingBottom: '0.5rem',
-        borderBottom: '1px solid var(--glass-border)',
-        flexDirection: 'row',
-        flexWrap: 'wrap',
-        gap: '1rem'
-      }}>
+      <style>{`
+        .header-layout {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 1rem;
+          padding-top: 0.25rem;
+          padding-bottom: 0.5rem;
+          border-bottom: 1px solid var(--glass-border);
+          flex-direction: row;
+          gap: 1rem;
+        }
+        .header-search {
+          flex: 1 1 auto;
+          min-width: 200px;
+          display: flex;
+          justify-content: center;
+        }
+        @media (max-width: 834px) {
+          .header-layout {
+            flex-wrap: wrap;
+          }
+          .header-search {
+            order: 3;
+            width: 100%;
+            flex: 1 1 100%;
+            margin-top: 0.5rem;
+          }
+        }
+      `}</style>
+      <header className="header-layout">
         <h2 style={{ fontSize: '1.15rem', color: 'var(--accent-green)', margin: 0, padding: 0, display: 'flex', alignItems: 'center' }}>
           {getSmartGreeting()}
         </h2>
         
-        <div style={{ flex: '1 1 300px', minWidth: '280px', display: 'flex', justifyContent: 'center' }}>
+        <div className="header-search">
           <TopAIGuide />
         </div>
 
-        <div className="header-utility-group" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', justifyContent: 'flex-end', flex: '1 1 auto' }}>
+        <div className="header-utility-group" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', justifyContent: 'flex-end', flex: '0 1 auto' }}>
           <button onClick={() => router.push('/help-center')} className="btn btn-secondary" style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '0.35rem', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer', minHeight: '44px', minWidth: '44px', justifyContent: 'center' }} title={isEn ? "Help & Glossary" : "المساعدة والمصطلحات"} aria-label={isEn ? "Help & Glossary" : "المساعدة والمصطلحات"}>
             <div style={{ pointerEvents: 'none', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
               <BookOpen size={14} /> <span className="hide-on-mobile">{isEn ? 'Help' : 'المساعدة'}</span>

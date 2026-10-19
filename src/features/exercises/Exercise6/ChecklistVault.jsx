@@ -1,3 +1,4 @@
+import FinancialNumberInput from '@/shared/ui/FinancialNumberInput';
 import { useState, useEffect } from 'react';
 import { useFinanceData } from '@/shared/lib/context/FinanceContext';
 
@@ -170,8 +171,7 @@ export default function ChecklistVault() {
                 {isActive && (
                   <div className="animate-fade-in-up" style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
                     <span style={{ color: 'var(--accent-green)', fontSize: '0.85rem' }}>{isEn ? 'Monthly Savings:' : 'توفير شهري:'}</span>
-                    <input 
-                      type="number" min="0"
+                    <FinancialNumberInput
                       className="input-field"
                       style={{ width: '120px', textAlign: 'center', border: '1px solid var(--accent-green)' }}
                       value={selections[habit.id]}

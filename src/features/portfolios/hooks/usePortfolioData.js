@@ -14,11 +14,21 @@ const OVERRIDES_KEY = "myportfolios.costOverrides.v1";
 const SCHEMA_VERSION = 1;
 
 export function usePortfolioData(userId = "default") {
-  const [portfolios, setPortfolios] = useLocalStorage(`${PORTFOLIOS_KEY}.${userId}`, []);
-  const [transactions, setTransactions] = useLocalStorage(`${TX_KEY}.${userId}`, []);
-  const [targets, setTargets] = useLocalStorage(`${TARGETS_KEY}.${userId}`, defaultTargets);
-  const [incomeTarget, setIncomeTarget] = useLocalStorage(`${INCOME_KEY}.${userId}`, DEFAULT_INCOME_TARGET);
-  const [costOverrides, setCostOverrides] = useLocalStorage(`${OVERRIDES_KEY}.${userId}`, {});
+  if (typeof window !== "undefined") {
+    try {
+      if (window.localStorage.getItem(PORTFOLIOS_KEY)) window.localStorage.removeItem(PORTFOLIOS_KEY);
+      if (window.localStorage.getItem(TX_KEY)) window.localStorage.removeItem(TX_KEY);
+    } catch (e) {}
+  }
+
+  // Prevent cross-pollution if userId resolves to 'guest' or 'default'
+  const safeId = (userId === "default" || userId === "guest") ? "unauthenticated_dummy_key" : userId;
+  
+  const [portfolios, setPortfolios] = useLocalStorage(`${PORTFOLIOS_KEY}.${safeId}`, []);
+  const [transactions, setTransactions] = useLocalStorage(`${TX_KEY}.${safeId}`, []);
+  const [targets, setTargets] = useLocalStorage(`${TARGETS_KEY}.${safeId}`, defaultTargets);
+  const [incomeTarget, setIncomeTarget] = useLocalStorage(`${INCOME_KEY}.${safeId}`, DEFAULT_INCOME_TARGET);
+  const [costOverrides, setCostOverrides] = useLocalStorage(`${OVERRIDES_KEY}.${safeId}`, {});
 
   const setTarget = useCallback(
     (assetType, value) => setTargets((prev) => ({ ...prev, [assetType]: Number(value) || 0 })),

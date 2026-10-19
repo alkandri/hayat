@@ -1,0 +1,226 @@
+{
+  "مستخدم تجريبي جديد 1792312462042": {
+    "id": "test-uuid-no-pin",
+    "name": "مستخدم تجريبي جديد 1792312462042",
+    "role": "user",
+    "status": "active",
+    "created_at": "2026-10-18T08:34:22.081Z"
+  },
+  "test-uuid-no-pin": {
+    "id": "test-uuid-no-pin",
+    "name": "مستخدم تجريبي جديد 1792405991767",
+    "role": "user",
+    "status": "active",
+    "created_at": "2026-10-19T10:33:11.796Z"
+  },
+  "مستخدم افتراضي 1792312462127": {
+    "id": "test-uuid-default",
+    "name": "مستخدم افتراضي 1792312462127",
+    "role": "user",
+    "status": "active",
+    "created_at": "2026-10-18T08:34:22.148Z"
+  },
+  "test-uuid-default": {
+    "id": "test-uuid-default",
+    "name": "مستخدم افتراضي 1792405991830",
+    "role": "user",
+    "status": "active",
+    "created_at": "2026-10-19T10:33:11.865Z"
+  },
+  "حساب محمي برمز 1792312462171": {
+    "id": "test-uuid-custom",
+    "name": "حساب محمي برمز 1792312462171",
+    "role": "user",
+    "status": "active",
+    "created_at": "2026-10-18T08:34:22.201Z"
+  },
+  "test-uuid-custom": {
+    "id": "test-uuid-custom",
+    "name": "حساب محمي برمز 1792405991891",
+    "role": "user",
+    "status": "active",
+    "created_at": "2026-10-19T10:33:11.915Z"
+  },
+  "منيرة الشمري": {
+    "id": "test-uuid-arabic-1",
+    "name": "منيرة الشمري",
+    "role": "user",
+    "status": "active",
+    "created_at": "2026-10-19T10:33:11.996Z"
+  },
+  "test-uuid-arabic-1": {
+    "id": "test-uuid-arabic-1",
+    "name": "منيرة الشمري",
+    "role": "user",
+    "status": "active",
+    "created_at": "2026-10-19T10:33:11.996Z"
+  },
+  "مستخدم تجريبي جديد 1792313295365": {
+    "id": "test-uuid-no-pin",
+    "name": "مستخدم تجريبي جديد 1792313295365",
+    "role": "user",
+    "status": "active",
+    "created_at": "2026-10-18T08:48:15.397Z"
+  },
+  "مستخدم افتراضي 1792313295428": {
+    "id": "test-uuid-default",
+    "name": "مستخدم افتراضي 1792313295428",
+    "role": "user",
+    "status": "active",
+    "created_at": "2026-10-18T08:48:15.458Z"
+  },
+  "حساب محمي برمز 1792313295489": {
+    "id": "test-uuid-custom",
+    "name": "حساب محمي برمز 1792313295489",
+    "role": "user",
+    "status": "active",
+    "created_at": "2026-10-18T08:48:15.516Z"
+  },
+  "مستخدم تجريبي جديد 1792314938730": {
+    "id": "test-uuid-no-pin",
+    "name": "مستخدم تجريبي جديد 1792314938730",
+    "role": "user",
+    "status": "active",
+    "created_at": "2026-10-18T09:15:38.756Z"
+  },
+  "مستخدم افتراضي 1792314938805": {
+    "id": "test-uuid-default",
+    "name": "مستخدم افتراضي 1792314938805",
+    "role": "user",
+    "status": "active",
+    "created_at": "2026-10-18T09:15:38.838Z"
+  },
+  "حساب محمي برمز 1792314938867": {
+    "id": "test-uuid-custom",
+    "name": "حساب محمي برمز 1792314938867",
+    "role": "user",
+    "status": "active",
+    "created_at": "2026-10-18T09:15:38.900Z"
+  },
+  "مستخدم تجريبي جديد 1792320021733": {
+    "id": "test-uuid-no-pin",
+    "name": "مستخدم تجريبي جديد 1792320021733",
+    "role": "user",
+    "status": "active",
+    "created_at": "2026-10-18T10:40:21.759Z"
+  },
+  "مستخدم افتراضي 1792320021830": {
+    "id": "test-uuid-default",
+    "name": "مستخدم افتراضي 1792320021830",
+    "role": "user",
+    "status": "active",
+    "created_at": "2026-10-18T10:40:21.874Z"
+  },
+  "حساب محمي برمز 1792320021941": {
+    "id": "test-uuid-custom",
+    "name": "حساب محمي برمز 1792320021941",
+    "role": "user",
+    "status": "active",
+    "created_at": "2026-10-18T10:40:21.989Z"
+  },
+  "مستخدم تجريبي جديد 1792331047360": {
+    "id": "test-uuid-no-pin",
+    "name": "مستخدم تجريبي جديد 1792331047360",
+    "role": "user",
+    "status": "active",
+    "created_at": "2026-10-18T13:44:07.389Z"
+  },
+  "مستخدم افتراضي 1792331047432": {
+    "id": "test-uuid-default",
+    "name": "مستخدم افتراضي 1792331047432",
+    "role": "user",
+    "status": "active",
+    "created_at": "2026-10-18T13:44:07.465Z"
+  },
+  "حساب محمي برمز 1792331047490": {
+    "id": "test-uuid-custom",
+    "name": "حساب محمي برمز 1792331047490",
+    "role": "user",
+    "status": "active",
+    "created_at": "2026-10-18T13:44:07.515Z"
+  },
+  "مستخدم تجريبي جديد 1792333768512": {
+    "id": "test-uuid-no-pin",
+    "name": "مستخدم تجريبي جديد 1792333768512",
+    "role": "user",
+    "status": "active",
+    "created_at": "2026-10-18T14:29:28.539Z"
+  },
+  "مستخدم افتراضي 1792333768571": {
+    "id": "test-uuid-default",
+    "name": "مستخدم افتراضي 1792333768571",
+    "role": "user",
+    "status": "active",
+    "created_at": "2026-10-18T14:29:28.594Z"
+  },
+  "حساب محمي برمز 1792333768621": {
+    "id": "test-uuid-custom",
+    "name": "حساب محمي برمز 1792333768621",
+    "role": "user",
+    "status": "active",
+    "created_at": "2026-10-18T14:29:28.646Z"
+  },
+  "مستخدم تجريبي جديد 1792353314421": {
+    "id": "test-uuid-no-pin",
+    "name": "مستخدم تجريبي جديد 1792353314421",
+    "role": "user",
+    "status": "active",
+    "created_at": "2026-10-18T19:55:14.464Z"
+  },
+  "مستخدم افتراضي 1792353314530": {
+    "id": "test-uuid-default",
+    "name": "مستخدم افتراضي 1792353314530",
+    "role": "user",
+    "status": "active",
+    "created_at": "2026-10-18T19:55:14.561Z"
+  },
+  "حساب محمي برمز 1792353314593": {
+    "id": "test-uuid-custom",
+    "name": "حساب محمي برمز 1792353314593",
+    "role": "user",
+    "status": "active",
+    "created_at": "2026-10-18T19:55:14.621Z"
+  },
+  "مستخدم تجريبي جديد 1792404005545": {
+    "id": "test-uuid-no-pin",
+    "name": "مستخدم تجريبي جديد 1792404005545",
+    "role": "user",
+    "status": "active",
+    "created_at": "2026-10-19T10:00:05.575Z"
+  },
+  "مستخدم افتراضي 1792404005621": {
+    "id": "test-uuid-default",
+    "name": "مستخدم افتراضي 1792404005621",
+    "role": "user",
+    "status": "active",
+    "created_at": "2026-10-19T10:00:05.648Z"
+  },
+  "حساب محمي برمز 1792404005673": {
+    "id": "test-uuid-custom",
+    "name": "حساب محمي برمز 1792404005673",
+    "role": "user",
+    "status": "active",
+    "created_at": "2026-10-19T10:00:05.701Z"
+  },
+  "مستخدم تجريبي جديد 1792405991767": {
+    "id": "test-uuid-no-pin",
+    "name": "مستخدم تجريبي جديد 1792405991767",
+    "role": "user",
+    "status": "active",
+    "created_at": "2026-10-19T10:33:11.796Z"
+  },
+  "مستخدم افتراضي 1792405991830": {
+    "id": "test-uuid-default",
+    "name": "مستخدم افتراضي 1792405991830",
+    "role": "user",
+    "status": "active",
+    "created_at": "2026-10-19T10:33:11.865Z"
+  },
+  "حساب محمي برمز 1792405991891": {
+    "id": "test-uuid-custom",
+    "name": "حساب محمي برمز 1792405991891",
+    "role": "user",
+    "status": "active",
+    "created_at": "2026-10-19T10:33:11.915Z"
+  }
+}

@@ -1,3 +1,4 @@
+import FinancialNumberInput from '@/shared/ui/FinancialNumberInput';
 import React, { useState, useEffect, useRef } from 'react';
 import { useFinanceData } from '@/shared/lib/context/FinanceContext';
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
@@ -61,6 +62,7 @@ export default function AnnualTracker() {
   const [state, setState] = useState(financialData?.annualTracker || { months: {} });
   const [expandedCats, setExpandedCats] = useState({});
   const [isInitialized, setIsInitialized] = useState(false);
+  const hasUserEditedRef = useRef(false);
 
   const handleKeyDown = (e) => {
     if (e.key === 'Tab') {
@@ -89,7 +91,8 @@ export default function AnnualTracker() {
   };
 
   useEffect(() => {
-    if (!isDataLoading && !isInitialized) {
+    if (isDataLoading) return;
+    if (hasUserEditedRef.current) return;
       let modified = false;
       const loadedState = financialData?.annualTracker || { months: {} };
       const newMonths = { ...loadedState.months };
@@ -115,8 +118,8 @@ export default function AnnualTracker() {
         setState(loadedState);
       }
       setIsInitialized(true);
-    }
-  }, [isDataLoading, financialData, isInitialized]);
+
+  }, [isDataLoading, financialData]);
 
   const stateRef = useRef(state);
   useEffect(() => {
@@ -128,7 +131,9 @@ export default function AnnualTracker() {
     
     // Ensure data persists even on fast unmounts or beforeunload
     const handleBeforeUnload = () => {
-      updateExerciseDataSync('annualTracker', stateRef.current);
+      if (hasUserEditedRef.current) {
+        updateExerciseDataSync('annualTracker', stateRef.current);
+      }
     };
     window.addEventListener('beforeunload', handleBeforeUnload);
     return () => {
@@ -139,7 +144,7 @@ export default function AnnualTracker() {
 
   // Handle normal background saving
   useEffect(() => {
-    if (!isInitialized) return;
+    if (!isInitialized || !hasUserEditedRef.current) return;
     updateExerciseData('annualTracker', state);
   }, [state, isInitialized, updateExerciseData]);
 
@@ -148,6 +153,7 @@ export default function AnnualTracker() {
   };
 
   const handleActualChange = (monthId, fieldKey, value) => {
+    hasUserEditedRef.current = true;
     setState(prev => {
       const monthData = prev.months[monthId] || {};
       const parsed = parseFloat(value);
@@ -174,21 +180,31 @@ export default function AnnualTracker() {
 
   const getActualDetailsSum = (cat, monthId) => {
     const monthData = state.months[monthId] || {};
-    let sum = cat.fields.reduce((acc, f) => acc + (monthData[f] || 0), 0);
+    let sum = cat.fields.reduce((acc, f) => acc + (Number(monthData[f]) || 0), 0);
     const customs = customTarget[cat.customKey] || [];
-    sum += customs.reduce((acc, c) => acc + (monthData[`custom_${c.id}`] || 0), 0);
+    sum += customs.reduce((acc, c) => acc + (Number(monthData[`custom_${c.id}`]) || 0), 0);
     return sum;
+  };
+
+  const hasDetailsEntered = (cat, monthId) => {
+    const monthData = state.months[monthId] || {};
+    const hasField = cat.fields.some(f => monthData[f] !== undefined && monthData[f] !== "");
+    const customs = customTarget[cat.customKey] || [];
+    const hasCustom = customs.some(c => monthData[`custom_${c.id}`] !== undefined && monthData[`custom_${c.id}`] !== "");
+    return hasField || hasCustom;
   };
 
   const getActualSum = (cat, monthId) => {
     const monthData = state.months[monthId] || {};
-    const detailsSum = getActualDetailsSum(cat, monthId);
-    const mainSum = monthData[`__main_${cat.id}`] || 0;
-    return detailsSum > 0 ? (mainSum + detailsSum) : mainSum;
+    if (hasDetailsEntered(cat, monthId)) {
+      return getActualDetailsSum(cat, monthId);
+    }
+    const mainSum = monthData[`__main_${cat.id}`];
+    return (mainSum !== undefined && mainSum !== "") ? Number(mainSum) : 0;
   };
 
   const isMonthLogged = (monthId) => {
-    return state.months[monthId] && Object.values(state.months[monthId]).some(v => v !== "");
+    return state.months[monthId] && Object.values(state.months[monthId]).some(v => v !== "" && v !== undefined && v !== null);
   };
 
   let totalVarIncome = 0;
@@ -241,14 +257,16 @@ export default function AnnualTracker() {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '1.5rem', marginBottom: '2rem' }}>
           <div style={{ background: 'var(--bg-secondary)', padding: '1.5rem', borderRadius: '12px', border: '1px solid var(--accent-dash)', textAlign: 'center', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
             <div style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>{isEn ? 'Year-To-Date Variance' : 'محصلة الالتزام للعام بأكمله (Variance)'}</div>
-            <div style={{ fontSize: '2rem', color: ytdVariance >= 0 ? 'var(--accent-save)' : 'var(--danger)', fontWeight: 'bold' }}>
+            <div style={{ fontSize: '2rem', color: ytdVariance > 0 ? 'var(--accent-save)' : (ytdVariance < 0 ? 'var(--danger)' : 'var(--text-primary)'), fontWeight: 'bold' }}>
               {ytdVariance > 0 ? '+' : ''}{formatCurrency(ytdVariance, settings.currencySymbol)}
             </div>
             <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
               {loggedMonthsCount} {isEn ? 'Months Logged' : 'أشهر مسجلة'} 
-              {ytdVariance >= 0 
-                ? (isEn ? ' (You are saving more than planned!)' : ' (أنت توفر أكثر مما خططت له!)')
-                : (isEn ? ' (You are overspending!)' : ' (لديك عجز في الميزانية!)')}
+              {loggedMonthsCount > 0 && (
+                ytdVariance >= 0 
+                  ? (isEn ? ' (You are saving more than planned!)' : ' (أنت توفر أكثر مما خططت له!)')
+                  : (isEn ? ' (You are overspending!)' : ' (لديك عجز في الميزانية!)')
+              )}
             </div>
           </div>
         </div>
@@ -303,8 +321,7 @@ export default function AnnualTracker() {
                       {MONTHS.map(m => {
                         const target = getTargetSum(cat);
                         const actual = getActualSum(cat, m.id);
-                        const detailsSum = getActualDetailsSum(cat, m.id);
-                        const hasDetails = detailsSum > 0;
+                        const hasDetails = hasDetailsEntered(cat, m.id);
                         const mainValue = state.months[m.id]?.[`__main_${cat.id}`] ?? "";
                         
                         return (
@@ -319,9 +336,10 @@ export default function AnnualTracker() {
                                      {formatCurrency(actual, '')}
                                    </div>
                                 ) : (
-                                   <input 
-                                     type="number" min="0"
-                                     placeholder={actual === 0 ? '0' : ''}
+                                   <FinancialNumberInput
+                                     max="1000000000"
+                                     formatAs="number"
+                                     placeholder="0"
                                      value={mainValue}
                                      onChange={(e) => handleActualChange(m.id, `__main_${cat.id}`, e.target.value)}
                                      onKeyDown={handleKeyDown}
@@ -357,8 +375,8 @@ export default function AnnualTracker() {
                                       {target > 0 ? formatCurrency(target, '') : '-'}
                                     </div>
                                     <div style={{ padding: '0.3rem', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                      <input 
-                                        type="number" min="0"
+                                      <FinancialNumberInput
+                                        formatAs="number"
                                         placeholder="0"
                                         value={actual}
                                         onChange={(e) => handleActualChange(m.id, field, e.target.value)}
@@ -392,8 +410,8 @@ export default function AnnualTracker() {
                                       {target > 0 ? formatCurrency(target, '') : '-'}
                                     </div>
                                     <div style={{ padding: '0.3rem', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                      <input 
-                                        type="number" min="0"
+                                      <FinancialNumberInput
+                                        formatAs="number"
                                         placeholder="0"
                                         value={actual}
                                         onChange={(e) => handleActualChange(m.id, fieldKey, e.target.value)}

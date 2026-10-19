@@ -1,5 +1,5 @@
 const { chromium } = require('playwright');
-const BASE = process.env.BASE_URL || 'http://localhost:5173';
+const BASE = process.env.BASE_URL || 'http://localhost:3000';
 
 (async () => {
   const browser = await chromium.launch({ args: ['--no-sandbox'] });

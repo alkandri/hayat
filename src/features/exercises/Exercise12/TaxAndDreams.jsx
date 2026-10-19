@@ -1,3 +1,4 @@
+import FinancialNumberInput from '@/shared/ui/FinancialNumberInput';
 import { useState, useEffect } from 'react';
 import { useFinanceData, isDemoUser } from '@/shared/lib/context/FinanceContext';
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
@@ -101,25 +102,25 @@ export default function TaxAndDreams() {
                 <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>
                   {isEn ? 'Expected Annual Savings' : 'الادخار السنوي المتوقع'}
                 </label>
-                <input type="number" name="annualSavings" className="input-field" value={state.annualSavings || ''} onChange={handleChange} min="0"/>
+                <FinancialNumberInput name="annualSavings" className="input-field" value={state.annualSavings || ''} onChange={handleChange}/>
               </div>
               <div style={{ marginBottom: '1.5rem' }}>
                 <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>
                   {isEn ? 'Years' : 'عدد السنوات'}
                 </label>
-                <input type="number" name="years" className="input-field" value={state.years || ''} onChange={handleChange} min="1"/>
+                <FinancialNumberInput name="years" className="input-field" value={state.years || ''} onChange={handleChange} min="1"/>
               </div>
               <div style={{ marginBottom: '1.5rem' }}>
                 <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>
                   {isEn ? 'Annual Return (%)' : 'العائد السنوي (%)'}
                 </label>
-                <input type="number" min="0" name="expectedReturn" className="input-field" value={state.expectedReturn || ''} onChange={handleChange} step="0.5"/>
+                <FinancialNumberInput name="expectedReturn" className="input-field" value={state.expectedReturn || ''} onChange={handleChange} step="0.5"/>
               </div>
               <div style={{ marginBottom: '1.5rem' }}>
                 <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--accent-red)', fontWeight: 'bold' }}>
                   {isEn ? 'Tax Rate (%)' : 'معدل الضريبة (%)'}
                 </label>
-                <input type="number" name="taxRate" className="input-field" style={{ borderColor: hasTax ? 'var(--accent-red)' : ''}} value={state.taxRate || ''} onChange={handleChange} min="0" max="99"/>
+                <FinancialNumberInput name="taxRate" className="input-field" style={{ borderColor: hasTax ? 'var(--accent-red)' : ''}} value={state.taxRate || ''} onChange={handleChange} max="99"/>
               </div>
             </div>
 
@@ -208,25 +209,25 @@ export default function TaxAndDreams() {
                   <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>
                     {isEn ? 'Dream Price?' : 'ما هو سعر حلمك؟'}
                   </label>
-                  <input type="number" name="dreamCost" className="input-field" value={state.dreamCost || ''} onChange={handleChange} min="0"/>
+                  <FinancialNumberInput name="dreamCost" className="input-field" value={state.dreamCost || ''} onChange={handleChange}/>
                 </div>
                 <div style={{ width: '150px' }}>
                   <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>
                     {isEn ? 'In how many years?' : 'بعد كم سنة؟'}
                   </label>
-                  <input type="number" name="dreamYears" className="input-field" value={state.dreamYears || ''} onChange={handleChange} min="1"/>
+                  <FinancialNumberInput name="dreamYears" className="input-field" value={state.dreamYears || ''} onChange={handleChange} min="1"/>
                 </div>
                 <div style={{ width: '150px' }}>
                   <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>
                     {isEn ? 'Aggressive Return (%)' : 'عائد المغامرة (%)'}
                   </label>
-                  <input type="number" min="0" name="dreamReturn" className="input-field" value={state.dreamReturn || ''} onChange={handleChange} step="0.5"/>
+                  <FinancialNumberInput name="dreamReturn" className="input-field" value={state.dreamReturn || ''} onChange={handleChange} step="0.5"/>
                 </div>
                 <div style={{ width: '150px' }}>
                   <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>
                     {isEn ? 'Tax Rate (%)' : 'الضريبة (%)'}
                   </label>
-                  <input type="number" name="dreamTaxRate" className="input-field" value={state.dreamTaxRate || ''} onChange={handleChange} min="0" max="99"/>
+                  <FinancialNumberInput name="dreamTaxRate" className="input-field" value={state.dreamTaxRate || ''} onChange={handleChange} max="99"/>
                 </div>
               </div>
 

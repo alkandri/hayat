@@ -1,3 +1,4 @@
+import FinancialNumberInput from '@/shared/ui/FinancialNumberInput';
 import { useState, useEffect } from 'react';
 import { useFinanceStore } from '@/shared/store/financeStore';
 import { useFinanceData } from '@/shared/lib/context/FinanceContext';
@@ -560,10 +561,8 @@ export default function PortfolioJournal() {
 
                           {/* Purchase Price */}
                           <td>
-                            <input 
-                              type="number" 
-                              step="any"
-                              min="0" 
+                            <FinancialNumberInput 
+                              step="any" 
                               className="input-field" 
                               value={stock.avgPrice === 0 ? '' : Number(getDisplayPrice(stock.avgPrice, stock.ticker, state.currencyPref).toFixed(state.currencyPref === 'usd' ? 2 : 3))} 
                               onChange={e => {
@@ -594,9 +593,7 @@ export default function PortfolioJournal() {
 
                           {/* Quantity */}
                           <td>
-                            <input 
-                              type="number" 
-                              min="0" 
+                            <FinancialNumberInput 
                               className="input-field" 
                               value={stock.shares === 0 ? '' : stock.shares} 
                               onChange={e => handleChange('holdings', stock.id, 'shares', Number(e.target.value))} 
@@ -815,10 +812,8 @@ export default function PortfolioJournal() {
                          <label style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', marginBottom: '0.3rem', textAlign: isEn ? 'left' : 'right' }}>{isEn ? 'Target Buy Price' : 'سعر الشراء المستهدف'}</label>
                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexDirection: 'row' }}>
                            <span style={{ color: 'var(--text-muted)' }}>{currencySymbol}</span>
-                           <input 
-                             type="number" 
-                             step="any"
-                             min="0" 
+                           <FinancialNumberInput 
+                             step="any" 
                              className="input-field" 
                              value={watch.targetPrice === 0 ? '' : Number(getDisplayPrice(watch.targetPrice, watch.ticker, state.currencyPref).toFixed(state.currencyPref === 'usd' ? 2 : 3))} 
                              onChange={e => {

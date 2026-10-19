@@ -1,3 +1,4 @@
+import FinancialNumberInput from '@/shared/ui/FinancialNumberInput';
 import { useState, useEffect } from 'react';
 import { useFinanceData, isDemoUser } from '@/shared/lib/context/FinanceContext';
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
@@ -15,16 +16,7 @@ export default function EducationPlanner() {
 
   // Compatibility with old data structure (which wasn't an array)
   const defaultState = Array.isArray(initialData.children) ? initialData : {
-    children: isDemo ? [
-      { 
-        id: Date.now(), 
-        name: '', 
-        goalCost: initialData.goalCost || 40000, 
-        monthlySavings: initialData.monthlySavings || 150, 
-        yearsToCollege: initialData.yearsToCollege || 10, 
-        expectedReturn: initialData.expectedReturn || 9.5 
-      }
-    ] : []
+    children: []
   };
 
   const [state, setState] = useState(defaultState);
@@ -165,14 +157,14 @@ export default function EducationPlanner() {
                       <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>
                         {isEn ? 'Target Education Cost (Total)' : 'تكلفة الجامعة المستهدفة (الإجمالي)'}
                       </label>
-                      <input type="number" min="0" className="input-field" value={child.goalCost === 0 ? '' : child.goalCost} onChange={(e) => handleChange(child.id, 'goalCost', Number(e.target.value))} style={{ textAlign: isEn ? 'left' : 'right' }}/>
+                      <FinancialNumberInput className="input-field" value={child.goalCost === 0 ? '' : child.goalCost} onChange={(e) => handleChange(child.id, 'goalCost', Number(e.target.value))} style={{ textAlign: isEn ? 'left' : 'right' }}/>
                     </div>
 
                     <div>
                       <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>
                         {isEn ? 'Monthly Savings for this child:' : 'ما تدخره شهرياً لهذا الطفل خصيصاً:'}
                       </label>
-                      <input type="number" min="0" className="input-field" value={child.monthlySavings === 0 ? '' : child.monthlySavings} onChange={(e) => handleChange(child.id, 'monthlySavings', Number(e.target.value))} style={{ textAlign: isEn ? 'left' : 'right' }} />
+                      <FinancialNumberInput className="input-field" value={child.monthlySavings === 0 ? '' : child.monthlySavings} onChange={(e) => handleChange(child.id, 'monthlySavings', Number(e.target.value))} style={{ textAlign: isEn ? 'left' : 'right' }} />
                     </div>
 
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
@@ -180,13 +172,13 @@ export default function EducationPlanner() {
                         <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>
                           {isEn ? 'Years to College' : 'السنوات للجامعة'}
                         </label>
-                        <input type="number" min="1" className="input-field" value={child.yearsToCollege === 0 ? '' : child.yearsToCollege} onChange={(e) => handleChange(child.id, 'yearsToCollege', Number(e.target.value))} max="30" style={{ textAlign: isEn ? 'left' : 'right' }}/>
+                        <FinancialNumberInput min="1" className="input-field" value={child.yearsToCollege === 0 ? '' : child.yearsToCollege} onChange={(e) => handleChange(child.id, 'yearsToCollege', Number(e.target.value))} max="30" style={{ textAlign: isEn ? 'left' : 'right' }}/>
                       </div>
                       <div>
                         <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>
                           {isEn ? 'Exp. Return (%)' : 'العائد السنوي (%)'}
                         </label>
-                        <input type="number" min="0" className="input-field" value={child.expectedReturn === 0 ? '' : child.expectedReturn} onChange={(e) => handleChange(child.id, 'expectedReturn', Number(e.target.value))} step="0.5" style={{ textAlign: isEn ? 'left' : 'right' }}/>
+                        <FinancialNumberInput className="input-field" value={child.expectedReturn === 0 ? '' : child.expectedReturn} onChange={(e) => handleChange(child.id, 'expectedReturn', Number(e.target.value))} step="0.5" style={{ textAlign: isEn ? 'left' : 'right' }}/>
                       </div>
                     </div>
                   </div>

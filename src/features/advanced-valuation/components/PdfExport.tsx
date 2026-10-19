@@ -43,8 +43,7 @@ export function usePdfExport() {
       const ticker = selectedStock?.ticker ?? "DEMO";
       const name = selectedStock?.name ?? "Stock Valuation";
       const currency =
-        useStockStore.getState().selectedStock?.currency ||
-        useStockStore.getState().siteCurrency;
+        useStockStore.getState().selectedStock?.currency || "USD";
       const today = new Date().toISOString().slice(0, 10);
 
       // Capture the main valuation content area

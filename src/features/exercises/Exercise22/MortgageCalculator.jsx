@@ -1,3 +1,4 @@
+import FinancialNumberInput from '@/shared/ui/FinancialNumberInput';
 import React, { useState, useEffect } from 'react';
 import { useFinanceData, isDemoUser } from '@/shared/lib/context/FinanceContext';
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
@@ -123,15 +124,15 @@ export default function MortgageCalculator() {
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '1.5rem', marginBottom: '2rem' }}>
           <div>
             <label className="input-label">{isEn ? 'Home Purchase Price' : 'إجمالي سعر المنزل'}</label>
-            <input type="number" min="0" className="input-field" value={price} onChange={e => setPrice(Number(e.target.value))} />
+            <FinancialNumberInput className="input-field" value={price} onChange={e => setPrice(Number(e.target.value))} />
           </div>
           <div>
             <label className="input-label">{isEn ? 'Down Payment (Cash)' : 'الدفعة المقدمة (الكاش)'}</label>
-            <input type="number" min="0" className="input-field" value={down} onChange={e => setDown(Number(e.target.value))} />
+            <FinancialNumberInput className="input-field" value={down} onChange={e => setDown(Number(e.target.value))} />
           </div>
           <div>
             <label className="input-label">{isEn ? 'Annual Rate: Fixed (%)' : 'معدل الفائدة السنوي: الثابت (%)'}</label>
-            <input type="number" min="0" step="0.1" className="input-field" value={rate} onChange={e => setRate(Number(e.target.value))} />
+            <FinancialNumberInput step="0.1" className="input-field" value={rate} onChange={e => setRate(Number(e.target.value))} />
           </div>
           <div>
             <label className="input-label">{isEn ? 'Loan Term (Years)' : 'مدة القرض (سنوات)'}</label>
@@ -144,11 +145,11 @@ export default function MortgageCalculator() {
           </div>
           <div>
             <label className="input-label">{isEn ? 'Annual Rate: Variable/Worst Case (%)' : 'الفائدة المتغيرة: أسوأ سيناريو (%)'}</label>
-            <input type="number" min="0" step="0.1" className="input-field" value={varRate} onChange={e => setVarRate(Number(e.target.value))} />
+            <FinancialNumberInput step="0.1" className="input-field" value={varRate} onChange={e => setVarRate(Number(e.target.value))} />
           </div>
           <div>
             <label className="input-label">{isEn ? 'Annual Household Income (For 2× check)' : 'الدخل السنوي للأسرة (لفحص قاعدة الضعف)'}</label>
-            <input type="number" min="0" className="input-field" value={income} onChange={e => setIncome(Number(e.target.value))} />
+            <FinancialNumberInput className="input-field" value={income} onChange={e => setIncome(Number(e.target.value))} />
           </div>
         </div>
 

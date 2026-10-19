@@ -1,3 +1,4 @@
+import FinancialNumberInput from '@/shared/ui/FinancialNumberInput';
 import React, { useState, useEffect } from 'react';
 import { useFinanceData, isDemoUser } from '@/shared/lib/context/FinanceContext';
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
@@ -100,12 +101,12 @@ export default function RetirementPlanner() {
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '1.5rem', marginBottom: '2rem' }}>
           <div>
             <label className="input-label">{isEn ? 'Monthly Expenses Needed (Retirement)' : 'حاجتك من المصاريف الشهرية وقت التقاعد'}</label>
-            <input type="number" min="0" className="input-field" value={expNeeded} onChange={e => setExpNeeded(Number(e.target.value))} />
+            <FinancialNumberInput className="input-field" value={expNeeded} onChange={e => setExpNeeded(Number(e.target.value))} />
             <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.3rem' }}>{isEn ? 'Rule of thumb: 75% of current expenses' : 'القاعدة: 75% من مصاريفك الشهرية الحالية'}</div>
           </div>
           <div>
             <label className="input-label">{isEn ? 'Annual Investment Return (%)' : 'عائد المحفظة السنوي (%)'}</label>
-            <input type="number" min="0" step="0.5" className="input-field" value={returnRate} onChange={e => setReturnRate(Number(e.target.value))} />
+            <FinancialNumberInput step="0.5" className="input-field" value={returnRate} onChange={e => setReturnRate(Number(e.target.value))} />
           </div>
           <div>
             <label className="input-label" style={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -116,15 +117,15 @@ export default function RetirementPlanner() {
           </div>
           <div>
             <label className="input-label">{isEn ? 'Current Retirement Savings' : 'رصيد المدخرات والأسهم الحالي'}</label>
-            <input type="number" min="0" className="input-field" value={currentSavings} onChange={e => setCurrentSavings(Number(e.target.value))} />
+            <FinancialNumberInput className="input-field" value={currentSavings} onChange={e => setCurrentSavings(Number(e.target.value))} />
           </div>
           <div>
             <label className="input-label">{isEn ? 'Inflation Rate Assumption (%)' : 'معدل التضخم السنوي المحتمل (%)'}</label>
-            <input type="number" min="0" step="0.5" className="input-field" value={inflation} onChange={e => setInflation(Number(e.target.value))} />
+            <FinancialNumberInput step="0.5" className="input-field" value={inflation} onChange={e => setInflation(Number(e.target.value))} />
           </div>
           <div>
             <label className="input-label">{isEn ? 'Estimated Tax Rate on Withdrawals (%)' : 'نسبة الضريبة (أو الزكاة) على التدفقات (%)'}</label>
-            <input type="number" min="0" className="input-field" value={taxRate} onChange={e => setTaxRate(Number(e.target.value))} />
+            <FinancialNumberInput className="input-field" value={taxRate} onChange={e => setTaxRate(Number(e.target.value))} />
           </div>
         </div>
 

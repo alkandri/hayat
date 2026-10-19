@@ -157,7 +157,7 @@
   
   --text-primary: var(--md-sys-color-on-surface);
   --text-secondary: var(--md-sys-color-on-surface-variant);
-  --text-muted: var(--md-sys-color-outline);
+  --text-muted: var(--md-sys-color-on-surface-variant); /* Was outline (#625b71 or #79747e). Using on-surface-variant (#49454f) for 4.5:1 WCAG contrast */
   
   --accent-gold: var(--md-sys-color-secondary);
   --accent-teal: #006a6c;
@@ -165,12 +165,12 @@
   --accent-red: var(--md-sys-color-error);
   --accent-blue: #0061a4;
   --accent-primary: var(--md-sys-color-primary);
-  --accent-orange: #d97706;
+  --accent-orange: #b45309; /* Darkened for contrast */
   
   --accent-save: var(--md-sys-color-primary);
   --accent-protect: #2a5eb6;
-  --accent-make: #8c5000; /* Darker amber/orange for better contrast */
-  --accent-dash: #4f378b;
+  --accent-make: #543000; /* Darker amber/orange for better contrast (WCAG AA against orange tint) */
+  --accent-dash: #381e72; /* Darker purple for better contrast (WCAG AA against purple tint) */
   
   --save: var(--accent-save);
   --protect: var(--accent-protect);
@@ -245,12 +245,12 @@
   --accent-red: var(--md-sys-color-error);
   --accent-blue: #3b82f6;
   --accent-primary: var(--md-sys-color-primary);
-  --accent-orange: #f59e0b;
+  --accent-orange: #b45309;
   
   --accent-save: var(--md-sys-color-primary);
   --accent-protect: #737373; /* Sophisticated gray */
-  --accent-make: #eab308;
-  --accent-dash: #a8a29e;
+  --accent-make: #543000;
+  --accent-dash: #381e72;
   
   --save: var(--accent-save);
   --protect: var(--accent-protect);
@@ -294,6 +294,8 @@ html {
   font-size: 112.5%; /* 18px base for optimal readability across Tajawal/Inter fonts */
   height: 100%;
   min-height: 100vh;
+  overflow-x: hidden;
+  width: 100%;
 }
 
 @media (max-width: 768px) {
@@ -311,15 +313,17 @@ body {
   color: var(--md-sys-color-on-background);
   height: 100%;
   min-height: 100vh;
+  overflow-x: hidden;
+  width: 100%;
   display: flex;
   flex-direction: column;
   overflow-x: hidden;
-  max-width: 100vw;
+  max-width: 100%;
   width: 100%;
 }
 
 #root {
-  max-width: 100vw;
+  max-width: 100%;
   width: 100%;
   overflow-x: hidden;
   display: flex;
@@ -448,6 +452,7 @@ input[type="number"] {
     bottom: 0;
     left: 0;
     width: 100%;
+    overflow-x: hidden;
     background: var(--glass-bg);
     backdrop-filter: blur(20px);
     border-top: 1px solid var(--glass-border);
@@ -458,10 +463,13 @@ input[type="number"] {
     box-shadow: 0 -5px 20px rgba(0,0,0,0.1);
   }
   .main-content {
+    padding: 1rem !important;
     padding-bottom: 80px !important; /* Space for the tab bar */
     height: 100vh !important;
   }
   .screen-container {
+  overflow-x: hidden;
+  box-sizing: border-box;
     padding-bottom: 0 !important;
   }
 }
@@ -568,6 +576,8 @@ input[type="number"] {
 
 /* Focus Layouts & Utils */
 .screen-container {
+  overflow-x: hidden;
+  box-sizing: border-box;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -652,6 +662,8 @@ input[type="number"] {
 /* Tablets & Small Desktop */
 @media (max-width: 1024px) {
   .screen-container {
+  overflow-x: hidden;
+  box-sizing: border-box;
     padding: 1rem;
   }
 }
@@ -681,7 +693,8 @@ input[type="number"] {
     max-width: 100% !important;
   }
 
-  .btn-text-mobile-hide {
+  .btn-text-mobile-hide,
+  .hide-on-mobile {
     display: none !important;
   }
 
@@ -1021,6 +1034,9 @@ a.button-like {
   
   --accent-green: #0d9488;
   --accent-primary: #0d9488;
+  --accent-make: #543000;
+  --accent-dash: #381e72;
+  --accent-gold: #b45309;
   
   --border: rgba(255, 255, 255, 0.6);
   --border-highlight: rgba(255, 255, 255, 1);
@@ -1137,8 +1153,32 @@ input[type=text], input[type=number], input[type=password], input[type=email], s
 :focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; border-radius: 4px; }
 :focus:not(:focus-visible) { outline: none; }
 .btn, a[role="button"], [role="tab"], .icon-btn { min-block-size: 44px; min-inline-size: 44px; display: inline-flex; align-items: center; justify-content: center; }
-.skip-link { position: absolute; inset-inline-start: -9999px; }
-.skip-link:focus { inset-inline-start: 1rem; top: 1rem; z-index: 1000; background: var(--bg-primary); padding: .5rem 1rem; border: 2px solid var(--focus-ring); border-radius: 4px; }
+.skip-link { 
+  position: absolute; 
+  width: 1px; 
+  height: 1px; 
+  padding: 0; 
+  margin: -1px; 
+  overflow: hidden; 
+  clip: rect(0, 0, 0, 0); 
+  white-space: nowrap; 
+  border: 0;
+}
+.skip-link:focus { 
+  width: auto;
+  height: auto;
+  margin: 0;
+  overflow: visible;
+  clip: auto;
+  white-space: normal;
+  inset-inline-start: 1rem; 
+  top: 1rem; 
+  z-index: 1000; 
+  background: var(--bg-primary); 
+  padding: .5rem 1rem; 
+  border: 2px solid var(--focus-ring); 
+  border-radius: 4px; 
+}
 
 @media (prefers-reduced-motion: reduce) {
   * {
@@ -1149,11 +1189,11 @@ input[type=text], input[type=number], input[type=password], input[type=email], s
 
 /* Breakpoints & Layout */
 :root { --bp-sm: 375px; --bp-md: 768px; --bp-lg: 1024px; --bp-xl: 1280px; --bp-2xl: 1536px; }
-.app-shell { display: grid; grid-template-columns: 1fr; gap: 0; }
-@media (min-width: 860px) { .app-shell:not(.floating) { grid-template-columns: auto 1fr; gap: 2rem; } }
+.app-shell { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
+@media (min-width: 1024px) { .app-shell:not(.floating) { grid-template-columns: auto minmax(0, 1fr); gap: 2rem; } }
 .sidebar { position: fixed; inset-inline-start: 0; top: 0; bottom: 0; transform: translateX(100%); z-index: 50; }
 [dir='ltr'] .sidebar { transform: translateX(-100%); }
-@media (min-width: 860px) { .sidebar { position: static; transform: none; z-index: 1; } }
+@media (min-width: 1024px) { .sidebar { position: static; transform: none; z-index: 1; } }
 
 /* Fluid Typography & Spacing */
 :root {
@@ -1187,3 +1227,10 @@ img, video { aspect-ratio: attr(width) / attr(height); }
     margin-top: 0.5rem;
   }
 }
+
+/* Finance Tone Utilities (Dynamically match line-totals) */
+.finance-emerald { color: var(--accent-save) !important; }
+.finance-rose { color: var(--danger) !important; }
+.finance-neutral { color: var(--text-muted) !important; }
+
+

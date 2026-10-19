@@ -14,21 +14,26 @@ export function useLocalStorage(key, initialValue) {
     }
   }, [key, initialValue]);
 
-  const [prevKey, setPrevKey] = useState(key);
-  const [stored, setStored] = useState(readValue);
 
+
+  const [prevKey, setPrevKey] = useState(key);
+  const [storedState, setStoredState] = useState(readValue);
+
+  let stored = storedState;
   if (key !== prevKey) {
     setPrevKey(key);
-    setStored(readValue());
+    const newValue = readValue();
+    setStoredState(newValue);
+    stored = newValue;
   }
 
   const setValue = useCallback(
     (value) => {
-      setStored((prev) => {
+      setStoredState((prev) => {
         const next = value instanceof Function ? value(prev) : value;
         try {
           if (typeof window !== "undefined") {
-            window.localStorage.setItem(keyRef.current, JSON.stringify(next));
+            window.localStorage.setItem(key, JSON.stringify(next));
           }
         } catch {
           /* quota or serialization error: keep in-memory value */
@@ -36,16 +41,16 @@ export function useLocalStorage(key, initialValue) {
         return next;
       });
     },
-    []
+    [key]
   );
 
   // Cross-tab sync.
   useEffect(() => {
     if (typeof window === "undefined") return;
     const onStorage = (e) => {
-      if (e.key === keyRef.current) {
+      if (e.key === key) {
         try {
-          setStored(e.newValue != null ? JSON.parse(e.newValue) : initialValue);
+          setStoredState(e.newValue != null ? JSON.parse(e.newValue) : initialValue);
         } catch {
           /* ignore */
         }
@@ -53,7 +58,7 @@ export function useLocalStorage(key, initialValue) {
     };
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
-  }, [initialValue]);
+  }, [key, initialValue]);
 
   return [stored, setValue];
 }

@@ -6,7 +6,7 @@ import {
   DEFAULT_LOCK_PREFS,
   type LockPrefs,
 } from "@/shared/hooks/useScreenLock";
-import { hashPin } from "@/shared/lib/utils/pinCrypto";
+import { hashPin, createVerificationHash } from "@/shared/lib/utils/pinCrypto";
 
 // Mock components to satisfy imports if not provided
 const Switch = ({ checked, onCheckedChange, "aria-label": ariaLabel }: any) => (
@@ -35,31 +35,61 @@ const PinSetupModal = ({ onDone, onCancel }: any) => {
   };
 
   return (
-    <div className="fixed inset-0 flex items-center justify-center bg-black/50 z-50">
-      <div className="bg-card p-6 rounded-xl w-96">
-        <h3 className="font-bold mb-4">إنشاء رمز PIN</h3>
-        {error && <p className="text-red-500 text-sm mb-2">{error}</p>}
+    <div
+      className="fixed inset-0 flex items-center justify-center z-[100]"
+      style={{ background: "rgba(0, 0, 0, 0.85)", backdropFilter: "blur(8px)" }}
+    >
+      <div
+        className="p-6 flex flex-col gap-4 rounded-xl shadow-2xl"
+        style={{
+          width: "320px",
+          backgroundColor: "#0a0a0a",
+          border: "1px solid #333",
+        }}
+      >
+        <h3 className="font-bold text-center text-lg m-0 text-white">
+          إنشاء رمز PIN
+        </h3>
+
+        {error && (
+          <p className="text-center text-sm m-0 text-red-500">{error}</p>
+        )}
+
         <input
           type="password"
-          maxLength={4}
-          className="input-field mb-2 text-center tracking-widest text-xl"
-          placeholder="الرمز (4 أرقام)"
+          maxLength={6}
+          className="input-field text-center tracking-widest text-lg"
+          placeholder="الرمز (4-6 أرقام)"
           value={pin}
           onChange={(e) => setPin(e.target.value)}
         />
+
         <input
           type="password"
-          maxLength={4}
-          className="input-field mb-4 text-center tracking-widest text-xl"
+          maxLength={6}
+          className="input-field text-center tracking-widest text-lg"
           placeholder="تأكيد الرمز"
           value={confirm}
           onChange={(e) => setConfirm(e.target.value)}
         />
-        <div className="flex gap-2">
-          <button className="btn btn-primary flex-1" onClick={submit}>
+
+        <div className="flex gap-3 mt-2">
+          <button
+            className="flex-1 py-2 rounded-lg font-bold"
+            style={{ background: "var(--accent-green)", color: "#000" }}
+            onClick={submit}
+          >
             حفظ
           </button>
-          <button className="btn btn-secondary flex-1" onClick={onCancel}>
+          <button
+            className="flex-1 py-2 rounded-lg font-bold"
+            style={{
+              background: "var(--bg-secondary)",
+              border: "1px solid var(--glass-border)",
+              color: "var(--text-primary)",
+            }}
+            onClick={onCancel}
+          >
             إلغاء
           </button>
         </div>
@@ -73,7 +103,7 @@ const lockPrefsKey = (email: string) =>
 
 export function SecuritySettings() {
   const { currentUser } = useAuth();
-  const email = currentUser!.email;
+  const email = currentUser?.email || "guest";
   const [prefs, setPrefs] = useState<LockPrefs>(() => readLockPrefs(email));
   const [stage, setStage] = useState<"idle" | "create">("idle");
 
@@ -91,10 +121,11 @@ export function SecuritySettings() {
   };
 
   const onPinCreated = async (pin: string, confirmation: string) => {
-    if (pin !== confirmation || !/^\d{4}$/.test(pin))
-      return { error: "الرمزان غير متطابقين أو الرمز ليس 4 أرقام" };
+    if (pin !== confirmation || !/^\d{4,6}$/.test(pin))
+      return { error: "الرمزان غير متطابقين أو الرمز ليس بين 4 و 6 أرقام" };
     const { hash, salt } = await hashPin(pin);
-    save({ ...prefs, enabled: true, pinHash: hash, pinSalt: salt });
+    const verificationHash = await createVerificationHash(hash);
+    save({ ...prefs, enabled: true, pinHash: verificationHash, pinSalt: salt });
     setStage("idle");
     return { error: null };
   };

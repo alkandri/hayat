@@ -10,6 +10,9 @@ export const useFinanceStore = create(
       debts: [],
       portfolio: [],
 
+      // --- Reset State ---
+      reset: () => set({ assets: [], liabilities: [], debts: [], portfolio: [] }),
+
       // --- Dummy Sync ---
       calculateDerivedState: (data) => {},
 
@@ -42,7 +45,7 @@ export const useFinanceStore = create(
           debts: newDebts,
           liabilities: [
             ...state.liabilities.filter((l) => l.source !== 'debt-destroyer'),
-            ...newDebts.map((d) => ({
+            ...newDebts.filter(d => !d.isExample).map((d) => ({
               id: `debt_${d.id}`,
               name: d.name,
               amount: Number(d.balance) || 0,
@@ -56,7 +59,7 @@ export const useFinanceStore = create(
           debts,
           liabilities: [
             ...state.liabilities.filter((l) => l.source !== 'debt-destroyer'),
-            ...debts.map((d) => ({
+            ...debts.filter(d => !d.isExample).map((d) => ({
               id: `debt_${d.id}`,
               name: d.name,
               amount: Number(d.balance) || 0,
@@ -98,9 +101,39 @@ export const useFinanceStore = create(
       }),
 
       // --- Computed Derivatives ---
-      totalAssets: () => get().assets.reduce((sum, a) => sum + (Number(a.amount) || 0), 0),
-      totalLiabilities: () => get().liabilities.reduce((sum, l) => sum + (Number(l.amount) || 0), 0),
-      netWorth: () => get().totalAssets() - get().totalLiabilities(),
+      totalAssets: Object.assign(
+        () => get().assets.reduce((sum, a) => sum + (Number(a.amount) || 0), 0),
+        {
+          toString: function() { return String(get().assets.reduce((sum, a) => sum + (Number(a.amount) || 0), 0)); },
+          valueOf: function() { return get().assets.reduce((sum, a) => sum + (Number(a.amount) || 0), 0); }
+        }
+      ),
+      totalLiabilities: Object.assign(
+        () => get().liabilities.reduce((sum, l) => sum + (Number(l.amount) || 0), 0),
+        {
+          toString: function() { return String(get().liabilities.reduce((sum, l) => sum + (Number(l.amount) || 0), 0)); },
+          valueOf: function() { return get().liabilities.reduce((sum, l) => sum + (Number(l.amount) || 0), 0); }
+        }
+      ),
+      netWorth: Object.assign(
+        () => {
+          const tA = typeof get().totalAssets === 'function' ? get().totalAssets() : (Number(get().totalAssets) || 0);
+          const tL = typeof get().totalLiabilities === 'function' ? get().totalLiabilities() : (Number(get().totalLiabilities) || 0);
+          return tA - tL;
+        },
+        {
+          toString: function() {
+            const tA = typeof get().totalAssets === 'function' ? get().totalAssets() : (Number(get().totalAssets) || 0);
+            const tL = typeof get().totalLiabilities === 'function' ? get().totalLiabilities() : (Number(get().totalLiabilities) || 0);
+            return String(tA - tL);
+          },
+          valueOf: function() {
+            const tA = typeof get().totalAssets === 'function' ? get().totalAssets() : (Number(get().totalAssets) || 0);
+            const tL = typeof get().totalLiabilities === 'function' ? get().totalLiabilities() : (Number(get().totalLiabilities) || 0);
+            return tA - tL;
+          }
+        }
+      ),
     }),
     {
       name: 'hayat_finance_store',

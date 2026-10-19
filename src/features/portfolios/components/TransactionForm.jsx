@@ -1,7 +1,7 @@
 // TransactionForm.jsx: add a buy/sell transaction with ticker autofetch +
 // an explicit Verify step (✅ Valid / ❌ Not found) against the live quote
 // function before saving. Bilingual.
-import React, { useCallback, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { ASSET_TYPES } from "../data/seed";
 import { fetchQuote } from '../services/quoteService';
 import { makeT } from '../utils/i18n';
@@ -26,35 +26,57 @@ function ccyForTicker(ticker) {
   return null;
 }
 
-export default function TransactionForm({ portfolios, onAdd, lang = "en" }) {
+/**
+ * @param {Object} props
+ * @param {Array<any>} [props.portfolios]
+ * @param {Function} [props.onAdd]
+ * @param {Function} [props.onCreatePortfolio]
+ * @param {Function} [props.onOpenManager]
+ * @param {string} [props.lang]
+ */
+export default function TransactionForm({ portfolios = [], onAdd, onCreatePortfolio, onOpenManager, lang = "en" }) {
   const t = makeT(lang);
   const [form, setForm] = useState({ ...EMPTY, portfolioId: String(portfolios[0]?.id || ""), currency: portfolios[0]?.baseCurrency || "" });
   const [lookup, setLookup] = useState({ state: "idle", msg: "" });
   const [errs, setErrs] = useState({});
   const debounceRef = useRef(null);
 
+  // Derive effective portfolioId so the select never hangs unselected if valid portfolios exist
+  const effectivePortfolioId = form.portfolioId && portfolios.some((p) => String(p.id) === String(form.portfolioId))
+    ? form.portfolioId
+    : (portfolios[0]?.id ? String(portfolios[0].id) : "");
+
   useEffect(() => {
-    if (!form.portfolioId && portfolios?.length > 0) {
-      setTimeout(() => {
+    if (portfolios?.length > 0) {
+      const isValid = portfolios.some((p) => String(p.id) === String(form.portfolioId));
+      if (!isValid) {
+        const first = portfolios[0];
         setForm((f) => ({
           ...f,
-          portfolioId: String(portfolios[0].id),
-          currency: portfolios[0].baseCurrency || f.currency,
+          portfolioId: String(first.id),
+          currency: ccyForTicker(f.ticker) || first.baseCurrency || f.currency,
         }));
-      }, 0);
+      }
     }
   }, [portfolios, form.portfolioId]);
 
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
 
-  const handlePortfolioChange = (e) => {
-    const val = e.target.value;
+  const handlePortfolioChange = (eOrVal) => {
+    const val = typeof eOrVal === "string" ? eOrVal : eOrVal?.target?.value;
+    if (!val) return;
     const base = portfolios.find((p) => String(p.id) === String(val))?.baseCurrency;
     setForm((f) => ({
       ...f,
-      portfolioId: val,
+      portfolioId: String(val),
       currency: ccyForTicker(f.ticker) || base || f.currency,
     }));
+    setErrs((prev) => {
+      if (!prev.portfolioId) return prev;
+      const next = { ...prev };
+      delete next.portfolioId;
+      return next;
+    });
   };
 
 
@@ -87,7 +109,10 @@ export default function TransactionForm({ portfolios, onAdd, lang = "en" }) {
 
   const validate = () => {
     const e = {};
-    if (!form.portfolioId) e.portfolioId = "1";
+    const targetPortfolioId = effectivePortfolioId || form.portfolioId;
+    if (!targetPortfolioId && (!onCreatePortfolio || portfolios.length > 0)) {
+      e.portfolioId = "1";
+    }
     if (!form.ticker.trim()) e.ticker = "1";
     if (!(Number(form.quantity) > 0)) e.quantity = "1";
     if (!(Number(form.purchasePrice) >= 0)) e.purchasePrice = "1";
@@ -99,9 +124,19 @@ export default function TransactionForm({ portfolios, onAdd, lang = "en" }) {
   const submit = (ev) => {
     ev.preventDefault();
     if (!validate()) return;
-    const base = portfolios.find((p) => String(p.id) === String(form.portfolioId))?.baseCurrency;
+    let targetPortfolioId = effectivePortfolioId || form.portfolioId;
+    if (!targetPortfolioId && portfolios.length === 0 && onCreatePortfolio) {
+      const defaultName = lang === "ar" ? "المحفظة الرئيسية" : "Main Portfolio";
+      const created = onCreatePortfolio({
+        name: defaultName,
+        baseCurrency: form.currency || "USD",
+        description: "",
+      });
+      targetPortfolioId = String(created.id);
+    }
+    const base = portfolios.find((p) => String(p.id) === String(targetPortfolioId))?.baseCurrency;
     onAdd({
-      portfolioId: form.portfolioId,
+      portfolioId: targetPortfolioId,
       assetType: form.assetType,
       ticker: form.ticker.trim().toUpperCase(),
       assetName: form.assetName.trim() || form.ticker.trim().toUpperCase(),
@@ -113,7 +148,7 @@ export default function TransactionForm({ portfolios, onAdd, lang = "en" }) {
       fxRate: Number(form.fxRate),
       fees: Number(form.fees) || 0,
     });
-    setForm({ ...EMPTY, portfolioId: form.portfolioId, assetType: form.assetType });
+    setForm({ ...EMPTY, portfolioId: targetPortfolioId, assetType: form.assetType });
     setLookup({ state: "idle", msg: "" });
   };
 
@@ -138,17 +173,48 @@ export default function TransactionForm({ portfolios, onAdd, lang = "en" }) {
       <h3 className="mb-3 text-sm font-semibold text-slate-700">{t("addTransaction")}</h3>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <div className="col-span-2 md:col-span-1">
-          <label className={LabelClass}>{t("portfolio")}</label>
+          <label htmlFor="portfolioId" className={LabelClass}>{t("portfolio")}</label>
           <select 
             id="portfolioId"
             name="portfolioId"
-            value={form.portfolioId} 
+            value={effectivePortfolioId} 
             onChange={handlePortfolioChange} 
+            onInput={handlePortfolioChange}
+            onClick={(e) => {
+              if (e.target.value) handlePortfolioChange(e.target.value);
+            }}
             className={`${field} ${errClass("portfolioId")}`}
           >
-            <option value="" disabled>{t("selectEllipsis")}</option>
-            {portfolios.map((p) => (<option key={p.id} value={String(p.id)}>{p.name} ({p.baseCurrency})</option>))}
+            {portfolios.length === 0 && (
+              <option value="" disabled>{t("selectEllipsis")}</option>
+            )}
+            {portfolios.map((p) => (
+              <option 
+                key={p.id} 
+                value={String(p.id)}
+                onClick={() => handlePortfolioChange(String(p.id))}
+                onMouseDown={() => handlePortfolioChange(String(p.id))}
+              >
+                {p.name} ({p.baseCurrency})
+              </option>
+            ))}
           </select>
+          {portfolios.length === 0 && (
+            <div className="mt-1 flex items-center justify-between text-[11px]">
+              <span className="text-slate-500">
+                {lang === "ar" ? "سيتم إنشاء محفظة رئيسية تلقائياً" : "Main portfolio created automatically"}
+              </span>
+              {onOpenManager && (
+                <button
+                  type="button"
+                  onClick={onOpenManager}
+                  className="font-medium text-violet-600 hover:text-violet-700 underline"
+                >
+                  {lang === "ar" ? "تخصيص" : "Customize"}
+                </button>
+              )}
+            </div>
+          )}
         </div>
         <div>
           <label className={LabelClass}>{t("assetType")}</label>

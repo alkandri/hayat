@@ -3,9 +3,10 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
 import { useFinanceData } from '@/shared/lib/context/FinanceContext';
+import { useFinanceStore } from '@/shared/store/financeStore';
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
 import { useToast } from '@/shared/lib/context/ToastContext';
-import { getSavingsRate } from '@/shared/lib/utils/financeMath';
+import { getSavingsRate, formatCurrency } from '@/shared/lib/utils/financeMath';
 import { toneForAmount, FINANCE_TONE_CLASSES } from '@/utils/financeColor';
 import { ArrowRight, ArrowLeft, AlertTriangle, X, MessageCircle, Wallet, Banknote, Home, Car, Utensils, CreditCard, Smartphone, CheckCircle, Trash2, TrendingUp, TrendingDown, Star, Sparkles, PartyPopper, Check, Save } from 'lucide-react';
 import FinancialNumberInput from '@/shared/ui/FinancialNumberInput';
@@ -54,14 +55,14 @@ const Subtotal = ({ label, val, impVal, isExp = false, totalIncome, impTotalInco
     <div style={{ display: 'grid', gridTemplateColumns: '1fr 90px 45px 24px 90px 45px', gap: '8px', alignItems: 'center', padding: '10px 16px', background: isWarning ? 'rgba(252,129,129,0.15)' : (isExp ? 'rgba(252,129,129,0.05)' : 'rgba(62,207,142,0.05)'), borderTop: `1px solid ${isWarning ? 'var(--danger)' : (isExp ? 'rgba(252,129,129,0.2)' : 'rgba(62,207,142,0.2)')}` }}>
       <div style={{ fontSize: '0.85rem', color: isWarning ? 'var(--danger)' : 'var(--text-primary)', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '4px' }}>{label} {isWarning && <AlertTriangle size={14} />}</div>
       
-      <div style={{ fontSize: '0.85rem', fontWeight: 'bold', color: isWarning ? 'var(--danger)' : (isExp ? 'var(--danger)' : 'var(--accent-save)'), textAlign: isEn ? 'left' : 'right', fontFamily: 'var(--font-mono)' }}>{formatCurrency(val, '')}</div>
+      <div style={{ fontSize: '0.85rem', fontWeight: 'bold', color: isWarning ? 'var(--danger)' : (isExp ? 'var(--danger)' : 'var(--accent-save)'), textAlign: isEn ? 'left' : 'right', fontFamily: 'var(--font-mono)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={formatCurrency(val, '')}>{formatCurrency(val, '')}</div>
       <div style={{ fontSize: '0.7rem', fontWeight: 'bold', color: isWarning ? 'var(--danger)' : (isExp ? 'var(--danger)' : 'var(--accent-save)'), textAlign: isEn ? 'right' : 'left', fontFamily: 'var(--font-mono)' }}>{pct !== '-' ? `${pct}%` : '-'}</div>
 
       <div style={{ textAlign: 'center', color: arrowColor, opacity: isImproved ? 1 : 0.3, transform: isImproved ? 'scale(1.2)' : 'scale(1)' }}>
         {isEn ? <ArrowRight size={14} /> : <ArrowLeft size={14} />}
       </div>
 
-      <div style={{ fontSize: '0.85rem', fontWeight: 'bold', color: isImpWarning ? 'var(--danger)' : (isExp ? 'var(--danger)' : 'var(--accent-protect)'), textAlign: isEn ? 'left' : 'right', fontFamily: 'var(--font-mono)' }}>{formatCurrency(impVal, '')}</div>
+      <div style={{ fontSize: '0.85rem', fontWeight: 'bold', color: isImpWarning ? 'var(--danger)' : (isExp ? 'var(--danger)' : 'var(--accent-protect)'), textAlign: isEn ? 'left' : 'right', fontFamily: 'var(--font-mono)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={formatCurrency(impVal, '')}>{formatCurrency(impVal, '')}</div>
       <div style={{ fontSize: '0.7rem', fontWeight: 'bold', color: isImpWarning ? 'var(--danger)' : (isExp ? 'var(--danger)' : 'var(--accent-protect)'), textAlign: isEn ? 'right' : 'left', fontFamily: 'var(--font-mono)' }}>{impPct !== '-' ? `${impPct}%` : '-'}</div>
     </div>
   );
@@ -71,7 +72,7 @@ const GroupHeader = ({ title, onAdd, isEn }) => (
   <div style={{ padding: '10px 16px', fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-secondary)', fontWeight: 'bold', background: 'var(--glass-bg)', borderBottom: '1px solid var(--border)', borderTop: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
     <span>{title}</span>
     {onAdd && (
-      <button aria-label={isEn ? 'Add row' : 'إضافة بند'} onClick={onAdd} title={isEn ? 'Add row' : 'إضافة بند'} style={{ background: 'rgba(99,179,237,0.15)', border: '1px solid rgba(99,179,237,0.4)', borderRadius: '50%', width: '24px', height: '24px', cursor: 'pointer', color: 'var(--accent-protect)', fontSize: '1rem', lineHeight: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', flexShrink: 0 }}>+</button>
+      <button aria-label={isEn ? 'Add row' : 'إضافة بند'} onClick={onAdd} title={isEn ? 'Add row' : 'إضافة بند'} style={{ background: 'rgba(99,179,237,0.15)', border: '1px solid rgba(99,179,237,0.4)', borderRadius: '50%', minWidth: '44px', minHeight: '44px', width: '44px', height: '44px', cursor: 'pointer', color: 'var(--accent-protect)', fontSize: '1.2rem', lineHeight: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', flexShrink: 0 }}>+</button>
     )}
   </div>
 );
@@ -118,7 +119,8 @@ const CustomRow = ({ item, onLabel, onNote, onValue, onImpValue, onRemove, total
 export default function IncomeStatement() {
   const router = useRouter();
   const navigate = (path) => router.push(path);
-  const { financialData, updateExerciseData, updateExerciseDataSync } = useFinanceData();
+  const { financialData, updateExerciseData, updateExerciseDataSync, isDataLoading } = useFinanceData();
+  const storeDebts = useFinanceStore(state => state.debts);
   const { lang } = useLanguage();
   const { addToast } = useToast();
   const isEn = lang === 'en';
@@ -142,6 +144,29 @@ export default function IncomeStatement() {
   const [custom, setCustom] = useState(dataEn.custom || emptyCustom);
   const [openInc, setOpenInc] = useState(true);
   const [openExp, setOpenExp] = useState(true);
+  const [isInitialized, setIsInitialized] = useState(false);
+  const hasUserEditedRef = useRef(false);
+
+  useEffect(() => {
+    if (isDataLoading) return;
+    if (hasUserEditedRef.current) return;
+
+    const dataEn = financialData?.incomeStatement || {};
+    const normalizeExpenseKeys = (obj = {}) => {
+      if (!obj) return {};
+      const normalized = { ...obj };
+      if ((normalized.medical || normalized.healthInsurance) && !normalized.healthIns) {
+        normalized.healthIns = normalized.healthIns || normalized.medical || normalized.healthInsurance || 0;
+      }
+      return normalized;
+    };
+    setIncArgs(dataEn.income || {});
+    setExpArgs(normalizeExpenseKeys(dataEn.expenses || {}));
+    setImpIncArgs(dataEn.improvedIncome || dataEn.income || {});
+    setImpExpArgs(normalizeExpenseKeys(dataEn.improvedExpenses || dataEn.expenses || {}));
+    setCustom(dataEn.custom || emptyCustom);
+    setIsInitialized(true);
+  }, [isDataLoading, financialData]);
 
   // Auto-pull ssTax from Settings if not manually set
   useEffect(() => {
@@ -154,35 +179,102 @@ export default function IncomeStatement() {
   }, [financialData?.settings?.ssTax]);
 
   // Custom items helpers
-  const addCustom = (sec) => setCustom(prev => ({ ...prev, [sec]: [...prev[sec], { id: Date.now(), label: '', note: '', value: 0, impValue: 0 }] }));
-  const updCustom = (sec, id, field, val) => setCustom(prev => ({ ...prev, [sec]: prev[sec].map(i => i.id === id ? { ...i, [field]: val } : i) }));
-  const delCustom = (sec, id) => setCustom(prev => ({ ...prev, [sec]: prev[sec].filter(i => i.id !== id) }));
+  const addCustom = (sec) => { hasUserEditedRef.current = true; setCustom(prev => ({ ...prev, [sec]: [...prev[sec], { id: Date.now(), label: '', note: '', value: 0, impValue: 0 }] })); };
+  const updCustom = (sec, id, field, val) => { hasUserEditedRef.current = true; setCustom(prev => ({ ...prev, [sec]: prev[sec].map(i => i.id === id ? { ...i, [field]: (field === 'value' || field === 'impValue') ? Math.min(9999999, Math.max(0, Number(val) || 0)) : val } : i) })); };
+  const delCustom = (sec, id) => { hasUserEditedRef.current = true; setCustom(prev => ({ ...prev, [sec]: prev[sec].filter(i => i.id !== id) })); };
   
   const cSum = (sec) => custom[sec].reduce((s, i) => s + (Number(i.value) || 0), 0);
   const cImpSum = (sec) => custom[sec].reduce((s, i) => s + (Number(i.impValue) || 0), 0);
 
+  const cleanFieldName = (rawName) => {
+    if (!rawName) return '';
+    let cleaned = String(rawName).replace(/_target$|_current$/, '');
+    if (cleaned === 'medical' || cleaned === 'healthInsurance') {
+      cleaned = 'healthIns';
+    }
+    return cleaned;
+  };
+
+  const getExpVal = (obj, key, aliases = []) => {
+    if (!obj) return 0;
+    if (obj[key] !== undefined && obj[key] !== null && obj[key] !== '') return Number(obj[key]) || 0;
+    if (obj[`${key}_target`] !== undefined && obj[`${key}_target`] !== null && obj[`${key}_target`] !== '') return Number(obj[`${key}_target`]) || 0;
+    if (obj[`${key}_current`] !== undefined && obj[`${key}_current`] !== null && obj[`${key}_current`] !== '') return Number(obj[`${key}_current`]) || 0;
+    for (const a of aliases) {
+      if (obj[a] !== undefined && obj[a] !== null && obj[a] !== '') return Number(obj[a]) || 0;
+      if (obj[`${a}_target`] !== undefined && obj[`${a}_target`] !== null && obj[`${a}_target`] !== '') return Number(obj[`${a}_target`]) || 0;
+      if (obj[`${a}_current`] !== undefined && obj[`${a}_current`] !== null && obj[`${a}_current`] !== '') return Number(obj[`${a}_current`]) || 0;
+    }
+    return 0;
+  };
+
+  const getIncVal = (obj, key) => {
+    if (!obj) return 0;
+    if (obj[key] !== undefined && obj[key] !== null && obj[key] !== '') return Number(obj[key]) || 0;
+    if (obj[`${key}_target`] !== undefined && obj[`${key}_target`] !== null && obj[`${key}_target`] !== '') return Number(obj[`${key}_target`]) || 0;
+    if (obj[`${key}_current`] !== undefined && obj[`${key}_current`] !== null && obj[`${key}_current`] !== '') return Number(obj[`${key}_current`]) || 0;
+    return 0;
+  };
+
   const getExpensesTotals = (expensesData, isImproved = false) => {
     const sumFn = isImproved ? cImpSum : cSum;
-    const tax = (expensesData.fedTax||0) + (expensesData.stateTax||0) + (expensesData.hcTax||0) + (expensesData.otherTax||0) + sumFn('expTaxes');
-    const housing = (expensesData.rent||0) + (expensesData.mortgage||0) + (expensesData.utilities||0) + (expensesData.cable||0) + (expensesData.homeIns||0) + (expensesData.propTax||0) + (expensesData.homeMaint||0) + (expensesData.furniture||0) + sumFn('expHousing');
-    const car = (expensesData.carIns||0) + (expensesData.carMaint||0) + (expensesData.carPmt||0) + (expensesData.gas||0) + (expensesData.parking||0) + (expensesData.transit||0) + (expensesData.transportOther||0) + sumFn('expCar');
-    const food = (expensesData.groceries||0) + (expensesData.dining||0) + (expensesData.coffee||0) + (expensesData.otherFood||0) + sumFn('expFood');
-    const other = (expensesData.otherLoans||0) + (expensesData.daycare||0) + (expensesData.mobile||0) + (expensesData.hobbies||0) + (expensesData.clothing||0) + (expensesData.healthIns||0) + (expensesData.gym||0) + (expensesData.otherExp1||0) + sumFn('expOther');
+    const v = (key, aliases = []) => getExpVal(expensesData, key, aliases);
+
+    const tax = v('fedTax') + v('stateTax') + v('ssTax') + v('hcTax') + v('otherTax') + sumFn('expTaxes');
+    const housing = v('rent') + v('mortgage') + v('utilities', ['water']) + v('cable', ['internet', 'streaming']) + v('homeIns') + v('propTax') + v('homeMaint') + v('furniture') + sumFn('expHousing');
+    const car = v('carIns') + v('carMaint') + v('carPmt') + v('gas') + v('parking') + v('transit') + v('transportOther') + sumFn('expCar');
+    const food = v('groceries') + v('dining') + v('coffee') + v('otherFood') + sumFn('expFood');
+    const other = v('otherLoans') + v('daycare') + v('mobile') + v('hobbies') + v('clothing') + v('healthIns', ['medical', 'healthInsurance', 'pharmacy', 'health']) + v('gym') + v('otherExp1') + sumFn('expOther');
     return { tax, housing, car, food, other, total: tax + housing + car + food + other };
   };
 
-  const totalInc = Object.values(incArgs).reduce((s, v) => s + (Number(v)||0), 0) + cSum('incJob') + cSum('incOther');
-  const { total: totalExp } = getExpensesTotals(expArgs, false);
-  const impTotalInc = Object.values(impIncArgs).reduce((s, v) => s + (Number(v)||0), 0) + cImpSum('incJob') + cImpSum('incOther');
-  const { total: impTotalExp } = getExpensesTotals(impExpArgs, true);
+  // Totals - Current
+  const jobTotal = getIncVal(incArgs, 'salary') + getIncVal(incArgs, 'commissions') + getIncVal(incArgs, 'jobOther1') + getIncVal(incArgs, 'jobOther2') + cSum('incJob');
+  const otherIncTotal = getIncVal(incArgs, 'dividends') + getIncVal(incArgs, 'interest') + getIncVal(incArgs, 'rental') + getIncVal(incArgs, 'freelance') + getIncVal(incArgs, 'other1') + getIncVal(incArgs, 'other2') + cSum('incOther');
+  const totalIncome = jobTotal + otherIncTotal;
+
+  const currentExp = getExpensesTotals(expArgs, false);
+  const housingTotal = currentExp.housing;
+  const carTotal     = currentExp.car;
+  const foodTotal    = currentExp.food;
+  const otherExpTotal = currentExp.other;
+  const totalExpenses = currentExp.total;
+  const totalSavings = totalIncome - totalExpenses;
+  const savingsRate  = getSavingsRate(totalIncome, totalExpenses);
+  
+  const housingRatio = totalIncome > 0 ? (housingTotal / totalIncome) * 100 : 0;
+  const activeDebts = (storeDebts || []).filter(d => !d.isExample);
+  const ddMinPayments = (activeDebts.length > 0 ? activeDebts : (financialData?.debtDestroyer?.debts || [])).reduce((s, d) => s + (Number(d.minPayment) || 0), 0);
+  const explicitDebt = (Number(expArgs.otherLoans) || 0) + (Number(expArgs.carPmt) || 0);
+  const debtTotal = Math.max(explicitDebt, ddMinPayments);
+  const debtRatio = totalIncome > 0 ? (debtTotal / totalIncome) * 100 : 0;
+
+  // Totals - Improved
+  const impJobTotal = getIncVal(impIncArgs, 'salary') + getIncVal(impIncArgs, 'commissions') + getIncVal(impIncArgs, 'jobOther1') + getIncVal(impIncArgs, 'jobOther2') + cImpSum('incJob');
+  const impOtherIncTotal = getIncVal(impIncArgs, 'dividends') + getIncVal(impIncArgs, 'interest') + getIncVal(impIncArgs, 'rental') + getIncVal(impIncArgs, 'freelance') + getIncVal(impIncArgs, 'other1') + getIncVal(impIncArgs, 'other2') + cImpSum('incOther');
+  const impTotalIncome = impJobTotal + impOtherIncTotal;
+
+  const improvedExp = getExpensesTotals(impExpArgs, true);
+  const impHousingTotal = improvedExp.housing;
+  const impCarTotal     = improvedExp.car;
+  const impFoodTotal    = improvedExp.food;
+  const impOtherExpTotal = improvedExp.other;
+  const impTotalExpenses = improvedExp.total;
+  const impTotalSavings = impTotalIncome - impTotalExpenses;
+  const impSavingsRate  = getSavingsRate(impTotalIncome, impTotalExpenses);
+  const impDebtTotal = Math.max((Number(impExpArgs.otherLoans) || 0) + (Number(impExpArgs.carPmt) || 0), ddMinPayments);
+
+  const totalInc = totalIncome;
+  const totalExp = totalExpenses;
+  const impTotalInc = impTotalIncome;
+  const impTotalExp = impTotalExpenses;
 
   const stateRef = useRef({ incArgs, expArgs, impIncArgs, impExpArgs, custom, impTotalInc, impTotalExp, totalInc, totalExp });
-  useEffect(() => {
-    stateRef.current = { incArgs, expArgs, impIncArgs, impExpArgs, custom, impTotalInc, impTotalExp, totalInc, totalExp };
-  }, [incArgs, expArgs, impIncArgs, impExpArgs, custom, impTotalInc, impTotalExp, totalInc, totalExp]);
+  stateRef.current = { incArgs, expArgs, impIncArgs, impExpArgs, custom, impTotalInc, impTotalExp, totalInc, totalExp };
 
   useEffect(() => {
     const handleBeforeUnload = () => {
+      if (!hasUserEditedRef.current || !isInitialized) return;
       const s = stateRef.current;
       updateExerciseDataSync('incomeStatement', { income: s.incArgs, expenses: s.expArgs, improvedIncome: s.impIncArgs, improvedExpenses: s.impExpArgs, custom: s.custom, targetTotalIncome: s.impTotalInc, targetTotalExpenses: s.impTotalExp });
       updateExerciseDataSync('exercise3', { expenses: [], totalIncome: s.totalInc, totalExpenses: s.totalExp });
@@ -193,21 +285,66 @@ export default function IncomeStatement() {
       window.removeEventListener('beforeunload', handleBeforeUnload);
       handleBeforeUnload();
     };
-  }, [updateExerciseDataSync]);
+  }, [updateExerciseDataSync, isInitialized]);
 
   // Sync back to context
   useEffect(() => {
+    if (!isInitialized || !hasUserEditedRef.current) return;
     updateExerciseData('incomeStatement', { income: incArgs, expenses: expArgs, improvedIncome: impIncArgs, improvedExpenses: impExpArgs, custom, targetTotalIncome: impTotalInc, targetTotalExpenses: impTotalExp });
     updateExerciseData('exercise2', { totalIncome: totalInc });
     updateExerciseData('exercise3', { totalExpenses: totalExp, totalIncome: totalInc });
   }, [incArgs, expArgs, impIncArgs, impExpArgs, custom, impTotalInc, impTotalExp, totalInc, totalExp, updateExerciseData]);
 
-  const hInc = (e) => setIncArgs({ ...incArgs, [e.target.name]: Number(e.target.value) });
-  const hExp = (e) => setExpArgs({ ...expArgs, [e.target.name]: Number(e.target.value) });
-  const hImpInc = (e) => setImpIncArgs({ ...impIncArgs, [e.target.name]: Number(e.target.value) });
-  const hImpExp = (e) => setImpExpArgs({ ...impExpArgs, [e.target.name]: Number(e.target.value) });
+  const hInc = (e) => {
+    hasUserEditedRef.current = true;
+    const field = cleanFieldName(e.target?.name);
+    if (!field) return;
+    const val = Math.min(9999999, Math.max(0, Number(e.target?.value) || 0));
+    setIncArgs(prev => {
+      const next = { ...prev, [field]: val };
+      if (next[`${field}_current`] !== undefined) delete next[`${field}_current`];
+      return next;
+    });
+  };
+
+  const hExp = (e) => {
+    hasUserEditedRef.current = true;
+    const field = cleanFieldName(e.target?.name);
+    if (!field) return;
+    const val = Math.min(9999999, Math.max(0, Number(e.target?.value) || 0));
+    setExpArgs(prev => {
+      const next = { ...prev, [field]: val };
+      if (next[`${field}_current`] !== undefined) delete next[`${field}_current`];
+      return next;
+    });
+  };
+
+  const hImpInc = (e) => {
+    hasUserEditedRef.current = true;
+    const field = cleanFieldName(e.target?.name);
+    if (!field) return;
+    const val = Math.min(9999999, Math.max(0, Number(e.target?.value) || 0));
+    setImpIncArgs(prev => {
+      const next = { ...prev, [field]: val };
+      if (next[`${field}_target`] !== undefined) delete next[`${field}_target`];
+      return next;
+    });
+  };
+
+  const hImpExp = (e) => {
+    hasUserEditedRef.current = true;
+    const field = cleanFieldName(e.target?.name);
+    if (!field) return;
+    const val = Math.min(9999999, Math.max(0, Number(e.target?.value) || 0));
+    setImpExpArgs(prev => {
+      const next = { ...prev, [field]: val };
+      if (next[`${field}_target`] !== undefined) delete next[`${field}_target`];
+      return next;
+    });
+  };
 
   const handleCopyCurrentToOptimized = () => {
+    hasUserEditedRef.current = true;
     setImpIncArgs({ ...incArgs });
     setImpExpArgs({ ...expArgs });
     setCustom(prev => {
@@ -236,42 +373,8 @@ export default function IncomeStatement() {
     }
   };
 
-  // Totals - Current
-  const jobTotal    = (incArgs.salary||0) + (incArgs.commissions||0) + (incArgs.jobOther1||0) + (incArgs.jobOther2||0) + cSum('incJob');
-  const otherIncTotal = (incArgs.dividends||0) + (incArgs.interest||0) + (incArgs.rental||0) + (incArgs.freelance||0) + (incArgs.other1||0) + cSum('incOther');
-  const totalIncome  = jobTotal + otherIncTotal;
-
-  const currentExp = getExpensesTotals(expArgs, false);
-  const housingTotal = currentExp.housing;
-  const carTotal     = currentExp.car;
-  const foodTotal    = currentExp.food;
-  const otherExpTotal = currentExp.other;
-  const totalExpenses = currentExp.total;
-  const totalSavings = totalIncome - totalExpenses;
-  const savingsRate  = getSavingsRate(totalIncome, totalExpenses);
-  
-  const housingRatio = totalIncome > 0 ? (housingTotal / totalIncome) * 100 : 0;
-  const debtTotal = expArgs.otherLoans||0;
-  const debtRatio = totalIncome > 0 ? (debtTotal / totalIncome) * 100 : 0;
-  const impDebtTotal = impExpArgs.otherLoans||0;
-
-  // Totals - Improved
-  const impJobTotal    = (impIncArgs.salary||0) + (impIncArgs.commissions||0) + (impIncArgs.jobOther1||0) + (impIncArgs.jobOther2||0) + cImpSum('incJob');
-  const impOtherIncTotal = (impIncArgs.dividends||0) + (impIncArgs.interest||0) + (impIncArgs.rental||0) + (impIncArgs.freelance||0) + (impIncArgs.other1||0) + cImpSum('incOther');
-  const impTotalIncome  = impJobTotal + impOtherIncTotal;
-
-  const improvedExp = getExpensesTotals(impExpArgs, true);
-  const impHousingTotal = improvedExp.housing;
-  const impCarTotal     = improvedExp.car;
-  const impFoodTotal    = improvedExp.food;
-  const impOtherExpTotal = improvedExp.other;
-  const impTotalExpenses = improvedExp.total;
-  const impTotalSavings = impTotalIncome - impTotalExpenses;
-  const impSavingsRate  = getSavingsRate(impTotalIncome, impTotalExpenses);
-
-  // Financial Win Calculator (5-Year)
   const monthlyDifference = impTotalSavings - totalSavings;
-  const investReturnRaw = financialData?.settings?.investReturn || 9.5;
+  const investReturnRaw = financialData?.settings?.investReturn !== undefined && financialData?.settings?.investReturn !== null ? financialData.settings.investReturn : 9.5;
   const monthlyRate = (investReturnRaw / 100) / 12;
   const months = 60; // 5 years
   let futureWin = 0;
@@ -310,9 +413,20 @@ export default function IncomeStatement() {
   const impDebtColor = impDebtRatio > 15 ? 'var(--danger)' : 'var(--accent-make)';
   const impHousingColor = impHousingRatio > 28 ? 'var(--danger)' : 'var(--accent-protect)';
 
-  const formatCurrency = (val) => new Intl.NumberFormat('en-US').format(val);
+  const fmtCurrency = (val) => {
+    // Avoid name collision with the imported formatCurrency
+    return formatCurrency(val, '');
+  };
 
   const rowProps = { totalIncome, impTotalIncome, isEn };
+
+  if (!isInitialized) {
+    return (
+      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '50vh', color: 'var(--text-muted)' }}>
+        {isEn ? 'Loading Income Statement...' : 'جاري تحميل قائمة الدخل...'}
+      </div>
+    );
+  }
 
   return (
     <div className="animate-fade-in-up" style={{ width: '100%', maxWidth: '1000px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '2rem', paddingBottom: '3rem' }}>
@@ -345,9 +459,9 @@ export default function IncomeStatement() {
           <h3 style={{ marginBottom: '1rem', color: 'var(--text-primary)', fontSize: '1.1rem' }}>{isEn ? 'Current Plan' : 'الخطة الحالية'}</h3>
           <KpiCardGrid
             cards={[
-              { label: isEn ? 'Income' : 'الدخل', value: `${formatCurrency(totalIncome)} ${currency}`, tone: 'text-emerald-600' },
-              { label: isEn ? 'Expenses' : 'المصروفات', value: `${formatCurrency(totalExpenses)} ${currency}`, tone: 'text-rose-600' },
-              { label: isEn ? 'Savings' : 'الادخار', value: `${formatCurrency(totalSavings)} ${currency}`, tone: FINANCE_TONE_CLASSES[toneForAmount(totalSavings, { zeroIsNeutral: true })] }
+              { label: isEn ? 'Income' : 'الدخل', value: `${fmtCurrency(totalIncome)} ${currency}`, tone: 'finance-emerald' },
+              { label: isEn ? 'Expenses' : 'المصروفات', value: `${fmtCurrency(totalExpenses)} ${currency}`, tone: 'finance-rose' },
+              { label: isEn ? 'Savings' : 'الصافي', value: `${fmtCurrency(totalSavings)} ${currency}`, tone: FINANCE_TONE_CLASSES[toneForAmount(totalSavings, { zeroIsNeutral: true })] }
             ]}
           />
         </div>
@@ -356,9 +470,9 @@ export default function IncomeStatement() {
           <h3 style={{ marginBottom: '1rem', color: 'var(--text-primary)', fontSize: '1.1rem' }}>{isEn ? 'Target Plan' : 'الخطة المستهدفة'}</h3>
           <KpiCardGrid
             cards={[
-              { label: isEn ? 'Income' : 'الدخل', value: `${formatCurrency(impTotalIncome)} ${currency}`, tone: 'text-emerald-600' },
-              { label: isEn ? 'Expenses' : 'المصروفات', value: `${formatCurrency(impTotalExpenses)} ${currency}`, tone: 'text-rose-600' },
-              { label: isEn ? 'Target Savings' : 'الادخار المستهدف', value: `${formatCurrency(impTotalSavings)} ${currency}`, tone: FINANCE_TONE_CLASSES[toneForAmount(impTotalSavings, { zeroIsNeutral: true })] }
+              { label: isEn ? 'Income' : 'الدخل', value: `${fmtCurrency(impTotalIncome)} ${currency}`, tone: 'finance-emerald' },
+              { label: isEn ? 'Expenses' : 'المصروفات', value: `${fmtCurrency(impTotalExpenses)} ${currency}`, tone: 'finance-rose' },
+              { label: isEn ? 'Target Savings' : 'الصافي المحسن', value: `${fmtCurrency(impTotalSavings)} ${currency}`, tone: FINANCE_TONE_CLASSES[toneForAmount(impTotalSavings, { zeroIsNeutral: true })] }
             ]}
           />
         </div>
@@ -379,27 +493,27 @@ export default function IncomeStatement() {
           <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderTop: 'none', borderRadius: '0 0 var(--radius) var(--radius)' }}>
             <ColumnHeaders isEn={isEn} />
             <GroupHeader isEn={isEn} title={isEn ? "Income from Your Job" : "الدخل الوظيفي والراتب"} onAdd={() => addCustom('incJob')} />
-            <Row {...rowProps} label={isEn ? "Net Salary" : "الراتب الشهري (صافي الراتب المستلم)"} name="salary" val={incArgs.salary} impVal={impIncArgs.salary} onChange={hInc} onImpChange={hImpInc} placeholder={isEn ? "Actual amount deposited" : "المبلغ الفعلي النازل بالحساب"} />
-            <Row {...rowProps} label={isEn ? "Commissions / Bonuses" : "عمولات / مكافآت سنوية مقسمة على ١٢"} name="commissions" val={incArgs.commissions} impVal={impIncArgs.commissions} onChange={hInc} onImpChange={hImpInc} />
-            <Row {...rowProps} label={isEn ? "Other Job Income" : "دخل وظيفي إضافي"} name="jobOther1" val={incArgs.jobOther1} impVal={impIncArgs.jobOther1} onChange={hInc} onImpChange={hImpInc} />
+            <Row {...rowProps} label={isEn ? "Net Salary" : "الراتب الشهري (صافي الراتب المستلم)"} name="salary" val={getIncVal(incArgs, 'salary')} impVal={getIncVal(impIncArgs, 'salary')} onChange={hInc} onImpChange={hImpInc} placeholder={isEn ? "Actual amount deposited into account" : "المبلغ الفعلي المودع في الحساب"} />
+            <Row {...rowProps} label={isEn ? "Commissions / Bonuses" : "عمولات / مكافآت سنوية مقسمة على ١٢"} name="commissions" val={getIncVal(incArgs, 'commissions')} impVal={getIncVal(impIncArgs, 'commissions')} onChange={hInc} onImpChange={hImpInc} />
+            <Row {...rowProps} label={isEn ? "Other Job Income" : "دخل وظيفي إضافي"} name="jobOther1" val={getIncVal(incArgs, 'jobOther1')} impVal={getIncVal(impIncArgs, 'jobOther1')} onChange={hInc} onImpChange={hImpInc} />
             {custom.incJob.map(i => <CustomRow key={i.id} item={i} {...rowProps} onLabel={v => updCustom('incJob', i.id, 'label', v)} onNote={v => updCustom('incJob', i.id, 'note', v)} onValue={v => updCustom('incJob', i.id, 'value', v)} onImpValue={v => updCustom('incJob', i.id, 'impValue', v)} onRemove={() => delCustom('incJob', i.id)} />)}
             
-            <Subtotal {...rowProps} formatCurrency={formatCurrency} label={isEn ? "Total Job Income" : "إجمالي الدخل الوظيفي"} val={jobTotal} impVal={impJobTotal} />
+            <Subtotal {...rowProps} formatCurrency={fmtCurrency} label={isEn ? "Total Job Income" : "إجمالي الدخل الوظيفي"} val={jobTotal} impVal={impJobTotal} />
 
             <GroupHeader isEn={isEn} title={isEn ? "Income from Other Sources" : "إيرادات استثمارية أخرى"} onAdd={() => addCustom('incOther')} />
-            <Row {...rowProps} label={isEn ? "Dividends" : "توزيعات أرباح مقتطعة شهرياً"} name="dividends" val={incArgs.dividends} impVal={impIncArgs.dividends} onChange={hInc} onImpChange={hImpInc} />
-            <Row {...rowProps} label={isEn ? "Investments" : "فوائد / أرباح استثمارية"} name="interest" val={incArgs.interest} impVal={impIncArgs.interest} onChange={hInc} onImpChange={hImpInc} />
-            <Row {...rowProps} label={isEn ? "Rental" : "عائد تأجير عقارات / ملحق / غرفة"} name="rental" val={incArgs.rental} impVal={impIncArgs.rental} onChange={hInc} onImpChange={hImpInc} />
-            <Row {...rowProps} label={isEn ? "Freelance" : "أعمال حرة / تجارة خفيفة"} name="freelance" val={incArgs.freelance} impVal={impIncArgs.freelance} onChange={hInc} onImpChange={hImpInc} />
-            <Row {...rowProps} label={isEn ? "Other Source" : "أي مصادر أخرى"} name="other1" val={incArgs.other1} impVal={impIncArgs.other1} onChange={hInc} onImpChange={hImpInc} />
+            <Row {...rowProps} label={isEn ? "Dividends" : "توزيعات أرباح مقتطعة شهرياً"} name="dividends" val={getIncVal(incArgs, 'dividends')} impVal={getIncVal(impIncArgs, 'dividends')} onChange={hInc} onImpChange={hImpInc} />
+            <Row {...rowProps} label={isEn ? "Investments" : "فوائد / أرباح استثمارية"} name="interest" val={getIncVal(incArgs, 'interest')} impVal={getIncVal(impIncArgs, 'interest')} onChange={hInc} onImpChange={hImpInc} />
+            <Row {...rowProps} label={isEn ? "Rental" : "عائد تأجير عقارات / ملحق / غرفة"} name="rental" val={getIncVal(incArgs, 'rental')} impVal={getIncVal(impIncArgs, 'rental')} onChange={hInc} onImpChange={hImpInc} />
+            <Row {...rowProps} label={isEn ? "Freelance" : "أعمال حرة / تجارة خفيفة"} name="freelance" val={getIncVal(incArgs, 'freelance')} impVal={getIncVal(impIncArgs, 'freelance')} onChange={hInc} onImpChange={hImpInc} />
+            <Row {...rowProps} label={isEn ? "Other Source" : "أي مصادر أخرى"} name="other1" val={getIncVal(incArgs, 'other1')} impVal={getIncVal(impIncArgs, 'other1')} onChange={hInc} onImpChange={hImpInc} />
             {custom.incOther.map(i => <CustomRow key={i.id} item={i} {...rowProps} onLabel={v => updCustom('incOther', i.id, 'label', v)} onNote={v => updCustom('incOther', i.id, 'note', v)} onValue={v => updCustom('incOther', i.id, 'value', v)} onImpValue={v => updCustom('incOther', i.id, 'impValue', v)} onRemove={() => delCustom('incOther', i.id)} />)}
-            <Subtotal {...rowProps} formatCurrency={formatCurrency} label={isEn ? "Total Other Sources" : "إجمالي المصادر المتفرقة"} val={otherIncTotal} impVal={impOtherIncTotal} />
+            <Subtotal {...rowProps} formatCurrency={fmtCurrency} label={isEn ? "Total Other Sources" : "إجمالي المصادر المتفرقة"} val={otherIncTotal} impVal={impOtherIncTotal} />
             
             <div style={{ padding: '1rem', background: 'rgba(62,207,142,0.08)', display: 'flex', justifyContent: 'space-between', fontWeight: 'bold', borderTop: '2px solid rgba(62,207,142,0.3)' }}>
               <span style={{ color: 'var(--text-primary)' }}>{isEn ? 'Total Monthly Income' : 'إجمالي الدخل الكلي'}</span>
               <div style={{ display: 'flex', gap: '2rem' }}>
-                <span style={{ color: 'var(--accent-save)', fontSize: '1.2rem' }}>{formatCurrency(totalIncome)}</span>
-                <span style={{ color: 'var(--accent-protect)', fontSize: '1.2rem' }}>{formatCurrency(impTotalIncome)}</span>
+                <span style={{ color: 'var(--accent-save)', fontSize: '1.2rem' }}>{fmtCurrency(totalIncome)}</span>
+                <span style={{ color: 'var(--accent-protect)', fontSize: '1.2rem' }}>{fmtCurrency(impTotalIncome)}</span>
               </div>
             </div>
 
@@ -423,46 +537,46 @@ export default function IncomeStatement() {
             <ColumnHeaders isEn={isEn} />
             
             <GroupHeader isEn={isEn} title={isEn ? "Housing (Ideal < 28%)" : "السكن (يفضّل أن لا تتجاوز 28%)"} onAdd={() => addCustom('expHousing')} />
-            <Row {...rowProps} isExp label={isEn ? "Rent" : "إيجار السكن"} name="rent" val={expArgs.rent} impVal={impExpArgs.rent} onChange={hExp} onImpChange={hImpExp} />
-            <Row {...rowProps} isExp label={isEn ? "Mortgage" : "قسط التمويل العقاري"} name="mortgage" val={expArgs.mortgage} impVal={impExpArgs.mortgage} onChange={hExp} onImpChange={hImpExp} />
-            <Row {...rowProps} isExp label={isEn ? "Core Utilities (Electricity, Water, Waste)" : "🚰 المرافق الأساسية (كهرباء، ماء، نفايات)"} name="utilities" val={expArgs.utilities} impVal={impExpArgs.utilities} onChange={hExp} onImpChange={hImpExp} placeholder={isEn ? "e.g. 15 KWD" : "مثال: ١٥ د.ك"} />
-            <Row {...rowProps} isExp label={isEn ? "Home Internet & Subscriptions (Fixed, Streaming)" : "🌐 الإنترنت المنزلي والاشتراكات (إنترنت ثابت، اشتراكات منزلية)"} name="cable" val={expArgs.cable} impVal={impExpArgs.cable} onChange={hExp} onImpChange={hImpExp} placeholder={isEn ? "e.g. 25 KWD" : "مثال: ٢٥ د.ك"} />
-            <Row {...rowProps} isExp label={isEn ? "Home Insurance" : "تأمين المنزل"} name="homeIns" val={expArgs.homeIns} impVal={impExpArgs.homeIns} onChange={hExp} onImpChange={hImpExp} />
-            <Row {...rowProps} isExp label={isEn ? "Property Tax" : "ضريبة عقارية"} name="propTax" val={expArgs.propTax} impVal={impExpArgs.propTax} onChange={hExp} onImpChange={hImpExp} />
-            <Row {...rowProps} isExp label={isEn ? "Home Maintenance" : "صيانة المنزل والأثاث"} name="homeMaint" val={expArgs.homeMaint} impVal={impExpArgs.homeMaint} onChange={hExp} onImpChange={hImpExp} />
+            <Row {...rowProps} isExp label={isEn ? "Rent" : "إيجار السكن"} name="rent" val={getExpVal(expArgs, 'rent')} impVal={getExpVal(impExpArgs, 'rent')} onChange={hExp} onImpChange={hImpExp} />
+            <Row {...rowProps} isExp label={isEn ? "Mortgage" : "قسط التمويل العقاري"} name="mortgage" val={getExpVal(expArgs, 'mortgage')} impVal={getExpVal(impExpArgs, 'mortgage')} onChange={hExp} onImpChange={hImpExp} />
+            <Row {...rowProps} isExp label={isEn ? "Core Utilities (Electricity, Water, Waste)" : "🚰 المرافق الأساسية (كهرباء، ماء، نفايات)"} name="utilities" val={getExpVal(expArgs, 'utilities', ['water'])} impVal={getExpVal(impExpArgs, 'utilities', ['water'])} onChange={hExp} onImpChange={hImpExp} placeholder={isEn ? "e.g. 15 KWD" : "مثال: ١٥ د.ك"} />
+            <Row {...rowProps} isExp label={isEn ? "Home Internet & Subscriptions (Fixed, Streaming)" : "🌐 الإنترنت المنزلي والاشتراكات (إنترنت ثابت، اشتراكات منزلية)"} name="cable" val={getExpVal(expArgs, 'cable', ['internet', 'streaming'])} impVal={getExpVal(impExpArgs, 'cable', ['internet', 'streaming'])} onChange={hExp} onImpChange={hImpExp} placeholder={isEn ? "e.g. 25 KWD" : "مثال: ٢٥ د.ك"} />
+            <Row {...rowProps} isExp label={isEn ? "Home Insurance" : "تأمين المنزل"} name="homeIns" val={getExpVal(expArgs, 'homeIns')} impVal={getExpVal(impExpArgs, 'homeIns')} onChange={hExp} onImpChange={hImpExp} />
+            <Row {...rowProps} isExp label={isEn ? "Property Tax" : "ضريبة عقارية"} name="propTax" val={getExpVal(expArgs, 'propTax')} impVal={getExpVal(impExpArgs, 'propTax')} onChange={hExp} onImpChange={hImpExp} />
+            <Row {...rowProps} isExp label={isEn ? "Home Maintenance" : "صيانة المنزل والأثاث"} name="homeMaint" val={getExpVal(expArgs, 'homeMaint')} impVal={getExpVal(impExpArgs, 'homeMaint')} onChange={hExp} onImpChange={hImpExp} />
             {custom.expHousing.map(i => <CustomRow key={i.id} item={i} {...rowProps} isExp onLabel={v => updCustom('expHousing', i.id, 'label', v)} onNote={v => updCustom('expHousing', i.id, 'note', v)} onValue={v => updCustom('expHousing', i.id, 'value', v)} onImpValue={v => updCustom('expHousing', i.id, 'impValue', v)} onRemove={() => delCustom('expHousing', i.id)} />)}
-            <Subtotal {...rowProps} formatCurrency={formatCurrency} isExp warningThreshold={0.28} label={isEn ? "Total Housing" : "إجمالي منصرفات السكن"} val={housingTotal} impVal={impHousingTotal} />
+            <Subtotal {...rowProps} formatCurrency={fmtCurrency} isExp warningThreshold={0.28} label={isEn ? "Total Housing" : "إجمالي منصرفات السكن"} val={housingTotal} impVal={impHousingTotal} />
 
             <GroupHeader isEn={isEn} title={isEn ? "Car & Transportation" : "مصروفات التنقل والسيارات"} onAdd={() => addCustom('expCar')} />
-            <Row {...rowProps} isExp label={isEn ? "Car Payment" : "قسط السيارة الشهري"} name="carPmt" val={expArgs.carPmt} impVal={impExpArgs.carPmt} onChange={hExp} onImpChange={hImpExp} />
-            <Row {...rowProps} isExp label={isEn ? "Insurance & Maint." : "تأمين وصيانة السيارات"} name="carIns" val={expArgs.carIns} impVal={impExpArgs.carIns} onChange={hExp} onImpChange={hImpExp} />
-            <Row {...rowProps} isExp label={isEn ? "Gas" : "وقود السيارات (بنزين)"} name="gas" val={expArgs.gas} impVal={impExpArgs.gas} onChange={hExp} onImpChange={hImpExp} />
+            <Row {...rowProps} isExp label={isEn ? "Car Payment" : "قسط السيارة الشهري"} name="carPmt" val={getExpVal(expArgs, 'carPmt')} impVal={getExpVal(impExpArgs, 'carPmt')} onChange={hExp} onImpChange={hImpExp} />
+            <Row {...rowProps} isExp label={isEn ? "Insurance & Maint." : "تأمين وصيانة السيارات"} name="carIns" val={getExpVal(expArgs, 'carIns')} impVal={getExpVal(impExpArgs, 'carIns')} onChange={hExp} onImpChange={hImpExp} />
+            <Row {...rowProps} isExp label={isEn ? "Gas" : "وقود السيارات (بنزين)"} name="gas" val={getExpVal(expArgs, 'gas')} impVal={getExpVal(impExpArgs, 'gas')} onChange={hExp} onImpChange={hImpExp} />
             {custom.expCar.map(i => <CustomRow key={i.id} item={i} {...rowProps} isExp onLabel={v => updCustom('expCar', i.id, 'label', v)} onNote={v => updCustom('expCar', i.id, 'note', v)} onValue={v => updCustom('expCar', i.id, 'value', v)} onImpValue={v => updCustom('expCar', i.id, 'impValue', v)} onRemove={() => delCustom('expCar', i.id)} />)}
-            <Subtotal {...rowProps} formatCurrency={formatCurrency} isExp label={isEn ? "Total Transportation" : "إجمالي التنقل والسيارات"} val={carTotal} impVal={impCarTotal} />
+            <Subtotal {...rowProps} formatCurrency={fmtCurrency} isExp label={isEn ? "Total Transportation" : "إجمالي التنقل والسيارات"} val={carTotal} impVal={impCarTotal} />
 
             <GroupHeader isEn={isEn} title={isEn ? "Food & Drinks" : "المأكولات والمطاعم"} onAdd={() => addCustom('expFood')} />
-            <Row {...rowProps} isExp label={isEn ? "Groceries" : "أغراض الجمعية والبيت"} name="groceries" val={expArgs.groceries} impVal={impExpArgs.groceries} onChange={hExp} onImpChange={hImpExp} />
-            <Row {...rowProps} isExp label={isEn ? "Dining / Coffee" : "المطاعم والمقاهي"} name="dining" val={expArgs.dining} impVal={impExpArgs.dining} onChange={hExp} onImpChange={hImpExp} />
+            <Row {...rowProps} isExp label={isEn ? "Groceries" : "أغراض الجمعية والبيت"} name="groceries" val={getExpVal(expArgs, 'groceries')} impVal={getExpVal(impExpArgs, 'groceries')} onChange={hExp} onImpChange={hImpExp} />
+            <Row {...rowProps} isExp label={isEn ? "Dining / Coffee" : "المطاعم والمقاهي"} name="dining" val={getExpVal(expArgs, 'dining', ['coffee', 'otherFood'])} impVal={getExpVal(impExpArgs, 'dining', ['coffee', 'otherFood'])} onChange={hExp} onImpChange={hImpExp} />
             {custom.expFood.map(i => <CustomRow key={i.id} item={i} {...rowProps} isExp onLabel={v => updCustom('expFood', i.id, 'label', v)} onNote={v => updCustom('expFood', i.id, 'note', v)} onValue={v => updCustom('expFood', i.id, 'value', v)} onImpValue={v => updCustom('expFood', i.id, 'impValue', v)} onRemove={() => delCustom('expFood', i.id)} />)}
-            <Subtotal {...rowProps} formatCurrency={formatCurrency} isExp label={isEn ? "Total Food" : "إجمالي مصروفات المأكولات والمطاعم"} val={foodTotal} impVal={impFoodTotal} />
+            <Subtotal {...rowProps} formatCurrency={fmtCurrency} isExp label={isEn ? "Total Food" : "إجمالي مصروفات المأكولات والمطاعم"} val={foodTotal} impVal={impFoodTotal} />
 
             <GroupHeader isEn={isEn} title={isEn ? "Other Expense Categories" : "المصروفات الحياتية المتنوعة"} onAdd={() => addCustom('expOther')} />
-            <Row {...rowProps} isExp label={isEn ? "Debt / Loans" : "بطاقات ائتمانية وأقساط"} name="otherLoans" val={expArgs.otherLoans} impVal={impExpArgs.otherLoans} onChange={hExp} onImpChange={hImpExp} />
-            <Row {...rowProps} isExp label={isEn ? "Kids & Childcare" : "مدارس، أطفال وعمالة"} name="daycare" val={expArgs.daycare} impVal={impExpArgs.daycare} onChange={hExp} onImpChange={hImpExp} />
-            <Row {...rowProps} isExp label={isEn ? "Mobile Plans & Data" : "باقات الموبايل والبيانات"} name="mobile" val={expArgs.mobile} impVal={impExpArgs.mobile} onChange={hExp} onImpChange={hImpExp} />
-            <Row {...rowProps} isExp label={isEn ? "Hobbies & Leisure" : "الهوايات والترفيه"} name="hobbies" val={expArgs.hobbies} impVal={impExpArgs.hobbies} onChange={hExp} onImpChange={hImpExp} />
-            <Row {...rowProps} isExp label={isEn ? "Shopping" : "التسوق والملابس والتجميل"} name="clothing" val={expArgs.clothing} impVal={impExpArgs.clothing} onChange={hExp} onImpChange={hImpExp} />
-            <Row {...rowProps} isExp label={isEn ? "Health & Medical" : "تأمين صحي / أدوية"} name="healthIns" val={expArgs.healthIns} impVal={impExpArgs.healthIns} onChange={hExp} onImpChange={hImpExp} />
-            <Row {...rowProps} isExp label={isEn ? "Gym & Fitness" : "النادي الصحي"} name="gym" val={expArgs.gym} impVal={impExpArgs.gym} onChange={hExp} onImpChange={hImpExp} />
-            <Row {...rowProps} isExp label={isEn ? "Other Costs" : "مصروفات متفرقة"} name="otherExp1" val={expArgs.otherExp1} impVal={impExpArgs.otherExp1} onChange={hExp} onImpChange={hImpExp} />
+            <Row {...rowProps} isExp label={isEn ? "Debt / Loans" : "بطاقات ائتمانية وأقساط"} name="otherLoans" val={getExpVal(expArgs, 'otherLoans')} impVal={getExpVal(impExpArgs, 'otherLoans')} onChange={hExp} onImpChange={hImpExp} />
+            <Row {...rowProps} isExp label={isEn ? "Kids & Childcare" : "مدارس، أطفال وعمالة"} name="daycare" val={getExpVal(expArgs, 'daycare')} impVal={getExpVal(impExpArgs, 'daycare')} onChange={hExp} onImpChange={hImpExp} />
+            <Row {...rowProps} isExp label={isEn ? "Mobile Plans & Data" : "باقات الموبايل والبيانات"} name="mobile" val={getExpVal(expArgs, 'mobile')} impVal={getExpVal(impExpArgs, 'mobile')} onChange={hExp} onImpChange={hImpExp} />
+            <Row {...rowProps} isExp label={isEn ? "Hobbies & Leisure" : "الهوايات والترفيه"} name="hobbies" val={getExpVal(expArgs, 'hobbies')} impVal={getExpVal(impExpArgs, 'hobbies')} onChange={hExp} onImpChange={hImpExp} />
+            <Row {...rowProps} isExp label={isEn ? "Shopping" : "التسوق والملابس والتجميل"} name="clothing" val={getExpVal(expArgs, 'clothing')} impVal={getExpVal(impExpArgs, 'clothing')} onChange={hExp} onImpChange={hImpExp} />
+            <Row {...rowProps} isExp label={isEn ? "Health & Medical" : "تأمين صحي / أدوية"} name="healthIns" val={getExpVal(expArgs, 'healthIns', ['medical', 'healthInsurance', 'pharmacy', 'health'])} impVal={getExpVal(impExpArgs, 'healthIns', ['medical', 'healthInsurance', 'pharmacy', 'health'])} onChange={hExp} onImpChange={hImpExp} />
+            <Row {...rowProps} isExp label={isEn ? "Gym & Fitness" : "النادي الصحي"} name="gym" val={getExpVal(expArgs, 'gym')} impVal={getExpVal(impExpArgs, 'gym')} onChange={hExp} onImpChange={hImpExp} />
+            <Row {...rowProps} isExp label={isEn ? "Other Costs" : "مصروفات متفرقة"} name="otherExp1" val={getExpVal(expArgs, 'otherExp1')} impVal={getExpVal(impExpArgs, 'otherExp1')} onChange={hExp} onImpChange={hImpExp} />
             {custom.expOther.map(i => <CustomRow key={i.id} item={i} {...rowProps} isExp onLabel={v => updCustom('expOther', i.id, 'label', v)} onNote={v => updCustom('expOther', i.id, 'note', v)} onValue={v => updCustom('expOther', i.id, 'value', v)} onImpValue={v => updCustom('expOther', i.id, 'impValue', v)} onRemove={() => delCustom('expOther', i.id)} />)}
-            <Subtotal {...rowProps} formatCurrency={formatCurrency} isExp label={isEn ? "Total Other" : "إجمالي المتنوعات"} val={otherExpTotal} impVal={impOtherExpTotal} />
+            <Subtotal {...rowProps} formatCurrency={fmtCurrency} isExp label={isEn ? "Total Other" : "إجمالي المتنوعات"} val={otherExpTotal} impVal={impOtherExpTotal} />
 
             <div style={{ padding: '1rem', background: 'rgba(252,129,129,0.07)', display: 'flex', justifyContent: 'space-between', fontWeight: 'bold', borderTop: '2px solid rgba(252,129,129,0.3)' }}>
               <span style={{ color: 'var(--text-primary)' }}>{isEn ? 'Total Monthly Expenses' : 'إجمالي المصروفات الكلي'}</span>
               <div style={{ display: 'flex', gap: '2rem' }}>
-                <span style={{ color: 'var(--danger)', fontSize: '1.2rem' }}>{formatCurrency(totalExpenses)}</span>
-                <span style={{ color: 'var(--danger)', fontSize: '1.2rem' }}>{formatCurrency(impTotalExpenses)}</span>
+                <span style={{ color: 'var(--danger)', fontSize: '1.2rem' }}>{fmtCurrency(totalExpenses)}</span>
+                <span style={{ color: 'var(--danger)', fontSize: '1.2rem' }}>{fmtCurrency(impTotalExpenses)}</span>
               </div>
             </div>
 
@@ -522,15 +636,15 @@ export default function IncomeStatement() {
 
       {/* ANNUAL SAVING CAPACITY */}
       {monthlyDifference > 0 && (
-          <div title={isEn ? `Based on your ${formatCurrency(monthlyDifference)} ${currency} monthly surplus, you could accumulate ${formatCurrency(futureWin)} ${currency} in 5 years at a 5% annual return.` : `بناءً على وفرتك الشهرية البالغة ${formatCurrency(monthlyDifference)} ${currency}، يمكنك تجميع ${formatCurrency(futureWin)} ${currency} خلال 5 سنوات بعائد سنوي 5%.`} className="glass-panel" style={{ padding: '2rem', background: 'linear-gradient(135deg, rgba(62,207,142,0.1) 0%, rgba(62,207,142,0.2) 100%)', border: '1px solid rgba(62,207,142,0.4)', borderRadius: 'var(--radius-lg)', textAlign: 'center', boxShadow: '0 10px 25px -5px rgba(62,207,142,0.1)', cursor: 'help' }}>
+          <div title={isEn ? `Based on your ${fmtCurrency(monthlyDifference)} ${currency} monthly surplus, you could accumulate ${fmtCurrency(futureWin)} ${currency} in 5 years at a ${investReturnRaw}% annual return.` : `بناءً على وفرتك الشهرية البالغة ${fmtCurrency(monthlyDifference)} ${currency}، يمكنك تجميع ${fmtCurrency(futureWin)} ${currency} خلال 5 سنوات بعائد سنوي ${investReturnRaw}%.`} className="glass-panel" style={{ padding: '2rem', background: 'linear-gradient(135deg, rgba(62,207,142,0.1) 0%, rgba(62,207,142,0.2) 100%)', border: '1px solid rgba(62,207,142,0.4)', borderRadius: 'var(--radius-lg)', textAlign: 'center', boxShadow: '0 10px 25px -5px rgba(62,207,142,0.1)', cursor: 'help' }}>
             <h2 style={{ fontSize: '1.8rem', color: 'var(--accent-save)', marginBottom: '0.5rem' }}>
               <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}>{isEn ? "Annual Saving Capacity" : "القدرة السنوية على الادخار"} <PartyPopper size={24} /></span>
             </h2>
             <p style={{ fontSize: '1.2rem', color: 'var(--text-primary)', marginBottom: '1rem', lineHeight: '1.5' }}>
               {isEn ? (
-                <>By hitting your targets, you will save an extra <strong style={{ color: 'var(--accent-protect)', fontSize: '1.4rem' }}>{formatCurrency(futureWin)} {currency}</strong> over the next 5 years!</>
+                <>By hitting your targets, you will save an extra <strong style={{ color: 'var(--accent-protect)', fontSize: '1.4rem' }}>{fmtCurrency(futureWin)} {currency}</strong> over the next 5 years!</>
               ) : (
-                <>إذا التزمت بأرقامك المستهدفة، ستوفر مبلغاً إضافياً قدره <strong style={{ color: 'var(--accent-protect)', fontSize: '1.4rem' }}>{formatCurrency(futureWin)} {currency}</strong> خلال 5 سنوات!</>
+                <>إذا التزمت بأرقامك المستهدفة، ستوفر مبلغاً إضافياً قدره <strong style={{ color: 'var(--accent-protect)', fontSize: '1.4rem' }}>{fmtCurrency(futureWin)} {currency}</strong> خلال 5 سنوات!</>
               )}
             </p>
             <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', opacity: 0.8 }}>
@@ -540,7 +654,7 @@ export default function IncomeStatement() {
       )}
 
       {/* Retirement Multiplier Tip */}
-        <div title={isEn ? "Based on Compound Interest; every 1 KWD saved today is an investment in your future purchasing power." : "بناءً على الفائدة المركبة؛ كل دينار تدخره اليوم هو استثمار في قوتك الشرائية المستقبلية."} className="glass-panel" style={{ marginTop: '-1rem', background: 'rgba(66,153,225,0.05)', padding: '1.5rem', borderRadius: 'var(--radius-lg)', border: '1px dashed rgba(66,153,225,0.4)', textAlign: 'center', cursor: 'help' }}>
+        <div title={isEn ? `Based on Compound Interest; every 1 ${currency} saved today is an investment in your future purchasing power.` : `بناءً على الفائدة المركبة؛ كل 1 ${currency} تدخره اليوم هو استثمار في قوتك الشرائية المستقبلية.`} className="glass-panel" style={{ marginTop: '-1rem', background: 'rgba(66,153,225,0.05)', padding: '1.5rem', borderRadius: 'var(--radius-lg)', border: '1px dashed rgba(66,153,225,0.4)', textAlign: 'center', cursor: 'help' }}>
           <div style={{ fontSize: '1.2rem', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}><Sparkles size={20} /> <strong>{isEn ? 'Future Value Tip' : 'تنبيه الهدف (عداد التغيير)'}</strong></div>
           <div style={{ fontSize: '1.05rem', color: 'var(--text-primary)', lineHeight: 1.6 }}>
             {isEn 
@@ -637,12 +751,12 @@ export default function IncomeStatement() {
       </div>
 
       {/* Smart Action Call */}
-        <div title={isEn ? `Calculated via (Income - Essentials). Reducing luxury spend by 10% increases this to ${formatCurrency(totalSavings + (otherExpTotal * 0.10))} ${currency}.` : `محسوبة عبر (الدخل - الأساسيات). تقليل الصرف الكمالي بـ 10% يرفع الادخار إلى ${formatCurrency(totalSavings + (otherExpTotal * 0.10))} ${currency}.`} className="glass-panel" style={{ padding: '1.5rem', marginTop: '2rem', border: '1px dashed var(--accent-save)', borderRadius: 'var(--radius)', textAlign: 'center', cursor: 'help', background: 'rgba(62,207,142,0.02)' }}>
+        <div title={isEn ? `Calculated via (Income - Essentials). Reducing luxury spend by 10% increases this to ${fmtCurrency(totalSavings + (otherExpTotal * 0.10))} ${currency}.` : `محسوبة عبر (الدخل - الأساسيات). تقليل الصرف الكمالي بـ 10% يرفع الادخار إلى ${fmtCurrency(totalSavings + (otherExpTotal * 0.10))} ${currency}.`} className="glass-panel" style={{ padding: '1.5rem', marginTop: '2rem', border: '1px dashed var(--accent-save)', borderRadius: 'var(--radius)', textAlign: 'center', cursor: 'help', background: 'rgba(62,207,142,0.02)' }}>
           <div style={{ fontWeight: 'bold', color: 'var(--text-primary)', marginBottom: '0.5rem', fontSize: '1.1rem' }}>
             {isEn ? 'Smart Action Call' : 'التوجيه الذكي'}
           </div>
           <div style={{ color: 'var(--text-secondary)' }}>
-            {isEn ? `You have ${formatCurrency(totalSavings)} ${currency} of free cash flow. Prioritize an emergency fund first!` : `لديك ${formatCurrency(totalSavings)} ${currency} كتدفق نقدي حر. أعطِ الأولوية لصندوق الطوارئ أولاً!`}
+            {isEn ? `You have ${fmtCurrency(totalSavings)} ${currency} of free cash flow. Prioritize an emergency fund first!` : `لديك ${fmtCurrency(totalSavings)} ${currency} كتدفق نقدي حر. أعطِ الأولوية لصندوق الطوارئ أولاً!`}
           </div>
         </div>
 

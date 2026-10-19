@@ -15,10 +15,8 @@ const cellPad: React.CSSProperties = { padding: "0.65rem 1rem" };
 export const CalculationTable: React.FC = () => {
   const t = useT();
   const assumptions = useStockStore((s: any) => s.assumptions);
-  const currency = useStockStore(
-    (s: any) => s.selectedStock?.currency || s.siteCurrency,
-  );
   const selectedStock = useStockStore((s: any) => s.selectedStock);
+  const currency = selectedStock?.currency || "USD";
   const { scenarios, weightedPrice } = useValuation();
 
   // Display order per spec: Normal, Best, Worst

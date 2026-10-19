@@ -107,9 +107,7 @@ export const ProfitChart: React.FC = () => {
   const t = useT();
   const theme = useStockStore((s: any) => s.theme);
   const selectedStock = useStockStore((s: any) => s.selectedStock);
-  const currency = useStockStore(
-    (s: any) => s.selectedStock?.currency || s.siteCurrency,
-  );
+  const currency = selectedStock?.currency || "USD";
   const { scenarios } = useValuation();
   const [colors, setColors] = useState<ChartColors>(FALLBACK);
   const [mode, setMode] = useState<ChartMode>("projection");

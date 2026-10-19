@@ -2,15 +2,16 @@
 import { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react';
 import { useLocalStorage } from '@/shared/hooks/useLocalStorage';
 import { useAuth } from './AuthContext';
-import { api } from '@/shared/api/api';
+import { api, getSessionKey } from '@/shared/api/api';
 import { useFinanceStore } from '@/shared/store/financeStore';
+import CryptoJS from 'crypto-js';
 
 const FinanceContext = createContext(null);
 
 export const isDemoUser = (uName) => {
-  if (!uName) return true; // guest/logged out
+  if (!uName) return false;
   const lower = uName.toLowerCase();
-  return ['hamad (demo)', 'حمد (تجريبي)', 'demo user', 'guest', 'ضيف', 'user'].includes(lower) || lower.includes('demo') || lower.includes('تجريب');
+  return ['hamad (demo)', 'حمد (تجريبي)', 'demo user', 'guest', 'ضيف'].includes(lower);
 };
 
 export const EMPTY_DATA = {
@@ -126,10 +127,10 @@ export const DEMO_DATA = {
     mentorship: { mentorName: 'وارن بافيت', tips: [{ id: 1, tip: 'القاعدة الأولى: لا تخسر المال أبداً', action: 'وضع صندوق طوارئ' }, { id: 2, tip: '', action: '' }, { id: 3, tip: '', action: '' }, { id: 4, tip: '', action: '' }, { id: 5, tip: '', action: '' }] },
     ex4Analytics: { customKPIs: [] },
     checklistSelections: {},
-    exercise7: { totalAssets: 125000, totalLiabilities: 18000 },
+    exercise7: { totalAssets: 125000, totalLiabilities: 9500 },
     balanceSheet: {
       assets: { checking: 5000, savings: 15000, money_market: 0, cash: 300, ret_acct: 45000, inv_acct: 60000, edu_sav: 0, home_val: 0, rental_prop: 0, car_val: 9000, collectibles: 0, ins_val: 0, owed_to_you: 0, oa1: 0, oa2: 0 },
-      liabilities: { mortg_bal: 0, heloc: 0, car_loan: 18000, student_loan: 0, cc1: 0, cc2: 0, cc3: 0, pers_loan: 0, fam_loans: 0, tax_owed: 0, ol1: 0, ol2: 0 },
+      liabilities: { mortg_bal: 0, heloc: 0, car_loan: 8000, student_loan: 0, cc1: 1500, cc2: 0, cc3: 0, pers_loan: 0, fam_loans: 0, tax_owed: 0, ol1: 0, ol2: 0 },
       life_ins_payout: 0,
       efTarget: 6,
       foreignAssets: [
@@ -234,6 +235,10 @@ export const getEmptyData = (lang) => {
       ...base.settings,
       currency: isEn ? 'KWD' : 'دينار'
     },
+    debtDestroyer: {
+      debts: [],
+      extraPayment: 0
+    },
     bankComparison: []
   };
 };
@@ -276,7 +281,7 @@ export const getDemoData = (lang) => {
     },
     debtDestroyer: {
       debts: [
-        { id: 1, name: isEn ? 'Credit Card A' : 'بطاقة ائتمان', balance: 1500, rate: 18, minPayment: 50 },
+        { id: 1, name: isEn ? 'Credit Card' : 'بطاقة ائتمان', balance: 1500, rate: 18, minPayment: 50 },
         { id: 2, name: isEn ? 'Car Loan' : 'قرض سيارة', balance: 8000, rate: 5, minPayment: 200 }
       ],
       extraPayment: 100
@@ -298,7 +303,7 @@ export const getDemoData = (lang) => {
 };
 
 export const FinanceProvider = ({ children }) => {
-  const { currentUser } = useAuth();
+  const { currentUser, isAuthLoading } = useAuth();
   const initialLang = (() => {
     if (typeof window === 'undefined') return 'en';
     const val = window.localStorage.getItem('finance_app_lang');
@@ -317,6 +322,33 @@ export const FinanceProvider = ({ children }) => {
   const [financialData, setFinancialData] = useState(initialData);
   const [isDataLoading, setIsDataLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  const saveTimeoutRef = useRef(null);
+  
+  const financialDataRef = useRef(initialData);
+  const lastUserName = useRef(userName);
+  
+  // Render-phase state update to prevent stale data leaks when switching users
+  const isSameUser = Boolean(
+    userName === lastUserName.current ||
+    (currentUser && (
+      (currentUser.name && lastUserName.current === currentUser.name) ||
+      (currentUser.id && lastUserName.current === currentUser.id)
+    ))
+  );
+
+  if (!isSameUser) {
+    lastUserName.current = userName;
+    if (saveTimeoutRef.current) {
+      clearTimeout(saveTimeoutRef.current);
+      saveTimeoutRef.current = null;
+    }
+    const newData = consolidateFinancialData(isDemo ? getDemoData(initialLang) : getEmptyData(initialLang));
+    setIsDataLoading(true);
+    setFinancialData(newData);
+    financialDataRef.current = newData;
+  } else {
+    lastUserName.current = userName;
+  }
   
   const [privacyMode, setPrivacyMode] = useLocalStorage('finance_app_privacy', false);
 
@@ -330,19 +362,35 @@ export const FinanceProvider = ({ children }) => {
   useEffect(() => {
     let mounted = true;
     const loadData = async () => {
+      // If auth is still determining whether a user is logged in, wait for it
+      if (isAuthLoading && !currentUser) {
+        setIsDataLoading(true);
+        return;
+      }
       setIsDataLoading(true);
       try {
         const uName = currentUser ? (currentUser.id || currentUser.name) : 'guest';
         // Fix C-5: Prevent stale data leak across sessions by clearing immediately
         if (mounted) {
           setFinancialData(isDemoUser(uName) ? consolidateFinancialData(getDemoData(initialLang)) : consolidateFinancialData(getEmptyData(initialLang)));
+          
+          // Clear Zustand store in-memory without wiping localStorage
+          if (typeof window !== "undefined") window.isSwitchingUser = true;
+          useFinanceStore.getState().reset();
+          if (typeof window !== "undefined") window.isSwitchingUser = false;
+          
+          if (useFinanceStore.persist && useFinanceStore.persist.rehydrate) {
+            useFinanceStore.persist.rehydrate();
+          }
         }
         let data = await api.getFinancialData(uName);
         
         if (data === null) {
           data = isDemoUser(uName) ? getDemoData(initialLang) : getEmptyData(initialLang);
           data = consolidateFinancialData(data);
-          await api.saveFinancialData(uName, data);
+          if (isDemoUser(uName)) {
+            await api.saveFinancialData(uName, data);
+          }
         } else {
           data = consolidateFinancialData(data);
           const isDemoUserFlag = isDemoUser(uName);
@@ -358,6 +406,7 @@ export const FinanceProvider = ({ children }) => {
 
         if (mounted) {
           setFinancialData(data);
+          financialDataRef.current = data;
         }
       } catch (err) {
         console.error('Failed to load financial data', err);
@@ -366,23 +415,37 @@ export const FinanceProvider = ({ children }) => {
       }
     };
     loadData();
-    return () => { mounted = false; };
+    return () => { 
+      mounted = false;
+      if (saveTimeoutRef.current) {
+        clearTimeout(saveTimeoutRef.current);
+        saveTimeoutRef.current = null;
+      }
+    };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentUser]);
-
-  const saveTimeoutRef = useRef(null);
+  }, [currentUser, isAuthLoading]);
 
   // Optimistic background save (debounced to prevent race conditions)
   const saveInBackground = useCallback((newData) => {
     if (saveTimeoutRef.current) {
       clearTimeout(saveTimeoutRef.current);
+      saveTimeoutRef.current = null;
+    }
+    if (typeof window !== 'undefined' && window.isSwitchingUser) return;
+    
+    const targetUserId = currentUser ? (currentUser.id || currentUser.name) : 'guest';
+    if (!targetUserId || targetUserId === 'guest') {
+      return;
     }
     
     setIsSaving(true);
     saveTimeoutRef.current = setTimeout(async () => {
       try {
-        const userName = currentUser ? (currentUser.id || currentUser.name) : 'guest';
-        await api.saveFinancialData(userName, newData);
+        if (typeof window !== 'undefined' && window.isSwitchingUser) return;
+        const currentActiveId = currentUser ? (currentUser.id || currentUser.name) : 'guest';
+        if (currentActiveId === targetUserId && targetUserId !== 'guest') {
+          await api.saveFinancialData(targetUserId, newData);
+        }
       } catch (err) {
         console.error('Failed to save data', err);
       } finally {
@@ -406,7 +469,6 @@ export const FinanceProvider = ({ children }) => {
     import('@/shared/lib/utils/financeMath').then(m => m.setFinancePrivacyMode(privacyMode));
   }, [privacyMode]);
 
-  const financialDataRef = useRef(initialData);
   useEffect(() => {
     financialDataRef.current = financialData;
   }, [financialData]);
@@ -420,12 +482,17 @@ export const FinanceProvider = ({ children }) => {
           ...data,
         },
       };
+      financialDataRef.current = newData;
       saveInBackground(newData);
       return newData;
     });
   }, [saveInBackground]);
 
   const updateExerciseDataSync = useCallback((exerciseKey, data) => {
+    if (saveTimeoutRef.current) {
+      clearTimeout(saveTimeoutRef.current);
+      saveTimeoutRef.current = null;
+    }
     const prev = financialDataRef.current;
     const newData = {
       ...prev,
@@ -435,6 +502,7 @@ export const FinanceProvider = ({ children }) => {
       },
     };
     financialDataRef.current = newData; // Ensure back-to-back calls see each other's changes
+    setFinancialData(newData);
     const userName = currentUser ? (currentUser.id || currentUser.name) : 'guest';
     api.saveFinancialDataSync(userName, newData);
   }, [currentUser]);
@@ -445,6 +513,7 @@ export const FinanceProvider = ({ children }) => {
         ...prev,
         [key]: data,
       };
+      financialDataRef.current = newData;
       saveInBackground(newData);
       return newData;
     });
@@ -594,9 +663,56 @@ export const FinanceProvider = ({ children }) => {
     return false;
   };
 
+  const getLiveFinancialData = useCallback(() => {
+    let current = financialDataRef.current || financialData;
+    
+    // Check localStorage cache if currentUser is logged in to guarantee live figures
+    if (typeof window !== 'undefined' && currentUser) {
+      const userKey = currentUser.id || currentUser.name;
+      const raw = localStorage.getItem(`finance_app_data_${userKey}`) || 
+                  (currentUser.name ? localStorage.getItem(`finance_app_data_${currentUser.name}`) : null);
+      if (raw) {
+        try {
+          let parsed = null;
+          if (raw.startsWith('U2FsdGVkX1')) {
+            const secret = getSessionKey() || 'hayat_finance_local_secret_key';
+            let dec = '';
+            try {
+              const bytes = CryptoJS.AES.decrypt(raw, secret);
+              dec = bytes.toString(CryptoJS.enc.Utf8);
+            } catch (e) {}
+            if (!dec && secret !== 'hayat_finance_local_secret_key') {
+              try {
+                const bytes = CryptoJS.AES.decrypt(raw, 'hayat_finance_local_secret_key');
+                dec = bytes.toString(CryptoJS.enc.Utf8);
+              } catch (e) {}
+            }
+            if (dec) parsed = JSON.parse(dec);
+          } else {
+            parsed = JSON.parse(raw);
+          }
+          if (parsed && typeof parsed === 'object') {
+            const incCurrent = Object.values(current?.incomeStatement?.income || {}).reduce((a, b) => a + (Number(b) || 0), 0) || Number(current?.exercise3?.totalIncome) || 0;
+            const incParsed = Object.values(parsed?.incomeStatement?.income || {}).reduce((a, b) => a + (Number(b) || 0), 0) || Number(parsed?.exercise3?.totalIncome) || 0;
+            if (incParsed > 0 && (incCurrent === 0 || incParsed !== incCurrent)) {
+              current = consolidateFinancialData({ ...current, ...parsed });
+              financialDataRef.current = current;
+              setFinancialData(current);
+            }
+          }
+        } catch (e) {
+          console.warn('Failed to parse storage for live financial data:', e);
+        }
+      }
+    }
+    return current;
+  }, [currentUser, financialData]);
+
   return (
     <FinanceContext.Provider value={{ 
       financialData, 
+      financialDataRef,
+      getLiveFinancialData,
       isDataLoading, 
       isSaving, 
       updateExerciseData, 
@@ -608,7 +724,8 @@ export const FinanceProvider = ({ children }) => {
       exportData, 
       importData, 
       privacyMode, 
-      togglePrivacyMode 
+      togglePrivacyMode,
+      currentUser
     }}>
       {children}
     </FinanceContext.Provider>

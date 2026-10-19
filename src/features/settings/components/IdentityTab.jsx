@@ -1,5 +1,7 @@
 import { useFormContext } from 'react-hook-form';
 import { useEffect, useState } from 'react';
+import FinancialNumberInput from '@/shared/ui/FinancialNumberInput';
+// Cleaned unused icon imports
 import { useAuth } from '@/shared/lib/context/AuthContext';
 
 const COUNTRIES_CURRENCIES = [
@@ -15,12 +17,14 @@ const COUNTRIES_CURRENCIES = [
   { country_en: 'Oman', country_ar: 'عمان', currency: 'riyals', sym: 'OMR' }
 ];
 
-export const IdentityTab = ({ isEn, onAutoSave }) => {
+export const IdentityTab = ({ isEn, onAutoSave, isDemo }) => {
   const { register, watch, setValue, reset, formState: { dirtyFields } } = useFormContext();
-  const { currentUser } = useAuth();
+  const { currentUser, updateUserName } = useAuth();
   const [isFxLoading, setIsFxLoading] = useState(false);
   const currencySymbol = watch('currencySymbol');
   const country = watch('country');
+
+  // Local draft for Username removed to avoid redundant manual save (SettingsProfile handles auto-save)
 
   // Handle FX fetching when currency symbol changes
   useEffect(() => {
@@ -97,26 +101,29 @@ export const IdentityTab = ({ isEn, onAutoSave }) => {
          <h4 style={{ color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '1rem', borderBottom: '1px solid var(--border)', paddingBottom: '0.5rem' }}>
            {isEn ? 'Identity & Preferences' : 'الهوية والتفضيلات'}
          </h4>
-         <div style={{ marginBottom: '1rem', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-           <div>
-             <label className="form-label">{isEn ? 'First Name' : 'الاسم الأول'}</label>
-             <input 
-               className="input-field" 
-               type="text" 
-               {...register('firstName')}
-               placeholder={isEn ? "e.g. Ahmed" : "مثال: أحمد"} 
-             />
-           </div>
-           <div>
-             <label className="form-label">{isEn ? 'Last Name' : 'الاسم الأخير'}</label>
-             <input 
-               className="input-field" 
-               type="text" 
-               {...register('lastName')}
-               placeholder={isEn ? "e.g. Ali" : "مثال: علي"} 
-             />
-           </div>
-         </div>
+          {/* Display Name Fields */}
+          <div style={{ marginBottom: '1.25rem', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+            <div>
+              <label className="form-label">{isEn ? 'First Name' : 'الاسم الأول'}</label>
+              <input 
+                className="input-field" 
+                type="text" 
+                {...register('firstName')}
+                disabled={isDemo}
+                placeholder={isEn ? "e.g. Ahmed" : "مثال: أحمد"} 
+              />
+            </div>
+            <div>
+              <label className="form-label">{isEn ? 'Last Name' : 'الاسم الأخير'}</label>
+              <input 
+                className="input-field" 
+                type="text" 
+                {...register('lastName')}
+                disabled={isDemo}
+                placeholder={isEn ? "e.g. Ali" : "مثال: علي"} 
+              />
+            </div>
+          </div>
          <div style={{ marginBottom: '1.5rem' }}>
            <label className="form-label">{isEn ? 'Favorite charity' : 'الجمعية الخيرية المفضلة'}</label>
            <input 
@@ -150,7 +157,7 @@ export const IdentityTab = ({ isEn, onAutoSave }) => {
          <div>
            <label className="form-label">{isEn ? 'FX rate (1 Local = X USD)' : 'سعر الصرف (قيمة عملتك مقابل الدولار)'}</label>
            <div style={{ position: 'relative' }}>
-             <input className="input-field" type="number" step="0.00001" {...register('fxRate', { valueAsNumber: true })} />
+             <FinancialNumberInput className="input-field" step="0.00001" min={0} {...register('fxRate', { valueAsNumber: true })} />
              {isFxLoading && <span style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)' }}>⏳</span>}
            </div>
          </div>

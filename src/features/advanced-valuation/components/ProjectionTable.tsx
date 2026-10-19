@@ -65,7 +65,6 @@ const Year1Input: React.FC<{
       }}
     >
       <FinancialNumberInput
-        min={0}
         step="0.01"
         className="fin"
         value={displayStr}
@@ -97,10 +96,8 @@ const Year1Input: React.FC<{
 
 export const ProjectionTable: React.FC = () => {
   const t = useT();
-  const currency = useStockStore(
-    (s: any) => s.selectedStock?.currency || s.siteCurrency,
-  );
   const selectedStock = useStockStore((s: any) => s.selectedStock);
+  const currency = selectedStock?.currency || "USD";
   const { scenarios } = useValuation();
 
   const scenarioHeaders = [

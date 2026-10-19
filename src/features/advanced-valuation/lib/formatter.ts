@@ -5,10 +5,21 @@ const symbols: Record<string, string> = {
   SAR: "ر.س ",
   KWD: "د.ك ",
   AED: "د.إ ",
+  EUR: "€",
+  GBP: "£",
+  $: "$",
+  "ر.س": "ر.س ",
+  "د.ك": "د.ك ",
+  "د.إ": "د.إ ",
+  دينار: "د.ك ",
+  ريال: "ر.س ",
+  درهم: "د.إ ",
 };
 
 export function getCurrencySymbol(currency: string = "USD"): string {
-  return symbols[currency] || "$";
+  if (!currency) return "$";
+  const trimmed = currency.trim();
+  return symbols[trimmed] || (symbols[trimmed.toUpperCase()] ?? `${trimmed} `);
 }
 
 export function formatCurrency(
@@ -17,14 +28,17 @@ export function formatCurrency(
   isPrivacy: boolean = false,
 ): string {
   if (isPrivacy) return "****";
-  return getCurrencySymbol(currency) + value.toFixed(2);
+  const num = typeof value === "number" && !isNaN(value) ? value : 0;
+  return getCurrencySymbol(currency) + num.toFixed(2);
 }
 
 export function formatPercent(value: number): string {
-  const sign = value >= 0 ? "+" : "";
-  return sign + value.toFixed(1) + "%";
+  const num = typeof value === "number" && !isNaN(value) ? value : 0;
+  const sign = num >= 0 ? "+" : "";
+  return sign + num.toFixed(1) + "%";
 }
 
 export function formatMultiple(value: number): string {
-  return value.toFixed(1) + "x";
+  const num = typeof value === "number" && !isNaN(value) ? value : 0;
+  return num.toFixed(1) + "x";
 }

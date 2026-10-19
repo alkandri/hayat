@@ -1,7 +1,10 @@
 import { useState } from 'react';
 import { useFinanceData } from '@/shared/lib/context/FinanceContext';
+import { useFinanceStore } from '@/shared/store/financeStore';
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
 import { Activity, CircleDollarSign, Home, CreditCard, Star, CheckCircle2, AlertTriangle } from 'lucide-react';
+import FinancialNumberInput from '@/shared/ui/FinancialNumberInput';
+
 const MetricGauge = ({ title, currentVal, targetVal, threshold, textGood, textBad, invertIdeal = false, isEn }) => {
   const isCurrentGood = invertIdeal ? currentVal <= threshold : currentVal >= threshold;
   const isTargetGood = invertIdeal ? targetVal <= threshold : targetVal >= threshold;
@@ -20,7 +23,7 @@ const MetricGauge = ({ title, currentVal, targetVal, threshold, textGood, textBa
 
         <div style={{ 
           position: 'absolute', top: 0, bottom: 0, left: 0, 
-          width: `${Math.min(currentVal, 100)}%`, 
+          width: `${Math.max(0, Math.min(currentVal, 100))}%`, 
           background: isCurrentGood ? 'var(--accent-teal)' : 'var(--accent-red)',
           transition: 'width 1s ease-out'
         }}></div>
@@ -36,12 +39,12 @@ const MetricGauge = ({ title, currentVal, targetVal, threshold, textGood, textBa
       <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', fontSize: '0.9rem', gap: '1rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
           <span style={{ width: '12px', height: '12px', borderRadius: '50%', background: isCurrentGood ? 'var(--accent-teal)' : 'var(--accent-red)' }}></span>
-          <span>{isEn ? 'Current Status:' : 'الوضع الحالي:'} <strong dir="ltr">{currentVal.toFixed(1)}%</strong></span>
+          <span style={{ color: isCurrentGood ? 'var(--accent-green)' : 'var(--accent-red)' }}>{isEn ? 'Current Status:' : 'الوضع الحالي:'} <strong dir="ltr">{currentVal.toFixed(1)}%</strong></span>
         </div>
         
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
           <span style={{ width: '12px', height: '12px', borderRadius: '50%', background: 'rgba(16, 185, 129, 0.5)' }}></span>
-          <span>{isEn ? 'Target Goal:' : 'الهدف المخطط:'} <strong dir="ltr" style={{ color: isTargetGood ? 'var(--accent-green)' : 'var(--text-secondary)' }}>{targetVal.toFixed(1)}%</strong></span>
+          <span style={{ color: isTargetGood ? 'var(--accent-green)' : 'var(--text-secondary)' }}>{isEn ? 'Target Goal:' : 'الهدف المخطط:'} <strong dir="ltr">{targetVal.toFixed(1)}%</strong></span>
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
@@ -81,14 +84,19 @@ export default function Ex4Analytics() {
   const cSum = (sec) => (financialData?.incomeStatement?.custom?.[sec] || []).reduce((s, i) => s + (Number(i.value) || 0), 0);
   
   const taxExp = (dExp.fedTax||0) + (dExp.stateTax||0) + (dExp.ssTax||0) + (dExp.hcTax||0) + (dExp.otherTax||0) + cSum('expTaxes');
-  const rawIncome = Object.values(dInc).reduce((a, b) => a + (Number(b)||0), 0) + cSum('incJob') + cSum('incOther');
+  const rawIncome = (Object.values(dInc).reduce((a, b) => a + (Number(b)||0), 0) + cSum('incJob') + cSum('incOther')) || (financialData?.exercise3?.totalIncome) || 0;
   const currentIncome = Math.max(0, rawIncome - taxExp);
 
   const rawExpenses = Object.values(dExp).reduce((a, b) => a + (Number(b)||0), 0) + ['expTaxes','expHousing','expCar','expFood','expOther'].reduce((s,k) => s + cSum(k), 0);
   const currentExpenses = Math.max(0, rawExpenses - taxExp);
   
   const houseExp = (dExp.rent||0) + (dExp.mortgage||0) + (dExp.utilities||0) + (dExp.cable||0) + (dExp.homeIns||0) + (dExp.propTax||0) + (dExp.homeMaint||0) + cSum('expHousing');
-  const debtExp = (dExp.otherLoans||0) + (dExp.studentLoans||0) + (dExp.ccInterest||0) + (dExp.otherDebt||0);
+  const storeDebts = useFinanceStore(state => state.debts) || [];
+  const activeStoreDebts = storeDebts.filter(d => !d.isExample);
+  const ddDebts = activeStoreDebts.length > 0 ? activeStoreDebts : (financialData?.debtDestroyer?.debts || []);
+  const ddMinPayments = ddDebts.reduce((sum, d) => sum + (Number(d.minPayment) || 0), 0);
+  const explicitDebtExp = (Number(dExp.carPmt) || 0) + (Number(dExp.otherLoans) || 0) + (Number(dExp.studentLoans) || 0) + (Number(dExp.ccInterest) || 0) + (Number(dExp.otherDebt) || 0);
+  const debtExp = Math.max(explicitDebtExp, ddMinPayments);
   const foodExp = (dExp.groceries||0) + (dExp.dining||0) + (dExp.coffee||0) + (dExp.otherFood||0) + cSum('expFood');
   const carExp = (dExp.carPmt||0) + (dExp.carIns||0) + (dExp.carMaint||0) + (dExp.gas||0) + (dExp.parking||0) + (dExp.transit||0) + (dExp.transportOther||0) + cSum('expCar');
   const otherExp = (dExp.daycare||0) + (dExp.mobile||0) + (dExp.hobbies||0) + (dExp.clothing||0) + (dExp.healthIns||0) + (dExp.gym||0) + (dExp.pharmacy||0) + (dExp.otherExp1||0) + cSum('expOther');
@@ -117,8 +125,8 @@ export default function Ex4Analytics() {
       title: newKpi.title,
       mode: newKpi.mode,
       linkedCategory: newKpi.linkedCategory,
-      manualCurrent: Number(newKpi.manualCurrent) || 0,
-      targetVal: Number(newKpi.targetVal) || 0,
+      manualCurrent: Math.max(0, Number(newKpi.manualCurrent) || 0),
+      targetVal: Math.max(0, Number(newKpi.targetVal) || 0),
       invertIdeal: newKpi.invertIdeal
     };
 
@@ -281,13 +289,13 @@ export default function Ex4Analytics() {
             ) : (
               <div style={{ marginBottom: '1.5rem' }}>
                 <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>{isEn ? 'Current Ratio (%)' : 'القيمة الحالية (%)'}</label>
-                <input type="number" min="0" max="100" className="input-field" value={newKpi.manualCurrent} onChange={(e) => setNewKpi({...newKpi, manualCurrent: e.target.value})} placeholder="0" />
+                <FinancialNumberInput max="100" className="input-field" value={newKpi.manualCurrent} onChange={(e) => setNewKpi({...newKpi, manualCurrent: e.target.value})} placeholder="0" />
               </div>
             )}
 
             <div style={{ marginBottom: '1.5rem' }}>
               <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>{isEn ? 'Target Goal (%)' : 'الهدف المخطط للنسبة (%)'}</label>
-              <input type="number" min="0" max="100" className="input-field" value={newKpi.targetVal} onChange={(e) => setNewKpi({...newKpi, targetVal: e.target.value})} placeholder="0" />
+              <FinancialNumberInput max="100" className="input-field" value={newKpi.targetVal} onChange={(e) => setNewKpi({...newKpi, targetVal: e.target.value})} placeholder="0" />
             </div>
 
             <div style={{ marginBottom: '2rem' }}>

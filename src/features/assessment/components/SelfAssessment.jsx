@@ -97,7 +97,9 @@ export default function SelfAssessment() {
         const session = JSON.parse(cachedSession);
         setView('quiz');
         setCurrentQuestionIndex(session.currentQuestionIndex || 0);
-        setAnswers(session.answers || {});
+        const loadedAnswers = session.answers || {};
+        setAnswers(loadedAnswers);
+        answersRef.current = loadedAnswers;
         setTimer(session.elapsedTime || 0);
         setIsCurrentSubmitted(session.isCurrentSubmitted || false);
         setAttemptsCount(session.attemptsCount || 1);
@@ -109,7 +111,9 @@ export default function SelfAssessment() {
 
     if (savedAssessment) {
       setView('results');
-      setAnswers(savedAssessment.responses || {});
+      const savedResponses = savedAssessment.responses || {};
+      setAnswers(savedResponses);
+      answersRef.current = savedResponses;
       setAttemptsCount(savedAssessment.attemptsCount || 1);
       setTimer(savedAssessment.elapsedTime || 0);
     } else {
@@ -118,9 +122,20 @@ export default function SelfAssessment() {
     }
   }, [savedAssessment, currentUser?.name]);
 
-  // Keep a mutable ref for timer tick updates to avoid restarting the interval on state changes
+  // Keep a robust ref for answers and timer state to avoid stale closures and race conditions
+  const answersRef = useRef(answers);
   const stateRef = useRef();
-  stateRef.current = { currentQuestionIndex, answers, isCurrentSubmitted, attemptsCount };
+  // Only update stateRef properties without overwriting the entire object,
+  // to avoid losing synchronous mutations made by handleSelectOption during render phases.
+  useEffect(() => {
+    if (!stateRef.current) {
+      stateRef.current = {};
+    }
+    stateRef.current.currentQuestionIndex = currentQuestionIndex;
+    stateRef.current.answers = answers;
+    stateRef.current.isCurrentSubmitted = isCurrentSubmitted;
+    stateRef.current.attemptsCount = attemptsCount;
+  }, [currentQuestionIndex, answers, isCurrentSubmitted, attemptsCount]);
 
   // Live Global Stopwatch
   useEffect(() => {
@@ -155,6 +170,7 @@ export default function SelfAssessment() {
   const handleStartAssessment = () => {
     const startingAttempts = savedAssessment?.attemptsCount || 1;
     setAnswers({});
+    answersRef.current = {};
     setCurrentQuestionIndex(0);
     setTimer(0);
     setIsCurrentSubmitted(false);
@@ -169,11 +185,12 @@ export default function SelfAssessment() {
     if (isCurrentSubmitted) return;
     
     // SYNCHRONOUS UPDATE TO REF to avoid race condition when clicking Next/Finish immediately
+    answersRef.current = {
+      ...answersRef.current,
+      [questionId]: optionId
+    };
     if (stateRef.current) {
-      stateRef.current.answers = {
-        ...stateRef.current.answers,
-        [questionId]: optionId
-      };
+      stateRef.current.answers = answersRef.current;
     }
 
     setAnswers(prev => {
@@ -232,9 +249,9 @@ export default function SelfAssessment() {
 
     QUESTIONS_CONFIG.forEach(q => {
       const selectedOption = responsesObj[q.id];
-      const points = getPoints(q.id, selectedOption);
-      totalScore += points;
-      categoryScores[q.category] += points;
+      const points = getPoints(q.id, selectedOption) || 0;
+      totalScore += (isNaN(points) ? 0 : points);
+      categoryScores[q.category] += (isNaN(points) ? 0 : points);
     });
 
     // Determine Persona
@@ -257,14 +274,8 @@ export default function SelfAssessment() {
     setIsFinishing(true);
     setFinishError(null);
     try {
-      const finalAnswers = stateRef.current?.answers || answers;
+      const finalAnswers = answersRef.current || answers;
       const answeredCount = Object.keys(finalAnswers).length;
-      
-      if (answeredCount < QUESTIONS_CONFIG.length) {
-        setFinishError(isEn ? 'Please answer all questions before submitting.' : 'يرجى الإجابة على جميع الأسئلة قبل التقديم.');
-        return;
-      }
-
 
       const { score, persona, categoryScores } = calculateResults(finalAnswers);
       
@@ -296,6 +307,7 @@ export default function SelfAssessment() {
   const handleRetake = () => {
     const newAttempts = (savedAssessment?.attemptsCount || 1) + 1;
     setAnswers({});
+    answersRef.current = {};
     setCurrentQuestionIndex(0);
     setTimer(0);
     setIsCurrentSubmitted(false);
@@ -1289,6 +1301,26 @@ export default function SelfAssessment() {
       )}
 
       {/* -------------------- 3. RESULTS VIEW -------------------- */}
+      {view === 'results' && !results && (
+        <div className="glass-panel" style={{ padding: '3rem', textAlign: 'center', border: '1px solid var(--border)' }}>
+          <h3 style={{ color: 'var(--accent-red)' }}>
+            {isEn ? 'Results Unavailable' : 'النتائج غير متوفرة'}
+          </h3>
+          <p style={{ color: 'var(--text-secondary)' }}>
+            {isEn 
+              ? 'There was an issue loading your results. Please try refreshing or retaking the assessment.' 
+              : 'حدثت مشكلة أثناء تحميل نتائجك. يرجى محاولة التحديث أو إعادة التقييم.'}
+          </p>
+          <button 
+            onClick={handleRetake}
+            className="btn btn-primary"
+            style={{ marginTop: '1.5rem', padding: '0.75rem 2rem' }}
+          >
+            {isEn ? 'Retake Assessment' : 'إعادة التقييم'}
+          </button>
+        </div>
+      )}
+
       {view === 'results' && results && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
           

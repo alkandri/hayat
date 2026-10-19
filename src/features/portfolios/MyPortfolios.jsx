@@ -5,6 +5,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import "./portfolios-theme.css";
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
 import { useTheme } from '@/shared/lib/context/ThemeContext';
+import { useAuth } from '@/shared/lib/context/AuthContext';
 import { useFinanceData as useGlobalFinance } from '@/shared/lib/context/FinanceContext';
 import { usePortfolioData } from "./hooks/usePortfolioData";
 import { useQuotes } from "./hooks/useQuotes";
@@ -62,6 +63,7 @@ function mergeTotals(results) {
   const prev = acc.valueBase - acc.dayChangeBase;
   const dayChangePct = prev > 0 ? (acc.dayChangeBase / prev) * 100 : 0;
   const dividendYieldPct = acc.valueBase > 0 ? (acc.annualDividendBase / acc.valueBase) * 100 : 0;
+
   return {
     valueBase: round(acc.valueBase, 2),
     costBase: round(acc.costBase, 2),
@@ -90,9 +92,11 @@ function indexReturn(q) {
 export default function MyPortfolios() {
   const { lang } = useLanguage();
   const { theme } = useTheme();
-  const { privacyMode: privacy, currentUser } = useGlobalFinance();
+  const { privacyMode: privacy, currentUser: financeUser } = useGlobalFinance();
+  const { currentUser: authUser } = useAuth();
+  const currentUser = authUser || financeUser;
 
-  const userId = currentUser ? currentUser.id : "guest";
+  const userId = currentUser ? (currentUser.id || currentUser.name) : "guest";
   const data = usePortfolioData(userId);
   const { portfolios, transactions } = data;
 
@@ -270,42 +274,44 @@ export default function MyPortfolios() {
   const isLive = status === "success" && livePriceCount > 0;
 
   return (
-    <div className="portfolios-container mx-auto w-full space-y-4 px-4 py-4 sm:px-8 sm:py-5">
-      <div className="sticky top-0 z-20 -mx-4 mb-1 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-canvas/80 px-4 py-3 backdrop-blur supports-[backdrop-filter]:bg-canvas/70 sm:-mx-8 sm:px-8">
-        <div>
-          <h1 className="text-xl font-bold text-slate-900">{t("appTitle")}</h1>
-          <p className="text-xs text-slate-500">
+    <div className="portfolios-container mx-auto w-full overflow-x-hidden space-y-4 px-4 py-4 sm:px-8 sm:py-5">
+      <div className="sticky top-0 z-20 -mx-4 mb-1 flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-100 bg-canvas/80 px-4 py-3 backdrop-blur supports-[backdrop-filter]:bg-canvas/70 sm:-mx-8 sm:px-8">
+        <div className="min-w-0 w-full lg:w-auto lg:flex-1">
+          <h1 className="truncate text-xl font-bold text-slate-900">{t("appTitle")}</h1>
+          <p className="truncate text-xs text-slate-500">
             {status === "loading" ? t("refreshing") : 
              status === "unavailable" ? (lang === "en" ? "Historical prices only in this version" : "الأسعار التاريخية فقط في هذه النسخة") :
              lastUpdated ? `${t("updated")} ${lastUpdated.toLocaleTimeString()}` : 
              t("notLoaded")}
             {status === "error" && <span className="mx-2 text-red-500">· {t("quoteError")}</span>}
           </p>
-          <span className={`mt-1 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${isLive ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>
-            <span className={`h-1.5 w-1.5 rounded-full ${isLive ? "bg-emerald-500" : "bg-amber-500"}`} />
-            {isLive ? t("liveData") : t("offlineData")}
-            {view.holdings.length > 0 ? ` · ${t("livePricesCount", { n: livePriceCount })}` : ""}
+          <span className={`mt-1 inline-flex max-w-full items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${isLive ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>
+            <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${isLive ? "bg-emerald-500" : "bg-amber-500"}`} />
+            <span className="truncate">
+              {isLive ? t("liveData") : t("offlineData")}
+              {view.holdings.length > 0 ? ` · ${t("livePricesCount", { n: livePriceCount })}` : ""}
+            </span>
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 basis-full md:basis-auto">
-          <select value={selectedId} onChange={(e) => setSelectedId(e.target.value)} className="rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-sm">
+        <div className="flex flex-wrap items-center gap-2 min-w-0 w-full lg:w-auto lg:flex-1 lg:justify-center xl:flex-none">
+          <select value={selectedId} onChange={(e) => setSelectedId(e.target.value)} className="max-w-full rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-sm min-w-0">
             <option value="ALL">{t("allPortfolios")}</option>
             {portfolios.map((p) => (<option key={p.id} value={p.id}>{p.name}</option>))}
           </select>
 
           {selectedId === "ALL" && (
-            <select value={displayCcy} onChange={(e) => setDisplayCcy(e.target.value)} title={t("displayCurrency")} className="rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-sm">
+            <select value={displayCcy} onChange={(e) => setDisplayCcy(e.target.value)} title={t("displayCurrency")} className="max-w-full rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-sm min-w-0">
               {usedCurrencies.map((c) => (<option key={c}>{c}</option>))}
             </select>
           )}
 
-          <select value={autoMs} onChange={(e) => setAutoMs(Number(e.target.value))} title={t("autoRefresh")} className="rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-sm">
+          <select value={autoMs} onChange={(e) => setAutoMs(Number(e.target.value))} title={t("autoRefresh")} className="max-w-full rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-sm min-w-0">
             {AUTO_OPTIONS.map((o) => (<option key={o.ms} value={o.ms}>{t("auto")}: {o.key === "off" ? t("off") : o.key}</option>))}
           </select>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 basis-full lg:basis-auto lg:ms-auto">
+        <div className="flex flex-wrap items-center gap-2 min-w-0 w-full lg:w-auto lg:ms-auto">
           <button onClick={() => refresh(true)} className="rounded-full border border-slate-200 bg-white px-4 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50">{t("refresh")}</button>
           <button onClick={() => setShowManager(true)} className="rounded-full border border-slate-200 bg-white px-4 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50">{t("manage")}</button>
           <button onClick={() => setShowForm((s) => !s)} className="rounded-full bg-violet-500 px-5 py-1.5 text-sm font-semibold text-white shadow-soft transition hover:bg-violet-600">{showForm ? t("close") : t("add")}</button>
@@ -337,7 +343,15 @@ export default function MyPortfolios() {
         />
       )}
 
-      {showForm && <TransactionForm portfolios={portfolios} onAdd={data.addTransaction} lang={lang} />}
+      {showForm && (
+        <TransactionForm
+          portfolios={portfolios}
+          onAdd={data.addTransaction}
+          onCreatePortfolio={data.addPortfolio}
+          onOpenManager={() => setShowManager(true)}
+          lang={lang}
+        />
+      )}
 
       {Object.keys(errors).filter((k) => k !== "_global").length > 0 && (
         <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-700">

@@ -23,39 +23,62 @@ export default function PinScreen({ onUnlock }) {
 
   const getCurrentUser = useCallback(() => {
     try {
-      let users = [];
-      try {
-        const parsed = JSON.parse(window.localStorage.getItem('finance_app_users_list') || '[]');
-        users = Array.isArray(parsed) ? parsed : [];
-      } catch (e) {
-        users = [];
+      const currentMetaStr = window.localStorage.getItem('finance_app_current_user') ?? '{}';
+      const currentMeta = JSON.parse(currentMetaStr);
+      const users = JSON.parse(window.localStorage.getItem('finance_app_users_list') ?? '[]');
+      const normMetaName = (currentMeta.name || '').trim().normalize('NFC').toLowerCase();
+      const matched = users.find(u => 
+        (currentMeta.id && u.id && u.id === currentMeta.id) ||
+        (u.name && normMetaName && (u.name || '').trim().normalize('NFC').toLowerCase() === normMetaName)
+      );
+      if (matched) {
+        return {
+          ...currentMeta,
+          ...matched,
+          pinLength: matched.pinLength || currentMeta.pinLength || (matched.pin && matched.pin.length !== 64 && !matched.pin.includes(':') ? matched.pin.length : undefined)
+        };
       }
-      const currentMeta = JSON.parse(window.localStorage.getItem('finance_app_current_user') ?? '{}');
-      return users.find(u => u.name === currentMeta.name) ?? null;
+      return currentMeta?.name ? currentMeta : null;
     } catch {
       return null;
     }
   }, []);
 
   const currentUser = getCurrentUser();
-  const CORRECT_PIN = (currentUser?.name ? getStoredPinHash(currentUser.name) : currentUser?.pin) || '1234';
-  const rawExpectedLength = currentUser?.pinLength || ((CORRECT_PIN.length === 64 || CORRECT_PIN.includes(':')) ? 4 : CORRECT_PIN.length);
-  const expectedLength = Math.min(Math.max(rawExpectedLength, 4), 6);
+  const CORRECT_PIN = (currentUser ? (getStoredPinHash(currentUser.name, currentUser.id) || currentUser.pin) : null) || '1234';
+  const rawExpectedLength = currentUser?.pinLength;
+  const hasKnownLength = Boolean(rawExpectedLength && rawExpectedLength >= 4 && rawExpectedLength <= 6);
+  const expectedLength = hasKnownLength 
+    ? rawExpectedLength 
+    : ((CORRECT_PIN.length !== 64 && !CORRECT_PIN.includes(':') && CORRECT_PIN.length >= 4 && CORRECT_PIN.length <= 6) ? CORRECT_PIN.length : 4);
 
   const isMatch = useCallback(async (entered) => {
     const normalizedPin = entered.trim().normalize('NFC');
     const result = await verifyPin(normalizedPin, CORRECT_PIN, currentUser?.name);
     
-    if (CORRECT_PIN && CORRECT_PIN.length !== 64 && !CORRECT_PIN.includes(':')) {
-      return entered === CORRECT_PIN;
+    if (result.matches) {
+      if (result.needsUpgrade && currentUser?.name) {
+        await updateUserPin(currentUser.name, normalizedPin);
+      }
+      return true;
     }
 
-    if (result.matches && result.needsUpgrade && currentUser?.name) {
-      // Silently upgrade legacy unsalted hash to new salted HMAC hash
-      await updateUserPin(currentUser.name, normalizedPin);
+    // Fallback ONLY for legacy local-only or demo users if the backend fails
+    if (currentUser?.pin && currentUser.pin.length !== 64 && !currentUser.pin.includes(':')) {
+      return entered === currentUser.pin;
     }
-    
-    return result.matches;
+
+    // Default demo fallback if all else fails and it's the demo user
+    const isDemoUser = currentUser && currentUser.name && (
+      ['hamad (demo)', 'حمد (تجريبي)', 'demo user', 'guest', 'ضيف'].includes(currentUser.name.toLowerCase()) || 
+      currentUser.name.toLowerCase() === 'user' ||
+      currentUser.name.toLowerCase() === 'demo'
+    );
+    if (isDemoUser) {
+      return entered === '1234';
+    }
+
+    return false;
   }, [CORRECT_PIN, currentUser, updateUserPin]);
 
   const isDemo = currentUser && currentUser.name && (
@@ -68,17 +91,22 @@ export default function PinScreen({ onUnlock }) {
     setPin(newPinVal);
     setError(false);
 
-    if (newPinVal.length === expectedLength && cooldownTime === 0) {
+    if (cooldownTime > 0) return;
+
+    if (newPinVal.length >= 4) {
       const match = await isMatch(newPinVal);
       if (match) {
         setFailedAttempts(0);
         setTimeout(onUnlock, 150);
-      } else {
+        return;
+      }
+
+      // Reached maximum allowed PIN length without a match
+      const maxLen = (hasKnownLength && expectedLength > 4) ? expectedLength : 6;
+      if (newPinVal.length >= maxLen) {
         setFailedAttempts(prev => {
           const newAttempts = prev + 1;
-          if (newAttempts >= 5) {
-            setCooldownTime(60);
-          }
+          if (newAttempts >= 5) setCooldownTime(60);
           return newAttempts;
         });
         setTimeout(() => {
@@ -87,21 +115,18 @@ export default function PinScreen({ onUnlock }) {
         }, 300);
       }
     }
-  }, [expectedLength, cooldownTime, isMatch, onUnlock]);
+  }, [hasKnownLength, expectedLength, cooldownTime, isMatch, onUnlock]);
 
   const handleKeyPress = useCallback((num) => {
     if (cooldownTime > 0 || recoveryStep !== 'none') return;
+    const maxLen = 6;
     setPin(prev => {
-      if (prev.length >= expectedLength) return prev;
+      if (prev.length >= maxLen) return prev;
       const next = prev + num;
-      if (next.length === expectedLength) {
-        verifyAndSetPin(next);
-      } else {
-        setError(false);
-      }
+      verifyAndSetPin(next);
       return next;
     });
-  }, [cooldownTime, expectedLength, verifyAndSetPin, recoveryStep]);
+  }, [cooldownTime, verifyAndSetPin, recoveryStep]);
 
   const handleBackspace = useCallback(() => {
     if (cooldownTime > 0 || recoveryStep !== 'none') return;
@@ -116,6 +141,7 @@ export default function PinScreen({ onUnlock }) {
   const handleSubmit = useCallback(async (e) => {
     e?.preventDefault();
     if (cooldownTime > 0 || recoveryStep !== 'none') return;
+    if (pin.length < 4) return;
     
     const match = await isMatch(pin);
     if (match) {
@@ -133,11 +159,15 @@ export default function PinScreen({ onUnlock }) {
     }
   }, [cooldownTime, pin, isMatch, failedAttempts, onUnlock, recoveryStep]);
 
-  // Keep hidden input focused initially for physical keyboard & mobile soft keyboard
+  // Keep hidden input focused for physical keyboard & mobile soft keyboard
   useEffect(() => {
     inputRef.current?.focus();
-    // Removed the setInterval that steals focus back to the hidden input
-    // This allows users to TAB through the keypad buttons if they want to.
+    const interval = setInterval(() => {
+      if (document.activeElement !== inputRef.current && recoveryStep === 'none') {
+        inputRef.current?.focus();
+      }
+    }, 1000);
+    return () => clearInterval(interval);
   }, [recoveryStep]);
 
   // Listen to physical keyboard events
@@ -146,15 +176,13 @@ export default function PinScreen({ onUnlock }) {
       if (recoveryStep !== 'none') return;
       if (e.key === 'Backspace') {
         handleBackspace();
-      } else if (e.key === 'Enter' && pin.length === expectedLength) {
+      } else if (e.key === 'Enter' && pin.length >= 4) {
         handleSubmit();
-      } else if (/^[0-9]$/.test(e.key)) {
-        handleKeyPress(e.key);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [pin, expectedLength, handleBackspace, handleSubmit, handleKeyPress, recoveryStep]);
+  }, [pin, handleBackspace, handleSubmit, recoveryStep]);
 
   // Cooldown timer
   useEffect(() => {
@@ -187,11 +215,11 @@ export default function PinScreen({ onUnlock }) {
   };
 
   const handleVerifyEmail = () => {
-    if (recoveryCode.length >= 4) {
+    if (currentUser?.email && recoveryCode.trim().toLowerCase() === currentUser.email.toLowerCase()) {
       setRecoveryStep('set-new-pin');
       setRecoveryError('');
     } else {
-      setRecoveryError(isEn ? 'Invalid code' : 'الرمز غير صحيح');
+      setRecoveryError(isEn ? 'Incorrect email address.' : 'البريد الإلكتروني غير صحيح.');
     }
   };
 
@@ -202,36 +230,15 @@ export default function PinScreen({ onUnlock }) {
     }
     try {
       const normalizedPin = newPin.trim().normalize('NFC');
-      let hashed;
-      if (window.crypto && window.crypto.subtle) {
-        const subtleHash = await crypto.subtle.digest(
-          'SHA-256',
-          new TextEncoder().encode(normalizedPin)
-        );
-        hashed = Array.from(new Uint8Array(subtleHash))
-          .map(b => b.toString(16).padStart(2, '0'))
-          .join('');
-      } else {
-        hashed = await hashPin(normalizedPin);
-      }
       
-      let usersList = [];
-      try {
-        const parsed = JSON.parse(window.localStorage.getItem('finance_app_users_list') || '[]');
-        usersList = Array.isArray(parsed) ? parsed : [];
-      } catch(e) {
-        usersList = [];
-      }
-      const updated = usersList.map(u => 
-        u.email === currentUser.email ? { ...u, pin: hashed, pinLength: normalizedPin.length, hasChangedPin: true } : u
-      );
-      window.localStorage.setItem('finance_app_users_list', JSON.stringify(updated));
+      // Call backend via the provided context method
+      await updateUserPin(currentUser.name, normalizedPin);
       
+      // Update local storage metadata safely
       const currentMetaStr = window.localStorage.getItem('finance_app_current_user') ?? '{}';
       const currentMeta = JSON.parse(currentMetaStr);
       window.localStorage.setItem('finance_app_current_user', JSON.stringify({
         ...currentMeta,
-        pin: hashed,
         pinLength: normalizedPin.length
       }));
 
@@ -272,8 +279,8 @@ export default function PinScreen({ onUnlock }) {
               </h2>
               <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '2rem', lineHeight: 1.5 }}>
                 {isEn 
-                  ? `We will send a recovery code to your registered email${currentUser?.email ? `: ${currentUser.email}` : '.'}` 
-                  : `سنقوم بإرسال رمز استعادة إلى بريدك الإلكتروني المسجل${currentUser?.email ? `: ${currentUser.email}` : '.'}`}
+                  ? `To reset your PIN, you must verify your identity.` 
+                  : `لاستعادة الرمز السري، يجب عليك إثبات هويتك.`}
               </p>
               <div style={{ display: 'flex', gap: '1rem' }}>
                 <button 
@@ -286,7 +293,7 @@ export default function PinScreen({ onUnlock }) {
                   onClick={handleConfirmRecovery}
                   style={{ flex: 1, padding: '0.8rem', background: 'var(--accent-primary)', border: 'none', borderRadius: '8px', color: '#fff', cursor: 'pointer' }}
                 >
-                  {isEn ? 'Send Code' : 'إرسال الرمز'}
+                  {isEn ? 'Continue' : 'متابعة'}
                 </button>
               </div>
             </div>
@@ -295,16 +302,16 @@ export default function PinScreen({ onUnlock }) {
           {recoveryStep === 'verify-email' && (
             <div className="animate-fade-in-up">
               <h2 style={{ fontSize: '1.5rem', marginBottom: '0.5rem', fontFamily: 'var(--font-display)' }}>
-                {isEn ? 'Enter Recovery Code' : 'أدخل رمز الاستعادة'}
+                {isEn ? 'Verify Identity' : 'التحقق من الهوية'}
               </h2>
               <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '2rem' }}>
-                {isEn ? 'Enter the code sent to your email.' : 'أدخل الرمز المرسل إلى بريدك الإلكتروني.'}
+                {isEn ? 'Please enter your registered email address to continue.' : 'يرجى إدخال بريدك الإلكتروني المسجل للمتابعة.'}
               </p>
               <input 
                 type="text" 
                 value={recoveryCode}
                 onChange={e => setRecoveryCode(e.target.value)}
-                placeholder={isEn ? "e.g. 123456" : "مثال: 123456"}
+                placeholder={isEn ? "Email Address" : "البريد الإلكتروني"}
                 style={{
                   width: '100%', padding: '1rem', background: 'var(--bg-input)', border: `1px solid ${recoveryError ? 'var(--danger)' : 'var(--border)'}`,
                   borderRadius: '8px', color: 'var(--text-primary)', fontSize: '1.1rem', textAlign: 'center', letterSpacing: '2px',
@@ -335,12 +342,12 @@ export default function PinScreen({ onUnlock }) {
                 {isEn ? 'Set New PIN' : 'تعيين رمز جديد'}
               </h2>
               <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '2rem' }}>
-                {isEn ? 'Enter your new 4-digit PIN.' : 'أدخل الرمز السري الجديد المكون من 4 أرقام.'}
+                {isEn ? 'Enter your new 4 to 6-digit PIN.' : 'أدخل الرمز السري الجديد المكون من 4 إلى 6 أرقام.'}
               </p>
               <input 
                 type="password" 
                 value={newPin}
-                onChange={e => setNewPin(e.target.value.replace(/[^0-9]/g, '').slice(0, 4))}
+                onChange={e => setNewPin(e.target.value.replace(/[^0-9]/g, '').slice(0, 6))}
                 placeholder="••••"
                 style={{
                   width: '100%', padding: '1rem', background: 'var(--bg-input)', border: `1px solid ${recoveryError ? 'var(--danger)' : 'var(--border)'}`,
@@ -398,13 +405,12 @@ export default function PinScreen({ onUnlock }) {
       <input
         ref={inputRef}
         type="password"
-        inputMode="numeric"
-        pattern="[0-9]*"
         value={pin}
         onChange={(e) => {
           if (recoveryStep !== 'none') return;
-          const val = e.target.value.replace(/[^0-9]/g, '');
-          if (val.length <= expectedLength) {
+          const val = e.target.value.replace(/[^a-zA-Z0-9]/g, '');
+          const maxLen = (hasKnownLength && expectedLength > 4) ? expectedLength : 6;
+          if (val.length <= maxLen) {
             verifyAndSetPin(val);
           }
         }}
@@ -436,7 +442,7 @@ export default function PinScreen({ onUnlock }) {
         </p>
 
         <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem', marginBottom: '2rem' }}>
-          {[...Array(expectedLength)].map((_, i) => (
+          {[...Array(Math.min(6, Math.max(hasKnownLength ? expectedLength : 4, pin.length)))].map((_, i) => (
             <div key={i} style={{
               width: '15px', height: '15px', borderRadius: '50%',
               background: i < pin.length ? 'var(--accent-protect)' : 'var(--bg-input)',

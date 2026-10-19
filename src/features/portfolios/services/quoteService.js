@@ -42,13 +42,17 @@ async function fetchChunk(part, signal) {
       const processedQuotes = {};
       const processedErrors = {};
       
-      if (jsonResult && jsonResult.quotes) {
-        jsonResult.quotes.forEach(q => {
-          if (q.symbol) {
-            if (q.price !== null || q.synthetic) processedQuotes[q.symbol] = q;
-            else processedErrors[q.symbol] = q.error || 'no_price';
-          }
-        });
+      const quotesArray = jsonResult?.quotes || jsonResult?.quoteResponse?.result || [];
+      
+      quotesArray.forEach(q => {
+        if (q.symbol) {
+          if (q.price !== null || q.synthetic) processedQuotes[q.symbol] = q;
+          else processedErrors[q.symbol] = q.error || 'no_price';
+        }
+      });
+
+      if (jsonResult?.errors) {
+        Object.assign(processedErrors, jsonResult.errors);
       }
       
       return { quotes: processedQuotes, errors: processedErrors };

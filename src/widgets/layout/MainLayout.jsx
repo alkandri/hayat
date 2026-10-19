@@ -98,8 +98,9 @@ export default function MainLayout({ navMode, userName, children }) {
   const isEn = lang === 'en';
   const router = useRouter();
   const navigate = useCallback((path) => router.push(path), [router]);
-  const pathname = usePathname();
+  const pathname = useCurrentRoute() || '';
   const location = { pathname };
+  const isAdvancedValuation = pathname.includes('/valuation') || pathname.includes('/advanced-valuation') || pathname.includes('/stock-valuation');
   const isStaff = currentUser && ['superadmin', 'admin', 'employee'].includes(currentUser.role);
 
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => {
@@ -352,8 +353,8 @@ export default function MainLayout({ navMode, userName, children }) {
     { id: 14, path: '/annual-tracker', title: t('exTitles.e14'), component: <AnnualTracker /> },
     { id: 15, path: '/bank-comparison', title: t('exTitles.e15'), component: <BankComparison /> },
     { id: 16, path: '/protection-audit', title: t('exTitles.e16'), component: <ProtectionAudit /> },
-    { id: 18, path: '/portfolio-journal', title: t('exTitles.e18'), component: null },
-    { id: 19, path: '/stock-valuations', title: t('exTitles.e19'), component: null },
+    { id: 18, path: '/portfolio-journal', title: t('exTitles.e18'), component: <PortfolioJournal /> },
+    { id: 19, path: '/stock-valuations', title: t('exTitles.e19'), component: <StockValuations /> },
     { id: 20, path: '/bonds-discovery', title: t('exTitles.e20'), component: <BondsDiscovery /> },
     { id: 21, path: '/commodities', title: t('exTitles.e21'), component: <CommoditiesDiscovery /> },
     { id: 23, path: '/reits-discovery', title: t('exTitles.e23'), component: <ReitsDiscovery /> },
@@ -532,7 +533,7 @@ export default function MainLayout({ navMode, userName, children }) {
     const isFloating = navStyle === 'floating' && !isStaff;
     
     return (
-      <div className={`app-shell ${isFloating ? 'floating' : ''}`} style={{ height: '100vh', position: 'relative' }}>
+      <div className={`app-shell ${isFloating ? 'floating' : ''}`} style={{ height: '100vh', position: 'relative', overflowX: 'hidden', maxWidth: '100%' }}>
         {!isFloating && (
           <aside className="glass-panel desktop-sidebar sidebar" style={{
             width: isSidebarCollapsed ? '70px' : '280px',
@@ -544,11 +545,11 @@ export default function MainLayout({ navMode, userName, children }) {
           <div style={{ display: 'flex', justifyContent: isSidebarCollapsed ? 'center' : 'space-between', alignItems: 'center', marginBottom: '1.5rem', flexShrink: 0 }}>
             {!isSidebarCollapsed && <h3 style={{ margin: 0, color: 'var(--accent-gold)', textAlign: isEn ? 'left' : 'right', fontSize: '1.15rem' }}>{t('sidebarTitle')}</h3>}
             <button
+              className="mobile-menu-btn no-print btn btn-secondary"
+              aria-label={isSidebarCollapsed ? (isEn ? "Open sidebar menu" : "فتح قائمة التنقل") : (isEn ? "Close sidebar menu" : "إغلاق قائمة التنقل")}
+              title={isSidebarCollapsed ? (isEn ? "Open menu" : "فتح القائمة") : (isEn ? "Close menu" : "إغلاق القائمة")}
               onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
-              className="btn btn-secondary"
-              style={{ padding: '0.4rem', border: 'none', background: 'transparent', color: 'var(--text-secondary)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-              title={isSidebarCollapsed ? (isEn ? "Expand" : "توسيع") : (isEn ? "Collapse" : "طي")}
-              aria-label={isSidebarCollapsed ? (isEn ? "Expand sidebar" : "توسيع القائمة") : (isEn ? "Collapse sidebar" : "طي القائمة")}
+              style={{ padding: '0.5rem', border: 'none', background: 'transparent', color: 'var(--text-secondary)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', minWidth: '44px', minHeight: '44px' }}
             >
               <Menu size={20} />
             </button>
@@ -591,7 +592,7 @@ export default function MainLayout({ navMode, userName, children }) {
                 )}
 
                 {renderSectionHeader('make', <><LineChart size={16} /> {isEn ? 'Make Money' : 'تنمية الأموال'}</>, 'var(--accent-make)', '/portfolio-journal')}
-                {(!collapsedSections.make || isSidebarCollapsed) && exercises.filter(ex => [1, 20, 21, 23, 24, 26].includes(ex.id)).map(ex =>
+                {(!collapsedSections.make || isSidebarCollapsed) && exercises.filter(ex => [1, 18, 19, 20, 21, 23, 24, 26].includes(ex.id)).map(ex =>
                   <div key={ex.id}>{renderSidebarLink(ex.path, ex.title, getIconForId(ex.id), 'var(--accent-make)', 'rgba(246, 173, 85, 0.1)', true, ex.id === 26)}</div>
                 )}
 
@@ -635,7 +636,7 @@ export default function MainLayout({ navMode, userName, children }) {
                   if (mainRef.current) mainRef.current.scrollTop = 0;
                 }} 
                 className="btn btn-secondary" 
-                style={{ padding: '0.5rem', borderRadius: '50%', width: '44px', height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer' }} 
+                style={{ padding: '0.5rem', borderRadius: '50%', minWidth: '44px', minHeight: '44px', width: '44px', height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer', flexShrink: 0 }} 
                 title={isEn ? "Privacy Mode" : "وضع الخصوصية"}
                 aria-label={isEn ? "Toggle Privacy Mode" : "تبديل وضع الخصوصية"}
               >
@@ -648,13 +649,13 @@ export default function MainLayout({ navMode, userName, children }) {
                   if (mainRef.current) mainRef.current.scrollTop = 0;
                 }} 
                 className="btn btn-secondary" 
-                style={{ padding: '0.5rem', borderRadius: '50%', width: '44px', height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer' }} 
+                style={{ padding: '0.5rem', borderRadius: '50%', minWidth: '44px', minHeight: '44px', width: '44px', height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer', flexShrink: 0 }} 
                 title={isEn ? "Settings" : "الإعدادات"}
                 aria-label={isEn ? "Settings" : "الإعدادات"}
               >
                <div style={{ pointerEvents: 'none', display: 'flex' }}><Settings size={18} /></div>
              </button>
-             {!hideTools && (
+             {!hideTools && !isAdvancedValuation && (
                <button 
                   onClick={() => {
                     toggleTheme();
@@ -662,7 +663,7 @@ export default function MainLayout({ navMode, userName, children }) {
                     if (mainRef.current) mainRef.current.scrollTop = 0;
                   }} 
                   className="btn btn-secondary" 
-                  style={{ padding: '0.5rem', borderRadius: '50%', width: '44px', height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer' }} 
+                  style={{ padding: '0.5rem', borderRadius: '50%', minWidth: '44px', minHeight: '44px', width: '44px', height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer', flexShrink: 0 }} 
                   title={isEn ? "Toggle Theme" : "تبديل المظهر"}
                   aria-label={isEn ? "Toggle Theme" : "تبديل المظهر"}
                 >
@@ -684,8 +685,10 @@ export default function MainLayout({ navMode, userName, children }) {
                style={{ 
                  padding: '0.5rem', 
                  borderRadius: '50%', 
-                 width: '40px', 
-                 height: '40px', 
+                 minWidth: '44px',
+                 minHeight: '44px',
+                 width: '44px', 
+                 height: '44px', 
                  display: 'flex', 
                  alignItems: 'center', 
                  justifyContent: 'center', 
@@ -709,7 +712,7 @@ export default function MainLayout({ navMode, userName, children }) {
         </aside>
         )}
 
-        <main ref={mainRef} className="glass-panel custom-scroll main-content" style={{ flex: 1, minWidth: 0, padding: '2rem', paddingBottom: '6rem', overflowY: 'auto' }}>
+        <main ref={mainRef} className="glass-panel custom-scroll main-content" style={{ flex: 1, minWidth: 0, padding: '2rem', paddingBottom: '6rem', overflowY: 'auto', overflowX: 'hidden' }}>
           <PageTransitionWrapper>
             <Suspense fallback={
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '300px', color: 'var(--text-primary)' }}>

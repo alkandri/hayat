@@ -6,6 +6,14 @@ import { useFinanceData } from '@/shared/lib/context/FinanceContext';
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
 import { FlaskConical, Settings, TrendingUp, AlertTriangle, CheckCircle, ArrowLeft, ArrowRight, Home, Briefcase, Zap, LineChart, BookOpen, Lightbulb, Info } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceLine, CartesianGrid } from 'recharts';
+import { TaxImpactCalculator } from '@/features/calculators/TaxImpactCalculator';
+import { formatCurrency } from '@/shared/lib/utils/financeMath';
+import { 
+  calcPurchaseScenario, 
+  calcIncomeScenario, 
+  calcShockScenario, 
+  resolveBaselineFinances 
+} from './whatIfCalculators';
 
 export default function WhatIfSimulator() {
   const router = useRouter();
@@ -16,7 +24,7 @@ export default function WhatIfSimulator() {
   const currency = financialData?.settings?.currencySymbol || '';
   
   // Formatters
-  const fmtC = (val) => new Intl.NumberFormat('en-US', { numberingSystem: 'latn', style: 'currency', currency: 'KWD', maximumFractionDigits: 0 }).format(val).replace('KWD', currency);
+  const fmtC = (val) => formatCurrency(val, currency);
 
   // Scenario Types
   const [scenario, setScenario] = useState('purchase'); // purchase, income, shock
@@ -33,123 +41,78 @@ export default function WhatIfSimulator() {
 
   // Shock State
   const [shockMonths, setShockMonths] = useState(6);
+  const [customShockIncome, setCustomShockIncome] = useState(null);
+  const [customShockExpenses, setCustomShockExpenses] = useState(null);
+  const [customEmergencyFund, setCustomEmergencyFund] = useState(null);
 
-  // Baseline Math
-  const ex3 = financialData?.exercise3 || {};
-  let mIncomeOrig = Number(ex3.totalIncome) || 
-    Object.values(financialData?.incomeStatement?.income || {}).reduce((a, b) => a + (Number(b) || 0), 0) ||
-    (financialData?.exercise2?.incomeSources || []).reduce((a, b) => a + (Number(b.amount) || 0), 0);
-    
-  const mExpensesOrig = Number(ex3.totalExpenses) || 
-    Object.values(financialData?.incomeStatement?.expenses || {}).reduce((a, b) => a + (Number(b) || 0), 0) ||
-    Number(financialData?.settings?.monthlyExpenses) || 0;
-  
-  // UX Fix for C-6: If the user hasn't entered any income but has expenses, assume they break even.
-  // Otherwise, an Economic Shock mathematically evaluates to 0 impact (losing 0 income = 0 difference).
-  if (mIncomeOrig === 0 && mExpensesOrig > 0) {
-    mIncomeOrig = mExpensesOrig;
-  }
-  
-  const mSavingsOrig = mIncomeOrig - mExpensesOrig;
+  // Baseline finances resolution
+  const finances = useMemo(() => resolveBaselineFinances(financialData), [financialData]);
+  const { mIncomeOrig, mExpensesOrig, mSavingsOrig, startNw, cashAssets, hasProfileData, defaultIncome, defaultExpenses, defaultCash } = finances;
 
-  const assets = financialData?.balanceSheet?.assets || {};
-  const liab = financialData?.balanceSheet?.liabilities || {};
-  const startAssets = Object.values(assets).reduce((a, b) => a + (Number(b)||0), 0);
-  const startLiab = Object.values(liab).reduce((a, b) => a + (Number(b)||0), 0);
-  const startNw = startAssets - startLiab;
+  const shockIncome = customShockIncome !== null ? customShockIncome : defaultIncome;
+  const shockExpenses = customShockExpenses !== null ? customShockExpenses : defaultExpenses;
+  const shockEmergencyFund = customEmergencyFund !== null ? customEmergencyFund : defaultCash;
 
-  const cashAssets = (Number(assets['cash']) || 0) + (Number(assets['checking']) || 0) + (Number(assets['savings']) || 0);
-
-  // Math & Projections
-  const chartPoints = 120; // 10 years * 12 months
-  const chartData = useMemo(() => {
-    const data = [];
-    
-    // Purchase Math
-    const financed = Math.max(0, cost - down);
-    const monthlyRate = rate / 100 / 12;
-    const numPayments = years * 12;
-    const monthlyPayment = rate === 0 
-      ? (numPayments > 0 ? financed / numPayments : 0)
-      : (numPayments > 0 ? (financed * monthlyRate) / (1 - Math.pow(1 + monthlyRate, -numPayments)) : 0);
-    const immediateDepreciation = cost * 0.10;
-
-    let nwBase = startNw;
-    let nwSim = startNw;
-    
-    // For Purchase
+  // Math & Projections via pure calculation engine
+  const scenarioResult = useMemo(() => {
     if (scenario === 'purchase') {
-      nwSim -= immediateDepreciation;
+      return calcPurchaseScenario({
+        cost,
+        down,
+        rate,
+        years,
+        baselineSavings: mSavingsOrig,
+        startNw,
+        chartPoints: 120
+      });
     }
-    
-    // For Shock
-    let simCash = cashAssets;
+    if (scenario === 'income') {
+      return calcIncomeScenario({
+        incomeBoost,
+        investRatio,
+        annualReturn: 0.07,
+        baselineSavings: mSavingsOrig,
+        startNw,
+        chartPoints: 120
+      });
+    }
+    if (scenario === 'shock') {
+      return calcShockScenario({
+        shockMonths,
+        shockIncome,
+        shockExpenses,
+        emergencyFund: shockEmergencyFund,
+        startNw,
+        chartPoints: 120
+      });
+    }
+    return { data: [], baselineNW: 0, simulatedNW: 0, nwImpact: 0, nwImpactPercent: 0 };
+  }, [
+    scenario,
+    cost,
+    down,
+    rate,
+    years,
+    incomeBoost,
+    investRatio,
+    shockMonths,
+    shockIncome,
+    shockExpenses,
+    shockEmergencyFund,
+    mSavingsOrig,
+    startNw
+  ]);
 
-    let assetValue = cost - immediateDepreciation;
-    let currentDebt = financed;
-    let investedBalance = 0;
+  const chartData = scenarioResult.data;
+  const monthlyPayment = scenarioResult.monthlyPayment || 0;
+  const newSavings = scenario === 'purchase'
+    ? mSavingsOrig - monthlyPayment
+    : (scenario === 'income' ? mSavingsOrig + incomeBoost : -shockExpenses);
 
-    for (let m = 1; m <= chartPoints; m++) {
-       // Baseline always grows by original savings
-       nwBase += mSavingsOrig;
-       
-       let monthSavingsSim = mSavingsOrig;
-
-       if (scenario === 'purchase') {
-         const currentMonthlyPayment = m <= numPayments ? monthlyPayment : 0;
-         monthSavingsSim = mSavingsOrig - currentMonthlyPayment;
-         const intPaid = m <= numPayments ? currentDebt * monthlyRate : 0;
-         if (m <= numPayments) {
-            currentDebt -= (currentMonthlyPayment - intPaid);
-         }
-         const depAmount = assetValue * 0.005;
-         assetValue -= depAmount;
-         nwSim = nwSim + monthSavingsSim + (m <= numPayments ? (currentMonthlyPayment - intPaid) : 0) - depAmount;
-       } 
-       else if (scenario === 'income') {
-         const invested = incomeBoost * (investRatio / 100);
-         monthSavingsSim = mSavingsOrig + incomeBoost;
-         
-         // Update invested balance with this month's contribution
-         investedBalance += invested;
-         // Calculate and add this month's interest
-         const interestThisMonth = investedBalance * (0.07 / 12);
-         investedBalance += interestThisMonth;
-         
-         // Add base savings + boost + investment returns
-         nwSim += monthSavingsSim + interestThisMonth;
-       }
-       else if (scenario === 'shock') {
-         // Income is 0 for shockMonths, but expenses continue.
-         if (m <= shockMonths) {
-            monthSavingsSim = -mExpensesOrig; // Negative cash flow
-         } else {
-            monthSavingsSim = mSavingsOrig; // Back to normal
-         }
-         simCash += monthSavingsSim;
-         nwSim += monthSavingsSim;
-       }
-
-       data.push({
-         month: m,
-         year: Math.floor(m / 12),
-         baseline: Math.round(nwBase),
-         simulated: Math.round(nwSim),
-         simCash: Math.round(simCash)
-       });
-     }
-     return data;
-  }, [scenario, cost, down, rate, years, incomeBoost, investRatio, shockMonths, mSavingsOrig, startNw, mExpensesOrig, cashAssets]);
-
-  // Derived Results for UI
-  const monthlyPayment = scenario === 'purchase' ? (rate === 0 ? (cost - down)/(years*12 || 1) : ((cost - down) * (rate/100/12)) / (1 - Math.pow(1 + rate/100/12, -(years*12)))) : 0;
-  const newSavings = scenario === 'purchase' ? mSavingsOrig - monthlyPayment : (scenario === 'income' ? mSavingsOrig + incomeBoost : mSavingsOrig);
-  
-  const lastPoint = chartData[chartData.length - 1] || { baseline: 0, simulated: 0 };
-  const baselineNW = lastPoint.baseline;
-  const simulatedNW = lastPoint.simulated;
-  const nwImpact = simulatedNW - baselineNW;
-  const nwImpactPercent = baselineNW !== 0 ? (nwImpact / Math.abs(baselineNW)) * 100 : 0;
+  const baselineNW = scenarioResult.baselineNW;
+  const simulatedNW = scenarioResult.simulatedNW;
+  const nwImpact = scenarioResult.nwImpact;
+  const nwImpactPercent = scenarioResult.nwImpactPercent;
 
   const netImpactColor = nwImpact > 0 ? 'var(--save)' : nwImpact < 0 ? 'var(--danger)' : 'var(--text-muted)';
   const netImpactBg = nwImpact > 0 ? 'rgba(16, 185, 129, 0.05)' : nwImpact < 0 ? 'rgba(239, 68, 68, 0.05)' : 'rgba(255, 255, 255, 0.02)';
@@ -186,13 +149,13 @@ export default function WhatIfSimulator() {
         ? 'Economic shocks test your financial resilience and liquidity. Having cash reserves prevents you from being forced to sell investments at a loss or taking on high-interest debt when income halts, preserving your long-term net worth.'
         : 'الأزمات الاقتصادية تختبر مرونتك المالية وسيولتك. وجود احتياطي نقدي يمنعك من الاضطرار لبيع استثماراتك بخسارة أو تحمل ديون مرتفعة التكلفة عند انقطاع الدخل، مما يحمي ثروتك على المدى الطويل.',
       tipTitle: isEn ? 'Actionable Advice' : 'نصيحة عملية',
-      tipDesc: (chartData.findIndex(d => d.simCash < 0) !== -1 && chartData.findIndex(d => d.simCash < 0) < shockMonths)
+      tipDesc: scenarioResult.isDepletedDuringShock
         ? (isEn
-            ? 'This simulation shows a critical liquidity gap. Tip: You need to build a larger cash reserve (ideally 3-6 months of expenses) and outline a plan to cut non-essential expenses immediately during an emergency.'
-            : 'توضح هذه المحاكاة فجوة سيولة حرجة. نصيحة: أنت بحاجة لبناء احتياطي نقدي أكبر (يفضل مصروفات 3-6 أشهر) ووضع خطة فورية لخفض المصاريف غير الضرورية عند الأزمات.')
+            ? `This simulation reveals a critical liquidity gap at month ${scenarioResult.depletedMonth}. Tip: Build an emergency buffer of at least ${fmtC(shockExpenses * shockMonths)} (${shockMonths} months of living costs) to survive without debt.`
+            : `توضح هذه المحاكاة فجوة سيولة حرجة في الشهر الـ ${scenarioResult.depletedMonth}. نصيحة: ابنِ احتياطياً نقدياً لا يقل عن ${fmtC(shockExpenses * shockMonths)} (${shockMonths} أشهر من المصروفات) لتجاوز الأزمة دون ديون.`)
         : (isEn
-            ? 'Great job! Your current emergency reserve is robust. Tip: Keep maintaining this buffer, but periodically review it as your monthly living expenses grow to ensure you remain fully covered.'
-            : 'عمل رائع! احتياطي الطوارئ الحالي لديك قوي. نصيحة: استمر في الحفاظ عليه، وقم بمراجعته بشكل دوري مع نمو مصروفاتك الشهرية لضمان التغطية الكاملة.')
+            ? `Great job! Your cash reserve (${fmtC(shockEmergencyFund)}) fully absorbs this ${shockMonths}-month shock. Tip: Re-accumulate your emergency fund after income resumes.`
+            : `عمل رائع! احتياطيك النقدي (${fmtC(shockEmergencyFund)}) يمتص هذه الأزمة (${shockMonths} أشهر) بالكامل. نصيحة: أعد ملء صندوق الطوارئ فور انتظام الراتب.`)
     }
   }[scenario];
   
@@ -201,18 +164,29 @@ export default function WhatIfSimulator() {
     if (newSavings < 0) {
       aiConclusion = { type: 'danger', icon: <AlertTriangle size={24} />, title: isEn ? 'Danger: Negative Cash Flow' : 'خطر: عجز نقدي', desc: isEn ? `This purchase exceeds your ability to pay. You will lose ${fmtC(Math.abs(newSavings))} monthly.` : `هذا الشراء يفوق قدرتك. سيتسبب بعجز شهري قيمته ${fmtC(Math.abs(newSavings))}.` };
     } else {
-      const diff10 = chartData[119].baseline - chartData[119].simulated;
-      aiConclusion = { type: 'warn', icon: <CheckCircle size={24} />, title: isEn ? 'Cash Flow is Safe' : 'السيولة آمنة', desc: isEn ? `You can afford this, but it will reduce your 10-year net worth by ${fmtC(diff10)}.` : `بإمكانك تحمل التكلفة، لكن صافي ثروتك بعد 10 سنوات سيقل بمقدار ${fmtC(diff10)}.` };
+      aiConclusion = { type: 'warn', icon: <CheckCircle size={24} />, title: isEn ? 'Cash Flow is Safe' : 'السيولة آمنة', desc: isEn ? `You can afford this, but it will reduce your 10-year net worth by ${fmtC(Math.abs(nwImpact))}.` : `بإمكانك تحمل التكلفة، لكن صافي ثروتك بعد 10 سنوات سيقل بمقدار ${fmtC(Math.abs(nwImpact))}.` };
     }
   } else if (scenario === 'income') {
-    const diff10 = chartData[119].simulated - chartData[119].baseline;
-    aiConclusion = { type: 'success', icon: <TrendingUp size={24} />, title: isEn ? 'Massive Growth Potential' : 'إمكانيات نمو هائلة', desc: isEn ? `This income boost increases your 10-year net worth by ${fmtC(diff10)}!` : `هذه الزيادة سترفع ثروتك بعد 10 سنوات بمقدار ${fmtC(diff10)}!` };
+    aiConclusion = { type: 'success', icon: <TrendingUp size={24} />, title: isEn ? 'Massive Growth Potential' : 'إمكانيات نمو هائلة', desc: isEn ? `This income boost increases your 10-year net worth by ${fmtC(Math.abs(nwImpact))}!` : `هذه الزيادة سترفع ثروتك بعد 10 سنوات بمقدار ${fmtC(Math.abs(nwImpact))}!` };
   } else if (scenario === 'shock') {
-    const depletedMonth = chartData.findIndex(d => d.simCash < 0);
-    if (depletedMonth !== -1 && depletedMonth < shockMonths) {
-      aiConclusion = { type: 'danger', icon: <AlertTriangle size={24} />, title: isEn ? 'Emergency Fund Insufficient' : 'صندوق الطوارئ غير كافٍ', desc: isEn ? `Your cash runs out in month ${depletedMonth}. You need to save more.` : `ستنفد سيولتك النقدية في الشهر الـ ${depletedMonth}. يجب أن تدخر أكثر للأزمات.` };
+    if (scenarioResult.isDepletedDuringShock) {
+      aiConclusion = { 
+        type: 'danger', 
+        icon: <AlertTriangle size={24} />, 
+        title: isEn ? 'Emergency Fund Insufficient' : 'صندوق الطوارئ غير كافٍ', 
+        desc: isEn 
+          ? `Your cash buffer is depleted by month ${scenarioResult.depletedMonth}. Total wealth impact over 10 years: -${fmtC(Math.abs(nwImpact))}.` 
+          : `ستنفد سيولتك الاحتياطية في الشهر الـ ${scenarioResult.depletedMonth}. إجمالي الأثر السلبي على ثروتك: -${fmtC(Math.abs(nwImpact))}.` 
+      };
     } else {
-      aiConclusion = { type: 'success', icon: <CheckCircle size={24} />, title: isEn ? 'Financially Resilient' : 'مرونة مالية ممتازة', desc: isEn ? `You survive the ${shockMonths}-month shock without running out of cash!` : `ستتجاوز الأزمة لـ ${shockMonths} أشهر دون أن تنفد سيولتك!` };
+      aiConclusion = { 
+        type: 'success', 
+        icon: <CheckCircle size={24} />, 
+        title: isEn ? 'Financially Resilient' : 'مرونة مالية ممتازة', 
+        desc: isEn 
+          ? `You survive the ${shockMonths}-month shock without running out of cash! Total 10-year wealth impact: -${fmtC(Math.abs(nwImpact))}.` 
+          : `ستتجاوز الأزمة لـ ${shockMonths} أشهر دون أن تنفد سيولتك! إجمالي انخفاض الثروة المتوقع: -${fmtC(Math.abs(nwImpact))}.` 
+      };
     }
   }
 
@@ -260,8 +234,16 @@ export default function WhatIfSimulator() {
          <button onClick={() => setScenario('shock')} className={`btn ${scenario === 'shock' ? 'btn-primary' : 'btn-secondary'}`} style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flex: 1, justifyContent: 'center' }}>
             <AlertTriangle size={18} /> {isEn ? 'Economic Shock' : 'صدمة اقتصادية'}
          </button>
+         <button onClick={() => setScenario('tax')} className={`btn ${scenario === 'tax' ? 'btn-primary' : 'btn-secondary'}`} style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flex: 1, justifyContent: 'center' }}>
+            <Zap size={18} /> {isEn ? 'Tax Drag' : 'أثر الضريبة'}
+         </button>
       </div>
 
+      {scenario === 'tax' ? (
+        <div className="glass-panel" style={{ padding: '2rem' }}>
+          <TaxImpactCalculator />
+        </div>
+      ) : (
       <div className="simulator-grid">
         
         {/* Controls */}
@@ -336,15 +318,145 @@ export default function WhatIfSimulator() {
 
              {scenario === 'shock' && (
                <>
+                 {/* Duration of Income Loss */}
                  <div>
                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
-                     <label style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{isEn ? 'Months without Income' : 'أشهر بدون دخل'}</label>
-                     <span style={{ fontWeight: 'bold', color: 'var(--danger)' }}>{shockMonths}</span>
+                     <label style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+                       {isEn ? 'Months without Income' : 'مدة انقطاع الدخل'}
+                     </label>
+                     <span style={{ fontWeight: 'bold', color: 'var(--danger)' }}>
+                       {shockMonths} {isEn ? (shockMonths === 1 ? 'Month' : 'Months') : (shockMonths === 1 ? 'شهر' : shockMonths === 2 ? 'شهران' : shockMonths <= 10 ? 'أشهر' : 'شهراً')}
+                     </span>
                    </div>
-                   <input type="range" min="1" max="24" step="1" value={shockMonths} onChange={e => setShockMonths(Number(e.target.value))} style={{ width: '100%', accentColor: 'var(--danger)' }} />
-                   <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.5rem' }}>
-                     {isEn ? 'Simulates job loss. Expenses continue while income is 0.' : 'يحاكي فقدان الوظيفة. المصروفات مستمرة بينما الدخل 0.'}
+                   <input
+                     type="range"
+                     min="1"
+                     max="24"
+                     step="1"
+                     value={shockMonths}
+                     onChange={e => setShockMonths(Number(e.target.value))}
+                     style={{ width: '100%', accentColor: 'var(--danger)' }}
+                   />
+                   <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.5rem', marginBottom: 0 }}>
+                     {isEn ? 'Simulates job loss or unpaid leave duration.' : 'يحاكي فترة التوقف عن العمل أو فقدان الوظيفة.'}
                    </p>
+                 </div>
+
+                 {/* Monthly Income Lost */}
+                 <div>
+                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
+                     <label style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+                       {isEn ? 'Monthly Income Lost' : 'الدخل الشهري المنقطع'}
+                     </label>
+                     <span style={{ fontWeight: 'bold', color: 'var(--accent-make)' }}>
+                       {fmtC(shockIncome)}
+                     </span>
+                   </div>
+                   <input
+                     type="range"
+                     min="200"
+                     max="10000"
+                     step="50"
+                     value={shockIncome}
+                     onChange={e => setCustomShockIncome(Number(e.target.value))}
+                     style={{ width: '100%', accentColor: 'var(--accent-make)' }}
+                   />
+                   <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.5rem', marginBottom: 0 }}>
+                     {isEn ? 'The regular monthly earnings halted during the shock.' : 'الراتب أو الدخل الشهري الذي يتوقف بالكامل خلال فترة الصدمة.'}
+                   </p>
+                 </div>
+
+                 {/* Continuing Living Expenses */}
+                 <div>
+                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
+                     <label style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+                       {isEn ? 'Continuing Monthly Expenses' : 'المصروفات الشهرية المستمرة'}
+                     </label>
+                     <span style={{ fontWeight: 'bold', color: 'var(--accent-protect)' }}>
+                       {fmtC(shockExpenses)}
+                     </span>
+                   </div>
+                   <input
+                     type="range"
+                     min="100"
+                     max="10000"
+                     step="50"
+                     value={shockExpenses}
+                     onChange={e => setCustomShockExpenses(Number(e.target.value))}
+                     style={{ width: '100%', accentColor: 'var(--accent-protect)' }}
+                   />
+                   <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.5rem', marginBottom: 0 }}>
+                     {isEn ? 'Living expenses and obligations that must continue to be paid.' : 'تكاليف المعيشة والالتزامات المستمرة التي يلزم دفعها شهرياً.'}
+                   </p>
+                 </div>
+
+                 {/* Emergency Cash Buffer */}
+                 <div>
+                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
+                     <label style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+                       {isEn ? 'Available Cash Buffer' : 'السيولة والاحتياطي المتاح'}
+                     </label>
+                     <span style={{ fontWeight: 'bold', color: 'var(--accent-dash)' }}>
+                       {fmtC(shockEmergencyFund)}
+                     </span>
+                   </div>
+                   <input
+                     type="range"
+                     min="0"
+                     max="50000"
+                     step="250"
+                     value={shockEmergencyFund}
+                     onChange={e => setCustomEmergencyFund(Number(e.target.value))}
+                     style={{ width: '100%', accentColor: 'var(--accent-dash)' }}
+                   />
+                   <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.5rem', marginBottom: 0 }}>
+                     {isEn ? 'Liquid savings available to absorb living costs.' : 'السيولة والمدخرات المتاحة لتغطية المصاريف وتجنب الديون.'}
+                   </p>
+                 </div>
+
+                 {/* Context info & reset button */}
+                 <div style={{
+                   display: 'flex',
+                   alignItems: 'center',
+                   justifyContent: 'space-between',
+                   padding: '0.65rem 0.75rem',
+                   background: 'rgba(255, 255, 255, 0.02)',
+                   borderRadius: '8px',
+                   border: '1px solid var(--border)',
+                   fontSize: '0.8rem',
+                   color: 'var(--text-muted)',
+                   gap: '0.5rem'
+                 }}>
+                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                     <Info size={14} style={{ flexShrink: 0 }} />
+                     <span>
+                       {hasProfileData 
+                         ? (isEn ? 'Pre-filled from your profile' : 'مستورد من ملفك المالي')
+                         : (isEn ? 'Benchmark defaults loaded' : 'تم تحميل المعايير القياسية')}
+                     </span>
+                   </div>
+                   {(customShockIncome !== null || customShockExpenses !== null || customEmergencyFund !== null) && (
+                     <button
+                       type="button"
+                       onClick={() => {
+                         setCustomShockIncome(null);
+                         setCustomShockExpenses(null);
+                         setCustomEmergencyFund(null);
+                       }}
+                       style={{
+                         background: 'none',
+                         border: 'none',
+                         color: 'var(--accent-dash)',
+                         cursor: 'pointer',
+                         fontSize: '0.75rem',
+                         fontWeight: 'bold',
+                         padding: '2px 6px',
+                         textDecoration: 'underline'
+                       }}
+                     >
+                       {isEn ? 'Reset' : 'إعادة ضبط'}
+                     </button>
+                   )}
                  </div>
                </>
              )}
@@ -372,7 +484,7 @@ export default function WhatIfSimulator() {
                    </span>
                    <Info size={14} color="var(--text-muted)" style={{ cursor: 'help', flexShrink: 0 }} />
                  </div>
-                 <span style={{ fontSize: '1.6rem', fontWeight: 'bold', color: 'var(--text-secondary)', direction: 'ltr', display: 'inline-block', whiteSpace: 'nowrap' }}>
+                 <span style={{ fontSize: '1.6rem', fontWeight: 'bold', color: baselineNW < 0 ? 'var(--accent-red)' : baselineNW > 0 ? 'var(--accent-green)' : 'var(--text-primary)', direction: 'ltr', display: 'inline-block', whiteSpace: 'nowrap' }}>
                    {fmtC(baselineNW)}
                  </span>
                </div>
@@ -385,10 +497,10 @@ export default function WhatIfSimulator() {
                    </span>
                    <Info size={14} color="var(--text-muted)" style={{ cursor: 'help', flexShrink: 0 }} />
                  </div>
-                 <span style={{ fontSize: '1.6rem', fontWeight: 'bold', color: 'var(--text-primary)', direction: 'ltr', display: 'inline-block', whiteSpace: 'nowrap' }}>
-                   {fmtC(simulatedNW)}
-                 </span>
-               </div>
+                  <span style={{ fontSize: '1.6rem', fontWeight: 'bold', color: simulatedNW < 0 ? 'var(--accent-red)' : simulatedNW > 0 ? 'var(--accent-green)' : 'var(--text-primary)', direction: 'ltr', display: 'inline-block', whiteSpace: 'nowrap' }}>
+                    {fmtC(simulatedNW)}
+                  </span>
+                </div>
              </div>
 
              {/* Wealth Impact */}
@@ -583,6 +695,7 @@ export default function WhatIfSimulator() {
 
         </div>
       </div>
+      )}
     </div>
   );
 }

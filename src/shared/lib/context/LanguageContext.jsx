@@ -578,4 +578,4 @@ export const LanguageProvider = ({ children }) => {
   );
 };
 
-export const useLanguage = () => useContext(LanguageContext);
+export const useLanguage = () => useContext(LanguageContext) || { lang: 'ar', toggleLanguage: () => {}, t: (k) => k };

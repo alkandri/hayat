@@ -18,9 +18,9 @@ export default function MetricsSummary({ totals, currency, lang = "en" }) {
         {
           label: t("unrealizedPnl"),
           value: (
-            <div className="flex items-baseline gap-2">
-              <span>{formatCurrency(totals.unrealizedBase, currency)}</span>
-              <span className={`text-sm ${totals.unrealizedBase >= 0 ? 'text-emerald-500' : 'text-rose-500'}`}>
+            <div className="flex items-baseline gap-2 min-w-0 w-full">
+              <span className="truncate">{formatCurrency(totals.unrealizedBase, currency)}</span>
+              <span className={`shrink-0 text-sm ${totals.unrealizedBase >= 0 ? 'text-emerald-500' : 'text-rose-500'}`}>
                 {formatPercent(totals.unrealizedPct)}
               </span>
             </div>
@@ -30,9 +30,9 @@ export default function MetricsSummary({ totals, currency, lang = "en" }) {
         {
           label: t("dailyChange"),
           value: (
-            <div className="flex items-baseline gap-2">
-              <span>{formatCurrency(totals.dayChangeBase, currency)}</span>
-              <span className={`text-sm ${totals.dayChangeBase >= 0 ? 'text-emerald-500' : 'text-rose-500'}`}>
+            <div className="flex items-baseline gap-2 min-w-0 w-full">
+              <span className="truncate">{formatCurrency(totals.dayChangeBase, currency)}</span>
+              <span className={`shrink-0 text-sm ${totals.dayChangeBase >= 0 ? 'text-emerald-500' : 'text-rose-500'}`}>
                 {formatPercent(totals.dayChangePct)}
               </span>
             </div>

@@ -70,6 +70,7 @@ export function buildPosition(transactions) {
   const avgCostBase = qty > 0 ? costBase / qty : 0;
 
   return {
+    ticker: (txs[0] && txs[0].ticker) || null,
     quantity: round(qty, 8),
     avgCostAsset: round(avgCostAsset, 6),
     avgCostBase: round(avgCostBase, 6),
@@ -83,39 +84,90 @@ export function buildPosition(transactions) {
 // ---- valuation of an open position ------------------------------------------
 
 export function valuePosition(position, quote, fxToBase = 1) {
+  const ticker = (position && position.ticker) || (quote && quote.symbol) || null;
   let price = toNum(quote && quote.price);
   let ccy = quote && quote.currency;
   
-  const display = toDisplayPrice(price, ccy);
+  const display = toDisplayPrice(price, ccy, ticker);
   price = display.value;
   ccy = display.currency;
 
   let prevClose = toNum(quote && quote.previousClose);
   if (prevClose === 0) prevClose = null; // Guard against 0 inflating day change to full price
-  if (prevClose != null) prevClose = toDisplayPrice(prevClose, quote.currency).value;
+  if (prevClose != null) prevClose = toDisplayPrice(prevClose, quote.currency, ticker).value;
   
+  // Handle structural mismatches between price and previousClose (e.g., KWD vs KWF, or GBP vs GBp)
+  let safePrice = price;
+  let safePrev = prevClose;
+  if (safePrice != null && safePrev != null && safePrice > 0 && safePrev > 0) {
+    const isKw = (ticker && typeof ticker === 'string' && ticker.toUpperCase().endsWith('.KW')) || ccy === 'KWD';
+    const isUk = (ticker && typeof ticker === 'string' && ticker.toUpperCase().endsWith('.L')) || ccy === 'GBP';
+    if (isKw || safePrev / safePrice > 200 || safePrice / safePrev > 200) {
+      if (safePrev / safePrice > 5) safePrev /= 1000;
+      else if (safePrice / safePrev > 5) {
+        safePrice /= 1000;
+        price = safePrice;
+      }
+    } else if (isUk || safePrev / safePrice > 20 || safePrice / safePrev > 20) {
+      if (safePrev / safePrice > 5) safePrev /= 100;
+      else if (safePrice / safePrev > 5) {
+        safePrice /= 100;
+        price = safePrice;
+      }
+    }
+  }
+
   const qty = position.quantity;
 
-  const hasPrice = price != null && qty > 0;
-  const marketValueAsset = hasPrice ? qty * price : 0;
-  const marketValueBase = hasPrice ? marketValueAsset * fxToBase : 0;
+  const priceAvailable = price != null;
+  const hasValue = priceAvailable && qty > 0;
+  const marketValueAsset = hasValue ? qty * price : 0;
+  const marketValueBase = hasValue ? marketValueAsset * fxToBase : 0;
 
-  const unrealizedBase = hasPrice ? marketValueBase - position.costBasisBase : 0;
+  const unrealizedBase = hasValue ? marketValueBase - position.costBasisBase : 0;
   const unrealizedPct =
-    hasPrice && position.costBasisBase > 0 ? (unrealizedBase / position.costBasisBase) * 100 : 0;
+    hasValue && position.costBasisBase > 0 ? (unrealizedBase / position.costBasisBase) * 100 : 0;
 
-  // Daily movement: prefer the proxy's own change/changePercent, falling back to
-  // price − previousClose. Robust to a missing previousClose so the Day Change
-  // card never freezes at zero when the quote carries a change value.
-  let qChange = toNum(quote && quote.change);
-  if (qChange != null) qChange = toDisplayPrice(qChange, quote.currency).value;
-  
   const qChangePct = toNum(quote && quote.changePercent);
-  const dayChangePerShare =
-    qChange != null ? qChange : price != null && prevClose != null ? price - prevClose : 0;
-  const dayChangeBase = hasPrice ? qty * dayChangePerShare * fxToBase : 0;
-  const dayChangePct =
-    qChangePct != null ? qChangePct : prevClose && price != null ? (dayChangePerShare / prevClose) * 100 : 0;
+  
+  // Reconstruct safePrev if missing but qChangePct is available
+  if (safePrev == null && safePrice != null && qChangePct != null) {
+    safePrev = safePrice / (1 + qChangePct / 100);
+  }
+
+  // Use qChangePct as the absolute source of truth if available to bypass scaling/unit bugs
+  // in previousClose from upstream APIs.
+  let dayChangeBase = 0;
+  let dayChangePerShare = 0;
+
+  if (qChangePct != null && hasValue) {
+    const prevMarketValueBase = marketValueBase / (1 + qChangePct / 100);
+    dayChangeBase = marketValueBase - prevMarketValueBase;
+    dayChangePerShare = safePrice - (safePrice / (1 + qChangePct / 100));
+  } else {
+    dayChangePerShare = safePrice != null && safePrev != null ? safePrice - safePrev : 0;
+    dayChangeBase = hasValue ? qty * dayChangePerShare * fxToBase : 0;
+  }
+
+  // Safety check: a single-day change should not exceed ±100% of the entire position market value
+  // under ordinary market exchange circuit limits
+  if (hasValue && marketValueBase > 0 && Math.abs(dayChangeBase) > marketValueBase * 1.5) {
+    if (qChangePct != null && Math.abs(qChangePct) <= 100) {
+      const prevMarketValueBase = marketValueBase / (1 + qChangePct / 100);
+      dayChangeBase = marketValueBase - prevMarketValueBase;
+      dayChangePerShare = safePrice - (safePrice / (1 + qChangePct / 100));
+    } else {
+      dayChangeBase = 0;
+      dayChangePerShare = 0;
+    }
+  }
+  
+  let dayChangePct =
+    qChangePct != null ? qChangePct : safePrev && safePrice != null && safePrev > 0 ? (dayChangePerShare / safePrev) * 100 : 0;
+
+  if (hasValue && marketValueBase > 0 && Math.abs(dayChangePct) > 150) {
+    dayChangePct = 0;
+  }
 
   let divRate = toNum(quote && quote.dividendRate);
   if (divRate != null) divRate = toDisplayPrice(divRate, quote.currency).value;
@@ -123,10 +175,10 @@ export function valuePosition(position, quote, fxToBase = 1) {
   const divYield = toNum(quote && quote.dividendYield);
   const perShareDiv =
     divRate != null ? divRate : divYield != null && price != null ? divYield * price : 0;
-  const annualDividendBase = hasPrice ? qty * perShareDiv * fxToBase : 0;
+  const annualDividendBase = hasValue ? qty * perShareDiv * fxToBase : 0;
 
   return {
-    priceAvailable: hasPrice,
+    priceAvailable: priceAvailable,
     currentPriceAsset: price,
     marketValueAsset: round(marketValueAsset, 2),
     marketValueBase: round(marketValueBase, 2),
@@ -190,13 +242,14 @@ export function computePortfolio(portfolio, transactions, quotes, fxQuotes, over
   for (const ticker of Object.keys(byTicker)) {
     const txs = byTicker[ticker];
     const position = buildPosition(txs);
+    position.ticker = ticker;
     totalRealizedBase += position.realizedBase;
     if (position.quantity <= 0) continue;
 
     const quote = quotes[ticker] || null;
     let assetCcy = (quote && quote.currency) || txs[0].currency || base;
     if (assetCcy === "GBp" || assetCcy === "GBX") assetCcy = "GBP";
-    if (assetCcy === "KWF") assetCcy = "KWD";
+    if (assetCcy === "KWF" || (ticker && ticker.toUpperCase().endsWith('.KW') && assetCcy === "KWF")) assetCcy = "KWD";
     const fxLive = resolveFxRate(assetCcy, base, fxQuotes);
     const fxToBase = fxLive != null ? fxLive : Number(txs[txs.length - 1].fxRate) || 1;
 
@@ -647,6 +700,7 @@ export function convertResultToCurrency(result, displayCcy, fxQuotes) {
       ...t,
       valueBase: conv(t.valueBase),
       costBase: conv(t.costBase),
+      unrealizedBase: conv(t.unrealizedBase),
       dayChangeBase: conv(t.dayChangeBase),
       annualDividendBase: conv(t.annualDividendBase),
       realizedBase: conv(t.realizedBase),

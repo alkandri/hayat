@@ -69,6 +69,27 @@ const MARKET_MODE_ASSUMPTIONS: Record<MarketMode, Assumptions> = {
   },
 };
 
+const INITIAL_STATE = {
+  theme: "dark" as Theme,
+  lang: "ar" as Lang,
+  siteCurrency: "USD",
+  isPrivacy: false,
+  selectedStock: null as Stock | null,
+  fetchingFinancials: false,
+  assumptions: DEFAULT_ASSUMPTIONS,
+  assumptionsUserModified: false,
+  overrideYear1: { ...NO_OVERRIDES },
+  marginOfSafety: 0,
+  marketMode: "normal" as MarketMode,
+  sessionToast: null as string | null,
+  pendingRestoreTicker: null as string | null,
+  showTour: false,
+  tourStep: -1,
+  compareMode: false,
+  compareStocks: [null, null, null] as (Stock | null)[],
+  hasHydratedSession: false,
+};
+
 interface StockStore {
   // Theme
   theme: Theme;
@@ -141,6 +162,11 @@ interface StockStore {
   compareStocks: (Stock | null)[];
   setCompareMode: (on: boolean) => void;
   setCompareStock: (index: number, stock: Stock | null) => void;
+
+  hasHydratedSession: boolean;
+  setHasHydratedSession: (val: boolean) => void;
+
+  reset: () => void;
 }
 
 export const useStockStore = create<StockStore>((set) => ({
@@ -157,7 +183,7 @@ export const useStockStore = create<StockStore>((set) => ({
   siteCurrency: "KWD",
   setSiteCurrency: (c) => set({ siteCurrency: c }),
 
-  isPrivacy: false,
+  isPrivacy: INITIAL_STATE.isPrivacy,
   togglePrivacy: () => set((state) => ({ isPrivacy: !state.isPrivacy })),
 
   selectedStock: null,
@@ -176,35 +202,52 @@ export const useStockStore = create<StockStore>((set) => ({
         : {},
     ),
 
-  fetchingFinancials: false,
+  fetchingFinancials: INITIAL_STATE.fetchingFinancials,
   setFetchingFinancials: (fetching) => set({ fetchingFinancials: fetching }),
 
-  assumptions: DEFAULT_ASSUMPTIONS,
-  assumptionsUserModified: false,
+  assumptions: INITIAL_STATE.assumptions,
+  assumptionsUserModified: INITIAL_STATE.assumptionsUserModified,
   setAssumption: (scenario, field, value) =>
-    set((state) => ({
-      assumptionsUserModified: true,
-      assumptions: {
-        ...state.assumptions,
-        [scenario]: { ...state.assumptions[scenario], [field]: value },
-      },
-    })),
+    set((state) => {
+      let val = Number(value);
+      if (isNaN(val)) val = 0;
+
+      if (field === "exitMultiple") {
+        val = Math.max(1, Math.min(50, val));
+      } else if (field === "growthY1Y5" || field === "growthY6Y10") {
+        val = Math.max(-20, Math.min(40, val));
+      } else if (field === "probability") {
+        val = Math.max(0, Math.min(100, val));
+      } else if (field === "requiredReturn") {
+        val = Math.max(1, Math.min(100, val));
+      } else {
+        val = Math.max(0, val);
+      }
+
+      return {
+        assumptionsUserModified: true,
+        assumptions: {
+          ...state.assumptions,
+          [scenario]: { ...state.assumptions[scenario], [field]: val },
+        },
+      };
+    }),
   setAssumptions: (assumptions) =>
     set({ assumptions, assumptionsUserModified: true }),
 
-  overrideYear1: { ...NO_OVERRIDES },
+  overrideYear1: INITIAL_STATE.overrideYear1,
   setOverrideYear1: (scenario, value) =>
     set((state) => ({
       overrideYear1: { ...state.overrideYear1, [scenario]: value },
     })),
 
   // Feature 9
-  marginOfSafety: 0,
+  marginOfSafety: INITIAL_STATE.marginOfSafety,
   setMarginOfSafety: (pct) =>
     set({ marginOfSafety: Math.max(0, Math.min(50, pct)) }),
 
   // Feature 10
-  marketMode: "normal",
+  marketMode: INITIAL_STATE.marketMode,
   applyMarketMode: (mode) =>
     set({
       marketMode: mode,
@@ -213,14 +256,14 @@ export const useStockStore = create<StockStore>((set) => ({
     }),
 
   // Feature 4
-  sessionToast: null,
+  sessionToast: INITIAL_STATE.sessionToast,
   setSessionToast: (msg) => set({ sessionToast: msg }),
 
-  pendingRestoreTicker: null,
+  pendingRestoreTicker: INITIAL_STATE.pendingRestoreTicker,
   clearPendingRestoreTicker: () => set({ pendingRestoreTicker: null }),
 
   // Tour
-  showTour: false,
+  showTour: INITIAL_STATE.showTour,
   setShowTour: (show) => {
     if (!show && typeof window !== "undefined") {
       localStorage.setItem("stockTourSeen", "1");
@@ -229,12 +272,12 @@ export const useStockStore = create<StockStore>((set) => ({
   },
 
   // Feature 3
-  tourStep: -1,
+  tourStep: INITIAL_STATE.tourStep,
   setTourStep: (step) => set({ tourStep: step }),
 
   // Feature 5
-  compareMode: false,
-  compareStocks: [null, null, null],
+  compareMode: INITIAL_STATE.compareMode,
+  compareStocks: INITIAL_STATE.compareStocks,
   setCompareMode: (on) =>
     set({ compareMode: on, compareStocks: [null, null, null] }),
   setCompareStock: (index, stock) =>
@@ -243,6 +286,11 @@ export const useStockStore = create<StockStore>((set) => ({
       next[index] = stock;
       return { compareStocks: next };
     }),
+
+  hasHydratedSession: INITIAL_STATE.hasHydratedSession,
+  setHasHydratedSession: (val) => set({ hasHydratedSession: val }),
+
+  reset: () => set(INITIAL_STATE),
 }));
 
 /** Translation hook bound to the store language */

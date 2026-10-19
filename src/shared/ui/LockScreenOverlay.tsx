@@ -36,10 +36,23 @@ export function LockScreenOverlay() {
   };
 
   const press = (d: string) => {
-    if (pin.length >= 4) return;
-    const next = pin + d;
-    setPin(next);
-    if (next.length === 4) submit(next);
+    setPin((prev) => {
+      if (prev.length >= 6) return prev;
+      const next = prev + d;
+      if (next.length >= 4) {
+        verifyPin(next, prefs.pinHash!, prefs.pinSalt!).then((ok) => {
+          if (ok) {
+            setPin("");
+            setAttempts(0);
+            setError(null);
+            unlock();
+          } else if (next.length >= 6) {
+            submit(next);
+          }
+        });
+      }
+      return next;
+    });
   };
 
   return (
@@ -56,14 +69,16 @@ export function LockScreenOverlay() {
       <h2 className="mb-6 text-lg font-bold">أدخل رمز قفل الجلسة</h2>
       <div
         className="mb-4 flex gap-3"
-        aria-label={`أُدخلت ${pin.length} من 4 أرقام`}
+        aria-label={`أُدخلت ${pin.length} أرقام`}
       >
-        {[0, 1, 2, 3].map((i) => (
-          <span
-            key={i}
-            className={`h-3 w-3 rounded-full ${i < pin.length ? "bg-primary" : "bg-muted"}`}
-          />
-        ))}
+        {Array.from({ length: Math.min(6, Math.max(4, pin.length)) }).map(
+          (_, i) => (
+            <span
+              key={i}
+              className={`h-3 w-3 rounded-full ${i < pin.length ? "bg-primary" : "bg-muted"}`}
+            />
+          ),
+        )}
       </div>
       {error && (
         <p role="alert" className="mb-3 text-sm text-red-600">

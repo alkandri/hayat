@@ -13,34 +13,98 @@ import { getSessionKey } from "@/shared/api/api";
 export function createUserScopedStorage(baseKey: string) {
   return createJSONStorage(() => ({
     getItem: (name: string) => {
-      const user = useAuthStore.getState().currentUser;
-      const userName = user?.name ? `_${user.name}` : "";
-      const raw = localStorage.getItem(`${baseKey}${userName}`);
-      if (!raw) return null;
+      let user = useAuthStore.getState().currentUser;
+      if (!user && typeof window !== "undefined") {
+        try {
+          const storedUser = localStorage.getItem("finance_app_current_user");
+          if (storedUser) user = JSON.parse(storedUser);
+        } catch (e) {}
+      }
+      const isFinanceStore = baseKey === "hayat_finance_store";
+      const EMPTY_STATE = isFinanceStore
+        ? JSON.stringify({
+            state: { assets: [], liabilities: [], debts: [], portfolio: [] },
+            version: 0,
+          })
+        : null;
+
+      const userKey = user ? user.id || user.name : null;
+      if (!userKey || userKey === "guest") return EMPTY_STATE;
+
+      // Strictly prioritize stable user ID
+      let raw = user?.id ? localStorage.getItem(`${baseKey}_${user.id}`) : null;
+      if (!raw && user?.name) {
+        // Fallback to legacy key using name and migrate to stable ID
+        const legacyRaw = localStorage.getItem(`${baseKey}_${user.name}`);
+        if (legacyRaw) {
+          raw = legacyRaw;
+          if (user?.id) {
+            localStorage.setItem(`${baseKey}_${user.id}`, legacyRaw);
+          }
+        }
+      }
+      if (!raw && !user?.id && user?.name) {
+        raw = localStorage.getItem(`${baseKey}_${user.name}`);
+      }
+
+      if (!raw) return EMPTY_STATE;
       const key = getSessionKey();
-      if (!key) return raw; // Fallback if no session key (e.g. guest mode)
       try {
-        const bytes = CryptoJS.AES.decrypt(raw, key);
-        const decrypted = bytes.toString(CryptoJS.enc.Utf8);
-        return decrypted || raw; // Fallback to raw if decryption yields empty (e.g. legacy plaintext data)
-      } catch (e) {
+        if (raw.startsWith("U2FsdGVkX1")) {
+          if (!key) return EMPTY_STATE;
+          const bytes = CryptoJS.AES.decrypt(raw, key);
+          const decrypted = bytes.toString(CryptoJS.enc.Utf8);
+          if (!decrypted) {
+            console.warn(
+              "Security Block: Decryption yielded empty content for user store:",
+              userKey,
+            );
+            return EMPTY_STATE;
+          }
+          return decrypted;
+        }
         return raw;
+      } catch (e) {
+        return EMPTY_STATE;
       }
     },
     setItem: (name: string, value: string) => {
-      const user = useAuthStore.getState().currentUser;
-      const userName = user?.name ? `_${user.name}` : "";
+      if (typeof window !== "undefined" && (window as any).isSwitchingUser)
+        return;
+      let user = useAuthStore.getState().currentUser;
+      if (!user && typeof window !== "undefined") {
+        try {
+          const storedUser = localStorage.getItem("finance_app_current_user");
+          if (storedUser) user = JSON.parse(storedUser);
+        } catch (e) {}
+      }
+      const userKey = user ? user.id || user.name : null;
+      if (!userKey || userKey === "guest") return;
+
       const key = getSessionKey();
       let storedValue = value;
-      if (key) {
+      if (key && baseKey === "hayat_finance_store") {
         storedValue = CryptoJS.AES.encrypt(value, key).toString();
       }
-      localStorage.setItem(`${baseKey}${userName}`, storedValue);
+
+      if (user?.id) {
+        localStorage.setItem(`${baseKey}_${user.id}`, storedValue);
+      } else if (user?.name) {
+        localStorage.setItem(`${baseKey}_${user.name}`, storedValue);
+      }
     },
     removeItem: (name: string) => {
-      const user = useAuthStore.getState().currentUser;
-      const userName = user?.name ? `_${user.name}` : "";
-      localStorage.removeItem(`${baseKey}${userName}`);
+      if (typeof window !== "undefined" && (window as any).isSwitchingUser)
+        return;
+      let user = useAuthStore.getState().currentUser;
+      if (!user && typeof window !== "undefined") {
+        try {
+          const storedUser = localStorage.getItem("finance_app_current_user");
+          if (storedUser) user = JSON.parse(storedUser);
+        } catch (e) {}
+      }
+      if (user?.id) localStorage.removeItem(`${baseKey}_${user.id}`);
+      if (user?.name) localStorage.removeItem(`${baseKey}_${user.name}`);
     },
   }));
 }

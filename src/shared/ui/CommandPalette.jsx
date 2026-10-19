@@ -98,7 +98,14 @@ export default function CommandPalette() {
             placeholder={isEn ? "Search tools, exercises, and actions... (Press Esc to close)" : "ابحث عن أدوات، تحليلات، أو قرارات... (اضغط Esc للإغلاق)"}
             style={{ flex: 1, background: 'transparent', border: 'none', color: 'var(--text-primary)', fontSize: '1.1rem', outline: 'none' }}
           />
-          <button onClick={() => setIsOpen(false)} style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}><X size={20} /></button>
+          <button 
+            onClick={() => setIsOpen(false)} 
+            aria-label={isEn ? "Close command palette" : "إغلاق نافذة الأوامر"}
+            title={isEn ? "Close" : "إغلاق"}
+            style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}
+          >
+            <X size={20} />
+          </button>
         </div>
 
         <div style={{ overflowY: 'auto', padding: '0.5rem' }} className="custom-scroll">

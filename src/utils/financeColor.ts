@@ -10,7 +10,7 @@ export function toneForAmount(
 }
 
 export const FINANCE_TONE_CLASSES = {
-  emerald: "text-emerald-700",
-  rose: "text-rose-700",
-  neutral: "text-slate-700",
+  emerald: "finance-emerald",
+  rose: "finance-rose",
+  neutral: "finance-neutral",
 };

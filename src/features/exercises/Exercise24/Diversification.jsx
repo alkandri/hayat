@@ -3,6 +3,7 @@ import { useFinanceData } from '@/shared/lib/context/FinanceContext';
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
 import { Scale, CheckCircle2, AlertTriangle, CircleDot, Info } from 'lucide-react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from 'recharts';
+import FinancialNumberInput from '@/shared/ui/FinancialNumberInput';
 
 const templates = [
   {
@@ -296,8 +297,7 @@ export default function Diversification() {
                         <div key={item.id} style={{ background: 'var(--bg-secondary)', padding: '1rem', borderRadius: isEn ? '0 8px 8px 0' : '8px 0 0 8px', borderLeft: isEn ? `4px solid ${item.color}` : 'none', borderRight: isEn ? 'none' : `4px solid ${item.color}` }}>
                           <label style={{ display: 'block', color: 'var(--text-primary)', fontSize: '0.9rem', marginBottom: '0.5rem' }}>{item.label}</label>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                            <input 
-                              type="number" min="0" 
+                            <FinancialNumberInput 
                               className="input-field" 
                               value={allocations[item.id]} 
                               onChange={e => handleAllocationChange(item.id, e.target.value)}
