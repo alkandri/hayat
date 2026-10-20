@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { HelpCircle, ChevronDown, ChevronRight, CheckCircle2, AlertCircle, RefreshCw, X, Search, FileText, PieChart, Calculator, TrendingUp, Building, ArrowRight, Video, FileText as FileTextIcon, MonitorPlay, Zap, ExternalLink, BookOpen, Sparkles, ShieldAlert, Copy, Check, Bookmark } from 'lucide-react';
+import { HelpCircle, ChevronDown, ChevronUp, ChevronRight, CheckCircle2, AlertCircle, RefreshCw, X, Search, FileText, PieChart, Calculator, TrendingUp, Building, ArrowRight, Video, FileText as FileTextIcon, MonitorPlay, Zap, ExternalLink, BookOpen, Sparkles, ShieldAlert, Copy, Check, Bookmark } from 'lucide-react';
 import FinancialNumberInput from '@/shared/ui/FinancialNumberInput';
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
 import Link from 'next/link';

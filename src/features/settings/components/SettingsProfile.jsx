@@ -12,6 +12,40 @@ import { TaxesTab } from './TaxesTab';
 import { SystemTab } from './SystemTab';
 import SecurityTab from './SecurityTab';
 
+const DEFAULT_PROFILE = {
+  firstName: '',
+  lastName: '',
+  fullName: '',
+  charity: '',
+  country: 'Kuwait',
+  currency: 'dinars',
+  currencySymbol: 'KWD',
+  fxRate: 0.30173,
+  age: 0,
+  retirementAge: 0,
+  investReturn: 0,
+  risk: 'moderate',
+  monthlyExpenses: 0,
+  lifeInsurance: 0,
+  dependents: 0,
+  primaryGoal: '',
+  taxDeadline: '',
+  eduProgram: '',
+  fedTax: 0,
+  stateTax: 0,
+  ssTax: 0,
+  otherTax: 0,
+  hasTaxes: false,
+  isProfileComplete: false,
+  lockTimeout: 3,
+  sidebarPinned: false,
+  enablePushNotifications: true,
+  showQuickActions: false,
+  navStyle: 'sidebar',
+  floatingDockItems: [],
+  requireSessionPin: false,
+};
+
 export default function SettingsProfile() {
   const { financialData, updateExerciseData, exportData, importData, clearFinancialData, loadDemoFinancialData, convertAllFinancialData } = useFinanceData();
   const { lang } = useLanguage();
@@ -21,41 +55,7 @@ export default function SettingsProfile() {
 
   const [activeTab, setActiveTab] = useState('identity');
 
-  const defaultProfile = {
-    firstName: '',
-    lastName: '',
-    fullName: '',
-    charity: '',
-    country: 'Kuwait',
-    currency: 'dinars',
-    currencySymbol: 'KWD',
-    fxRate: 0.30173,
-    age: 0,
-    retirementAge: 0,
-    investReturn: 0,
-    risk: 'moderate',
-    monthlyExpenses: 0,
-    lifeInsurance: 0,
-    dependents: 0,
-    primaryGoal: '',
-    taxDeadline: '',
-    eduProgram: '',
-    fedTax: 0,
-    stateTax: 0,
-    ssTax: 0,
-    otherTax: 0,
-    hasTaxes: false,
-    isProfileComplete: false,
-    lockTimeout: 3,
-    sidebarPinned: false,
-    enablePushNotifications: true,
-    showQuickActions: false,
-    navStyle: 'sidebar',
-    floatingDockItems: [],
-    requireSessionPin: false,
-  };
-
-  const p = financialData?.settings && financialData.settings.isProfileComplete !== undefined ? financialData.settings : defaultProfile;
+  const p = financialData?.settings && financialData.settings.isProfileComplete !== undefined ? financialData.settings : DEFAULT_PROFILE;
   
   // Resolve initial First Name and Last Name safely without concatenating compound first names into last name
   const { currentFirstName, currentLastName } = useMemo(() => {
@@ -91,11 +91,11 @@ export default function SettingsProfile() {
   const isDemo = isDemoUser(currentUser?.name);
 
   const initialValues = useMemo(() => ({
-    ...defaultProfile,
+    ...DEFAULT_PROFILE,
     ...p,
     firstName: currentFirstName,
     lastName: currentLastName
-  }), [JSON.stringify(p), currentFirstName, currentLastName]);
+  }), [p, currentFirstName, currentLastName]);
 
   const methods = useForm({
     defaultValues: initialValues,
@@ -103,9 +103,7 @@ export default function SettingsProfile() {
     mode: 'onChange'
   });
 
-  const { handleSubmit, reset, watch, getValues, formState: { dirtyFields, isDirty } } = methods;
-
-  const currentValues = watch();
+  const { handleSubmit, reset, watch, getValues, formState: { isDirty } } = methods;
 
   // Window beforeunload (prevents navigating away only if dirty)
   useEffect(() => {
@@ -177,13 +175,18 @@ export default function SettingsProfile() {
 
   // Auto-save debounced
   useEffect(() => {
-    const timer = setTimeout(async () => {
-      // If nothing has changed, don't trigger unnecessary saves.
-      if (!isDirty) return;
-      saveSettings(currentValues, false);
-    }, 800);
-    return () => clearTimeout(timer);
-  }, [currentValues, isDirty, saveSettings]);
+    let timer;
+    const subscription = watch((value) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        saveSettings(value, false);
+      }, 800);
+    });
+    return () => {
+      clearTimeout(timer);
+      subscription.unsubscribe();
+    };
+  }, [watch, saveSettings]);
 
   const handleExportData = () => {
     exportData();
