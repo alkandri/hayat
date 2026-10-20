@@ -116,6 +116,8 @@ const CustomRow = ({ item, onLabel, onNote, onValue, onImpValue, onRemove, total
   );
 };
 
+const EMPTY_CUSTOM = { incJob: [], incOther: [], expTaxes: [], expHousing: [], expCar: [], expFood: [], expOther: [] };
+
 export default function IncomeStatement() {
   const router = useRouter();
   const navigate = (path) => router.push(path);
@@ -134,14 +136,12 @@ export default function IncomeStatement() {
     improvedExpenses: dataEn.improvedExpenses || dataEn.expenses || {}
   };
 
-  const emptyCustom = { incJob: [], incOther: [], expTaxes: [], expHousing: [], expCar: [], expFood: [], expOther: [] };
-
   const [incArgs, setIncArgs] = useState(data.income);
   const [expArgs, setExpArgs] = useState(data.expenses);
   const [impIncArgs, setImpIncArgs] = useState(data.improvedIncome);
   const [impExpArgs, setImpExpArgs] = useState(data.improvedExpenses);
   
-  const [custom, setCustom] = useState(dataEn.custom || emptyCustom);
+  const [custom, setCustom] = useState(dataEn.custom || EMPTY_CUSTOM);
   const [openInc, setOpenInc] = useState(true);
   const [openExp, setOpenExp] = useState(true);
   const [isInitialized, setIsInitialized] = useState(false);
@@ -164,7 +164,7 @@ export default function IncomeStatement() {
     setExpArgs(normalizeExpenseKeys(dataEn.expenses || {}));
     setImpIncArgs(dataEn.improvedIncome || dataEn.income || {});
     setImpExpArgs(normalizeExpenseKeys(dataEn.improvedExpenses || dataEn.expenses || {}));
-    setCustom(dataEn.custom || emptyCustom);
+    setCustom(dataEn.custom || EMPTY_CUSTOM);
     setIsInitialized(true);
   }, [isDataLoading, financialData]);
 
@@ -293,7 +293,7 @@ export default function IncomeStatement() {
     updateExerciseData('incomeStatement', { income: incArgs, expenses: expArgs, improvedIncome: impIncArgs, improvedExpenses: impExpArgs, custom, targetTotalIncome: impTotalInc, targetTotalExpenses: impTotalExp });
     updateExerciseData('exercise2', { totalIncome: totalInc });
     updateExerciseData('exercise3', { totalExpenses: totalExp, totalIncome: totalInc });
-  }, [incArgs, expArgs, impIncArgs, impExpArgs, custom, impTotalInc, impTotalExp, totalInc, totalExp, updateExerciseData]);
+  }, [incArgs, expArgs, impIncArgs, impExpArgs, custom, impTotalInc, impTotalExp, totalInc, totalExp, updateExerciseData, isInitialized]);
 
   const hInc = (e) => {
     hasUserEditedRef.current = true;
@@ -368,8 +368,8 @@ export default function IncomeStatement() {
       setExpArgs(resetExp);
       setImpIncArgs(resetInc);
       setImpExpArgs(resetExp);
-      setCustom(emptyCustom);
-      updateExerciseData('incomeStatement', { income: resetInc, expenses: resetExp, improvedIncome: resetInc, improvedExpenses: resetExp, custom: emptyCustom });
+      setCustom(EMPTY_CUSTOM);
+      updateExerciseData('incomeStatement', { income: resetInc, expenses: resetExp, improvedIncome: resetInc, improvedExpenses: resetExp, custom: EMPTY_CUSTOM });
     }
   };
 

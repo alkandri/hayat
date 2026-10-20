@@ -3,7 +3,7 @@ import eslintConfigNext from "eslint-config-next";
 const config = [
   ...eslintConfigNext,
   {
-    ignores: ["coverage/**", "public/**"]
+    ignores: ["coverage/**", "public/**", "dist/**", ".next/**", "node_modules/**"]
   }
 ];
 
