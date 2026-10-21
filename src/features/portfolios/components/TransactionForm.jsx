@@ -51,6 +51,7 @@ export default function TransactionForm({ portfolios = [], onAdd, onCreatePortfo
       const isValid = portfolios.some((p) => String(p.id) === String(form.portfolioId));
       if (!isValid) {
         const first = portfolios[0];
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setForm((f) => ({
           ...f,
           portfolioId: String(first.id),

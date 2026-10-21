@@ -1,24 +1,7 @@
 import eslintConfigNext from "eslint-config-next";
 
 const config = [
-  ...eslintConfigNext.map((entry) => {
-    if (entry.plugins && entry.plugins["react-hooks"]) {
-      return {
-        ...entry,
-        rules: {
-          ...entry.rules,
-          "react-hooks/set-state-in-effect": "off",
-          "react-hooks/incompatible-library": "off"
-        }
-      };
-    }
-    return entry;
-  }),
-  {
-    linterOptions: {
-      reportUnusedDisableDirectives: "off"
-    }
-  },
+  ...eslintConfigNext,
   {
     ignores: [
       "coverage/**",

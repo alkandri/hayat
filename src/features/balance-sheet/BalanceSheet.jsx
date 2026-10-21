@@ -146,6 +146,7 @@ export default function BalanceSheet() {
     
     const newAArgs = { ...(currentBs.assets || {}) };
     Object.keys(newAArgs).forEach(k => { if (k.startsWith('ca_')) delete newAArgs[k]; });
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setAArgs(newAArgs);
   
     const newLArgs = { ...(currentBs.liabilities || {}) };

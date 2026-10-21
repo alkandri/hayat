@@ -176,6 +176,7 @@ export default function SettingsProfile() {
   // Auto-save debounced
   useEffect(() => {
     let timer;
+    // eslint-disable-next-line react-hooks/incompatible-library
     const subscription = watch((value) => {
       clearTimeout(timer);
       timer = setTimeout(() => {
