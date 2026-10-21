@@ -1,6 +1,12 @@
 import eslintConfigNext from "eslint-config-next";
+import reactHooks from "eslint-plugin-react-hooks";
 
 const config = [
+  {
+    plugins: {
+      "react-hooks": reactHooks
+    }
+  },
   ...eslintConfigNext,
   {
     ignores: [
