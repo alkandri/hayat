@@ -197,7 +197,16 @@ export default function SettingsProfile() {
   const handleImportData = (e) => {
     const file = e.target.files[0];
     if (!file) return;
-    importData(file);
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const ok = importData(ev.target?.result);
+      if (ok) {
+        addToast(isEn ? 'Backup restored successfully!' : 'تم استعادة النسخة الاحتياطية بنجاح!', 'success');
+      } else {
+        addToast(isEn ? 'Invalid backup file format' : 'صيغة ملف النسخة الاحتياطية غير صالحة', 'error');
+      }
+    };
+    reader.readAsText(file);
     e.target.value = null;
   };
 

@@ -442,7 +442,7 @@ input[type="number"] {
   display: none !important;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 599px) {
   .desktop-sidebar {
     display: none !important;
   }
@@ -790,6 +790,12 @@ a.button-like {
 }
 
 @media (max-width: 768px) {
+  .contact-grid-layout {
+    grid-template-columns: 1fr !important;
+    gap: 1.5rem !important;
+  }
+}
+@media (max-width: 960px) {
   .contact-grid-layout {
     grid-template-columns: 1fr !important;
     gap: 1.5rem !important;
@@ -1190,10 +1196,11 @@ input[type=text], input[type=number], input[type=password], input[type=email], s
 /* Breakpoints & Layout */
 :root { --bp-sm: 375px; --bp-md: 768px; --bp-lg: 1024px; --bp-xl: 1280px; --bp-2xl: 1536px; }
 .app-shell { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
+@media (min-width: 600px) { .app-shell:not(.floating) { grid-template-columns: auto minmax(0, 1fr); gap: 1rem; } }
 @media (min-width: 1024px) { .app-shell:not(.floating) { grid-template-columns: auto minmax(0, 1fr); gap: 2rem; } }
 .sidebar { position: fixed; inset-inline-start: 0; top: 0; bottom: 0; transform: translateX(100%); z-index: 50; }
 [dir='ltr'] .sidebar { transform: translateX(-100%); }
-@media (min-width: 1024px) { .sidebar { position: static; transform: none; z-index: 1; } }
+@media (min-width: 600px) { .sidebar { position: static; transform: none; z-index: 1; } }
 
 /* Fluid Typography & Spacing */
 :root {
@@ -1232,5 +1239,21 @@ img, video { aspect-ratio: attr(width) / attr(height); }
 .finance-emerald { color: var(--accent-save) !important; }
 .finance-rose { color: var(--danger) !important; }
 .finance-neutral { color: var(--text-muted) !important; }
+
+/* Tablet & Responsive Refinements (600px - 1023px) */
+@media (min-width: 600px) and (max-width: 1023px) {
+  .main-content {
+    padding: 1.25rem !important;
+    padding-bottom: 4rem !important;
+  }
+}
+
+@media (min-width: 600px) and (max-width: 768px) {
+  .header-utility-group .btn,
+  .desktop-sidebar .btn {
+    width: auto;
+    padding: 0.5rem 0.85rem;
+  }
+}
 
 

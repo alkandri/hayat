@@ -40,7 +40,7 @@ export const FinancialTab = ({ isEn, onAutoSave }) => {
          </div>
          <div>
            <label className="form-label">{isEn ? 'Expected investment return (%)' : 'عائد الاستثمار السنوي المتوقع (%)'}</label>
-           <FinancialNumberInput className="input-field" step="0.1" {...register('investReturn', { valueAsNumber: true })} onBlur={() => onAutoSave && onAutoSave()} />
+           <FinancialNumberInput className="input-field" step="0.1" formatAs="number" value={watch('investReturn')} {...register('investReturn', { valueAsNumber: true })} onBlur={() => onAutoSave && onAutoSave()} />
            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '0.3rem' }}>
              {isEn ? 'Historical avg S&P 500 ≈ 9.5%' : 'المتوسط التاريخي لـ S&P 500 هو 9.5%'}
            </div>
@@ -75,14 +75,14 @@ export const FinancialTab = ({ isEn, onAutoSave }) => {
          </div>
          <div style={{ marginBottom: '1rem' }}>
            <label className="form-label">{isEn ? 'Estimated monthly expenses (for FI)' : 'الإنفاق الشهري المقدر (لحساب الاستقلال)'}</label>
-           <FinancialNumberInput className="input-field" step="50" placeholder="1500" {...register('monthlyExpenses', { valueAsNumber: true })} onBlur={() => onAutoSave && onAutoSave()} />
+           <FinancialNumberInput className="input-field" step="50" placeholder="1500" currency={watch('currencySymbol') || 'KWD'} value={watch('monthlyExpenses')} {...register('monthlyExpenses', { valueAsNumber: true })} onBlur={() => onAutoSave && onAutoSave()} />
            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '0.3rem' }}>
              {isEn ? 'Updates from Income Statement later' : 'سيتم المزامنة مع قائمة الدخل لاحقًا'}
            </div>
          </div>
          <div>
            <label className="form-label">{isEn ? 'Life insurance payout' : 'مبلغ تأمين الحياة (إن وجد)'}</label>
-           <FinancialNumberInput className="input-field" step="1000" placeholder="50000" {...register('lifeInsurance', { valueAsNumber: true })} onBlur={() => onAutoSave && onAutoSave()} />
+           <FinancialNumberInput className="input-field" step="1000" placeholder="50000" currency={watch('currencySymbol') || 'KWD'} value={watch('lifeInsurance')} {...register('lifeInsurance', { valueAsNumber: true })} onBlur={() => onAutoSave && onAutoSave()} />
          </div>
       </div>
     </div>

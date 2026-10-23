@@ -131,6 +131,19 @@ export default function MainLayout({ navMode, userName, children }) {
   }
 
   const [showShortcuts, setShowShortcuts] = useState(false);
+  const [isOffline, setIsOffline] = useState(() => (typeof window !== 'undefined' ? !navigator.onLine : false));
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onOnline = () => setIsOffline(false);
+    const onOffline = () => setIsOffline(true);
+    window.addEventListener('online', onOnline);
+    window.addEventListener('offline', onOffline);
+    return () => {
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', onOffline);
+    };
+  }, []);
   const [tourActive, setTourActive] = useState(() => {
     if (typeof window !== 'undefined') {
       const completed = localStorage.getItem('hayat_app_tour_completed') === 'true';
@@ -712,7 +725,14 @@ export default function MainLayout({ navMode, userName, children }) {
         </aside>
         )}
 
-        <main ref={mainRef} className="glass-panel custom-scroll main-content" style={{ flex: 1, minWidth: 0, padding: '2rem', paddingBottom: '6rem', overflowY: 'auto', overflowX: 'hidden' }}>
+        <main id="main-content" ref={mainRef} className="glass-panel custom-scroll main-content" style={{ flex: 1, minWidth: 0, padding: '2rem', paddingBottom: '6rem', overflowY: 'auto', overflowX: 'hidden' }}>
+          {isOffline && (
+            <div role="status" aria-live="polite" style={{ marginBottom: '1rem', padding: '0.65rem 1rem', borderRadius: '12px', background: 'rgba(255, 184, 112, 0.12)', border: '1px solid var(--accent-gold)', color: 'var(--accent-gold)', fontSize: '0.85rem', fontWeight: 'bold', textAlign: 'center' }}>
+              {isEn
+                ? '⚡ Offline / Slow Network Mode Active — All your financial data and calculations are saved locally.'
+                : '⚡ وضع عدم الاتصال / الإنترنت البطيء مفعل — جميع تعديلاتك وحساباتك المالية محفوظة محلياً وتعمل بكامل سرعتها.'}
+            </div>
+          )}
           <PageTransitionWrapper>
             <Suspense fallback={
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '300px', color: 'var(--text-primary)' }}>

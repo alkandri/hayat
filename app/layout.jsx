@@ -4,6 +4,7 @@ import { Providers } from './providers'
 import AppWrapper from './AppWrapper'
 
 import { OrganizationJsonLd } from '@/shared/ui/JsonLd'
+import GoogleAnalytics from '@/shared/ui/GoogleAnalytics'
 
 export const viewport = {
   width: 'device-width',
@@ -43,6 +44,10 @@ export const metadata = {
   },
   icons: { icon: '/favicon.svg', apple: '/apple-touch-icon.png' },
   manifest: '/manifest.webmanifest',
+  keywords: ['حياة', 'إدارة مالية', 'ميزانية شخصية', 'استثمار', 'الكويت', 'سداد الديون', 'صافي الثروة', 'Hayat Finance'],
+  verification: {
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || 'hayat-google-site-verification',
+  },
 };
 
 import { Noto_Sans_Arabic, JetBrains_Mono } from 'next/font/google'
@@ -146,6 +151,7 @@ export default function RootLayout({ children }) {
       </head>
       <body suppressHydrationWarning className={notoSansArabic.className}>
         <a href="#main-content" className="skip-link">تخطَّ إلى المحتوى الرئيسي</a>
+        <GoogleAnalytics />
         <Providers>
           <AppWrapper>
             {children}

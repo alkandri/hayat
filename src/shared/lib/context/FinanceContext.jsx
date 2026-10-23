@@ -288,7 +288,7 @@ export const getDemoData = (lang) => {
     },
     mentorship: { mentorName: isEn ? 'Warren Buffett' : 'وارن بافيت', tips: [
       { id: 1, tip: isEn ? 'Rule No. 1: Never lose money.' : 'القاعدة الأولى: لا تخسر المال أبداً', action: isEn ? 'Build emergency fund' : 'وضع صندوق طوارئ' },
-      { id: 2, tip: isEn ? 'Do not save what is left after spending, spend what is left after saving.' : 'La تدخر ما يتبقى بعد الإنفاق، بل أنفق ما يتبقى بعد الادخار.', action: isEn ? 'Automate savings' : 'أتمتة الادخار الشهري' },
+      { id: 2, tip: isEn ? 'Do not save what is left after spending, spend what is left after saving.' : 'لا تدخر ما يتبقى بعد الإنفاق، بل أنفق ما يتبقى بعد الادخار.', action: isEn ? 'Automate savings' : 'أتمتة الادخار الشهري' },
       { id: 3, tip: '', action: '' },
       { id: 4, tip: '', action: '' },
       { id: 5, tip: '', action: '' }
@@ -552,7 +552,11 @@ export const FinanceProvider = ({ children }) => {
           ...prev.incomeStatement,
           income: convertObj(prev.incomeStatement?.income),
           expenses: convertObj(prev.incomeStatement?.expenses),
-          improvedExpenses: prev.incomeStatement?.improvedExpenses ? convertObj(prev.incomeStatement.improvedExpenses) : undefined
+          improvedExpenses: prev.incomeStatement?.improvedExpenses ? convertObj(prev.incomeStatement.improvedExpenses) : undefined,
+          custom: prev.incomeStatement?.custom ? {
+            income: (prev.incomeStatement.custom.income || []).map(item => ({ ...item, val: applyRatio(item.val), amount: item.amount !== undefined ? applyRatio(item.amount) : undefined })),
+            expenses: (prev.incomeStatement.custom.expenses || []).map(item => ({ ...item, val: applyRatio(item.val), amount: item.amount !== undefined ? applyRatio(item.amount) : undefined }))
+          } : undefined
         },
         budget: {
           ...prev.budget,
@@ -615,9 +619,24 @@ export const FinanceProvider = ({ children }) => {
         debtDestroyer: {
           ...prev.debtDestroyer,
           extraPayment: applyRatio(prev.debtDestroyer?.extraPayment),
-          debts: (prev.debtDestroyer?.debts || []).map(d => ({ ...d, balance: applyRatio(d.balance), minimumPayment: applyRatio(d.minimumPayment) }))
-        }
+          debts: (prev.debtDestroyer?.debts || []).map(d => ({
+            ...d,
+            balance: applyRatio(d.balance),
+            minimumPayment: d.minimumPayment !== undefined ? applyRatio(d.minimumPayment) : undefined,
+            minPayment: d.minPayment !== undefined ? applyRatio(d.minPayment) : undefined
+          }))
+        },
+        annualTracker: prev.annualTracker ? {
+          ...prev.annualTracker,
+          months: (prev.annualTracker.months || []).map(m => ({
+            ...m,
+            income: applyRatio(m.income),
+            expenses: applyRatio(m.expenses),
+            savings: m.savings !== undefined ? applyRatio(m.savings) : undefined
+          }))
+        } : prev.annualTracker
       };
+      financialDataRef.current = newData;
       saveInBackground(newData);
       return newData;
     });
@@ -650,10 +669,17 @@ export const FinanceProvider = ({ children }) => {
 
   const importData = (jsonData) => {
     try {
-      const parsed = JSON.parse(jsonData);
+      if (typeof jsonData !== 'string' && jsonData && typeof jsonData.text === 'function') {
+        jsonData.text().then((txt) => importData(txt)).catch(() => console.error("Invalid JSON file"));
+        return true;
+      }
+      const parsed = typeof jsonData === 'string' ? JSON.parse(jsonData) : jsonData;
       if (parsed && typeof parsed === 'object') {
         const consolidated = consolidateFinancialData(parsed);
-        setFinancialData({ ...EMPTY_DATA, ...consolidated });
+        const merged = { ...EMPTY_DATA, ...consolidated };
+        financialDataRef.current = merged;
+        setFinancialData(merged);
+        saveInBackground(merged);
         return true;
       }
     } catch {

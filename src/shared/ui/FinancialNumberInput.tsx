@@ -44,12 +44,21 @@ export default function FinancialNumberInput(props: FinancialNumberInputProps) {
     };
   }, []);
 
+  const effectiveValue =
+    value !== undefined
+      ? value
+      : (rest.defaultValue as number | string | null | undefined);
+
   useEffect(() => {
     if (!isFocused) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      setLocalValue(value === null || value === undefined ? "" : String(value));
+      setLocalValue(
+        effectiveValue === null || effectiveValue === undefined
+          ? ""
+          : String(effectiveValue),
+      );
     }
-  }, [value, isFocused]);
+  }, [effectiveValue, isFocused]);
 
   const showValidation = (msgEn: string, msgAr: string) => {
     const isEn = lang === "en";
@@ -64,7 +73,9 @@ export default function FinancialNumberInput(props: FinancialNumberInputProps) {
     if (!val) return "";
     return val
       .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 1632))
-      .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 1776));
+      .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 1776))
+      .replace(/\u066B/g, ".")
+      .replace(/\u066C/g, "");
   };
 
   const parseNumber = (val: string) => {
@@ -82,7 +93,11 @@ export default function FinancialNumberInput(props: FinancialNumberInputProps) {
 
   const handleFocus = (e: React.FocusEvent<HTMLInputElement>) => {
     setIsFocused(true);
-    setLocalValue(value === null || value === undefined ? "" : String(value));
+    setLocalValue(
+      effectiveValue === null || effectiveValue === undefined
+        ? ""
+        : String(effectiveValue),
+    );
     if (props.onFocus) props.onFocus(e);
   };
 
@@ -200,19 +215,25 @@ export default function FinancialNumberInput(props: FinancialNumberInputProps) {
     if (isFocused) {
       return localValue;
     }
-    if (value === "" || value === null || value === undefined) {
+    const valToDisplay =
+      effectiveValue !== undefined ? effectiveValue : localValue;
+    if (
+      valToDisplay === "" ||
+      valToDisplay === null ||
+      valToDisplay === undefined
+    ) {
       return "";
     }
 
-    const numValue = Number(value);
-    if (isNaN(numValue)) return value;
+    const numValue = Number(valToDisplay);
+    if (isNaN(numValue)) return valToDisplay;
 
     try {
       if (formatAs === "number") {
         return new Intl.NumberFormat(lang === "en" ? "en-US" : "ar-KW", {
           style: "decimal",
           minimumFractionDigits: 0,
-          maximumFractionDigits: 3,
+          maximumFractionDigits: 5,
         }).format(numValue);
       }
 
@@ -222,8 +243,20 @@ export default function FinancialNumberInput(props: FinancialNumberInputProps) {
         minimumFractionDigits: 0,
         maximumFractionDigits: 3,
       }).format(numValue);
-    } catch (err) {
-      return value;
+    } catch {
+      try {
+        const formatted = new Intl.NumberFormat(
+          lang === "en" ? "en-US" : "ar-KW",
+          {
+            style: "decimal",
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 3,
+          },
+        ).format(numValue);
+        return currency ? `${formatted} ${currency}` : formatted;
+      } catch {
+        return valToDisplay;
+      }
     }
   };
 

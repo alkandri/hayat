@@ -1,38 +1,33 @@
 import { useFormContext } from 'react-hook-form';
 import { useEffect, useState } from 'react';
 import FinancialNumberInput from '@/shared/ui/FinancialNumberInput';
-// Cleaned unused icon imports
-import { useAuth } from '@/shared/lib/context/AuthContext';
 
 const COUNTRIES_CURRENCIES = [
-  { country_en: 'Kuwait', country_ar: 'الكويت', currency: 'dinars', sym: 'KWD' },
-  { country_en: 'Saudi Arabia', country_ar: 'السعودية', currency: 'riyals', sym: 'SAR' },
-  { country_en: 'UAE', country_ar: 'الإمارات', currency: 'dirhams', sym: 'AED' },
-  { country_en: 'USA', country_ar: 'أمريكا', currency: 'dollars', sym: 'USD' },
-  { country_en: 'UK', country_ar: 'بريطانيا', currency: 'pounds', sym: 'GBP' },
-  { country_en: 'Europe', country_ar: 'أوروبا', currency: 'euros', sym: 'EUR' },
-  { country_en: 'Egypt', country_ar: 'مصر', currency: 'pounds', sym: 'EGP' },
-  { country_en: 'Qatar', country_ar: 'قطر', currency: 'riyals', sym: 'QAR' },
-  { country_en: 'Bahrain', country_ar: 'البحرين', currency: 'dinars', sym: 'BHD' },
-  { country_en: 'Oman', country_ar: 'عمان', currency: 'riyals', sym: 'OMR' }
+  { country_en: 'Kuwait', country_ar: 'الكويت', currency: 'dinars', sym: 'KWD', defaultFxRate: 0.307 },
+  { country_en: 'Saudi Arabia', country_ar: 'السعودية', currency: 'riyals', sym: 'SAR', defaultFxRate: 3.75 },
+  { country_en: 'UAE', country_ar: 'الإمارات', currency: 'dirhams', sym: 'AED', defaultFxRate: 3.6725 },
+  { country_en: 'USA', country_ar: 'أمريكا', currency: 'dollars', sym: 'USD', defaultFxRate: 1 },
+  { country_en: 'UK', country_ar: 'بريطانيا', currency: 'pounds', sym: 'GBP', defaultFxRate: 0.79 },
+  { country_en: 'Europe', country_ar: 'أوروبا', currency: 'euros', sym: 'EUR', defaultFxRate: 0.92 },
+  { country_en: 'Egypt', country_ar: 'مصر', currency: 'pounds', sym: 'EGP', defaultFxRate: 48.5 },
+  { country_en: 'Qatar', country_ar: 'قطر', currency: 'riyals', sym: 'QAR', defaultFxRate: 3.64 },
+  { country_en: 'Bahrain', country_ar: 'البحرين', currency: 'dinars', sym: 'BHD', defaultFxRate: 0.376 },
+  { country_en: 'Oman', country_ar: 'عمان', currency: 'riyals', sym: 'OMR', defaultFxRate: 0.385 }
 ];
 
-export const IdentityTab = ({ isEn, onAutoSave, isDemo }) => {
-  const { register, watch, setValue, reset, formState: { dirtyFields } } = useFormContext();
-  const { currentUser, updateUserName } = useAuth();
+export const IdentityTab = ({ isEn, isDemo }) => {
+  const { register, watch, setValue, reset } = useFormContext();
   const [isFxLoading, setIsFxLoading] = useState(false);
   const currencySymbol = watch('currencySymbol');
   const country = watch('country');
 
-  // Local draft for Username removed to avoid redundant manual save (SettingsProfile handles auto-save)
-
   // Handle FX fetching when currency symbol changes
   useEffect(() => {
     const fetchFx = async () => {
-      if(!currencySymbol) return;
-      if(currencySymbol === 'USD') {
+      if (!currencySymbol) return;
+      if (currencySymbol === 'USD') {
         const currentFx = watch('fxRate');
-        if(currentFx !== 1) {
+        if (currentFx !== 1) {
           const currentValues = watch();
           reset({ ...currentValues, fxRate: 1 });
         }
@@ -90,6 +85,9 @@ export const IdentityTab = ({ isEn, onAutoSave, isDemo }) => {
       setValue('country', selectedCtry, { shouldDirty: true });
       setValue('currencySymbol', matched.sym, { shouldDirty: true });
       setValue('currency', matched.currency, { shouldDirty: true });
+      if (matched.defaultFxRate) {
+        setValue('fxRate', matched.defaultFxRate, { shouldDirty: true });
+      }
     } else {
       setValue('country', selectedCtry, { shouldDirty: true });
     }
@@ -157,7 +155,7 @@ export const IdentityTab = ({ isEn, onAutoSave, isDemo }) => {
          <div>
            <label className="form-label">{isEn ? 'FX rate (1 Local = X USD)' : 'سعر الصرف (قيمة عملتك مقابل الدولار)'}</label>
            <div style={{ position: 'relative' }}>
-             <FinancialNumberInput className="input-field" step="0.00001" min={0} {...register('fxRate', { valueAsNumber: true })} />
+             <FinancialNumberInput className="input-field" step="0.00001" min={0} formatAs="number" value={watch('fxRate')} {...register('fxRate', { valueAsNumber: true })} />
              {isFxLoading && <span style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)' }}>⏳</span>}
            </div>
          </div>

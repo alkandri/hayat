@@ -46,6 +46,7 @@ export default function ContactCenter() {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
+  const [lastTicketId, setLastTicketId] = useState('');
 
   // Smart Chat Assistant State
   const [chatInput, setChatInput] = useState('');
@@ -369,6 +370,13 @@ ${userName}`;
 
     setIsSubmitting(true);
     setTimeout(() => {
+      const ticketId = `HYT-${Math.floor(100000 + Math.random() * 900000)}`;
+      try {
+        const existing = JSON.parse(localStorage.getItem('hayat_support_tickets') || '[]');
+        existing.unshift({ id: ticketId, ...formData, createdAt: new Date().toISOString() });
+        localStorage.setItem('hayat_support_tickets', JSON.stringify(existing.slice(0, 50)));
+      } catch (err) {}
+      setLastTicketId(ticketId);
       setIsSubmitting(false);
       setSubmitSuccess(true);
       addToast(isEn ? 'Support ticket submitted successfully!' : 'تم إرسال تذكرتك بنجاح!', 'success');
@@ -382,6 +390,17 @@ ${userName}`;
       return;
     }
 
+    try {
+      const existing = JSON.parse(localStorage.getItem('hayat_consultation_bookings') || '[]');
+      existing.unshift({
+        id: `BKG-${Math.floor(100000 + Math.random() * 900000)}`,
+        user: currentUser?.name || formData.name || 'Guest',
+        date: bookingDate,
+        time: bookingTime,
+        createdAt: new Date().toISOString()
+      });
+      localStorage.setItem('hayat_consultation_bookings', JSON.stringify(existing.slice(0, 50)));
+    } catch (err) {}
     setBookingSuccess(true);
     addToast(isEn ? 'Consultation booked successfully!' : 'تم حجز الجلسة الاستشارية بنجاح!', 'success');
     setTimeout(() => {
@@ -638,7 +657,7 @@ ${userName}`;
                   <ShieldCheck size={50} />
                 </div>
                 <h3 style={{ color: 'var(--text-primary)', marginBottom: '0.5rem' }}>
-                  {isEn ? 'Ticket Submitted Successfully!' : 'تم إرسال تذكرتك بنجاح!'}
+                  {isEn ? 'Ticket Submitted Successfully!' : 'تم إرسال تذكرتك بنجاح!'} {lastTicketId ? `(#${lastTicketId})` : ''}
                 </h3>
                 <p style={{ color: 'var(--text-secondary)', marginBottom: '2rem' }}>
                   {isEn 
@@ -659,6 +678,8 @@ ${userName}`;
                     <input 
                       type="text" 
                       className="input-field" 
+                      id="support-name"
+                      aria-label={isEn ? 'Your Name' : 'اسمك الكريم'}
                       value={formData.name}
                       onChange={(e) => setFormData(p => ({ ...p, name: e.target.value }))}
                       required
@@ -672,6 +693,8 @@ ${userName}`;
                     <input 
                       type="email" 
                       className="input-field" 
+                      id="support-email"
+                      aria-label={isEn ? 'Email Address' : 'البريد الإلكتروني'}
                       value={formData.email}
                       onChange={(e) => setFormData(p => ({ ...p, email: e.target.value }))}
                       required
@@ -686,6 +709,8 @@ ${userName}`;
                   </label>
                   <select 
                     className="input-field" 
+                    id="support-category"
+                    aria-label={isEn ? 'Topic Category' : 'تصنيف الاستفسار'}
                     value={formData.category} 
                     onChange={(e) => setFormData(p => ({ ...p, category: e.target.value }))}
                     style={{ width: '100%', background: 'var(--bg-panel)', color: 'var(--text-primary)', border: '1px solid var(--border)', padding: '0.75rem', borderRadius: '12px' }}
@@ -706,6 +731,8 @@ ${userName}`;
                     className="input-field" 
                     rows="6"
                     placeholder={isEn ? "Describe your question or issue in detail..." : "اكتب تفاصيل سؤالك أو المشكلة التي تواجهها هنا..."}
+                    id="support-message"
+                    aria-label={isEn ? 'How can we help you?' : 'اكتب رسالتك أو استفسارك هنا'}
                     value={formData.message}
                     onChange={(e) => setFormData(p => ({ ...p, message: e.target.value }))}
                     required
@@ -949,11 +976,11 @@ ${userName}`;
                     {isEn ? 'Official Support Email' : 'البريد الإلكتروني الرسمي'}
                   </h3>
                   <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                    support@hayatfinance.com
+                    support@hayatfinance.com — <a href="mailto:support@hayatfinance.com" onClick={(e) => e.stopPropagation()} style={{ color: '#3b82f6', fontWeight: 'bold', textDecoration: 'none' }}>{isEn ? 'Send Email' : 'إرسال بريد'}</a>
                   </p>
                 </div>
               </div>
-              <div style={{ color: 'var(--text-muted)' }}><Copy size={16} /></div>
+                <div style={{ color: 'var(--text-muted)' }}><Copy size={16} /></div>
             </div>
 
             {/* Hotline telephone */}
@@ -979,11 +1006,11 @@ ${userName}`;
                     {isEn ? 'Call Hotline Center' : 'مركز الاتصال الهاتفي'}
                   </h3>
                   <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                    +965 2200 4400 (KWD)
+                    +965 2200 4400 (KWD) — <a href="tel:+96522004400" onClick={(e) => e.stopPropagation()} style={{ color: '#e11d48', fontWeight: 'bold', textDecoration: 'none' }}>{isEn ? 'Call Now' : 'اتصال مباشر'}</a>
                   </p>
                 </div>
               </div>
-              <div style={{ color: 'var(--text-muted)' }}><Copy size={16} /></div>
+                <div style={{ color: 'var(--text-muted)' }}><Copy size={16} /></div>
             </div>
 
             {/* 1:1 Consultation */}
@@ -1072,6 +1099,8 @@ ${userName}`;
                     required
                     className="input-field" 
                     min={new Date().toISOString().split('T')[0]}
+                    id="booking-date"
+                    aria-label={isEn ? 'Select Date' : 'اختر التاريخ'}
                     value={bookingDate}
                     onChange={(e) => setBookingDate(e.target.value)}
                     style={{ width: '100%', background: 'var(--bg-panel)', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: '12px' }}
@@ -1086,6 +1115,8 @@ ${userName}`;
                   <select 
                     required
                     className="input-field" 
+                    id="booking-time"
+                    aria-label={isEn ? 'Select Time Slot' : 'اختر التوقيت'}
                     value={bookingTime}
                     onChange={(e) => setBookingTime(e.target.value)}
                     style={{ width: '100%', background: 'var(--bg-panel)', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: '12px', padding: '0.75rem' }}

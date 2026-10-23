@@ -1,4 +1,8 @@
 User-agent: *
 Allow: /
+Disallow: /api/
+Disallow: /settings
+Disallow: /control-panel
 
-Sitemap: https://app.hayat.finance/sitemap.xml
+Host: https://hayat.app
+Sitemap: https://hayat.app/sitemap.xml
