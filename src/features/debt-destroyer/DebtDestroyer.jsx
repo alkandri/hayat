@@ -79,6 +79,7 @@ export default function DebtDestroyer() {
       failsafe++;
       months++;
       let freedUpMin = 0;
+      let anyPrincipalPaid = false;
       
       // Apply extra payment to the debts in order
       let extraToApply = extra;
@@ -98,10 +99,9 @@ export default function DebtDestroyer() {
 
         let interest = d.balance * ((d.rate / 100) / 12);
         let payment = d.minPayment + extraToApply;
-        
-        // Guard against negative amortization: if interest exceeds or equals payment, debt will grow forever or never shrink
-        if (payment <= interest && d.balance > 0) {
-          return { months: -1, interest: -1 };
+
+        if (payment > interest) {
+          anyPrincipalPaid = true;
         }
 
         totalInterestPaid += interest;
@@ -121,11 +121,15 @@ export default function DebtDestroyer() {
         }
       }
 
+      if (!anyPrincipalPaid) {
+        return { months: -1, interest: -1 };
+      }
+
       extra += freedUpMin;
       currentDebts = currentDebts.filter(d => !d.paidOff);
     }
 
-    return { months: failsafe >= 600 ? -1 : months, interest: totalInterestPaid };
+    return { months: failsafe >= 600 ? -1 : months, interest: failsafe >= 600 ? -1 : totalInterestPaid };
   };
 
   const payoff = calculatePayoff();
@@ -217,15 +221,15 @@ export default function DebtDestroyer() {
                 <div style={{ display: 'flex', gap: '0.5rem' }}>
                   <div style={{ flex: 1 }}>
                     <label style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{isEn ? 'Balance' : 'المتبقي'}</label>
-                    <FinancialNumberInput className="input-field" value={d.balance || ''} onChange={e => handleUpdate(d.id, 'balance', e.target.value)} style={{ padding: '0.5rem', color: 'var(--danger)', fontWeight: 'bold' }} />
+                    <FinancialNumberInput aria-label={isEn ? 'Balance' : 'المتبقي'} className="input-field" value={d.balance ?? ''} onChange={e => handleUpdate(d.id, 'balance', e.target.value)} style={{ padding: '0.5rem', color: 'var(--danger)', fontWeight: 'bold' }} />
                   </div>
                   <div style={{ flex: 1 }}>
                     <label style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{isEn ? 'Rate %' : 'الفائدة %'}</label>
-                    <FinancialNumberInput max={100} className="input-field" value={d.rate || ''} onChange={e => handleUpdate(d.id, 'rate', e.target.value)} style={{ padding: '0.5rem' }} />
+                    <FinancialNumberInput aria-label={isEn ? 'Rate %' : 'الفائدة %'} formatAs="number" max={100} className="input-field" value={d.rate ?? ''} onChange={e => handleUpdate(d.id, 'rate', e.target.value)} style={{ padding: '0.5rem' }} />
                   </div>
                   <div style={{ flex: 1 }}>
                     <label style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{isEn ? 'Min Pmt' : 'القسط الأدنى'}</label>
-                    <FinancialNumberInput className="input-field" value={d.minPayment || ''} onChange={e => handleUpdate(d.id, 'minPayment', e.target.value)} style={{ padding: '0.5rem' }} />
+                    <FinancialNumberInput aria-label={isEn ? 'Min Pmt' : 'القسط الأدنى'} className="input-field" value={d.minPayment ?? ''} onChange={e => handleUpdate(d.id, 'minPayment', e.target.value)} style={{ padding: '0.5rem' }} />
                     {Number(d.balance) > 0 && Number(d.minPayment || 0) === 0 && (
                       <span style={{ fontSize: '0.65rem', color: 'var(--danger)', display: 'block', marginTop: '2px', fontWeight: 600 }}>
                         {isEn ? '⚠️ 0 pmt: infinite debt' : '⚠️ القسط 0: سداد لا نهائي'}
@@ -262,8 +266,9 @@ export default function DebtDestroyer() {
             <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
               <span style={{ fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--save)' }}>+</span>
               <FinancialNumberInput 
+                aria-label={isEn ? 'Extra Monthly Payment' : 'دفعة إضافية شهرية'}
                 className="input-field" 
-                value={extraPayment || ''} 
+                value={extraPayment ?? ''} 
                 onChange={e => setExtraPayment(Math.min(9999999, Math.max(0, Number(e.target.value))))} 
                 style={{ fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--save)', width: '140px', height: '60px', textAlign: 'center' }} 
               />
@@ -307,7 +312,7 @@ export default function DebtDestroyer() {
                   {payoff.months === -1
                     ? (isEn 
                         ? "This debt will not be paid off at current payment levels — increase the monthly payment" 
-                        : "لن تختفي هذه الالتزام بمعدلات السداد الحالية — يلزم رفع الدفعة الشهرية")
+                        : "لن يختفي هذا الالتزام بمعدلات السداد الحالية — يلزم رفع الدفعة الشهرية")
                     : (isEn 
                         ? `Pay the minimum on everything else. Attack "${activeDebts[0].name}" with ${formatCurrency(Number(activeDebts[0].minPayment) + Number(extraPayment), currency)}/mo until it's gone!` 
                         : `ادفع الحد الأدنى للبقية. سدد "${activeDebts[0].name}" بقيمة ${formatCurrency(Number(activeDebts[0].minPayment) + Number(extraPayment), currency)} شهرياً حتى يختفي تماماً!`)}

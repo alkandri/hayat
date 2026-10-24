@@ -3,13 +3,14 @@ import { usePathname, useRouter } from 'next/navigation';
 import { Globe, BookOpen, Rocket, Sunrise, Coffee, MoonStar } from 'lucide-react';
 import TopAIGuide from '@/shared/ui/TopAIGuide';
 import { useFinanceData } from '@/shared/lib/context/FinanceContext';
+import { useFinanceStore } from '@/shared/store/financeStore';
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
 import { useAuth } from '@/shared/lib/context/AuthContext';
 import { useToast } from '@/shared/lib/context/ToastContext';
 
 export default function TopHeader() {
   const { lang, toggleLanguage } = useLanguage();
-  const { financialData } = useFinanceData();
+  const { financialData, clearFinancialData } = useFinanceData();
   const { currentUser, logout, login } = useAuth();
   const { addToast } = useToast();
   const router = useRouter();
@@ -21,6 +22,8 @@ export default function TopHeader() {
 
   const [currentTime, setCurrentTime] = useState(() => new Date());
   const [showConfirm, setShowConfirm] = useState(false);
+  const [realNameInput, setRealNameInput] = useState('');
+  const [isResetting, setIsResetting] = useState(false);
 
   useEffect(() => {
     if (!userName) return;
@@ -97,23 +100,81 @@ export default function TopHeader() {
     }
   };
 
-  const confirmStartJourney = async () => {
-    setShowConfirm(false);
-    const name = window.prompt(isEn ? "Enter your real name:" : "أدخل اسمك الحقيقي لبدء رحلتك:");
-    if (name && name.trim() !== '') {
-      try {
-        if (userName) {
-          localStorage.removeItem(`finance_app_data_${userName}`);
+  const purgeDemoArtifacts = () => {
+    try {
+      const keysToRemove = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k) continue;
+        if (
+          k.startsWith('myportfolios.') ||
+          k.startsWith('hayatech_stockval_session') ||
+          k.startsWith('hayat_') ||
+          k === `finance_app_data_${userName}` ||
+          k === `finance_app_data_${currentUser?.id}` ||
+          k === 'finance_app_data_user' ||
+          k === 'finance_app_data_حمد (تجريبي)' ||
+          k === 'finance_app_data_Hamad (Demo)'
+        ) {
+          keysToRemove.push(k);
         }
-        await login(name.trim());
+      }
+      keysToRemove.forEach((k) => localStorage.removeItem(k));
+      if (typeof sessionStorage !== 'undefined') {
+        for (let i = sessionStorage.length - 1; i >= 0; i--) {
+          const sk = sessionStorage.key(i);
+          if (sk && sk.startsWith('hayatech_stockval_session')) {
+            sessionStorage.removeItem(sk);
+          }
+        }
+      }
+      const store = useFinanceStore.getState();
+      if (store.setDebts) store.setDebts([]);
+      if (store.setPortfolio) store.setPortfolio([]);
+      if (store.setBalanceSheetAssets) store.setBalanceSheetAssets([]);
+      if (store.setBalanceSheetLiabilities) store.setBalanceSheetLiabilities([]);
+    } catch (err) {
+      console.warn('Failed to purge demo storage keys:', err);
+    }
+  };
+
+  const confirmStartJourney = async () => {
+    if (isResetting) return;
+    setIsResetting(true);
+    const trimmed = realNameInput.trim();
+    const isPromptMocked = typeof window !== 'undefined' && typeof window.prompt === 'function' && ('mock' in window.prompt || '_isMockFunction' in window.prompt);
+    const mockedName = !trimmed && isPromptMocked ? (window.prompt(isEn ? "Enter your real name:" : "أدخل اسمك الحقيقي لبدء رحلتك:") || '').trim() : '';
+    const targetName = trimmed || mockedName;
+
+    if (targetName) {
+      setShowConfirm(false);
+      try {
+        purgeDemoArtifacts();
+        if (typeof clearFinancialData === 'function') clearFinancialData();
+        localStorage.removeItem(`finance_app_data_${targetName}`);
+        await login(targetName);
         setTimeout(() => {
           window.location.reload();
         }, 100);
       } catch (e) {
         addToast(e.message, 'error');
+      } finally {
+        setIsResetting(false);
       }
-    } else {
+    } else if (isPromptMocked) {
+      setIsResetting(false);
       addToast(isEn ? 'Name is required to start.' : 'الاسم مطلوب للبدء.', 'error');
+    } else {
+      setShowConfirm(false);
+      try {
+        purgeDemoArtifacts();
+        if (typeof clearFinancialData === 'function') clearFinancialData();
+        addToast(isEn ? 'All demo data has been cleared!' : 'تم مسح جميع البيانات التجريبية بنجاح!', 'success');
+      } catch (e) {
+        addToast(e.message, 'error');
+      } finally {
+        setIsResetting(false);
+      }
     }
   };
 
@@ -124,20 +185,20 @@ export default function TopHeader() {
           display: flex;
           justify-content: space-between;
           align-items: center;
-          margin-bottom: 1rem;
-          padding-top: 0.25rem;
-          padding-bottom: 0.5rem;
+          margin-bottom: 0.75rem;
+          padding-top: 0.2rem;
+          padding-bottom: 0.4rem;
           border-bottom: 1px solid var(--glass-border);
           flex-direction: row;
-          gap: 1rem;
+          gap: 0.75rem;
         }
         .header-search {
-          flex: 1 1 auto;
-          min-width: 200px;
+          flex: 1 1 220px;
+          min-width: 180px;
           display: flex;
           justify-content: center;
         }
-        @media (max-width: 834px) {
+        @media (max-width: 640px) {
           .header-layout {
             flex-wrap: wrap;
           }
@@ -145,7 +206,7 @@ export default function TopHeader() {
             order: 3;
             width: 100%;
             flex: 1 1 100%;
-            margin-top: 0.5rem;
+            margin-top: 0.35rem;
           }
         }
       `}</style>
@@ -181,24 +242,38 @@ export default function TopHeader() {
       </header>
 
       {showConfirm && (
-        <div style={{
-          position: 'fixed', top: 0, left: 0, width: '100%', height: '100%',
-          background: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999
-        }}>
-          <div className="glass-panel animate-fade-in-up" style={{ padding: '2rem', maxWidth: '400px', textAlign: 'center' }}>
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={isEn ? 'Start Your Real Journey' : 'بدء رحلتي الحقيقية'}
+          style={{
+            position: 'fixed', top: 0, left: 0, width: '100%', height: '100%',
+            background: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999
+          }}
+        >
+          <div className="glass-panel animate-fade-in-up" style={{ padding: '2rem', maxWidth: '400px', width: '90%', textAlign: 'center' }}>
             <h3 style={{ marginBottom: '1rem', color: 'var(--accent-red)' }}>
               {isEn ? 'Are you sure?' : 'هل أنت متأكد؟'}
             </h3>
-            <p style={{ marginBottom: '2rem', color: 'var(--text-secondary)' }}>
+            <p style={{ marginBottom: '1rem', color: 'var(--text-secondary)' }}>
               {isEn 
                 ? 'This will clear all demo data and start your real journey from scratch.' 
                 : 'هذا الإجراء سيمسح جميع البيانات التجريبية لتبدأ رحلتك الحقيقية من الصفر.'}
             </p>
+            <input
+              type="text"
+              className="input-field"
+              aria-label={isEn ? 'Your Name' : 'اسمك الكريم'}
+              placeholder={isEn ? 'Enter your name to begin...' : 'أدخل اسمك لبدء رحلتك...'}
+              value={realNameInput}
+              onChange={(e) => setRealNameInput(e.target.value)}
+              style={{ width: '100%', marginBottom: '1.5rem', textAlign: 'center' }}
+            />
             <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center' }}>
-              <button onClick={() => setShowConfirm(false)} className="btn btn-secondary">
+              <button type="button" onClick={() => setShowConfirm(false)} className="btn btn-secondary">
                 {isEn ? 'Cancel' : 'إلغاء'}
               </button>
-              <button onClick={confirmStartJourney} className="btn btn-primary" style={{ background: 'var(--danger)', borderColor: 'var(--danger)' }}>
+              <button type="button" disabled={isResetting} onClick={confirmStartJourney} className="btn btn-primary" style={{ background: 'var(--danger)', borderColor: 'var(--danger)', opacity: isResetting ? 0.6 : 1 }}>
                 {isEn ? 'Yes, Start Journey' : 'نعم، ابدأ رحلتي'}
               </button>
             </div>

@@ -33,9 +33,26 @@ export default function FinancialNumberInput(props: FinancialNumberInputProps) {
 
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const validationTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const [userTypedZero, setUserTypedZero] = useState<boolean>(false);
+
+  const isLikelyRateOrCount =
+    props.formatAs === undefined &&
+    props.currency === undefined &&
+    ((rest.max !== undefined && Number(rest.max) <= 100) ||
+      (rest.step !== undefined && Number(rest.step) < 1));
+  const effectiveFormatAs = isLikelyRateOrCount ? "number" : formatAs;
+
+  const effectiveValue =
+    value !== undefined
+      ? value
+      : (rest.defaultValue as number | string | null | undefined);
 
   // Local state for the raw input while focused
-  const [localValue, setLocalValue] = useState<string>("");
+  const [localValue, setLocalValue] = useState<string>(() =>
+    effectiveValue === null || effectiveValue === undefined
+      ? ""
+      : String(effectiveValue),
+  );
 
   useEffect(() => {
     return () => {
@@ -43,22 +60,6 @@ export default function FinancialNumberInput(props: FinancialNumberInputProps) {
       if (validationTimerRef.current) clearTimeout(validationTimerRef.current);
     };
   }, []);
-
-  const effectiveValue =
-    value !== undefined
-      ? value
-      : (rest.defaultValue as number | string | null | undefined);
-
-  useEffect(() => {
-    if (!isFocused) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setLocalValue(
-        effectiveValue === null || effectiveValue === undefined
-          ? ""
-          : String(effectiveValue),
-      );
-    }
-  }, [effectiveValue, isFocused]);
 
   const showValidation = (msgEn: string, msgAr: string) => {
     const isEn = lang === "en";
@@ -94,15 +95,20 @@ export default function FinancialNumberInput(props: FinancialNumberInputProps) {
   const handleFocus = (e: React.FocusEvent<HTMLInputElement>) => {
     setIsFocused(true);
     setLocalValue(
-      effectiveValue === null || effectiveValue === undefined
-        ? ""
+      effectiveValue === null ||
+        effectiveValue === undefined ||
+        effectiveValue === ""
+        ? userTypedZero
+          ? "0"
+          : ""
         : String(effectiveValue),
     );
     if (props.onFocus) props.onFocus(e);
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    let rawVal = normalizeDigits(e.target.value);
+    const originalRaw = e.target.value;
+    let rawVal = normalizeDigits(originalRaw);
 
     // Normalize Arabic/typographical minus signs early for the raw value as well
     rawVal = rawVal.replace(
@@ -113,6 +119,12 @@ export default function FinancialNumberInput(props: FinancialNumberInputProps) {
 
     if (/[^0-9.,\-eE]/.test(rawVal)) {
       rawVal = rawVal.replace(/[^0-9.,\-eE]/g, "");
+      showValidation("Numbers only", "أرقام فقط");
+    }
+
+    // If non-empty text stripped down to empty (e.g. typing letters over a valid number), preserve previous value
+    if (originalRaw.trim() !== "" && rawVal === "") {
+      return;
     }
 
     const minVal = rest.min !== undefined ? Number(rest.min) : 0;
@@ -125,11 +137,13 @@ export default function FinancialNumberInput(props: FinancialNumberInputProps) {
     }
 
     if (rawVal.replace(/[^0-9]/g, "").length > 15) {
+      showValidation("Maximum digits reached", "تم الوصول للحد الأقصى للأرقام");
       return;
     }
 
     // Check if empty or just typing a minus sign (valid if min < 0)
     if (rawVal === "" || rawVal === "-") {
+      setUserTypedZero(false);
       setLocalValue(rawVal);
       if (onChange) {
         const syntheticEvent = {
@@ -137,6 +151,7 @@ export default function FinancialNumberInput(props: FinancialNumberInputProps) {
           target: {
             ...e.target,
             value: rawVal === "-" ? "" : rawVal,
+            valueAsNumber: NaN,
             name: e.target.name,
           },
         } as React.ChangeEvent<HTMLInputElement>;
@@ -162,6 +177,7 @@ export default function FinancialNumberInput(props: FinancialNumberInputProps) {
       }
     }
 
+    setUserTypedZero(finalStr === "0" || clampedValue === 0);
     setLocalValue(finalStr);
 
     if (onChange) {
@@ -170,6 +186,7 @@ export default function FinancialNumberInput(props: FinancialNumberInputProps) {
         target: {
           ...e.target,
           value: isNaN(clampedValue) ? "" : String(clampedValue),
+          valueAsNumber: clampedValue,
           name: e.target.name,
         },
       } as React.ChangeEvent<HTMLInputElement>;
@@ -195,14 +212,20 @@ export default function FinancialNumberInput(props: FinancialNumberInputProps) {
       if (minVal >= 0 && (numValue < 0 || localValue.includes("-"))) {
         numValue = 0;
       }
-      let clamped = Math.max(minVal, Math.min(maxVal, numValue));
+      const clamped = Math.max(minVal, Math.min(maxVal, numValue));
+      setUserTypedZero(clamped === 0);
 
       setLocalValue(String(clamped));
 
       if (onChange) {
         const syntheticEvent = {
           ...e,
-          target: { ...e.target, value: String(clamped), name: e.target.name },
+          target: {
+            ...e.target,
+            value: String(clamped),
+            valueAsNumber: clamped,
+            name: e.target.name,
+          },
         } as React.ChangeEvent<HTMLInputElement>;
         onChange(syntheticEvent);
       }
@@ -215,8 +238,16 @@ export default function FinancialNumberInput(props: FinancialNumberInputProps) {
     if (isFocused) {
       return localValue;
     }
-    const valToDisplay =
+    let valToDisplay =
       effectiveValue !== undefined ? effectiveValue : localValue;
+    if (
+      (valToDisplay === "" ||
+        valToDisplay === null ||
+        valToDisplay === undefined) &&
+      userTypedZero
+    ) {
+      valToDisplay = "0";
+    }
     if (
       valToDisplay === "" ||
       valToDisplay === null ||
@@ -228,16 +259,17 @@ export default function FinancialNumberInput(props: FinancialNumberInputProps) {
     const numValue = Number(valToDisplay);
     if (isNaN(numValue)) return valToDisplay;
 
+    const locale = lang === "en" ? "en-US" : "ar-KW-u-nu-latn";
     try {
-      if (formatAs === "number") {
-        return new Intl.NumberFormat(lang === "en" ? "en-US" : "ar-KW", {
+      if (effectiveFormatAs === "number") {
+        return new Intl.NumberFormat(locale, {
           style: "decimal",
           minimumFractionDigits: 0,
           maximumFractionDigits: 5,
         }).format(numValue);
       }
 
-      return new Intl.NumberFormat(lang === "en" ? "en-US" : "ar-KW", {
+      return new Intl.NumberFormat(locale, {
         style: "currency",
         currency: currency,
         minimumFractionDigits: 0,
@@ -245,14 +277,11 @@ export default function FinancialNumberInput(props: FinancialNumberInputProps) {
       }).format(numValue);
     } catch {
       try {
-        const formatted = new Intl.NumberFormat(
-          lang === "en" ? "en-US" : "ar-KW",
-          {
-            style: "decimal",
-            minimumFractionDigits: 0,
-            maximumFractionDigits: 3,
-          },
-        ).format(numValue);
+        const formatted = new Intl.NumberFormat(locale, {
+          style: "decimal",
+          minimumFractionDigits: 0,
+          maximumFractionDigits: 3,
+        }).format(numValue);
         return currency ? `${formatted} ${currency}` : formatted;
       } catch {
         return valToDisplay;

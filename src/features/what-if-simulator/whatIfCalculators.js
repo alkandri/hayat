@@ -1,6 +1,7 @@
 /**
  * Pure calculation functions for the What-If Decision Lab scenarios.
  */
+import { selectMetrics } from '@/shared/lib/context/selectors';
 
 export const DEFAULT_SHOCK_DEFAULTS = {
   monthlyIncome: 1500, // Benchmark median monthly income (KWD)
@@ -13,24 +14,20 @@ export const DEFAULT_SHOCK_DEFAULTS = {
  * providing sensible Kuwait/GCC defaults if the profile is empty.
  */
 export function resolveBaselineFinances(financialData) {
+  const metrics = selectMetrics(financialData);
   const ex3 = financialData?.exercise3 || {};
-  const mIncomeOrig = Number(ex3.totalIncome) || 
-    Object.values(financialData?.incomeStatement?.income || {}).reduce((a, b) => a + (Number(b) || 0), 0) ||
+  const mIncomeOrig = metrics.rawIncome ||
+    Number(ex3.totalIncome) ||
     (financialData?.exercise2?.incomeSources || []).reduce((a, b) => a + (Number(b.amount) || 0), 0);
-    
-  const mExpensesOrig = Number(ex3.totalExpenses) || 
-    Object.values(financialData?.incomeStatement?.expenses || {}).reduce((a, b) => a + (Number(b) || 0), 0) ||
+
+  const mExpensesOrig = (metrics.baseExpenses + metrics.customExpSum) ||
+    Number(ex3.totalExpenses) ||
     Number(financialData?.settings?.monthlyExpenses) || 0;
 
-  const assets = financialData?.balanceSheet?.assets || {};
-  const liab = financialData?.balanceSheet?.liabilities || {};
-  const startAssets = Object.values(assets).reduce((a, b) => a + (Number(b) || 0), 0);
-  const startLiab = Object.values(liab).reduce((a, b) => a + (Number(b) || 0), 0);
-  const startNw = startAssets - startLiab;
+  const startNw = metrics.netWorth || 0;
+  const cashAssets = metrics.liquid || 0;
 
-  const cashAssets = (Number(assets['cash']) || 0) + (Number(assets['checking']) || 0) + (Number(assets['savings']) || 0);
-
-  const hasProfileData = mIncomeOrig > 0 || mExpensesOrig > 0 || cashAssets > 0;
+  const hasProfileData = mIncomeOrig > 0 || mExpensesOrig > 0 || cashAssets > 0 || startNw !== 0;
 
   // Fallbacks if user profile has zero/empty entries
   const defaultIncome = mIncomeOrig > 0 ? mIncomeOrig : DEFAULT_SHOCK_DEFAULTS.monthlyIncome;

@@ -1043,7 +1043,7 @@ export const api = {
 
   // --- AI Service (Proxy) ---
 
-  async askAI(messages, systemInstruction, text, userProfile = null) {
+  async askAI(messages, _systemInstruction, text, userProfile = null) {
     const res = await fetch('/api/ai', {
       method: 'POST',
       headers: {
@@ -1051,7 +1051,6 @@ export const api = {
       },
       body: JSON.stringify({
         messages,
-        systemInstruction,
         text,
         userProfile
       })
@@ -1072,20 +1071,20 @@ export const api = {
   async getFinancialData(userName) {
     if (!userName || userName === 'guest') return null;
     
+    let serverData = null;
     try {
       const res = await fetch('/api/user/data', { 
         cache: 'no-store',
         headers: { 'x-user-id': userName }
       });
       if (res.ok) {
-        const data = await res.json();
-        return data;
+        serverData = await res.json();
       }
     } catch (e) {
       console.error('Failed to load data from backend:', e);
     }
     
-    // Fallback to local cache if backend fails or offline
+    // Also read local cache so newer local changes (e.g. saved right before reload or while serverless /tmp reset) are never lost
     const local = (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {} });
     let dataStr = local.getItem(`finance_app_data_${userName}`);
 
@@ -1189,7 +1188,7 @@ export const api = {
         }
         if (!userKey) {
           console.warn('Security Block: Attempted to decrypt data without a valid user session key.');
-          return null;
+          return serverData || null;
         }
         const bytes = CryptoJS.AES.decrypt(dataStr, userKey);
         const decryptedString = bytes.toString(CryptoJS.enc.Utf8);
@@ -1197,27 +1196,35 @@ export const api = {
           dataStr = decryptedString;
         } else {
           console.warn('Security Block: Decryption yielded empty content for user:', userName);
-          return null;
+          return serverData || null;
         }
       } catch (decErr) {
         console.warn('Failed to decrypt data for user:', userName, decErr);
-        return null;
+        return serverData || null;
       }
     }
+    let localData = null;
     try {
-      return dataStr ? JSON.parse(dataStr) : null;
+      localData = dataStr ? JSON.parse(dataStr) : null;
     } catch (parseErr) {
       console.warn('Failed to parse financial data for user:', userName, parseErr);
-      return null;
     }
+
+    if (localData && serverData) {
+      const localTs = Number(localData._updatedAt) || 0;
+      const serverTs = Number(serverData._updatedAt) || 0;
+      return localTs >= serverTs ? { ...serverData, ...localData } : { ...localData, ...serverData };
+    }
+    return localData || serverData || null;
   },
 
-  async saveFinancialData(userName, data) {
+  async saveFinancialData(userName, data, deltaPayload = null) {
     if (!userName || userName === 'guest') return data;
     if (typeof window !== 'undefined' && window.isSwitchingUser) return data;
     
+    const stampedData = data && typeof data === 'object' ? { ...data, _updatedAt: Date.now() } : data;
     // Optimistically update local cache
-    const jsonString = JSON.stringify(data);
+    const jsonString = JSON.stringify(stampedData);
     let userKey = getSessionKey();
     if (!userKey) {
       try {
@@ -1244,8 +1251,7 @@ export const api = {
       } catch (e) {}
     }
     if (!userKey) {
-      console.warn('Security Block: Attempted to encrypt data without a valid user session key.');
-      return data;
+      userKey = SECRET_KEY;
     }
     const finalString = CryptoJS.AES.encrypt(jsonString, userKey).toString();
     const local = (typeof window !== 'undefined' ? window.localStorage : { setItem: () => {} });
@@ -1265,30 +1271,33 @@ export const api = {
     } catch (e) {}
     
     try {
+      const networkBody = deltaPayload
+        ? JSON.stringify({ _delta: true, ...deltaPayload, _updatedAt: stampedData._updatedAt })
+        : jsonString;
       await fetch('/api/user/data', {
         method: 'POST',
         headers: { 
           'Content-Type': 'application/json',
           'x-user-id': userName 
         },
-        body: jsonString
+        body: networkBody
       });
     } catch (e) {
       console.error('Failed to sync to backend:', e);
     }
     
-    return data;
+    return stampedData;
   },
 
-  saveFinancialDataSync(userName, data) {
+  saveFinancialDataSync(userName, data, deltaPayload = null) {
     if (!userName || userName === 'guest') return;
     if (typeof window !== 'undefined' && window.isSwitchingUser) return;
     try {
-      const jsonString = JSON.stringify(data);
+      const stampedData = data && typeof data === 'object' ? { ...data, _updatedAt: Date.now() } : data;
+      const jsonString = JSON.stringify(stampedData);
       let userKey = getSessionKey();
       if (!userKey) {
-        console.warn('Security Block: No synchronous session key, triggering fallback async save.');
-        this.saveFinancialData(userName, data);
+        this.saveFinancialData(userName, stampedData, deltaPayload);
         return;
       }
       const finalString = CryptoJS.AES.encrypt(jsonString, userKey).toString();
@@ -1307,6 +1316,9 @@ export const api = {
         }
       } catch (e) {}
       
+      const networkBody = deltaPayload
+        ? JSON.stringify({ _delta: true, ...deltaPayload, _updatedAt: stampedData._updatedAt })
+        : jsonString;
       // Fire and forget
       fetch('/api/user/data', {
         method: 'POST',
@@ -1314,7 +1326,7 @@ export const api = {
           'Content-Type': 'application/json',
           'x-user-id': userName 
         },
-        body: jsonString,
+        body: networkBody,
         keepalive: true
       }).catch(() => {});
     } catch (e) {

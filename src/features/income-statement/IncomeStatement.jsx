@@ -158,6 +158,17 @@ export default function IncomeStatement() {
       if ((normalized.medical || normalized.healthInsurance) && !normalized.healthIns) {
         normalized.healthIns = normalized.healthIns || normalized.medical || normalized.healthInsurance || 0;
       }
+      if (normalized.water && !normalized.utilities) {
+        normalized.utilities = normalized.water;
+      }
+      if ((normalized.internet || normalized.streaming) && !normalized.cable) {
+        normalized.cable = (Number(normalized.internet) || 0) + (Number(normalized.streaming) || 0);
+      }
+      delete normalized.medical;
+      delete normalized.healthInsurance;
+      delete normalized.water;
+      delete normalized.internet;
+      delete normalized.streaming;
       return normalized;
     };
     setIncArgs(dataEn.income || {});
@@ -374,7 +385,7 @@ export default function IncomeStatement() {
   };
 
   const monthlyDifference = impTotalSavings - totalSavings;
-  const investReturnRaw = financialData?.settings?.investReturn !== undefined && financialData?.settings?.investReturn !== null ? financialData.settings.investReturn : 9.5;
+  const investReturnRaw = financialData?.settings?.investReturn !== undefined && financialData?.settings?.investReturn !== null ? Number(financialData.settings.investReturn) : 0;
   const monthlyRate = (investReturnRaw / 100) / 12;
   const months = 60; // 5 years
   let futureWin = 0;
@@ -599,10 +610,10 @@ export default function IncomeStatement() {
         <div style={{ display: 'flex', justifyContent: 'center', gap: '2rem', flexWrap: 'wrap' }}>
           {[
             { icon: <Home size={28} />, label: isEn ? 'Housing' : 'السكن', benchmark: 28, cur: totalIncome > 0 ? ((housingTotal - cSum('expHousing')) / totalIncome) * 100 : 0, imp: impTotalIncome > 0 ? ((impHousingTotal - cImpSum('expHousing')) / impTotalIncome) * 100 : 0 },
-            { icon: <Car size={28} />, label: isEn ? 'Transport' : 'السيارة', benchmark: 15, cur: totalIncome > 0 ? ((carTotal - cSum('expCar')) / totalIncome) * 100 : 0, imp: impTotalIncome > 0 ? ((impCarTotal - cImpSum('expCar')) / impTotalIncome) * 100 : 0 },
+            { icon: <Car size={28} />, label: isEn ? 'Transport' : 'السيارة', benchmark: 15, cur: totalIncome > 0 ? (Math.max(0, carTotal - cSum('expCar') - getExpVal(expArgs, 'carPmt')) / totalIncome) * 100 : 0, imp: impTotalIncome > 0 ? (Math.max(0, impCarTotal - cImpSum('expCar') - getExpVal(impExpArgs, 'carPmt')) / impTotalIncome) * 100 : 0 },
             { icon: <Utensils size={28} />, label: isEn ? 'Food' : 'الطعام', benchmark: 15, cur: totalIncome > 0 ? ((foodTotal - cSum('expFood')) / totalIncome) * 100 : 0, imp: impTotalIncome > 0 ? ((impFoodTotal - cImpSum('expFood')) / impTotalIncome) * 100 : 0 },
             { icon: <CreditCard size={28} />, label: isEn ? 'Debt' : 'الديون', benchmark: 15, cur: totalIncome > 0 ? (debtTotal / totalIncome) * 100 : 0, imp: impTotalIncome > 0 ? (impDebtTotal / impTotalIncome) * 100 : 0 },
-            { icon: <Smartphone size={28} />, label: isEn ? 'Other' : 'أخرى', cur: totalIncome > 0 ? ((otherExpTotal - cSum('expOther')) / totalIncome) * 100 : 0, imp: impTotalIncome > 0 ? ((impOtherExpTotal - cImpSum('expOther')) / impTotalIncome) * 100 : 0 },
+            { icon: <Smartphone size={28} />, label: isEn ? 'Other' : 'أخرى', cur: totalIncome > 0 ? (Math.max(0, otherExpTotal - cSum('expOther') - getExpVal(expArgs, 'otherLoans')) / totalIncome) * 100 : 0, imp: impTotalIncome > 0 ? (Math.max(0, impOtherExpTotal - cImpSum('expOther') - getExpVal(impExpArgs, 'otherLoans')) / impTotalIncome) * 100 : 0 },
             ...custom.expHousing.map(i => ({ icon: <Home size={28} color="var(--accent-gold)" />, label: i.label || (isEn ? 'Extra' : 'إضافي'), cur: totalIncome > 0 ? ((Number(i.value)||0) / totalIncome) * 100 : 0, imp: impTotalIncome > 0 ? ((Number(i.impValue)||0) / impTotalIncome) * 100 : 0 })),
             ...custom.expCar.map(i => ({ icon: <Car size={28} color="var(--accent-gold)" />, label: i.label || (isEn ? 'Extra' : 'إضافي'), cur: totalIncome > 0 ? ((Number(i.value)||0) / totalIncome) * 100 : 0, imp: impTotalIncome > 0 ? ((Number(i.impValue)||0) / impTotalIncome) * 100 : 0 })),
             ...custom.expFood.map(i => ({ icon: <Utensils size={28} color="var(--accent-gold)" />, label: i.label || (isEn ? 'Extra' : 'إضافي'), cur: totalIncome > 0 ? ((Number(i.value)||0) / totalIncome) * 100 : 0, imp: impTotalIncome > 0 ? ((Number(i.impValue)||0) / impTotalIncome) * 100 : 0 })),
@@ -648,7 +659,9 @@ export default function IncomeStatement() {
               )}
             </p>
             <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', opacity: 0.8 }}>
-              {isEn ? `*Assumes a ${investReturnRaw}% annual compounding return.` : `*يتضمن افتراض عوائد استثمارية مركبة بنسبة ${investReturnRaw}% سنوياً.`}
+              {investReturnRaw > 0
+                ? (isEn ? `*Assumes a ${investReturnRaw}% annual compounding return.` : `*يتضمن افتراض عوائد استثمارية مركبة بنسبة ${investReturnRaw}% سنوياً.`)
+                : (isEn ? '*Calculated on principal savings alone (0% expected return in Settings).' : '*محسوب بناءً على الادخار المباشر فقط (العائد المتوقع 0% في الإعدادات).')}
             </div>
           </div>
       )}
@@ -657,9 +670,15 @@ export default function IncomeStatement() {
         <div title={isEn ? `Based on Compound Interest; every 1 ${currency} saved today is an investment in your future purchasing power.` : `بناءً على الفائدة المركبة؛ كل 1 ${currency} تدخره اليوم هو استثمار في قوتك الشرائية المستقبلية.`} className="glass-panel" style={{ marginTop: '-1rem', background: 'rgba(66,153,225,0.05)', padding: '1.5rem', borderRadius: 'var(--radius-lg)', border: '1px dashed rgba(66,153,225,0.4)', textAlign: 'center', cursor: 'help' }}>
           <div style={{ fontSize: '1.2rem', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}><Sparkles size={20} /> <strong>{isEn ? 'Future Value Tip' : 'تنبيه الهدف (عداد التغيير)'}</strong></div>
           <div style={{ fontSize: '1.05rem', color: 'var(--text-primary)', lineHeight: 1.6 }}>
-            {isEn 
-              ? <>Every <strong style={{ color: 'var(--accent-protect)' }}>1 {currency}</strong> you save in the blue column today will grow to roughly <strong style={{ color: 'var(--accent-protect)' }}>{retireMultiplier} {currency}</strong> by your retirement in {yearsToRetire} years!</> 
-              : <>كل <strong style={{ color: 'var(--accent-protect)' }}>1 {currency}</strong> توفره في القائمة الزرقاء اليوم، سيصبح تقريباً <strong style={{ color: 'var(--accent-protect)' }}>{retireMultiplier} {currency}</strong> بفضل العوائد المتراكمة عند تقاعدك (بعد {yearsToRetire} سنة)!</>}
+            {investReturnRaw > 0 ? (
+              isEn 
+                ? <>Every <strong style={{ color: 'var(--accent-protect)' }}>1 {currency}</strong> you save in the blue column today will grow to roughly <strong style={{ color: 'var(--accent-protect)' }}>{retireMultiplier} {currency}</strong> by your retirement in {yearsToRetire} years!</> 
+                : <>كل <strong style={{ color: 'var(--accent-protect)' }}>1 {currency}</strong> توفره في القائمة الزرقاء اليوم، سيصبح تقريباً <strong style={{ color: 'var(--accent-protect)' }}>{retireMultiplier} {currency}</strong> بفضل العوائد المتراكمة عند تقاعدك (بعد {yearsToRetire} سنة)!</>
+            ) : (
+              isEn
+                ? <>Your expected investment return in Settings is currently <strong style={{ color: 'var(--accent-protect)' }}>0%</strong>, so every <strong style={{ color: 'var(--accent-protect)' }}>1 {currency}</strong> saved stays <strong style={{ color: 'var(--accent-protect)' }}>1 {currency}</strong> over the {yearsToRetire} years to retirement. Set a target annual return in Settings to see compound growth.</>
+                : <>عائد الاستثمار المتوقع في الإعدادات مضبوط حالياً على <strong style={{ color: 'var(--accent-protect)' }}>0%</strong>، لذا كل <strong style={{ color: 'var(--accent-protect)' }}>1 {currency}</strong> تدخره اليوم يبقى <strong style={{ color: 'var(--accent-protect)' }}>1 {currency}</strong> حتى تقاعدك (بعد {yearsToRetire} سنة). حدد عائداً سنوياً متوقعاً في الإعدادات لتفعيل النمو المركب.</>
+            )}
           </div>
         </div>
 

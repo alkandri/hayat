@@ -295,18 +295,18 @@ export default function MyPortfolios() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2 min-w-0 w-full lg:w-auto lg:flex-1 lg:justify-center xl:flex-none">
-          <select value={selectedId} onChange={(e) => setSelectedId(e.target.value)} className="max-w-full rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-sm min-w-0">
+          <select aria-label={t("portfolio")} title={t("portfolio")} value={selectedId} onChange={(e) => setSelectedId(e.target.value)} className="max-w-full rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-sm min-w-0">
             <option value="ALL">{t("allPortfolios")}</option>
             {portfolios.map((p) => (<option key={p.id} value={p.id}>{p.name}</option>))}
           </select>
 
           {selectedId === "ALL" && (
-            <select value={displayCcy} onChange={(e) => setDisplayCcy(e.target.value)} title={t("displayCurrency")} className="max-w-full rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-sm min-w-0">
+            <select aria-label={t("displayCurrency")} value={displayCcy} onChange={(e) => setDisplayCcy(e.target.value)} title={t("displayCurrency")} className="max-w-full rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-sm min-w-0">
               {usedCurrencies.map((c) => (<option key={c}>{c}</option>))}
             </select>
           )}
 
-          <select value={autoMs} onChange={(e) => setAutoMs(Number(e.target.value))} title={t("autoRefresh")} className="max-w-full rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-sm min-w-0">
+          <select aria-label={t("autoRefresh")} value={autoMs} onChange={(e) => setAutoMs(Number(e.target.value))} title={t("autoRefresh")} className="max-w-full rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-sm min-w-0">
             {AUTO_OPTIONS.map((o) => (<option key={o.ms} value={o.ms}>{t("auto")}: {o.key === "off" ? t("off") : o.key}</option>))}
           </select>
         </div>

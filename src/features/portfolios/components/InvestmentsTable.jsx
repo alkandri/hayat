@@ -152,14 +152,14 @@ export default function InvestmentsTable({ rows, baseCurrency, lang = "en", onDe
         );
       case "unrealizedBase":
         return (
-          <span dir="ltr" className={inline-block }>
+          <span dir="ltr" className={`inline-block ${pnlClass(r.unrealizedBase)}`}>
             {formatCurrency(r.unrealizedBase, baseCurrency)}
             <span className="ml-1 text-xs">({formatPercent(r.unrealizedPct)})</span>
           </span>
         );
       case "dayChangeBase":
         return r.priceAvailable ? (
-          <span dir="ltr" className={inline-block }>
+          <span dir="ltr" className={`inline-block ${pnlClass(r.dayChangeBase)}`}>
             {formatCurrency(r.dayChangeBase, baseCurrency)}
             <span className="ml-1 text-xs">({formatPercent(r.dayChangePct)})</span>
           </span>
@@ -179,12 +179,13 @@ export default function InvestmentsTable({ rows, baseCurrency, lang = "en", onDe
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t("searchPlaceholder")}
+          aria-label={t("searchPlaceholder")}
           className="min-w-[180px] flex-1 rounded-lg border border-slate-200 px-3 py-1.5 text-sm focus:border-violet-400 focus:outline-none"
         />
-        <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="rounded-lg border border-slate-200 px-3 py-3 text-sm">
+        <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} aria-label={t("colType")} className="rounded-lg border border-slate-200 px-3 py-3 text-sm">
           {types.map((v) => (<option key={v} value={v}>{v === "All" ? t("all") : localize(lang, v)}</option>))}
         </select>
-        <select value={brokerFilter} onChange={(e) => setBrokerFilter(e.target.value)} className="rounded-lg border border-slate-200 px-3 py-3 text-sm">
+        <select value={brokerFilter} onChange={(e) => setBrokerFilter(e.target.value)} aria-label={t("colBroker")} className="rounded-lg border border-slate-200 px-3 py-3 text-sm">
           {brokers.map((v) => (<option key={v} value={v}>{v === "All" ? t("all") : v}</option>))}
         </select>
       </div>

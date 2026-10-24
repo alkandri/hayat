@@ -191,7 +191,11 @@ export default function BalanceSheet() {
   }, 0);
 
   const tA = Object.values(aArgs).reduce((s, v) => s + (Number(v)||0), 0) + customSumA + foreignSumA + portfolioSum;
-  const tL = Object.values(lArgs).reduce((s, v) => s + (Number(v)||0), 0) + customSumL + ddDebtsSum;
+  const consumerLiabSum = Object.entries(lArgs)
+    .filter(([k]) => !['mortg_bal', 'heloc', 'tax_owed'].includes(k))
+    .reduce((s, [, v]) => s + (Number(v) || 0), 0);
+  const extraDdDebts = Math.max(0, ddDebtsSum - consumerLiabSum);
+  const tL = Object.values(lArgs).reduce((s, v) => s + (Number(v)||0), 0) + customSumL + extraDdDebts;
   
   const stateRef = useRef({ aArgs, lArgs, lifeIns, efTgt, customAssets, customLiabs, foreignAssets, tA, tL });
   useEffect(() => {
@@ -333,7 +337,7 @@ export default function BalanceSheet() {
   const morg = (Number(lArgs.mortg_bal)||0) + (Number(lArgs.heloc)||0) + getCustomSumL('mortgage');
   const carD = (Number(lArgs.car_loan)||0) + getCustomSumL('vehicle');
   const ccD = (Number(lArgs.cc1)||0) + (Number(lArgs.cc2)||0) + (Number(lArgs.cc3)||0) + getCustomSumL('credit_cards');
-  const othD = (Number(lArgs.pers_loan)||0) + (Number(lArgs.fam_loans)||0) + (Number(lArgs.tax_owed)||0) + getCustomSumL('other') + ddDebtsSum;
+  const othD = (Number(lArgs.pers_loan)||0) + (Number(lArgs.fam_loans)||0) + (Number(lArgs.tax_owed)||0) + getCustomSumL('other') + extraDdDebts;
 
   // Live unified metrics as single source of truth across Dashboard, Balance Sheet & AI Copilot
   const metrics = selectMetrics(financialData, 1, { debts: storeDebts, portfolio: storePortfolio });

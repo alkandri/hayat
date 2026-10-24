@@ -22,6 +22,7 @@ import {
 } from "@/features/advanced-valuation/store/useStockStore";
 import { useValuation } from "@/features/advanced-valuation/hooks/useValuation";
 import { formatCurrency, formatPercent } from "../lib/formatter";
+import { FinValue } from "./ui/FinValue";
 import { GlassPanel } from "./ui/GlassPanel";
 
 export const MarginOfSafety: React.FC = () => {
@@ -158,7 +159,7 @@ export const MarginOfSafety: React.FC = () => {
               fontVariantNumeric: "tabular-nums",
             }}
           >
-            {formatCurrency(adjustedValue, currency)}
+            <FinValue value={formatCurrency(adjustedValue, currency)} privacy />
           </div>
 
           {/* Safe / Overvalued badge */}

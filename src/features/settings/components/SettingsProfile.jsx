@@ -21,9 +21,9 @@ const DEFAULT_PROFILE = {
   currency: 'dinars',
   currencySymbol: 'KWD',
   fxRate: 0.30173,
-  age: 0,
-  retirementAge: 0,
-  investReturn: 0,
+  age: 30,
+  retirementAge: 60,
+  investReturn: 8,
   risk: 'moderate',
   monthlyExpenses: 0,
   lifeInsurance: 0,
@@ -47,7 +47,7 @@ const DEFAULT_PROFILE = {
 };
 
 export default function SettingsProfile() {
-  const { financialData, updateExerciseData, exportData, importData, clearFinancialData, loadDemoFinancialData, convertAllFinancialData } = useFinanceData();
+  const { financialData, updateExerciseData, updateExerciseDataSync, exportData, importData, clearFinancialData, loadDemoFinancialData, convertAllFinancialData } = useFinanceData();
   const { lang } = useLanguage();
   const { addToast } = useToast();
   const { currentUser, logout, updateUserName } = useAuth();
@@ -155,7 +155,11 @@ export default function SettingsProfile() {
       addToast(isEn ? 'Financial data converted to new currency.' : 'تم تحويل البيانات المالية للعملة الجديدة.', 'success');
     }
 
-    updateExerciseData('settings', settingsData);
+    if (isManual && typeof updateExerciseDataSync === 'function') {
+      updateExerciseDataSync('settings', settingsData);
+    } else {
+      updateExerciseData('settings', settingsData);
+    }
     
     if (isManual) {
       if (nameChanged) {
@@ -171,7 +175,7 @@ export default function SettingsProfile() {
       firstName: first,
       lastName: last
     });
-  }, [getValues, currentUser?.name, isDemo, updateUserName, p.currencySymbol, p.fxRate, convertAllFinancialData, updateExerciseData, reset, isEn, addToast]);
+  }, [getValues, currentUser?.name, isDemo, updateUserName, p.currencySymbol, p.fxRate, convertAllFinancialData, updateExerciseData, updateExerciseDataSync, reset, isEn, addToast]);
 
   // Auto-save debounced
   useEffect(() => {

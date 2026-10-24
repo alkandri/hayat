@@ -126,9 +126,21 @@ export const StockSearch: React.FC = () => {
       if (error || !quote) throw new Error("financials fetch failed");
       // Ignore stale responses if the user switched stocks meanwhile
       if (useStockStore.getState().selectedStock?.ticker !== ticker) return;
+      const livePrice =
+        typeof quote.price === "number"
+          ? quote.price
+          : typeof quote.regularMarketPrice === "number"
+            ? quote.regularMarketPrice
+            : undefined;
+      const liveName =
+        typeof quote.name === "string" && quote.name
+          ? quote.name
+          : typeof quote.shortName === "string" && quote.shortName
+            ? quote.shortName
+            : undefined;
       updateSelectedStock({
-        ...(typeof quote.regularMarketPrice === "number"
-          ? { price: quote.regularMarketPrice }
+        ...(typeof livePrice === "number" && livePrice > 0
+          ? { price: livePrice }
           : {}),
         ...(typeof quote.epsTrailingTwelveMonths === "number" &&
         quote.epsTrailingTwelveMonths > 0
@@ -137,9 +149,7 @@ export const StockSearch: React.FC = () => {
         ...(typeof quote.currency === "string" && quote.currency
           ? { currency: quote.currency }
           : {}),
-        ...(typeof quote.shortName === "string" && quote.shortName
-          ? { name: quote.shortName }
-          : {}),
+        ...(liveName ? { name: liveName } : {}),
         ...(typeof quote.exchange === "string" && quote.exchange
           ? { exchange: quote.exchange }
           : {}),

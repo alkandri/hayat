@@ -286,7 +286,10 @@ export default function ContactCenter() {
   };
 
   const handleSendChatMessage = (text) => {
-    if (!text.trim()) return;
+    if (!text || !text.trim()) {
+      addToast(isEn ? 'Please enter a message before sending' : 'يرجى كتابة رسالتك قبل الإرسال', 'info');
+      return;
+    }
 
     // Add User Message
     const userMsg = { sender: 'user', text, timestamp: new Date() };
@@ -835,6 +838,16 @@ ${userName}`;
                 <div key={idx} className={msg.sender === 'user' ? 'chat-bubble-user' : 'chat-bubble-ai'}>
                   <div 
                     style={{ lineHeight: '1.6' }}
+                    onClick={(e) => {
+                      const link = e.target.closest('a');
+                      if (link) {
+                        const href = link.getAttribute('href');
+                        if (href && href.startsWith('/')) {
+                          e.preventDefault();
+                          navigate(href);
+                        }
+                      }
+                    }}
                     dangerouslySetInnerHTML={{ __html: formatMarkdown(msg.text) }}
                   />
                   
@@ -894,6 +907,7 @@ ${userName}`;
             <div className="ai-chat-input-container">
               <input 
                 type="text"
+                aria-label={isEn ? "Ask Financial Co-Pilot" : "اسأل المساعد المالي الذكي"}
                 placeholder={isEn ? "Ask me about budget, saving, debt, or assets..." : "اسألني عن الميزانية، الادخار، الديون، أو الأصول..."}
                 value={chatInput}
                 onChange={(e) => setChatInput(e.target.value)}
@@ -905,6 +919,8 @@ ${userName}`;
                 className="ai-chat-input"
               />
               <button 
+                type="button"
+                aria-label={isEn ? "Send message" : "إرسال الرسالة"}
                 onClick={() => handleSendChatMessage(chatInput)}
                 style={{
                   width: '40px', height: '40px', background: 'var(--md-sys-color-primary)',
@@ -1051,11 +1067,16 @@ ${userName}`;
 
       {/* BOOKING MODAL */}
       {showBooking && (
-        <div style={{
-          position: 'fixed', top: 0, left: 0, width: '100%', height: '100%',
-          background: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 99999,
-          backdropFilter: 'blur(4px)'
-        }}>
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={isEn ? 'Book a Free 15-Min Consultation' : 'حجز استشارة مالية مجانية (15 دقيقة)'}
+          style={{
+            position: 'fixed', top: 0, left: 0, width: '100%', height: '100%',
+            background: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 99999,
+            backdropFilter: 'blur(4px)'
+          }}
+        >
           <div className="glass-panel animate-fade-in-up" style={{ padding: '2.5rem', maxWidth: '450px', width: '90%', position: 'relative' }}>
             <button 
               onClick={() => setShowBooking(false)} 

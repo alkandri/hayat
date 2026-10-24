@@ -111,6 +111,7 @@ export const AssumptionsEditor: React.FC = () => {
                   <div className="relative">
                     <FinancialNumberInput
                       name={`${row.field}_${scenario}`}
+                      aria-label={`${t(row.labelKey)} - ${t(SCENARIO_LABELS[scenario])}`}
                       className="input-field input-field-sm fin text-center"
                       dir="ltr"
                       formatAs="number"

@@ -2,32 +2,43 @@ export const dynamic = 'force-dynamic';
 import { NextResponse } from 'next/server';
 import { getUserData, saveUserData, getCredentials, saveCredentials, getUsers } from '../../../../backend/db';
 
+const PRIVATE_HEADERS = { 'Cache-Control': 'no-store, private' };
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export async function GET(request) {
   const sessionCookie = request.cookies?.get ? request.cookies.get('finance_session') : null;
+  const sessionIdCookie = request.cookies?.get ? request.cookies.get('finance_session_id') : null;
   if (!sessionCookie) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401, headers: PRIVATE_HEADERS });
   }
 
   try {
     let rawUser = sessionCookie.value;
+    let rawSessionId = sessionIdCookie?.value || '';
     try { rawUser = decodeURIComponent(rawUser); } catch(e){}
+    try { if (rawSessionId) rawSessionId = decodeURIComponent(rawSessionId); } catch(e){}
     const requestedId = request.headers.get('x-user-id') || rawUser;
 
     // Cross-Account Isolation Enforcement:
     // Session user must own the requested data or be an administrator
     const users = await getUsers();
     const normSession = (rawUser || '').trim().normalize('NFC').toLowerCase();
-    const sessionUser = users[normSession] || Object.values(users).find(u => (u?.name || '').trim().normalize('NFC').toLowerCase() === normSession);
+    const normSessionId = (rawSessionId || '').trim().toLowerCase();
+    const sessionUser = users[normSession] || (normSessionId ? users[normSessionId] : null) || Object.values(users).find(u => (u?.name || '').trim().normalize('NFC').toLowerCase() === normSession);
     const isAdmin = sessionUser?.role === 'superadmin' || sessionUser?.role === 'admin';
 
     const normReq = (requestedId || '').trim().normalize('NFC').toLowerCase();
-    const isOwner = (normReq === normSession) || (sessionUser?.id && sessionUser.id.toLowerCase() === normReq);
+    const isUnclaimedClientUuid = UUID_RE.test(normReq) && (!users[normReq] || (users[normReq]?.name || '').trim().normalize('NFC').toLowerCase() === normSession);
+    const isOwner = (normReq === normSession) || (normSessionId && normReq === normSessionId) || (sessionUser?.id && sessionUser.id.toLowerCase() === normReq) || isUnclaimedClientUuid;
 
     if (!isOwner && !isAdmin) {
-      return NextResponse.json({ error: 'Forbidden: Cross-account data access denied' }, { status: 403 });
+      return NextResponse.json({ error: 'Forbidden: Cross-account data access denied' }, { status: 403, headers: PRIVATE_HEADERS });
     }
 
     let userData = await getUserData(requestedId);
+    if (!userData && rawUser) {
+      userData = await getUserData(rawUser);
+    }
     if (!userData && sessionUser?.name) {
       userData = await getUserData(sessionUser.name);
     }
@@ -36,55 +47,75 @@ export async function GET(request) {
     }
 
     if (!userData) {
-      return NextResponse.json({ error: 'Not found' }, { status: 404 });
+      return NextResponse.json(null, { status: 200, headers: PRIVATE_HEADERS });
     }
-    return NextResponse.json(userData);
+    return NextResponse.json(userData, { headers: PRIVATE_HEADERS });
   } catch (err) {
     console.error('Data Get Error:', err);
-    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500, headers: PRIVATE_HEADERS });
   }
 }
 
 export async function POST(request) {
   const sessionCookie = request.cookies?.get ? request.cookies.get('finance_session') : null;
+  const sessionIdCookie = request.cookies?.get ? request.cookies.get('finance_session_id') : null;
   if (!sessionCookie) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401, headers: PRIVATE_HEADERS });
   }
 
   try {
     let rawUser = sessionCookie.value;
+    let rawSessionId = sessionIdCookie?.value || '';
     try { rawUser = decodeURIComponent(rawUser); } catch(e){}
+    try { if (rawSessionId) rawSessionId = decodeURIComponent(rawSessionId); } catch(e){}
     const targetUserId = request.headers.get('x-user-id') || rawUser;
     
     // Cross-Account Isolation Enforcement:
     const users = await getUsers();
     const normSession = (rawUser || '').trim().normalize('NFC').toLowerCase();
-    const sessionUser = users[normSession] || Object.values(users).find(u => (u?.name || '').trim().normalize('NFC').toLowerCase() === normSession);
+    const normSessionId = (rawSessionId || '').trim().toLowerCase();
+    const sessionUser = users[normSession] || (normSessionId ? users[normSessionId] : null) || Object.values(users).find(u => (u?.name || '').trim().normalize('NFC').toLowerCase() === normSession);
     const isAdmin = sessionUser?.role === 'superadmin' || sessionUser?.role === 'admin';
 
     const normTarget = (targetUserId || '').trim().normalize('NFC').toLowerCase();
-    const isOwner = (normTarget === normSession) || (sessionUser?.id && sessionUser.id.toLowerCase() === normTarget);
+    const isUnclaimedClientUuid = UUID_RE.test(normTarget) && (!users[normTarget] || (users[normTarget]?.name || '').trim().normalize('NFC').toLowerCase() === normSession);
+    const isOwner = (normTarget === normSession) || (normSessionId && normTarget === normSessionId) || (sessionUser?.id && sessionUser.id.toLowerCase() === normTarget) || isUnclaimedClientUuid;
 
     if (!isOwner && !isAdmin) {
-      return NextResponse.json({ error: 'Forbidden: Cross-account data modification denied' }, { status: 403 });
+      return NextResponse.json({ error: 'Forbidden: Cross-account data modification denied' }, { status: 403, headers: PRIVATE_HEADERS });
     }
 
-    const newData = await request.json();
+    const incoming = await request.json();
     
     // Server-side validation
-    if (typeof newData !== 'object' || newData === null) {
-      return NextResponse.json({ error: 'Invalid payload' }, { status: 400 });
-    }
-    
-    if (newData.name && newData.name !== targetUserId && newData.name !== rawUser) {
-      return NextResponse.json({ error: 'Cannot modify username' }, { status: 400 });
+    if (typeof incoming !== 'object' || incoming === null) {
+      return NextResponse.json({ error: 'Invalid payload' }, { status: 400, headers: PRIVATE_HEADERS });
     }
 
-    await saveUserData(targetUserId, newData);
-    return NextResponse.json({ success: true });
+    let finalData = incoming;
+    if (incoming._delta && incoming.section) {
+      const existing = (await getUserData(targetUserId)) || (rawUser ? await getUserData(rawUser) : null) || {};
+      finalData = {
+        ...existing,
+        [incoming.section]: incoming.data,
+        _updatedAt: incoming._updatedAt || Date.now(),
+      };
+    } else if (!finalData._updatedAt) {
+      finalData = { ...finalData, _updatedAt: Date.now() };
+    }
+    
+    if (finalData.name && finalData.name !== targetUserId && finalData.name !== rawUser) {
+      return NextResponse.json({ error: 'Cannot modify username' }, { status: 400, headers: PRIVATE_HEADERS });
+    }
+
+    await saveUserData(targetUserId, finalData);
+    if (rawUser && rawUser !== targetUserId) {
+      await saveUserData(rawUser, finalData);
+    }
+    return NextResponse.json({ success: true, _updatedAt: finalData._updatedAt }, { headers: PRIVATE_HEADERS });
   } catch (err) {
     console.error('Data Post Error:', err);
-    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500, headers: PRIVATE_HEADERS });
   }
 }
 

@@ -490,7 +490,7 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
         <button 
           type="button"
           onClick={onDemoSelect} 
-          title={isEn ? "Demo PIN is 1234" : "الرمز السري للحساب التجريبي هو 1234"}
+          title={isEn ? "Launch interactive demo" : "تشغيل الجولة التجريبية"}
           style={{ 
             background: 'rgba(16, 185, 129, 0.04)', 
             border: '1px solid rgba(16, 185, 129, 0.2)', 
@@ -520,17 +520,22 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
       <>
         {/* Support Modal */}
         {showSupportModal && (
-          <div style={{
-            position: 'fixed',
-            inset: 0,
-            background: 'rgba(20, 18, 24, 0.85)',
-            backdropFilter: 'blur(8px)',
-            zIndex: 99999,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '1rem'
-          }}>
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={isEn ? "Contact Administration & Support" : "التواصل مع الإدارة والدعم الفني"}
+            style={{
+              position: 'fixed',
+              inset: 0,
+              background: 'rgba(20, 18, 24, 0.85)',
+              backdropFilter: 'blur(8px)',
+              zIndex: 99999,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: '1rem'
+            }}
+          >
             <div className="glass-panel animate-fade-in-up" style={{
               background: 'var(--bg-card)',
               border: '1px solid var(--border)',
@@ -755,17 +760,22 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
 
         {/* Profile PIN Verification Modal */}
         {selectedUserForPin && (
-          <div style={{
-            position: 'fixed',
-            inset: 0,
-            background: 'rgba(20, 18, 24, 0.85)',
-            backdropFilter: 'blur(8px)',
-            zIndex: 99999,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '1rem'
-          }}>
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={isEn ? `Verify Identity: ${selectedUserForPin.name}` : `تأكيد الهوية للملف: ${selectedUserForPin.name}`}
+            style={{
+              position: 'fixed',
+              inset: 0,
+              background: 'rgba(20, 18, 24, 0.85)',
+              backdropFilter: 'blur(8px)',
+              zIndex: 99999,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: '1rem'
+            }}
+          >
             <div className="glass-panel animate-fade-in-up" style={{
               background: 'var(--bg-card)',
               border: '1px solid var(--border)',
@@ -881,17 +891,22 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
 
         {/* Admin Console Portal List Modal */}
         {showAdminModal && (
-          <div style={{
-            position: 'fixed',
-            inset: 0,
-            background: 'rgba(20, 18, 24, 0.85)',
-            backdropFilter: 'blur(8px)',
-            zIndex: 99999,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '1rem'
-          }}>
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={isEn ? "Admin Console Portal" : "بوابة الإدارة والموظفين"}
+            style={{
+              position: 'fixed',
+              inset: 0,
+              background: 'rgba(20, 18, 24, 0.85)',
+              backdropFilter: 'blur(8px)',
+              zIndex: 99999,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: '1rem'
+            }}
+          >
             <div className="glass-panel animate-fade-in-up" style={{
               background: 'var(--bg-card)',
               border: '1px solid var(--border)',
@@ -1586,7 +1601,7 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem', flexWrap: 'wrap', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-              <button onClick={() => onDemoSelect()} title={isEn ? "Demo PIN is 1234" : "الرمز السري للحساب التجريبي هو 1234"} style={{ background: 'transparent', border: 'none', color: '#10b981', cursor: 'pointer', fontWeight: 'bold' }}>
+              <button onClick={() => onDemoSelect()} style={{ background: 'transparent', border: 'none', color: '#10b981', cursor: 'pointer', fontWeight: 'bold' }}>
                 <Sparkles size={12} style={{ marginInlineEnd: '4px' }} />
                 {isEn ? "Try Demo" : "الجولة التجريبية"}
               </button>

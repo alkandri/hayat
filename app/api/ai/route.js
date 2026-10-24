@@ -324,26 +324,36 @@ ${evaluation}
     q.includes('سداد');
 
   if (isDebtQuery) {
-    // Look for a car loan specifically in debts
-    const carDebt = debts.find(d => {
-      const dName = (d.name || '').toLowerCase();
-      return dName.includes('car') || dName.includes('auto') || dName.includes('سيار') || dName.includes('مركب');
-    });
+    const sortedByRate = [...debts].sort((a, b) => (cleanNumber(b.rate || b.interestRate) - cleanNumber(a.rate || a.interestRate)));
+    const highestRateDebt = sortedByRate[0] || null;
+    const liquidCash = cleanNumber(userProfile?.liquid);
+    const efMonths = cleanNumber(userProfile?.efMonths) || (monthlyExpenses > 0 && liquidCash > 0 ? Number((liquidCash / monthlyExpenses).toFixed(1)) : 0);
+
+    // Look for a car loan specifically in debts if user asked about car; otherwise prioritize highest-rate debt
+    const carDebt = (q.includes('car') || q.includes('سيار') || q.includes('مركب'))
+      ? debts.find(d => {
+          const dName = (d.name || '').toLowerCase();
+          return dName.includes('car') || dName.includes('auto') || dName.includes('سيار') || dName.includes('مركب');
+        }) || highestRateDebt
+      : highestRateDebt;
 
     if (isAr) {
       let carDebtDetails = '';
       if (carDebt) {
         carDebtDetails = `
-- **الالتزام المستهدف:** ${carDebt.name || 'قرض السيارة'}
+- **الالتزام المستهدف (الأعلى أولوية):** ${carDebt.name || 'قرض السيارة'}
 - **الرصيد القائم:** ${fmt(carDebt.balance)} ${currency}
 - **نسبة الفائدة / المرابحة:** ${carDebt.rate || carDebt.interestRate || 0}%
-- **القسط الشهري:** ${fmt(carDebt.minPayment || 0)} ${currency}`;
+- **القسط الشهري:** ${fmt(carDebt.minPayment || 0)} ${currency}
+- **احتياطي الطوارئ السائل:** ${fmt(liquidCash)} ${currency} (${efMonths} أشهر تغطية)`;
       } else if (debts.length > 0) {
         carDebtDetails = `
-- **إجمالي الديون المسجلة:** ${fmt(totalLiabilities)} ${currency} عبر ${debts.length} التزامات مختلفة (${debts.map(d => `${d.name} بمبلغ ${fmt(d.balance)} ${currency}`).join('، ')}).`;
+- **إجمالي الديون المسجلة:** ${fmt(totalLiabilities)} ${currency} عبر ${debts.length} التزامات مختلفة (${sortedByRate.map(d => `${d.name} بمبلغ ${fmt(d.balance)} ${currency} وفائدة ${d.rate || d.interestRate || 0}%`).join('، ')}).
+- **احتياطي الطوارئ السائل:** ${fmt(liquidCash)} ${currency} (${efMonths} أشهر تغطية).`;
       } else {
         carDebtDetails = `
-- **إجمالي الديون المسجلة:** ${fmt(totalLiabilities)} ${currency}.`;
+- **إجمالي الديون المسجلة:** ${fmt(totalLiabilities)} ${currency}.
+- **احتياطي الطوارئ السائل:** ${fmt(liquidCash)} ${currency} (${efMonths} أشهر تغطية).`;
       }
 
       return `### خطة واستراتيجية سداد قرض السيارة والديون
@@ -548,8 +558,12 @@ Feel free to ask for deeper guidance on any specific financial topic or scenario
 
 export async function POST(req) {
   try {
-    const { messages = [], systemInstruction = '', text = '', userProfile = null } = await req.json();
+    const { messages = [], systemInstruction: clientInstruction = '', text = '', userProfile = null } = await req.json();
     const isAr = /[\u0600-\u06FF]/.test(text || '');
+    const serverInstruction = userProfile
+      ? `You are "Hayat Smart Copilot" (حياة - المرشد الذكي), an elite financial advisor for the MENA region. Communicate in standard Arabic or English matching the user's query.\nCurrent User Profile:\n- Name: ${userProfile.name || 'User'}\n- Currency: ${userProfile.currency || 'KWD'}\n- Monthly Income: ${userProfile.monthlyIncome || 0} ${userProfile.currency || 'KWD'}\n- Monthly Expenses: ${userProfile.monthlyExpenses || 0} ${userProfile.currency || 'KWD'}\n- Monthly Savings: ${userProfile.monthlySavings || 0} ${userProfile.currency || 'KWD'} (Savings Rate: ${userProfile.savingsRate || 0}%)\n- Total Debt: ${userProfile.totalLiabilities || 0} ${userProfile.currency || 'KWD'}\n- Monthly Debt Service / Payments: ${userProfile.monthlyDebtPayment || 0} ${userProfile.currency || 'KWD'}\n- Debt-to-Income (DTI) Rate: ${userProfile.dtiRate || 0}%\n- Total Assets: ${userProfile.totalAssets || 0} ${userProfile.currency || 'KWD'}\n- Net Worth: ${userProfile.netWorth || 0} ${userProfile.currency || 'KWD'}`
+      : clientInstruction;
+    const systemInstruction = serverInstruction;
 
     const fallbackContext = {
       totalLiabilities: Number(userProfile?.totalLiabilities) || 0,

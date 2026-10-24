@@ -18,6 +18,7 @@ export const PrivacyToggle: React.FC = () => {
       className={`btn ${isPrivacy ? "btn-primary" : "btn-secondary"}`}
       onClick={togglePrivacy}
       aria-pressed={isPrivacy}
+      aria-label={t("privacy")}
       style={{ width: "auto" }}
     >
       <svg

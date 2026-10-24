@@ -49,7 +49,7 @@ export function TaxImpactCalculator() {
     () => calcTaxDrag(contribution, returnPct, taxPct, years),
     [contribution, returnPct, taxPct, years],
   );
-  const fmt = (n: number) => n.toLocaleString("ar-KW") + " د.ك";
+  const fmt = (n: number) => n.toLocaleString("en-US") + " د.ك";
 
   return (
     <section className="card p-6" aria-label="حاسبة أثر الضريبة">
@@ -67,12 +67,13 @@ export function TaxImpactCalculator() {
         <label className="flex flex-col gap-1 text-sm">
           العائد السنوي المتوقع (٪)
           <FinancialNumberInput
+            formatAs="number"
             min={0}
-            max={50}
+            max={30}
             step={0.1}
             value={returnPct}
             onChange={(e) =>
-              setReturnPct(Math.min(50, Math.max(0, +e.target.value || 0)))
+              setReturnPct(Math.min(30, Math.max(0, +e.target.value || 0)))
             }
             className="input-field"
           />
@@ -80,6 +81,7 @@ export function TaxImpactCalculator() {
         <label className="flex flex-col gap-1 text-sm">
           معدل الضريبة السنوي (٪)
           <FinancialNumberInput
+            formatAs="number"
             min={0}
             max={60}
             step={0.5}
@@ -93,6 +95,7 @@ export function TaxImpactCalculator() {
         <label className="flex flex-col gap-1 text-sm">
           عدد السنوات
           <FinancialNumberInput
+            formatAs="number"
             min={1}
             max={60}
             value={years}

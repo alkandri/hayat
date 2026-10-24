@@ -70,7 +70,7 @@ export default function WhatIfSimulator() {
       return calcIncomeScenario({
         incomeBoost,
         investRatio,
-        annualReturn: 0.07,
+        annualReturn: (Number(financialData?.settings?.investReturn) > 0 ? Number(financialData.settings.investReturn) : 7) / 100,
         baselineSavings: mSavingsOrig,
         startNw,
         chartPoints: 120
@@ -309,7 +309,7 @@ export default function WhatIfSimulator() {
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: '1rem', padding: '0.75rem', background: 'var(--bg-app)', borderRadius: '6px', border: '1px solid var(--border)' }}>
                       <TrendingUp size={16} color="var(--accent-dash)" style={{ flexShrink: 0 }} />
                       <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', margin: 0, fontWeight: '500' }}>
-                        {isEn ? 'Assumes 7% annual compound return on the invested amount.' : 'بافتراض عائد سنوي مركّب بنسبة 7% على المبلغ المستثمر.'}
+                        {isEn ? `Assumes ${Number(financialData?.settings?.investReturn) > 0 ? Number(financialData.settings.investReturn) : 7}% annual compound return on the invested amount.` : `بافتراض عائد سنوي مركّب بنسبة ${Number(financialData?.settings?.investReturn) > 0 ? Number(financialData.settings.investReturn) : 7}% على المبلغ المستثمر.`}
                       </p>
                     </div>
                   </div>

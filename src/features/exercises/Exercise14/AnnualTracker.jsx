@@ -323,6 +323,11 @@ export default function AnnualTracker() {
                         const actual = getActualSum(cat, m.id);
                         const hasDetails = hasDetailsEntered(cat, m.id);
                         const mainValue = state.months[m.id]?.[`__main_${cat.id}`] ?? "";
+                        const isFavorable = cat.isIncome
+                          ? Number(actual) >= Number(target)
+                          : (Number(target) > 0 ? Number(actual) <= Number(target) : Number(actual) === 0);
+                        const activeBg = isFavorable ? 'rgba(16, 185, 129, 0.15)' : 'rgba(239, 68, 68, 0.15)';
+                        const activeBorder = isFavorable ? 'rgba(16, 185, 129, 0.4)' : 'rgba(239, 68, 68, 0.4)';
                         
                         return (
                           <td key={`${cat.id}-${m.id}`} colSpan={2} style={{ padding: 0, borderRight: '1px solid var(--border)' }}>
@@ -332,7 +337,7 @@ export default function AnnualTracker() {
                               </div>
                               <div style={{ padding: '0.4rem', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                                 {hasDetails ? (
-                                   <div style={{ width: '100%', padding: '0.4rem', background: cat.isIncome ? 'rgba(16, 185, 129, 0.15)' : 'rgba(239, 68, 68, 0.15)', borderRadius: '4px', textAlign: 'center', color: 'var(--text-primary)', fontSize: '0.95rem', fontWeight: 'bold' }}>
+                                   <div style={{ width: '100%', padding: '0.4rem', background: activeBg, border: `1px solid ${activeBorder}`, borderRadius: '4px', textAlign: 'center', color: 'var(--text-primary)', fontSize: '0.95rem', fontWeight: 'bold' }}>
                                      {formatCurrency(actual, '')}
                                    </div>
                                 ) : (
@@ -345,8 +350,8 @@ export default function AnnualTracker() {
                                      onKeyDown={handleKeyDown}
                                      style={{ 
                                        width: '100%', padding: '0.4rem', 
-                                       background: mainValue !== "" ? (cat.isIncome ? 'rgba(16, 185, 129, 0.15)' : 'rgba(239, 68, 68, 0.15)') : 'rgba(255,255,255,0.03)', 
-                                       border: `1px solid ${mainValue !== "" ? (cat.isIncome ? 'rgba(16, 185, 129, 0.4)' : 'rgba(239, 68, 68, 0.4)') : 'var(--border)'}`, 
+                                       background: mainValue !== "" ? activeBg : 'rgba(255,255,255,0.03)', 
+                                       border: `1px solid ${mainValue !== "" ? activeBorder : 'var(--border)'}`, 
                                        borderRadius: '4px', textAlign: 'center', color: 'var(--text-primary)', outline: 'none', fontSize: '0.95rem'
                                      }} 
                                    />

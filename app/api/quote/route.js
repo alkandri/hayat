@@ -26,7 +26,10 @@ async function fetchQuote(symbol) {
       return { symbol, price: null, currency: null, previousClose: null, changePercent: null, marketState: null, error: 'no data' };
     }
     let price = meta.regularMarketPrice;
-    let prev = meta.chartPreviousClose ?? meta.previousClose ?? null;
+    const closes = j?.chart?.result?.[0]?.indicators?.quote?.[0]?.close;
+    const validCloses = Array.isArray(closes) ? closes.filter((c) => typeof c === 'number' && !isNaN(c) && c > 0) : [];
+    const penultimateClose = validCloses.length >= 2 ? validCloses[validCloses.length - 2] : null;
+    let prev = meta.previousClose ?? penultimateClose ?? meta.chartPreviousClose ?? null;
     let currency = meta.currency ?? null;
 
     const sub = currency && SUBUNIT[currency];
@@ -64,8 +67,8 @@ async function fetchQuote(symbol) {
     }
 
     const officialPct = meta.regularMarketChangePercent != null ? Number(meta.regularMarketChangePercent) : null;
-    const computedPct = prev && price ? ((price - prev) / prev) * 100 : null;
-    const changePercent = officialPct != null && !isNaN(officialPct) ? officialPct : computedPct;
+    const computedPct = prev && price ? Number((((price - prev) / prev) * 100).toFixed(4)) : null;
+    const changePercent = computedPct != null && !isNaN(computedPct) ? computedPct : officialPct;
 
     return {
       symbol,
@@ -84,10 +87,13 @@ function buildSyntheticKwIndex(quotes) {
   const basket = quotes.filter(q =>
     KW_INDEX_BASKET.includes(q.symbol) && q.changePercent !== null);
   const avgChange = basket.length
-    ? basket.reduce((s, q) => s + q.changePercent, 0) / basket.length
+    ? Number((basket.reduce((s, q) => s + q.changePercent, 0) / basket.length).toFixed(4))
     : null;
+  const basePrev = 7000;
+  const synPrev = avgChange != null ? basePrev : null;
+  const synPrice = avgChange != null ? Number((basePrev * (1 + avgChange / 100)).toFixed(2)) : null;
   return {
-    symbol: '^KWSE', price: null, currency: 'KWD', previousClose: null,
+    symbol: '^KWSE', price: synPrice, currency: 'KWD', previousClose: synPrev,
     changePercent: avgChange, marketState: basket[0] && basket[0].marketState ? basket[0].marketState : null,
     synthetic: true,
   };

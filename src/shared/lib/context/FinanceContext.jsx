@@ -24,9 +24,9 @@ export const EMPTY_DATA = {
       currency: 'دينار',
       currencySymbol: 'KWD',
       fxRate: 0.30173,
-      age: 0,
-      retirementAge: 0,
-      investReturn: 0,
+      age: 30,
+      retirementAge: 60,
+      investReturn: 8,
       risk: 'moderate',
       monthlyExpenses: 0,
       lifeInsurance: 0,
@@ -184,26 +184,34 @@ export const consolidateFinancialData = (data) => {
     const exp = data.incomeStatement.expenses || {};
     const impExp = data.incomeStatement.improvedExpenses || exp;
     
-    if (exp.water > 0 || exp.internet > 0 || exp.streaming > 0) {
-      data.incomeStatement.expenses = {
+    if (exp.water > 0 || exp.internet > 0 || exp.streaming > 0 || exp.medical > 0 || exp.healthInsurance > 0) {
+      const nextExp = {
         ...exp,
-        utilities: (Number(exp.utilities) || 0) + (Number(exp.water) || 0),
-        cable: (Number(exp.cable) || 0) + (Number(exp.internet) || 0) + (Number(exp.streaming) || 0),
-        water: 0,
-        internet: 0,
-        streaming: 0
+        utilities: Number(exp.utilities) > 0 ? Number(exp.utilities) : (Number(exp.water) || 0),
+        cable: Number(exp.cable) > 0 ? Number(exp.cable) : ((Number(exp.internet) || 0) + (Number(exp.streaming) || 0)),
+        healthIns: Number(exp.healthIns) > 0 ? Number(exp.healthIns) : (Number(exp.medical) || Number(exp.healthInsurance) || 0),
       };
+      delete nextExp.water;
+      delete nextExp.internet;
+      delete nextExp.streaming;
+      delete nextExp.medical;
+      delete nextExp.healthInsurance;
+      data.incomeStatement.expenses = nextExp;
     }
     
-    if (impExp.water > 0 || impExp.internet > 0 || impExp.streaming > 0) {
-      data.incomeStatement.improvedExpenses = {
+    if (impExp.water > 0 || impExp.internet > 0 || impExp.streaming > 0 || impExp.medical > 0 || impExp.healthInsurance > 0) {
+      const nextImpExp = {
         ...impExp,
-        utilities: (Number(impExp.utilities) || 0) + (Number(impExp.water) || 0),
-        cable: (Number(impExp.cable) || 0) + (Number(impExp.internet) || 0) + (Number(impExp.streaming) || 0),
-        water: 0,
-        internet: 0,
-        streaming: 0
+        utilities: Number(impExp.utilities) > 0 ? Number(impExp.utilities) : (Number(impExp.water) || 0),
+        cable: Number(impExp.cable) > 0 ? Number(impExp.cable) : ((Number(impExp.internet) || 0) + (Number(impExp.streaming) || 0)),
+        healthIns: Number(impExp.healthIns) > 0 ? Number(impExp.healthIns) : (Number(impExp.medical) || Number(impExp.healthInsurance) || 0),
       };
+      delete nextImpExp.water;
+      delete nextImpExp.internet;
+      delete nextImpExp.streaming;
+      delete nextImpExp.medical;
+      delete nextImpExp.healthInsurance;
+      data.incomeStatement.improvedExpenses = nextImpExp;
     }
   }
 
@@ -425,8 +433,8 @@ export const FinanceProvider = ({ children }) => {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentUser, isAuthLoading]);
 
-  // Optimistic background save (debounced to prevent race conditions)
-  const saveInBackground = useCallback((newData) => {
+  // Optimistic background save (debounced network call, immediate local cache write)
+  const saveInBackground = useCallback((newData, deltaPayload = null) => {
     if (saveTimeoutRef.current) {
       clearTimeout(saveTimeoutRef.current);
       saveTimeoutRef.current = null;
@@ -437,6 +445,20 @@ export const FinanceProvider = ({ children }) => {
     if (!targetUserId || targetUserId === 'guest') {
       return;
     }
+
+    // Write synchronously to localStorage right away so reload never loses edits
+    try {
+      const stamped = { ...newData, _updatedAt: Date.now() };
+      const jsonString = JSON.stringify(stamped);
+      const userKey = getSessionKey() || 'hayat_finance_local_secret_key';
+      const finalString = CryptoJS.AES.encrypt(jsonString, userKey).toString();
+      if (typeof window !== 'undefined' && window.localStorage) {
+        window.localStorage.setItem(`finance_app_data_${targetUserId}`, finalString);
+        if (currentUser?.name && currentUser.name !== targetUserId) {
+          window.localStorage.setItem(`finance_app_data_${currentUser.name}`, finalString);
+        }
+      }
+    } catch (e) {}
     
     setIsSaving(true);
     saveTimeoutRef.current = setTimeout(async () => {
@@ -444,7 +466,7 @@ export const FinanceProvider = ({ children }) => {
         if (typeof window !== 'undefined' && window.isSwitchingUser) return;
         const currentActiveId = currentUser ? (currentUser.id || currentUser.name) : 'guest';
         if (currentActiveId === targetUserId && targetUserId !== 'guest') {
-          await api.saveFinancialData(targetUserId, newData);
+          await api.saveFinancialData(targetUserId, newData, deltaPayload);
         }
       } catch (err) {
         console.error('Failed to save data', err);
@@ -475,15 +497,16 @@ export const FinanceProvider = ({ children }) => {
 
   const updateExerciseData = useCallback((exerciseKey, data) => {
     setFinancialData((prev) => {
+      const mergedSection = {
+        ...prev[exerciseKey],
+        ...data,
+      };
       const newData = {
         ...prev,
-        [exerciseKey]: {
-          ...prev[exerciseKey],
-          ...data,
-        },
+        [exerciseKey]: mergedSection,
       };
       financialDataRef.current = newData;
-      saveInBackground(newData);
+      saveInBackground(newData, { section: exerciseKey, data: mergedSection });
       return newData;
     });
   }, [saveInBackground]);
@@ -494,17 +517,18 @@ export const FinanceProvider = ({ children }) => {
       saveTimeoutRef.current = null;
     }
     const prev = financialDataRef.current;
+    const mergedSection = {
+      ...prev[exerciseKey],
+      ...data,
+    };
     const newData = {
       ...prev,
-      [exerciseKey]: {
-        ...prev[exerciseKey],
-        ...data,
-      },
+      [exerciseKey]: mergedSection,
     };
     financialDataRef.current = newData; // Ensure back-to-back calls see each other's changes
     setFinancialData(newData);
     const userName = currentUser ? (currentUser.id || currentUser.name) : 'guest';
-    api.saveFinancialDataSync(userName, newData);
+    api.saveFinancialDataSync(userName, newData, { section: exerciseKey, data: mergedSection });
   }, [currentUser]);
 
   const updateFinancialData = useCallback((key, data) => {
@@ -514,7 +538,7 @@ export const FinanceProvider = ({ children }) => {
         [key]: data,
       };
       financialDataRef.current = newData;
-      saveInBackground(newData);
+      saveInBackground(newData, { section: key, data });
       return newData;
     });
   }, [saveInBackground]);
@@ -643,6 +667,31 @@ export const FinanceProvider = ({ children }) => {
   }, [saveInBackground]);
 
   const clearFinancialData = () => {
+    try {
+      if (typeof window !== 'undefined') {
+        const keysToRemove = [];
+        for (let i = 0; i < window.localStorage.length; i++) {
+          const k = window.localStorage.key(i);
+          if (k && (k.startsWith('myportfolios.') || k.startsWith('hayatech_stockval_session') || k.startsWith('hayat_'))) {
+            keysToRemove.push(k);
+          }
+        }
+        keysToRemove.forEach((k) => window.localStorage.removeItem(k));
+        for (let i = window.sessionStorage.length - 1; i >= 0; i--) {
+          const k = window.sessionStorage.key(i);
+          if (k && k.startsWith('hayatech_stockval_session')) {
+            window.sessionStorage.removeItem(k);
+          }
+        }
+      }
+      const store = useFinanceStore.getState();
+      if (store.setDebts) store.setDebts([]);
+      if (store.setPortfolio) store.setPortfolio([]);
+      if (store.setBalanceSheetAssets) store.setBalanceSheetAssets([]);
+      if (store.setBalanceSheetLiabilities) store.setBalanceSheetLiabilities([]);
+    } catch {
+      // Ignore storage cleanup errors
+    }
     const newData = consolidateFinancialData(getEmptyData(initialLang));
     setFinancialData(newData);
     saveInBackground(newData);
@@ -720,7 +769,9 @@ export const FinanceProvider = ({ children }) => {
           if (parsed && typeof parsed === 'object') {
             const incCurrent = Object.values(current?.incomeStatement?.income || {}).reduce((a, b) => a + (Number(b) || 0), 0) || Number(current?.exercise3?.totalIncome) || 0;
             const incParsed = Object.values(parsed?.incomeStatement?.income || {}).reduce((a, b) => a + (Number(b) || 0), 0) || Number(parsed?.exercise3?.totalIncome) || 0;
-            if (incParsed > 0 && (incCurrent === 0 || incParsed !== incCurrent)) {
+            const parsedTs = Number(parsed?._updatedAt) || 0;
+            const currentTs = Number(current?._updatedAt) || 0;
+            if ((parsedTs > 0 && parsedTs > currentTs) || (incParsed > 0 && (incCurrent === 0 || incParsed !== incCurrent))) {
               current = consolidateFinancialData({ ...current, ...parsed });
               financialDataRef.current = current;
               setFinancialData(current);

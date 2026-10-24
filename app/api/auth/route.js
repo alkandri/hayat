@@ -80,9 +80,24 @@ export async function POST(request) {
       const isValid = await verifyPinHash(candidatePin, creds[credKey]);
       if (!isValid && !isDemoUser) {
         if (!pin) {
-          return NextResponse.json({ error: 'الرمز السري مطلوب لتسجيل الدخول' }, { status: 401 });
+          return NextResponse.json({ error: 'الرمز السري مطلوب لتسجيل الدخول' }, { status: 401, headers: { 'Cache-Control': 'no-store, private' } });
         }
-        return NextResponse.json({ error: 'الرمز السري غير صحيح' }, { status: 401 });
+        return NextResponse.json({ error: 'الرمز السري غير صحيح' }, { status: 401, headers: { 'Cache-Control': 'no-store, private' } });
+      }
+      if (id) {
+        if (!users[normName]) {
+          users[normName] = {
+            id,
+            name,
+            role: 'user',
+            status: 'active',
+            created_at: new Date().toISOString()
+          };
+        } else {
+          users[normName].id = id;
+        }
+        users[id] = users[normName];
+        await saveUsers(users);
       }
     }
 
@@ -94,8 +109,12 @@ export async function POST(request) {
 
     const userRecord = users[normName] || (id ? users[id] : null) || Object.values(users).find(u => (u?.name || '').toLowerCase() === normName);
     const resolvedRole = userRecord?.role || 'user';
+    const resolvedId = id || userRecord?.id || null;
     
-    const response = NextResponse.json({ success: true, name, role: resolvedRole, salt, id: userRecord?.id || id || null });
+    const response = NextResponse.json(
+      { success: true, name, role: resolvedRole, salt, id: resolvedId },
+      { headers: { 'Cache-Control': 'no-store, private' } }
+    );
     
     // Set HTTP-only cookie (must be URL-encoded to comply with ByteString / ASCII header requirements)
     response.cookies.set({
@@ -107,26 +126,41 @@ export async function POST(request) {
       path: '/',
       maxAge: 60 * 60 * 24 * 7 // 1 week
     });
+    if (resolvedId) {
+      response.cookies.set({
+        name: 'finance_session_id',
+        value: encodeURIComponent(resolvedId),
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'strict',
+        path: '/',
+        maxAge: 60 * 60 * 24 * 7 // 1 week
+      });
+    }
 
     return response;
   } catch (err) {
     console.error('Auth Error:', err);
-    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500, headers: { 'Cache-Control': 'no-store, private' } });
   }
 }
 
 export async function DELETE() {
-  const response = NextResponse.json({ success: true });
+  const response = NextResponse.json({ success: true }, { headers: { 'Cache-Control': 'no-store, private' } });
   response.cookies.delete('finance_session');
+  response.cookies.delete('finance_session_id');
   return response;
 }
 
 export async function GET(request) {
   const sessionCookie = request.cookies?.get ? request.cookies.get('finance_session') : null;
+  const sessionIdCookie = request.cookies?.get ? request.cookies.get('finance_session_id') : null;
   if (sessionCookie?.value) {
     let name = sessionCookie.value;
+    let cookieId = sessionIdCookie?.value || null;
     try {
       name = decodeURIComponent(name);
+      if (cookieId) cookieId = decodeURIComponent(cookieId);
     } catch (e) {}
 
     let salt = null;
@@ -141,15 +175,21 @@ export async function GET(request) {
       if (storedHash && storedHash.startsWith('pbkdf2:')) {
         salt = storedHash.split(':')[1];
       }
-      userRecord = users[normName] || Object.values(users).find(u => (u?.name || '').toLowerCase() === normName);
+      userRecord = users[normName] || (cookieId ? users[cookieId] : null) || Object.values(users).find(u => (u?.name || '').toLowerCase() === normName);
       if (userRecord?.role) {
         role = userRecord.role;
       }
     } catch (e) {}
 
-    return NextResponse.json({ success: true, name, role, salt, id: userRecord?.id || null });
+    return NextResponse.json(
+      { success: true, name, role, salt, id: cookieId || userRecord?.id || null },
+      { headers: { 'Cache-Control': 'no-store, private' } }
+    );
   }
-  return NextResponse.json({ success: false, name: null, role: null });
+  return NextResponse.json(
+    { success: false, name: null, role: null },
+    { headers: { 'Cache-Control': 'no-store, private' } }
+  );
 }
 
 export async function PUT(request) {

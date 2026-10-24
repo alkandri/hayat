@@ -417,9 +417,15 @@ export default function MainLayout({ navMode, userName, children }) {
     if (isSidebarCollapsed) return null;
     const isCollapsed = collapsedSections[id];
     return (
-      <div
+      <button
+        type="button"
+        aria-expanded={!isCollapsed}
         onClick={() => toggleSection(id)}
         style={{
+          width: '100%',
+          background: 'transparent',
+          border: 'none',
+          padding: '0.25rem 0',
           marginTop: id === 'overview' ? '0' : '2rem',
           marginBottom: '1rem',
           color: color,
@@ -441,7 +447,7 @@ export default function MainLayout({ navMode, userName, children }) {
         }}>
           <ChevronDown size={14} />
         </span>
-      </div>
+      </button>
     );
   };
 
@@ -493,7 +499,6 @@ export default function MainLayout({ navMode, userName, children }) {
         cursor: 'pointer', textAlign: isEn ? 'left' : 'right', transition: 'all 0.2s cubic-bezier(0.2, 0, 0, 1)', flexDirection: 'row',
         justifyContent: isSidebarCollapsed ? 'center' : 'flex-start',
         textDecoration: 'none',
-        outline: 'none',
         ...(customStyle ? (typeof customStyle === 'function' ? customStyle(isActive) : customStyle) : {})
       }}
       title={isSidebarCollapsed ? title : undefined}
@@ -589,7 +594,7 @@ export default function MainLayout({ navMode, userName, children }) {
                     {renderSidebarLink('/', t('exTitles.dash'), <LayoutDashboard size={18} />, 'var(--accent-dash)', 'rgba(183, 148, 244, 0.1)')}
                     {renderSidebarLink('/self-assessment', t('selfAssessment.title'), <ClipboardList size={18} />, 'var(--accent-gold)', 'rgba(204, 164, 59, 0.1)')}
                     {renderSidebarLink('/what-if', isEn ? 'Smart What-If Lab' : 'مختبر القرارات', <FlaskConical size={18} />, 'var(--accent-blue)', 'rgba(56, 189, 248, 0.1)', false, true)}
-                    {renderSidebarLink('/terminal', isEn ? 'Pro Terminal' : 'منصة التداول (Pro)', <Terminal size={18} />, '#8c5000', 'rgba(140, 80, 0, 0.1)', false, true, null, true)}
+                    {renderSidebarLink('/terminal', isEn ? 'Pro Terminal' : 'منصة التداول (Pro)', <Terminal size={18} />, '#8c5000', 'rgba(140, 80, 0, 0.1)', false, true, null, false)}
                     {renderSidebarLink('/advanced-valuation', isEn ? 'DCF Valuation' : 'التقييم المتقدم للأسهم', <LineChart size={18} />, 'var(--accent-make)', 'rgba(246, 173, 85, 0.1)', false, true)}
                   </>
                 )}

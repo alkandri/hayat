@@ -72,7 +72,7 @@ export default function Dashboard() {
   const isEn = lang === 'en';
 
   const uName = currentUser?.name || '';
-  const isDemoUser = ['hamad (demo)', 'حمد (تجريبي)', 'demo user', 'guest', 'ضيف'].includes(uName.toLowerCase());
+  const isDemoUser = ['hamad (demo)', 'حمد (تجريبي)', 'demo user', 'guest', 'ضيف', 'user'].includes(uName.toLowerCase()) || uName.toLowerCase().includes('demo') || uName.includes('تجريب');
 
   const settings = financialData?.settings || {};
   const currentAge = settings.age || 30;
@@ -236,12 +236,18 @@ export default function Dashboard() {
 
   return (
     <>
-      {!isDemoUser && mIncome === 0 && showPopup && (
-        <div style={{
-          position: 'fixed', inset: 0, zIndex: 1000,
-          background: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center',
-          backdropFilter: 'blur(5px)'
-        }}>
+      {!isDataLoading && !isDemoUser && mIncome === 0 && showPopup && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          data-modal="data-required"
+          aria-label={isEn ? 'Data Required' : 'البيانات غير مكتملة'}
+          style={{
+            position: 'fixed', inset: 0, zIndex: 1000,
+            background: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center',
+            backdropFilter: 'blur(5px)'
+          }}
+        >
           <div className="glass-panel animate-fade-in-up" style={{ padding: '3rem', textAlign: 'center', maxWidth: '500px', width: '90%', position: 'relative' }}>
             <button aria-label="Close popup" onClick={() => setShowPopup(false)} style={{ position: 'absolute', top: '15px', right: isEn ? '15px' : 'auto', left: isEn ? 'auto' : '15px', background: 'transparent', border: 'none', color: 'var(--text-muted)', fontSize: '1.5rem', cursor: 'pointer' }}>×</button>
             <div style={{ marginBottom: '1rem', color: 'var(--text-muted)', display: 'flex', justifyContent: 'center' }}><Lock size={64} strokeWidth={1.5} /></div>
@@ -780,9 +786,9 @@ export default function Dashboard() {
           },
           {
             label: isEn ? "Retire Horizon" : "سنوات التقاعد",
-            value: isEn ? `${formatNum(Math.max(0, 60 - currentAge))} Years` : `${formatNum(Math.max(0, 60 - currentAge))} سنة`,
-            target: isEn ? "Target: 60" : "المستهدف: بلوغ سن 60",
-            tooltipText: isEn ? "Years remaining to age 60" : "السنوات المتبقية لسن 60",
+            value: isEn ? `${formatNum(Math.max(0, (Number(settings.retirementAge) || 60) - currentAge))} Years` : `${formatNum(Math.max(0, (Number(settings.retirementAge) || 60) - currentAge))} سنة`,
+            target: isEn ? `Target: ${Number(settings.retirementAge) || 60}` : `المستهدف: بلوغ سن ${Number(settings.retirementAge) || 60}`,
+            tooltipText: isEn ? `Years remaining to age ${Number(settings.retirementAge) || 60}` : `السنوات المتبقية لسن ${Number(settings.retirementAge) || 60}`,
             tone: 'text-[var(--text-muted)]'
           }
         ]}

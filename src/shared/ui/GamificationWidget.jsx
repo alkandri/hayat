@@ -4,12 +4,16 @@ import { useRouter } from 'next/navigation';
 
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
 import { useFinanceData } from '@/shared/lib/context/FinanceContext';
+import { selectMetrics } from '@/shared/lib/context/selectors';
+import { useFinanceStore } from '@/shared/store/financeStore';
 import { Trophy, Star, Target, ShieldCheck, Zap, Globe, Hourglass, Landmark, ShieldAlert, Lock } from 'lucide-react';
 import { formatCurrency } from '@/shared/lib/utils/financeMath';
 
 export default function GamificationWidget() {
   const { lang } = useLanguage();
   const { financialData } = useFinanceData();
+  const storeState = useFinanceStore();
+  const metrics = selectMetrics(financialData, storeState);
   const router = useRouter();
   const navigate = (path) => router.push(path);
   const isEn = lang === 'en';
@@ -18,16 +22,16 @@ export default function GamificationWidget() {
   // Calculate calculations matching Dashboard.jsx
   const dInc = financialData?.incomeStatement?.income || {};
   const dExp = financialData?.incomeStatement?.expenses || {};
-  const mIncome = Object.values(dInc).reduce((a, b) => a + (Number(b)||0), 0);
-  const mExpenses = Object.values(dExp).reduce((a, b) => a + (Number(b)||0), 0);
+  const mIncome = metrics.mIncome;
+  const mExpenses = metrics.mExpenses;
 
   const bs = financialData?.balanceSheet || {};
   const assets = bs.assets || {};
   const liab = bs.liabilities || {};
   const settings = financialData?.settings || {};
 
-  const baseAssets = Object.values(assets).reduce((a, b) => a + (Number(b)||0), 0);
-  const totalLiab = Object.values(liab).reduce((a, b) => a + (Number(b)||0), 0);
+  const baseAssets = metrics.totalAssets;
+  const totalLiab = metrics.totalLiab;
 
   // Check badges criteria
   const badges = [
@@ -35,7 +39,7 @@ export default function GamificationWidget() {
       id: 'budget',
       unlocked: mIncome > 0 && mExpenses > 0,
       xp: 300,
-      value: formatCurrency(mIncome + mExpenses, settings.currencySymbol),
+      value: formatCurrency(mIncome, settings.currencySymbol),
       icon: <Zap size={22} />,
       title: isEn ? "Budget Builder" : "الميزانية",
       desc: isEn ? "Log monthly income & expenses" : "تسجيل الدخل والمصروفات الشهرية",

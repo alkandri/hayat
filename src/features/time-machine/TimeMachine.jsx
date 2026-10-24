@@ -20,8 +20,8 @@ export default function TimeMachine() {
   // Default states
   const [principal, setPrincipal] = useState(10000);
   const [monthly, setMonthly] = useState(500);
-  const [years, setYears] = useState(20);
-  const [rate, setRate] = useState(8);
+  const [years, setYears] = useState(settings.retirementAge && settings.age ? Math.max(1, Math.min(40, Number(settings.retirementAge) - Number(settings.age))) : 20);
+  const [rate, setRate] = useState(settings.investReturn !== undefined && settings.investReturn !== null && Number(settings.investReturn) > 0 ? Number(settings.investReturn) : 8);
 
   const calculateData = useMemo(() => {
     const data = [];
@@ -149,7 +149,7 @@ export default function TimeMachine() {
             </label>
             <input 
               type="range" 
-              min="1" max="20" step="1" 
+              min="0" max="20" step="1" 
               value={rate} 
               onChange={(e) => setRate(e.target.value)} 
               style={{ width: '100%', accentColor: 'var(--accent-make)' }} 
@@ -190,7 +190,7 @@ export default function TimeMachine() {
                 {isEn ? 'Compound Magic' : 'سحر التراكم (أرباح)'}
               </div>
               <div style={{ fontSize: '1.2rem', fontWeight: 'bold', color: 'var(--accent-make)', marginTop: '0.2rem' }}>
-                {formatCurrency(finalData.interest, currency)} ({formatNum((finalData.interest / finalData.total) * 100)}%)
+                {formatCurrency(finalData.interest, currency)} ({formatNum(finalData.total > 0 ? (finalData.interest / finalData.total) * 100 : 0)}%)
               </div>
             </div>
           </div>
@@ -242,11 +242,11 @@ export default function TimeMachine() {
         <p style={{ color: 'var(--text-primary)', lineHeight: '1.7', fontSize: '1rem', margin: 0 }}>
           {isEn ? (
             <>
-              In <strong>{years} years</strong>, you will deposit a total of <strong>{formatCurrency(finalData.principal, currency)}</strong> from your own savings. Thanks to the magic of compounding (at <strong>{rate}%</strong>), your invested funds will work on your behalf to generate net profits of <strong style={{ color: 'var(--accent-make)' }}>{formatCurrency(finalData.interest, currency)}</strong> without any extra effort, bringing your total future wealth to <strong style={{ color: 'var(--accent-save)' }}>{formatCurrency(finalData.total, currency)}</strong>. This means that profits alone will make up about <strong>{((finalData.interest / finalData.total) * 100).toFixed(0)}%</strong> of your future wealth!
+              In <strong>{years} years</strong>, you will deposit a total of <strong>{formatCurrency(finalData.principal, currency)}</strong> from your own savings. {Number(rate) > 0 ? <>Thanks to the magic of compounding (at <strong>{rate}%</strong>), your invested funds will work on your behalf to generate net profits of <strong style={{ color: 'var(--accent-make)' }}>{formatCurrency(finalData.interest, currency)}</strong> without any extra effort, bringing your total future wealth to <strong style={{ color: 'var(--accent-save)' }}>{formatCurrency(finalData.total, currency)}</strong>. This means that profits alone will make up about <strong>{(finalData.total > 0 ? (finalData.interest / finalData.total) * 100 : 0).toFixed(0)}%</strong> of your future wealth!</> : <>At a <strong>0%</strong> expected return, your deposits do not compound, keeping your future balance at <strong style={{ color: 'var(--accent-save)' }}>{formatCurrency(finalData.total, currency)}</strong>. Increase the expected return slider to see compound growth!</>}
             </>
           ) : (
             <>
-              في غضون <strong>{years} سنة</strong>، ستقوم بإيداع مبالغ إجمالية من تعبك الخاص تعادل <strong>{formatCurrency(finalData.principal, currency)}</strong>. بفضل سحر العائد التراكمي (<strong>{rate}%</strong>)، فإن أموالك المستثمرة ستعمل بالنيابة عنك لتوليد أرباح صافية بقيمة <strong style={{ color: 'var(--accent-make)' }}>{formatCurrency(finalData.interest, currency)}</strong> دون أي جهد إضافي منك، لتبلغ ثروتك الإجمالية <strong style={{ color: 'var(--accent-save)' }}>{formatCurrency(finalData.total, currency)}</strong>. هذا يعني أن الأرباح وحدها شكّلت حوالي <strong>{((finalData.interest / finalData.total) * 100).toFixed(0)}%</strong> من إجمالي ثروتك المستقبلية!
+              في غضون <strong>{years} سنة</strong>، ستقوم بإيداع مبالغ إجمالية من تعبك الخاص تعادل <strong>{formatCurrency(finalData.principal, currency)}</strong>. {Number(rate) > 0 ? <>بفضل سحر العائد التراكمي (<strong>{rate}%</strong>)، فإن أموالك المستثمرة ستعمل بالنيابة عنك لتوليد أرباح صافية بقيمة <strong style={{ color: 'var(--accent-make)' }}>{formatCurrency(finalData.interest, currency)}</strong> دون أي جهد إضافي منك، لتبلغ ثروتك الإجمالية <strong style={{ color: 'var(--accent-save)' }}>{formatCurrency(finalData.total, currency)}</strong>. هذا يعني أن الأرباح وحدها شكّلت حوالي <strong>{(finalData.total > 0 ? (finalData.interest / finalData.total) * 100 : 0).toFixed(0)}%</strong> من إجمالي ثروتك المستقبلية!</> : <>عند معدل عائد متوقع <strong>0%</strong>، لا تتراكم أرباح استثمارية، فيبقى رصيدك المستقبلي مساوياً لإيداعاتك (<strong style={{ color: 'var(--accent-save)' }}>{formatCurrency(finalData.total, currency)}</strong>). ارفع مؤشر العائد السنوي المتوقع لمشاهدة أثر الفائدة المركبة!</>}
             </>
           )}
         </p>

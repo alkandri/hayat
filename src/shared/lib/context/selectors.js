@@ -34,8 +34,10 @@ export const selectMetrics = (financialData, hhMult = 1, storeState = null) => {
   const explicitDebtExp = ((Number(dExp.carPmt) || 0) + (Number(dExp.otherLoans) || 0) + (Number(dExp.studentLoans) || 0) + (Number(dExp.ccInterest) || 0) + (Number(dExp.otherDebt) || 0)) * hhMult;
   const debtExp = Math.max(explicitDebtExp, ddMinPayments);
 
-  // TRUE LIVE EXPENSES (use the unified debtExp instead of explicitDebtExp)
-  const trueTotalExpenses = baseExpenses + customExpSum - explicitDebtExp + debtExp;
+  // TRUE LIVE EXPENSES: Use Income Statement expenses when present; fall back to debt minimum payments when Income Statement is empty
+  const trueTotalExpenses = (baseExpenses + customExpSum) > 0
+    ? (baseExpenses + customExpSum)
+    : debtExp;
   
   const mExpenses = Math.max(0, trueTotalExpenses - taxSum);
   const mSavings = mIncome - mExpenses;
@@ -68,16 +70,19 @@ export const selectMetrics = (financialData, hhMult = 1, storeState = null) => {
 
   const liveAssets = Object.values(assets).reduce((s, v) => s + (Number(v)||0), 0) + customSumA + foreignSumA + portfolioSum;
   
-  // LIVE LIAB: Prevent double-counting by excluding short-term consumer debts from the static balance sheet.
-  // Debt Snowball (ddDebtsSum) serves as the single source of truth for consumer debts.
-  const liveLiab = (Number(liab.mortg_bal)||0) + (Number(liab.heloc)||0) + (Number(liab.tax_owed)||0) + customSumL + ddDebtsSum;
+  // LIVE LIAB: Include Balance Sheet liabilities and avoid double-counting consumer debts synced with Debt Destroyer.
+  const mortgageAndTaxLiab = (Number(liab.mortg_bal)||0) + (Number(liab.heloc)||0) + (Number(liab.tax_owed)||0);
+  const consumerLiab = Object.entries(liab)
+    .filter(([k]) => !['mortg_bal', 'heloc', 'tax_owed'].includes(k))
+    .reduce((s, [, v]) => s + (Number(v) || 0), 0);
+  const liveLiab = mortgageAndTaxLiab + customSumL + Math.max(consumerLiab, ddDebtsSum);
   const liveNW = liveAssets - liveLiab;
 
   const totalAssets = liveAssets * hhMult;
   const totalLiab = liveLiab * hhMult;
   const netWorth = liveNW * hhMult;
   const solvency = totalAssets > 0 ? (netWorth / totalAssets) * 100 : null;
-  const dte = netWorth > 0 ? (totalLiab / netWorth) * 100 : null;
+  const dte = netWorth !== 0 ? (totalLiab / netWorth) * 100 : null;
   const liquid = ((assets.checking||0) + (assets.savings||0) + (assets.cash||0) + (assets.money_market||0)) * hhMult;
   const efMonths = mExpenses > 0 ? liquid / mExpenses : null;
 

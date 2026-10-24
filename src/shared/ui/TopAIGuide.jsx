@@ -202,6 +202,8 @@ export default function TopAIGuide() {
       totalAssets,
       totalLiabilities,
       netWorth,
+      liquid: Number.isFinite(metrics?.liquid) ? metrics.liquid : 0,
+      efMonths: metrics?.efMonths !== null && metrics?.efMonths !== undefined ? Number(Number(metrics.efMonths).toFixed(1)) : 0,
       monthlyDebtPayment,
       dtiRate,
       debts,
@@ -486,7 +488,20 @@ export default function TopAIGuide() {
                   lineHeight: '1.5', fontSize: '0.9rem',
                   position: 'relative'
                 }}>
-                  <div dangerouslySetInnerHTML={{ __html: formatMarkdown(m.text) }} />
+                  <div
+                    onClick={(e) => {
+                      const link = e.target.closest('a');
+                      if (link) {
+                        const href = link.getAttribute('href');
+                        if (href && href.startsWith('/')) {
+                          e.preventDefault();
+                          setIsOpen(false);
+                          navigate(href);
+                        }
+                      }
+                    }}
+                    dangerouslySetInnerHTML={{ __html: formatMarkdown(m.text) }}
+                  />
                   
                   {m.role === 'ai' && i !== 0 && (
                     <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.5rem', paddingTop: '0.5rem', borderTop: '1px solid rgba(255,255,255,0.05)', justifyContent: 'flex-end' }}>

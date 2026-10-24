@@ -41,6 +41,15 @@ const nextConfig = {
           },
         ],
       },
+      {
+        source: '/api/auth',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'private, no-store, no-cache, must-revalidate',
+          },
+        ],
+      },
     ];
   },
 };

@@ -113,9 +113,8 @@ export const StockValuationPage: React.FC<StockValuationPageProps> = ({
       return;
     }
 
-    // Restore theme + lang (side-effects apply to <html>)
+    // Restore theme (do not override active LanguageContext lang)
     setTheme(session.theme);
-    setLang(session.lang);
     if (session.isPrivacy) togglePrivacy();
     if (session.marginOfSafety !== 0) setMarginOfSafety(session.marginOfSafety);
     if (session.marketMode !== "normal") applyMarketMode(session.marketMode);
@@ -125,13 +124,6 @@ export const StockValuationPage: React.FC<StockValuationPageProps> = ({
       const stock = getStockByTicker(session.ticker);
       if (stock) {
         setSelectedStock(stock);
-        // Override the default assumptions with saved ones
-        setAssumptions(session.assumptions);
-        // Restore per-scenario Year-1 overrides
-        SCENARIO_KEYS.forEach((sk) => {
-          const val = session.overrideYear1[sk];
-          if (val != null) setOverrideYear1(sk, val);
-        });
       } else {
         // Fallback for API stocks not in local DB
         const placeholder: any = {
@@ -145,52 +137,65 @@ export const StockValuationPage: React.FC<StockValuationPageProps> = ({
           exchange: "",
         };
         setSelectedStock(placeholder);
-        setAssumptions(session.assumptions);
-        SCENARIO_KEYS.forEach((sk) => {
-          const val = session.overrideYear1[sk];
-          if (val != null) setOverrideYear1(sk, val);
-        });
+      }
+      // Override the default assumptions with saved ones
+      setAssumptions(session.assumptions);
+      // Restore per-scenario Year-1 overrides
+      SCENARIO_KEYS.forEach((sk) => {
+        const val = session.overrideYear1[sk];
+        if (val != null) setOverrideYear1(sk, val);
+      });
 
-        // Trigger fetchQuote to hydrate real data
-        import("../../portfolios/services/quoteService").then(
-          ({ fetchQuote }) => {
-            useStockStore.getState().setFetchingFinancials(true);
-            fetchQuote(session.ticker!).then(({ quote, error }) => {
-              if (!error && quote) {
-                if (
-                  useStockStore.getState().selectedStock?.ticker ===
-                  session.ticker
-                ) {
-                  useStockStore.getState().updateSelectedStock({
-                    ...(typeof quote.regularMarketPrice === "number"
-                      ? { price: quote.regularMarketPrice }
-                      : {}),
-                    ...(typeof quote.epsTrailingTwelveMonths === "number" &&
-                    quote.epsTrailingTwelveMonths > 0
-                      ? { eps: quote.epsTrailingTwelveMonths }
-                      : {}),
-                    ...(typeof quote.currency === "string" && quote.currency
-                      ? { currency: quote.currency }
-                      : {}),
-                    ...(typeof quote.shortName === "string" && quote.shortName
-                      ? { name: quote.shortName, nameAr: quote.shortName }
-                      : {}),
-                    ...(typeof quote.exchange === "string" && quote.exchange
-                      ? { exchange: quote.exchange }
-                      : {}),
-                  });
-                }
-              }
+      // Always trigger fetchQuote to hydrate live market price & currency
+      import("../../portfolios/services/quoteService").then(
+        ({ fetchQuote }) => {
+          useStockStore.getState().setFetchingFinancials(true);
+          fetchQuote(session.ticker!).then(({ quote, error }) => {
+            if (!error && quote) {
               if (
                 useStockStore.getState().selectedStock?.ticker ===
                 session.ticker
               ) {
-                useStockStore.getState().setFetchingFinancials(false);
+                const livePrice =
+                  typeof quote.price === "number"
+                    ? quote.price
+                    : typeof quote.regularMarketPrice === "number"
+                      ? quote.regularMarketPrice
+                      : undefined;
+                const liveName =
+                  typeof quote.name === "string" && quote.name
+                    ? quote.name
+                    : typeof quote.shortName === "string" && quote.shortName
+                      ? quote.shortName
+                      : undefined;
+                useStockStore.getState().updateSelectedStock({
+                  ...(typeof livePrice === "number" && livePrice > 0
+                    ? { price: livePrice }
+                    : {}),
+                  ...(typeof quote.epsTrailingTwelveMonths === "number" &&
+                  quote.epsTrailingTwelveMonths > 0
+                    ? { eps: quote.epsTrailingTwelveMonths }
+                    : {}),
+                  ...(typeof quote.currency === "string" && quote.currency
+                    ? { currency: quote.currency }
+                    : {}),
+                  ...(liveName && !stock
+                    ? { name: liveName, nameAr: liveName }
+                    : {}),
+                  ...(typeof quote.exchange === "string" && quote.exchange
+                    ? { exchange: quote.exchange }
+                    : {}),
+                });
               }
-            });
-          },
-        );
-      }
+            }
+            if (
+              useStockStore.getState().selectedStock?.ticker === session.ticker
+            ) {
+              useStockStore.getState().setFetchingFinancials(false);
+            }
+          });
+        },
+      );
     }
 
     // Toast notification: only notify user if an active stock valuation was actually restored

@@ -219,13 +219,13 @@ export default function TransactionForm({ portfolios = [], onAdd, onCreatePortfo
         </div>
         <div>
           <label className={LabelClass}>{t("assetType")}</label>
-          <select value={form.assetType} onChange={(e) => set("assetType", e.target.value)} className={`${field} border-slate-200`}>
+          <select aria-label={t("assetType")} value={form.assetType} onChange={(e) => set("assetType", e.target.value)} className={`${field} border-slate-200`}>
             {ASSET_TYPES.map((ty) => (<option key={ty} value={ty}>{ty}</option>))}
           </select>
         </div>
         <div>
           <label className={LabelClass}>{t("side")}</label>
-          <select value={form.side} onChange={(e) => set("side", e.target.value)} className={`${field} border-slate-200`}>
+          <select aria-label={t("side")} value={form.side} onChange={(e) => set("side", e.target.value)} className={`${field} border-slate-200`}>
             <option value="BUY">{t("sideBuy")}</option>
             <option value="SELL">{t("sideSell")}</option>
           </select>
@@ -237,6 +237,7 @@ export default function TransactionForm({ portfolios = [], onAdd, onCreatePortfo
               value={form.ticker} 
               onChange={(e) => onTickerChange(e.target.value)} 
               placeholder="AAPL, KFH.KW" 
+              aria-label={t("ticker")}
               className={`${field} ${errClass("ticker")} flex-1`} 
               style={{ flex: 1 }}
             />
@@ -249,31 +250,31 @@ export default function TransactionForm({ portfolios = [], onAdd, onCreatePortfo
         </div>
         <div className="col-span-2">
           <label className={LabelClass}>{t("assetName")} {lookup.msg && <span className="text-slate-400">· {lookup.msg}</span>}</label>
-          <input value={form.assetName} onChange={(e) => set("assetName", e.target.value)} placeholder={t("autoFilled")} className={`${field} border-slate-200`} />
+          <input aria-label={t("assetName")} value={form.assetName} onChange={(e) => set("assetName", e.target.value)} placeholder={t("autoFilled")} className={`${field} border-slate-200`} />
         </div>
         <div>
           <label className={LabelClass}>{t("date")}</label>
-          <input type="date" value={form.purchaseDate} onChange={(e) => set("purchaseDate", e.target.value)} className={`${field} border-slate-200`} />
+          <input aria-label={t("date")} type="date" value={form.purchaseDate} onChange={(e) => set("purchaseDate", e.target.value)} className={`${field} border-slate-200`} />
         </div>
         <div>
           <label className={LabelClass}>{t("quantity")}</label>
-          <FinancialNumberInput min="0" step="any" value={form.quantity} onChange={(e) => set("quantity", e.target.value)} className={`${field} ${errClass("quantity")}`} />
+          <FinancialNumberInput aria-label={t("quantity")} formatAs="number" min="0" step="any" value={form.quantity} onChange={(e) => set("quantity", e.target.value)} className={`${field} ${errClass("quantity")}`} />
         </div>
         <div>
           <label className={LabelClass}>{t("price")}</label>
-          <FinancialNumberInput min="0" step="any" value={form.purchasePrice} onChange={(e) => set("purchasePrice", e.target.value)} className={`${field} ${errClass("purchasePrice")}`} />
+          <FinancialNumberInput aria-label={t("price")} currency={form.currency || "USD"} min="0" step="any" value={form.purchasePrice} onChange={(e) => set("purchasePrice", e.target.value)} className={`${field} ${errClass("purchasePrice")}`} />
         </div>
         <div>
           <label className={LabelClass}>{t("currency")}</label>
-          <input value={form.currency} onChange={(e) => set("currency", e.target.value.toUpperCase())} placeholder="USD" className={`${field} border-slate-200`} />
+          <input aria-label={t("currency")} value={form.currency} onChange={(e) => set("currency", e.target.value.toUpperCase())} placeholder="USD" className={`${field} border-slate-200`} />
         </div>
         <div>
           <label className={LabelClass}>{t("fxToBase")}</label>
-          <FinancialNumberInput min="0" step="any" value={form.fxRate} onChange={(e) => set("fxRate", e.target.value)} className={`${field} ${errClass("fxRate")}`} />
+          <FinancialNumberInput aria-label={t("fxToBase")} formatAs="number" min="0" step="any" value={form.fxRate} onChange={(e) => set("fxRate", e.target.value)} className={`${field} ${errClass("fxRate")}`} />
         </div>
         <div>
           <label className={LabelClass}>{t("fees")}</label>
-          <FinancialNumberInput min="0" step="any" value={form.fees} onChange={(e) => set("fees", e.target.value)} className={`${field} border-slate-200`} />
+          <FinancialNumberInput aria-label={t("fees")} currency={form.currency || "USD"} min="0" step="any" value={form.fees} onChange={(e) => set("fees", e.target.value)} className={`${field} border-slate-200`} />
         </div>
       </div>
       <div className="mt-4 flex justify-end">

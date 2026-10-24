@@ -200,6 +200,9 @@ export default function OnboardingTour({ active, onClose }) {
   };
 
   if (!active) return null;
+  if (typeof document !== 'undefined' && document.querySelector('[data-modal="data-required"]')) {
+    return null;
+  }
 
   return (
     <div style={{ position: 'fixed', top: 0, left: 0, width: '100%', height: '100%', zIndex: 10000, pointerEvents: 'auto' }}>
@@ -217,6 +220,9 @@ export default function OnboardingTour({ active, onClose }) {
       {/* Popover Card */}
       <div 
         ref={popoverRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={currentData.title}
         className="glass-panel" 
         style={{ 
           padding: '1.5rem', 

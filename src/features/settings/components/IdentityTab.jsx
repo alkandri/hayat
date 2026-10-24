@@ -127,9 +127,10 @@ export const IdentityTab = ({ isEn, isDemo }) => {
            <input 
              className="input-field" 
              type="text" 
+             name="charity"
              placeholder={isEn ? "e.g. Direct-aid" : "مثال : العون المباشر"} 
-             {...register('charity')}
-             onChange={e => setValue('charity', e.target.value.replace(/[^a-zA-Z\u0600-\u06FF\s-]/g, ''), { shouldDirty: true })}
+             value={watch('charity') ?? ''}
+             onChange={e => setValue('charity', e.target.value.replace(/[^a-zA-Z0-9\u0600-\u06FF\s.,&-]/g, ''), { shouldDirty: true, shouldTouch: true, shouldValidate: true })}
            />
          </div>
       </div>
@@ -149,13 +150,13 @@ export const IdentityTab = ({ isEn, isDemo }) => {
            </div>
            <div>
               <label className="form-label">{isEn ? 'Currency' : 'العملة'}</label>
-              <input className="input-field" type="text" {...register('currencySymbol')} onChange={(e) => setValue('currencySymbol', e.target.value.toUpperCase(), {shouldDirty: true})} />
+              <input className="input-field" type="text" name="currencySymbol" value={watch('currencySymbol') ?? ''} onChange={(e) => setValue('currencySymbol', e.target.value.toUpperCase(), { shouldDirty: true, shouldTouch: true, shouldValidate: true })} />
            </div>
          </div>
          <div>
            <label className="form-label">{isEn ? 'FX rate (1 Local = X USD)' : 'سعر الصرف (قيمة عملتك مقابل الدولار)'}</label>
            <div style={{ position: 'relative' }}>
-             <FinancialNumberInput className="input-field" step="0.00001" min={0} formatAs="number" value={watch('fxRate')} {...register('fxRate', { valueAsNumber: true })} />
+             <FinancialNumberInput className="input-field" name="fxRate" step="0.00001" min={0} formatAs="number" value={watch('fxRate')} onChange={(e) => setValue('fxRate', e.target.value === '' ? 0 : Number(e.target.value), { shouldDirty: true, shouldTouch: true, shouldValidate: true })} />
              {isFxLoading && <span style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)' }}>⏳</span>}
            </div>
          </div>

@@ -2,10 +2,12 @@ import FinancialNumberInput from '@/shared/ui/FinancialNumberInput';
 import { useState, useEffect } from 'react';
 import { useFinanceData } from '@/shared/lib/context/FinanceContext';
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
+import { useToast } from '@/shared/lib/context/ToastContext';
 import { Folder, Settings, Package, CheckCircle2, X, Upload, Paperclip } from 'lucide-react';
 export default function DocOrganizer() {
   const { financialData, updateExerciseData } = useFinanceData();
   const { lang } = useLanguage();
+  const { addToast } = useToast();
   const isEn = lang === 'en';
   
   const currentYear = new Date().getFullYear();
@@ -79,23 +81,31 @@ export default function DocOrganizer() {
   };
 
   const handleAddYear = () => {
-    const y = parseInt(newYear.trim());
-    if (!isNaN(y) && !state.yearsList.includes(y)) {
-      setState(prev => ({ ...prev, yearsList: [...prev.yearsList, y].sort((a,b)=>b-a) }));
-      setNewYear('');
+    const y = parseInt(String(newYear).trim(), 10);
+    if (isNaN(y) || y < 1900 || y > 2100) {
+      addToast(isEn ? 'Please enter a valid year (e.g. 2025)' : 'يرجى إدخال سنة صحيحة (مثال: 2025)', 'error');
+      return;
     }
+    if (state.yearsList.includes(y)) {
+      addToast(isEn ? 'This year is already in the list' : 'هذه السنة مضافة مسبقاً', 'info');
+      return;
+    }
+    setState(prev => ({ ...prev, yearsList: [...prev.yearsList, y].sort((a,b)=>b-a) }));
+    setNewYear('');
   };
 
   const handleAddCategory = () => {
     const catAdded = newCategory.trim();
-    if (catAdded) {
-      const id = `cat_${Date.now()}`;
-      setState(prev => ({ 
-        ...prev, 
-        categories: [...prev.categories, { id, label: catAdded }] 
-      }));
-      setNewCategory('');
+    if (!catAdded) {
+      addToast(isEn ? 'Please enter a category name first' : 'يرجى إدخال اسم الفئة أولاً', 'error');
+      return;
     }
+    const id = `cat_${Date.now()}`;
+    setState(prev => ({ 
+      ...prev, 
+      categories: [...prev.categories, { id, label: catAdded }] 
+    }));
+    setNewCategory('');
   };
 
   const handleRemoveCategory = (id) => {
@@ -138,7 +148,7 @@ export default function DocOrganizer() {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginBottom: '1.5rem' }}>
                 <label style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{isEn ? 'Add Tracking Year' : 'إضافة سنة التتبع'}</label>
                 <div style={{ display: 'flex', gap: '0.5rem' }}>
-                  <FinancialNumberInput className="input-field" placeholder={isEn ? "e.g. 2025" : "مثال: 2025"} value={newYear} onChange={e => setNewYear(e.target.value)} style={{ padding: '0.5rem' }} />
+                  <FinancialNumberInput aria-label={isEn ? 'Add Tracking Year' : 'إضافة سنة التتبع'} formatAs="number" max={2100} className="input-field" placeholder={isEn ? "e.g. 2025" : "مثال: 2025"} value={newYear} onChange={e => setNewYear(e.target.value)} style={{ padding: '0.5rem' }} />
                   <button aria-label={isEn ? 'Add' : 'إضافة'} onClick={handleAddYear} className="btn-secondary" style={{ padding: '0.5rem 1rem' }}>+</button>
                 </div>
               </div>
@@ -146,7 +156,7 @@ export default function DocOrganizer() {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                 <label style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{isEn ? 'Add Custom Category' : 'اضافة فئة مستندات جديدة'}</label>
                 <div style={{ display: 'flex', gap: '0.5rem' }}>
-                  <input type="text" className="input-field" placeholder={isEn ? "e.g. Lease Contracts" : "عقود إيجار..."} value={newCategory} onChange={e => setNewCategory(e.target.value)} style={{ padding: '0.5rem' }} />
+                  <input aria-label={isEn ? 'Add Custom Category' : 'اضافة فئة مستندات جديدة'} type="text" className="input-field" placeholder={isEn ? "e.g. Lease Contracts" : "عقود إيجار..."} value={newCategory} onChange={e => setNewCategory(e.target.value)} style={{ padding: '0.5rem' }} />
                   <button aria-label={isEn ? 'Add' : 'إضافة'} onClick={handleAddCategory} className="btn-secondary" style={{ padding: '0.5rem 1rem' }}>+</button>
                 </div>
               </div>

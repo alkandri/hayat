@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import React from 'react';
-import { useStockStore } from '@/features/advanced-valuation/store/useStockStore';
+import React from "react";
+import { useStockStore } from "@/features/advanced-valuation/store/useStockStore";
 
 interface FinValueProps {
   value: string;
@@ -15,16 +15,22 @@ interface FinValueProps {
  * In Arabic mode, numbers are wrapped in dir="ltr" containers so the
  * "$" sign never jumps to the wrong side of the number.
  */
-export const FinValue: React.FC<FinValueProps> = ({ value, className, privacy }) => {
+export const FinValue: React.FC<FinValueProps> = ({
+  value,
+  className,
+  privacy,
+}) => {
   const lang = useStockStore((s: any) => s.lang);
   const isPrivacy = useStockStore((s: any) => s.isPrivacy);
-  const blur = privacy && isPrivacy ? ' privacy-blur' : '';
+  const masked = Boolean(privacy && isPrivacy);
+  const blur = masked ? " privacy-blur" : "";
   return (
     <span
-      className={`fin${blur} ${className || ''}`}
-      dir={lang === 'ar' ? 'ltr' : undefined}
+      className={`fin${blur} ${className || ""}`}
+      dir={lang === "ar" ? "ltr" : undefined}
+      data-privacy-masked={masked ? "true" : undefined}
     >
-      {value}
+      {masked ? "••••" : value}
     </span>
   );
 };

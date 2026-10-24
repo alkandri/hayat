@@ -17,7 +17,10 @@ export default class ErrorBoundary extends React.Component {
 
   render() {
     if (this.state.hasError) {
-      const isEn = typeof document !== 'undefined' && document.documentElement?.lang === 'en';
+      const storedLang = typeof window !== 'undefined' ? window.localStorage?.getItem('app_lang') : null;
+      const docDir = typeof document !== 'undefined' ? document.documentElement?.dir : 'rtl';
+      const docLang = typeof document !== 'undefined' ? document.documentElement?.lang : 'ar';
+      const isEn = storedLang ? storedLang === 'en' : (docLang === 'en' && docDir !== 'rtl');
       return (
         <div style={{ padding: '3rem 2rem', textAlign: 'center', background: 'var(--bg-card)', borderRadius: 'var(--radius)', border: '1px solid var(--danger)', margin: '2rem auto', maxWidth: '600px' }}>
           <div style={{ color: 'var(--danger)', marginBottom: '1rem', display: 'flex', justifyContent: 'center' }}>
@@ -54,6 +57,34 @@ export default class ErrorBoundary extends React.Component {
             >
               <Home size={16} />
               {isEn ? 'Return to Dashboard' : 'العودة للرئيسية'}
+            </button>
+            <button
+              onClick={() => {
+                try {
+                  if (typeof window !== 'undefined' && window.localStorage) {
+                    for (let i = window.localStorage.length - 1; i >= 0; i--) {
+                      const k = window.localStorage.key(i);
+                      if (k && k.startsWith('myportfolios.transactions.')) {
+                        const raw = window.localStorage.getItem(k);
+                        const parsed = raw ? JSON.parse(raw) : [];
+                        if (Array.isArray(parsed) && parsed.length > 0) {
+                          parsed.pop();
+                          window.localStorage.setItem(k, JSON.stringify(parsed));
+                        } else {
+                          window.localStorage.removeItem(k);
+                        }
+                      }
+                    }
+                  }
+                } catch {
+                  // Ignore storage recovery error
+                }
+                this.setState({ hasError: false, error: null });
+                window.location.reload();
+              }}
+              style={{ background: 'transparent', color: 'var(--text-secondary)', border: '1px dashed var(--border)', padding: '0.75rem 1.25rem', borderRadius: 'var(--radius-sm)', cursor: 'pointer', fontWeight: 'bold', display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}
+            >
+              {isEn ? 'Remove Last Transaction & Recover' : 'إزالة آخر معاملة واستعادة الصفحة'}
             </button>
           </div>
         </div>
