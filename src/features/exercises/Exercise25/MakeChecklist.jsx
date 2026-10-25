@@ -75,7 +75,7 @@ export default function MakeChecklist({ userName }) {
                       {/* Toggles */}
                       <div style={{ display: 'flex', gap: '0.5rem', background: 'var(--bg-primary)', borderRadius: '30px', padding: '0.4rem', flexShrink: 0 }}>
                          <button 
-                           onClick={() => handleStatusChange(item.id, 'yes')}
+                           type="button" aria-pressed={items[item.id].s === 'yes'} onClick={() => handleStatusChange(item.id, 'yes')}
                            style={{ 
                              padding: '0.5rem 1rem', borderRadius: '20px', border: 'none', cursor: 'pointer', fontWeight: 'bold', transition: 'all 0.2s',
                              background: items[item.id].s === 'yes' ? 'var(--accent-green)' : 'transparent',
@@ -86,7 +86,7 @@ export default function MakeChecklist({ userName }) {
                            </span>
                          </button>
                          <button 
-                           onClick={() => handleStatusChange(item.id, 'no')}
+                           type="button" aria-pressed={items[item.id].s === 'no'} onClick={() => handleStatusChange(item.id, 'no')}
                            style={{ 
                              padding: '0.5rem 1rem', borderRadius: '20px', border: 'none', cursor: 'pointer', fontWeight: 'bold', transition: 'all 0.2s',
                              background: items[item.id].s === 'no' ? 'var(--accent-red)' : 'transparent',
@@ -97,7 +97,7 @@ export default function MakeChecklist({ userName }) {
                            </span>
                          </button>
                          <button 
-                           onClick={() => handleStatusChange(item.id, 'na')}
+                           type="button" aria-pressed={items[item.id].s === 'na'} onClick={() => handleStatusChange(item.id, 'na')}
                            style={{ 
                              padding: '0.5rem 1rem', borderRadius: '20px', border: 'none', cursor: 'pointer', fontWeight: 'bold', transition: 'all 0.2s',
                              background: items[item.id].s === 'na' ? 'var(--glass-border)' : 'transparent',
@@ -112,7 +112,7 @@ export default function MakeChecklist({ userName }) {
                          <input 
                            type="text" 
                            className="input-field" 
-                           placeholder="الخطوة القادمة، التعليق، أو قرارك..."
+                           placeholder="الخطوة القادمة، التعليق، أو قرارك..." aria-label={`تعليق البند ${idx + 1}`}
                            value={items[item.id].c}
                            onChange={(e) => handleCommentChange(item.id, e.target.value)}
                            style={{ width: '100%', fontSize: '0.9rem' }}

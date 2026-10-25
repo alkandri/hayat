@@ -305,17 +305,18 @@ export default function AnnualTracker() {
               {CATEGORIES.map(cat => {
                 const isExpanded = expandedCats[cat.id];
                 const customItems = customTarget[cat.customKey] || [];
+                let catVariance = 0; let catLogged = false; MONTHS.forEach(m => { const mv = state.months[m.id]?.[`__main_${cat.id}`]; const hd = hasDetailsEntered(cat, m.id); if (hd || (mv !== undefined && mv !== "")) { catLogged = true; const t = getTargetSum(cat); const a = getActualSum(cat, m.id); catVariance += cat.isIncome ? (a - t) : (t - a); } }); const catIsFav = catVariance >= 0;
                 
                 return (
                   <React.Fragment key={cat.id}>
                     {/* MAIN CATEGORY ROW */}
-                    <tr style={{ background: cat.isIncome ? 'rgba(16, 185, 129, 0.03)' : 'rgba(239, 68, 68, 0.03)', borderBottom: '1px solid var(--border)' }}>
+                    <tr data-variance={catLogged ? (catIsFav ? 'favorable' : 'unfavorable') : 'neutral'} style={{ background: catLogged ? (catIsFav ? 'rgba(16, 185, 129, 0.05)' : 'rgba(239, 68, 68, 0.05)') : 'transparent', borderBottom: '1px solid var(--border)' }}>
                       <td style={{ position: 'sticky', left: 0, zIndex: 10, background: cat.isIncome ? 'var(--bg-secondary)' : 'var(--bg-secondary)', borderRight: '2px solid var(--border)', padding: '0.8rem 1rem', fontWeight: 'bold' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
                           <button aria-label={isEn ? "Toggle category" : "توسيع/طي"} onClick={() => toggleCat(cat.id)} style={{ background: 'var(--glass-bg)', border: '1px solid var(--border)', borderRadius: '4px', width: '28px', height: '28px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: 'var(--text-primary)', fontSize: '1.2rem' }}>
                             {isExpanded ? '-' : '+'}
                           </button>
-                          <span style={{ color: cat.isIncome ? 'var(--accent-green)' : 'var(--accent-red)' }}>{isEn ? cat.name : cat.ar}</span>
+                          <span style={{ color: catLogged ? (catIsFav ? 'var(--accent-green)' : 'var(--accent-red)') : 'var(--text-primary)' }}>{isEn ? cat.name : cat.ar}</span>
                         </div>
                       </td>
                       {MONTHS.map(m => {
@@ -372,7 +373,7 @@ export default function AnnualTracker() {
                             ↳ {isEn ? EN_FIELD_NAMES[field] || field : AR_FIELD_NAMES[field] || field}
                           </td>
                           {MONTHS.map(m => {
-                             const actual = state.months[m.id]?.[field] ?? "";
+                             const actual = state.months[m.id]?.[field] ?? ""; const isFav = cat.isIncome ? Number(actual) >= Number(target) : (Number(target) > 0 ? Number(actual) <= Number(target) : Number(actual) === 0); const dBg = actual !== "" ? (isFav ? 'rgba(16, 185, 129, 0.15)' : 'rgba(239, 68, 68, 0.15)') : 'transparent'; const dBorder = actual !== "" ? (isFav ? 'rgba(16, 185, 129, 0.4)' : 'rgba(239, 68, 68, 0.4)') : 'rgba(255,255,255,0.1)';
                              return (
                                <td key={`${field}-${m.id}`} colSpan={2} style={{ padding: 0, borderRight: '1px solid var(--border)' }}>
                                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', height: '100%' }}>
@@ -386,7 +387,7 @@ export default function AnnualTracker() {
                                         value={actual}
                                         onChange={(e) => handleActualChange(m.id, field, e.target.value)}
                                         onKeyDown={handleKeyDown}
-                                        style={{ width: '100%', padding: '0.3rem', background: 'transparent', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '4px', textAlign: 'center', color: 'var(--text-primary)', fontSize: '0.85rem' }} 
+                                        style={{ width: '100%', padding: '0.3rem', background: dBg, border: `1px solid ${dBorder}`, borderRadius: '4px', textAlign: 'center', color: 'var(--text-primary)', fontSize: '0.85rem' }} 
                                       />
                                     </div>
                                  </div>
@@ -407,7 +408,7 @@ export default function AnnualTracker() {
                             <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Sparkles size={16} /> {cItem.label || (isEn ? 'Custom Item' : 'بند مخصص')}</span>
                           </td>
                           {MONTHS.map(m => {
-                             const actual = state.months[m.id]?.[fieldKey] ?? "";
+                             const actual = state.months[m.id]?.[fieldKey] ?? ""; const isFav = cat.isIncome ? Number(actual) >= Number(target) : (Number(target) > 0 ? Number(actual) <= Number(target) : Number(actual) === 0); const dBg = actual !== "" ? (isFav ? 'rgba(16, 185, 129, 0.15)' : 'rgba(239, 68, 68, 0.15)') : 'transparent'; const dBorder = actual !== "" ? (isFav ? 'rgba(16, 185, 129, 0.4)' : 'rgba(239, 68, 68, 0.4)') : 'rgba(255,255,255,0.1)';
                              return (
                                <td key={`${fieldKey}-${m.id}`} colSpan={2} style={{ padding: 0, borderRight: '1px solid var(--border)' }}>
                                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', height: '100%' }}>
@@ -421,7 +422,7 @@ export default function AnnualTracker() {
                                         value={actual}
                                         onChange={(e) => handleActualChange(m.id, fieldKey, e.target.value)}
                                         onKeyDown={handleKeyDown}
-                                        style={{ width: '100%', padding: '0.3rem', background: 'transparent', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '4px', textAlign: 'center', color: 'var(--text-primary)', fontSize: '0.85rem' }} 
+                                        style={{ width: '100%', padding: '0.3rem', background: dBg, border: `1px solid ${dBorder}`, borderRadius: '4px', textAlign: 'center', color: 'var(--text-primary)', fontSize: '0.85rem' }} 
                                       />
                                     </div>
                                  </div>

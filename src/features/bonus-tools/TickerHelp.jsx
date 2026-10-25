@@ -556,7 +556,7 @@ export default function TickerHelp() {
                     {aiResponse.symbol}
                   </code>
                   <button 
-                    onClick={() => handleCopy(aiResponse.symbol, aiResponse.name)}
+                    type="button" aria-label={isEn ? `Copy ${aiResponse.symbol}` : `نسخ الرمز ${aiResponse.symbol}`} onClick={() => handleCopy(aiResponse.symbol, aiResponse.name)}
                     style={{ background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', display: 'flex', padding: '4px' }}
                     className="hover-effect"
                     title={isEn ? 'Copy Symbol' : 'نسخ الرمز'}
@@ -613,7 +613,7 @@ export default function TickerHelp() {
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                       <code style={{ color: 'var(--accent-red)', fontWeight: 'bold', fontFamily: 'var(--font-mono)' }}>{market.s}</code>
                       <button 
-                        onClick={() => handleCopy(market.s, isEn ? market.cEn : market.cAr)}
+                        type="button" aria-label={isEn ? `Copy suffix ${market.s} for ${market.cEn}` : `نسخ الملحق ${market.s} لسوق ${market.cAr}`} onClick={() => handleCopy(market.s, isEn ? market.cEn : market.cAr)}
                         style={{ background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', display: 'flex', padding: '2px' }}
                         title={isEn ? 'Copy Suffix' : 'نسخ الملحق'}
                       >
@@ -663,7 +663,7 @@ export default function TickerHelp() {
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                         <code style={{ color: 'var(--accent-red)', fontWeight: 'bold', fontFamily: 'var(--font-mono)' }}>{market.s}</code>
                         <button 
-                          onClick={() => handleCopy(market.s, isEn ? market.cEn : market.cAr)}
+                          type="button" aria-label={isEn ? `Copy suffix ${market.s} for ${market.cEn}` : `نسخ الملحق ${market.s} لسوق ${market.cAr}`} onClick={() => handleCopy(market.s, isEn ? market.cEn : market.cAr)}
                           style={{ background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', display: 'flex', padding: '2px' }}
                           title={isEn ? 'Copy Suffix' : 'نسخ الملحق'}
                         >

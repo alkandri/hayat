@@ -1,5 +1,7 @@
 import React from 'react';
 import { useFinanceData } from '@/shared/lib/context/FinanceContext';
+import { useFinanceStore } from '@/shared/store/financeStore';
+import { selectMetrics } from '@/shared/lib/context/selectors';
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
 import { formatCurrency, formatPct } from '@/shared/lib/utils/financeMath';
 import { Target, Home, Car, Plane, ShieldCheck, GraduationCap, Heart, Sparkles } from 'lucide-react';
@@ -16,6 +18,9 @@ const ICONS = {
 
 export default function GoalsWidget({ showUSD = false, fxRate = 1 }) {
   const { financialData } = useFinanceData();
+  const storeDebts = useFinanceStore(state => state.debts);
+  const storePortfolio = useFinanceStore(state => state.portfolio);
+  const unifiedMetrics = selectMetrics(financialData, 1, { debts: storeDebts, portfolio: storePortfolio });
   const { lang } = useLanguage();
   const isEn = lang === 'en';
 
@@ -37,7 +42,7 @@ export default function GoalsWidget({ showUSD = false, fxRate = 1 }) {
     const baseLiab = Object.values(liab).reduce((a, b) => a + (Number(b)||0), 0);
     const customSumL = customLiabs.reduce((s, c) => s + (Number(c.amount)||0), 0);
     const totalLiab = baseLiab + customSumL;
-    const netWorth = totalAssets - totalLiab;
+    const netWorth = unifiedMetrics.netWorth;
 
     // Monthly Expenses
     const dExp = financialData?.incomeStatement?.expenses || {};

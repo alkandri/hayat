@@ -92,8 +92,11 @@ export default function AdvisorMarketplace() {
                   <CalendarCheck size={16} /> {isEn ? `Book (${advisor.price}) (Coming Soon)` : `احجز (${advisor.price}) (قريباً)`}
                 </button>
                 <button 
+                  type="button"
                   className="btn btn-secondary" 
                   disabled={true}
+                  aria-label={isEn ? `Message ${advisor.name} (Coming Soon)` : `مراسلة ${advisor.name} (قريباً)`}
+                  title={isEn ? `Message ${advisor.name} (Coming Soon)` : `مراسلة ${advisor.name} (قريباً)`}
                   style={{ padding: '0.6rem', border: '1px solid var(--border)', opacity: 0.6, cursor: 'not-allowed' }} 
                   onClick={() => {
                     try { addToast(isEn ? 'Feature coming soon!' : 'الميزة قادمة قريباً!', 'info'); } catch(e) {}

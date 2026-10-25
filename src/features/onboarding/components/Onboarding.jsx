@@ -1309,10 +1309,10 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
            {/* Can place something on the left side of the screen if needed */}
         </div>
         <div style={{ display: 'flex', gap: '0.5rem', pointerEvents: 'auto' }}>
-          <button tabIndex="0" onClick={toggleTheme} style={{ background: 'rgba(128,128,128,0.1)', backdropFilter: 'blur(4px)', border: '1px solid var(--border)', padding: '0.5rem 0.8rem', borderRadius: '20px', cursor: 'pointer', color: 'var(--text-primary)' }}>
+          <button type="button" aria-label={isEn ? "Toggle theme" : "تغيير المظهر"} tabIndex="0" onClick={toggleTheme} style={{ background: 'rgba(128,128,128,0.1)', backdropFilter: 'blur(4px)', border: '1px solid var(--border)', padding: '0.5rem 0.8rem', borderRadius: '20px', cursor: 'pointer', color: 'var(--text-primary)' }}>
             {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
           </button>
-          <button tabIndex="0" onClick={toggleLanguage} style={{ background: 'rgba(128,128,128,0.1)', backdropFilter: 'blur(4px)', border: '1px solid var(--border)', padding: '0.5rem 1rem', borderRadius: '20px', cursor: 'pointer', color: 'var(--text-primary)', fontSize: '0.85rem' }}>
+          <button type="button" aria-label={isEn ? "Switch language to Arabic" : "تغيير اللغة إلى الإنجليزية"} tabIndex="0" onClick={toggleLanguage} style={{ background: 'rgba(128,128,128,0.1)', backdropFilter: 'blur(4px)', border: '1px solid var(--border)', padding: '0.5rem 1rem', borderRadius: '20px', cursor: 'pointer', color: 'var(--text-primary)', fontSize: '0.85rem' }}>
                {isEn ? 'عربي' : 'English'}
           </button>
         </div>
@@ -1592,10 +1592,10 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
           {/* Social Logins & Footer Links */}
           <div style={{ marginTop: '2rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1.25rem' }}>
             <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center' }}>
-              <button onClick={handleGoogleAuth} style={{ width: '40px', height: '40px', borderRadius: '50%', background: 'var(--bg-card)', border: '1px solid var(--border)', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', boxShadow: 'var(--md-sys-elevation-1)', transition: 'transform 0.2s' }} onMouseOver={(e) => e.currentTarget.style.transform='scale(1.1)'} onMouseOut={(e) => e.currentTarget.style.transform='scale(1)'}>
+              <button type="button" aria-label={isEn ? "Continue with Google" : "المتابعة باستخدام قوقل"} onClick={handleGoogleAuth} style={{ width: '40px', height: '40px', borderRadius: '50%', background: 'var(--bg-card)', border: '1px solid var(--border)', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', boxShadow: 'var(--md-sys-elevation-1)', transition: 'transform 0.2s' }} onMouseOver={(e) => e.currentTarget.style.transform='scale(1.1)'} onMouseOut={(e) => e.currentTarget.style.transform='scale(1)'}>
                 <GoogleIcon />
               </button>
-              <button onClick={handleAppleAuth} style={{ width: '40px', height: '40px', borderRadius: '50%', background: 'var(--bg-card)', border: '1px solid var(--border)', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', boxShadow: 'var(--md-sys-elevation-1)', transition: 'transform 0.2s' }} onMouseOver={(e) => e.currentTarget.style.transform='scale(1.1)'} onMouseOut={(e) => e.currentTarget.style.transform='scale(1)'}>
+              <button type="button" aria-label={isEn ? "Continue with Apple" : "المتابعة باستخدام أبل"} onClick={handleAppleAuth} style={{ width: '40px', height: '40px', borderRadius: '50%', background: 'var(--bg-card)', border: '1px solid var(--border)', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', boxShadow: 'var(--md-sys-elevation-1)', transition: 'transform 0.2s' }} onMouseOver={(e) => e.currentTarget.style.transform='scale(1.1)'} onMouseOut={(e) => e.currentTarget.style.transform='scale(1)'}>
                 <AppleIcon />
               </button>
             </div>

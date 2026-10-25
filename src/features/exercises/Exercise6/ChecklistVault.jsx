@@ -121,8 +121,8 @@ export default function ChecklistVault() {
           
           <p style={{ marginTop: '1.5rem', fontSize: '0.95rem', color: 'var(--text-secondary)' }}>
             {isEn 
-              ? 'Notice how seemingly small and insignificant savings turn into **massive wealth** when given "Time" (the time value of money). Select the habits that suit you below and watch the meter rise!'
-              : 'لاحظ كيف تتحول المدخرات التي تبدو بسيطة جداً وغير مؤثرة إلى **ثروة طائلة** عندما نعطيها "الوقت" (قيمة المال الزمنية). اختر العادات التي تناسبك بالأسفل وشاهد العداد يرتفع!'}
+              ? <>Notice how seemingly small and insignificant savings turn into <strong>massive wealth</strong> when given &quot;Time&quot; (the time value of money). Select the habits that suit you below and watch the meter rise!</>
+              : <>لاحظ كيف تتحول المدخرات التي تبدو بسيطة جداً وغير مؤثرة إلى <strong>ثروة طائلة</strong> عندما نعطيها &quot;الوقت&quot; (قيمة المال الزمنية). اختر العادات التي تناسبك بالأسفل وشاهد العداد يرتفع!</>}
           </p>
         </div>
 
@@ -148,7 +148,7 @@ export default function ChecklistVault() {
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flex: 1 }}>
                   {/* Switch Toggle */}
-                  <div tabIndex={0} role="button" 
+                  <div tabIndex={0} role="switch" aria-checked={isActive} aria-label={isEn ? habit.en : habit.title} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleToggle(habit.id); } }} 
                     onClick={() => handleToggle(habit.id)}
                     style={{ 
                       width: '50px', height: '26px', borderRadius: '26px', 
@@ -172,7 +172,7 @@ export default function ChecklistVault() {
                   <div className="animate-fade-in-up" style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
                     <span style={{ color: 'var(--accent-green)', fontSize: '0.85rem' }}>{isEn ? 'Monthly Savings:' : 'توفير شهري:'}</span>
                     <FinancialNumberInput
-                      className="input-field"
+                      className="input-field" aria-label={isEn ? `Monthly Savings: ${habit.en}` : `توفير شهري: ${habit.title}`}
                       style={{ width: '120px', textAlign: 'center', border: '1px solid var(--accent-green)' }}
                       value={selections[habit.id]}
                       onChange={(e) => handleAmountChange(habit.id, e.target.value)}

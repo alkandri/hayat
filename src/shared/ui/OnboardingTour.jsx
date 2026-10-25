@@ -6,6 +6,15 @@ export default function OnboardingTour({ active, onClose }) {
   const { lang } = useLanguage();
   const isEn = lang === 'en';
   const [currentStep, setCurrentStep] = useState(0);
+  const [hasGateModal, setHasGateModal] = useState(() => typeof document !== 'undefined' && Boolean(document.querySelector('[data-modal="data-required"]')));
+  useEffect(() => {
+    if (typeof document === 'undefined' || !active) return;
+    const checkModal = () => setHasGateModal(Boolean(document.querySelector('[data-modal="data-required"]')));
+    checkModal();
+    const obs = new MutationObserver(checkModal);
+    obs.observe(document.body, { childList: true, subtree: true });
+    return () => obs.disconnect();
+  }, [active]);
   const [spotlightStyle, setSpotlightStyle] = useState(null);
   const [popoverStyle, setPopoverStyle] = useState({});
   const popoverRef = useRef(null);
@@ -200,7 +209,7 @@ export default function OnboardingTour({ active, onClose }) {
   };
 
   if (!active) return null;
-  if (typeof document !== 'undefined' && document.querySelector('[data-modal="data-required"]')) {
+  if (hasGateModal || (typeof document !== 'undefined' && document.querySelector('[data-modal="data-required"]'))) {
     return null;
   }
 

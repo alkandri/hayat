@@ -1203,7 +1203,7 @@ input[type=text], input[type=number], input[type=password], input[type=email], s
 @media (min-width: 600px) { .sidebar { position: static; transform: none; z-index: 1; } }
 @media (min-width: 600px) { [dir='ltr'] .sidebar, [dir='rtl'] .sidebar { position: static; transform: none; z-index: 1; } }
 .privacy-blur { filter: blur(6px); user-select: none; }
-a:focus-visible, button:focus-visible, .sidebar-nav-item:focus-visible { outline: 3px solid var(--focus-ring, #55d6a3) !important; outline-offset: 2px; }
+a:focus-visible, button:focus-visible, .sidebar-nav-item:focus, .sidebar-nav-item:focus-visible { outline: 2px solid var(--focus-ring, #55d6a3) !important; outline-offset: -2px; }
 .sidebar-nav-item:hover { background: rgba(255, 255, 255, 0.06); }
 
 /* Fluid Typography & Spacing */

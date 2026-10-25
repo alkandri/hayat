@@ -100,6 +100,7 @@ export default function DebtDestroyer() {
         let interest = d.balance * ((d.rate / 100) / 12);
         let payment = d.minPayment + extraToApply;
 
+        if (payment <= 0 || payment <= interest) { return { months: -1, interest: -1 }; }
         if (payment > interest) {
           anyPrincipalPaid = true;
         }

@@ -63,7 +63,7 @@ const RatioCard = ({ title, val, target, isBad = false, isWarn = false, isNeutra
 };
 
 export default function Dashboard() {
-  const { financialData, updateFinancialData, isDataLoading } = useFinanceData();
+  const { financialData, updateFinancialData, saveFinancialDataImmediate, isDataLoading } = useFinanceData();
   const { lang } = useLanguage();
   const { addToast } = useToast();
   const { currentUser } = useAuth();
@@ -206,7 +206,7 @@ export default function Dashboard() {
 
   if (insights.length === 0 && score > 75) insights.push({ icon: <TrendingUp size={20} className="text-save" />, title: isEn ? 'Exceptional Track' : 'متجه للحرية المالية', msg: isEn ? 'You are doing amazing. Stay the course.' : 'أرقامك مذهلة ولا توجد مشاكل ظاهرة. استمر!' });
 
-  const saveSnapshot = () => {
+  const saveSnapshot = async () => {
     const today = new Date();
     const currentMonth = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
     const history = financialData.history || [];
@@ -223,7 +223,7 @@ export default function Dashboard() {
       newHistory = [...history, newSnapshot];
     }
     
-    updateFinancialData('history', newHistory);
+    if (saveFinancialDataImmediate) { const res = await saveFinancialDataImmediate('history', newHistory); if (res && res.synced === false) { addToast(isEn ? 'Snapshot saved locally (Cloud sync unavailable)' : 'تم حفظ اللقطة محلياً (تعذر المزامنة السحابية)', 'warning'); return; } } else { updateFinancialData('history', newHistory); }
     addToast(isEn ? 'Snapshot saved successfully!' : 'تم حفظ اللقطة بنجاح!', 'success');
   };
 
