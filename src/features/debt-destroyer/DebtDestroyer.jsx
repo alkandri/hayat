@@ -14,7 +14,7 @@ export default function DebtDestroyer() {
   const router = useRouter();
   const navigate = (path) => router.push(path);
   const { lang } = useLanguage();
-  const { financialData, updateFinancialData } = useFinanceData();
+  const { financialData, updateFinancialData, saveFinancialDataImmediate } = useFinanceData();
   const { addToast } = useToast();
   const isEn = lang === 'en';
   
@@ -51,9 +51,9 @@ export default function DebtDestroyer() {
     updateStoreDebts(allStoreDebts.filter(d => d.id !== id));
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     // We only need to save extraPayment to Context now (or we could save the whole thing to context for legacy support)
-    updateFinancialData('debtDestroyer', { debts: storeDebts, extraPayment });
+    if (saveFinancialDataImmediate) { const res = await saveFinancialDataImmediate('debtDestroyer', { debts: storeDebts, extraPayment }); if (res && res.synced === false) { addToast(isEn ? 'Debt plan saved locally (Cloud sync unavailable)' : 'تم حفظ خطة السداد محلياً (تعذر المزامنة السحابية)', 'warning'); return; } } else { updateFinancialData('debtDestroyer', { debts: storeDebts, extraPayment }); }
     addToast(isEn ? 'Debt plan saved successfully!' : 'تم حفظ خطة التخلص من الديون!', 'success');
   };
 
@@ -140,10 +140,10 @@ export default function DebtDestroyer() {
     <div className="animate-fade-in-up screen-container" style={{ maxWidth: '1000px' }}>
       
       <div style={{ display: 'flex', justifyContent: 'flex-start', marginBottom: '-1rem', position: 'relative', zIndex: 50 }}>
-        <button onClick={() => navigate('/')} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', fontSize: '0.9rem', fontWeight: 'bold' }} className="hover-effect">
+        <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', fontSize: '0.9rem', fontWeight: 'bold', textDecoration: 'none' }} className="hover-effect">
           {isEn ? <ArrowLeft size={18} /> : <ArrowRight size={18} />}
           {isEn ? 'Back to Dashboard' : 'العودة للداشبورد'}
-        </button>
+        </Link>
       </div>
 
       <div style={{ textAlign: 'center', marginBottom: '3rem' }}>

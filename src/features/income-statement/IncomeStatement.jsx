@@ -443,10 +443,10 @@ export default function IncomeStatement() {
     <div className="animate-fade-in-up" style={{ width: '100%', maxWidth: '1000px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '2rem', paddingBottom: '3rem' }}>
       
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '-1rem', position: 'relative', zIndex: 50, flexDirection: isEn ? 'row' : 'row-reverse' }}>
-        <button onClick={() => navigate('/')} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', fontSize: '0.9rem', fontWeight: 'bold' }} className="hover-effect">
+        <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', fontSize: '0.9rem', fontWeight: 'bold', textDecoration: 'none' }} className="hover-effect">
           {isEn ? <ArrowLeft size={18} /> : <ArrowRight size={18} />}
           {isEn ? 'Back to Dashboard' : 'العودة للداشبورد'}
-        </button>
+        </Link>
         <button onClick={handleCopyCurrentToOptimized} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(62,207,142,0.1)', border: '1px solid rgba(62,207,142,0.3)', borderRadius: '12px', padding: '0.5rem 1.1rem', color: 'var(--accent-save)', cursor: 'pointer', fontSize: '0.9rem', fontWeight: 'bold' }} className="hover-effect">
           <Save size={16} />
           {isEn ? 'Copy All Current to Target' : 'نسخ الخطة الحالية إلى المستهدفة'}

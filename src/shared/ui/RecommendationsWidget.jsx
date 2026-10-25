@@ -147,7 +147,7 @@ export default function RecommendationsWidget({ metrics }) {
         
         {/* Navigation Arrow Left */}
         {total > 1 && (
-          <button 
+          <button type="button" 
             onClick={handlePrev}
             style={{
               background: 'rgba(255, 255, 255, 0.05)',
@@ -158,7 +158,7 @@ export default function RecommendationsWidget({ metrics }) {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              cursor: 'pointer',
+              cursor: 'pointer', textDecoration: 'none',
               color: 'var(--text-secondary)',
               transition: 'all 0.2s',
               outline: 'none',
@@ -209,7 +209,7 @@ export default function RecommendationsWidget({ metrics }) {
         </div>
 
         {/* Action Button */}
-        <button 
+        <Link href={currentAction.path}
           className="btn btn-primary"
           style={{ 
             padding: '0.8rem 1.2rem', 
@@ -221,18 +221,18 @@ export default function RecommendationsWidget({ metrics }) {
             alignItems: 'center', 
             gap: '6px',
             fontSize: '0.85rem',
-            cursor: 'pointer'
+            cursor: 'pointer', textDecoration: 'none'
           }}
-          onClick={() => navigate(currentAction.path)}
+          data-cta="recommendation"
         >
           <Sparkles size={14} />
           {currentAction.btnText}
           {isEn ? <ArrowRight size={14} /> : <ArrowLeft size={14} />}
-        </button>
+        </Link>
 
         {/* Navigation Arrow Right */}
         {total > 1 && (
-          <button 
+          <button type="button" 
             onClick={handleNext}
             style={{
               background: 'rgba(255, 255, 255, 0.05)',
@@ -243,7 +243,7 @@ export default function RecommendationsWidget({ metrics }) {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              cursor: 'pointer',
+              cursor: 'pointer', textDecoration: 'none',
               color: 'var(--text-secondary)',
               transition: 'all 0.2s',
               outline: 'none',
@@ -263,7 +263,7 @@ export default function RecommendationsWidget({ metrics }) {
           {recommendations.map((_, idx) => {
             const isActive = idx === safeIndex;
             return (
-              <button
+              <button type="button"
                 key={idx}
                 onClick={() => setCurrentIndex(idx)}
                 style={{
@@ -275,7 +275,7 @@ export default function RecommendationsWidget({ metrics }) {
                   background: 'transparent',
                   border: 'none',
                   padding: 0,
-                  cursor: 'pointer',
+                  cursor: 'pointer', textDecoration: 'none',
                   outline: 'none'
                 }}
                 title={isEn ? `Go to slide ${idx + 1}` : `الانتقال للشريحة ${idx + 1}`}

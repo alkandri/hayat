@@ -527,13 +527,7 @@ export default function BalanceSheet() {
             onChange={hA} 
             pctBase={tA} 
             action={
-              <button 
-                title={isEn ? 'Smart Valuer (Pro)' : 'مُقيّم الأصول (برو)'} 
-                onClick={() => navigate('/stock-valuations')}
-                style={{ background: 'var(--accent-save)', color: '#fff', border: 'none', borderRadius: '4px', padding: '4px 8px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-              >
-                <Bot size={14} />
-              </button>
+              <Link href="/stock-valuations" title={isEn ? 'Smart Valuer (Pro)' : 'مُقيّم الأصول (برو)'} aria-label={isEn ? 'Smart Valuer (Pro)' : 'مُقيّم الأصول (برو)'} style={{ background: 'var(--accent-save)', color: '#fff', border: 'none', borderRadius: '4px', padding: '4px 8px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}><Bot size={14} /></Link>
             }
           />
           <Row isEn={isEn} label={isEn ? 'Education Savings' : 'صناديق ادخار الأبناء / الجامعة'} name="edu_sav" val={aArgs.edu_sav} onChange={hA} pctBase={tA} />

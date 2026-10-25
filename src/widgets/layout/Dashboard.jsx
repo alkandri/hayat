@@ -305,23 +305,23 @@ export default function Dashboard() {
       {/* QUICK ACTIONS WIDGET */}
       {financialData?.settings?.showQuickActions && (
         <div className="no-print animate-fade-in-up" style={{ display: 'flex', gap: '0.75rem', overflowX: 'auto', paddingBottom: '0.5rem', marginBottom: '1rem', scrollbarWidth: 'none', flexDirection: 'row' }}>
-          <button onClick={() => navigate('/income-statement')} style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', gap: '0.5rem', background: 'var(--bg-card)', border: '1px solid var(--glass-border)', padding: '1rem', borderRadius: '16px', color: 'var(--text-primary)', cursor: 'pointer', transition: '0.2s', boxShadow: '0 2px 8px rgba(0,0,0,0.1)', minWidth: '120px', textAlign: 'center' }} onMouseOver={e => e.currentTarget.style.transform = 'translateY(-2px)'} onMouseOut={e => e.currentTarget.style.transform = 'translateY(0)'}>
+          <Link href="/income-statement" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', gap: '0.5rem', background: 'var(--bg-card)', border: '1px solid var(--glass-border)', padding: '1rem', borderRadius: '16px', color: 'var(--text-primary)', cursor: 'pointer', transition: '0.2s', boxShadow: '0 2px 8px rgba(0,0,0,0.1)', minWidth: '120px', textAlign: 'center', textDecoration: 'none' }} onMouseOver={e => e.currentTarget.style.transform = 'translateY(-2px)'} onMouseOut={e => e.currentTarget.style.transform = 'translateY(0)'}>
             <span style={{ fontWeight: 'bold', fontSize: '0.9rem', lineHeight: 1.2 }}>{isEn ? 'Update Income' : 'تحديث الدخل'}</span>
             <span style={{ display: 'flex', alignItems: 'center', color: 'var(--accent-save)' }}><PlusCircle size={24} /></span>
-          </button>
-          <button onClick={() => navigate('/debt-destroyer')} style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', gap: '0.5rem', background: 'var(--bg-card)', border: '1px solid var(--glass-border)', padding: '1rem', borderRadius: '16px', color: 'var(--text-primary)', cursor: 'pointer', transition: '0.2s', boxShadow: '0 2px 8px rgba(0,0,0,0.1)', minWidth: '120px', textAlign: 'center' }} onMouseOver={e => e.currentTarget.style.transform = 'translateY(-2px)'} onMouseOut={e => e.currentTarget.style.transform = 'translateY(0)'}>
-            <span style={{ fontWeight: 'bold', fontSize: '0.9rem', lineHeight: 1.2 }}>{isEn ? 'Update Balance' : 'تحديث الالتزامات'}</span>
+          </Link>
+          <Link href="/debt-destroyer" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', gap: '0.5rem', background: 'var(--bg-card)', border: '1px solid var(--glass-border)', padding: '1rem', borderRadius: '16px', color: 'var(--text-primary)', cursor: 'pointer', transition: '0.2s', boxShadow: '0 2px 8px rgba(0,0,0,0.1)', minWidth: '120px', textAlign: 'center', textDecoration: 'none' }} onMouseOver={e => e.currentTarget.style.transform = 'translateY(-2px)'} onMouseOut={e => e.currentTarget.style.transform = 'translateY(0)'}>
+            <span style={{ fontWeight: 'bold', fontSize: '0.9rem', lineHeight: '1.2' }}>{isEn ? 'Update Balance' : 'تحديث الالتزامات'}</span>
             <span style={{ display: 'flex', alignItems: 'center', color: 'var(--accent-make)' }}><Scale size={24} /></span>
-          </button>
+          </Link>
 
-          <button onClick={() => navigate('/time-machine')} style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', gap: '0.5rem', background: 'var(--bg-card)', border: '1px solid var(--glass-border)', padding: '1rem', borderRadius: '16px', color: 'var(--text-primary)', cursor: 'pointer', transition: '0.2s', boxShadow: '0 2px 8px rgba(0,0,0,0.1)', minWidth: '120px', textAlign: 'center' }} onMouseOver={e => e.currentTarget.style.transform = 'translateY(-2px)'} onMouseOut={e => e.currentTarget.style.transform = 'translateY(0)'}>
+          <Link href="/time-machine" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', gap: '0.5rem', background: 'var(--bg-card)', border: '1px solid var(--glass-border)', padding: '1rem', borderRadius: '16px', color: 'var(--text-primary)', cursor: 'pointer', transition: '0.2s', boxShadow: '0 2px 8px rgba(0,0,0,0.1)', minWidth: '120px', textAlign: 'center', textDecoration: 'none' }} onMouseOver={e => e.currentTarget.style.transform = 'translateY(-2px)'} onMouseOut={e => e.currentTarget.style.transform = 'translateY(0)'}>
             <span style={{ fontWeight: 'bold', fontSize: '0.9rem', lineHeight: 1.2 }}>{isEn ? 'Time Machine' : 'المحاكي المالي المستقبلي'}</span>
             <span style={{ display: 'flex', alignItems: 'center', color: 'var(--accent-protect)' }}><RefreshCcw size={24} /></span>
-          </button>
-          <button onClick={() => navigate('/contact-center')} style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', gap: '0.5rem', background: 'var(--bg-card)', border: '1px solid var(--glass-border)', padding: '1rem', borderRadius: '16px', color: 'var(--text-primary)', cursor: 'pointer', transition: '0.2s', boxShadow: '0 2px 8px rgba(0,0,0,0.1)', minWidth: '120px', textAlign: 'center' }} onMouseOver={e => e.currentTarget.style.transform = 'translateY(-2px)'} onMouseOut={e => e.currentTarget.style.transform = 'translateY(0)'}>
+          </Link>
+          <Link href="/contact-center" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', gap: '0.5rem', background: 'var(--bg-card)', border: '1px solid var(--glass-border)', padding: '1rem', borderRadius: '16px', color: 'var(--text-primary)', cursor: 'pointer', transition: '0.2s', boxShadow: '0 2px 8px rgba(0,0,0,0.1)', minWidth: '120px', textAlign: 'center', textDecoration: 'none' }} onMouseOver={e => e.currentTarget.style.transform = 'translateY(-2px)'} onMouseOut={e => e.currentTarget.style.transform = 'translateY(0)'}>
             <span style={{ fontWeight: 'bold', fontSize: '0.9rem', lineHeight: 1.2 }}>{isEn ? 'Smart Support' : 'الدعم والتواصل'}</span>
             <span style={{ display: 'flex', alignItems: 'center', color: 'var(--accent-green)' }}><MessageSquare size={24} /></span>
-          </button>
+          </Link>
           <button 
             onClick={() => {
               setIsHousehold(!isHousehold);
@@ -382,9 +382,9 @@ export default function Dashboard() {
                   </p>
                 </div>
               </div>
-              <button 
+              <Link
+                href="/self-assessment"
                 className="btn btn-primary"
-                onClick={() => navigate('/self-assessment')}
                 style={{
                   padding: '0.8rem 1.8rem',
                   fontSize: '0.95rem',
@@ -392,11 +392,12 @@ export default function Dashboard() {
                   color: 'var(--text-on-gold)',
                   fontWeight: 'bold',
                   border: 'none',
-                  whiteSpace: 'nowrap'
+                  whiteSpace: 'nowrap',
+                  textDecoration: 'none'
                 }}
               >
                 {isEn ? 'Start Assessment' : 'ابدأ التقييم الآن'}
-              </button>
+              </Link>
             </div>
           );
         }
@@ -438,17 +439,18 @@ export default function Dashboard() {
               </div>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexDirection: 'row' }}>
-              <button 
+              <Link
+                href="/self-assessment"
                 className="btn btn-secondary"
-                onClick={() => navigate('/self-assessment')}
                 style={{
                   padding: '0.8rem 1.5rem',
                   fontSize: '0.95rem',
-                  whiteSpace: 'nowrap'
+                  whiteSpace: 'nowrap',
+                  textDecoration: 'none'
                 }}
               >
                 {isEn ? 'View Analysis' : 'عرض التحليل المالي'}
-              </button>
+              </Link>
             </div>
           </div>
         );
@@ -935,9 +937,7 @@ export default function Dashboard() {
             </p>
           </div>
         </div>
-        <button 
-          className="btn btn-primary"
-          onClick={() => navigate('/advisors')}
+        <Link href="/advisors" className="btn btn-primary" 
           style={{
             padding: '0.85rem 2rem',
             fontSize: '1rem',
@@ -947,7 +947,7 @@ export default function Dashboard() {
             border: 'none',
             whiteSpace: 'nowrap',
             boxShadow: '0 4px 15px rgba(204, 164, 59, 0.4)',
-            transition: 'transform 0.2s, box-shadow 0.2s'
+            transition: 'transform 0.2s, box-shadow 0.2s', textDecoration: 'none'
           }}
           onMouseOver={e => {
             e.currentTarget.style.transform = 'translateY(-2px)';
@@ -959,7 +959,7 @@ export default function Dashboard() {
           }}
         >
           {isEn ? 'Schedule Meeting' : 'احجز موعدك الآن'}
-        </button>
+        </Link>
       </div>
     </div>
     </>
