@@ -182,7 +182,10 @@ export default function BalanceSheet() {
   const foreignSumA = foreignAssets.reduce((s, fa) => s + ((Number(fa.amount)||0) * (Number(fa.fxRate)||1)), 0);
   
   const storeDebts = useFinanceStore(state => state.debts);
-  const ddDebtsSum = storeDebts.reduce((s, d) => s + (Number(d.balance)||0), 0);
+  const activeStoreDebts = (storeDebts || []).filter(d => !d.isExample);
+  const fallbackDebts = (financialData?.debtDestroyer?.debts || []).filter(d => !d.isExample);
+  const effectiveDebts = activeStoreDebts.length > 0 ? activeStoreDebts : fallbackDebts;
+  const ddDebtsSum = effectiveDebts.reduce((s, d) => s + (Number(d.balance)||0), 0);
   
   const storePortfolio = useFinanceStore(state => state.portfolio);
   const portfolioSum = storePortfolio.reduce((s, h) => {
@@ -191,11 +194,7 @@ export default function BalanceSheet() {
   }, 0);
 
   const tA = Object.values(aArgs).reduce((s, v) => s + (Number(v)||0), 0) + customSumA + foreignSumA + portfolioSum;
-  const consumerLiabSum = Object.entries(lArgs)
-    .filter(([k]) => !['mortg_bal', 'heloc', 'tax_owed'].includes(k))
-    .reduce((s, [, v]) => s + (Number(v) || 0), 0);
-  const extraDdDebts = Math.max(0, ddDebtsSum - consumerLiabSum);
-  const tL = Object.values(lArgs).reduce((s, v) => s + (Number(v)||0), 0) + customSumL + extraDdDebts;
+  const tL = Object.values(lArgs).reduce((s, v) => s + (Number(v)||0), 0) + customSumL + ddDebtsSum;
   
   const stateRef = useRef({ aArgs, lArgs, lifeIns, efTgt, customAssets, customLiabs, foreignAssets, tA, tL });
   useEffect(() => {
@@ -337,10 +336,10 @@ export default function BalanceSheet() {
   const morg = (Number(lArgs.mortg_bal)||0) + (Number(lArgs.heloc)||0) + getCustomSumL('mortgage');
   const carD = (Number(lArgs.car_loan)||0) + getCustomSumL('vehicle');
   const ccD = (Number(lArgs.cc1)||0) + (Number(lArgs.cc2)||0) + (Number(lArgs.cc3)||0) + getCustomSumL('credit_cards');
-  const othD = (Number(lArgs.pers_loan)||0) + (Number(lArgs.fam_loans)||0) + (Number(lArgs.tax_owed)||0) + getCustomSumL('other') + extraDdDebts;
+  const othD = (Number(lArgs.pers_loan)||0) + (Number(lArgs.fam_loans)||0) + (Number(lArgs.tax_owed)||0) + getCustomSumL('other') + ddDebtsSum;
 
   // Live unified metrics as single source of truth across Dashboard, Balance Sheet & AI Copilot
-  const metrics = selectMetrics(financialData, 1, { debts: storeDebts, portfolio: storePortfolio });
+  const metrics = selectMetrics(financialData, 1, { debts: effectiveDebts, portfolio: storePortfolio });
 
   // Income Statement data
   const expSt = financialData?.incomeStatement?.expenses || {};
@@ -377,7 +376,7 @@ export default function BalanceSheet() {
   const dtiRatio = (metrics?.totalDti !== null && metrics?.totalDti !== undefined) ? metrics.totalDti : (mIncome > 0 ? (mDebt / mIncome) * 100 : null);
   const savingsRatio = (metrics?.savRate !== null && metrics?.savRate !== undefined) ? metrics.savRate : (mIncome > 0 ? (mSavings / mIncome) * 100 : 0);
   const nwProgress = nw; 
-  const solvRatio = (metrics?.solvency !== null && metrics?.solvency !== undefined) ? metrics.solvency : (tA > 0 ? (nw / tA) * 100 : 0);
+  const solvRatio = tA > 0 ? (nw / tA) * 100 : 0;
   const invRatio = nw > 0 ? (inv / nw) * 100 : 0;
 
   const ljR = (nw > 0 && annExpNoTax > 0) ? nw / annExpNoTax : null;

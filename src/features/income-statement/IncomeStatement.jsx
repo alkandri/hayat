@@ -256,7 +256,7 @@ export default function IncomeStatement() {
   const housingRatio = totalIncome > 0 ? (housingTotal / totalIncome) * 100 : 0;
   const activeDebts = (storeDebts || []).filter(d => !d.isExample);
   const ddMinPayments = (activeDebts.length > 0 ? activeDebts : (financialData?.debtDestroyer?.debts || [])).reduce((s, d) => s + (Number(d.minPayment) || 0), 0);
-  const explicitDebt = (Number(expArgs.otherLoans) || 0) + (Number(expArgs.carPmt) || 0);
+  const explicitDebt = getExpVal(expArgs, 'mortgage') + getExpVal(expArgs, 'otherLoans') + getExpVal(expArgs, 'carPmt');
   const debtTotal = Math.max(explicitDebt, ddMinPayments);
   const debtRatio = totalIncome > 0 ? (debtTotal / totalIncome) * 100 : 0;
 
@@ -273,7 +273,8 @@ export default function IncomeStatement() {
   const impTotalExpenses = improvedExp.total;
   const impTotalSavings = impTotalIncome - impTotalExpenses;
   const impSavingsRate  = getSavingsRate(impTotalIncome, impTotalExpenses);
-  const impDebtTotal = Math.max((Number(impExpArgs.otherLoans) || 0) + (Number(impExpArgs.carPmt) || 0), ddMinPayments);
+  const impExplicitDebt = getExpVal(impExpArgs, 'mortgage') + getExpVal(impExpArgs, 'otherLoans') + getExpVal(impExpArgs, 'carPmt');
+  const impDebtTotal = Math.max(impExplicitDebt, ddMinPayments);
 
   const totalInc = totalIncome;
   const totalExp = totalExpenses;
@@ -609,10 +610,10 @@ export default function IncomeStatement() {
         */}
         <div style={{ display: 'flex', justifyContent: 'center', gap: '2rem', flexWrap: 'wrap' }}>
           {[
-            { icon: <Home size={28} />, label: isEn ? 'Housing' : 'السكن', benchmark: 28, cur: totalIncome > 0 ? ((housingTotal - cSum('expHousing')) / totalIncome) * 100 : 0, imp: impTotalIncome > 0 ? ((impHousingTotal - cImpSum('expHousing')) / impTotalIncome) * 100 : 0 },
+            { icon: <Home size={28} />, label: isEn ? 'Housing' : 'السكن', benchmark: 28, cur: totalIncome > 0 ? (Math.max(0, housingTotal - cSum('expHousing') - getExpVal(expArgs, 'mortgage')) / totalIncome) * 100 : 0, imp: impTotalIncome > 0 ? (Math.max(0, impHousingTotal - cImpSum('expHousing') - getExpVal(impExpArgs, 'mortgage')) / impTotalIncome) * 100 : 0 },
             { icon: <Car size={28} />, label: isEn ? 'Transport' : 'السيارة', benchmark: 15, cur: totalIncome > 0 ? (Math.max(0, carTotal - cSum('expCar') - getExpVal(expArgs, 'carPmt')) / totalIncome) * 100 : 0, imp: impTotalIncome > 0 ? (Math.max(0, impCarTotal - cImpSum('expCar') - getExpVal(impExpArgs, 'carPmt')) / impTotalIncome) * 100 : 0 },
             { icon: <Utensils size={28} />, label: isEn ? 'Food' : 'الطعام', benchmark: 15, cur: totalIncome > 0 ? ((foodTotal - cSum('expFood')) / totalIncome) * 100 : 0, imp: impTotalIncome > 0 ? ((impFoodTotal - cImpSum('expFood')) / impTotalIncome) * 100 : 0 },
-            { icon: <CreditCard size={28} />, label: isEn ? 'Debt' : 'الديون', benchmark: 15, cur: totalIncome > 0 ? (debtTotal / totalIncome) * 100 : 0, imp: impTotalIncome > 0 ? (impDebtTotal / impTotalIncome) * 100 : 0 },
+            { icon: <CreditCard size={28} />, label: isEn ? 'Debt' : 'الديون', benchmark: 15, cur: totalIncome > 0 ? (explicitDebt / totalIncome) * 100 : 0, imp: impTotalIncome > 0 ? (impExplicitDebt / impTotalIncome) * 100 : 0 },
             { icon: <Smartphone size={28} />, label: isEn ? 'Other' : 'أخرى', cur: totalIncome > 0 ? (Math.max(0, otherExpTotal - cSum('expOther') - getExpVal(expArgs, 'otherLoans')) / totalIncome) * 100 : 0, imp: impTotalIncome > 0 ? (Math.max(0, impOtherExpTotal - cImpSum('expOther') - getExpVal(impExpArgs, 'otherLoans')) / impTotalIncome) * 100 : 0 },
             ...custom.expHousing.map(i => ({ icon: <Home size={28} color="var(--accent-gold)" />, label: i.label || (isEn ? 'Extra' : 'إضافي'), cur: totalIncome > 0 ? ((Number(i.value)||0) / totalIncome) * 100 : 0, imp: impTotalIncome > 0 ? ((Number(i.impValue)||0) / impTotalIncome) * 100 : 0 })),
             ...custom.expCar.map(i => ({ icon: <Car size={28} color="var(--accent-gold)" />, label: i.label || (isEn ? 'Extra' : 'إضافي'), cur: totalIncome > 0 ? ((Number(i.value)||0) / totalIncome) * 100 : 0, imp: impTotalIncome > 0 ? ((Number(i.impValue)||0) / impTotalIncome) * 100 : 0 })),

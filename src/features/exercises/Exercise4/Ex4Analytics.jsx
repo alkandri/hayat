@@ -90,7 +90,7 @@ export default function Ex4Analytics() {
   const rawExpenses = Object.values(dExp).reduce((a, b) => a + (Number(b)||0), 0) + ['expTaxes','expHousing','expCar','expFood','expOther'].reduce((s,k) => s + cSum(k), 0);
   const currentExpenses = Math.max(0, rawExpenses - taxExp);
   
-  const houseExp = (dExp.rent||0) + (dExp.mortgage||0) + (dExp.utilities||0) + (dExp.cable||0) + (dExp.homeIns||0) + (dExp.propTax||0) + (dExp.homeMaint||0) + cSum('expHousing');
+  const houseExp = (dExp.rent||0) + (dExp.mortgage||0) + (dExp.utilities||0) + (dExp.cable||0) + (dExp.homeIns||0) + (dExp.propTax||0) + (dExp.homeMaint||0) + (dExp.furniture||0) + cSum('expHousing');
   const storeDebts = useFinanceStore(state => state.debts) || [];
   const activeStoreDebts = storeDebts.filter(d => !d.isExample);
   const ddDebts = activeStoreDebts.length > 0 ? activeStoreDebts : (financialData?.debtDestroyer?.debts || []);

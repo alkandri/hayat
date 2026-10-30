@@ -13,7 +13,7 @@ export default function GamificationWidget() {
   const { lang } = useLanguage();
   const { financialData } = useFinanceData();
   const storeState = useFinanceStore();
-  const metrics = selectMetrics(financialData, storeState);
+  const metrics = selectMetrics(financialData, 1, storeState);
   const router = useRouter();
   const navigate = (path) => router.push(path);
   const isEn = lang === 'en';
@@ -70,9 +70,9 @@ export default function GamificationWidget() {
     },
     {
       id: 'investor',
-      unlocked: (Number(assets.stocks) > 0 || Number(assets.mutual_funds) > 0 || Number(assets.real_estate) > 0 || Number(assets.other_assets) > 0),
+      unlocked: (Number(assets.ret_acct) > 0 || Number(assets.inv_acct) > 0 || Number(assets.edu_sav) > 0 || Number(assets.home_val) > 0 || Number(assets.rental_prop) > 0 || Number(assets.stocks) > 0 || Number(assets.mutual_funds) > 0 || Number(assets.real_estate) > 0 || Number(assets.other_assets) > 0),
       xp: 300,
-      value: formatCurrency(Number(assets.stocks || 0) + Number(assets.mutual_funds || 0) + Number(assets.real_estate || 0) + Number(assets.other_assets || 0), settings.currencySymbol),
+      value: formatCurrency(Number(assets.ret_acct || 0) + Number(assets.inv_acct || 0) + Number(assets.edu_sav || 0) + Number(assets.home_val || 0) + Number(assets.rental_prop || 0) + Number(assets.stocks || 0) + Number(assets.mutual_funds || 0) + Number(assets.real_estate || 0) + Number(assets.other_assets || 0), settings.currencySymbol),
       icon: <Landmark size={22} />,
       title: isEn ? "Smart Investor" : "المستثمر الذكي",
       desc: isEn ? "Diversify assets in investment channels" : "تنويع الأصول في قنوات الاستثمار",

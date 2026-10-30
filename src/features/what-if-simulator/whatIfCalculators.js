@@ -12,9 +12,11 @@ export const DEFAULT_SHOCK_DEFAULTS = {
 /**
  * Extracts baseline income, expenses, and assets from financialData,
  * providing sensible Kuwait/GCC defaults if the profile is empty.
+ * @param {any} financialData
+ * @param {any} [storeState=null]
  */
-export function resolveBaselineFinances(financialData) {
-  const metrics = selectMetrics(financialData);
+export function resolveBaselineFinances(financialData, storeState = null) {
+  const metrics = selectMetrics(financialData, 1, storeState);
   const ex3 = financialData?.exercise3 || {};
   const mIncomeOrig = metrics.rawIncome ||
     Number(ex3.totalIncome) ||

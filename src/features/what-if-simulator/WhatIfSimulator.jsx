@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
 import { useFinanceData } from '@/shared/lib/context/FinanceContext';
+import { useFinanceStore } from '@/shared/store/financeStore';
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
 import { FlaskConical, Settings, TrendingUp, AlertTriangle, CheckCircle, ArrowLeft, ArrowRight, Home, Briefcase, Zap, LineChart, BookOpen, Lightbulb, Info } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceLine, CartesianGrid } from 'recharts';
@@ -46,7 +47,9 @@ export default function WhatIfSimulator() {
   const [customEmergencyFund, setCustomEmergencyFund] = useState(null);
 
   // Baseline finances resolution
-  const finances = useMemo(() => resolveBaselineFinances(financialData), [financialData]);
+  const storeDebts = useFinanceStore(state => state.debts);
+  const storePortfolio = useFinanceStore(state => state.portfolio);
+  const finances = useMemo(() => resolveBaselineFinances(financialData, { debts: storeDebts, portfolio: storePortfolio }), [financialData, storeDebts, storePortfolio]);
   const { mIncomeOrig, mExpensesOrig, mSavingsOrig, startNw, cashAssets, hasProfileData, defaultIncome, defaultExpenses, defaultCash } = finances;
 
   const shockIncome = customShockIncome !== null ? customShockIncome : defaultIncome;

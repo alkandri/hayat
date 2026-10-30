@@ -7,6 +7,10 @@ import { useFinanceStore } from '@/shared/store/financeStore';
  * @param {any} [storeState=null]
  */
 export const selectMetrics = (financialData, hhMult = 1, storeState = null) => {
+  if (typeof hhMult === 'object' && hhMult !== null) {
+    storeState = hhMult;
+    hhMult = 1;
+  }
   const dInc = financialData?.incomeStatement?.income || {};
   const dExp = financialData?.incomeStatement?.expenses || {};
   const cSum = (sec) => (financialData?.incomeStatement?.custom?.[sec] || []).reduce((s, i) => s + (Number(i.value) || 0), 0) * hhMult;
@@ -70,12 +74,9 @@ export const selectMetrics = (financialData, hhMult = 1, storeState = null) => {
 
   const liveAssets = Object.values(assets).reduce((s, v) => s + (Number(v)||0), 0) + customSumA + foreignSumA + portfolioSum;
   
-  // LIVE LIAB: Include Balance Sheet liabilities and avoid double-counting consumer debts synced with Debt Destroyer.
-  const mortgageAndTaxLiab = (Number(liab.mortg_bal)||0) + (Number(liab.heloc)||0) + (Number(liab.tax_owed)||0);
-  const consumerLiab = Object.entries(liab)
-    .filter(([k]) => !['mortg_bal', 'heloc', 'tax_owed'].includes(k))
-    .reduce((s, [, v]) => s + (Number(v) || 0), 0);
-  const liveLiab = mortgageAndTaxLiab + customSumL + Math.max(consumerLiab, ddDebtsSum);
+  // LIVE LIAB: Single source of truth across Dashboard, Balance Sheet, What-If & AI Copilot (BS liabilities + custom + Debt Destroyer)
+  const bsLiabSum = Object.values(liab).reduce((s, v) => s + (Number(v) || 0), 0);
+  const liveLiab = bsLiabSum + customSumL + ddDebtsSum;
   const liveNW = liveAssets - liveLiab;
 
   const totalAssets = liveAssets * hhMult;

@@ -1,6 +1,8 @@
 import FinancialNumberInput from '@/shared/ui/FinancialNumberInput';
 import { useState, useEffect } from 'react';
 import { useFinanceData } from '@/shared/lib/context/FinanceContext';
+import { useFinanceStore } from '@/shared/store/financeStore';
+import { selectMetrics } from '@/shared/lib/context/selectors';
 import { Activity, Shield, CheckCircle2, AlertTriangle } from 'lucide-react';
 
 function RiskGauge({ title, value, unit = '%', idealText, warningText, description, isHigherBetter, threshold, isEn }) {
@@ -78,8 +80,11 @@ export default function BSAnalytics() {
   };
 
   // Calculate Balance Sheet Aggregates
-  const totalAssets = Object.values(bs.assets).reduce((a, b) => a + (b || 0), 0);
-  const totalLiabilities = Object.values(bs.liabilities).reduce((a, b) => a + (b || 0), 0);
+  const storeDebts = useFinanceStore(state => state.debts);
+  const storePortfolio = useFinanceStore(state => state.portfolio);
+  const unifiedMetrics = selectMetrics(financialData, 1, { debts: storeDebts, portfolio: storePortfolio });
+  const totalAssets = unifiedMetrics.totalAssets;
+  const totalLiabilities = unifiedMetrics.totalLiab;
   const netWorth = totalAssets - totalLiabilities;
 
   // Calculate Income Statement Expenses
@@ -89,11 +94,12 @@ export default function BSAnalytics() {
     (budget.current.food || 0) + 
     (budget.current.entertainment || 0) + 
     (budget.current.debt || 0);
-  const annualExpenses = monthlyExpenses * 12;
+  const effectiveMonthlyExpenses = unifiedMetrics.mExpenses > 0 ? unifiedMetrics.mExpenses : monthlyExpenses;
+  const annualExpenses = effectiveMonthlyExpenses * 12;
 
   // Exercise 8 KPIs
   const solvencyRatio = totalAssets > 0 ? (netWorth / totalAssets) * 100 : 0;
-  const debtToEquityRatio = netWorth > 0 ? (totalLiabilities / netWorth) * 100 : 0;
+  const debtToEquityRatio = netWorth !== 0 ? (totalLiabilities / netWorth) * 100 : 0;
   const debtToAssetsRatio = totalAssets > 0 ? (totalLiabilities / totalAssets) * 100 : 0;
 
   // Exercise 9 KPIs (Cross Analytics)
