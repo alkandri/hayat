@@ -1,5 +1,5 @@
 import { useFormContext } from 'react-hook-form';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import FinancialNumberInput from '@/shared/ui/FinancialNumberInput';
 
 const COUNTRIES_CURRENCIES = [
@@ -16,20 +16,25 @@ const COUNTRIES_CURRENCIES = [
 ];
 
 export const IdentityTab = ({ isEn, isDemo }) => {
-  const { register, watch, setValue, reset } = useFormContext();
+  const { register, watch, setValue } = useFormContext();
   const [isFxLoading, setIsFxLoading] = useState(false);
   const currencySymbol = watch('currencySymbol');
   const country = watch('country');
+  const prevCurrencyRef = useRef(currencySymbol);
 
-  // Handle FX fetching when currency symbol changes
+  // Handle FX fetching only when user changes currency symbol (never reset entire form over dirty inputs)
   useEffect(() => {
+    let cancelled = false;
+    const prevSym = prevCurrencyRef.current;
+    prevCurrencyRef.current = currencySymbol;
+    if (prevSym === currencySymbol && Number(watch('fxRate')) > 0) return;
+
     const fetchFx = async () => {
       if (!currencySymbol) return;
       if (currencySymbol === 'USD') {
         const currentFx = watch('fxRate');
         if (currentFx !== 1) {
-          const currentValues = watch();
-          reset({ ...currentValues, fxRate: 1 });
+          setValue('fxRate', 1, { shouldDirty: true });
         }
         return;
       }
@@ -56,21 +61,23 @@ export const IdentityTab = ({ isEn, isDemo }) => {
           }
         }
 
-        if (rateVsUsd) {
+        if (!cancelled && rateVsUsd) {
           const calculatedRate = Number(rateVsUsd.toFixed(5));
           if (watch('fxRate') !== calculatedRate) {
-            const currentValues = watch();
-            reset({ ...currentValues, fxRate: calculatedRate });
+            setValue('fxRate', calculatedRate, { shouldDirty: true });
           }
         }
       } catch (err) {
         console.error("FX fetch failed", err);
       } finally {
-        setIsFxLoading(false);
+        if (!cancelled) setIsFxLoading(false);
       }
     };
     fetchFx();
-  }, [currencySymbol, setValue, watch, reset]);
+    return () => {
+      cancelled = true;
+    };
+  }, [currencySymbol, setValue, watch]);
 
   const handleCountryChange = (e) => {
     const selectedCtry = e.target.value;

@@ -3,6 +3,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { api, setSessionKey, getSessionKey } from "@/shared/api/api";
 import { selectMetrics } from "@/shared/lib/context/selectors";
+import { detectClientTestEnv } from "@/shared/lib/utils/useIsTestEnv";
 import InvestmentsTable from "@/features/portfolios/components/InvestmentsTable";
 import Onboarding from "@/features/onboarding/components/Onboarding";
 import { LanguageProvider } from "@/shared/lib/context/LanguageContext";
@@ -223,5 +224,52 @@ describe("Checkpoint 31 — Section 10 Production Readiness Gate", () => {
       </LanguageProvider>,
     );
     expect(testHtml).toContain('data-testid="test-environment-badge"');
+  });
+
+  it("detectClientTestEnv: clean on production domain, auto-enabled on Vercel preview branch & ?qa=1", () => {
+    delete process.env.NEXT_PUBLIC_TEST_ENV;
+
+    (window as unknown as { location: Record<string, unknown> }).location = {
+      hostname: "hayat.app",
+      search: "",
+      pathname: "/",
+      reload: vi.fn(),
+    };
+    expect(detectClientTestEnv()).toBe(false);
+
+    // Vercel branch preview URL (e.g. qa-test branch) auto-enables test label
+    (window as unknown as { location: Record<string, unknown> }).location = {
+      hostname: "hayat-git-qa-test-alkandri.vercel.app",
+      search: "",
+      pathname: "/",
+      reload: vi.fn(),
+    };
+    expect(detectClientTestEnv()).toBe(true);
+
+    // Production domain with ?qa=1 enables test label and persists in sessionStorage across navigations
+    (window as unknown as { location: Record<string, unknown> }).location = {
+      hostname: "hayat.app",
+      search: "?qa=1",
+      pathname: "/",
+      reload: vi.fn(),
+    };
+    expect(detectClientTestEnv()).toBe(true);
+
+    (window as unknown as { location: Record<string, unknown> }).location = {
+      hostname: "hayat.app",
+      search: "",
+      pathname: "/settings",
+      reload: vi.fn(),
+    };
+    expect(detectClientTestEnv()).toBe(true);
+
+    // ?qa=0 cleanly exits QA mode
+    (window as unknown as { location: Record<string, unknown> }).location = {
+      hostname: "hayat.app",
+      search: "?qa=0",
+      pathname: "/",
+      reload: vi.fn(),
+    };
+    expect(detectClientTestEnv()).toBe(false);
   });
 });

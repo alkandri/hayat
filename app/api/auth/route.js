@@ -116,12 +116,15 @@ export async function POST(request) {
       { headers: { 'Cache-Control': 'no-store, private' } }
     );
     
+    const isHttps = request.headers?.get?.('x-forwarded-proto') === 'https' || (request.url || '').startsWith('https://');
+    const cookieSecure = process.env.NODE_ENV === 'production' && isHttps;
+
     // Set HTTP-only cookie (must be URL-encoded to comply with ByteString / ASCII header requirements)
     response.cookies.set({
       name: 'finance_session',
       value: encodeURIComponent(name),
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
+      secure: cookieSecure,
       sameSite: 'strict',
       path: '/',
       maxAge: 60 * 60 * 24 * 7 // 1 week
@@ -131,7 +134,7 @@ export async function POST(request) {
         name: 'finance_session_id',
         value: encodeURIComponent(resolvedId),
         httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
+        secure: cookieSecure,
         sameSite: 'strict',
         path: '/',
         maxAge: 60 * 60 * 24 * 7 // 1 week

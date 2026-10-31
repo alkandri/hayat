@@ -7,12 +7,14 @@ import { useFinanceStore } from '@/shared/store/financeStore';
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
 import { useAuth } from '@/shared/lib/context/AuthContext';
 import { useToast } from '@/shared/lib/context/ToastContext';
+import { useIsTestEnv } from '@/shared/lib/utils/useIsTestEnv';
 
 export default function TopHeader() {
   const { lang, toggleLanguage } = useLanguage();
   const { financialData, clearFinancialData } = useFinanceData();
   const { currentUser, logout, login } = useAuth();
   const { addToast } = useToast();
+  const isTestEnv = useIsTestEnv();
   const router = useRouter();
   const location = usePathname();
   const isEn = lang === 'en';
@@ -213,7 +215,7 @@ export default function TopHeader() {
       <header className="header-layout">
         <h2 style={{ fontSize: '1.15rem', color: 'var(--accent-green)', margin: 0, padding: 0, display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
           {getSmartGreeting()}
-          {(process.env.NEXT_PUBLIC_TEST_ENV === 'true' || process.env.NEXT_PUBLIC_VERCEL_ENV === 'preview') && (<span data-testid="test-environment-badge" data-test-env="true" style={{ background: 'rgba(245, 158, 11, 0.14)', border: '1px solid rgba(245, 158, 11, 0.45)', color: 'var(--accent-gold, #d97706)', padding: '0.2rem 0.65rem', borderRadius: '20px', fontSize: '0.72rem', fontWeight: 700 }}>{isEn ? 'TEST / QA ENV' : 'بيئة اختبار'}</span>)}
+          {isTestEnv && (<span data-testid="test-environment-badge" data-test-env="true" style={{ backgroundColor: '#FDB931', border: '1px solid #B45309', color: '#111827', padding: '0.2rem 0.65rem', borderRadius: '20px', fontSize: '0.72rem', fontWeight: 800 }}>{isEn ? 'TEST / QA ENV' : 'بيئة اختبار'}</span>)}
         </h2>
         
         <div className="header-search">

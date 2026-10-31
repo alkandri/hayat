@@ -55,7 +55,7 @@ export default function SettingsProfile() {
 
   const [activeTab, setActiveTab] = useState('identity');
 
-  const p = financialData?.settings && financialData.settings.isProfileComplete !== undefined ? financialData.settings : DEFAULT_PROFILE;
+  const p = financialData?.settings && Object.keys(financialData.settings).length > 0 ? financialData.settings : DEFAULT_PROFILE;
   
   // Resolve initial First Name and Last Name safely without concatenating compound first names into last name
   const { currentFirstName, currentLastName } = useMemo(() => {
@@ -99,11 +99,16 @@ export default function SettingsProfile() {
 
   const methods = useForm({
     defaultValues: initialValues,
-    values: initialValues, // Keeps form state in sync when financialData loads/updates
     mode: 'onChange'
   });
 
   const { handleSubmit, reset, watch, getValues, formState: { isDirty } } = methods;
+
+  useEffect(() => {
+    if (!isDirty) {
+      reset(initialValues);
+    }
+  }, [initialValues, isDirty, reset]);
 
   // Window beforeunload (prevents navigating away only if dirty)
   useEffect(() => {
@@ -171,12 +176,14 @@ export default function SettingsProfile() {
     }
 
     // Reset form state to the clean data so isDirty becomes false
-    reset({
-      ...currentData,
-      firstName: first,
-      lastName: last
-    });
-  }, [getValues, currentUser?.name, isDemo, updateUserName, p.currencySymbol, p.fxRate, convertAllFinancialData, updateExerciseData, updateExerciseDataSync, reset, isEn, addToast]);
+    if (isManual) {
+      reset({
+        ...currentData,
+        firstName: first,
+        lastName: last
+      });
+    }
+  }, [getValues, currentUser?.name, isDemo, updateUserName, p.currencySymbol, p.fxRate, convertAllFinancialData, updateExerciseData, updateExerciseDataSync, saveFinancialDataImmediate, reset, isEn, addToast]);
 
   // Auto-save debounced
   useEffect(() => {
@@ -185,7 +192,7 @@ export default function SettingsProfile() {
     const subscription = watch((value) => {
       clearTimeout(timer);
       timer = setTimeout(() => {
-        saveSettings(value, false);
+        saveSettings(getValues(), false);
       }, 800);
     });
     return () => {

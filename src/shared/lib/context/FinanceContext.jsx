@@ -11,7 +11,7 @@ const FinanceContext = createContext(null);
 export const isDemoUser = (uName) => {
   if (!uName) return false;
   const lower = uName.toLowerCase();
-  return ['hamad (demo)', 'حمد (تجريبي)', 'demo user', 'guest', 'ضيف'].includes(lower);
+  return ['hamad (demo)', 'حمد (تجريبي)', 'demo user', 'guest', 'ضيف', 'user'].includes(lower) || lower.includes('demo') || lower.includes('تجريب');
 };
 
 export const EMPTY_DATA = {
@@ -324,7 +324,7 @@ export const FinanceProvider = ({ children }) => {
     }
   })();
   const userName = currentUser?.id || currentUser?.name || '';
-  const isDemo = isDemoUser(userName);
+  const isDemo = isDemoUser(currentUser?.name || userName);
   const initialData = consolidateFinancialData(isDemo ? getDemoData(initialLang) : getEmptyData(initialLang));
 
   const [financialData, setFinancialData] = useState(initialData);
@@ -380,7 +380,7 @@ export const FinanceProvider = ({ children }) => {
         const uName = currentUser ? (currentUser.id || currentUser.name) : 'guest';
         // Fix C-5: Prevent stale data leak across sessions by clearing immediately
         if (mounted) {
-          setFinancialData(isDemoUser(uName) ? consolidateFinancialData(getDemoData(initialLang)) : consolidateFinancialData(getEmptyData(initialLang)));
+          setFinancialData(isDemoUser(currentUser?.name || uName) ? consolidateFinancialData(getDemoData(initialLang)) : consolidateFinancialData(getEmptyData(initialLang)));
           
           // Clear Zustand store in-memory without wiping localStorage
           if (typeof window !== "undefined") window.isSwitchingUser = true;
@@ -394,18 +394,19 @@ export const FinanceProvider = ({ children }) => {
         let data = await api.getFinancialData(uName);
         
         if (data === null) {
-          data = isDemoUser(uName) ? getDemoData(initialLang) : getEmptyData(initialLang);
+          const isDemoAccount = isDemoUser(currentUser?.name || uName);
+          data = isDemoAccount ? getDemoData(initialLang) : getEmptyData(initialLang);
           data = consolidateFinancialData(data);
-          if (isDemoUser(uName)) {
+          if (isDemoAccount) {
             await api.saveFinancialData(uName, data);
           }
         } else {
           data = consolidateFinancialData(data);
-          const isDemoUserFlag = isDemoUser(uName);
+          const isDemoUserFlag = isDemoUser(currentUser?.name || uName);
           if (isDemoUserFlag) {
             const dInc = data?.incomeStatement?.income || {};
             const mIncome = Object.values(dInc).reduce((a, b) => a + (Number(b)||0), 0);
-            if (mIncome === 0) {
+            if (mIncome === 0 && !data?.incomeStatement?.cleared && !data?._updatedAt) {
               data = consolidateFinancialData(getDemoData(initialLang));
               await api.saveFinancialData(uName, data);
             }

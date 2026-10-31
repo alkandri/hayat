@@ -173,12 +173,12 @@ export default function AppWrapper({ children }) {
   const handleStartDemo = async () => {
     const demoName = 'user';
     try {
-      await login(demoName);
+      await login(demoName, '1234');
       checkPostAuthRedirect();
     } catch (e) {
-      if (e.message.includes('not found')) {
+      if (e?.message) {
         await register({ name: demoName, email: 'demo@hayat.com', pin: '1234' });
-        await login(demoName);
+        await login(demoName, '1234');
         checkPostAuthRedirect();
       } else {
         addToast(e.message, 'error');
