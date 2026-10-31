@@ -47,7 +47,7 @@ const DEFAULT_PROFILE = {
 };
 
 export default function SettingsProfile() {
-  const { financialData, updateExerciseData, updateExerciseDataSync, exportData, importData, clearFinancialData, loadDemoFinancialData, convertAllFinancialData } = useFinanceData();
+  const { financialData, updateExerciseData, updateExerciseDataSync, saveFinancialDataImmediate, exportData, importData, clearFinancialData, loadDemoFinancialData, convertAllFinancialData } = useFinanceData();
   const { lang } = useLanguage();
   const { addToast } = useToast();
   const { currentUser, logout, updateUserName } = useAuth();
@@ -157,6 +157,7 @@ export default function SettingsProfile() {
 
     if (isManual && typeof updateExerciseDataSync === 'function') {
       updateExerciseDataSync('settings', settingsData);
+      if (typeof saveFinancialDataImmediate === 'function') { await saveFinancialDataImmediate('settings', settingsData); }
     } else {
       updateExerciseData('settings', settingsData);
     }

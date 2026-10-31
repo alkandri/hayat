@@ -1336,7 +1336,7 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
       {/* Top right buttons (Language/Theme) */}
       <header style={{ position: 'absolute', top: '1.5rem', right: '1.5rem', left: '1.5rem', display: 'flex', justifyContent: 'space-between', zIndex: 10, pointerEvents: 'none' }}>
         <div style={{ display: 'flex', gap: '0.5rem', pointerEvents: 'auto' }}>
-           {/* Can place something on the left side of the screen if needed */}
+           {(process.env.NEXT_PUBLIC_TEST_ENV === 'true' || process.env.NEXT_PUBLIC_VERCEL_ENV === 'preview') && (<span data-testid="test-environment-badge" data-test-env="true" style={{ background: 'rgba(245, 158, 11, 0.14)', border: '1px solid rgba(245, 158, 11, 0.45)', color: 'var(--accent-gold, #d97706)', padding: '0.45rem 0.85rem', borderRadius: '20px', fontSize: '0.78rem', fontWeight: 700, display: 'inline-flex', alignItems: 'center', backdropFilter: 'blur(4px)' }}>{isEn ? 'TEST / QA ENVIRONMENT' : 'بيئة اختبار معتمدة (QA / Test)'}</span>)}
         </div>
         <div style={{ display: 'flex', gap: '0.5rem', pointerEvents: 'auto' }}>
           <button type="button" aria-label={isEn ? "Toggle theme" : "تغيير المظهر"} tabIndex="0" onClick={toggleTheme} style={{ background: 'rgba(128,128,128,0.1)', backdropFilter: 'blur(4px)', border: '1px solid var(--border)', padding: '0.5rem 0.8rem', borderRadius: '20px', cursor: 'pointer', color: 'var(--text-primary)' }}>

@@ -1,0 +1,227 @@
+import React from "react";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+import { api, setSessionKey, getSessionKey } from "@/shared/api/api";
+import { selectMetrics } from "@/shared/lib/context/selectors";
+import InvestmentsTable from "@/features/portfolios/components/InvestmentsTable";
+import Onboarding from "@/features/onboarding/components/Onboarding";
+import { LanguageProvider } from "@/shared/lib/context/LanguageContext";
+import { ThemeProvider } from "@/shared/lib/context/ThemeContext";
+import { ToastProvider } from "@/shared/lib/context/ToastContext";
+import { AuthProvider } from "@/shared/lib/context/AuthContext";
+
+function createMemoryStorage() {
+  const store = new Map<string, string>();
+  return {
+    getItem: (k: string) => (store.has(k) ? store.get(k)! : null),
+    setItem: (k: string, v: string) => {
+      store.set(k, String(v));
+    },
+    removeItem: (k: string) => {
+      store.delete(k);
+    },
+    clear: () => {
+      store.clear();
+    },
+    key: (i: number) => Array.from(store.keys())[i] ?? null,
+    get length() {
+      return store.size;
+    },
+  };
+}
+
+describe("Checkpoint 31 — Section 10 Production Readiness Gate", () => {
+  const origWindow = globalThis.window;
+  const origFetch = globalThis.fetch;
+  const origTestEnv = process.env.NEXT_PUBLIC_TEST_ENV;
+
+  beforeEach(() => {
+    (globalThis as Record<string, unknown>).React = React;
+    const localStorage = createMemoryStorage();
+    const sessionStorage = createMemoryStorage();
+    (globalThis as Record<string, unknown>).window = {
+      localStorage,
+      sessionStorage,
+      location: { reload: vi.fn(), pathname: "/" },
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+      matchMedia: () => ({
+        matches: false,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      }),
+    };
+    (globalThis as Record<string, unknown>).localStorage = localStorage;
+    (globalThis as Record<string, unknown>).sessionStorage = sessionStorage;
+    setSessionKey(null);
+  });
+
+  afterEach(() => {
+    globalThis.window = origWindow;
+    globalThis.fetch = origFetch;
+    if (origTestEnv === undefined) {
+      delete process.env.NEXT_PUBLIC_TEST_ENV;
+    } else {
+      process.env.NEXT_PUBLIC_TEST_ENV = origTestEnv;
+    }
+    vi.restoreAllMocks();
+  });
+
+  it("BUG-P0-TERMINALCRASH: renders AAPL holding unrealizedBase cell without ReferenceError", () => {
+    const html = renderToStaticMarkup(
+      <LanguageProvider>
+        <InvestmentsTable
+          baseCurrency="USD"
+          onDelete={() => {}}
+          onAdjust={() => {}}
+          onAvgCostChange={() => {}}
+          rows={[
+            {
+              key: "p1:AAPL",
+              portfolioId: "p1",
+              portfolioName: "محفظة الاختبار",
+              ticker: "AAPL",
+              name: "Apple Inc.",
+              broker: "Interactive Brokers",
+              assetType: "stock",
+              currency: "USD",
+              quantity: 10,
+              avgCost: 150,
+              marketPrice: 348.22,
+              marketValueBase: 3482.2,
+              costBase: 1500,
+              unrealizedBase: 1982.2,
+              unrealizedPct: 132.15,
+              weightPct: 100,
+            },
+          ]}
+        />
+      </LanguageProvider>,
+    );
+
+    expect(html).toContain("AAPL");
+    expect(html).toContain("inline-block");
+    expect(html).toContain("132.15%");
+  });
+
+  it("BUG-P0-SETTINGSLOSS: persists Settings edits across instant reload even when sessionKey is null (Demo & tab-restore)", async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => null,
+    }) as unknown as typeof fetch;
+
+    const demoUser = { id: "demo-uuid-1", name: "حمد (تجريبي)", role: "user" };
+    window.localStorage.setItem(
+      "finance_app_current_user",
+      JSON.stringify(demoUser),
+    );
+    window.localStorage.setItem(
+      "finance_app_users_list",
+      JSON.stringify([demoUser]),
+    );
+
+    // Explicitly simulate missing sessionStorage key (root cause of Demo / multi-tab Settings data loss)
+    setSessionKey(null);
+    expect(getSessionKey()).toBeNull();
+
+    api.saveFinancialDataSync(demoUser.id, {
+      settings: {
+        firstName: "حمد",
+        charity: "جمعية النجاة الخيرية",
+        investReturn: 11.5,
+        isProfileComplete: true,
+      },
+    });
+
+    // Simulate instant F5 reload before any 300ms timer or async hashPin could finish
+    setSessionKey(null);
+    const reloaded = await api.getFinancialData(demoUser.id);
+    expect(reloaded).not.toBeNull();
+    expect(reloaded?.settings?.charity).toBe("جمعية النجاة الخيرية");
+    expect(reloaded?.settings?.investReturn).toBe(11.5);
+  });
+
+  it("BUG-P1-SYNC403: accurately tracks HTTP 403 vs 200 sync status in saveFinancialData", async () => {
+    const user = { id: "u-sync-1", name: "فهد الكندري" };
+    window.localStorage.setItem(
+      "finance_app_current_user",
+      JSON.stringify(user),
+    );
+
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 403,
+      json: async () => ({ error: "Forbidden" }),
+    }) as unknown as typeof fetch;
+
+    const failedSync = (await api.saveFinancialData(user.id, {
+      history: [{ date: "2026-10", netWorth: 5000 }],
+    })) as Record<string, unknown>;
+    expect(failedSync._synced).toBe(false);
+    expect(failedSync._syncStatus).toBe(403);
+
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({ success: true }),
+    }) as unknown as typeof fetch;
+
+    const okSync = (await api.saveFinancialData(user.id, {
+      history: [{ date: "2026-10", netWorth: 5000 }],
+    })) as Record<string, unknown>;
+    expect(okSync._synced).toBe(true);
+    expect(okSync._syncStatus).toBe(200);
+  });
+
+  it("BUG-P1-NWMISMATCH & SAVINGSMISMATCH: unified selectMetrics incorporates BS liabilities and exact savings", () => {
+    const metrics = selectMetrics({
+      incomeStatement: {
+        income: { salary: 1500, rental: 105.5 },
+        expenses: { rent: 495, carPmt: 235, groceries: 300, clothing: 200 },
+      },
+      balanceSheet: {
+        assets: { checking: 6500, savings: 2000, stocks: 15000 },
+        liabilities: { car_loan: 8000, credit_cards: 1500 },
+      },
+    });
+
+    expect(metrics.mIncome).toBeCloseTo(1605.5, 2);
+    expect(metrics.mExpenses).toBeCloseTo(1230, 2);
+    expect(metrics.mSavings).toBeCloseTo(375.5, 2);
+    expect(metrics.totalAssets).toBe(23500);
+    expect(metrics.totalLiab).toBe(9500);
+    expect(metrics.netWorth).toBe(14000);
+  });
+
+  it("Section 10 Test-Labelled Host Badge: hidden in production, rendered when NEXT_PUBLIC_TEST_ENV=true", () => {
+    delete process.env.NEXT_PUBLIC_TEST_ENV;
+    const prodHtml = renderToStaticMarkup(
+      <LanguageProvider>
+        <ThemeProvider>
+          <ToastProvider>
+            <AuthProvider>
+              <Onboarding onComplete={() => {}} onDemoSelect={() => {}} />
+            </AuthProvider>
+          </ToastProvider>
+        </ThemeProvider>
+      </LanguageProvider>,
+    );
+    expect(prodHtml).not.toContain('data-testid="test-environment-badge"');
+
+    process.env.NEXT_PUBLIC_TEST_ENV = "true";
+    const testHtml = renderToStaticMarkup(
+      <LanguageProvider>
+        <ThemeProvider>
+          <ToastProvider>
+            <AuthProvider>
+              <Onboarding onComplete={() => {}} onDemoSelect={() => {}} />
+            </AuthProvider>
+          </ToastProvider>
+        </ThemeProvider>
+      </LanguageProvider>,
+    );
+    expect(testHtml).toContain('data-testid="test-environment-badge"');
+  });
+});

@@ -543,6 +543,7 @@ export const FinanceProvider = ({ children }) => {
     });
   }, [saveInBackground]);
 
+  const saveFinancialDataImmediate = useCallback(async (key, data) => { if (saveTimeoutRef.current) { clearTimeout(saveTimeoutRef.current); saveTimeoutRef.current = null; } const prev = financialDataRef.current || {}; const nextSection = (data && typeof data === 'object' && !Array.isArray(data) && prev[key] && typeof prev[key] === 'object' && !Array.isArray(prev[key])) ? { ...prev[key], ...data } : data; const newData = { ...prev, [key]: nextSection, _updatedAt: Date.now() }; financialDataRef.current = newData; setFinancialData(newData); const targetUserId = currentUser ? (currentUser.id || currentUser.name) : 'guest'; if (!targetUserId || targetUserId === 'guest') return { synced: false, status: 401 }; setIsSaving(true); try { const saved = await api.saveFinancialData(targetUserId, newData, { section: key, data: nextSection }); return { synced: Boolean(saved && saved._synced), status: saved?._syncStatus ?? 0 }; } catch (err) { return { synced: false, status: 0 }; } finally { setIsSaving(false); } }, [currentUser]);
   const convertAllFinancialData = useCallback((ratio) => {
     setFinancialData((prev) => {
       const applyRatio = (val) => (typeof val === 'number' ? Number((val * ratio).toFixed(2)) : val);
@@ -795,6 +796,7 @@ export const FinanceProvider = ({ children }) => {
       updateExerciseData, 
       updateExerciseDataSync,
       updateFinancialData, 
+      saveFinancialDataImmediate,
       convertAllFinancialData,
       clearFinancialData, 
       loadDemoFinancialData, 

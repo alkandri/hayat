@@ -1186,17 +1186,24 @@ export const api = {
             }
           } catch (e) {}
         }
-        if (!userKey) {
-          console.warn('Security Block: Attempted to decrypt data without a valid user session key.');
-          return serverData || null;
+        const trySecretFallback = () => { try { const currStr = local.getItem('finance_app_current_user'); if (!currStr) return ''; const currObj = JSON.parse(currStr); const normTarget = (userName || '').trim().normalize('NFC').toLowerCase(); const isOwner = currObj && (currObj.id === userName || (currObj.name || '').trim().normalize('NFC').toLowerCase() === normTarget); if (!isOwner) return ''; return CryptoJS.AES.decrypt(dataStr, SECRET_KEY).toString(CryptoJS.enc.Utf8); } catch (e) { return ''; } };
+        if (!userKey) { const fallbackDec = trySecretFallback(); if (fallbackDec) { dataStr = fallbackDec; } else { console.warn('Security Block: Attempted to decrypt data without a valid user session key.'); return serverData || null; } } else {
+        let decryptedString = '';
+        try {
+          const bytes = CryptoJS.AES.decrypt(dataStr, userKey);
+          decryptedString = bytes.toString(CryptoJS.enc.Utf8);
+        } catch (innerErr) {
+          decryptedString = '';
         }
-        const bytes = CryptoJS.AES.decrypt(dataStr, userKey);
-        const decryptedString = bytes.toString(CryptoJS.enc.Utf8);
+        if (!decryptedString) {
+          decryptedString = trySecretFallback();
+        }
         if (decryptedString) {
           dataStr = decryptedString;
         } else {
           console.warn('Security Block: Decryption yielded empty content for user:', userName);
           return serverData || null;
+        }
         }
       } catch (decErr) {
         console.warn('Failed to decrypt data for user:', userName, decErr);
@@ -1270,11 +1277,13 @@ export const api = {
       }
     } catch (e) {}
     
+    let synced = false;
+    let syncStatus = 0;
     try {
       const networkBody = deltaPayload
         ? JSON.stringify({ _delta: true, ...deltaPayload, _updatedAt: stampedData._updatedAt })
         : jsonString;
-      await fetch('/api/user/data', {
+      const res = await fetch('/api/user/data', {
         method: 'POST',
         headers: { 
           'Content-Type': 'application/json',
@@ -1282,10 +1291,17 @@ export const api = {
         },
         body: networkBody
       });
+      syncStatus = res ? res.status : 0;
+      synced = Boolean(res && res.ok);
     } catch (e) {
       console.error('Failed to sync to backend:', e);
+      synced = false;
     }
     
+    if (stampedData && typeof stampedData === 'object') {
+      Object.defineProperty(stampedData, '_synced', { value: synced, enumerable: false, configurable: true });
+      Object.defineProperty(stampedData, '_syncStatus', { value: syncStatus, enumerable: false, configurable: true });
+    }
     return stampedData;
   },
 
@@ -1295,12 +1311,9 @@ export const api = {
     try {
       const stampedData = data && typeof data === 'object' ? { ...data, _updatedAt: Date.now() } : data;
       const jsonString = JSON.stringify(stampedData);
-      let userKey = getSessionKey();
-      if (!userKey) {
-        this.saveFinancialData(userName, stampedData, deltaPayload);
-        return;
-      }
-      const finalString = CryptoJS.AES.encrypt(jsonString, userKey).toString();
+      const sessionKey = getSessionKey();
+      const activeKey = sessionKey || SECRET_KEY;
+      const finalString = CryptoJS.AES.encrypt(jsonString, activeKey).toString();
       const local = (typeof window !== 'undefined' ? window.localStorage : { setItem: () => {} });
       local.setItem(`finance_app_data_${userName}`, finalString);
 
@@ -1315,11 +1328,11 @@ export const api = {
           }
         }
       } catch (e) {}
-      
+
       const networkBody = deltaPayload
         ? JSON.stringify({ _delta: true, ...deltaPayload, _updatedAt: stampedData._updatedAt })
         : jsonString;
-      // Fire and forget
+      // Fire and forget with keepalive so instant page reloads still complete server persistence
       fetch('/api/user/data', {
         method: 'POST',
         headers: { 
@@ -1329,6 +1342,10 @@ export const api = {
         body: networkBody,
         keepalive: true
       }).catch(() => {});
+
+      if (!sessionKey) {
+        this.saveFinancialData(userName, stampedData, deltaPayload).catch(() => {});
+      }
     } catch (e) {
       console.error('Failed to sync save financial data:', e);
     }
