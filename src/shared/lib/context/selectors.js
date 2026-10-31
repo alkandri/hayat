@@ -16,7 +16,7 @@ export const selectMetrics = (financialData, hhMult = 1, storeState = null) => {
   const cSum = (sec) => (financialData?.incomeStatement?.custom?.[sec] || []).reduce((s, i) => s + (Number(i.value) || 0), 0) * hhMult;
 
   let rawIncome = (Object.values(dInc).reduce((a, b) => a + (Number(b)||0), 0) + (financialData?.incomeStatement?.custom?.incJob || []).reduce((s, i) => s + (Number(i.value) || 0), 0) + (financialData?.incomeStatement?.custom?.incOther || []).reduce((s, i) => s + (Number(i.value) || 0), 0)) * hhMult;
-  if (!rawIncome) {
+  if (!rawIncome && !financialData?.incomeStatement?.cleared) {
     rawIncome = (Number(financialData?.exercise3?.totalIncome) || Number(financialData?.exercise2?.totalIncome) || Number(financialData?.budget?.current?.salary) || 0) * hhMult;
   }
   const taxSum = ((dExp.fedTax||0) + (dExp.stateTax||0) + (dExp.hcTax||0) + (dExp.otherTax||0)) * hhMult + cSum('expTaxes');

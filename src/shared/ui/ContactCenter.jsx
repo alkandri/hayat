@@ -412,9 +412,24 @@ ${userName}`;
     }, 2500);
   };
 
-  const copyToClipboard = (text, label) => {
-    navigator.clipboard.writeText(text);
-    addToast(isEn ? `${label} copied to clipboard!` : `تم نسخ ${label} إلى الحافظة!`, 'success');
+  const copyToClipboard = async (text, label) => {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      addToast(isEn ? `${label} copied to clipboard!` : `تم نسخ ${label} إلى الحافظة!`, 'success');
+    } catch (err) {
+      addToast(isEn ? `Could not copy ${label}` : `تعذر نسخ ${label}`, 'error');
+    }
   };
 
   const chatSuggestions = isEn ? [
@@ -675,11 +690,13 @@ ${userName}`;
               <form onSubmit={handleFormSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem' }}>
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '0.4rem' }}>
+                    <label htmlFor="support-name" style={{ display: 'block', fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '0.4rem' }}>
                       {isEn ? 'Your Name' : 'اسمك الكريم'}
                     </label>
                     <input 
                       type="text" 
+                      name="name"
+                      autoComplete="name"
                       className="input-field" 
                       id="support-name"
                       aria-label={isEn ? 'Your Name' : 'اسمك الكريم'}
@@ -690,11 +707,13 @@ ${userName}`;
                     />
                   </div>
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '0.4rem' }}>
+                    <label htmlFor="support-email" style={{ display: 'block', fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '0.4rem' }}>
                       {isEn ? 'Email Address' : 'البريد الإلكتروني'}
                     </label>
                     <input 
                       type="email" 
+                      name="email"
+                      autoComplete="email"
                       className="input-field" 
                       id="support-email"
                       aria-label={isEn ? 'Email Address' : 'البريد الإلكتروني'}
@@ -707,10 +726,11 @@ ${userName}`;
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '0.4rem' }}>
+                  <label htmlFor="support-category" style={{ display: 'block', fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '0.4rem' }}>
                     {isEn ? 'Topic Category' : 'تصنيف الاستفسار'}
                   </label>
                   <select 
+                    name="category"
                     className="input-field" 
                     id="support-category"
                     aria-label={isEn ? 'Topic Category' : 'تصنيف الاستفسار'}
@@ -727,10 +747,11 @@ ${userName}`;
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '0.4rem' }}>
+                  <label htmlFor="support-message" style={{ display: 'block', fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '0.4rem' }}>
                     {isEn ? 'How can we help you?' : 'اكتب رسالتك أو استفسارك هنا'}
                   </label>
                   <textarea 
+                    name="message"
                     className="input-field" 
                     rows="6"
                     placeholder={isEn ? "Describe your question or issue in detail..." : "اكتب تفاصيل سؤالك أو المشكلة التي تواجهها هنا..."}

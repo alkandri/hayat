@@ -377,7 +377,7 @@ export const StockSearch: React.FC = () => {
           </span>
           {/* Earnings ↗ external link */}
           <a
-            href={`https://finance.yahoo.com/quote/${selectedStock.ticker}/financials`}
+            href={`https://finance.yahoo.com/quote/${encodeURIComponent(selectedStock.ticker)}/financials`}
             target="_blank"
             rel="noopener noreferrer"
             style={{

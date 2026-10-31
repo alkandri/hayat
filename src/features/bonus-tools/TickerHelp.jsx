@@ -109,7 +109,20 @@ export default function TickerHelp() {
   }, [aiInput, aiSelected]);
 
   const handleCopy = (suffix) => {
-    navigator.clipboard.writeText(suffix);
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        Promise.resolve(navigator.clipboard.writeText(suffix)).catch(() => {});
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = suffix;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+    } catch (e) {}
     setCopiedId(suffix);
     addToast(
       isEn ? `Suffix "${suffix}" copied to clipboard!` : `تم نسخ الملحق "${suffix}" بنجاح!`,

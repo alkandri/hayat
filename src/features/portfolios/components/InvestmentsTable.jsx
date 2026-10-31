@@ -45,6 +45,7 @@ function AvgCostCell({ r, onAvgCostChange, overridden, t }) {
         onBlur={commit}
         onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
         title={t("colAvgCost")}
+        aria-label={`${t("colAvgCost")} ${r.ticker}`}
         className="w-20 rounded border border-slate-200 px-1.5 py-0.5 text-right text-sm tabular-nums focus:border-violet-400 focus:outline-none"
       />
       <span className="text-[10px] text-slate-400">{r.assetCurrency}</span>
@@ -90,10 +91,10 @@ export default function InvestmentsTable({ rows, baseCurrency, lang = "en", onDe
     const qtyText = formatNumber(r.quantity, r.quantity % 1 === 0 ? 0 : 4);
     return (
       <div className="flex items-center justify-end gap-1">
-        <button type="button" title={t("decreaseQty")} onClick={() => onAdjust?.(r, -step)}
+        <button type="button" title={t("decreaseQty")} aria-label={`${t("decreaseQty")} ${r.ticker}`} onClick={() => onAdjust?.(r, -step)}
           className="flex h-5 w-5 items-center justify-center rounded border border-slate-200 text-slate-500 hover:bg-red-50 hover:text-red-600">−</button>
         <span className="min-w-[3.5rem] text-right tabular-nums">{qtyText}</span>
-        <button type="button" title={t("increaseQty")} onClick={() => onAdjust?.(r, step)}
+        <button type="button" title={t("increaseQty")} aria-label={`${t("increaseQty")} ${r.ticker}`} onClick={() => onAdjust?.(r, step)}
           className="flex h-5 w-5 items-center justify-center rounded border border-slate-200 text-slate-500 hover:bg-emerald-50 hover:text-emerald-600">+</button>
       </div>
     );
@@ -215,7 +216,13 @@ export default function InvestmentsTable({ rows, baseCurrency, lang = "en", onDe
                 <tr key={`${r.broker}:${r.ticker}`} className={`${i % 2 === 1 ? "bg-violet-50/30" : "bg-white"} transition hover:bg-violet-50/60`}>
                   {COLUMNS.map((col) => (
                     <td key={col.key} className={`px-3 py-3 tabular-nums ${col.align === "right" ? "text-right" : col.align === "center" ? "text-center" : "text-left"}`}>
-                      {cell(r, col)}
+                      {(() => {
+                        try {
+                          return cell(r, col);
+                        } catch {
+                          return <span className="text-slate-300">-</span>;
+                        }
+                      })()}
                     </td>
                   ))}
                   <td className="px-3 py-3 text-center">

@@ -70,6 +70,7 @@ export default function Meeting() {
              </h4>
              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem' }}>
                <select
+                 aria-label={isEn ? 'Select a Financial Mentor' : 'اختر المرشد المالي المناسب'}
                  className="input-field"
                  style={{ 
                    width: '100%', 
@@ -119,6 +120,7 @@ export default function Meeting() {
               type="text" 
               className="input-field" 
               style={{ flex: 1, fontSize: '1.5rem', textAlign: 'center', borderColor: mentorName ? 'var(--accent-green)' : 'var(--glass-border)' }}
+              aria-label={isEn ? 'Mentor name' : 'اسم المرشد المالي'}
               placeholder={isEn ? "e.g. My Uncle, or Financial Advisor..." : "مثال: خالي محمد، أو المستشار المالي..."} 
               value={mentorName} 
               onChange={(e) => setMentorName(e.target.value)} 
@@ -143,7 +145,7 @@ export default function Meeting() {
           <div className="animate-fade-in-up">
             <h3 style={{ color: 'var(--text-primary)', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
               {isEn ? 'What are the 5 golden rules provided by ' : 'ما هي النصائح الذهبية الـ 5 التي قدمها لك '} 
-              <span style={{ color: 'var(--accent-gold)' }}>{mentorName}</span>؟
+              <span style={{ color: 'var(--accent-gold)' }}>{mentorName}</span>{isEn ? '?' : '؟'}
               <a 
                 href={`https://www.google.com/search?q=${encodeURIComponent(mentorName + ' financial advice')}`} 
                 target="_blank" 
@@ -162,7 +164,8 @@ export default function Meeting() {
                   <div style={{ marginBottom: '1.5rem' }}>
                     <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--accent-gold)' }}>{isEn ? `Rule #${tipObj.id}` : `نصيحة #${tipObj.id}`}</label>
                     <textarea 
-                      className="input-field" 
+                      aria-label={isEn ? 'Select a Financial Mentor' : 'اختر المرشد المالي المناسب'}
+                 className="input-field" 
                       rows="2"
                       placeholder={isEn ? "Write the wisdom exactly as spoken..." : "اكتب الحكمة أو النصيحة كما قالها..."} 
                       value={tipObj.tip || ''}
@@ -173,7 +176,8 @@ export default function Meeting() {
                   <div>
                     <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--accent-green)' }}>{isEn ? 'How will you apply this practically to your budget?' : 'كيف ستطبق هذه النصيحة عملياً في موازنتك؟'}</label>
                     <textarea 
-                      className="input-field" 
+                      aria-label={isEn ? 'Select a Financial Mentor' : 'اختر المرشد المالي المناسب'}
+                 className="input-field" 
                       rows="2"
                       style={{ background: 'rgba(16, 185, 129, 0.05)', borderColor: 'rgba(16, 185, 129, 0.2)' }}
                       placeholder={isEn ? "e.g. I will cancel subscriptions or transfer cash immediately on payday..." : "مثال: سأقوم بتقليل اشتراكاتي الشهرية، أو سأحول نسبة فور استلام الراتب..."} 

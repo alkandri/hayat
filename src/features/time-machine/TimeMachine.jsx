@@ -40,7 +40,7 @@ export default function TimeMachine() {
         currentPrincipal += m;
       }
       
-      if (y === years || y % step === 0 || y === 1) {
+      if (y === Number(years) || y % step === 0 || y === 1) {
         data.push({
           year: y,
           principal: currentPrincipal,
@@ -109,7 +109,7 @@ export default function TimeMachine() {
               type="range" 
               min="0" max="100000" step="1000" 
               value={principal} 
-              onChange={(e) => setPrincipal(e.target.value)} 
+              aria-label={isEn ? 'Initial Investment' : 'رأس المال المبدئي'} onChange={(e) => setPrincipal(Number(e.target.value))} 
               style={{ width: '100%', accentColor: 'var(--accent-blue)' }} 
             />
           </div>
@@ -123,7 +123,7 @@ export default function TimeMachine() {
               type="range" 
               min="0" max="5000" step="50" 
               value={monthly} 
-              onChange={(e) => setMonthly(e.target.value)} 
+              aria-label={isEn ? 'Monthly Contribution' : 'الإضافة الشهرية'} onChange={(e) => setMonthly(Number(e.target.value))} 
               style={{ width: '100%', accentColor: 'var(--accent-save)' }} 
             />
           </div>
@@ -137,7 +137,7 @@ export default function TimeMachine() {
               type="range" 
               min="1" max="40" step="1" 
               value={years} 
-              onChange={(e) => setYears(e.target.value)} 
+              aria-label={isEn ? 'Years to Grow' : 'السنوات للنمو'} onChange={(e) => setYears(Number(e.target.value))} 
               style={{ width: '100%', accentColor: 'var(--accent-protect)' }} 
             />
           </div>
@@ -151,7 +151,7 @@ export default function TimeMachine() {
               type="range" 
               min="0" max="20" step="1" 
               value={rate} 
-              onChange={(e) => setRate(e.target.value)} 
+              aria-label={isEn ? 'Expected Annual Return' : 'العائد السنوي المتوقع'} onChange={(e) => setRate(Number(e.target.value))} 
               style={{ width: '100%', accentColor: 'var(--accent-make)' }} 
             />
             <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>

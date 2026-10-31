@@ -213,6 +213,7 @@ export const SensitivityTable: React.FC = () => {
               </label>
               <select
                 key={`var-${lang}`}
+                aria-label={t("sensitivity.variable")}
                 style={selectStyle}
                 value={variable}
                 onChange={(e) => setVariable(e.target.value as SensVar)}
@@ -234,6 +235,7 @@ export const SensitivityTable: React.FC = () => {
               </label>
               <select
                 key={`scen-${lang}`}
+                aria-label={t("sensitivity.scenario")}
                 style={selectStyle}
                 value={sensScenario}
                 onChange={(e) =>

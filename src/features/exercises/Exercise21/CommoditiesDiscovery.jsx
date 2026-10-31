@@ -81,7 +81,7 @@ export default function CommoditiesDiscovery() {
                <h3 style={{ margin: 0, color: 'var(--accent-blue)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                  <Search size={24} /> {isEn ? 'Field Research Workbook (Yahoo Finance)' : 'دفتر البحث الميداني (Yahoo Finance)'}
                </h3>
-               <a href="https://finance.yahoo.com/" target="_blank" rel="noreferrer" style={{ background: 'var(--accent-blue)', color: '#fff', padding: '0.5rem 1rem', borderRadius: '8px', textDecoration: 'none', fontSize: '0.9rem', fontWeight: 'bold' }}>
+               <a href="https://finance.yahoo.com/" target="_blank" rel="noopener noreferrer" style={{ background: 'var(--accent-blue)', color: '#fff', padding: '0.5rem 1rem', borderRadius: '8px', textDecoration: 'none', fontSize: '0.9rem', fontWeight: 'bold' }}>
                   {isEn ? 'Open Yahoo Finance ↗' : 'افتح Yahoo Finance ↗'}
                </a>
            </div>
@@ -99,7 +99,7 @@ export default function CommoditiesDiscovery() {
                         {i + 1}
                       </div>
                       <div style={{ flex: 1 }}>
-                         <label style={{ fontSize: '1.1rem', color: 'var(--text-primary)', lineHeight: '1.5', display: 'block', marginBottom: '0.5rem' }}>
+                         <label htmlFor={`comm-q-${q.id}`} style={{ fontSize: '1.1rem', color: 'var(--text-primary)', lineHeight: '1.5', display: 'block', marginBottom: '0.5rem' }}>
                            {q.text}
                          </label>
                          <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
@@ -109,7 +109,7 @@ export default function CommoditiesDiscovery() {
                            className="input-field" 
                            rows="2" 
                            placeholder={isEn ? "Write your answer here..." : "اكتب إجابتك هنا..."}
-                           value={answers[q.id]}
+                           id={`comm-q-${q.id}`} aria-label={q.text} value={answers[q.id]}
                            onChange={e => handleChange(q.id, e.target.value)}
                            style={{ resize: 'vertical' }}
                          />

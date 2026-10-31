@@ -40,6 +40,7 @@ function truncate(str: string, max: number): string {
 
 export const NewsFeed: React.FC = () => {
   const t = useT();
+  const lang = useStockStore((s: any) => s.lang);
   const selectedStock = useStockStore((s: any) => s.selectedStock);
   const ticker = selectedStock?.ticker ?? null;
 
@@ -124,7 +125,9 @@ export const NewsFeed: React.FC = () => {
         >
           <p>{t("news.noNews")}</p>
           <p style={{ fontSize: "0.75rem", marginTop: "0.5rem" }}>
-            تُحدَّث الأخبار تلقائياً كل 15 دقيقة.
+            {lang === "ar"
+              ? "تُحدَّث الأخبار تلقائياً كل 15 دقيقة."
+              : "News refreshes automatically every 15 minutes."}
           </p>
         </div>
       )}
@@ -141,7 +144,9 @@ export const NewsFeed: React.FC = () => {
         >
           <p>{t("news.noNews")}</p>
           <p style={{ fontSize: "0.75rem", marginTop: "0.5rem" }}>
-            تُحدَّث الأخبار تلقائياً كل 15 دقيقة.
+            {lang === "ar"
+              ? "تُحدَّث الأخبار تلقائياً كل 15 دقيقة."
+              : "News refreshes automatically every 15 minutes."}
           </p>
         </div>
       )}
@@ -153,7 +158,7 @@ export const NewsFeed: React.FC = () => {
           {news.map((item, idx) => (
             <a
               key={item.link || idx}
-              href={item.link}
+              href={/^https?:\/\//i.test(item.link || "") ? item.link : "#"}
               target="_blank"
               rel="noopener noreferrer"
               style={{

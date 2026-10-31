@@ -302,7 +302,7 @@ export default function IncomeStatement() {
   // Sync back to context
   useEffect(() => {
     if (!isInitialized || !hasUserEditedRef.current) return;
-    updateExerciseData('incomeStatement', { income: incArgs, expenses: expArgs, improvedIncome: impIncArgs, improvedExpenses: impExpArgs, custom, targetTotalIncome: impTotalInc, targetTotalExpenses: impTotalExp });
+    updateExerciseData('incomeStatement', { income: incArgs, expenses: expArgs, improvedIncome: impIncArgs, improvedExpenses: impExpArgs, custom, targetTotalIncome: impTotalInc, targetTotalExpenses: impTotalExp, cleared: totalInc === 0 && totalExp === 0 && impTotalInc === 0 && impTotalExp === 0 });
     updateExerciseData('exercise2', { totalIncome: totalInc });
     updateExerciseData('exercise3', { totalExpenses: totalExp, totalIncome: totalInc });
   }, [incArgs, expArgs, impIncArgs, impExpArgs, custom, impTotalInc, impTotalExp, totalInc, totalExp, updateExerciseData, isInitialized]);
@@ -372,17 +372,41 @@ export default function IncomeStatement() {
     addToast(isEn ? 'All current values copied to target plan!' : 'تم نسخ جميع القيم الحالية إلى الأهداف المستهدفة!', 'success');
   };
 
+  const [showClearConfirm, setShowClearConfirm] = useState(false);
+
   const handleClear = () => {
-    if (window.confirm(isEn ? 'Are you sure you want to clear all fields?' : 'هل أنت متأكد من مسح جميع الحقول؟')) {
-      const resetInc = Object.keys(incArgs).reduce((acc, key) => ({ ...acc, [key]: 0 }), {});
-      const resetExp = Object.keys(expArgs).reduce((acc, key) => ({ ...acc, [key]: 0 }), {});
-      setIncArgs(resetInc);
-      setExpArgs(resetExp);
-      setImpIncArgs(resetInc);
-      setImpExpArgs(resetExp);
-      setCustom(EMPTY_CUSTOM);
-      updateExerciseData('incomeStatement', { income: resetInc, expenses: resetExp, improvedIncome: resetInc, improvedExpenses: resetExp, custom: EMPTY_CUSTOM });
+    setShowClearConfirm(true);
+  };
+
+  const confirmClear = () => {
+    hasUserEditedRef.current = true;
+    const resetInc = Object.keys(incArgs).reduce((acc, key) => ({ ...acc, [key]: 0 }), {});
+    const resetExp = Object.keys(expArgs).reduce((acc, key) => ({ ...acc, [key]: 0 }), {});
+    setIncArgs(resetInc);
+    setExpArgs(resetExp);
+    setImpIncArgs(resetInc);
+    setImpExpArgs(resetExp);
+    setCustom(EMPTY_CUSTOM);
+    updateExerciseData('incomeStatement', {
+      income: resetInc,
+      expenses: resetExp,
+      improvedIncome: resetInc,
+      improvedExpenses: resetExp,
+      custom: EMPTY_CUSTOM,
+      targetTotalIncome: 0,
+      targetTotalExpenses: 0,
+      cleared: true
+    });
+    updateExerciseData('exercise2', { totalIncome: 0 });
+    updateExerciseData('exercise3', { expenses: [], totalExpenses: 0, totalIncome: 0 });
+    if (financialData?.budget) {
+      updateExerciseData('budget', {
+        ...financialData.budget,
+        current: { ...(financialData.budget.current || {}), salary: 0 }
+      });
     }
+    setShowClearConfirm(false);
+    addToast(isEn ? 'All income statement numbers cleared.' : 'تم مسح جميع أرقام قائمة الدخل بنجاح.', 'info');
   };
 
   const monthlyDifference = impTotalSavings - totalSavings;
@@ -785,10 +809,58 @@ export default function IncomeStatement() {
          <div style={{ color: 'var(--accent-green)', fontSize: '0.9rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
            <Check size={18} /> {isEn ? 'Changes auto-saved' : 'يتم حفظ بياناتك تلقائياً'}
          </div>
-         <button className="btn btn-secondary" style={{ padding: '0.6rem 2rem', fontSize: '1rem', border: '1px solid var(--danger)', color: 'var(--danger)', background: 'transparent' }} onClick={handleClear}>
+         <button type="button" data-testid="clear-income-statement-btn" className="btn btn-secondary" style={{ padding: '0.6rem 2rem', fontSize: '1rem', border: '1px solid var(--danger)', color: 'var(--danger)', background: 'transparent' }} onClick={handleClear}>
            <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Trash2 size={16} /> {isEn ? 'Clear All' : 'مسح الأرقام'}</span>
          </button>
       </div>
+
+      {showClearConfirm && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="clear-income-dialog-title"
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 9999,
+            background: 'rgba(0, 0, 0, 0.65)',
+            backdropFilter: 'blur(4px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '1rem'
+          }}
+        >
+          <div className="glass-panel" style={{ maxWidth: '420px', width: '100%', padding: '1.75rem', background: 'var(--bg-card)', border: '1px solid var(--border)', textAlign: 'center' }}>
+            <h3 id="clear-income-dialog-title" style={{ margin: '0 0 0.75rem 0', color: 'var(--text-primary)', fontSize: '1.15rem' }}>
+              {isEn ? 'Clear all numbers?' : 'مسح جميع الأرقام؟'}
+            </h3>
+            <p style={{ margin: '0 0 1.5rem 0', color: 'var(--text-secondary)', fontSize: '0.9rem', lineHeight: 1.5 }}>
+              {isEn ? 'Are you sure you want to reset all current and target fields to zero?' : 'هل أنت متأكد من تصفير جميع حقول الدخل والمصاريف الحالية والمستهدفة؟'}
+            </p>
+            <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center' }}>
+              <button
+                type="button"
+                data-testid="cancel-clear-income-btn"
+                className="btn btn-secondary"
+                onClick={() => setShowClearConfirm(false)}
+                style={{ flex: 1, padding: '0.65rem 1rem' }}
+              >
+                {isEn ? 'Cancel' : 'إلغاء'}
+              </button>
+              <button
+                type="button"
+                data-testid="confirm-clear-income-btn"
+                className="btn btn-primary"
+                onClick={confirmClear}
+                style={{ flex: 1, padding: '0.65rem 1rem', background: 'var(--danger)', color: '#fff', border: 'none' }}
+              >
+                {isEn ? 'Yes, Clear All' : 'نعم، مسح الأرقام'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
     </div>
   );

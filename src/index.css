@@ -1204,7 +1204,37 @@ input[type=text], input[type=number], input[type=password], input[type=email], s
 @media (min-width: 600px) { [dir='ltr'] .sidebar, [dir='rtl'] .sidebar { position: static; transform: none; z-index: 1; } }
 .privacy-blur { filter: blur(6px); user-select: none; }
 a:focus-visible, button:focus-visible, .sidebar-nav-item:focus, .sidebar-nav-item:focus-visible { outline: 2px solid var(--focus-ring, #55d6a3) !important; outline-offset: -2px; }
-.sidebar-nav-item:hover { background: rgba(255, 255, 255, 0.06); }
+.sidebar-nav-item:hover { background: rgba(255, 255, 255, 0.08); }
+:root[data-theme='light'] .sidebar-nav-item:hover { background: rgba(0, 87, 61, 0.08); }
+
+/* Universal Interactive Hover Feedback (U15) */
+button:not(:disabled),
+a[href],
+[role="tab"],
+[role="button"],
+.hover-effect,
+.soft-btn {
+  transition: filter 0.16s ease, background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+button:not(:disabled):hover,
+[role="tab"]:not([aria-disabled="true"]):hover,
+[role="button"]:not([aria-disabled="true"]):hover,
+.soft-btn:not(:disabled):hover {
+  filter: brightness(1.06);
+}
+
+:root[data-theme='light'] button:not(:disabled):hover,
+:root[data-theme='light'] [role="tab"]:not([aria-disabled="true"]):hover,
+:root[data-theme='light'] [role="button"]:not([aria-disabled="true"]):hover,
+:root[data-theme='light'] .soft-btn:not(:disabled):hover {
+  filter: brightness(0.96);
+}
+
+a[href]:hover,
+.hover-effect:hover {
+  opacity: 0.88;
+}
 
 /* Fluid Typography & Spacing */
 :root {

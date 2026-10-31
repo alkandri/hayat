@@ -167,11 +167,11 @@ const MiniCalculator = ({ formulaType, isEn, activeTotals, onReset }) => {
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
           <div>
             <label style={labelStyle}>{isEn ? 'Monthly Savings' : 'الادخار الشهري'}</label>
-            <FinancialNumberInput min={0} max={999999999} value={savings === 0 ? '' : savings} onChange={e => setSavings(Math.min(999999999, Math.max(0, Number(e.target.value))))} style={inputStyle} placeholder="0" />
+            <FinancialNumberInput aria-label={isEn ? 'Monthly Savings' : 'الادخار الشهري'} min={0} max={999999999} value={savings ?? ''} onChange={e => setSavings(Math.min(999999999, Math.max(0, Number(e.target.value))))} style={inputStyle} placeholder="0" />
           </div>
           <div>
             <label style={labelStyle}>{isEn ? 'Net Income' : 'صافي الدخل'}</label>
-            <FinancialNumberInput min={0} max={999999999} value={netIncome === 0 ? '' : netIncome} onChange={e => setNetIncome(Math.min(999999999, Math.max(0, Number(e.target.value))))} style={inputStyle} placeholder="0" />
+            <FinancialNumberInput aria-label={isEn ? 'Net Income' : 'صافي الدخل'} min={0} max={999999999} value={netIncome ?? ''} onChange={e => setNetIncome(Math.min(999999999, Math.max(0, Number(e.target.value))))} style={inputStyle} placeholder="0" />
           </div>
         </div>
         <div style={{ ...resultContainerStyle, background: `${color}15`, color: color, border: `1px solid ${color}33` }}>
@@ -201,11 +201,11 @@ const MiniCalculator = ({ formulaType, isEn, activeTotals, onReset }) => {
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
           <div>
             <label style={labelStyle}>{isEn ? 'Gross Salary' : 'الراتب الإجمالي'}</label>
-            <FinancialNumberInput max={999999999} min={0} value={gross === 0 ? '' : gross} onChange={e => setGross(Number(e.target.value) || 0)} style={inputStyle} placeholder="0" />
+            <FinancialNumberInput aria-label={isEn ? 'Gross Salary' : 'الراتب الإجمالي'} max={999999999} min={0} value={gross ?? ''} onChange={e => setGross(Number(e.target.value) || 0)} style={inputStyle} placeholder="0" />
           </div>
           <div>
             <label style={labelStyle}>{isEn ? 'PIFSS Deduction' : 'استقطاع التأمينات'}</label>
-            <FinancialNumberInput max={999999999} min={0} value={pifss === 0 ? '' : pifss} onChange={e => setPifss(Number(e.target.value) || 0)} style={inputStyle} placeholder="0" />
+            <FinancialNumberInput aria-label={isEn ? 'PIFSS Deduction' : 'استقطاع التأمينات'} max={999999999} min={0} value={pifss ?? ''} onChange={e => setPifss(Number(e.target.value) || 0)} style={inputStyle} placeholder="0" />
           </div>
         </div>
         <div style={{ ...resultContainerStyle, background: 'rgba(34,197,94,0.15)', color: '#22c55e', border: '1px solid rgba(34,197,94,0.3)' }}>
@@ -259,11 +259,11 @@ const MiniCalculator = ({ formulaType, isEn, activeTotals, onReset }) => {
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
           <div>
             <label style={labelStyle}>{isEn ? 'Monthly Debt Payments' : 'أقساط الديون الشهرية'}</label>
-            <FinancialNumberInput max={999999999} min={0} value={debt === 0 ? '' : debt} onChange={e => setDebt(Number(e.target.value) || 0)} style={inputStyle} placeholder="0" />
+            <FinancialNumberInput aria-label={isEn ? 'Monthly Debt Payments' : 'أقساط الديون الشهرية'} max={999999999} min={0} value={debt ?? ''} onChange={e => setDebt(Number(e.target.value) || 0)} style={inputStyle} placeholder="0" />
           </div>
           <div>
             <label style={labelStyle}>{isEn ? 'Gross Income' : 'إجمالي الدخل الشهري'}</label>
-            <FinancialNumberInput max={999999999} min={0} value={dtiIncome === 0 ? '' : dtiIncome} onChange={e => setDtiIncome(Number(e.target.value) || 0)} style={inputStyle} placeholder="0" />
+            <FinancialNumberInput aria-label={isEn ? 'Gross Income' : 'إجمالي الدخل الشهري'} max={999999999} min={0} value={dtiIncome ?? ''} onChange={e => setDtiIncome(Number(e.target.value) || 0)} style={inputStyle} placeholder="0" />
           </div>
         </div>
         <div style={{ ...resultContainerStyle, background: `${color}15`, color: color, border: `1px solid ${color}33` }}>
@@ -301,11 +301,11 @@ const MiniCalculator = ({ formulaType, isEn, activeTotals, onReset }) => {
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
           <div>
             <label style={labelStyle}>{isEn ? 'Housing Expenses' : 'إجمالي تكاليف السكن'}</label>
-            <FinancialNumberInput max={999999999} min={0} value={housing === 0 ? '' : housing} onChange={e => setHousing(Number(e.target.value) || 0)} style={inputStyle} placeholder="0" />
+            <FinancialNumberInput aria-label={isEn ? 'Housing Expenses' : 'إجمالي تكاليف السكن'} max={999999999} min={0} value={housing ?? ''} onChange={e => setHousing(Number(e.target.value) || 0)} style={inputStyle} placeholder="0" />
           </div>
           <div>
             <label style={labelStyle}>{isEn ? 'Gross Income' : 'إجمالي الدخل'}</label>
-            <FinancialNumberInput max={999999999} min={0} value={housingIncome === 0 ? '' : housingIncome} onChange={e => setHousingIncome(Number(e.target.value) || 0)} style={inputStyle} placeholder="0" />
+            <FinancialNumberInput aria-label={isEn ? 'Gross Income' : 'إجمالي الدخل'} max={999999999} min={0} value={housingIncome ?? ''} onChange={e => setHousingIncome(Number(e.target.value) || 0)} style={inputStyle} placeholder="0" />
           </div>
         </div>
         <div style={{ ...resultContainerStyle, background: `${color}15`, color: color, border: `1px solid ${color}33` }}>
@@ -761,6 +761,7 @@ export default function HelpCenter() {
             <input 
               type="text" 
               placeholder={isEn ? "Search term (e.g., Savings, PIFSS, DTI, Compound)..." : "ابحث عن أي مصطلح مالي (مثل: ادخار، تأمينات، قرض، تراكمي)..."}
+              aria-label={isEn ? "Search financial glossary" : "ابحث في القاموس المالي"}
               value={searchTerm}
               onChange={handleInputChange}
               onFocus={handleInputFocus}
@@ -783,6 +784,7 @@ export default function HelpCenter() {
 
             {searchTerm && (
               <button 
+                aria-label={isEn ? "Clear search" : "مسح البحث"}
                 onClick={handleClearSearch}
                 style={{
                   position: 'absolute',
@@ -976,6 +978,7 @@ export default function HelpCenter() {
                 {isEn ? `Search "${searchTerm}" on Investopedia 🌐` : `ابحث عن "${searchTerm}" في انفستوبيديا 🌐`}
               </a>
               <button 
+                aria-label={isEn ? "Clear search" : "مسح البحث"}
                 onClick={handleClearSearch}
                 className="btn btn-secondary" 
                 style={{ padding: '0.75rem 1.5rem', fontSize: '0.95rem' }}

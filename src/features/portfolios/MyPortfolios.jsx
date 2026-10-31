@@ -6,6 +6,7 @@ import "./portfolios-theme.css";
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
 import { useTheme } from '@/shared/lib/context/ThemeContext';
 import { useAuth } from '@/shared/lib/context/AuthContext';
+import { useToast } from '@/shared/lib/context/ToastContext';
 import { useFinanceData as useGlobalFinance } from '@/shared/lib/context/FinanceContext';
 import { usePortfolioData } from "./hooks/usePortfolioData";
 import { useQuotes } from "./hooks/useQuotes";
@@ -92,6 +93,7 @@ function indexReturn(q) {
 export default function MyPortfolios() {
   const { lang } = useLanguage();
   const { theme } = useTheme();
+  const { addToast } = useToast();
   const { privacyMode: privacy, currentUser: financeUser } = useGlobalFinance();
   const { currentUser: authUser } = useAuth();
   const currentUser = authUser || financeUser;
@@ -244,7 +246,7 @@ export default function MyPortfolios() {
   };
   const handleExportExcel = () => {
     exportToExcel(buildExcelReport(), `myportfolios-report-${new Date().toISOString().slice(0, 10)}.xlsx`)
-      .catch((e) => { if (typeof window !== "undefined") window.alert("Excel export failed: " + e.message); });
+      .catch((e) => { addToast((lang === "en" ? "Excel export failed: " : "فشل تصدير ملف إكسل: ") + (e?.message || ""), "error"); });
     setExportOpen(false);
   };
   const handleExportJson = () => { data.exportData(); setExportOpen(false); };
@@ -254,8 +256,9 @@ export default function MyPortfolios() {
     if (!file) return;
     try {
       data.importData(await file.text());
+      addToast(lang === "en" ? "Portfolio data imported successfully!" : "تم استيراد بيانات المحفظة بنجاح!", "success");
     } catch (err) {
-      alert("Import failed: " + err.message);
+      addToast((lang === "en" ? "Import failed: " : "فشل الاستيراد: ") + (err?.message || ""), "error");
     }
     e.target.value = "";
   };
@@ -316,19 +319,19 @@ export default function MyPortfolios() {
           <button onClick={() => setShowManager(true)} className="rounded-full border border-slate-200 bg-white px-4 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50">{t("manage")}</button>
           <button onClick={() => setShowForm((s) => !s)} className="rounded-full bg-violet-500 px-5 py-1.5 text-sm font-semibold text-white shadow-soft transition hover:bg-violet-600">{showForm ? t("close") : t("add")}</button>
           <div className="relative">
-            <button onClick={() => setExportOpen((o) => !o)} className="rounded-full border border-slate-200 bg-white px-4 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50">{t("export")} ▾</button>
+            <button aria-haspopup="menu" aria-expanded={exportOpen} onClick={() => setExportOpen((o) => !o)} className="rounded-full border border-slate-200 bg-white px-4 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50">{t("export")} ▾</button>
             {exportOpen && (
               <>
                 <div className="fixed inset-0 z-20" onClick={() => setExportOpen(false)} />
-                <div className="absolute end-0 z-30 mt-2 w-60 overflow-hidden rounded-2xl border border-slate-100 bg-white py-1.5 shadow-soft-lg">
-                  <button onClick={handleExportJson} className="block w-full px-3 py-2 text-start text-sm text-slate-700 hover:bg-slate-50">{t("exportJson")}</button>
-                  <button onClick={handleExportExcel} className="block w-full px-3 py-2 text-start text-sm text-slate-700 hover:bg-slate-50">{t("exportExcel")}</button>
+                <div role="menu" className="absolute end-0 z-30 mt-2 w-60 overflow-hidden rounded-2xl border border-slate-100 bg-white py-1.5 shadow-soft-lg">
+                  <button role="menuitem" onClick={handleExportJson} className="block w-full px-3 py-2 text-start text-sm text-slate-700 hover:bg-slate-50">{t("exportJson")}</button>
+                  <button role="menuitem" onClick={handleExportExcel} className="block w-full px-3 py-2 text-start text-sm text-slate-700 hover:bg-slate-50">{t("exportExcel")}</button>
                 </div>
               </>
             )}
           </div>
           <button onClick={() => fileRef.current?.click()} className="rounded-full border border-slate-200 bg-white px-4 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50">{t("import")}</button>
-          <input ref={fileRef} type="file" accept="application/json" onChange={onImportFile} className="hidden" />
+          <input ref={fileRef} type="file" accept="application/json" aria-label={t("import")} onChange={onImportFile} className="hidden" />
         </div>
       </div>
 

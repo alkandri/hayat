@@ -210,6 +210,9 @@ export default function SettingsProfile() {
         addToast(isEn ? 'Invalid backup file format' : 'صيغة ملف النسخة الاحتياطية غير صالحة', 'error');
       }
     };
+    reader.onerror = () => {
+      addToast(isEn ? 'Failed to read backup file' : 'تعذر قراءة ملف النسخة الاحتياطية', 'error');
+    };
     reader.readAsText(file);
     e.target.value = null;
   };
@@ -290,7 +293,7 @@ export default function SettingsProfile() {
              </button>
              <label style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.8rem 1rem', background: 'rgba(246,173,85,0.1)', color: 'var(--accent-make)', border: '1px solid rgba(246,173,85,0.3)', borderRadius: '12px', fontWeight: 'bold', transition: '0.2s' }}>
                <FolderUp size={18} /> {isEn ? 'Restore' : 'استعادة'}
-               <input type="file" accept=".json" onChange={handleImportData} style={{ display: 'none' }} />
+               <input aria-label={isEn ? 'Restore backup file' : 'استعادة ملف النسخة الاحتياطية'} type="file" accept=".json" onChange={handleImportData} style={{ display: 'none' }} />
              </label>
           </div>
         </div>

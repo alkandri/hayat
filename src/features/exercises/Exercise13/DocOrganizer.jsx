@@ -65,6 +65,7 @@ export default function DocOrganizer() {
         }
       });
       // Reset input value to allow uploading the same file again
+      addToast(isEn ? `File "${file.name}" archived!` : `تمت أرشفة الملف "${file.name}" بنجاح!`, 'success');
       e.target.value = '';
     }
   };
@@ -237,6 +238,7 @@ export default function DocOrganizer() {
                              <span style={{ fontSize: '0.9rem', color: yearData?.[cat.id] === 'archived' ? 'var(--accent-green)' : 'var(--text-primary)', flex: 1, fontWeight: 'bold' }}>{cat.label}</span>
                              
                              <select 
+                               aria-label={`${cat.label} (${year})`}
                                value={yearData?.[cat.id] || 'missing'} 
                                onChange={(e) => handleTaskToggle(year, cat.id, e.target.value)}
                                style={{ 
@@ -254,7 +256,7 @@ export default function DocOrganizer() {
                            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginLeft: isEn ? '1.5rem' : 0, marginRight: isEn ? 0 : '1.5rem', marginTop: '0.25rem' }}>
                              <label className="btn-secondary" style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '4px 12px', borderRadius: '8px', fontSize: '0.8rem' }}>
                                <Upload size={16} /> {isEn ? 'Upload File' : 'رفع ملف'}
-                               <input type="file" style={{ display: 'none' }} onChange={(e) => handleFileUpload(year, cat.id, e)} />
+                               <input aria-label={`${isEn ? 'Upload File' : 'رفع ملف'} ${cat.label} (${year})`} type="file" style={{ display: 'none' }} onChange={(e) => handleFileUpload(year, cat.id, e)} />
                              </label>
                              {yearData?.[`${cat.id}_file`] && (
                                 <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '200px' }}>

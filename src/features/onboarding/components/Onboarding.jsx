@@ -264,7 +264,8 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
       hasError = true;
     }
 
-    if (!eMail || !eMail.includes('@') || !eMail.includes('.')) {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    if (!eMail || !emailRegex.test(eMail)) {
       newErrors.email = isEn ? 'Please enter a valid email address.' : 'يرجى إدخال بريد إلكتروني صحيح.';
       hasError = true;
     }
@@ -308,137 +309,166 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
 
   const handleManualLoginSubmit = async (e) => {
     if (e && e.preventDefault) e.preventDefault();
-    let newErrors = { name: '', email: '', pin: '' };
+    if (isSubmitting) return;
+
+    let newErrors = { name: '', firstName: '', lastName: '', email: '', pin: '' };
     let hasError = false;
 
-    const isDemoInput = (name || '').trim().toLowerCase() === 'user';
+    const identifier = (name || '').trim();
+    const pIn = (pin || '').trim();
+    const isDemoInput = identifier.toLowerCase() === 'user';
 
-    if (!name || !name.trim()) {
+    if (!identifier) {
       newErrors.name = isEn ? 'Please enter your username.' : 'يرجى إدخال اسم المستخدم.';
       hasError = true;
     }
-    
-    if (!isDemoInput) {
-      if (!email || !email.trim() || !email.includes('@') || !email.includes('.')) {
-        newErrors.email = isEn ? 'Please enter a valid email address.' : 'يرجى إدخال بريد إلكتروني صحيح.';
-        hasError = true;
-      }
-      
-      if (pin && (pin.trim().length < 4 || pin.trim().length > 6 || !/^[0-9]{4,6}$/.test(pin))) {
-        newErrors.pin = isEn ? 'PIN must be 4 to 6 numeric digits.' : 'الرمز يجب أن يتكون من 4 إلى 6 أرقام.';
-        hasError = true;
-      }
+
+    if (!isDemoInput && pIn && (pIn.length < 4 || pIn.length > 6 || !/^[0-9]{4,6}$/.test(pIn))) {
+      newErrors.pin = isEn ? 'PIN must be 4 to 6 numeric digits.' : 'الرمز يجب أن يتكون من 4 إلى 6 أرقام.';
+      hasError = true;
     }
 
     setErrors(newErrors);
 
     if (hasError) {
-      const firstError = newErrors.name || newErrors.email || newErrors.pin;
+      const firstError = newErrors.name || newErrors.pin;
       if (firstError) addToast(firstError, 'error');
       return;
     }
 
-    if (!hasError) {
+    setIsSubmitting(true);
+    setSubmitError('');
+
+    try {
+      const usersStr = typeof window !== 'undefined' ? window.localStorage.getItem('finance_app_users_list') : null;
+      let allUsers = [];
       try {
-        const usersStr = window.localStorage.getItem('finance_app_users_list');
-        let allUsers = [];
+        const parsed = JSON.parse(usersStr || '[]');
+        allUsers = Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        allUsers = [];
+      }
+
+      const normIdentifier = identifier.normalize('NFC').toLowerCase();
+      let matchedUser = allUsers.find(
+        u =>
+          u &&
+          ((u.name || '').trim().normalize('NFC').toLowerCase() === normIdentifier ||
+            (u.email || '').trim().normalize('NFC').toLowerCase() === normIdentifier)
+      );
+
+      if (!matchedUser) {
         try {
-          const parsed = JSON.parse(usersStr || '[]');
-          allUsers = Array.isArray(parsed) ? parsed : [];
-        } catch(e) {
-          allUsers = [];
-        }
-        let matchedUser = allUsers.find(u => u && (u.name || '').toLowerCase() === (name || '').trim().toLowerCase());
-        
-        if (!matchedUser) {
-          addToast(isEn ? 'User not found' : 'المستخدم غير موجود', 'error');
+          const backendUser = await api.login(identifier, pIn || '0000');
+          await onComplete({
+            name: backendUser?.name || identifier,
+            email: backendUser?.email || (identifier.includes('@') ? identifier : ''),
+            pin: pIn || '0000',
+            isNew: false
+          });
+          return;
+        } catch (loginErr) {
+          const msg = isEn
+            ? 'Invalid username or PIN. Please check your credentials.'
+            : 'اسم المستخدم أو الرمز السري غير صحيح.';
+          setSubmitError(msg);
+          addToast(msg, 'error');
           return;
         }
-        
-        if ((matchedUser.email || '').trim().toLowerCase() !== (email || '').trim().toLowerCase()) {
-          addToast(isEn ? 'Incorrect Email' : 'البريد الإلكتروني غير صحيح', 'error');
+      }
+
+      if (matchedUser.status === 'suspended') {
+        const msg = isEn ? 'This account has been suspended by the administration.' : 'هذا الحساب موقوف من قبل الإدارة.';
+        setSubmitError(msg);
+        addToast(msg, 'error');
+        return;
+      }
+
+      const financialData = await api.getFinancialData(matchedUser.name);
+      const requireSessionPin = financialData?.settings?.requireSessionPin ?? false;
+      const storedHash = api.getStoredPinHash(matchedUser.name);
+
+      if (requireSessionPin && !pIn) {
+        const msg = isEn ? 'Please enter your session PIN.' : 'يرجى إدخال الرمز السري للحساب.';
+        setSubmitError(msg);
+        addToast(msg, 'error');
+        return;
+      }
+
+      if (requireSessionPin || storedHash) {
+        const effectivePinInput = (pIn || '0000').normalize('NFC');
+        const pinVerification = await api.verifyPin(effectivePinInput, storedHash, matchedUser.name);
+        if (!pinVerification.matches) {
+          const isDemoUser = matchedUser.name === 'حمد (تجريبي)' || matchedUser.name === 'Hamad (Demo)';
+          const msg = isDemoUser
+            ? (isEn ? 'Incorrect PIN. Try again or check demo instructions.' : 'الرمز السري غير صحيح. حاول مرة أخرى أو راجع تعليمات الحساب التجريبي.')
+            : (isEn ? 'Incorrect PIN' : 'الرمز السري غير صحيح');
+          setSubmitError(msg);
+          addToast(msg, 'error');
           return;
         }
+      }
 
-        const financialData = await api.getFinancialData(matchedUser.name);
-        const requireSessionPin = financialData?.settings?.requireSessionPin ?? false;
+      if (matchedUser.hideFromLogin) {
+        matchedUser.hideFromLogin = false;
+        window.localStorage.setItem('finance_app_users_list', JSON.stringify(allUsers));
+        if (refreshUsers) {
+          await refreshUsers();
+        }
+      }
 
-        if (requireSessionPin) {
-          const storedHash = api.getStoredPinHash(matchedUser.name);
-          const normalizedInput = pin.trim().normalize('NFC');
-          const pinVerification = await api.verifyPin(normalizedInput, storedHash, matchedUser.name);
-          if (!pinVerification.matches) {
-            const isDemoUser = matchedUser.name === 'حمد (تجريبي)' || matchedUser.name === 'Hamad (Demo)';
-            addToast(isDemoUser 
-              ? (isEn ? 'Incorrect PIN. Try again or check demo instructions.' : 'الرمز السري غير صحيح. حاول مرة أخرى أو راجع تعليمات الحساب التجريبي.')
-              : (isEn ? 'Incorrect PIN' : 'الرمز السري غير صحيح'), 'error');
-            return;
+      await onComplete({ name: matchedUser.name, email: matchedUser.email || '', pin: pIn || '0000', isNew: false });
+    } catch (err) {
+      let sanitizedErr = err;
+      try {
+        if (err && typeof err === 'object') {
+          sanitizedErr = new Error(err.message || 'Login failed');
+          sanitizedErr.name = err.name;
+          sanitizedErr.stack = err.stack;
+
+          if (err.config && err.config.data) {
+            let safeData = err.config.data;
+            try {
+              const parsed = JSON.parse(err.config.data);
+              if (parsed.password) parsed.password = '***';
+              if (parsed.pin) parsed.pin = '***';
+              safeData = JSON.stringify(parsed);
+            } catch (e) {}
+            sanitizedErr.config = { ...err.config, data: safeData };
           }
-        }
-
-        if (matchedUser.status === 'suspended') {
-          addToast(isEn ? 'This account has been suspended by the administration.' : 'هذا الحساب موقوف من قبل الإدارة.', 'error');
-          return;
-        }
-
-        if (matchedUser.hideFromLogin) {
-          matchedUser.hideFromLogin = false;
-          window.localStorage.setItem('finance_app_users_list', JSON.stringify(allUsers));
-          if (refreshUsers) {
-            await refreshUsers();
-          }
-        }
-
-        onComplete({ name: matchedUser.name, email: matchedUser.email || '', pin: pin ? pin.trim() : '0000', isNew: false });
-        addToast(isEn ? 'Logged in successfully' : 'تم تسجيل الدخول بنجاح', 'success');
-      } catch (err) {
-        let sanitizedErr = err;
-        try {
-          if (err && typeof err === 'object') {
-            sanitizedErr = new Error(err.message || 'Login failed');
-            sanitizedErr.name = err.name;
-            sanitizedErr.stack = err.stack;
-            
-            if (err.config && err.config.data) {
-              let safeData = err.config.data;
-              try {
-                const parsed = JSON.parse(err.config.data);
+          if (err.response && err.response.data) {
+            let safeData = err.response.data;
+            try {
+              if (typeof safeData === 'string') {
+                const parsed = JSON.parse(safeData);
                 if (parsed.password) parsed.password = '***';
                 if (parsed.pin) parsed.pin = '***';
                 safeData = JSON.stringify(parsed);
-              } catch(e) {}
-              sanitizedErr.config = { ...err.config, data: safeData };
-            }
-            if (err.response && err.response.data) {
-              let safeData = err.response.data;
-              try {
-                if (typeof safeData === 'string') {
-                  const parsed = JSON.parse(safeData);
-                  if (parsed.password) parsed.password = '***';
-                  if (parsed.pin) parsed.pin = '***';
-                  safeData = JSON.stringify(parsed);
-                } else if (typeof safeData === 'object') {
-                  safeData = { ...safeData };
-                  if (safeData.password) safeData.password = '***';
-                  if (safeData.pin) safeData.pin = '***';
-                }
-              } catch(e) {}
-              sanitizedErr.response = { ...err.response, data: safeData };
-            }
-            
-            console.error('Login failed. Request config:', sanitizedErr.config?.data || 'redacted');
-          } else {
-            console.error('Login failed.', err);
+              } else if (typeof safeData === 'object') {
+                safeData = { ...safeData };
+                if (safeData.password) safeData.password = '***';
+                if (safeData.pin) safeData.pin = '***';
+              }
+            } catch (e) {}
+            sanitizedErr.response = { ...err.response, data: safeData };
           }
-        } catch (sanitizeError) {
-          console.error('Login failed. (Error sanitized)');
+
+          console.error('Login failed. Request config:', sanitizedErr.config?.data || 'redacted');
+        } else {
+          console.error('Login failed.', err);
         }
-        
-        if (window._mockSentry) {
-           window._mockSentry.captureException(sanitizedErr, { extra: { action: 'login' } });
-        }
-        addToast(isEn ? 'Login failed' : 'فشل تسجيل الدخول', 'error');
+      } catch (sanitizeError) {
+        console.error('Login failed. (Error sanitized)');
       }
+
+      if (typeof window !== 'undefined' && window._mockSentry) {
+        window._mockSentry.captureException(sanitizedErr, { extra: { action: 'login' } });
+      }
+      const errMsg = err?.message || (isEn ? 'Login failed' : 'فشل تسجيل الدخول');
+      setSubmitError(errMsg);
+      addToast(errMsg, 'error');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -1412,6 +1442,11 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
                 <div style={{ flex: 1 }}>
                   <input
                     type="text"
+                    name="firstName"
+                    required
+                    autoComplete="given-name"
+                    aria-label={isEn ? "First Name" : "الاسم الأول"}
+                    aria-invalid={Boolean(errors.firstName)}
                     placeholder={isEn ? "First Name" : "الاسم الأول"}
                     className="soft-input"
                     value={firstName}
@@ -1421,11 +1456,16 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
                       if (submitError) setSubmitError('');
                     }}
                   />
-                  {errors.firstName && <p style={{ color: 'var(--accent-red)', fontSize: '0.75rem', marginTop: '-0.75rem', marginBottom: '0.5rem', textAlign: isEn ? 'left' : 'right' }}>{errors.firstName}</p>}
+                  {errors.firstName && <p role="alert" style={{ color: 'var(--accent-red)', fontSize: '0.75rem', marginTop: '-0.75rem', marginBottom: '0.5rem', textAlign: isEn ? 'left' : 'right' }}>{errors.firstName}</p>}
                 </div>
                 <div style={{ flex: 1 }}>
                   <input
                     type="text"
+                    name="lastName"
+                    required
+                    autoComplete="family-name"
+                    aria-label={isEn ? "Last Name" : "الاسم الأخير"}
+                    aria-invalid={Boolean(errors.lastName)}
                     placeholder={isEn ? "Last Name" : "الاسم الأخير"}
                     className="soft-input"
                     value={lastName}
@@ -1435,12 +1475,17 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
                       if (submitError) setSubmitError('');
                     }}
                   />
-                  {errors.lastName && <p style={{ color: 'var(--accent-red)', fontSize: '0.75rem', marginTop: '-0.75rem', marginBottom: '0.5rem', textAlign: isEn ? 'left' : 'right' }}>{errors.lastName}</p>}
+                  {errors.lastName && <p role="alert" style={{ color: 'var(--accent-red)', fontSize: '0.75rem', marginTop: '-0.75rem', marginBottom: '0.5rem', textAlign: isEn ? 'left' : 'right' }}>{errors.lastName}</p>}
                 </div>
               </div>
               
               <input
                 type="email"
+                name="email"
+                required
+                autoComplete="email"
+                aria-label={isEn ? "Email" : "البريد الإلكتروني"}
+                aria-invalid={Boolean(errors.email)}
                 placeholder={isEn ? "Email" : "البريد الإلكتروني"}
                 className="soft-input"
                 value={email}
@@ -1451,11 +1496,14 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
                 }}
                 dir="ltr"
               />
-              {errors.email && <p style={{ color: 'var(--accent-red)', fontSize: '0.75rem', marginTop: '-0.75rem', marginBottom: '0.5rem', textAlign: isEn ? 'left' : 'right' }}>{errors.email}</p>}
+              {errors.email && <p role="alert" style={{ color: 'var(--accent-red)', fontSize: '0.75rem', marginTop: '-0.75rem', marginBottom: '0.5rem', textAlign: isEn ? 'left' : 'right' }}>{errors.email}</p>}
 
               <input
                 type="password"
+                name="pin"
                 inputMode="numeric"
+                aria-label={isEn ? "Session PIN (Optional, 4-6 digits)" : "الرمز السري لحماية الحساب (اختياري، 4-6 أرقام)"}
+                aria-invalid={Boolean(errors.pin)}
                 placeholder={isEn ? "Session PIN (Optional, 4-6 digits)" : "الرمز السري لحماية الحساب (اختياري، 4-6 أرقام)"}
                 className="soft-input"
                 value={pin}
@@ -1487,7 +1535,7 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
                 dir="ltr"
                 autoComplete="new-password"
               />
-              {errors.pin && <p style={{ color: 'var(--accent-red)', fontSize: '0.75rem', marginTop: '-0.75rem', marginBottom: '0.5rem', textAlign: isEn ? 'left' : 'right' }}>{errors.pin}</p>}
+              {errors.pin && <p role="alert" style={{ color: 'var(--accent-red)', fontSize: '0.75rem', marginTop: '-0.75rem', marginBottom: '0.5rem', textAlign: isEn ? 'left' : 'right' }}>{errors.pin}</p>}
 
               {submitError && (
                 <div 
@@ -1530,16 +1578,29 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
             <form onSubmit={handleManualLoginSubmit} noValidate style={{ width: '100%', maxWidth: '350px', margin: '0 auto' }}>
               <input
                 type="text"
+                name="username"
+                required
+                autoComplete="username"
+                aria-label={isEn ? "Username / Profile Name" : "اسم المستخدم"}
+                aria-invalid={Boolean(errors.name)}
                 placeholder={isEn ? "Username / Profile Name" : "اسم المستخدم"}
                 className="soft-input"
                 value={name}
-                onChange={(e) => { setName(e.target.value); if(errors.name) setErrors({...errors, name: ''}); }}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  if (errors.name) setErrors({ ...errors, name: '' });
+                  if (submitError) setSubmitError('');
+                }}
               />
-              {errors.name && <p style={{ color: 'var(--accent-red)', fontSize: '0.75rem', marginTop: '-0.75rem', marginBottom: '0.5rem', textAlign: isEn ? 'left' : 'right' }}>{errors.name}</p>}
+              {errors.name && <p role="alert" style={{ color: 'var(--accent-red)', fontSize: '0.75rem', marginTop: '-0.75rem', marginBottom: '0.5rem', textAlign: isEn ? 'left' : 'right' }}>{errors.name}</p>}
 
               <input
                 type="password"
+                name="pin"
+                autoComplete="current-password"
                 inputMode="numeric"
+                aria-label={isEn ? "Session PIN (If Enabled)" : "الرمز السري (إن وجد)"}
+                aria-invalid={Boolean(errors.pin)}
                 placeholder={isEn ? "Session PIN (If Enabled)" : "الرمز السري (إن وجد)"}
                 className="soft-input"
                 value={pin}
@@ -1565,11 +1626,30 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
                     }
                   }
                   setPin(val.slice(0, 6));
+                  if (submitError) setSubmitError('');
                 }}
                 maxLength={6}
                 dir="ltr"
               />
-              {errors.pin && <p style={{ color: 'var(--accent-red)', fontSize: '0.75rem', marginTop: '-0.75rem', marginBottom: '0.5rem', textAlign: isEn ? 'left' : 'right' }}>{errors.pin}</p>}
+              {errors.pin && <p role="alert" style={{ color: 'var(--accent-red)', fontSize: '0.75rem', marginTop: '-0.75rem', marginBottom: '0.5rem', textAlign: isEn ? 'left' : 'right' }}>{errors.pin}</p>}
+
+              {submitError && (
+                <div
+                  role="alert"
+                  style={{
+                    color: 'var(--accent-red)',
+                    background: 'rgba(239, 68, 68, 0.08)',
+                    border: '1px solid var(--accent-red)',
+                    padding: '0.6rem 0.8rem',
+                    borderRadius: '8px',
+                    fontSize: '0.8rem',
+                    marginBottom: '0.75rem',
+                    textAlign: isEn ? 'left' : 'right'
+                  }}
+                >
+                  {submitError}
+                </div>
+              )}
 
               <div style={{ textAlign: isEn ? 'right' : 'left', marginBottom: '1.5rem', marginTop: '-0.25rem' }}>
                 <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', cursor: 'pointer', opacity: 0.8 }}>
@@ -1582,7 +1662,8 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
                 id="manual-login-btn"
                 data-testid="manual-login-btn"
                 className="soft-btn"
-                style={{ maxWidth: '200px', margin: '0 auto', display: 'block' }}
+                disabled={isSubmitting}
+                style={{ maxWidth: '200px', margin: '0 auto', display: 'block', opacity: isSubmitting ? 0.7 : 1 }}
               >
                 {isEn ? "LOG IN" : "تسجيل الدخول"}
               </button>

@@ -299,7 +299,7 @@ export default function Diversification() {
                           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                             <FinancialNumberInput 
                               className="input-field" 
-                              value={allocations[item.id]} 
+                              value={allocations[item.id] ?? ''} formatAs="number" min={0} max={100} aria-label={item.label} 
                               onChange={e => handleAllocationChange(item.id, e.target.value)}
                               style={{ padding: '0.5rem', fontSize: '1.1rem', width: '100%', textAlign: 'center' }}
                             />
