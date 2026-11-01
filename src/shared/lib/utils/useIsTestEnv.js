@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 
 export function isBuildTimeTestEnv() {
   return (
@@ -53,20 +53,24 @@ export function detectClientTestEnv() {
   return false;
 }
 
+const subscribeNoop = () => () => {};
+
 export function useIsTestEnv() {
-  const [isTestEnv, setIsTestEnv] = useState(() => isBuildTimeTestEnv());
+  const isTestEnv = useSyncExternalStore(
+    subscribeNoop,
+    detectClientTestEnv,
+    isBuildTimeTestEnv
+  );
 
   useEffect(() => {
-    const detected = detectClientTestEnv();
-    setIsTestEnv(detected);
     if (typeof document !== 'undefined' && document.documentElement) {
-      if (detected) {
+      if (isTestEnv) {
         document.documentElement.setAttribute('data-test-env', 'true');
       } else {
         document.documentElement.removeAttribute('data-test-env');
       }
     }
-  }, []);
+  }, [isTestEnv]);
 
   return isTestEnv;
 }

@@ -56,6 +56,7 @@ export default function WhatIfSimulator() {
   const shockExpenses = customShockExpenses !== null ? customShockExpenses : defaultExpenses;
   const shockEmergencyFund = customEmergencyFund !== null ? customEmergencyFund : defaultCash;
 
+  const settingsInvestReturn = financialData?.settings?.investReturn;
   // Math & Projections via pure calculation engine
   const scenarioResult = useMemo(() => {
     if (scenario === 'purchase') {
@@ -73,7 +74,7 @@ export default function WhatIfSimulator() {
       return calcIncomeScenario({
         incomeBoost,
         investRatio,
-        annualReturn: (Number(financialData?.settings?.investReturn) > 0 ? Number(financialData.settings.investReturn) : 7) / 100,
+        annualReturn: (Number(settingsInvestReturn) > 0 ? Number(settingsInvestReturn) : 7) / 100,
         baselineSavings: mSavingsOrig,
         startNw,
         chartPoints: 120
@@ -103,7 +104,8 @@ export default function WhatIfSimulator() {
     shockExpenses,
     shockEmergencyFund,
     mSavingsOrig,
-    startNw
+    startNw,
+    settingsInvestReturn
   ]);
 
   const chartData = scenarioResult.data;

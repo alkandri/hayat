@@ -189,7 +189,7 @@ export default function SettingsProfile() {
   useEffect(() => {
     let timer;
     // eslint-disable-next-line react-hooks/incompatible-library
-    const subscription = watch((value) => {
+    const subscription = watch(() => {
       clearTimeout(timer);
       timer = setTimeout(() => {
         saveSettings(getValues(), false);
@@ -199,7 +199,7 @@ export default function SettingsProfile() {
       clearTimeout(timer);
       subscription.unsubscribe();
     };
-  }, [watch, saveSettings]);
+  }, [watch, saveSettings, getValues]);
 
   const handleExportData = () => {
     exportData();
