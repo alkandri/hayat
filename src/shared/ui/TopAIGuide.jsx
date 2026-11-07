@@ -605,6 +605,7 @@ export default function TopAIGuide() {
           }}>
             <input
               type="text"
+              aria-label={isEn ? "Ask Copilot anything..." : "اكتب سؤالك المالي هنا..."}
               placeholder={isEn ? "Ask Copilot anything..." : "اكتب سؤالك المالي هنا..."}
               value={panelInputValue}
               onChange={(e) => setPanelInputValue(e.target.value)}
