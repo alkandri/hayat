@@ -403,7 +403,7 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
         if (!pinVerification.matches) {
           const isDemoUser = matchedUser.name === 'حمد (تجريبي)' || matchedUser.name === 'Hamad (Demo)';
           const msg = isDemoUser
-            ? (isEn ? 'Incorrect PIN. Try again or check demo instructions.' : 'الرمز السري غير صحيح. حاول مرة أخرى أو راجع تعليمات الحساب التجريبي.')
+            ? (isEn ? 'Incorrect PIN. Try again or check demo instructions.' : 'كلمة المرور غير صحيحة. حاول مرة أخرى أو راجع تعليمات الحساب التجريبي.')
             : (isEn ? 'Incorrect PIN' : 'الرمز السري غير صحيح');
           setSubmitError(msg);
           addToast(msg, 'error');
@@ -845,7 +845,7 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
                 } else {
                   const isDemoUser = selectedUserForPin.name === 'حمد (تجريبي)' || selectedUserForPin.name === 'Hamad (Demo)';
                   const errMsg = isDemoUser 
-                    ? (isEn ? 'Incorrect PIN code. Try again or check demo instructions.' : 'الرمز السري غير صحيح. حاول مرة أخرى أو راجع تعليمات الحساب التجريبي.')
+                    ? (isEn ? 'Incorrect PIN code. Try again or check demo instructions.' : 'كلمة المرور غير صحيحة. حاول مرة أخرى أو راجع تعليمات الحساب التجريبي.')
                     : (isEn ? 'Incorrect PIN code' : 'الرمز السري غير صحيح');
                   setPinVerificationError(errMsg);
                   addToast(errMsg, 'error');

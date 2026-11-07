@@ -436,7 +436,7 @@ export default function PinScreen({ onUnlock }) {
           {cooldownTime > 0 
             ? (isEn ? `Too many attempts. Try again in ${cooldownTime}s.` : `محاولات كثيرة خاطئة. حاول مجدداً بعد ${cooldownTime} ثانية.`)
             : isDemo 
-              ? (isEn ? `Demo PIN: 1234` : `الرمز التجريبي: 1234`)
+              ? (isEn ? 'Enter your PIN or check demo account instructions.' : 'أدخل الرمز السري أو راجع تعليمات الحساب التجريبي.')
               : (isEn ? 'Enter your PIN to resume.' : 'أدخل الرمز السري للمتابعة.')
           }
         </p>
@@ -454,7 +454,7 @@ export default function PinScreen({ onUnlock }) {
 
         {error && (
           <div style={{ color: 'var(--danger)', fontSize: '0.85rem', marginBottom: '1rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}>
-            <AlertCircle size={14} /> {isEn ? 'Incorrect PIN' : 'الرمز غير صحيح'}
+            <AlertCircle size={14} /> {isDemo ? (isEn ? 'Incorrect PIN. Try again or check demo instructions.' : 'كلمة المرور غير صحيحة. حاول مرة أخرى أو راجع تعليمات الحساب التجريبي.') : (isEn ? 'Incorrect PIN' : 'الرمز غير صحيح')}
           </div>
         )}
 
