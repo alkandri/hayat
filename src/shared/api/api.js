@@ -361,10 +361,11 @@ export const api = {
   async login(name, pin) {
     const normalizedPin = pin ? pin.trim().normalize('NFC') : '';
     
-    // Lookup existing user to preserve their UUID and credentials, else generate one
+    // Lookup existing user to preserve their UUID and credentials, else defer to server canonical ID
     const local = (typeof window !== 'undefined' ? window.localStorage : null);
     const usersStr = local ? local.getItem('finance_app_users_list') : null;
-    let userId = crypto.randomUUID();
+    const fallbackGeneratedId = crypto.randomUUID();
+    let clientExistingId = undefined;
     let users = [];
     let existingUser = null;
     const normName = (name || '').trim().normalize('NFC').toLowerCase();
@@ -374,10 +375,7 @@ export const api = {
         users = Array.isArray(parsed) ? parsed : [];
         existingUser = users.find(u => u && (u.name || '').trim().normalize('NFC').toLowerCase() === normName);
         if (existingUser && existingUser.id) {
-          userId = existingUser.id;
-        } else if (existingUser && !existingUser.id) {
-          existingUser.id = userId;
-          if (local) local.setItem('finance_app_users_list', JSON.stringify(users));
+          clientExistingId = existingUser.id;
         }
       } catch (e) {}
     }
@@ -386,7 +384,11 @@ export const api = {
     const res = await fetch('/api/auth', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, pin: normalizedPin, id: userId })
+      body: JSON.stringify({
+        name,
+        pin: normalizedPin,
+        ...(clientExistingId ? { id: clientExistingId } : {})
+      })
     });
     
     if (!res.ok) {
@@ -395,6 +397,7 @@ export const api = {
     }
     
     const data = await res.json();
+    const finalId = clientExistingId || data.id || fallbackGeneratedId;
     const resolvedPinLength = normalizedPin.length > 0 
       ? normalizedPin.length 
       : (existingUser?.pinLength || 4);
@@ -403,7 +406,7 @@ export const api = {
       name: data.name || name, 
       role: data.role || existingUser?.role || 'user', 
       status: existingUser?.status || 'active', 
-      id: userId,
+      id: finalId,
       email: existingUser?.email || '',
       salt: data.salt || existingUser?.salt || undefined,
       pin: existingUser?.pin,
@@ -418,7 +421,7 @@ export const api = {
       if (users && users.length > 0) {
         const idx = users.findIndex(u => (u.name || '').trim().normalize('NFC').toLowerCase() === normName);
         if (idx !== -1 && !users[idx].id) {
-          users[idx].id = userId;
+          users[idx].id = finalId;
           local.setItem('finance_app_users_list', JSON.stringify(users));
         }
       }
@@ -1043,7 +1046,13 @@ export const api = {
 
   // --- AI Service (Proxy) ---
 
-  async askAI(messages, _systemInstruction, text, userProfile = null) {
+  /**
+   * @param {Array<Record<string, unknown>>} messages
+   * @param {string} [systemInstruction]
+   * @param {string} [text]
+   * @param {Record<string, unknown> | null} [userProfile]
+   */
+  async askAI(messages, systemInstruction, text, userProfile = null) {
     const res = await fetch('/api/ai', {
       method: 'POST',
       headers: {
@@ -1051,6 +1060,7 @@ export const api = {
       },
       body: JSON.stringify({
         messages,
+        systemInstruction: systemInstruction ?? '',
         text,
         userProfile
       })

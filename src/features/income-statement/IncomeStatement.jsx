@@ -121,7 +121,7 @@ const EMPTY_CUSTOM = { incJob: [], incOther: [], expTaxes: [], expHousing: [], e
 export default function IncomeStatement() {
   const router = useRouter();
   const navigate = (path) => router.push(path);
-  const { financialData, updateExerciseData, updateExerciseDataSync, isDataLoading } = useFinanceData();
+  const { financialData, updateExerciseData, updateExerciseDataSync, isDataLoading, syncStatus } = useFinanceData();
   const storeDebts = useFinanceStore(state => state.debts);
   const { lang } = useLanguage();
   const { addToast } = useToast();
@@ -806,8 +806,11 @@ export default function IncomeStatement() {
 
       {/* Manual Save Footer */}
       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', marginTop: '1.5rem', gap: '1.5rem', flexWrap: 'wrap' }}>
-         <div style={{ color: 'var(--accent-green)', fontSize: '0.9rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-           <Check size={18} /> {isEn ? 'Changes auto-saved' : 'يتم حفظ بياناتك تلقائياً'}
+         <div data-testid="income-autosave-status" style={{ color: syncStatus === 'local-only' ? 'var(--warning, #f59e0b)' : 'var(--accent-green)', fontSize: '0.9rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+           {syncStatus === 'local-only' ? <AlertTriangle size={18} /> : <Check size={18} />}
+           {syncStatus === 'local-only'
+             ? (isEn ? 'Saved locally (Cloud sync unavailable)' : 'محفوظ محلياً (تعذر المزامنة السحابية)')
+             : (isEn ? 'Changes auto-saved' : 'يتم حفظ بياناتك تلقائياً')}
          </div>
          <button type="button" data-testid="clear-income-statement-btn" className="btn btn-secondary" style={{ padding: '0.6rem 2rem', fontSize: '1rem', border: '1px solid var(--danger)', color: 'var(--danger)', background: 'transparent' }} onClick={handleClear}>
            <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Trash2 size={16} /> {isEn ? 'Clear All' : 'مسح الأرقام'}</span>

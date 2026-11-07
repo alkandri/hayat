@@ -3,6 +3,28 @@ import { NextResponse } from 'next/server';
 import { getCredentials, saveCredentials, getUsers, saveUsers } from '../../../backend/db';
 import { hashPin, verifyPinHash } from './authUtils';
 
+function isDemoAccountName(rawName) {
+  if (!rawName || typeof rawName !== 'string') return false;
+  const lower = rawName.trim().normalize('NFC').toLowerCase();
+  return (
+    ['hamad (demo)', 'حمد (تجريبي)', 'demo user', 'guest', 'ضيف', 'user'].includes(lower) ||
+    lower.includes('demo') ||
+    lower.includes('تجريب')
+  );
+}
+
+function resolveCanonicalUserId({ id, userRecord, normName, isDemoUser }) {
+  if (id && typeof id === 'string' && id.trim()) return id.trim();
+  if (userRecord?.id && typeof userRecord.id === 'string' && userRecord.id.trim()) {
+    return userRecord.id.trim();
+  }
+  if (isDemoUser) {
+    const slug = (normName || 'user').replace(/[^a-z0-9\u0600-\u06FF]+/gi, '-').replace(/^-+|-+$/g, '') || 'user';
+    return `demo-${slug}`;
+  }
+  return crypto.randomUUID();
+}
+
 export async function POST(request) {
   try {
     const body = await request.json();
@@ -16,7 +38,7 @@ export async function POST(request) {
       return NextResponse.json({ error: 'الاسم مطلوب لتسجيل الدخول' }, { status: 400 });
     }
 
-    const isDemoUser = ['hamad (demo)', 'حمد (تجريبي)', 'demo user', 'guest', 'ضيف', 'user'].includes(name.toLowerCase()) || name.toLowerCase().includes('demo') || name.toLowerCase().includes('تجريب');
+    const isDemoUser = isDemoAccountName(name);
 
     const creds = await getCredentials();
     const users = await getUsers();
@@ -55,25 +77,24 @@ export async function POST(request) {
         }
       }
 
+      const ensuredId = resolveCanonicalUserId({ id, userRecord: users[normName], normName, isDemoUser });
       const pinToSave = pin || "0000";
-      const keyToSave = id || credKey;
+      const keyToSave = id || ensuredId;
       const hashed = await hashPin(pinToSave);
       creds[keyToSave] = hashed;
-      if (id) {
-        creds[normName] = hashed;
-      }
+      creds[normName] = hashed;
       await saveCredentials(creds);
       credKey = keyToSave;
 
       // Save user record on server
       users[normName] = {
-        id: id || credKey,
+        id: ensuredId,
         name,
         role: finalRole,
         status: 'active',
         created_at: new Date().toISOString()
       };
-      if (id) users[id] = users[normName];
+      users[ensuredId] = users[normName];
       await saveUsers(users);
     } else {
       const candidatePin = pin || "0000";
@@ -84,19 +105,18 @@ export async function POST(request) {
         }
         return NextResponse.json({ error: 'الرمز السري غير صحيح' }, { status: 401, headers: { 'Cache-Control': 'no-store, private' } });
       }
-      if (id) {
-        if (!users[normName]) {
-          users[normName] = {
-            id,
-            name,
-            role: 'user',
-            status: 'active',
-            created_at: new Date().toISOString()
-          };
-        } else {
-          users[normName].id = id;
-        }
-        users[id] = users[normName];
+      const existingRecord = users[normName] || (id ? users[id] : null) || Object.values(users).find(u => (u?.name || '').toLowerCase() === normName);
+      const ensuredId = resolveCanonicalUserId({ id, userRecord: existingRecord, normName, isDemoUser });
+      if (!users[normName] || users[normName].id !== ensuredId || !users[ensuredId]) {
+        users[normName] = {
+          ...(existingRecord || {}),
+          id: ensuredId,
+          name: existingRecord?.name || name,
+          role: existingRecord?.role || 'user',
+          status: existingRecord?.status || 'active',
+          created_at: existingRecord?.created_at || new Date().toISOString()
+        };
+        users[ensuredId] = users[normName];
         await saveUsers(users);
       }
     }
@@ -109,7 +129,7 @@ export async function POST(request) {
 
     const userRecord = users[normName] || (id ? users[id] : null) || Object.values(users).find(u => (u?.name || '').toLowerCase() === normName);
     const resolvedRole = userRecord?.role || 'user';
-    const resolvedId = id || userRecord?.id || null;
+    const resolvedId = resolveCanonicalUserId({ id, userRecord, normName, isDemoUser });
     
     const response = NextResponse.json(
       { success: true, name, role: resolvedRole, salt, id: resolvedId },
@@ -166,31 +186,58 @@ export async function GET(request) {
       if (cookieId) cookieId = decodeURIComponent(cookieId);
     } catch (e) {}
 
+    const normName = (name || '').trim().normalize('NFC').toLowerCase();
+    const isDemoUser = isDemoAccountName(name);
     let salt = null;
     let role = 'user';
     let userRecord = null;
     try {
       const creds = await getCredentials();
       const users = await getUsers();
-      const normName = name.toLowerCase();
       const credKey = Object.keys(creds).find(k => k.trim().normalize('NFC').toLowerCase() === normName) || name;
       const storedHash = creds[credKey];
       if (storedHash && storedHash.startsWith('pbkdf2:')) {
         salt = storedHash.split(':')[1];
       }
-      userRecord = users[normName] || (cookieId ? users[cookieId] : null) || Object.values(users).find(u => (u?.name || '').toLowerCase() === normName);
+      userRecord =
+        users[normName] ||
+        (cookieId ? users[cookieId] : null) ||
+        Object.values(users).find(u => (u?.name || '').trim().normalize('NFC').toLowerCase() === normName);
       if (userRecord?.role) {
         role = userRecord.role;
       }
     } catch (e) {}
 
-    return NextResponse.json(
-      { success: true, name, role, salt, id: cookieId || userRecord?.id || null },
+    const resolvedId = resolveCanonicalUserId({
+      id: cookieId || '',
+      userRecord,
+      normName,
+      isDemoUser
+    });
+
+    const response = NextResponse.json(
+      { success: true, name, role, salt, id: resolvedId },
       { headers: { 'Cache-Control': 'no-store, private' } }
     );
+
+    if ((!cookieId || cookieId !== resolvedId) && resolvedId) {
+      const isHttps = request.headers?.get?.('x-forwarded-proto') === 'https' || (request.url || '').startsWith('https://');
+      const cookieSecure = process.env.NODE_ENV === 'production' && isHttps;
+      response.cookies.set({
+        name: 'finance_session_id',
+        value: encodeURIComponent(resolvedId),
+        httpOnly: true,
+        secure: cookieSecure,
+        sameSite: 'strict',
+        path: '/',
+        maxAge: 60 * 60 * 24 * 7 // 1 week
+      });
+    }
+
+    return response;
   }
   return NextResponse.json(
-    { success: false, name: null, role: null },
+    { success: false, name: null, role: null, id: null },
     { headers: { 'Cache-Control': 'no-store, private' } }
   );
 }
@@ -234,16 +281,30 @@ export async function PUT(request) {
       }
       await saveCredentials(creds);
 
-      const response = NextResponse.json({ success: true, name: newName });
+      const resolvedRenameId = users[normNew]?.id || id || null;
+      const isHttps = request.headers?.get?.('x-forwarded-proto') === 'https' || (request.url || '').startsWith('https://');
+      const cookieSecure = process.env.NODE_ENV === 'production' && isHttps;
+      const response = NextResponse.json({ success: true, name: newName, id: resolvedRenameId });
       response.cookies.set({
         name: 'finance_session',
         value: encodeURIComponent(newName),
         httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
+        secure: cookieSecure,
         sameSite: 'strict',
         path: '/',
         maxAge: 60 * 60 * 24 * 7 // 1 week
       });
+      if (resolvedRenameId) {
+        response.cookies.set({
+          name: 'finance_session_id',
+          value: encodeURIComponent(resolvedRenameId),
+          httpOnly: true,
+          secure: cookieSecure,
+          sameSite: 'strict',
+          path: '/',
+          maxAge: 60 * 60 * 24 * 7 // 1 week
+        });
+      }
       return response;
     }
 

@@ -5,6 +5,38 @@ import { getUserData, saveUserData, getCredentials, saveCredentials, getUsers } 
 const PRIVATE_HEADERS = { 'Cache-Control': 'no-store, private' };
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+function isDemoIdentity(val) {
+  if (!val || typeof val !== 'string') return false;
+  const v = val.trim().normalize('NFC').toLowerCase();
+  return (
+    ['hamad (demo)', 'حمد (تجريبي)', 'demo user', 'guest', 'ضيف', 'user', 'demo-user'].includes(v) ||
+    v.startsWith('demo-') ||
+    v.includes('demo') ||
+    v.includes('تجريب')
+  );
+}
+
+function resolveOwnership({ users, normSession, normSessionId, sessionUser, normReq }) {
+  const claimedUser = users[normReq];
+  const claimedOwnerName = (claimedUser?.name || '').trim().normalize('NFC').toLowerCase();
+  const isClaimedByAnotherUser = Boolean(
+    claimedUser &&
+    claimedOwnerName &&
+    claimedOwnerName !== normSession &&
+    !(isDemoIdentity(claimedOwnerName) && isDemoIdentity(normSession))
+  );
+  const isUnclaimedClientId =
+    !isClaimedByAnotherUser &&
+    (UUID_RE.test(normReq) || (isDemoIdentity(normSession) && isDemoIdentity(normReq)));
+
+  return (
+    normReq === normSession ||
+    Boolean(normSessionId && normReq === normSessionId) ||
+    Boolean(sessionUser?.id && sessionUser.id.toLowerCase() === normReq) ||
+    isUnclaimedClientId
+  );
+}
+
 export async function GET(request) {
   const sessionCookie = request.cookies?.get ? request.cookies.get('finance_session') : null;
   const sessionIdCookie = request.cookies?.get ? request.cookies.get('finance_session_id') : null;
@@ -28,8 +60,7 @@ export async function GET(request) {
     const isAdmin = sessionUser?.role === 'superadmin' || sessionUser?.role === 'admin';
 
     const normReq = (requestedId || '').trim().normalize('NFC').toLowerCase();
-    const isUnclaimedClientUuid = UUID_RE.test(normReq) && (!users[normReq] || (users[normReq]?.name || '').trim().normalize('NFC').toLowerCase() === normSession);
-    const isOwner = (normReq === normSession) || (normSessionId && normReq === normSessionId) || (sessionUser?.id && sessionUser.id.toLowerCase() === normReq) || isUnclaimedClientUuid;
+    const isOwner = resolveOwnership({ users, normSession, normSessionId, sessionUser, normReq });
 
     if (!isOwner && !isAdmin) {
       return NextResponse.json({ error: 'Forbidden: Cross-account data access denied' }, { status: 403, headers: PRIVATE_HEADERS });
@@ -38,6 +69,9 @@ export async function GET(request) {
     let userData = await getUserData(requestedId);
     if (!userData && rawUser) {
       userData = await getUserData(rawUser);
+    }
+    if (!userData && rawSessionId) {
+      userData = await getUserData(rawSessionId);
     }
     if (!userData && sessionUser?.name) {
       userData = await getUserData(sessionUser.name);
@@ -78,8 +112,7 @@ export async function POST(request) {
     const isAdmin = sessionUser?.role === 'superadmin' || sessionUser?.role === 'admin';
 
     const normTarget = (targetUserId || '').trim().normalize('NFC').toLowerCase();
-    const isUnclaimedClientUuid = UUID_RE.test(normTarget) && (!users[normTarget] || (users[normTarget]?.name || '').trim().normalize('NFC').toLowerCase() === normSession);
-    const isOwner = (normTarget === normSession) || (normSessionId && normTarget === normSessionId) || (sessionUser?.id && sessionUser.id.toLowerCase() === normTarget) || isUnclaimedClientUuid;
+    const isOwner = resolveOwnership({ users, normSession, normSessionId, sessionUser, normReq: normTarget });
 
     if (!isOwner && !isAdmin) {
       return NextResponse.json({ error: 'Forbidden: Cross-account data modification denied' }, { status: 403, headers: PRIVATE_HEADERS });
@@ -94,7 +127,7 @@ export async function POST(request) {
 
     let finalData = incoming;
     if (incoming._delta && incoming.section) {
-      const existing = (await getUserData(targetUserId)) || (rawUser ? await getUserData(rawUser) : null) || {};
+      const existing = (await getUserData(targetUserId)) || (rawUser ? await getUserData(rawUser) : null) || (rawSessionId ? await getUserData(rawSessionId) : null) || {};
       finalData = {
         ...existing,
         [incoming.section]: incoming.data,
@@ -104,13 +137,24 @@ export async function POST(request) {
       finalData = { ...finalData, _updatedAt: Date.now() };
     }
     
-    if (finalData.name && finalData.name !== targetUserId && finalData.name !== rawUser) {
-      return NextResponse.json({ error: 'Cannot modify username' }, { status: 400, headers: PRIVATE_HEADERS });
+    if (finalData.name) {
+      const normPayloadName = String(finalData.name).trim().normalize('NFC').toLowerCase();
+      const normSessionUserName = (sessionUser?.name || '').trim().normalize('NFC').toLowerCase();
+      if (
+        normPayloadName !== normTarget &&
+        normPayloadName !== normSession &&
+        (!normSessionUserName || normPayloadName !== normSessionUserName)
+      ) {
+        return NextResponse.json({ error: 'Cannot modify username' }, { status: 400, headers: PRIVATE_HEADERS });
+      }
     }
 
     await saveUserData(targetUserId, finalData);
     if (rawUser && rawUser !== targetUserId) {
       await saveUserData(rawUser, finalData);
+    }
+    if (rawSessionId && rawSessionId !== targetUserId && rawSessionId !== rawUser) {
+      await saveUserData(rawSessionId, finalData);
     }
     return NextResponse.json({ success: true, _updatedAt: finalData._updatedAt }, { headers: PRIVATE_HEADERS });
   } catch (err) {

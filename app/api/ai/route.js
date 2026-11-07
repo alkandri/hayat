@@ -556,6 +556,13 @@ Feel free to ask for deeper guidance on any specific financial topic or scenario
   }
 }
 
+export async function GET() {
+  return NextResponse.json(
+    { error: 'Method Not Allowed' },
+    { status: 405, headers: { Allow: 'POST' } }
+  );
+}
+
 export async function POST(req) {
   try {
     const { messages = [], systemInstruction: clientInstruction = '', text = '', userProfile = null } = await req.json();

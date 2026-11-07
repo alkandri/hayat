@@ -26,6 +26,7 @@ import {
 import { calculateValuation, NO_OVERRIDES } from "../lib/calculator";
 import { formatCurrency, formatPercent } from "../lib/formatter";
 import { searchStocks, type Stock } from "../lib/stocks";
+import { hydrateStockMarketData } from "../lib/marketData";
 import { GlassPanel } from "./ui/GlassPanel";
 
 // Chart colors: accent-make gold, gains green, protect-section blue
@@ -50,6 +51,14 @@ const SlotSearch: React.FC<{
     setCompareStock(index, s);
     setQuery("");
     setOpen(false);
+    void hydrateStockMarketData(s.ticker).then((patch) => {
+      if (patch) {
+        useStockStore.getState().updateCompareStock(index, s.ticker, {
+          ...patch,
+          ...(s.name && patch.name ? { name: s.name } : {}),
+        });
+      }
+    });
   };
 
   const clear = () => {

@@ -160,15 +160,28 @@ export default function SettingsProfile() {
       addToast(isEn ? 'Financial data converted to new currency.' : 'تم تحويل البيانات المالية للعملة الجديدة.', 'success');
     }
 
+    let syncFailed = false;
     if (isManual && typeof updateExerciseDataSync === 'function') {
       updateExerciseDataSync('settings', settingsData);
-      if (typeof saveFinancialDataImmediate === 'function') { await saveFinancialDataImmediate('settings', settingsData); }
+      if (typeof saveFinancialDataImmediate === 'function') {
+        const res = await saveFinancialDataImmediate('settings', settingsData);
+        if (res && res.synced === false) {
+          syncFailed = true;
+        }
+      }
     } else {
       updateExerciseData('settings', settingsData);
     }
     
     if (isManual) {
-      if (nameChanged) {
+      if (syncFailed) {
+        addToast(
+          isEn
+            ? 'Settings saved locally (Cloud sync unavailable)'
+            : 'تم حفظ الإعدادات محلياً (تعذر المزامنة السحابية)',
+          'warning'
+        );
+      } else if (nameChanged) {
         addToast(isEn ? 'Name updated successfully!' : 'تم تحديث الاسم بنجاح!', 'success');
       } else {
         addToast(isEn ? 'Settings saved successfully' : 'تم حفظ الإعدادات بنجاح', 'success');

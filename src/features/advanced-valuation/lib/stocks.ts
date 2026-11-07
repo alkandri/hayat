@@ -11,6 +11,12 @@ export interface Stock {
   marketCap?: number;
   currency: string;
   exchange: string;
+  previousClose?: number | null;
+  changePercent?: number | null;
+  marketState?: string | null;
+  ttmDividend?: number | null;
+  dividendYieldPct?: number | null;
+  dividends?: { amount: number; date: number }[];
 }
 
 export const stocks: Stock[] = [

@@ -8,6 +8,7 @@ import {
 } from "@/features/advanced-valuation/store/useStockStore";
 import { useValuation } from "@/features/advanced-valuation/hooks/useValuation";
 import { getStockByTicker } from "../lib/stocks";
+import { hydrateStockMarketData } from "../lib/marketData";
 import { loadSession, saveSession } from "../lib/sessionStorage";
 import { useLanguage } from "@/shared/lib/context/LanguageContext";
 import { useTheme } from "@/shared/lib/context/ThemeContext";
@@ -145,57 +146,6 @@ export const StockValuationPage: React.FC<StockValuationPageProps> = ({
         const val = session.overrideYear1[sk];
         if (val != null) setOverrideYear1(sk, val);
       });
-
-      // Always trigger fetchQuote to hydrate live market price & currency
-      import("../../portfolios/services/quoteService").then(
-        ({ fetchQuote }) => {
-          useStockStore.getState().setFetchingFinancials(true);
-          fetchQuote(session.ticker!).then(({ quote, error }) => {
-            if (!error && quote) {
-              if (
-                useStockStore.getState().selectedStock?.ticker ===
-                session.ticker
-              ) {
-                const livePrice =
-                  typeof quote.price === "number"
-                    ? quote.price
-                    : typeof quote.regularMarketPrice === "number"
-                      ? quote.regularMarketPrice
-                      : undefined;
-                const liveName =
-                  typeof quote.name === "string" && quote.name
-                    ? quote.name
-                    : typeof quote.shortName === "string" && quote.shortName
-                      ? quote.shortName
-                      : undefined;
-                useStockStore.getState().updateSelectedStock({
-                  ...(typeof livePrice === "number" && livePrice > 0
-                    ? { price: livePrice }
-                    : {}),
-                  ...(typeof quote.epsTrailingTwelveMonths === "number" &&
-                  quote.epsTrailingTwelveMonths > 0
-                    ? { eps: quote.epsTrailingTwelveMonths }
-                    : {}),
-                  ...(typeof quote.currency === "string" && quote.currency
-                    ? { currency: quote.currency }
-                    : {}),
-                  ...(liveName && !stock
-                    ? { name: liveName, nameAr: liveName }
-                    : {}),
-                  ...(typeof quote.exchange === "string" && quote.exchange
-                    ? { exchange: quote.exchange }
-                    : {}),
-                });
-              }
-            }
-            if (
-              useStockStore.getState().selectedStock?.ticker === session.ticker
-            ) {
-              useStockStore.getState().setFetchingFinancials(false);
-            }
-          });
-        },
-      );
     }
 
     // Toast notification: only notify user if an active stock valuation was actually restored
@@ -205,6 +155,39 @@ export const StockValuationPage: React.FC<StockValuationPageProps> = ({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // ── Live Quote + Fundamentals Hydration on Any Stock Selection ────────────
+  const hydratedTickerRef = useRef<string | null>(null);
+  useEffect(() => {
+    const ticker = selectedStock?.ticker;
+    if (!ticker) {
+      hydratedTickerRef.current = null;
+      return;
+    }
+    const upper = ticker.toUpperCase();
+    if (hydratedTickerRef.current === upper) return;
+    hydratedTickerRef.current = upper;
+
+    useStockStore.getState().setFetchingFinancials(true);
+    hydrateStockMarketData(ticker)
+      .then((patch) => {
+        const current = useStockStore.getState().selectedStock;
+        if (patch && current && current.ticker.toUpperCase() === upper) {
+          useStockStore.getState().updateSelectedStock({
+            ...patch,
+            ...(current.name && current.name !== current.ticker && patch.name
+              ? { name: current.name }
+              : {}),
+          });
+        }
+      })
+      .finally(() => {
+        const current = useStockStore.getState().selectedStock;
+        if (current && current.ticker.toUpperCase() === upper) {
+          useStockStore.getState().setFetchingFinancials(false);
+        }
+      });
+  }, [selectedStock?.ticker]);
 
   // ── Feature 4: Session Save (debounced, 800ms after last change) ──────────
   const doSave = useCallback(() => {

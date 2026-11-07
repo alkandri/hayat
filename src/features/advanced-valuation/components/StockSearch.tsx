@@ -7,7 +7,7 @@ import {
   useT,
 } from "@/features/advanced-valuation/store/useStockStore";
 import { searchStocks, type Stock } from "../lib/stocks";
-import { fetchQuote } from "../../portfolios/services/quoteService";
+import { hydrateStockMarketData } from "../lib/marketData";
 import { useDebouncedValue } from "../hooks/useDebouncedValue";
 import { GlassPanel } from "./ui/GlassPanel";
 import { FinValue } from "./ui/FinValue";
@@ -118,46 +118,27 @@ export const StockSearch: React.FC = () => {
     return () => document.removeEventListener("mousedown", onDocMouseDown);
   }, []);
 
-  // Fetch REAL price/EPS for the selected ticker; keep fallback data on failure
+  // Fetch REAL price/EPS/fundamentals for the selected ticker; keep fallback data on failure
   const fetchFinancials = async (ticker: string) => {
+    const targetUpper = ticker.toUpperCase();
     setFetchingFinancials(true);
     try {
-      const { quote, error } = await fetchQuote(ticker);
-      if (error || !quote) throw new Error("financials fetch failed");
+      const patch = await hydrateStockMarketData(ticker);
+      if (!patch) return;
       // Ignore stale responses if the user switched stocks meanwhile
-      if (useStockStore.getState().selectedStock?.ticker !== ticker) return;
-      const livePrice =
-        typeof quote.price === "number"
-          ? quote.price
-          : typeof quote.regularMarketPrice === "number"
-            ? quote.regularMarketPrice
-            : undefined;
-      const liveName =
-        typeof quote.name === "string" && quote.name
-          ? quote.name
-          : typeof quote.shortName === "string" && quote.shortName
-            ? quote.shortName
-            : undefined;
+      const current = useStockStore.getState().selectedStock;
+      if (!current || current.ticker.toUpperCase() !== targetUpper) return;
       updateSelectedStock({
-        ...(typeof livePrice === "number" && livePrice > 0
-          ? { price: livePrice }
-          : {}),
-        ...(typeof quote.epsTrailingTwelveMonths === "number" &&
-        quote.epsTrailingTwelveMonths > 0
-          ? { eps: quote.epsTrailingTwelveMonths }
-          : {}),
-        ...(typeof quote.currency === "string" && quote.currency
-          ? { currency: quote.currency }
-          : {}),
-        ...(liveName ? { name: liveName } : {}),
-        ...(typeof quote.exchange === "string" && quote.exchange
-          ? { exchange: quote.exchange }
+        ...patch,
+        ...(current.name && current.name !== current.ticker && patch.name
+          ? { name: current.name }
           : {}),
       });
     } catch {
       // API down → local/fallback data stays in place
     } finally {
-      if (useStockStore.getState().selectedStock?.ticker === ticker) {
+      const current = useStockStore.getState().selectedStock;
+      if (current && current.ticker.toUpperCase() === targetUpper) {
         setFetchingFinancials(false);
       }
     }
@@ -374,6 +355,20 @@ export const StockSearch: React.FC = () => {
               )}
               privacy
             />
+            {typeof selectedStock.ttmDividend === "number" &&
+              selectedStock.ttmDividend > 0 && (
+                <>
+                  {" · "}
+                  {t("ttmDividend")}:{" "}
+                  <FinValue
+                    value={formatCurrency(
+                      selectedStock.ttmDividend,
+                      selectedStock.currency,
+                    )}
+                    privacy
+                  />
+                </>
+              )}
           </span>
           {/* Earnings ↗ external link */}
           <a

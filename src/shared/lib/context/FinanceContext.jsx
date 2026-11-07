@@ -330,6 +330,7 @@ export const FinanceProvider = ({ children }) => {
   const [financialData, setFinancialData] = useState(initialData);
   const [isDataLoading, setIsDataLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  const [syncStatus, setSyncStatus] = useState('idle');
   const saveTimeoutRef = useRef(null);
   
   const financialDataRef = useRef(initialData);
@@ -467,10 +468,12 @@ export const FinanceProvider = ({ children }) => {
         if (typeof window !== 'undefined' && window.isSwitchingUser) return;
         const currentActiveId = currentUser ? (currentUser.id || currentUser.name) : 'guest';
         if (currentActiveId === targetUserId && targetUserId !== 'guest') {
-          await api.saveFinancialData(targetUserId, newData, deltaPayload);
+          const saved = await api.saveFinancialData(targetUserId, newData, deltaPayload);
+          setSyncStatus(saved && saved._synced ? 'synced' : 'local-only');
         }
       } catch (err) {
         console.error('Failed to save data', err);
+        setSyncStatus('local-only');
       } finally {
         setIsSaving(false);
       }
@@ -544,7 +547,7 @@ export const FinanceProvider = ({ children }) => {
     });
   }, [saveInBackground]);
 
-  const saveFinancialDataImmediate = useCallback(async (key, data) => { if (saveTimeoutRef.current) { clearTimeout(saveTimeoutRef.current); saveTimeoutRef.current = null; } const prev = financialDataRef.current || {}; const nextSection = (data && typeof data === 'object' && !Array.isArray(data) && prev[key] && typeof prev[key] === 'object' && !Array.isArray(prev[key])) ? { ...prev[key], ...data } : data; const newData = { ...prev, [key]: nextSection, _updatedAt: Date.now() }; financialDataRef.current = newData; setFinancialData(newData); const targetUserId = currentUser ? (currentUser.id || currentUser.name) : 'guest'; if (!targetUserId || targetUserId === 'guest') return { synced: false, status: 401 }; setIsSaving(true); try { const saved = await api.saveFinancialData(targetUserId, newData, { section: key, data: nextSection }); return { synced: Boolean(saved && saved._synced), status: saved?._syncStatus ?? 0 }; } catch (err) { return { synced: false, status: 0 }; } finally { setIsSaving(false); } }, [currentUser]);
+  const saveFinancialDataImmediate = useCallback(async (key, data) => { if (saveTimeoutRef.current) { clearTimeout(saveTimeoutRef.current); saveTimeoutRef.current = null; } const prev = financialDataRef.current || {}; const nextSection = (data && typeof data === 'object' && !Array.isArray(data) && prev[key] && typeof prev[key] === 'object' && !Array.isArray(prev[key])) ? { ...prev[key], ...data } : data; const newData = { ...prev, [key]: nextSection, _updatedAt: Date.now() }; financialDataRef.current = newData; setFinancialData(newData); const targetUserId = currentUser ? (currentUser.id || currentUser.name) : 'guest'; if (!targetUserId || targetUserId === 'guest') { setSyncStatus('local-only'); return { synced: false, status: 401 }; } setIsSaving(true); try { const saved = await api.saveFinancialData(targetUserId, newData, { section: key, data: nextSection }); const ok = Boolean(saved && saved._synced); setSyncStatus(ok ? 'synced' : 'local-only'); return { synced: ok, status: saved?._syncStatus ?? 0 }; } catch (err) { setSyncStatus('local-only'); return { synced: false, status: 0 }; } finally { setIsSaving(false); } }, [currentUser]);
   const convertAllFinancialData = useCallback((ratio) => {
     setFinancialData((prev) => {
       const applyRatio = (val) => (typeof val === 'number' ? Number((val * ratio).toFixed(2)) : val);
@@ -794,6 +797,7 @@ export const FinanceProvider = ({ children }) => {
       getLiveFinancialData,
       isDataLoading, 
       isSaving, 
+      syncStatus,
       updateExerciseData, 
       updateExerciseDataSync,
       updateFinancialData, 

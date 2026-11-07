@@ -25,11 +25,37 @@ async function fetchQuote(symbol) {
     if (!meta || !meta.regularMarketPrice) {
       return { symbol, price: null, currency: null, previousClose: null, changePercent: null, marketState: null, error: 'no data' };
     }
-    let price = meta.regularMarketPrice;
+    let price = Number(meta.regularMarketPrice);
     const closes = j?.chart?.result?.[0]?.indicators?.quote?.[0]?.close;
     const validCloses = Array.isArray(closes) ? closes.filter((c) => typeof c === 'number' && !isNaN(c) && c > 0) : [];
-    const penultimateClose = validCloses.length >= 2 ? validCloses[validCloses.length - 2] : null;
-    let prev = meta.previousClose ?? penultimateClose ?? meta.chartPreviousClose ?? null;
+    const hasTrailingNull = Array.isArray(closes) && closes.length >= 2 && closes[closes.length - 1] == null;
+    let closeDerivedPrev = null;
+    if (validCloses.length >= 1) {
+      if (hasTrailingNull) {
+        closeDerivedPrev = validCloses[validCloses.length - 1];
+      } else if (validCloses.length >= 2) {
+        const lastClose = validCloses[validCloses.length - 1];
+        const isLastCloseToday = Math.abs(lastClose - price) / Math.max(Math.abs(price), 1e-9) < 1e-4;
+        closeDerivedPrev = isLastCloseToday ? validCloses[validCloses.length - 2] : lastClose;
+      } else if (Math.abs(validCloses[0] - price) / Math.max(Math.abs(price), 1e-9) >= 1e-4) {
+        closeDerivedPrev = validCloses[0];
+      }
+    }
+    const rawOfficialPct = meta.regularMarketChangePercent != null && Number.isFinite(Number(meta.regularMarketChangePercent))
+      ? Number(meta.regularMarketChangePercent)
+      : null;
+    const pctDerivedPrev = rawOfficialPct != null && (1 + rawOfficialPct / 100) > 0
+      ? price / (1 + rawOfficialPct / 100)
+      : null;
+
+    let prev =
+      meta.previousClose ??
+      meta.regularMarketPreviousClose ??
+      closeDerivedPrev ??
+      pctDerivedPrev ??
+      meta.chartPreviousClose ??
+      null;
+    if (prev != null) prev = Number(prev);
     let currency = meta.currency ?? null;
 
     const sub = currency && SUBUNIT[currency];
@@ -66,7 +92,7 @@ async function fetchQuote(symbol) {
       }
     }
 
-    const officialPct = meta.regularMarketChangePercent != null ? Number(meta.regularMarketChangePercent) : null;
+    const officialPct = rawOfficialPct != null ? Number(rawOfficialPct.toFixed(4)) : null;
     const computedPct = prev && price ? Number((((price - prev) / prev) * 100).toFixed(4)) : null;
     const changePercent = computedPct != null && !isNaN(computedPct) ? computedPct : officialPct;
 

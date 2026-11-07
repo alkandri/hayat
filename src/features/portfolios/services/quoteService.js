@@ -10,7 +10,7 @@ function readCache(symbols) {
   const stale = [];
   const now = Date.now();
   for (const s of symbols) {
-    const hit = cache.get(s);
+    const hit = cache.get(s) || cache.get(s.toUpperCase());
     if (hit && now - hit.ts < CACHE_TTL) fresh[s] = hit.quote;
     else stale.push(s);
   }
@@ -46,8 +46,26 @@ async function fetchChunk(part, signal) {
       
       quotesArray.forEach(q => {
         if (q.symbol) {
-          if (q.price !== null || q.synthetic) processedQuotes[q.symbol] = q;
-          else processedErrors[q.symbol] = q.error || 'no_price';
+          const parsedPrice =
+            q.price != null && q.price !== "" && !Number.isNaN(Number(q.price))
+              ? Number(q.price)
+              : null;
+          if (parsedPrice !== null || q.synthetic) {
+            processedQuotes[q.symbol] = {
+              ...q,
+              price: parsedPrice,
+              previousClose:
+                q.previousClose != null && !Number.isNaN(Number(q.previousClose))
+                  ? Number(q.previousClose)
+                  : null,
+              changePercent:
+                q.changePercent != null && !Number.isNaN(Number(q.changePercent))
+                  ? Number(q.changePercent)
+                  : null,
+            };
+          } else {
+            processedErrors[q.symbol] = q.error || 'no_price';
+          }
         }
       });
 
@@ -88,6 +106,7 @@ export async function fetchQuotes(symbols, { force = false, signal } = {}) {
       for (const [sym, q] of Object.entries(data.quotes || {})) {
         quotes[sym] = q;
         cache.set(sym, { quote: q, ts: now });
+        cache.set(sym.toUpperCase(), { quote: q, ts: now });
       }
       for (const [sym, err] of Object.entries(data.errors || {})) errors[sym] = err;
     } catch (e) {
@@ -101,8 +120,25 @@ export async function fetchQuotes(symbols, { force = false, signal } = {}) {
 
 // جلب سعر سهم مفرد (مثل كود التعبئة التلقائية عند البيع أو الشراء)
 export async function fetchQuote(symbol, opts) {
-  const { quotes, errors } = await fetchQuotes([symbol], opts);
-  return { quote: quotes[symbol] || null, error: errors[symbol] || null };
+  const clean = (symbol || "").trim();
+  if (!clean) return { quote: null, error: "empty_symbol" };
+  const { quotes, errors } = await fetchQuotes([clean], opts);
+  const upper = clean.toUpperCase();
+  const quote =
+    quotes[clean] ||
+    quotes[upper] ||
+    quotes[`${upper}.KW`] ||
+    Object.values(quotes).find((q) => q && String(q.symbol).toUpperCase() === upper) ||
+    null;
+  const error =
+    errors[clean] ||
+    errors[upper] ||
+    (quote ? null : Object.values(errors)[0] || null);
+  return { quote, error };
+}
+
+export function clearQuoteCache() {
+  cache.clear();
 }
 
 export function quoteEndpoint() {

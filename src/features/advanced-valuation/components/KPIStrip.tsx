@@ -17,6 +17,21 @@ const CurrentPriceCard: React.FC = () => {
   const t = useT();
   const selectedStock = useStockStore((s: any) => s.selectedStock);
   const fetchingFinancials = useStockStore((s: any) => s.fetchingFinancials);
+  const dayChangePct =
+    typeof selectedStock?.changePercent === "number" &&
+    Number.isFinite(selectedStock.changePercent)
+      ? selectedStock.changePercent
+      : null;
+  const divYieldPct =
+    typeof selectedStock?.dividendYieldPct === "number" &&
+    Number.isFinite(selectedStock.dividendYieldPct) &&
+    selectedStock.dividendYieldPct > 0
+      ? selectedStock.dividendYieldPct
+      : null;
+  const subtextParts = [t("asOfToday")];
+  if (divYieldPct !== null) {
+    subtextParts.push(`${t("dividendYield")}: ${divYieldPct.toFixed(2)}%`);
+  }
   return (
     <KPICard
       label={t("currentPrice")}
@@ -25,7 +40,15 @@ const CurrentPriceCard: React.FC = () => {
           ? formatCurrency(selectedStock.price, selectedStock.currency)
           : "-"
       }
-      subtext={t("asOfToday")}
+      subtext={selectedStock ? subtextParts.join(" · ") : t("asOfToday")}
+      badge={
+        selectedStock && !fetchingFinancials && dayChangePct !== null
+          ? {
+              text: `${dayChangePct >= 0 ? "+" : ""}${dayChangePct.toFixed(2)}%`,
+              type: dayChangePct >= 0 ? "gain" : "loss",
+            }
+          : undefined
+      }
       privacy
       loading={fetchingFinancials}
     />

@@ -162,6 +162,11 @@ interface StockStore {
   compareStocks: (Stock | null)[];
   setCompareMode: (on: boolean) => void;
   setCompareStock: (index: number, stock: Stock | null) => void;
+  updateCompareStock: (
+    index: number,
+    ticker: string,
+    partial: Partial<Stock>,
+  ) => void;
 
   hasHydratedSession: boolean;
   setHasHydratedSession: (val: boolean) => void;
@@ -284,6 +289,16 @@ export const useStockStore = create<StockStore>((set) => ({
     set((state) => {
       const next = [...state.compareStocks];
       next[index] = stock;
+      return { compareStocks: next };
+    }),
+  updateCompareStock: (index, ticker, partial) =>
+    set((state) => {
+      const target = state.compareStocks[index];
+      if (!target || target.ticker.toUpperCase() !== ticker.toUpperCase()) {
+        return {};
+      }
+      const next = [...state.compareStocks];
+      next[index] = { ...target, ...partial };
       return { compareStocks: next };
     }),
 

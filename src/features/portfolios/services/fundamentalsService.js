@@ -45,7 +45,7 @@ export async function fetchFundamentals(symbols, { force = false, signal } = {})
   const fresh = {};
   const stale = [];
   for (const s of unique) {
-    const hit = cache.get(s);
+    const hit = cache.get(s) || cache.get(s.toUpperCase());
     if (!force && hit && now - hit.ts < CACHE_TTL) fresh[s] = hit.data;
     else stale.push(s);
   }
@@ -75,6 +75,7 @@ export async function fetchFundamentals(symbols, { force = false, signal } = {})
         for (const [sym, f] of Object.entries(parsed)) {
           fundamentals[sym] = f;
           cache.set(sym, { data: f, ts });
+          cache.set(sym.toUpperCase(), { data: f, ts });
         }
         if (jsonResult && jsonResult.errors) Object.assign(errors, jsonResult.errors);
         ok = true;
@@ -87,4 +88,26 @@ export async function fetchFundamentals(symbols, { force = false, signal } = {})
     if (!ok) for (const sym of part) errors[sym] = lastErr;
   }
   return { fundamentals, errors };
+}
+
+export async function fetchFundamental(symbol, opts) {
+  const clean = (symbol || "").trim();
+  if (!clean) return { fundamental: null, error: "empty_symbol" };
+  const { fundamentals, errors } = await fetchFundamentals([clean], opts);
+  const upper = clean.toUpperCase();
+  const fundamental =
+    fundamentals[clean] ||
+    fundamentals[upper] ||
+    fundamentals[`${upper}.KW`] ||
+    Object.values(fundamentals).find((f) => f && String(f.symbol).toUpperCase() === upper) ||
+    null;
+  const error =
+    errors[clean] ||
+    errors[upper] ||
+    (fundamental ? null : Object.values(errors)[0] || null);
+  return { fundamental, error };
+}
+
+export function clearFundamentalsCache() {
+  cache.clear();
 }
