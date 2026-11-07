@@ -122,7 +122,8 @@ export default function DebtDestroyer() {
       if (d.id !== id) return d;
       let val = field === 'name' ? value : (Number(value) || 0);
       if (field === 'balance' || field === 'minPayment' || field === 'rate') {
-        val = Math.min(9999999, Math.max(0, Number(val) || 0));
+        const upperBound = field === 'rate' ? 100 : 9999999;
+        val = Math.min(upperBound, Math.max(0, Number(val) || 0));
       }
       return { ...d, [field]: val };
     }));
@@ -232,15 +233,15 @@ export default function DebtDestroyer() {
                 <div style={{ display: 'flex', gap: '0.5rem' }}>
                   <div style={{ flex: 1 }}>
                     <label style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{isEn ? 'Balance' : 'المتبقي'}</label>
-                    <FinancialNumberInput aria-label={isEn ? 'Balance' : 'المتبقي'} className="input-field" value={d.balance ?? ''} onChange={e => handleUpdate(d.id, 'balance', e.target.value)} style={{ padding: '0.5rem', color: 'var(--danger)', fontWeight: 'bold' }} />
+                    <FinancialNumberInput min={0} max={9999999} aria-label={isEn ? 'Balance' : 'المتبقي'} className="input-field" value={d.balance ?? ''} onChange={e => handleUpdate(d.id, 'balance', e.target.value)} style={{ padding: '0.5rem', color: 'var(--danger)', fontWeight: 'bold' }} />
                   </div>
                   <div style={{ flex: 1 }}>
                     <label style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{isEn ? 'Rate %' : 'الفائدة %'}</label>
-                    <FinancialNumberInput aria-label={isEn ? 'Rate %' : 'الفائدة %'} formatAs="number" max={100} className="input-field" value={d.rate ?? ''} onChange={e => handleUpdate(d.id, 'rate', e.target.value)} style={{ padding: '0.5rem' }} />
+                    <FinancialNumberInput min={0} max={100} aria-label={isEn ? 'Rate %' : 'الفائدة %'} formatAs="number" className="input-field" value={d.rate ?? ''} onChange={e => handleUpdate(d.id, 'rate', e.target.value)} style={{ padding: '0.5rem' }} />
                   </div>
                   <div style={{ flex: 1 }}>
                     <label style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{isEn ? 'Min Pmt' : 'القسط الأدنى'}</label>
-                    <FinancialNumberInput aria-label={isEn ? 'Min Pmt' : 'القسط الأدنى'} className="input-field" value={d.minPayment ?? ''} onChange={e => handleUpdate(d.id, 'minPayment', e.target.value)} style={{ padding: '0.5rem' }} />
+                    <FinancialNumberInput min={0} max={9999999} aria-label={isEn ? 'Min Pmt' : 'القسط الأدنى'} className="input-field" value={d.minPayment ?? ''} onChange={e => handleUpdate(d.id, 'minPayment', e.target.value)} style={{ padding: '0.5rem' }} />
                     {Number(d.balance) > 0 && Number(d.minPayment || 0) === 0 && (
                       <span style={{ fontSize: '0.65rem', color: payoff.months > 0 ? '#f59e0b' : 'var(--danger)', display: 'block', marginTop: '2px', fontWeight: 600 }}>
                         {payoff.months > 0
@@ -281,6 +282,8 @@ export default function DebtDestroyer() {
             <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
               <span style={{ fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--save)' }}>+</span>
               <FinancialNumberInput 
+                min={0}
+                max={9999999}
                 aria-label={isEn ? 'Extra Monthly Payment' : 'دفعة إضافية شهرية'}
                 className="input-field" 
                 value={extraPayment ?? ''} 

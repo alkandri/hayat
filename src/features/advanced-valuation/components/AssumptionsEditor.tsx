@@ -117,7 +117,8 @@ export const AssumptionsEditor: React.FC = () => {
                       formatAs="number"
                       value={assumptions[scenario][row.field]}
                       min={
-                        row.field === "exitMultiple"
+                        row.field === "exitMultiple" ||
+                        row.field === "requiredReturn"
                           ? 1
                           : row.field === "growthY1Y5" ||
                               row.field === "growthY6Y10"

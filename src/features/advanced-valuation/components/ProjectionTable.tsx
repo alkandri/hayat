@@ -65,6 +65,8 @@ const Year1Input: React.FC<{
       }}
     >
       <FinancialNumberInput
+        min={0}
+        max={999999}
         step="0.01"
         className="fin"
         value={displayStr}

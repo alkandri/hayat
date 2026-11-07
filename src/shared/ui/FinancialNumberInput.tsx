@@ -13,6 +13,7 @@ export interface FinancialNumberInputProps extends Omit<
   formatAs?: "currency" | "number";
   min?: number | string;
   max?: number | string;
+  allowNegative?: boolean;
 }
 
 export default function FinancialNumberInput(props: FinancialNumberInputProps) {
@@ -24,6 +25,7 @@ export default function FinancialNumberInput(props: FinancialNumberInputProps) {
     className,
     currency = "KWD",
     formatAs = "currency",
+    allowNegative,
     ...rest
   } = props;
   const { lang = "ar" } = useLanguage() || {};
@@ -129,7 +131,12 @@ export default function FinancialNumberInput(props: FinancialNumberInputProps) {
       return;
     }
 
-    const minVal = rest.min !== undefined ? Number(rest.min) : 0;
+    const minVal =
+      rest.min !== undefined
+        ? Number(rest.min)
+        : allowNegative
+          ? -999999999
+          : 0;
     const maxVal = rest.max !== undefined ? Number(rest.max) : 999999999;
 
     // If the input doesn't allow negatives, instantly reject and zero it out instead of converting to positive
@@ -205,7 +212,12 @@ export default function FinancialNumberInput(props: FinancialNumberInputProps) {
       setShowSaved(false);
     }, 1500);
 
-    const minVal = rest.min !== undefined ? Number(rest.min) : 0;
+    const minVal =
+      rest.min !== undefined
+        ? Number(rest.min)
+        : allowNegative
+          ? -999999999
+          : 0;
     const maxVal = rest.max !== undefined ? Number(rest.max) : 999999999;
 
     let numValue = parseNumber(localValue);
