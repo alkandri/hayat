@@ -192,13 +192,21 @@ export default function OnboardingTour({ active, onClose }) {
 
   if (!active) return null;
 
-  const currentData = steps[currentStep];
+  const currentData = steps[currentStep] || steps[0];
+
+  const handleClose = () => {
+    setCurrentStep(0);
+    setSpotlightStyle(null);
+    if (typeof onClose === 'function') {
+      onClose();
+    }
+  };
 
   const handleNext = () => {
     if (currentStep < steps.length - 1) {
       setCurrentStep(prev => prev + 1);
     } else {
-      onClose();
+      handleClose();
     }
   };
 
@@ -208,7 +216,6 @@ export default function OnboardingTour({ active, onClose }) {
     }
   };
 
-  if (!active) return null;
   if (hasGateModal || (typeof document !== 'undefined' && document.querySelector('[data-modal="data-required"]'))) {
     return null;
   }
@@ -218,7 +225,7 @@ export default function OnboardingTour({ active, onClose }) {
       
       {/* Backdrop (Only when spotlight is not active) */}
       {!spotlightStyle && (
-        <div style={{ position: 'fixed', top: 0, left: 0, width: '100%', height: '100%', background: 'rgba(0, 0, 0, 0.75)', zIndex: 9999 }} onClick={onClose} />
+        <div style={{ position: 'fixed', top: 0, left: 0, width: '100%', height: '100%', background: 'rgba(0, 0, 0, 0.75)', zIndex: 9999 }} onClick={handleClose} />
       )}
 
       {/* Spotlight highlight overlay */}
@@ -244,7 +251,8 @@ export default function OnboardingTour({ active, onClose }) {
         }}
       >
         <button 
-          onClick={onClose} 
+          type="button"
+          onClick={handleClose} 
           aria-label={isEn ? "Skip Tour" : "تخطي الجولة"}
           style={{ position: 'absolute', top: '10px', [isEn ? 'right' : 'left']: '10px', background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', display: 'flex' }}
           title={isEn ? "Skip Tour" : "تخطي الجولة"}
@@ -252,7 +260,7 @@ export default function OnboardingTour({ active, onClose }) {
           <X size={18} />
         </button>
 
-        <div style={{ fontSize: '0.75rem', fontWeight: 'bold', color: 'var(--accent-gold)', marginBottom: '0.5rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+        <div data-testid="onboarding-tour-step-counter" style={{ fontSize: '0.75rem', fontWeight: 'bold', color: 'var(--accent-gold)', marginBottom: '0.5rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
           {isEn ? `Step ${currentStep + 1} of ${steps.length}` : `الخطوة ${currentStep + 1} من ${steps.length}`}
         </div>
 
@@ -266,7 +274,8 @@ export default function OnboardingTour({ active, onClose }) {
 
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <button 
-            onClick={onClose} 
+            type="button"
+            onClick={handleClose} 
             style={{ background: 'none', border: 'none', color: 'var(--text-muted)', fontSize: '0.85rem', cursor: 'pointer' }}
           >
             {isEn ? "Skip" : "تخطي"}
@@ -275,6 +284,7 @@ export default function OnboardingTour({ active, onClose }) {
           <div style={{ display: 'flex', gap: '0.5rem', flexDirection: 'row' }}>
             {currentStep > 0 && (
               <button 
+                type="button"
                 onClick={handleBack} 
                 className="btn btn-secondary" 
                 style={{ padding: '0.4rem 0.8rem', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '4px', cursor: 'pointer' }}
@@ -284,7 +294,8 @@ export default function OnboardingTour({ active, onClose }) {
               </button>
             )}
             <button 
-              onClick={currentStep === steps.length - 1 ? onClose : handleNext} 
+              type="button"
+              onClick={currentStep === steps.length - 1 ? handleClose : handleNext} 
               className="btn btn-primary" 
               style={{ padding: '0.4rem 1rem', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '4px', background: 'var(--accent-gold)', color: 'var(--text-on-gold)', border: 'none', fontWeight: 'bold', cursor: 'pointer' }}
             >

@@ -777,7 +777,7 @@ export default function MainLayout({ navMode, userName, children }) {
           </div>
           )
         }
-        <OnboardingTour active={tourActive} onClose={handleCloseTour} />
+        <OnboardingTour active={tourActive && pathname === '/' && !isDataLoading} onClose={handleCloseTour} />
         <KeyboardShortcutsModal isOpen={showShortcuts} onClose={() => setShowShortcuts(false)} />
       </div>
     );
