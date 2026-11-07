@@ -62,8 +62,8 @@ export const EMPTY_DATA = {
       foreignAssets: []
     },
     riskManagement: { lifeInsurancePayout: 0 },
-    retirement: { currentAge: 0, retirementAge: 0, monthlySavings: 0, expectedReturn: 0 },
-    education: { goalCost: 0, monthlySavings: 0, yearsToCollege: 0, expectedReturn: 0 },
+    retirement: { currentAge: 30, retirementAge: 60, monthlySavings: 0, expectedReturn: 8 },
+    education: { goalCost: 0, monthlySavings: 0, yearsToCollege: 0, expectedReturn: 8 },
     taxAndDreams: { taxRate: 0, annualSavings: 0, years: 0, expectedReturn: 0, dreamCost: 0, dreamYears: 0, dreamReturn: 0, dreamTaxRate: 0 },
     docOrganizer: { yearsLog: {} },
     annualTracker: { months: {} },
@@ -130,7 +130,7 @@ export const DEMO_DATA = {
     exercise7: { totalAssets: 125000, totalLiabilities: 9500 },
     balanceSheet: {
       assets: { checking: 5000, savings: 15000, money_market: 0, cash: 300, ret_acct: 45000, inv_acct: 60000, edu_sav: 0, home_val: 0, rental_prop: 0, car_val: 9000, collectibles: 0, ins_val: 0, owed_to_you: 0, oa1: 0, oa2: 0 },
-      liabilities: { mortg_bal: 0, heloc: 0, car_loan: 8000, student_loan: 0, cc1: 1500, cc2: 0, cc3: 0, pers_loan: 0, fam_loans: 0, tax_owed: 0, ol1: 0, ol2: 0 },
+      liabilities: { mortg_bal: 0, heloc: 0, car_loan: 0, student_loan: 0, cc1: 0, cc2: 0, cc3: 0, pers_loan: 0, fam_loans: 0, tax_owed: 0, ol1: 0, ol2: 0 },
       life_ins_payout: 0,
       efTarget: 6,
       foreignAssets: [
@@ -313,14 +313,14 @@ export const getDemoData = (lang) => {
 export const FinanceProvider = ({ children }) => {
   const { currentUser, isAuthLoading } = useAuth();
   const initialLang = (() => {
-    if (typeof window === 'undefined') return 'en';
+    if (typeof window === 'undefined') return 'ar';
     const val = window.localStorage.getItem('finance_app_lang');
-    if (!val) return 'en';
+    if (!val) return 'ar';
     if (val === 'en' || val === 'ar') return val; // Handle legacy unquoted strings
     try {
       return JSON.parse(val);
     } catch {
-      return 'en';
+      return 'ar';
     }
   })();
   const userName = currentUser?.id || currentUser?.name || '';
@@ -332,6 +332,7 @@ export const FinanceProvider = ({ children }) => {
   const [isSaving, setIsSaving] = useState(false);
   const [syncStatus, setSyncStatus] = useState('idle');
   const saveTimeoutRef = useRef(null);
+  const pendingDeltasRef = useRef({});
   
   const financialDataRef = useRef(initialData);
   const lastUserName = useRef(userName);
@@ -448,6 +449,14 @@ export const FinanceProvider = ({ children }) => {
       return;
     }
 
+    if (deltaPayload && deltaPayload.section) {
+      if (!pendingDeltasRef.current.__full) {
+        pendingDeltasRef.current[deltaPayload.section] = deltaPayload.data;
+      }
+    } else {
+      pendingDeltasRef.current = { __full: true };
+    }
+
     // Write synchronously to localStorage right away so reload never loses edits
     try {
       const stamped = { ...newData, _updatedAt: Date.now() };
@@ -464,11 +473,23 @@ export const FinanceProvider = ({ children }) => {
     
     setIsSaving(true);
     saveTimeoutRef.current = setTimeout(async () => {
+      const batch = pendingDeltasRef.current;
+      pendingDeltasRef.current = {};
       try {
         if (typeof window !== 'undefined' && window.isSwitchingUser) return;
         const currentActiveId = currentUser ? (currentUser.id || currentUser.name) : 'guest';
         if (currentActiveId === targetUserId && targetUserId !== 'guest') {
-          const saved = await api.saveFinancialData(targetUserId, newData, deltaPayload);
+          let effectiveDelta = null;
+          if (!batch.__full) {
+            const keys = Object.keys(batch);
+            if (keys.length === 1) {
+              effectiveDelta = { section: keys[0], data: batch[keys[0]] };
+            } else if (keys.length > 1) {
+              effectiveDelta = { sections: batch };
+            }
+          }
+          const latestData = financialDataRef.current || newData;
+          const saved = await api.saveFinancialData(targetUserId, latestData, effectiveDelta);
           setSyncStatus(saved && saved._synced ? 'synced' : 'local-only');
         }
       } catch (err) {
@@ -531,8 +552,14 @@ export const FinanceProvider = ({ children }) => {
     };
     financialDataRef.current = newData; // Ensure back-to-back calls see each other's changes
     setFinancialData(newData);
+    const pending = { ...pendingDeltasRef.current };
+    pendingDeltasRef.current = {};
+    delete pending.__full;
+    pending[exerciseKey] = mergedSection;
+    const keys = Object.keys(pending);
+    const deltaOut = keys.length > 1 ? { sections: pending } : { section: exerciseKey, data: mergedSection };
     const userName = currentUser ? (currentUser.id || currentUser.name) : 'guest';
-    api.saveFinancialDataSync(userName, newData, { section: exerciseKey, data: mergedSection });
+    api.saveFinancialDataSync(userName, newData, deltaOut);
   }, [currentUser]);
 
   const updateFinancialData = useCallback((key, data) => {
@@ -547,7 +574,7 @@ export const FinanceProvider = ({ children }) => {
     });
   }, [saveInBackground]);
 
-  const saveFinancialDataImmediate = useCallback(async (key, data) => { if (saveTimeoutRef.current) { clearTimeout(saveTimeoutRef.current); saveTimeoutRef.current = null; } const prev = financialDataRef.current || {}; const nextSection = (data && typeof data === 'object' && !Array.isArray(data) && prev[key] && typeof prev[key] === 'object' && !Array.isArray(prev[key])) ? { ...prev[key], ...data } : data; const newData = { ...prev, [key]: nextSection, _updatedAt: Date.now() }; financialDataRef.current = newData; setFinancialData(newData); const targetUserId = currentUser ? (currentUser.id || currentUser.name) : 'guest'; if (!targetUserId || targetUserId === 'guest') { setSyncStatus('local-only'); return { synced: false, status: 401 }; } setIsSaving(true); try { const saved = await api.saveFinancialData(targetUserId, newData, { section: key, data: nextSection }); const ok = Boolean(saved && saved._synced); setSyncStatus(ok ? 'synced' : 'local-only'); return { synced: ok, status: saved?._syncStatus ?? 0 }; } catch (err) { setSyncStatus('local-only'); return { synced: false, status: 0 }; } finally { setIsSaving(false); } }, [currentUser]);
+  const saveFinancialDataImmediate = useCallback(async (key, data) => { if (saveTimeoutRef.current) { clearTimeout(saveTimeoutRef.current); saveTimeoutRef.current = null; } const prev = financialDataRef.current || {}; const nextSection = (data && typeof data === 'object' && !Array.isArray(data) && prev[key] && typeof prev[key] === 'object' && !Array.isArray(prev[key])) ? { ...prev[key], ...data } : data; const newData = { ...prev, [key]: nextSection, _updatedAt: Date.now() }; financialDataRef.current = newData; setFinancialData(newData); const pending = { ...pendingDeltasRef.current }; pendingDeltasRef.current = {}; delete pending.__full; pending[key] = nextSection; const deltaOut = Object.keys(pending).length > 1 ? { sections: pending } : { section: key, data: nextSection }; const targetUserId = currentUser ? (currentUser.id || currentUser.name) : 'guest'; if (!targetUserId || targetUserId === 'guest') { setSyncStatus('local-only'); return { synced: false, status: 401 }; } setIsSaving(true); try { const saved = await api.saveFinancialData(targetUserId, newData, deltaOut); const ok = Boolean(saved && saved._synced); setSyncStatus(ok ? 'synced' : 'local-only'); return { synced: ok, status: saved?._syncStatus ?? 0 }; } catch (err) { setSyncStatus('local-only'); return { synced: false, status: 0 }; } finally { setIsSaving(false); } }, [currentUser]);
   const convertAllFinancialData = useCallback((ratio) => {
     setFinancialData((prev) => {
       const applyRatio = (val) => (typeof val === 'number' ? Number((val * ratio).toFixed(2)) : val);
@@ -697,8 +724,21 @@ export const FinanceProvider = ({ children }) => {
     } catch {
       // Ignore storage cleanup errors
     }
-    const newData = consolidateFinancialData(getEmptyData(initialLang));
+    const baseEmpty = consolidateFinancialData(getEmptyData(initialLang));
+    const newData = {
+      ...baseEmpty,
+      incomeStatement: {
+        ...baseEmpty.incomeStatement,
+        cleared: true,
+      },
+      _updatedAt: Date.now(),
+    };
+    financialDataRef.current = newData;
     setFinancialData(newData);
+    const targetId = currentUser ? (currentUser.id || currentUser.name) : '';
+    if (targetId && targetId !== 'guest') {
+      api.saveFinancialDataSync(targetId, newData);
+    }
     saveInBackground(newData);
   };
 

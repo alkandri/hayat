@@ -127,7 +127,7 @@ export default function RootLayout({ children }) {
                       '/protection-audit', '/doc-organizer', '/bank-comparison', '/stock-valuations',
                       '/bonds-discovery', '/commodities', '/reits-discovery', '/diversification',
                       '/time-machine', '/education-planner', '/tax-dreams', '/meeting', '/smart-habits',
-                      '/make-checklist', '/ticker-help', '/advisors', '/offers', '/control-panel', '/valuation'
+                      '/make-checklist', '/ticker-help', '/advisors', '/offers', '/control-panel', '/valuation', '/stock-valuation'
                     ];
                     for (var i = 0; i < routes.length; i++) {
                       if (base === routes[i] || base.indexOf(routes[i] + '/') === 0) {
@@ -150,7 +150,6 @@ export default function RootLayout({ children }) {
         />
       </head>
       <body suppressHydrationWarning className={notoSansArabic.className}>
-        <a href="#main-content" className="skip-link">تخطَّ إلى المحتوى الرئيسي</a>
         <GoogleAnalytics />
         <Providers>
           <AppWrapper>

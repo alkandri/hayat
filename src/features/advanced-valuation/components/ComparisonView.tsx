@@ -28,6 +28,7 @@ import { formatCurrency, formatPercent } from "../lib/formatter";
 import { searchStocks, type Stock } from "../lib/stocks";
 import { hydrateStockMarketData } from "../lib/marketData";
 import { GlassPanel } from "./ui/GlassPanel";
+import { FinValue } from "./ui/FinValue";
 
 // Chart colors: accent-make gold, gains green, protect-section blue
 const STROKE_COLORS = ["#ffb870", "#55d6a3", "#aec6ff"];
@@ -187,6 +188,7 @@ export const ComparisonView: React.FC = () => {
   const t = useT();
   const assumptions = useStockStore((s: any) => s.assumptions);
   const compareStocks = useStockStore((s: any) => s.compareStocks);
+  const isPrivacy = useStockStore((s: any) => s.isPrivacy);
   const setCompareMode = useStockStore((s: any) => s.setCompareMode);
   const setCompareStock = useStockStore((s: any) => s.setCompareStock);
 
@@ -410,7 +412,10 @@ export const ComparisonView: React.FC = () => {
                           dir="ltr"
                           style={{ padding: "0.6rem 0.8rem" }}
                         >
-                          {formatCurrency(stock.price, stock.currency)}
+                          <FinValue
+                            value={formatCurrency(stock.price, stock.currency)}
+                            privacy
+                          />
                         </td>
                         <td
                           className="fin text-center"
@@ -420,9 +425,17 @@ export const ComparisonView: React.FC = () => {
                             color: "var(--accent-make)",
                           }}
                         >
-                          {res
-                            ? formatCurrency(res.weightedPrice, stock.currency)
-                            : "-"}
+                          <FinValue
+                            value={
+                              res
+                                ? formatCurrency(
+                                    res.weightedPrice,
+                                    stock.currency,
+                                  )
+                                : "-"
+                            }
+                            privacy
+                          />
                         </td>
                         <td
                           className="fin text-center"
@@ -435,19 +448,27 @@ export const ComparisonView: React.FC = () => {
                                 : "var(--accent-red)",
                           }}
                         >
-                          {res ? formatPercent(res.upside) : "-"}
+                          <FinValue
+                            value={res ? formatPercent(res.upside) : "-"}
+                            privacy
+                          />
                         </td>
                         <td
                           className="fin text-center"
                           dir="ltr"
                           style={{ padding: "0.6rem 0.8rem" }}
                         >
-                          {res
-                            ? formatCurrency(
-                                res.scenarios.normal.projections[9].profit,
-                                stock.currency,
-                              )
-                            : "-"}
+                          <FinValue
+                            value={
+                              res
+                                ? formatCurrency(
+                                    res.scenarios.normal.projections[9].profit,
+                                    stock.currency,
+                                  )
+                                : "-"
+                            }
+                            privacy
+                          />
                         </td>
                       </tr>
                     );
@@ -468,7 +489,11 @@ export const ComparisonView: React.FC = () => {
             >
               {t("chart.projection")}: {t("normalCase")}
             </h3>
-            <div dir="ltr" style={{ width: "100%", height: 280 }}>
+            <div
+              dir="ltr"
+              className={isPrivacy ? "privacy-blur" : undefined}
+              style={{ width: "100%", height: 280 }}
+            >
               <div
                 className="min-w-0 w-full"
                 style={{ minWidth: 260, minHeight: 260 }}

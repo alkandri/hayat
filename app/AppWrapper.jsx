@@ -2,15 +2,36 @@
 
 import { useAuth } from '@/shared/lib/context/AuthContext';
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
-import { Loader2, KeyRound } from 'lucide-react';
+import { useToast } from '@/shared/lib/context/ToastContext';
+import { Loader2 } from 'lucide-react';
 import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import MainLayout from '@/widgets/layout/MainLayout';
 import Onboarding from '@/features/onboarding/components/Onboarding';
 import TopHeader from '@/widgets/layout/TopHeader';
 import MobileBlocker from '@/shared/ui/MobileBlocker';
 import ErrorBoundary from '@/shared/ui/ErrorBoundary';
 import { purgeLegacyStorage } from '@/bootstrap/purgeLegacyKeys';
+
+const KNOWN_EXACT_ROUTES = new Set([
+  '/',
+  '/advanced-valuation', '/advisors', '/analytics', '/annual-tracker',
+  '/balance-sheet', '/bank-comparison', '/bonds-discovery', '/commodities',
+  '/contact-center', '/control-panel', '/debt-destroyer', '/diversification',
+  '/doc-organizer', '/education-planner', '/help-center', '/income-statement',
+  '/make-checklist', '/make-money', '/meeting', '/offers', '/portfolio-journal',
+  '/protection-audit', '/reits-discovery', '/self-assessment', '/settings',
+  '/smart-habits', '/stock-valuation', '/stock-valuations', '/tax-dreams',
+  '/terminal', '/ticker-help', '/time-machine', '/valuation', '/what-if',
+]);
+
+export function isKnownAppRoute(pathname) {
+  if (!pathname) return true;
+  const norm = pathname !== '/' ? pathname.replace(/\/+$/, '') : '/';
+  if (KNOWN_EXACT_ROUTES.has(norm)) return true;
+  if (/^\/valuation\/[^/]+$/.test(norm)) return true;
+  return false;
+}
 
 const GlobalLoader = ({ isEn }) => (
   <div style={{ position: 'fixed', inset: 0, zIndex: 99999, background: 'var(--bg-primary)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: 'var(--text-primary)' }}>
@@ -20,77 +41,10 @@ const GlobalLoader = ({ isEn }) => (
   </div>
 );
 
-const ForcePinSetup = ({ userName, role, updateUserPin, isEn }) => {
-  const [pin, setPin] = useState('');
-  const [error, setError] = useState('');
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (!pin || pin.length < 4 || pin.length > 6 || !/^\d{4,6}$/.test(pin)) {
-      setError(isEn ? 'PIN must be 4 to 6 digits' : 'الرمز السري يجب أن يتكون من 4 إلى 6 أرقام');
-      return;
-    }
-    const isStaff = ['superadmin', 'admin', 'employee'].includes(role);
-    if ((pin === '1234' || pin === '0000') && !isStaff) {
-      setError(isEn ? 'Please choose a more secure PIN' : 'الرجاء اختيار رمز سري أكثر أماناً (لا تستخدم 1234 أو 0000)');
-      return;
-    }
-    updateUserPin(userName, pin);
-  };
-
-  return (
-    <main style={{ position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(0,0,0,0.85)', backdropFilter: 'blur(10px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}>
-      <div className="glass-panel animate-fade-in-up" style={{ padding: '2.5rem', maxWidth: '400px', width: '100%', textAlign: 'center', background: 'var(--bg-card)' }}>
-        <h2 style={{ marginBottom: '0.5rem', color: 'var(--text-primary)' }}>{isEn ? 'Set Your Security PIN' : 'قم بتعيين رمزك السري'}</h2>
-        <p style={{ color: 'var(--text-secondary)', marginBottom: '1.5rem', fontSize: '0.9rem' }}>
-          {isEn ? 'Please set a 4 to 6 digit PIN for your profile.' : 'يرجى تعيين رمز سري مكون من 4 إلى 6 أرقام لملفك الشخصي.'}
-        </p>
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-          <input 
-            type="password" 
-            maxLength={6} 
-            inputMode="numeric"
-            pattern="[0-9]*"
-            autoFocus
-            value={pin} 
-            onKeyDown={(e) => {
-              if (e.key === 'Backspace' || e.key === 'Delete') {
-                setError('');
-                return;
-              }
-              if (/^\d$/.test(e.key)) {
-                const hasSelection = e.target.selectionStart !== e.target.selectionEnd;
-                if (pin.length >= 6 && !hasSelection) {
-                  setError(isEn ? 'Maximum PIN length is 6 digits' : 'الحد الأقصى للرمز السري هو 6 أرقام');
-                }
-              }
-            }}
-            onChange={e => {
-              const raw = e.target.value.replace(/\D/g, '');
-              if (raw.length > 6) {
-                setError(isEn ? 'Maximum PIN length is 6 digits' : 'الحد الأقصى للرمز السري هو 6 أرقام');
-              } else if (error && raw.length < 6) {
-                setError('');
-              }
-              setPin(raw.slice(0, 6));
-            }}
-            style={{ width: '100%', padding: '1rem', textAlign: 'center', fontSize: '2rem', letterSpacing: '0.5em' }}
-          />
-          {error && <div role="alert" style={{ color: 'var(--danger)', marginTop: '0.5rem', fontSize: '0.85rem' }}>{error}</div>}
-          <button type="submit" className="btn btn-primary" style={{ padding: '1rem', fontSize: '1.1rem' }}>
-            {isEn ? 'Save PIN' : 'حفظ الرمز السري'}
-          </button>
-        </form>
-      </div>
-    </main>
-  );
-};
-
-import { useToast } from '@/shared/lib/context/ToastContext';
-
 export default function AppWrapper({ children }) {
   const router = useRouter();
-  const { currentUser, isAuthLoading, updateUserPin, register, login } = useAuth();
+  const pathname = usePathname();
+  const { currentUser, isAuthLoading, register, login } = useAuth();
   const { lang } = useLanguage();
   const { addToast } = useToast();
   const isEn = lang === 'en';
@@ -107,7 +61,7 @@ export default function AppWrapper({ children }) {
       '/protection-audit', '/doc-organizer', '/bank-comparison', '/stock-valuations',
       '/bonds-discovery', '/commodities', '/reits-discovery', '/diversification',
       '/time-machine', '/education-planner', '/tax-dreams', '/meeting', '/smart-habits',
-      '/make-checklist', '/ticker-help', '/advisors', '/offers', '/control-panel', '/valuation'
+      '/make-checklist', '/ticker-help', '/advisors', '/offers', '/control-panel', '/valuation', '/stock-valuation'
     ];
 
     const migrateHashRoute = () => {
@@ -186,6 +140,15 @@ export default function AppWrapper({ children }) {
     }
   };
 
+  // TC-006 (BUG-P2-ROUTE404): Allow Next.js not-found.jsx ({children}) to render on unknown URLs even when logged out
+  if (!isKnownAppRoute(pathname)) {
+    return (
+      <div className="screen-container">
+        {children}
+      </div>
+    );
+  }
+
   if (isAuthLoading) {
     return <GlobalLoader isEn={isEn} />;
   }
@@ -196,8 +159,6 @@ export default function AppWrapper({ children }) {
       </div>
     );
   }
-  
-  // Removed forced PIN setup logic here so it is opt-in from settings.
 
   return (
     <div className="screen-container">
@@ -206,7 +167,7 @@ export default function AppWrapper({ children }) {
       </a>
       <MobileBlocker />
       {currentUser && <TopHeader />}
-      <ErrorBoundary>
+      <ErrorBoundary onNavigateHome={() => router.push('/')}>
         <MainLayout navMode="sidebar" userName={currentUser.name}>
           {children}
         </MainLayout>

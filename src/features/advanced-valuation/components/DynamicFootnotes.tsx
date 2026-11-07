@@ -14,14 +14,19 @@ export const DynamicFootnotes: React.FC = () => {
   const t = useT();
   const lang = useStockStore((s: any) => s.lang);
   const selectedStock = useStockStore((s: any) => s.selectedStock);
+  const isPrivacy = useStockStore((s: any) => s.isPrivacy);
   const { upside } = useValuation();
 
-  const alpha = selectedStock
+  const rawAlpha = selectedStock
     ? generateAlphaNote(upside, selectedStock.sector, lang)
     : t("alphaDefault");
-  const beta = selectedStock
+  const rawBeta = selectedStock
     ? generateBetaNote(upside, selectedStock.sector, lang)
     : t("betaDefault");
+  const maskDigits = (str: string) =>
+    isPrivacy ? str.replace(/[+-]?\d+(?:\.\d+)?%/g, "••••%") : str;
+  const alpha = maskDigits(rawAlpha);
+  const beta = maskDigits(rawBeta);
 
   return (
     <GlassPanel

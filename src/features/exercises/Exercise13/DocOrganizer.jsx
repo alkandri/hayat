@@ -150,7 +150,7 @@ export default function DocOrganizer() {
                 <label style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{isEn ? 'Add Tracking Year' : 'إضافة سنة التتبع'}</label>
                 <div style={{ display: 'flex', gap: '0.5rem' }}>
                   <FinancialNumberInput aria-label={isEn ? 'Add Tracking Year' : 'إضافة سنة التتبع'} formatAs="number" max={2100} className="input-field" placeholder={isEn ? "e.g. 2025" : "مثال: 2025"} value={newYear} onChange={e => setNewYear(e.target.value)} style={{ padding: '0.5rem' }} />
-                  <button aria-label={isEn ? 'Add' : 'إضافة'} onClick={handleAddYear} className="btn-secondary" style={{ padding: '0.5rem 1rem' }}>+</button>
+                  <button aria-label={isEn ? 'Add tracking year' : 'إضافة سنة التتبع'} onClick={handleAddYear} className="btn-secondary" style={{ padding: '0.5rem 1rem' }}>+</button>
                 </div>
               </div>
 
@@ -158,7 +158,7 @@ export default function DocOrganizer() {
                 <label style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{isEn ? 'Add Custom Category' : 'اضافة فئة مستندات جديدة'}</label>
                 <div style={{ display: 'flex', gap: '0.5rem' }}>
                   <input aria-label={isEn ? 'Add Custom Category' : 'اضافة فئة مستندات جديدة'} type="text" className="input-field" placeholder={isEn ? "e.g. Lease Contracts" : "عقود إيجار..."} value={newCategory} onChange={e => setNewCategory(e.target.value)} style={{ padding: '0.5rem' }} />
-                  <button aria-label={isEn ? 'Add' : 'إضافة'} onClick={handleAddCategory} className="btn-secondary" style={{ padding: '0.5rem 1rem' }}>+</button>
+                  <button aria-label={isEn ? 'Add custom category' : 'إضافة فئة مستندات'} onClick={handleAddCategory} className="btn-secondary" style={{ padding: '0.5rem 1rem' }}>+</button>
                 </div>
               </div>
 
@@ -198,7 +198,7 @@ export default function DocOrganizer() {
                    position: 'relative'
                  }}>
                    
-                   <button aria-label="Remove year" onClick={() => handleRemoveYear(year)} style={{ position: 'absolute', top: '15px', right: isEn ? '15px' : 'auto', left: isEn ? 'auto' : '15px', color: 'var(--danger)', background: 'transparent', border: 'none', cursor: 'pointer', fontSize: '1.2rem' }}>×</button>
+                   <button aria-label={isEn ? `Remove year ${year}` : `حذف سنة ${year}`} onClick={() => handleRemoveYear(year)} style={{ position: 'absolute', top: '15px', right: isEn ? '15px' : 'auto', left: isEn ? 'auto' : '15px', color: 'var(--danger)', background: 'transparent', border: 'none', cursor: 'pointer', fontSize: '1.2rem' }}>×</button>
 
                    <div style={{ padding: '1rem 1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: isComplete ? 'none' : '1px solid rgba(255,255,255,0.05)' }}>
                      <h3 style={{ margin: 0, fontSize: '1.5rem', color: isComplete ? 'var(--accent-green)' : 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>

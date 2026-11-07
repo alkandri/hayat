@@ -156,8 +156,8 @@ export default function OnboardingTour({ active, onClose }) {
         };
 
         if (shouldScroll) {
-          // Allow reflow to stabilize
-          setTimeout(calculatePosition, 50);
+          calculatePosition();
+          requestAnimationFrame(calculatePosition);
         } else {
           calculatePosition();
         }
@@ -223,7 +223,7 @@ export default function OnboardingTour({ active, onClose }) {
 
       {/* Spotlight highlight overlay */}
       {spotlightStyle && (
-        <div style={{ position: 'fixed', transition: 'all 0.3s ease', zIndex: 9999, pointerEvents: 'none', ...spotlightStyle }} />
+        <div style={{ position: 'fixed', transition: 'opacity 0.18s ease', zIndex: 9999, pointerEvents: 'none', ...spotlightStyle }} />
       )}
 
       {/* Popover Card */}
@@ -231,7 +231,7 @@ export default function OnboardingTour({ active, onClose }) {
         ref={popoverRef}
         role="dialog"
         aria-modal="true"
-        aria-label={currentData.title}
+        aria-labelledby="onboarding-tour-title"
         className="glass-panel" 
         style={{ 
           padding: '1.5rem', 
@@ -239,12 +239,13 @@ export default function OnboardingTour({ active, onClose }) {
           border: '1px solid var(--accent-gold)', 
           boxShadow: '0 10px 30px rgba(0, 0, 0, 0.5), 0 0 10px rgba(230, 157, 0, 0.15)',
           borderRadius: 'var(--radius)',
-          transition: 'all 0.3s ease',
+          transition: 'opacity 0.18s ease',
           ...popoverStyle 
         }}
       >
         <button 
           onClick={onClose} 
+          aria-label={isEn ? "Skip Tour" : "تخطي الجولة"}
           style={{ position: 'absolute', top: '10px', [isEn ? 'right' : 'left']: '10px', background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', display: 'flex' }}
           title={isEn ? "Skip Tour" : "تخطي الجولة"}
         >
@@ -255,7 +256,7 @@ export default function OnboardingTour({ active, onClose }) {
           {isEn ? `Step ${currentStep + 1} of ${steps.length}` : `الخطوة ${currentStep + 1} من ${steps.length}`}
         </div>
 
-        <h3 style={{ margin: '0 0 0.75rem 0', fontSize: '1.2rem', fontWeight: 'bold', color: 'var(--text-primary)' }}>
+        <h3 id="onboarding-tour-title" style={{ margin: '0 0 0.75rem 0', fontSize: '1.2rem', fontWeight: 'bold', color: 'var(--text-primary)' }}>
           {currentData.title}
         </h3>
 

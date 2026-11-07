@@ -2,7 +2,7 @@ export const dynamic = 'force-dynamic';
 import { NextResponse } from 'next/server';
 import { getUserData, saveUserData, getCredentials, saveCredentials, getUsers } from '../../../../backend/db';
 
-const PRIVATE_HEADERS = { 'Cache-Control': 'no-store, private' };
+const PRIVATE_HEADERS = { 'Cache-Control': 'private, no-store, no-cache, must-revalidate' };
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function isDemoIdentity(val) {
@@ -126,7 +126,14 @@ export async function POST(request) {
     }
 
     let finalData = incoming;
-    if (incoming._delta && incoming.section) {
+    if (incoming._delta && incoming.sections && typeof incoming.sections === 'object') {
+      const existing = (await getUserData(targetUserId)) || (rawUser ? await getUserData(rawUser) : null) || (rawSessionId ? await getUserData(rawSessionId) : null) || {};
+      finalData = {
+        ...existing,
+        ...incoming.sections,
+        _updatedAt: incoming._updatedAt || Date.now(),
+      };
+    } else if (incoming._delta && incoming.section) {
       const existing = (await getUserData(targetUserId)) || (rawUser ? await getUserData(rawUser) : null) || (rawSessionId ? await getUserData(rawSessionId) : null) || {};
       finalData = {
         ...existing,
@@ -167,7 +174,7 @@ export async function DELETE(request) {
   try {
     const { targetName } = await request.json();
     if (!targetName) {
-      return NextResponse.json({ error: 'Missing targetName' }, { status: 400 });
+      return NextResponse.json({ error: 'Missing targetName' }, { status: 400, headers: PRIVATE_HEADERS });
     }
     
     // We can "delete" the user data by saving undefined or an empty object.
@@ -175,10 +182,10 @@ export async function DELETE(request) {
     // But saveUserData stringifies to JSON, so setting it to undefined will remove the key from JSON.stringify.
     await saveUserData(targetName, undefined);
     
-    return NextResponse.json({ success: true });
+    return NextResponse.json({ success: true }, { headers: PRIVATE_HEADERS });
   } catch (err) {
     console.error('Data Delete Error:', err);
-    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500, headers: PRIVATE_HEADERS });
   }
 }
 
@@ -186,7 +193,7 @@ export async function PUT(request) {
   try {
     const { oldName, newName, id } = await request.json();
     if (!oldName || !newName) {
-      return NextResponse.json({ error: 'Missing oldName or newName' }, { status: 400 });
+      return NextResponse.json({ error: 'Missing oldName or newName' }, { status: 400, headers: PRIVATE_HEADERS });
     }
     
     const oldData = await getUserData(oldName);
@@ -211,9 +218,9 @@ export async function PUT(request) {
       console.warn('Credentials rename warning:', e);
     }
     
-    return NextResponse.json({ success: true });
+    return NextResponse.json({ success: true }, { headers: PRIVATE_HEADERS });
   } catch (err) {
     console.error('Data Rename Error:', err);
-    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500, headers: PRIVATE_HEADERS });
   }
 }

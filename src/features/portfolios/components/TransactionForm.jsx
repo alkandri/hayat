@@ -40,6 +40,7 @@ export default function TransactionForm({ portfolios = [], onAdd, onCreatePortfo
   const [lookup, setLookup] = useState({ state: "idle", msg: "" });
   const [errs, setErrs] = useState({});
   const debounceRef = useRef(null);
+  const autoFilledNameRef = useRef("");
 
   // Derive effective portfolioId so the select never hangs unselected if valid portfolios exist
   const effectivePortfolioId = form.portfolioId && portfolios.some((p) => String(p.id) === String(form.portfolioId))
@@ -84,16 +85,34 @@ export default function TransactionForm({ portfolios = [], onAdd, onCreatePortfo
 
   const runLookup = useCallback(async (ticker) => {
     if (!ticker) return;
+    const upper = ticker.trim().toUpperCase();
     setLookup({ state: "loading", msg: t("lookingUp") });
-    const { quote, error } = await fetchQuote(ticker.toUpperCase());
+    const { quote, error } = await fetchQuote(upper);
     if (quote) {
-      setForm((f) => ({
-        ...f,
-        assetName: f.assetName || quote.name || "",
-        currency: quote.currency || f.currency,
-        purchasePrice: f.purchasePrice || (quote.price != null ? String(quote.price) : ""),
-      }));
-      setLookup({ state: "ok", msg: `${quote.name || ticker} · ${quote.currency || "?"} ${quote.price != null ? quote.price : ""}` });
+      let resolvedName = quote.name || "";
+      if (!resolvedName) {
+        try {
+          const sr = await fetch(`/api/search?q=${encodeURIComponent(upper)}`);
+          if (sr.ok) {
+            const sj = await sr.json();
+            const match = (sj?.results || []).find((r) => String(r.symbol).toUpperCase() === upper) || sj?.results?.[0];
+            resolvedName = match?.longname || match?.shortname || "";
+          }
+        } catch {
+          // ignore search fallback error
+        }
+      }
+      setForm((f) => {
+        const shouldFillName = resolvedName && (!f.assetName || f.assetName === autoFilledNameRef.current);
+        if (shouldFillName) autoFilledNameRef.current = resolvedName;
+        return {
+          ...f,
+          assetName: shouldFillName ? resolvedName : f.assetName,
+          currency: quote.currency || f.currency || ccyForTicker(upper) || "USD",
+          purchasePrice: f.purchasePrice || (quote.price != null ? String(quote.price) : ""),
+        };
+      });
+      setLookup({ state: "ok", msg: `${resolvedName || upper} · ${quote.currency || "?"} ${quote.price != null ? quote.price : ""}` });
     } else {
       setLookup({ state: "error", msg: error === "not_found" ? t("tickerNotFound") : t("lookupFailed") });
     }
@@ -102,7 +121,16 @@ export default function TransactionForm({ portfolios = [], onAdd, onCreatePortfo
   const onTickerChange = (v) => {
     const sym = v.toUpperCase();
     const sufCcy = ccyForTicker(sym);
-    setForm((f) => (sufCcy ? { ...f, ticker: sym, currency: sufCcy } : { ...f, ticker: sym }));
+    setForm((f) => {
+      const nextName = f.assetName === autoFilledNameRef.current ? "" : f.assetName;
+      if (nextName === "") autoFilledNameRef.current = "";
+      return {
+        ...f,
+        ticker: sym,
+        assetName: nextName,
+        currency: sufCcy || f.currency || "USD",
+      };
+    });
     setLookup({ state: "idle", msg: "" });
     clearTimeout(debounceRef.current);
     debounceRef.current = setTimeout(() => runLookup(v), 600);

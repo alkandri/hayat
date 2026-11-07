@@ -30,6 +30,7 @@ export const MarginOfSafety: React.FC = () => {
   const marginOfSafety = useStockStore((s: any) => s.marginOfSafety); // 0–50 integer
   const setMarginOfSafety = useStockStore((s: any) => s.setMarginOfSafety);
   const selectedStock = useStockStore((s: any) => s.selectedStock);
+  const isPrivacy = useStockStore((s: any) => s.isPrivacy);
   const currency = selectedStock?.currency || "USD";
   const { weightedPrice } = useValuation();
 
@@ -173,7 +174,7 @@ export const MarginOfSafety: React.FC = () => {
               }}
             >
               {isSafe
-                ? `${t("margin.safeToBuy")} ${formatCurrency(currentPrice, currency)}`
+                ? `${t("margin.safeToBuy")} ${formatCurrency(currentPrice, currency, isPrivacy)}`
                 : `${t("margin.stillOvervalued")} ${marginOfSafety}%`}
             </div>
           )}
@@ -196,7 +197,7 @@ export const MarginOfSafety: React.FC = () => {
                   fontVariantNumeric: "tabular-nums",
                 }}
               >
-                {formatPercent(adjustedUpside)}
+                <FinValue value={formatPercent(adjustedUpside)} privacy />
               </span>
             </div>
           )}

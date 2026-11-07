@@ -17,12 +17,27 @@ export function calculateSnowballPayoff(debtsInput = [], extraPayment = 0) {
   if (totalDebt <= 0) return { months: 0, interest: 0, blockingDebt: null };
 
   let months = 0;
-  let currentDebts = sortedDebts.map(d => ({ ...d }));
+  let currentDebts = sortedDebts.map(d => ({
+    ...d,
+    balance: Math.min(9999999, Math.max(0, Number(d.balance) || 0)),
+    rate: Math.min(9999999, Math.max(0, Number(d.rate) || 0)),
+    minPayment: Math.min(9999999, Math.max(0, Number(d.minPayment) || 0)),
+  }));
   let extra = Math.min(9999999, Math.max(0, Number(extraPayment) || 0));
   let totalInterestPaid = 0;
   let failsafe = 0;
 
-  while (currentDebts.length > 0 && failsafe < 600) {
+  const zeroMinDebt = currentDebts.find(d => d.minPayment <= 0);
+  if (zeroMinDebt) {
+    return { months: -1, interest: -1, blockingDebt: zeroMinDebt };
+  }
+
+  const totalInitialMonthly = currentDebts.reduce((s, d) => s + d.minPayment, 0) + extra;
+  if (totalInitialMonthly <= 0) {
+    return { months: -1, interest: -1, blockingDebt: currentDebts[0] || null };
+  }
+
+  while (currentDebts.length > 0 && failsafe < 1200) {
     failsafe++;
     months++;
     let freedUpMin = 0;
@@ -31,11 +46,8 @@ export function calculateSnowballPayoff(debtsInput = [], extraPayment = 0) {
 
     for (let i = 0; i < currentDebts.length; i++) {
       let d = currentDebts[i];
-      d.balance = Math.min(9999999, Math.max(0, Number(d.balance) || 0));
-      d.rate = Math.min(9999999, Math.max(0, Number(d.rate) || 0));
-      d.minPayment = Math.min(9999999, Math.max(0, Number(d.minPayment) || 0));
 
-      if (d.balance === 0) {
+      if (d.balance <= 0) {
         d.paidOff = true;
         continue;
       }
@@ -43,10 +55,6 @@ export function calculateSnowballPayoff(debtsInput = [], extraPayment = 0) {
       let interest = d.balance * ((d.rate / 100) / 12);
       let payment = d.minPayment + extraToApply;
 
-      // Zero-payment debt with no rolled-over extra cannot amortize
-      if (payment <= 0) {
-        return { months: -1, interest: -1, blockingDebt: d };
-      }
       if (payment > interest) {
         anyPrincipalPaid = true;
       }
@@ -76,7 +84,7 @@ export function calculateSnowballPayoff(debtsInput = [], extraPayment = 0) {
     currentDebts = currentDebts.filter(d => !d.paidOff);
   }
 
-  if (failsafe >= 600) {
+  if (failsafe >= 1200) {
     return { months: -1, interest: -1, blockingDebt: currentDebts[0] || sortedDebts[0] || null };
   }
 
@@ -234,13 +242,17 @@ export default function DebtDestroyer() {
                     <label style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{isEn ? 'Min Pmt' : 'القسط الأدنى'}</label>
                     <FinancialNumberInput aria-label={isEn ? 'Min Pmt' : 'القسط الأدنى'} className="input-field" value={d.minPayment ?? ''} onChange={e => handleUpdate(d.id, 'minPayment', e.target.value)} style={{ padding: '0.5rem' }} />
                     {Number(d.balance) > 0 && Number(d.minPayment || 0) === 0 && (
-                      <span style={{ fontSize: '0.65rem', color: 'var(--danger)', display: 'block', marginTop: '2px', fontWeight: 600 }}>
-                        {isEn ? '⚠️ 0 pmt: infinite debt' : '⚠️ القسط 0: سداد لا نهائي'}
+                      <span style={{ fontSize: '0.65rem', color: payoff.months > 0 ? '#f59e0b' : 'var(--danger)', display: 'block', marginTop: '2px', fontWeight: 600 }}>
+                        {payoff.months > 0
+                          ? (isEn ? '⏳ Clears via snowball rollover' : '⏳ يُسدد بعد ترحيل الفائض')
+                          : (isEn ? '⚠️ 0 pmt: infinite debt' : '⚠️ القسط 0: سداد لا نهائي')}
                       </span>
                     )}
                     {Number(d.balance) > 0 && Number(d.minPayment || 0) > 0 && Number(d.minPayment) <= (Number(d.balance) * ((Number(d.rate || 0) / 100) / 12)) && (
                       <span style={{ fontSize: '0.65rem', color: '#f59e0b', display: 'block', marginTop: '2px', fontWeight: 600 }}>
-                        {isEn ? '⚠️ Below interest' : '⚠️ أقل من الفائدة'}
+                        {payoff.months > 0
+                          ? (isEn ? '⚠️ Min < interest (snowball covers)' : '⚠️ أقل من الفائدة (يغطيه فائض السداد)')
+                          : (isEn ? '⚠️ Below interest' : '⚠️ أقل من الفائدة')}
                       </span>
                     )}
                   </div>

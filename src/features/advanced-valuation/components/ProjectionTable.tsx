@@ -97,6 +97,7 @@ const Year1Input: React.FC<{
 export const ProjectionTable: React.FC = () => {
   const t = useT();
   const selectedStock = useStockStore((s: any) => s.selectedStock);
+  const isPrivacy = useStockStore((s: any) => s.isPrivacy);
   const currency = selectedStock?.currency || "USD";
   const { scenarios } = useValuation();
 
@@ -176,11 +177,21 @@ export const ProjectionTable: React.FC = () => {
                   <td key={key} className="text-center" style={cellPad}>
                     {i === 0 ? (
                       selectedStock ? (
-                        <Year1Input
-                          scenario={key}
-                          calculated={scenarios[key].projections[0].profit}
-                          currency={currency}
-                        />
+                        isPrivacy ? (
+                          <FinValue
+                            value={formatCurrency(
+                              scenarios[key].projections[0].profit,
+                              currency,
+                            )}
+                            privacy
+                          />
+                        ) : (
+                          <Year1Input
+                            scenario={key}
+                            calculated={scenarios[key].projections[0].profit}
+                            currency={currency}
+                          />
+                        )
                       ) : (
                         <FinValue value="-" />
                       )

@@ -117,10 +117,12 @@ export default function FinancialNumberInput(props: FinancialNumberInputProps) {
     );
     rawVal = rawVal.replace(/[\u2010-\u2015\u2212\uFF0D]/g, "-");
 
-    if (/[^0-9.,\-eE]/.test(rawVal)) {
-      rawVal = rawVal.replace(/[^0-9.,\-eE]/g, "");
+    if (/[^0-9.,\-\s]/.test(rawVal)) {
       showValidation("Numbers only", "أرقام فقط");
+      return;
     }
+
+    rawVal = rawVal.replace(/\s+/g, "");
 
     // If non-empty text stripped down to empty (e.g. typing letters over a valid number), preserve previous value
     if (originalRaw.trim() !== "" && rawVal === "") {

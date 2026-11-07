@@ -57,6 +57,7 @@ export default function WhatIfSimulator() {
   const shockEmergencyFund = customEmergencyFund !== null ? customEmergencyFund : defaultCash;
 
   const settingsInvestReturn = financialData?.settings?.investReturn;
+  const resolvedReturnPct = settingsInvestReturn !== undefined && settingsInvestReturn !== null && settingsInvestReturn !== '' ? Number(settingsInvestReturn) : 8;
   // Math & Projections via pure calculation engine
   const scenarioResult = useMemo(() => {
     if (scenario === 'purchase') {
@@ -74,7 +75,7 @@ export default function WhatIfSimulator() {
       return calcIncomeScenario({
         incomeBoost,
         investRatio,
-        annualReturn: (Number(settingsInvestReturn) > 0 ? Number(settingsInvestReturn) : 7) / 100,
+        annualReturn: resolvedReturnPct / 100,
         baselineSavings: mSavingsOrig,
         startNw,
         chartPoints: 120
@@ -105,7 +106,7 @@ export default function WhatIfSimulator() {
     shockEmergencyFund,
     mSavingsOrig,
     startNw,
-    settingsInvestReturn
+    resolvedReturnPct
   ]);
 
   const chartData = scenarioResult.data;
@@ -485,7 +486,7 @@ export default function WhatIfSimulator() {
                <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '0.5rem', alignItems: 'flex-start', padding: '1rem', background: 'var(--bg-app)', borderRadius: '8px', border: '1px solid var(--border)' }}>
                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }} title={isEn ? 'This represents your current net worth plus your current monthly savings accumulating over 120 months (10 years).' : 'هذا الرقم يمثل صافي ثروتك الحالي مضافاً إليه إجمالي مدخراتك الشهرية الحالية متراكمة لمدة 120 شهراً (10 سنوات).'}>
                    <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: '500', whiteSpace: 'nowrap' }}>
-                     {isEn ? 'Baseline (10 Yrs)' : 'بدون السيناريو (١٠ سنوات)'}
+                     {isEn ? 'Baseline (10 Yrs)' : 'بدون السيناريو (10 سنوات)'}
                    </span>
                    <Info size={14} color="var(--text-muted)" style={{ cursor: 'help', flexShrink: 0 }} />
                  </div>
@@ -498,7 +499,7 @@ export default function WhatIfSimulator() {
                <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '0.5rem', alignItems: 'flex-start', padding: '1rem', background: 'var(--bg-app)', borderRadius: '8px', border: '1px solid var(--border)' }}>
                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }} title={isEn ? 'This is your baseline net worth adjusted by the financial impact of the selected scenario (including payments, depreciation, or investment growth).' : 'هذا الرقم يمثل مسار الأساس (أعلاه) مع إضافة تأثير السيناريو الذي اخترته كمدفوعات الأقساط، التمويل، إهلاك الأصول، أو النمو الاستثماري.'}>
                    <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: '500', whiteSpace: 'nowrap' }}>
-                     {isEn ? 'Simulated (10 Yrs)' : 'مع السيناريو (١٠ سنوات)'}
+                     {isEn ? 'Simulated (10 Yrs)' : 'مع السيناريو (10 سنوات)'}
                    </span>
                    <Info size={14} color="var(--text-muted)" style={{ cursor: 'help', flexShrink: 0 }} />
                  </div>
@@ -555,7 +556,7 @@ export default function WhatIfSimulator() {
                 <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', lineHeight: '1.5' }}>
                   {isEn 
                     ? 'This chart illustrates your wealth trajectory over a 10-year period. The dotted line shows your expected net worth if you change nothing (Baseline). The solid colored area represents the new projection (Simulated) based on the scenario configured above.' 
-                    : 'يوضح هذا الرسم البياني مسار ثروتك خلال ١٠ سنوات. يمثل الخط المتقطع توقعات ثروتك إذا لم تقم بأي تغيير (مسار الأساس). بينما تمثل المساحة الملونة التوقعات الجديدة (السيناريو) بناءً على الإعدادات التي قمت باختيارها أعلاه.'}
+                    : 'يوضح هذا الرسم البياني مسار ثروتك خلال 10 سنوات. يمثل الخط المتقطع توقعات ثروتك إذا لم تقم بأي تغيير (مسار الأساس). بينما تمثل المساحة الملونة التوقعات الجديدة (السيناريو) بناءً على الإعدادات التي قمت باختيارها أعلاه.'}
                 </p>
               </div>
               

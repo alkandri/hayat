@@ -5,18 +5,35 @@ import {
   useStockStore,
   useT,
 } from "@/features/advanced-valuation/store/useStockStore";
+import { useFinanceData } from "@/shared/lib/context/FinanceContext";
 
 /** Privacy Mode toggle: btn-primary when active */
 export const PrivacyToggle: React.FC = () => {
   const t = useT();
   const isPrivacy = useStockStore((s: any) => s.isPrivacy);
   const togglePrivacy = useStockStore((s: any) => s.togglePrivacy);
+  const financeCtx = useFinanceData() as {
+    privacyMode?: boolean;
+    togglePrivacyMode?: () => void;
+  } | null;
+
+  const handleToggle = () => {
+    const next = !isPrivacy;
+    togglePrivacy();
+    if (
+      financeCtx &&
+      typeof financeCtx.togglePrivacyMode === "function" &&
+      Boolean(financeCtx.privacyMode) !== next
+    ) {
+      financeCtx.togglePrivacyMode();
+    }
+  };
 
   return (
     <button
       type="button"
       className={`btn ${isPrivacy ? "btn-primary" : "btn-secondary"}`}
-      onClick={togglePrivacy}
+      onClick={handleToggle}
       aria-pressed={isPrivacy}
       aria-label={t("privacy")}
       style={{ width: "auto" }}

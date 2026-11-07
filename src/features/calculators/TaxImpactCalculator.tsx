@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import FinancialNumberInput from "@/shared/ui/FinancialNumberInput";
+import { useFinanceData } from "@/shared/lib/context/FinanceContext";
 
 interface TaxDragResult {
   fvGross: number;
@@ -40,8 +41,22 @@ export function calcTaxDrag(
 }
 
 export function TaxImpactCalculator() {
+  const financeCtx = useFinanceData() as {
+    financialData?: {
+      settings?: {
+        investReturn?: number | string | null;
+        currencySymbol?: string;
+      };
+    };
+  } | null;
+  const settings = financeCtx?.financialData?.settings || {};
+  const defaultReturn =
+    settings.investReturn !== undefined && settings.investReturn !== null
+      ? Math.min(30, Math.max(0, Number(settings.investReturn)))
+      : 8;
+  const currencySym = settings.currencySymbol || "KWD";
   const [contribution, setContribution] = useState(16000);
-  const [returnPct, setReturnPct] = useState(12.5);
+  const [returnPct, setReturnPct] = useState(defaultReturn);
   const [taxPct, setTaxPct] = useState(5);
   const [years, setYears] = useState(30);
 
@@ -49,23 +64,27 @@ export function TaxImpactCalculator() {
     () => calcTaxDrag(contribution, returnPct, taxPct, years),
     [contribution, returnPct, taxPct, years],
   );
-  const fmt = (n: number) => n.toLocaleString("en-US") + " د.ك";
+  const fmt = (n: number) =>
+    n.toLocaleString("en-US") +
+    " " +
+    (currencySym === "KWD" ? "د.ك" : currencySym);
 
   return (
     <section className="card p-6" aria-label="حاسبة أثر الضريبة">
       <h3 className="text-lg font-bold mb-4">حاسبة أثر الضريبة على الثروة</h3>
       <div className="grid grid-cols-2 gap-4 mb-6">
         <label className="flex flex-col gap-1 text-sm">
-          المساهمة السنوية (د.ك)
+          المساهمة السنوية ({currencySym === "KWD" ? "د.ك" : currencySym})
           <FinancialNumberInput
             min={0}
+            currency={currencySym}
             value={contribution}
             onChange={(e) => setContribution(Math.max(0, +e.target.value || 0))}
             className="input-field"
           />
         </label>
         <label className="flex flex-col gap-1 text-sm">
-          العائد السنوي المتوقع (٪)
+          العائد السنوي المتوقع (%)
           <FinancialNumberInput
             formatAs="number"
             min={0}
@@ -79,7 +98,7 @@ export function TaxImpactCalculator() {
           />
         </label>
         <label className="flex flex-col gap-1 text-sm">
-          معدل الضريبة السنوي (٪)
+          معدل الضريبة السنوي (%)
           <FinancialNumberInput
             formatAs="number"
             min={0}
@@ -121,7 +140,7 @@ export function TaxImpactCalculator() {
         </div>
         <div className="rounded-xl bg-red-50 p-4">
           <div className="text-xs text-muted-foreground">
-            الثروة المهدرة ({r.effectiveDragPct}٪)
+            الثروة المهدرة ({r.effectiveDragPct}%)
           </div>
           <div className="text-xl font-bold">{fmt(r.wastedWealth)}</div>
         </div>

@@ -44,6 +44,7 @@ export const StockValuationPage: React.FC<StockValuationPageProps> = ({
   const setOverrideYear1 = useStockStore((s: any) => s.setOverrideYear1);
   const setTheme = useStockStore((s: any) => s.setTheme);
   const setLang = useStockStore((s: any) => s.setLang);
+  const setPrivacy = useStockStore((s: any) => s.setPrivacy);
   const togglePrivacy = useStockStore((s: any) => s.togglePrivacy);
   const setMarginOfSafety = useStockStore((s: any) => s.setMarginOfSafety);
   const applyMarketMode = useStockStore((s: any) => s.applyMarketMode);
@@ -61,14 +62,21 @@ export const StockValuationPage: React.FC<StockValuationPageProps> = ({
   const marginOfSafety = useStockStore((s: any) => s.marginOfSafety);
   const marketMode = useStockStore((s: any) => s.marketMode);
 
-  // Sync site currency from FinanceContext
-  const { financialData } = useFinanceData();
+  // Sync site currency and global privacyMode from FinanceContext (TC-097)
+  const financeCtx = useFinanceData() || {};
+  const { financialData, privacyMode } = financeCtx;
   const siteCurrency = financialData?.settings?.currencySymbol || "KWD";
   const setSiteCurrency = useStockStore((s: any) => s.setSiteCurrency);
 
   useEffect(() => {
     setSiteCurrency(siteCurrency);
   }, [siteCurrency, setSiteCurrency]);
+
+  useEffect(() => {
+    if (typeof privacyMode === "boolean") {
+      setPrivacy(privacyMode);
+    }
+  }, [privacyMode, setPrivacy]);
 
   const valuation = useValuation();
   const sessionRestored = useRef(false);
@@ -136,9 +144,9 @@ export const StockValuationPage: React.FC<StockValuationPageProps> = ({
       return;
     }
 
-    // Restore theme (do not override active LanguageContext lang)
+    // Restore theme (do not override active LanguageContext lang or active global privacyMode)
     setTheme(session.theme);
-    if (session.isPrivacy) togglePrivacy();
+    if (session.isPrivacy && typeof privacyMode !== "boolean") togglePrivacy();
     if (session.marginOfSafety !== 0) setMarginOfSafety(session.marginOfSafety);
     if (session.marketMode !== "normal") applyMarketMode(session.marketMode);
 

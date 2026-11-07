@@ -15,7 +15,7 @@ const COUNTRIES_CURRENCIES = [
   { country_en: 'Oman', country_ar: 'عمان', currency: 'riyals', sym: 'OMR', defaultFxRate: 0.385 }
 ];
 
-export const IdentityTab = ({ isEn, isDemo }) => {
+export const IdentityTab = ({ isEn, isDemo, onAutoSave }) => {
   const { register, watch, setValue } = useFormContext();
   const [isFxLoading, setIsFxLoading] = useState(false);
   const currencySymbol = watch('currencySymbol');
@@ -138,6 +138,7 @@ export const IdentityTab = ({ isEn, isDemo }) => {
              placeholder={isEn ? "e.g. Direct-aid" : "مثال : العون المباشر"} 
              value={watch('charity') ?? ''}
              onChange={e => setValue('charity', e.target.value.replace(/[^a-zA-Z0-9\u0600-\u06FF\s.,&-]/g, ''), { shouldDirty: true, shouldTouch: true, shouldValidate: true })}
+             onBlur={() => onAutoSave && onAutoSave()}
            />
          </div>
       </div>

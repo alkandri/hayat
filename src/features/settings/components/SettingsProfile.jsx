@@ -57,10 +57,21 @@ export default function SettingsProfile() {
 
   const p = financialData?.settings && Object.keys(financialData.settings).length > 0 ? financialData.settings : DEFAULT_PROFILE;
   
+  const isDemoUser = (name) => {
+    if (!name) return false;
+    const n = name.toLowerCase();
+    return ['hamad (demo)', 'حمد (تجريبي)', 'demo user', 'guest', 'ضيف', 'user', 'demo-user'].includes(n) || n.includes('demo') || n.includes('تجريب');
+  };
+  const isDemo = isDemoUser(currentUser?.name) || isDemoUser(p.firstName);
+
   // Resolve initial First Name and Last Name safely without concatenating compound first names into last name
   const { currentFirstName, currentLastName } = useMemo(() => {
     let fName = p.firstName;
     let lName = p.lastName;
+
+    if (isDemo && typeof fName === 'string' && fName.trim()) {
+      return { currentFirstName: fName.trim(), currentLastName: typeof lName === 'string' ? lName.trim() : '' };
+    }
 
     // If both firstName and lastName are present as distinct fields in settings, prioritize them
     if (typeof fName === 'string' && typeof lName === 'string' && (fName || lName)) {
@@ -72,27 +83,25 @@ export default function SettingsProfile() {
     }
 
     // Fallback: derive from full name (currentUser.name or p.fullName or p.firstName)
-    const rawFull = (currentUser?.name || p.fullName || p.firstName || '').trim();
+    const rawFull = (p.fullName || p.firstName || currentUser?.name || '').trim();
     if (!rawFull) {
       return { currentFirstName: '', currentLastName: '' };
+    }
+    if (isDemo) {
+      return { currentFirstName: rawFull, currentLastName: '' };
     }
     const parts = rawFull.split(/\s+/);
     return {
       currentFirstName: parts[0] || '',
       currentLastName: parts.slice(1).join(' ') || ''
     };
-  }, [p.firstName, p.lastName, p.fullName, currentUser?.name]);
-
-  const isDemoUser = (name) => {
-    if (!name) return false;
-    const n = name.toLowerCase();
-    return ['hamad (demo)', 'حمد (تجريبي)', 'demo user', 'guest', 'ضيف', 'user'].includes(n) || n.includes('demo') || n.includes('تجريب');
-  };
-  const isDemo = isDemoUser(currentUser?.name);
+  }, [p.firstName, p.lastName, p.fullName, currentUser?.name, isDemo]);
 
   const initialValues = useMemo(() => ({
     ...DEFAULT_PROFILE,
     ...p,
+    age: Number(p.age) >= 18 ? Number(p.age) : 30,
+    retirementAge: Number(p.retirementAge) >= 40 ? Number(p.retirementAge) : 60,
     firstName: currentFirstName,
     lastName: currentLastName
   }), [p, currentFirstName, currentLastName]);
@@ -200,17 +209,23 @@ export default function SettingsProfile() {
 
   // Auto-save debounced
   useEffect(() => {
-    let timer;
+    let timer = null;
+    let pendingChange = false;
     // eslint-disable-next-line react-hooks/incompatible-library
     const subscription = watch(() => {
+      pendingChange = true;
       clearTimeout(timer);
       timer = setTimeout(() => {
+        pendingChange = false;
         saveSettings(getValues(), false);
       }, 800);
     });
     return () => {
       clearTimeout(timer);
       subscription.unsubscribe();
+      if (pendingChange) {
+        saveSettings(getValues(), false);
+      }
     };
   }, [watch, saveSettings, getValues]);
 
@@ -350,9 +365,9 @@ export default function SettingsProfile() {
 
           {/* Content Area */}
           <div style={{ flex: 1, minWidth: 0 }}>
-            {activeTab === 'identity' && <IdentityTab isEn={isEn} onAutoSave={handleSubmit(saveSettings)} isDemo={isDemo} />}
-            {activeTab === 'financial' && <FinancialTab isEn={isEn} onAutoSave={handleSubmit(saveSettings)} />}
-            {activeTab === 'taxes' && <TaxesTab isEn={isEn} onAutoSave={handleSubmit(saveSettings)} />}
+            {activeTab === 'identity' && <IdentityTab isEn={isEn} onAutoSave={() => saveSettings(getValues(), false)} isDemo={isDemo} />}
+            {activeTab === 'financial' && <FinancialTab isEn={isEn} onAutoSave={() => saveSettings(getValues(), false)} />}
+            {activeTab === 'taxes' && <TaxesTab isEn={isEn} onAutoSave={() => saveSettings(getValues(), false)} />}
             {activeTab === 'security' && <SecurityTab isEn={isEn} />}
             {activeTab === 'system' && (
               <SystemTab 

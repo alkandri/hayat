@@ -328,6 +328,8 @@ export default function TickerHelp() {
       <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginBottom: '2.5rem' }}>
         <div style={{ display: 'flex', gap: '0.5rem', background: 'var(--bg-secondary)', padding: '0.35rem', borderRadius: '12px', width: 'fit-content', border: '1px solid var(--border)' }}>
           <button 
+            type="button"
+            aria-pressed={searchMode === 'directory'}
             onClick={() => setSearchMode('directory')}
             style={{ 
               background: searchMode === 'directory' ? 'var(--bg-panel)' : 'transparent',
@@ -338,6 +340,8 @@ export default function TickerHelp() {
             {isEn ? '🔍 Yahoo Suffix Directory' : '🔍 دليل ملحقات ياهو'}
           </button>
           <button 
+            type="button"
+            aria-pressed={searchMode === 'ai'}
             onClick={() => setSearchMode('ai')}
             style={{ 
               background: searchMode === 'ai' ? 'var(--bg-panel)' : 'transparent',
@@ -356,6 +360,7 @@ export default function TickerHelp() {
             <Search size={18} style={{ position: 'absolute', left: isEn ? '1rem' : 'auto', right: isEn ? 'auto' : '1rem', color: 'var(--text-secondary)' }} />
             <input
               type="text"
+              aria-label={isEn ? "Filter global markets by country, exchange, or suffix" : "ابحث في الأسواق العالمية بالدولة، البورصة، أو الملحق"}
               placeholder={isEn ? "Filter global markets by country, exchange, or suffix..." : "ابحث في الأسواق العالمية بالدولة، البورصة، أو الملحق..."}
               value={searchQuery}
               onChange={e => {
@@ -373,6 +378,8 @@ export default function TickerHelp() {
             {/* Suggestions Dropdown for Directory */}
             {showDirectorySuggestions && directorySuggestions.length > 0 && (
               <div 
+                role="listbox"
+                aria-label={isEn ? "Search suggestions" : "اقتراحات الأسهم"}
                 style={{
                   position: 'absolute',
                   top: '100%',
@@ -396,10 +403,21 @@ export default function TickerHelp() {
                 {directorySuggestions.map((item, idx) => (
                   <div 
                     key={idx}
+                    role="option"
+                    aria-selected={searchQuery === item.symbol}
+                    tabIndex={0}
                     onClick={() => {
                       setSearchQuery(item.symbol);
                       setDirSelected(true);
                       handleCopy(item.symbol, isEn ? item.nameEn : item.nameAr);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setSearchQuery(item.symbol);
+                        setDirSelected(true);
+                        handleCopy(item.symbol, isEn ? item.nameEn : item.nameAr);
+                      }
                     }}
                     style={{
                       padding: '0.75rem 1rem',
@@ -442,6 +460,7 @@ export default function TickerHelp() {
               <Sparkles size={18} style={{ position: 'absolute', left: isEn ? '1rem' : 'auto', right: isEn ? 'auto' : '1rem', color: 'var(--accent-gold)' }} />
               <input
                 type="text"
+                aria-label={isEn ? "Enter company name" : "اكتب اسم الشركة بالكامل"}
                 placeholder={isEn ? "Enter company name (e.g. Al Rajhi, Emaar, Tesla)..." : "اكتب اسم الشركة بالكامل (مثال: الراجحي، إعمار، تيسلا)..."}
                 value={aiInput}
                 onChange={e => {
@@ -459,6 +478,8 @@ export default function TickerHelp() {
               {/* Suggestions Dropdown for Smart Gemini */}
               {showAiSuggestions && aiSuggestions.length > 0 && (
                 <div 
+                  role="listbox"
+                  aria-label={isEn ? "Search suggestions" : "اقتراحات الأسهم"}
                   style={{
                     position: 'absolute',
                     top: '100%',
@@ -482,11 +503,23 @@ export default function TickerHelp() {
                   {aiSuggestions.map((item, idx) => (
                     <div 
                       key={idx}
+                      role="option"
+                      aria-selected={false}
+                      tabIndex={0}
                       onClick={() => {
                         setAiInput(isEn ? item.nameEn : item.nameAr);
                         setAiSelected(true);
                         handleCopy(item.symbol, isEn ? item.nameEn : item.nameAr);
                         triggerAiSearchForItem(item);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          setAiInput(isEn ? item.nameEn : item.nameAr);
+                          setAiSelected(true);
+                          handleCopy(item.symbol, isEn ? item.nameEn : item.nameAr);
+                          triggerAiSearchForItem(item);
+                        }
                       }}
                       style={{
                         padding: '0.75rem 1rem',

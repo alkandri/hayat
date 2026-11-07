@@ -1,14 +1,41 @@
 import React, { useState, useRef, useEffect } from 'react';
+import CryptoJS from 'crypto-js';
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
 import { useFinanceData } from '@/shared/lib/context/FinanceContext';
 import { useFinanceStore } from '@/shared/store/financeStore';
 import { Bot, Send, Sparkles, X, ChevronDown, Search, ArrowUpRight, Compass, ThumbsUp, ThumbsDown, CheckCircle2, RotateCcw } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { api } from '@/shared/api/api';
+import { api, getSessionKey } from '@/shared/api/api';
 import { selectMetrics } from '@/shared/lib/context/selectors';
 
 import { useAuth } from '@/shared/lib/context/AuthContext';
 import { formatMarkdown } from '@/shared/lib/utils/formatMarkdown';
+
+const DEFAULT_GREETING_EN = "Hi! I'm Hayat Smart Copilot. Ask me anything about your finances or how to use the platform!";
+const DEFAULT_GREETING_AR = "أهلاً! أنا المرشد الذكي من حياة. اسألني أي شيء يخص أموالك أو عن كيفية استخدام المنصة!";
+
+function readStoredAiMessages(storageKey, isEn) {
+  if (typeof window === 'undefined') {
+    return [{ role: 'ai', isGreeting: true, text: isEn ? DEFAULT_GREETING_EN : DEFAULT_GREETING_AR }];
+  }
+  const saved = sessionStorage.getItem(storageKey);
+  if (saved) {
+    try {
+      const secret = getSessionKey() || 'hayat_finance_local_secret_key';
+      if (saved.startsWith('U2FsdGVkX1')) {
+        const dec = CryptoJS.AES.decrypt(saved, secret).toString(CryptoJS.enc.Utf8);
+        if (dec) {
+          const parsed = JSON.parse(dec);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } else {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch (e) {}
+  }
+  return [{ role: 'ai', isGreeting: true, text: isEn ? DEFAULT_GREETING_EN : DEFAULT_GREETING_AR }];
+}
 
 export default function TopAIGuide() {
   const { lang } = useLanguage();
@@ -17,19 +44,11 @@ export default function TopAIGuide() {
   const isEn = lang === 'en';
   const router = useRouter();
   const navigate = (path) => router.push(path);
+  const chatStorageKey = `hayat_${currentUser?.name || 'default'}_aiChat`;
   
   const [isOpen, setIsOpen] = useState(false);
-  const [messages, setMessages] = useState(() => {
-    const saved = typeof window !== 'undefined' ? sessionStorage.getItem(`hayat_${currentUser?.name || 'default'}_aiChat`) : null;
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch (e) {}
-    }
-    return [
-      { role: 'ai', text: isEn ? "Hi! I'm Hayat Smart Copilot. Ask me anything about your finances or how to use the platform!" : "أهلاً! أنا المرشد الذكي من حياة. اسألني أي شيء يخص أموالك أو عن كيفية استخدام المنصة!" }
-    ];
-  });
+  const [isInputFocused, setIsInputFocused] = useState(false);
+  const [messages, setMessages] = useState(() => readStoredAiMessages(chatStorageKey, isEn));
   const [inputValue, setInputValue] = useState('');
   const [panelInputValue, setPanelInputValue] = useState('');
   const [showSuggestions, setShowSuggestions] = useState(false);
@@ -96,10 +115,19 @@ export default function TopAIGuide() {
   }, [messages, isOpen, showSuggestions]);
 
   useEffect(() => {
+    setMessages(readStoredAiMessages(chatStorageKey, isEn));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chatStorageKey]);
+
+  useEffect(() => {
     if (typeof window !== 'undefined') {
-      sessionStorage.setItem(`hayat_${currentUser?.name || 'default'}_aiChat`, JSON.stringify(messages));
+      try {
+        const secret = getSessionKey() || 'hayat_finance_local_secret_key';
+        const encrypted = CryptoJS.AES.encrypt(JSON.stringify(messages), secret).toString();
+        sessionStorage.setItem(chatStorageKey, encrypted);
+      } catch (e) {}
     }
-  }, [messages, currentUser?.name]);
+  }, [messages, chatStorageKey]);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -296,6 +324,7 @@ export default function TopAIGuide() {
     <div ref={dropdownRef} style={{ position: 'relative', width: '100%', maxWidth: '500px', margin: '0 auto', zIndex: 1000 }}>
       {/* Search Input Bar */}
       <div 
+        className="ai-copilot-pill"
         onClick={() => {
           setIsOpen(true);
           if (inputValue.trim() === '' && messages.length > 1) {
@@ -309,7 +338,7 @@ export default function TopAIGuide() {
           display: 'flex', alignItems: 'center', gap: '0.75rem',
           background: 'var(--bg-input)', border: '1px solid var(--border)',
           borderRadius: '100px', padding: '0.6rem 1.2rem', cursor: 'text',
-          boxShadow: isOpen ? '0 0 0 2px var(--accent-blue)' : 'none',
+          boxShadow: (isOpen || isInputFocused) ? '0 0 0 2px var(--focus-ring, #55d6a3)' : 'none',
           transition: 'all 0.2s ease'
         }}
       >
@@ -345,6 +374,7 @@ export default function TopAIGuide() {
             }
           }}
           onFocus={() => {
+            setIsInputFocused(true);
             setIsOpen(true);
             if (inputValue.trim() === '' && messages.length > 1) {
               setShowSuggestions(false);
@@ -352,6 +382,7 @@ export default function TopAIGuide() {
               setShowSuggestions(true);
             }
           }}
+          onBlur={() => setIsInputFocused(false)}
           style={{
             flex: 1, border: 'none', background: 'transparent', outline: 'none',
             color: 'var(--text-primary)', fontSize: '0.95rem', fontFamily: 'inherit'
@@ -456,11 +487,11 @@ export default function TopAIGuide() {
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
               <button 
                 onClick={() => {
-                  setMessages([{ role: 'ai', text: isEn ? "Hi! I'm Hayat Smart Copilot. Ask me anything about your finances or how to use the platform!" : "أهلاً! أنا المرشد الذكي من حياة. اسألني أي شيء يخص أموالك أو عن كيفية استخدام المنصة!" }]);
+                  setMessages([{ role: 'ai', isGreeting: true, text: isEn ? DEFAULT_GREETING_EN : DEFAULT_GREETING_AR }]);
                   setInputValue('');
                   setPanelInputValue('');
                   if (typeof window !== 'undefined') {
-                    sessionStorage.removeItem(`hayat_${currentUser?.name || 'default'}_aiChat`);
+                    sessionStorage.removeItem(chatStorageKey);
                   }
                 }}
                 style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border)', borderRadius: '6px', padding: '0.3rem 0.6rem', fontSize: '0.75rem', color: 'var(--text-muted)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.3rem', transition: 'all 0.2s' }}
@@ -477,7 +508,15 @@ export default function TopAIGuide() {
 
           {/* Messages */}
           <div ref={chatMessagesContainerRef} className="custom-scroll" style={{ flex: 1, padding: '1rem', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '1rem', background: 'var(--bg-primary)' }}>
-            {messages.map((m, i) => (
+            {messages.map((m, i) => {
+              const isDefaultGreeting =
+                m.role === 'ai' &&
+                (m.isGreeting ||
+                  (i === 0 && (m.text === DEFAULT_GREETING_EN || m.text === DEFAULT_GREETING_AR)));
+              const renderedText = isDefaultGreeting
+                ? (isEn ? DEFAULT_GREETING_EN : DEFAULT_GREETING_AR)
+                : m.text;
+              return (
               <div key={i} style={{ display: 'flex', justifyContent: m.role === 'user' ? 'flex-end' : 'flex-start' }}>
                 <div style={{
                   maxWidth: '85%', padding: '0.75rem 1rem', borderRadius: '12px',
@@ -500,7 +539,7 @@ export default function TopAIGuide() {
                         }
                       }
                     }}
-                    dangerouslySetInnerHTML={{ __html: formatMarkdown(m.text) }}
+                    dangerouslySetInnerHTML={{ __html: formatMarkdown(renderedText) }}
                   />
                   
                   {m.role === 'ai' && i !== 0 && (
@@ -536,7 +575,8 @@ export default function TopAIGuide() {
                   )}
                 </div>
               </div>
-            ))}
+              );
+            })}
             {isTyping && (
               <div style={{ display: 'flex', justifyContent: 'flex-start' }}>
                 <div style={{

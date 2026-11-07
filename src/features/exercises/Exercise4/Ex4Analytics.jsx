@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useFinanceData } from '@/shared/lib/context/FinanceContext';
+import { selectMetrics } from '@/shared/lib/context/selectors';
 import { useFinanceStore } from '@/shared/store/financeStore';
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
 import { Activity, CircleDollarSign, Home, CreditCard, Star, CheckCircle2, AlertTriangle } from 'lucide-react';
@@ -101,17 +102,18 @@ export default function Ex4Analytics() {
   const carExp = (dExp.carPmt||0) + (dExp.carIns||0) + (dExp.carMaint||0) + (dExp.gas||0) + (dExp.parking||0) + (dExp.transit||0) + (dExp.transportOther||0) + cSum('expCar');
   const otherExp = (dExp.daycare||0) + (dExp.mobile||0) + (dExp.hobbies||0) + (dExp.clothing||0) + (dExp.healthIns||0) + (dExp.gym||0) + (dExp.pharmacy||0) + (dExp.otherExp1||0) + cSum('expOther');
 
-  // We don't have "target" budget anymore, so target defaults to the recommended targets
-  // 1. Savings Rate
-  const currentSavingsRate = currentIncome > 0 ? ((currentIncome - currentExpenses) / currentIncome) * 100 : 0;
+  const sharedMetrics = selectMetrics(financialData, 1, { debts: storeDebts });
+
+  // 1. Savings Rate (Unified with Dashboard & Income Statement via selectMetrics)
+  const currentSavingsRate = sharedMetrics.savRate !== null ? sharedMetrics.savRate : 0;
   const targetSavingsRate = 20; // 20% target
 
   // 2. Housing KPI
-  const currentHousingRate = currentIncome > 0 ? (houseExp / currentIncome) * 100 : 0;
+  const currentHousingRate = sharedMetrics.houseRatio !== null ? sharedMetrics.houseRatio : 0;
   const targetHousingRate = 28;
 
   // 3. Debt KPI
-  const currentDebtRate = currentIncome > 0 ? (debtExp / currentIncome) * 100 : 0;
+  const currentDebtRate = sharedMetrics.debtRatio !== null ? sharedMetrics.debtRatio : 0;
   const targetDebtRate = 15;
 
   const customKPIs = financialData?.ex4Analytics?.customKPIs || [];

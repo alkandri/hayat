@@ -87,7 +87,7 @@ const NotFound = () => {
 
 export default function MainLayout({ navMode, userName, children }) {
   const { t, lang } = useLanguage();
-  const { financialData, privacyMode, togglePrivacyMode } = useFinanceData();
+  const { financialData, isDataLoading, privacyMode, togglePrivacyMode } = useFinanceData();
   const navStyle = financialData?.settings?.navStyle || 'sidebar';
   const { theme, toggleTheme } = useTheme();
   
@@ -494,7 +494,7 @@ export default function MainLayout({ navMode, userName, children }) {
         display: 'flex', alignItems: 'center', gap: isSidebarCollapsed ? '0' : '0.75rem', width: '100%',
         padding: isSidebarCollapsed ? '0.75rem 0' : '0.75rem 1rem', minHeight: '44px',
         marginBottom: '0.2rem', border: 'none', borderRadius: '12px',
-        background: isActive ? activeBg : 'transparent',
+        background: isActive ? activeBg : undefined,
         color: isActive ? activeColor : 'var(--text-secondary)',
         cursor: 'pointer', textAlign: isEn ? 'left' : 'right', transition: 'all 0.2s cubic-bezier(0.2, 0, 0, 1)', flexDirection: 'row',
         justifyContent: isSidebarCollapsed ? 'center' : 'flex-start',
@@ -834,7 +834,7 @@ export default function MainLayout({ navMode, userName, children }) {
         </button>
       </div>
 
-      <OnboardingTour active={tourActive} onClose={handleCloseTour} />
+      <OnboardingTour active={tourActive && pathname === '/' && !isDataLoading} onClose={handleCloseTour} />
       <KeyboardShortcutsModal isOpen={showShortcuts} onClose={() => setShowShortcuts(false)} />
     </div>
   );

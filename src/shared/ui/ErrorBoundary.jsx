@@ -17,17 +17,28 @@ export default class ErrorBoundary extends React.Component {
 
   render() {
     if (this.state.hasError) {
-      const storedLang = typeof window !== 'undefined' ? window.localStorage?.getItem('app_lang') : null;
+      let parsedLang = null;
+      if (typeof window !== 'undefined') {
+        const rawLang = window.localStorage?.getItem('finance_app_lang') || window.localStorage?.getItem('app_lang');
+        if (rawLang === 'en' || rawLang === 'ar') {
+          parsedLang = rawLang;
+        } else if (rawLang) {
+          try {
+            const j = JSON.parse(rawLang);
+            if (j === 'en' || j === 'ar') parsedLang = j;
+          } catch {}
+        }
+      }
       const docDir = typeof document !== 'undefined' ? document.documentElement?.dir : 'rtl';
       const docLang = typeof document !== 'undefined' ? document.documentElement?.lang : 'ar';
-      const isEn = storedLang ? storedLang === 'en' : (docLang === 'en' && docDir !== 'rtl');
+      const isEn = parsedLang ? parsedLang === 'en' : (docLang === 'en' && docDir !== 'rtl');
       return (
-        <div style={{ padding: '3rem 2rem', textAlign: 'center', background: 'var(--bg-card)', borderRadius: 'var(--radius)', border: '1px solid var(--danger)', margin: '2rem auto', maxWidth: '600px' }}>
+        <div dir={isEn ? 'ltr' : 'rtl'} style={{ padding: '3rem 2rem', textAlign: 'center', background: 'var(--bg-card)', borderRadius: 'var(--radius)', border: '1px solid var(--danger)', margin: '2rem auto', maxWidth: '600px' }}>
           <div style={{ color: 'var(--danger)', marginBottom: '1rem', display: 'flex', justifyContent: 'center' }}>
             <AlertTriangle size={48} />
           </div>
           <h2 style={{ color: 'var(--text-primary)', marginBottom: '0.75rem', fontFamily: 'var(--font-display)' }}>
-            {isEn ? 'Oops! Something went wrong.' : 'عذراً! حدث خطأ غير متوقع.'}
+            {isEn ? 'Something went wrong' : 'عذراً! حدث خطأ غير متوقع'}
           </h2>
           <p style={{ color: 'var(--text-secondary)', marginBottom: '1.5rem', lineHeight: 1.6 }}>
             {isEn
@@ -51,7 +62,12 @@ export default class ErrorBoundary extends React.Component {
             <button
               onClick={() => {
                 this.setState({ hasError: false, error: null });
-                window.location.href = '/';
+                if (typeof this.props.onNavigateHome === 'function') {
+                  this.props.onNavigateHome();
+                } else if (typeof window !== 'undefined' && window.history?.pushState) {
+                  window.history.pushState(null, '', '/');
+                  window.dispatchEvent(new PopStateEvent('popstate'));
+                }
               }}
               style={{ background: 'transparent', color: 'var(--text-primary)', border: '1px solid var(--border)', padding: '0.75rem 1.5rem', borderRadius: 'var(--radius-sm)', cursor: 'pointer', fontWeight: 'bold', display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}
             >

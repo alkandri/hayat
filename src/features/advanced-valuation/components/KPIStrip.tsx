@@ -11,12 +11,14 @@ import { calculateConsensusGrade } from "../lib/calculator";
 import { formatCurrency, formatPercent } from "../lib/formatter";
 import { KPICard } from "./ui/KPICard";
 import { GlassPanel } from "./ui/GlassPanel";
+import { FinValue } from "./ui/FinValue";
 
 /** Card 1: Current Market Price: in the stock's own currency */
 const CurrentPriceCard: React.FC = () => {
   const t = useT();
   const selectedStock = useStockStore((s: any) => s.selectedStock);
   const fetchingFinancials = useStockStore((s: any) => s.fetchingFinancials);
+  const isPrivacy = useStockStore((s: any) => s.isPrivacy);
   const dayChangePct =
     typeof selectedStock?.changePercent === "number" &&
     Number.isFinite(selectedStock.changePercent)
@@ -30,7 +32,9 @@ const CurrentPriceCard: React.FC = () => {
       : null;
   const subtextParts = [t("asOfToday")];
   if (divYieldPct !== null) {
-    subtextParts.push(`${t("dividendYield")}: ${divYieldPct.toFixed(2)}%`);
+    subtextParts.push(
+      `${t("dividendYield")}: ${isPrivacy ? "••••" : `${divYieldPct.toFixed(2)}%`}`,
+    );
   }
   return (
     <KPICard
@@ -44,7 +48,9 @@ const CurrentPriceCard: React.FC = () => {
       badge={
         selectedStock && !fetchingFinancials && dayChangePct !== null
           ? {
-              text: `${dayChangePct >= 0 ? "+" : ""}${dayChangePct.toFixed(2)}%`,
+              text: isPrivacy
+                ? "••••"
+                : `${dayChangePct >= 0 ? "+" : ""}${dayChangePct.toFixed(2)}%`,
               type: dayChangePct >= 0 ? "gain" : "loss",
             }
           : undefined
@@ -79,15 +85,17 @@ const UpsideDownsideCard: React.FC = () => {
   const t = useT();
   const selectedStock = useStockStore((s: any) => s.selectedStock);
   const fetchingFinancials = useStockStore((s: any) => s.fetchingFinancials);
+  const isPrivacy = useStockStore((s: any) => s.isPrivacy);
   const { upside, isGain } = useValuation();
   return (
     <KPICard
       label={t("upsideDownside")}
       value={selectedStock ? formatPercent(upside) : "-"}
       valueColor={isGain ? "var(--accent-green)" : "var(--accent-red)"}
+      privacy
       loading={fetchingFinancials}
       badge={
-        selectedStock && !fetchingFinancials
+        selectedStock && !fetchingFinancials && !isPrivacy
           ? {
               text: isGain ? t("gain") : t("loss"),
               type: isGain ? "gain" : "loss",
@@ -102,6 +110,7 @@ const UpsideDownsideCard: React.FC = () => {
 const ConsensusGradeCard: React.FC = () => {
   const t = useT();
   const selectedStock = useStockStore((s: any) => s.selectedStock);
+  const isPrivacy = useStockStore((s: any) => s.isPrivacy);
   const { upside, isGain } = useValuation();
   const { grade, label } = calculateConsensusGrade(selectedStock ? upside : 0);
 
@@ -117,7 +126,7 @@ const ConsensusGradeCard: React.FC = () => {
       <div>
         <div className="kpi-label">{t("consensusGrade")}</div>
         <div className="kpi-value" style={{ fontSize: "1.1rem" }}>
-          {selectedStock ? t(label) : "-"}
+          <FinValue value={selectedStock ? t(label) : "-"} privacy />
         </div>
       </div>
       <div className="mt-auto">
@@ -134,7 +143,7 @@ const ConsensusGradeCard: React.FC = () => {
         >
           <div
             style={{
-              width: `${grade}%`,
+              width: `${isPrivacy ? 50 : grade}%`,
               height: "100%",
               borderRadius: "var(--md-sys-shape-corner-full)",
               background: gradient,

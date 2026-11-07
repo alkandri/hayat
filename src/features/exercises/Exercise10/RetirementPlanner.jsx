@@ -17,29 +17,61 @@ export default function RetirementPlanner() {
   const bsData = financialData?.balanceSheet || {};
   const isDemo = isDemoUser(settings.firstName);
 
-  // Prefill baseline
-  const currentAge = settings.age !== undefined && settings.age !== null ? settings.age : (isDemo ? 30 : 0);
-  const retireAge = settings.retirementAge !== undefined && settings.retirementAge !== null ? settings.retirementAge : (isDemo ? 60 : 0);
+  // Prefill baseline (valid adult defaults 30 / 60 when unset or 0)
+  const currentAge = Number(settings.age) >= 18 ? Number(settings.age) : 30;
+  const retireAge = Number(settings.retirementAge) >= 40 ? Number(settings.retirementAge) : 60;
   const yrsToRetire = Math.max(0, retireAge - currentAge);
   const mExp = expData.totalExpenses || settings.monthlyExpenses || 0;
   const defaultRetExp = isDemo ? Math.round(mExp * 0.75) : 0; // 75% rule
-  
+
+  const resolvedSettingsReturn =
+    settings.investReturn !== undefined && settings.investReturn !== null && settings.investReturn !== ''
+      ? Number(settings.investReturn)
+      : 8;
+
   // Try to find retirement assets if available
-  const currentRetirementSavings = Number(bsData.assets?.retirement || 0) + Number(bsData.assets?.stocks || 0);
+  const currentRetirementSavings =
+    Number(bsData.assets?.ret_acct || bsData.assets?.retirement || 0) +
+    Number(bsData.assets?.inv_acct || bsData.assets?.stocks || 0);
 
   const [expNeeded, setExpNeeded] = useState(data.monthlyExp !== undefined ? data.monthlyExp : defaultRetExp);
-  const [returnRate, setReturnRate] = useState(data.returnRate !== undefined ? data.returnRate : (settings.investReturn || (isDemo ? 9.5 : 0)));
-  const [years, setYears] = useState(data.years !== undefined ? data.years : yrsToRetire);
+  const [returnRate, setReturnRate] = useState(
+    data.userEditedReturn && data.returnRate !== undefined ? data.returnRate : resolvedSettingsReturn
+  );
+  const [userEditedReturn, setUserEditedReturn] = useState(Boolean(data.userEditedReturn));
+  const [years, setYears] = useState(
+    data.userEditedYears && data.years !== undefined ? data.years : yrsToRetire
+  );
+  const [userEditedYears, setUserEditedYears] = useState(Boolean(data.userEditedYears));
   const [taxRate, setTaxRate] = useState(data.taxRate !== undefined ? data.taxRate : (isDemo ? 25 : 0));
   const [currentSavings, setCurrentSavings] = useState(data.currentSavings !== undefined ? data.currentSavings : currentRetirementSavings);
   const [inflation, setInflation] = useState(data.inflation !== undefined ? data.inflation : (isDemo ? 3 : 0));
 
   useEffect(() => {
+    if (!userEditedReturn) {
+      setReturnRate(resolvedSettingsReturn);
+    }
+  }, [resolvedSettingsReturn, userEditedReturn]);
+
+  useEffect(() => {
+    if (!userEditedYears) {
+      setYears(yrsToRetire);
+    }
+  }, [yrsToRetire, userEditedYears]);
+
+  useEffect(() => {
     updateExerciseData('retirement', {
-      monthlyExp: expNeeded, returnRate, years, taxRate, currentSavings, inflation
+      monthlyExp: expNeeded,
+      returnRate,
+      userEditedReturn,
+      years,
+      userEditedYears,
+      taxRate,
+      currentSavings,
+      inflation
     });
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [expNeeded, returnRate, years, taxRate, currentSavings, inflation]);
+  }, [expNeeded, returnRate, userEditedReturn, years, userEditedYears, taxRate, currentSavings, inflation]);
 
   // Calculations
   const adjMonthly = expNeeded * Math.pow(1 + inflation / 100, years);
@@ -101,31 +133,31 @@ export default function RetirementPlanner() {
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '1.5rem', marginBottom: '2rem' }}>
           <div>
             <label className="input-label">{isEn ? 'Monthly Expenses Needed (Retirement)' : 'حاجتك من المصاريف الشهرية وقت التقاعد'}</label>
-            <FinancialNumberInput className="input-field" value={expNeeded} onChange={e => setExpNeeded(Number(e.target.value))} />
+            <FinancialNumberInput min={0} max={9999999} className="input-field" value={expNeeded} onChange={e => setExpNeeded(Number(e.target.value))} />
             <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.3rem' }}>{isEn ? 'Rule of thumb: 75% of current expenses' : 'القاعدة: 75% من مصاريفك الشهرية الحالية'}</div>
           </div>
           <div>
             <label className="input-label">{isEn ? 'Annual Investment Return (%)' : 'عائد المحفظة السنوي (%)'}</label>
-            <FinancialNumberInput step="0.5" className="input-field" value={returnRate} onChange={e => setReturnRate(Number(e.target.value))} />
+            <FinancialNumberInput min={0} max={30} formatAs="number" step="0.5" className="input-field" value={returnRate} onChange={e => { setUserEditedReturn(true); setReturnRate(Number(e.target.value)); }} />
           </div>
           <div>
             <label className="input-label" style={{ display: 'flex', justifyContent: 'space-between' }}>
               <span>{isEn ? 'Years Until Retire' : 'السنوات للوصول'}</span>
               <span style={{ color: 'var(--accent-make)' }}>{years}</span>
             </label>
-            <input type="range" min="0" max="60" value={years} onChange={e => setYears(Number(e.target.value))} style={{ width: '100%' }} />
+            <input type="range" min="0" max="60" value={years} onChange={e => { setUserEditedYears(true); setYears(Number(e.target.value)); }} style={{ width: '100%' }} />
           </div>
           <div>
             <label className="input-label">{isEn ? 'Current Retirement Savings' : 'رصيد المدخرات والأسهم الحالي'}</label>
-            <FinancialNumberInput className="input-field" value={currentSavings} onChange={e => setCurrentSavings(Number(e.target.value))} />
+            <FinancialNumberInput min={0} max={99999999} className="input-field" value={currentSavings} onChange={e => setCurrentSavings(Number(e.target.value))} />
           </div>
           <div>
             <label className="input-label">{isEn ? 'Inflation Rate Assumption (%)' : 'معدل التضخم السنوي المحتمل (%)'}</label>
-            <FinancialNumberInput step="0.5" className="input-field" value={inflation} onChange={e => setInflation(Number(e.target.value))} />
+            <FinancialNumberInput min={0} max={30} formatAs="number" step="0.5" className="input-field" value={inflation} onChange={e => setInflation(Number(e.target.value))} />
           </div>
           <div>
             <label className="input-label">{isEn ? 'Estimated Tax Rate on Withdrawals (%)' : 'نسبة الضريبة (أو الزكاة) على التدفقات (%)'}</label>
-            <FinancialNumberInput className="input-field" value={taxRate} onChange={e => setTaxRate(Number(e.target.value))} />
+            <FinancialNumberInput min={0} max={100} formatAs="number" className="input-field" value={taxRate} onChange={e => setTaxRate(Number(e.target.value))} />
           </div>
         </div>
 

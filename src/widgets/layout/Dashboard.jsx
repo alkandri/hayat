@@ -241,7 +241,9 @@ export default function Dashboard() {
           role="dialog"
           aria-modal="true"
           data-modal="data-required"
+          aria-labelledby="data-required-dialog-title"
           aria-label={isEn ? 'Data Required' : 'البيانات غير مكتملة'}
+          onKeyDown={(e) => { if (e.key === 'Escape') setShowPopup(false); }}
           style={{
             position: 'fixed', inset: 0, zIndex: 1000,
             background: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -249,9 +251,9 @@ export default function Dashboard() {
           }}
         >
           <div className="glass-panel animate-fade-in-up" style={{ padding: '3rem', textAlign: 'center', maxWidth: '500px', width: '90%', position: 'relative' }}>
-            <button aria-label="Close popup" onClick={() => setShowPopup(false)} style={{ position: 'absolute', top: '15px', right: isEn ? '15px' : 'auto', left: isEn ? 'auto' : '15px', background: 'transparent', border: 'none', color: 'var(--text-muted)', fontSize: '1.5rem', cursor: 'pointer' }}>×</button>
+            <button aria-label={isEn ? 'Close popup' : 'إغلاق النافذة'} onClick={() => setShowPopup(false)} style={{ position: 'absolute', top: '15px', right: isEn ? '15px' : 'auto', left: isEn ? 'auto' : '15px', background: 'transparent', border: 'none', color: 'var(--text-muted)', fontSize: '1.5rem', cursor: 'pointer' }}>×</button>
             <div style={{ marginBottom: '1rem', color: 'var(--text-muted)', display: 'flex', justifyContent: 'center' }}><Lock size={64} strokeWidth={1.5} /></div>
-            <h2 style={{ color: 'var(--accent-gold)', marginBottom: '1rem' }}>{isEn ? 'Data Required' : 'البيانات غير مكتملة'}</h2>
+            <h2 id="data-required-dialog-title" style={{ color: 'var(--accent-gold)', marginBottom: '1rem' }}>{isEn ? 'Data Required' : 'البيانات غير مكتملة'}</h2>
             <p style={{ color: 'var(--text-secondary)', marginBottom: '2rem', lineHeight: 1.6 }}>
               {isEn ? 'You must complete your financial data to unlock dashboard insights.' : 'يرجى إكمال بيانات قائمة الدخل والمصروفات لكي تظهر البيانات والتحليلات في هذه الشاشة.'}
             </p>

@@ -14,15 +14,16 @@ import { toneForAmount, FINANCE_TONE_CLASSES } from '@/utils/financeColor';
 import { Package, CreditCard, Scale, Info, PieChart as PieChartIcon, ShieldAlert, CheckCircle, AlertTriangle, Bot } from 'lucide-react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 
-const Row = ({ label, name, val, onChange, isLiab, pctBase, isEn, action }) => {
+const Row = ({ label, name, val, onChange, isLiab, pctBase, isEn, action, explicitZeros }) => {
   const v = Number(val) || 0;
+  const showZero = Boolean(explicitZeros?.[name]);
   const pct = pctBase > 0 ? ((v / pctBase) * 100).toFixed(1) : '-';
   return (
     <div style={{ display: 'grid', gridTemplateColumns: action ? 'minmax(0,1fr) 120px 60px 40px' : 'minmax(0,1fr) 120px 80px', gap: '8px', alignItems: 'center', padding: '8px 16px', borderBottom: '1px solid rgba(255,255,255,0.03)' }}>
       <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
         {label}
       </div>
-      <FinancialNumberInput name={name} value={v === 0 ? '' : v} onChange={onChange}
+      <FinancialNumberInput min={0} max={9999999} name={name} value={v === 0 && !showZero ? '' : v} onChange={onChange}
         style={{ width: '100%', background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '6px 10px', color: 'var(--text-primary)', textAlign: isEn ? 'left' : 'right', outline: 'none' }}
         placeholder="0"
       />
@@ -38,7 +39,7 @@ const CustomRow = ({ itm, val, onValChange, onLabelChange, onRemove, isLiab, pct
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 120px 60px 30px', gap: '8px', alignItems: 'center', padding: '8px 16px', borderBottom: '1px solid rgba(255,255,255,0.03)' }}>
       <input type="text" value={itm.label} onChange={(e) => onLabelChange(itm.id, e.target.value)} style={{ width: '100%', background: 'transparent', border: 'none', borderBottom: '1px dashed var(--border)', color: 'var(--text-secondary)', outline: 'none', fontSize: '0.85rem', padding: '4px' }} placeholder={isEn ? "Label" : "الوصف"} />
-      <FinancialNumberInput value={v === 0 ? '' : v} onChange={(e) => onValChange(e, itm.id)} style={{ width: '100%', background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '6px 10px', color: 'var(--text-primary)', textAlign: isEn ? 'left' : 'right', outline: 'none' }} placeholder="0" />
+      <FinancialNumberInput min={0} max={9999999} value={v === 0 ? '' : v} onChange={(e) => onValChange(e, itm.id)} style={{ width: '100%', background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '6px 10px', color: 'var(--text-primary)', textAlign: isEn ? 'left' : 'right', outline: 'none' }} placeholder="0" />
       <div style={{ fontSize: '0.75rem', color: isLiab ? 'var(--danger)' : 'var(--text-muted)', textAlign: isEn ? 'right' : 'left', fontFamily: 'var(--font-mono)' }}>{pct !== '-' ? `${pct}%` : '-'}</div>
       <button aria-label="Remove item" onClick={() => onRemove(itm.id)} style={{ background: 'transparent', border: 'none', color: 'var(--danger)', cursor: 'pointer', fontSize: '1.2rem', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>×</button>
     </div>
@@ -57,9 +58,9 @@ const ForeignRow = ({ itm, onUpdate, onRemove, isEn, baseCurrencySymbol }) => {
       </div>
       <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexDirection: isEn ? 'row' : 'row-reverse' }}>
         <input type="text" value={itm.currency} onChange={(e) => onUpdate(itm.id, 'currency', e.target.value)} style={{ width: '60px', background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '6px', color: 'var(--text-primary)', textAlign: 'center', outline: 'none', fontSize: '0.8rem' }} placeholder="USD" />
-        <FinancialNumberInput value={amount === 0 ? '' : amount} onChange={(e) => onUpdate(itm.id, 'amount', e.target.value)} style={{ flex: 1, background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '6px 10px', color: 'var(--text-primary)', outline: 'none' }} placeholder={isEn ? "Foreign Amount" : "القيمة الأجنبية"} />
+        <FinancialNumberInput min={0} max={9999999} currency={itm.currency || 'USD'} value={amount === 0 ? '' : amount} onChange={(e) => onUpdate(itm.id, 'amount', e.target.value)} style={{ flex: 1, background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '6px 10px', color: 'var(--text-primary)', outline: 'none' }} placeholder={isEn ? "Foreign Amount" : "القيمة الأجنبية"} />
         <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>×</div>
-        <FinancialNumberInput value={fx === 0 ? '' : fx} onChange={(e) => onUpdate(itm.id, 'fxRate', e.target.value)} style={{ width: '80px', background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '6px 10px', color: 'var(--text-primary)', outline: 'none' }} placeholder="Rate" title={isEn ? "Exchange Rate to Base Currency" : "سعر الصرف للعملة الأساسية"} />
+        <FinancialNumberInput min={0} formatAs="number" value={fx === 0 ? '' : fx} onChange={(e) => onUpdate(itm.id, 'fxRate', e.target.value)} style={{ width: '80px', background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '6px 10px', color: 'var(--text-primary)', outline: 'none' }} placeholder="Rate" title={isEn ? "Exchange Rate to Base Currency" : "سعر الصرف للعملة الأساسية"} />
         <div style={{ fontSize: '0.85rem', fontWeight: 'bold', color: 'var(--accent-protect)', minWidth: '80px', textAlign: isEn ? 'right' : 'left' }}>
           {formatCurrency(total, baseCurrencySymbol)}
         </div>
@@ -133,6 +134,7 @@ export default function BalanceSheet() {
   });
 
   const [foreignAssets, setForeignAssets] = useState(bs.foreignAssets || []);
+  const [explicitZeros, setExplicitZeros] = useState(bs.explicitZeros || {});
   const [isInitialized, setIsInitialized] = useState(false);
   const hasUserEditedRef = useRef(false);
 
@@ -173,6 +175,7 @@ export default function BalanceSheet() {
     }));
   
     setForeignAssets(currentBs.foreignAssets || []);
+    setExplicitZeros(currentBs.explicitZeros || {});
     setIsInitialized(true);
   }, [isDataLoading, financialData]);
 
@@ -188,7 +191,10 @@ export default function BalanceSheet() {
   const ddDebtsSum = effectiveDebts.reduce((s, d) => s + (Number(d.balance)||0), 0);
   
   const storePortfolio = useFinanceStore(state => state.portfolio);
-  const portfolioSum = storePortfolio.reduce((s, h) => {
+  const effectivePortfolio = (storePortfolio && storePortfolio.length > 0)
+    ? storePortfolio
+    : (financialData?.portfolioJournal?.holdings || []);
+  const portfolioSum = effectivePortfolio.reduce((s, h) => {
     const price = (h.currentPrice && h.currentPrice > 0) ? h.currentPrice : h.avgPrice;
     return s + ((Number(h.quantity) || 0) * (Number(price) || 0));
   }, 0);
@@ -196,10 +202,10 @@ export default function BalanceSheet() {
   const tA = Object.values(aArgs).reduce((s, v) => s + (Number(v)||0), 0) + customSumA + foreignSumA + portfolioSum;
   const tL = Object.values(lArgs).reduce((s, v) => s + (Number(v)||0), 0) + customSumL + ddDebtsSum;
   
-  const stateRef = useRef({ aArgs, lArgs, lifeIns, efTgt, customAssets, customLiabs, foreignAssets, tA, tL });
+  const stateRef = useRef({ aArgs, lArgs, lifeIns, efTgt, customAssets, customLiabs, foreignAssets, explicitZeros, tA, tL });
   useEffect(() => {
-    stateRef.current = { aArgs, lArgs, lifeIns, efTgt, customAssets, customLiabs, foreignAssets, tA, tL };
-  }, [aArgs, lArgs, lifeIns, efTgt, customAssets, customLiabs, foreignAssets, tA, tL]);
+    stateRef.current = { aArgs, lArgs, lifeIns, efTgt, customAssets, customLiabs, foreignAssets, explicitZeros, tA, tL };
+  }, [aArgs, lArgs, lifeIns, efTgt, customAssets, customLiabs, foreignAssets, explicitZeros, tA, tL]);
 
   // Handle normal background saving whenever user edits
   useEffect(() => {
@@ -210,11 +216,12 @@ export default function BalanceSheet() {
       customAssets,
       customLiabs,
       foreignAssets,
+      explicitZeros,
       life_ins_payout: lifeIns,
       efTarget: efTgt
     });
     updateExerciseData('exercise7', { totalAssets: tA, totalLiabilities: tL });
-  }, [isInitialized, aArgs, lArgs, customAssets, customLiabs, foreignAssets, lifeIns, efTgt, tA, tL, updateExerciseData]);
+  }, [isInitialized, aArgs, lArgs, customAssets, customLiabs, foreignAssets, explicitZeros, lifeIns, efTgt, tA, tL, updateExerciseData]);
 
   useEffect(() => {
     if (!isInitialized) return;
@@ -223,7 +230,7 @@ export default function BalanceSheet() {
       if (!hasUserEditedRef.current) return;
       const s = stateRef.current;
       updateExerciseDataSync('balanceSheet', {
-        assets: s.aArgs, liabilities: s.lArgs, customAssets: s.customAssets, customLiabs: s.customLiabs, foreignAssets: s.foreignAssets, life_ins_payout: s.lifeIns, efTarget: s.efTgt
+        assets: s.aArgs, liabilities: s.lArgs, customAssets: s.customAssets, customLiabs: s.customLiabs, foreignAssets: s.foreignAssets, explicitZeros: s.explicitZeros, life_ins_payout: s.lifeIns, efTarget: s.efTgt
       });
       updateExerciseDataSync('exercise7', { totalAssets: s.tA, totalLiabilities: s.tL });
     };
@@ -258,12 +265,26 @@ export default function BalanceSheet() {
     
   }, [isInitialized, aArgs, lArgs, customAssets, customLiabs, foreignAssets, lifeIns, efTgt, tA, tL, setBalanceSheetAssets, setBalanceSheetLiabilities]);
 
+  const updateZeroFlag = (key, rawVal) => {
+    setExplicitZeros(prev => {
+      const next = { ...prev };
+      if (rawVal === '0' || rawVal === 0) {
+        next[key] = true;
+      } else {
+        delete next[key];
+      }
+      return next;
+    });
+  };
+
   const hA = (e) => {
     hasUserEditedRef.current = true;
+    updateZeroFlag(e.target.name, e.target.value);
     setAArgs({ ...aArgs, [e.target.name]: Math.min(9999999, Math.max(0, Number(e.target.value) || 0)) });
   };
   const hL = (e) => {
     hasUserEditedRef.current = true;
+    updateZeroFlag(e.target.name, e.target.value);
     setLArgs({ ...lArgs, [e.target.name]: Math.min(9999999, Math.max(0, Number(e.target.value) || 0)) });
   };
 
@@ -503,9 +524,9 @@ export default function BalanceSheet() {
           )}
 
           <GroupHeader title={isEn ? "Liquid Assets: Cash & Bank" : "السيولة"} />
-          <Row isEn={isEn} label={isEn ? 'Checking Account' : 'الحساب الجاري'} name="checking" val={aArgs.checking} onChange={hA} pctBase={tA} />
-          <Row isEn={isEn} label={isEn ? 'Savings Account' : 'حساب التوفير / الودائع'} name="savings" val={aArgs.savings} onChange={hA} pctBase={tA} />
-          <Row isEn={isEn} label={isEn ? 'Cash on Hand' : 'كاش نقدي'} name="cash" val={aArgs.cash} onChange={hA} pctBase={tA} />
+          <Row explicitZeros={explicitZeros} isEn={isEn} label={isEn ? 'Checking Account' : 'الحساب الجاري'} name="checking" val={aArgs.checking} onChange={hA} pctBase={tA} />
+          <Row explicitZeros={explicitZeros} isEn={isEn} label={isEn ? 'Savings Account' : 'حساب التوفير / الودائع'} name="savings" val={aArgs.savings} onChange={hA} pctBase={tA} />
+          <Row explicitZeros={explicitZeros} isEn={isEn} label={isEn ? 'Cash on Hand' : 'كاش نقدي'} name="cash" val={aArgs.cash} onChange={hA} pctBase={tA} />
           {customAssets.filter(c => c.category === 'liquid').map(itm => (
             <CustomRow key={itm.id} itm={itm} val={itm.amount} onValChange={hCustomA} onLabelChange={handleCustomLabelA} onRemove={removeCustomA} pctBase={tA} isEn={isEn} />
           ))}
@@ -517,8 +538,9 @@ export default function BalanceSheet() {
           <Subtotal isEn={isEn} formatCurrency={formatCurrency} label={isEn ? "Total Liquid" : "إجمالي السيولة النقدية"} val={liq} pctBase={tA} />
 
           <GroupHeader title={isEn ? "Investments" : "الاستثمارات وصناديق التقاعد"} />
-          <Row isEn={isEn} label={isEn ? 'Retirement Account' : 'حساب المؤسسة العامة للتأمينات'} name="ret_acct" val={aArgs.ret_acct} onChange={hA} pctBase={tA} />
+          <Row explicitZeros={explicitZeros} isEn={isEn} label={isEn ? 'Retirement Account' : 'حساب المؤسسة العامة للتأمينات'} name="ret_acct" val={aArgs.ret_acct} onChange={hA} pctBase={tA} />
           <Row 
+            explicitZeros={explicitZeros}
             isEn={isEn} 
             label={isEn ? 'Stocks & Brokerage' : 'الأسهم والأوراق المالية'} 
             name="inv_acct" 
@@ -529,7 +551,7 @@ export default function BalanceSheet() {
               <Link href="/stock-valuations" title={isEn ? 'Smart Valuer (Pro)' : 'مُقيّم الأصول (برو)'} aria-label={isEn ? 'Smart Valuer (Pro)' : 'مُقيّم الأصول (برو)'} style={{ background: 'var(--accent-save)', color: '#fff', border: 'none', borderRadius: '4px', padding: '4px 8px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}><Bot size={14} /></Link>
             }
           />
-          <Row isEn={isEn} label={isEn ? 'Education Savings' : 'صناديق ادخار الأبناء / الجامعة'} name="edu_sav" val={aArgs.edu_sav} onChange={hA} pctBase={tA} />
+          <Row explicitZeros={explicitZeros} isEn={isEn} label={isEn ? 'Education Savings' : 'صناديق ادخار الأبناء / الجامعة'} name="edu_sav" val={aArgs.edu_sav} onChange={hA} pctBase={tA} />
           {customAssets.filter(c => c.category === 'invest').map(itm => (
             <CustomRow key={itm.id} itm={itm} val={itm.amount} onValChange={hCustomA} onLabelChange={handleCustomLabelA} onRemove={removeCustomA} pctBase={tA} isEn={isEn} />
           ))}
@@ -548,8 +570,8 @@ export default function BalanceSheet() {
           <Subtotal isEn={isEn} formatCurrency={formatCurrency} label={isEn ? "Total Investments" : "إجمالي الاستثمارات"} val={inv} pctBase={tA} />
 
           <GroupHeader title={isEn ? "Real Estate" : "العقار (حسب فرصة بيعه الآن)"} />
-          <Row isEn={isEn} label={isEn ? 'Primary Home' : 'منزل العمر / السكن الخاص'} name="home_val" val={aArgs.home_val} onChange={hA} pctBase={tA} />
-          <Row isEn={isEn} label={isEn ? 'Rental Property' : 'عقار استثماري / تجاري'} name="rental_prop" val={aArgs.rental_prop} onChange={hA} pctBase={tA} />
+          <Row explicitZeros={explicitZeros} isEn={isEn} label={isEn ? 'Primary Home' : 'منزل العمر / السكن الخاص'} name="home_val" val={aArgs.home_val} onChange={hA} pctBase={tA} />
+          <Row explicitZeros={explicitZeros} isEn={isEn} label={isEn ? 'Rental Property' : 'عقار استثماري / تجاري'} name="rental_prop" val={aArgs.rental_prop} onChange={hA} pctBase={tA} />
           {customAssets.filter(c => c.category === 'real_estate').map(itm => (
             <CustomRow key={itm.id} itm={itm} val={itm.amount} onValChange={hCustomA} onLabelChange={handleCustomLabelA} onRemove={removeCustomA} pctBase={tA} isEn={isEn} />
           ))}
@@ -561,9 +583,9 @@ export default function BalanceSheet() {
           <Subtotal isEn={isEn} formatCurrency={formatCurrency} label={isEn ? "Total Real Estate" : "إجمالي الأصول العقارية"} val={re} pctBase={tA} />
 
           <GroupHeader title={isEn ? "Personal Property & Others" : "الممتلكات العينية وأخرى"} />
-          <Row isEn={isEn} label={isEn ? 'Car(s) Resale Value' : 'قيمة السيارات السوقية حالياً'} name="car_val" val={aArgs.car_val} onChange={hA} pctBase={tA} />
-          <Row isEn={isEn} label={isEn ? 'Collectibles / Gold' : 'مقتنيات ذهبية ومجوهرات'} name="collectibles" val={aArgs.collectibles} onChange={hA} pctBase={tA} />
-          <Row isEn={isEn} label={isEn ? 'Money Owed to You' : 'مستحقات مالية لدى الغير (ذمم مدينة)'} name="owed_to_you" val={aArgs.owed_to_you} onChange={hA} pctBase={tA} />
+          <Row explicitZeros={explicitZeros} isEn={isEn} label={isEn ? 'Car(s) Resale Value' : 'قيمة السيارات السوقية حالياً'} name="car_val" val={aArgs.car_val} onChange={hA} pctBase={tA} />
+          <Row explicitZeros={explicitZeros} isEn={isEn} label={isEn ? 'Collectibles / Gold' : 'مقتنيات ذهبية ومجوهرات'} name="collectibles" val={aArgs.collectibles} onChange={hA} pctBase={tA} />
+          <Row explicitZeros={explicitZeros} isEn={isEn} label={isEn ? 'Money Owed to You' : 'مستحقات مالية لدى الغير (ذمم مدينة)'} name="owed_to_you" val={aArgs.owed_to_you} onChange={hA} pctBase={tA} />
           
           {customAssets.filter(c => c.category === 'personal' || !c.category).map(itm => (
             <CustomRow key={itm.id} itm={itm} val={itm.amount} onValChange={hCustomA} onLabelChange={handleCustomLabelA} onRemove={removeCustomA} pctBase={tA} isEn={isEn} />
@@ -601,8 +623,8 @@ export default function BalanceSheet() {
           </div>
 
           <GroupHeader title={isEn ? "Mortgage & Housing" : "القروض العقارية"} />
-          <Row isEn={isEn} isLiab label={isEn ? 'Outstanding Mortgage' : 'رصيد القرض الإسكاني / العقاري (المتبقي)'} name="mortg_bal" val={lArgs.mortg_bal} onChange={hL} pctBase={tL} />
-          <Row isEn={isEn} isLiab label={isEn ? 'Home Equity Line (HELOC)' : 'قرض بضمان العقار'} name="heloc" val={lArgs.heloc} onChange={hL} pctBase={tL} />
+          <Row explicitZeros={explicitZeros} isEn={isEn} isLiab label={isEn ? 'Outstanding Mortgage' : 'رصيد القرض الإسكاني / العقاري (المتبقي)'} name="mortg_bal" val={lArgs.mortg_bal} onChange={hL} pctBase={tL} />
+          <Row explicitZeros={explicitZeros} isEn={isEn} isLiab label={isEn ? 'Home Equity Line (HELOC)' : 'قرض بضمان العقار'} name="heloc" val={lArgs.heloc} onChange={hL} pctBase={tL} />
           {customLiabs.filter(c => c.category === 'mortgage').map(itm => (
             <CustomRow key={itm.id} isLiab itm={itm} val={itm.amount} onValChange={hCustomL} onLabelChange={handleCustomLabelL} onRemove={removeCustomL} pctBase={tL} isEn={isEn} />
           ))}
@@ -614,7 +636,7 @@ export default function BalanceSheet() {
           <Subtotal isEn={isEn} formatCurrency={formatCurrency} isLiab label={isEn ? "Total Mortgage" : "إجمالي الدين العقاري"} val={morg} pctBase={tL} />
 
           <GroupHeader title={isEn ? "Vehicle Loans" : "قروض ومرابحات السيارات"} />
-          <Row isEn={isEn} isLiab label={isEn ? 'Car Loan Balance' : 'إجمالي المتبقي من سيارتك'} name="car_loan" val={lArgs.car_loan} onChange={hL} pctBase={tL} />
+          <Row explicitZeros={explicitZeros} isEn={isEn} isLiab label={isEn ? 'Car Loan Balance' : 'إجمالي المتبقي من سيارتك'} name="car_loan" val={lArgs.car_loan} onChange={hL} pctBase={tL} />
           {customLiabs.filter(c => c.category === 'vehicle').map(itm => (
             <CustomRow key={itm.id} isLiab itm={itm} val={itm.amount} onValChange={hCustomL} onLabelChange={handleCustomLabelL} onRemove={removeCustomL} pctBase={tL} isEn={isEn} />
           ))}
@@ -626,9 +648,9 @@ export default function BalanceSheet() {
           <Subtotal isEn={isEn} formatCurrency={formatCurrency} isLiab label={isEn ? "Total Vehicle Debt" : "إجمالي التزامات السيارات"} val={carD} pctBase={tL} />
 
           <GroupHeader title={isEn ? "Credit Cards" : "البطاقات المفتوحة والفيزا"} />
-          <Row isEn={isEn} isLiab label={isEn ? 'Credit Card 1' : 'بطاقة الائتمان 1'} name="cc1" val={lArgs.cc1} onChange={hL} pctBase={tL} />
-          <Row isEn={isEn} isLiab label={isEn ? 'Credit Card 2' : 'بطاقة الائتمان 2'} name="cc2" val={lArgs.cc2} onChange={hL} pctBase={tL} />
-          <Row isEn={isEn} isLiab label={isEn ? 'Credit Card 3' : 'بطاقة الائتمان 3'} name="cc3" val={lArgs.cc3} onChange={hL} pctBase={tL} />
+          <Row explicitZeros={explicitZeros} isEn={isEn} isLiab label={isEn ? 'Credit Card 1' : 'بطاقة الائتمان 1'} name="cc1" val={lArgs.cc1} onChange={hL} pctBase={tL} />
+          <Row explicitZeros={explicitZeros} isEn={isEn} isLiab label={isEn ? 'Credit Card 2' : 'بطاقة الائتمان 2'} name="cc2" val={lArgs.cc2} onChange={hL} pctBase={tL} />
+          <Row explicitZeros={explicitZeros} isEn={isEn} isLiab label={isEn ? 'Credit Card 3' : 'بطاقة الائتمان 3'} name="cc3" val={lArgs.cc3} onChange={hL} pctBase={tL} />
           {customLiabs.filter(c => c.category === 'credit_cards').map(itm => (
             <CustomRow key={itm.id} isLiab itm={itm} val={itm.amount} onValChange={hCustomL} onLabelChange={handleCustomLabelL} onRemove={removeCustomL} pctBase={tL} isEn={isEn} />
           ))}
@@ -640,9 +662,9 @@ export default function BalanceSheet() {
           <Subtotal isEn={isEn} formatCurrency={formatCurrency} isLiab label={isEn ? "Total Credit Cards" : "إجمالي التزامات البطاقات"} val={ccD} pctBase={tL} />
 
           <GroupHeader title={isEn ? "Other Loans" : "ديون استهلاكية وعائلية عامة"} />
-          <Row isEn={isEn} isLiab label={isEn ? 'Student / Personal Loans' : 'ديون شخصية وأقساط لشركات'} name="pers_loan" val={lArgs.pers_loan} onChange={hL} pctBase={tL} />
-          <Row isEn={isEn} isLiab label={isEn ? 'Owed to Family' : 'سلف من الأهل والأصدقاء'} name="fam_loans" val={lArgs.fam_loans} onChange={hL} pctBase={tL} />
-          <Row isEn={isEn} isLiab label={isEn ? 'Taxes Owed' : 'ضرائب / رسوم حكومية مستحقة'} name="tax_owed" val={lArgs.tax_owed} onChange={hL} pctBase={tL} />
+          <Row explicitZeros={explicitZeros} isEn={isEn} isLiab label={isEn ? 'Student / Personal Loans' : 'ديون شخصية وأقساط لشركات'} name="pers_loan" val={lArgs.pers_loan} onChange={hL} pctBase={tL} />
+          <Row explicitZeros={explicitZeros} isEn={isEn} isLiab label={isEn ? 'Owed to Family' : 'سلف من الأهل والأصدقاء'} name="fam_loans" val={lArgs.fam_loans} onChange={hL} pctBase={tL} />
+          <Row explicitZeros={explicitZeros} isEn={isEn} isLiab label={isEn ? 'Taxes Owed' : 'ضرائب / رسوم حكومية مستحقة'} name="tax_owed" val={lArgs.tax_owed} onChange={hL} pctBase={tL} />
           
           {customLiabs.filter(c => c.category === 'other' || !c.category).map(itm => (
             <CustomRow key={itm.id} isLiab itm={itm} val={itm.amount} onValChange={hCustomL} onLabelChange={handleCustomLabelL} onRemove={removeCustomL} pctBase={tL} isEn={isEn} />
@@ -884,7 +906,7 @@ export default function BalanceSheet() {
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{isEn ? 'Target' : 'الهدف'}:</span>
-              <FinancialNumberInput value={efTgt === 0 ? '' : efTgt} onChange={e => {
+              <FinancialNumberInput formatAs="number" min={0} max={120} value={efTgt === 0 ? '' : efTgt} onChange={e => {
                 const val = Number(e.target.value);
                 if (val < 0) { addToast(isEn ? 'Negative values are not allowed.' : 'لا يمكن وضع قيمة سالبة.', 'error'); return; }
                 hasUserEditedRef.current = true;

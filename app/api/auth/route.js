@@ -3,6 +3,10 @@ import { NextResponse } from 'next/server';
 import { getCredentials, saveCredentials, getUsers, saveUsers } from '../../../backend/db';
 import { hashPin, verifyPinHash } from './authUtils';
 
+const PRIVATE_HEADERS = {
+  'Cache-Control': 'private, no-store, no-cache, must-revalidate',
+};
+
 function isDemoAccountName(rawName) {
   if (!rawName || typeof rawName !== 'string') return false;
   const lower = rawName.trim().normalize('NFC').toLowerCase();
@@ -35,7 +39,7 @@ export async function POST(request) {
     role = typeof role === 'string' ? role.trim() : 'user';
     
     if (!name) {
-      return NextResponse.json({ error: 'الاسم مطلوب لتسجيل الدخول' }, { status: 400 });
+      return NextResponse.json({ error: 'الاسم مطلوب لتسجيل الدخول' }, { status: 400, headers: PRIVATE_HEADERS });
     }
 
     const isDemoUser = isDemoAccountName(name);
@@ -73,7 +77,7 @@ export async function POST(request) {
         if (isSessionAdmin || (serverAdminKey && adminKey === serverAdminKey)) {
           finalRole = role;
         } else {
-          return NextResponse.json({ error: 'غير مصرح بإنشاء حساب إداري بدون صلاحيات معتمدة' }, { status: 403 });
+          return NextResponse.json({ error: 'غير مصرح بإنشاء حساب إداري بدون صلاحيات معتمدة' }, { status: 403, headers: PRIVATE_HEADERS });
         }
       }
 
@@ -101,9 +105,9 @@ export async function POST(request) {
       const isValid = await verifyPinHash(candidatePin, creds[credKey]);
       if (!isValid && !isDemoUser) {
         if (!pin) {
-          return NextResponse.json({ error: 'الرمز السري مطلوب لتسجيل الدخول' }, { status: 401, headers: { 'Cache-Control': 'no-store, private' } });
+          return NextResponse.json({ error: 'الرمز السري مطلوب لتسجيل الدخول' }, { status: 401, headers: PRIVATE_HEADERS });
         }
-        return NextResponse.json({ error: 'الرمز السري غير صحيح' }, { status: 401, headers: { 'Cache-Control': 'no-store, private' } });
+        return NextResponse.json({ error: 'الرمز السري غير صحيح' }, { status: 401, headers: PRIVATE_HEADERS });
       }
       const existingRecord = users[normName] || (id ? users[id] : null) || Object.values(users).find(u => (u?.name || '').toLowerCase() === normName);
       const ensuredId = resolveCanonicalUserId({ id, userRecord: existingRecord, normName, isDemoUser });
@@ -133,7 +137,7 @@ export async function POST(request) {
     
     const response = NextResponse.json(
       { success: true, name, role: resolvedRole, salt, id: resolvedId },
-      { headers: { 'Cache-Control': 'no-store, private' } }
+      { headers: PRIVATE_HEADERS }
     );
     
     const isHttps = request.headers?.get?.('x-forwarded-proto') === 'https' || (request.url || '').startsWith('https://');
@@ -164,12 +168,12 @@ export async function POST(request) {
     return response;
   } catch (err) {
     console.error('Auth Error:', err);
-    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500, headers: { 'Cache-Control': 'no-store, private' } });
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500, headers: PRIVATE_HEADERS });
   }
 }
 
 export async function DELETE() {
-  const response = NextResponse.json({ success: true }, { headers: { 'Cache-Control': 'no-store, private' } });
+  const response = NextResponse.json({ success: true }, { headers: PRIVATE_HEADERS });
   response.cookies.delete('finance_session');
   response.cookies.delete('finance_session_id');
   return response;
@@ -217,7 +221,7 @@ export async function GET(request) {
 
     const response = NextResponse.json(
       { success: true, name, role, salt, id: resolvedId },
-      { headers: { 'Cache-Control': 'no-store, private' } }
+      { headers: PRIVATE_HEADERS }
     );
 
     if ((!cookieId || cookieId !== resolvedId) && resolvedId) {
@@ -238,7 +242,7 @@ export async function GET(request) {
   }
   return NextResponse.json(
     { success: false, name: null, role: null, id: null },
-    { headers: { 'Cache-Control': 'no-store, private' } }
+    { headers: PRIVATE_HEADERS }
   );
 }
 
@@ -284,7 +288,7 @@ export async function PUT(request) {
       const resolvedRenameId = users[normNew]?.id || id || null;
       const isHttps = request.headers?.get?.('x-forwarded-proto') === 'https' || (request.url || '').startsWith('https://');
       const cookieSecure = process.env.NODE_ENV === 'production' && isHttps;
-      const response = NextResponse.json({ success: true, name: newName, id: resolvedRenameId });
+      const response = NextResponse.json({ success: true, name: newName, id: resolvedRenameId }, { headers: PRIVATE_HEADERS });
       response.cookies.set({
         name: 'finance_session',
         value: encodeURIComponent(newName),
@@ -322,7 +326,7 @@ export async function PUT(request) {
     }
     
     if (!creds[credKey]) {
-      return NextResponse.json({ error: 'User not found' }, { status: 404 });
+      return NextResponse.json({ error: 'User not found' }, { status: 404, headers: PRIVATE_HEADERS });
     }
     
     const newHash = await hashPin(newPin);
@@ -337,10 +341,10 @@ export async function PUT(request) {
       salt = storedHash.split(':')[1];
     }
     
-    return NextResponse.json({ success: true, salt });
+    return NextResponse.json({ success: true, salt }, { headers: PRIVATE_HEADERS });
   } catch (err) {
     console.error('Auth Update Error:', err);
-    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500, headers: PRIVATE_HEADERS });
   }
 }
 

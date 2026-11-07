@@ -31,6 +31,8 @@ export default function ContactCenter() {
     category: 'general',
     message: ''
   });
+  const [formError, setFormError] = useState('');
+  const [bookingError, setBookingError] = useState('');
 
   const [prevUser, setPrevUser] = useState(currentUser);
   if (currentUser !== prevUser) {
@@ -367,9 +369,18 @@ ${userName}`;
   const handleFormSubmit = (e) => {
     e.preventDefault();
     if (!formData.name.trim() || !formData.email.trim() || !formData.message.trim()) {
-      addToast(isEn ? 'All fields are required.' : 'جميع الحقول مطلوبة.', 'error');
+      const msg = isEn ? 'All fields are required.' : 'جميع الحقول مطلوبة.';
+      setFormError(msg);
+      addToast(msg, 'error');
       return;
     }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
+      const msg = isEn ? 'Please enter a valid email address.' : 'يرجى إدخال بريد إلكتروني صحيح.';
+      setFormError(msg);
+      addToast(msg, 'error');
+      return;
+    }
+    setFormError('');
 
     setIsSubmitting(true);
     setTimeout(() => {
@@ -389,9 +400,12 @@ ${userName}`;
   const handleBookingSubmit = (e) => {
     e.preventDefault();
     if (!bookingDate || !bookingTime) {
-      addToast(isEn ? 'Please select a date and time.' : 'يرجى اختيار التاريخ والوقت.', 'error');
+      const msg = isEn ? 'Please select a date and time.' : 'يرجى اختيار التاريخ والوقت.';
+      setBookingError(msg);
+      addToast(msg, 'error');
       return;
     }
+    setBookingError('');
 
     try {
       const existing = JSON.parse(localStorage.getItem('hayat_consultation_bookings') || '[]');
@@ -687,7 +701,22 @@ ${userName}`;
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleFormSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+              <form onSubmit={handleFormSubmit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+                {formError && (
+                  <div
+                    role="alert"
+                    style={{
+                      color: 'var(--danger)',
+                      fontSize: '0.85rem',
+                      padding: '0.65rem 0.9rem',
+                      background: 'rgba(244, 63, 94, 0.1)',
+                      borderRadius: '10px',
+                      border: '1px solid rgba(244, 63, 94, 0.25)',
+                    }}
+                  >
+                    {formError}
+                  </div>
+                )}
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem' }}>
                   <div>
                     <label htmlFor="support-name" style={{ display: 'block', fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '0.4rem' }}>
@@ -1100,7 +1129,9 @@ ${userName}`;
         >
           <div className="glass-panel animate-fade-in-up" style={{ padding: '2.5rem', maxWidth: '450px', width: '90%', position: 'relative' }}>
             <button 
-              onClick={() => setShowBooking(false)} 
+              type="button"
+              aria-label={isEn ? 'Close modal' : 'إغلاق النافذة'}
+              onClick={() => { setShowBooking(false); setBookingError(''); }} 
               style={{ position: 'absolute', top: '15px', right: isEn ? '15px' : 'auto', left: isEn ? 'auto' : '15px', background: 'transparent', border: 'none', color: 'var(--text-muted)', fontSize: '1.5rem', cursor: 'pointer' }}
             >
               ×
@@ -1131,7 +1162,22 @@ ${userName}`;
                 </p>
               </div>
             ) : (
-              <form onSubmit={handleBookingSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+              <form onSubmit={handleBookingSubmit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+                {bookingError && (
+                  <div
+                    role="alert"
+                    style={{
+                      color: 'var(--danger)',
+                      fontSize: '0.85rem',
+                      padding: '0.65rem 0.9rem',
+                      background: 'rgba(244, 63, 94, 0.1)',
+                      borderRadius: '10px',
+                      border: '1px solid rgba(244, 63, 94, 0.25)',
+                    }}
+                  >
+                    {bookingError}
+                  </div>
+                )}
                 <div>
                   <label style={{ display: 'block', fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '0.4rem' }}>
                     {isEn ? 'Select Date' : 'اختر التاريخ'}

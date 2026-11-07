@@ -40,7 +40,7 @@ export const FinancialTab = ({ isEn, onAutoSave }) => {
          </div>
          <div>
            <label className="form-label">{isEn ? 'Expected investment return (%)' : 'عائد الاستثمار السنوي المتوقع (%)'}</label>
-           <FinancialNumberInput className="input-field" name="investReturn" step="0.1" formatAs="number" value={watch('investReturn')} onChange={(e) => setValue('investReturn', e.target.value === '' ? 0 : Number(e.target.value), { shouldDirty: true, shouldTouch: true, shouldValidate: true })} onBlur={() => onAutoSave && onAutoSave()} />
+           <FinancialNumberInput className="input-field" name="investReturn" step="0.1" max={30} formatAs="number" value={watch('investReturn')} onChange={(e) => setValue('investReturn', e.target.value === '' ? 0 : Number(e.target.value), { shouldDirty: true, shouldTouch: true, shouldValidate: true })} onBlur={() => onAutoSave && onAutoSave()} />
            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '0.3rem' }}>
              {isEn ? 'Historical avg S&P 500 ≈ 9.5%' : 'المتوسط التاريخي لـ S&P 500 هو 9.5%'}
            </div>

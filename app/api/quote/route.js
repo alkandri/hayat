@@ -14,33 +14,90 @@ const SUBUNIT = {
   ILA: { factor: 100, major: 'ILS' },
 };
 
+function scaleSubunitValue(val, rawCurrency, symUpper) {
+  if (val == null || isNaN(Number(val))) return null;
+  let num = Number(val);
+  const sub = rawCurrency && SUBUNIT[rawCurrency];
+  if (sub) {
+    return num / sub.factor;
+  }
+  if (symUpper.endsWith('.KW')) {
+    return num > 5 ? num / 1000 : num;
+  }
+  if (symUpper.endsWith('.L')) {
+    return num > 100 ? num / 100 : num;
+  }
+  return num;
+}
+
+function formatDateInTz(epochSec, tz) {
+  try {
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone: tz || 'UTC',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(new Date(epochSec * 1000));
+  } catch {
+    return new Date(epochSec * 1000).toISOString().slice(0, 10);
+  }
+}
+
 async function fetchQuote(symbol) {
   try {
     const r = await fetch(CHART_URL(symbol), {
       headers: { 'User-Agent': 'Mozilla/5.0 (HayatApp/1.0)' },
     });
-    if (!r.ok) return { symbol, price: null, currency: null, previousClose: null, changePercent: null, marketState: null, error: `upstream ${r.status}` };
+    if (!r.ok) return { symbol, name: null, price: null, currency: null, previousClose: null, changePercent: null, marketState: null, error: `upstream ${r.status}` };
     const j = await r.json();
-    const meta = j && j.chart && j.chart.result && j.chart.result[0] ? j.chart.result[0].meta : null;
+    const chartRes = j && j.chart && j.chart.result && j.chart.result[0] ? j.chart.result[0] : null;
+    const meta = chartRes ? chartRes.meta : null;
     if (!meta || !meta.regularMarketPrice) {
-      return { symbol, price: null, currency: null, previousClose: null, changePercent: null, marketState: null, error: 'no data' };
+      return { symbol, name: null, price: null, currency: null, previousClose: null, changePercent: null, marketState: null, error: 'no data' };
     }
-    let price = Number(meta.regularMarketPrice);
-    const closes = j?.chart?.result?.[0]?.indicators?.quote?.[0]?.close;
-    const validCloses = Array.isArray(closes) ? closes.filter((c) => typeof c === 'number' && !isNaN(c) && c > 0) : [];
+
+    const symUpper = symbol && typeof symbol === 'string' ? symbol.toUpperCase() : '';
+    const rawCurrency = meta.currency ?? null;
+    const sub = rawCurrency && SUBUNIT[rawCurrency];
+    let currency = sub ? sub.major : (symUpper.endsWith('.KW') ? 'KWD' : (symUpper.endsWith('.L') ? 'GBP' : rawCurrency));
+
+    let price = scaleSubunitValue(meta.regularMarketPrice, rawCurrency, symUpper);
+
+    const closes = chartRes?.indicators?.quote?.[0]?.close;
+    const timestamps = Array.isArray(chartRes?.timestamp) ? chartRes.timestamp : null;
+    const validPairs = [];
+    if (Array.isArray(closes)) {
+      closes.forEach((c, idx) => {
+        if (typeof c === 'number' && !isNaN(c) && c > 0) {
+          validPairs.push({
+            close: scaleSubunitValue(c, rawCurrency, symUpper),
+            ts: timestamps && typeof timestamps[idx] === 'number' ? timestamps[idx] : null,
+          });
+        }
+      });
+    }
+
     const hasTrailingNull = Array.isArray(closes) && closes.length >= 2 && closes[closes.length - 1] == null;
     let closeDerivedPrev = null;
-    if (validCloses.length >= 1) {
+    if (validPairs.length >= 1) {
       if (hasTrailingNull) {
-        closeDerivedPrev = validCloses[validCloses.length - 1];
-      } else if (validCloses.length >= 2) {
-        const lastClose = validCloses[validCloses.length - 1];
-        const isLastCloseToday = Math.abs(lastClose - price) / Math.max(Math.abs(price), 1e-9) < 1e-4;
-        closeDerivedPrev = isLastCloseToday ? validCloses[validCloses.length - 2] : lastClose;
-      } else if (Math.abs(validCloses[0] - price) / Math.max(Math.abs(price), 1e-9) >= 1e-4) {
-        closeDerivedPrev = validCloses[0];
+        closeDerivedPrev = validPairs[validPairs.length - 1].close;
+      } else if (validPairs.length >= 2) {
+        const lastPair = validPairs[validPairs.length - 1];
+        let isLastCloseToday = false;
+        if (lastPair.ts && meta.regularMarketTime) {
+          const barDate = formatDateInTz(lastPair.ts, meta.exchangeTimezoneName);
+          const mktDate = formatDateInTz(meta.regularMarketTime, meta.exchangeTimezoneName);
+          isLastCloseToday = barDate === mktDate;
+        } else {
+          isLastCloseToday = Math.abs(lastPair.close - price) / Math.max(Math.abs(price), 1e-9) < 1e-4;
+        }
+        closeDerivedPrev = isLastCloseToday ? validPairs[validPairs.length - 2].close : lastPair.close;
+      } else if (Math.abs(validPairs[0].close - price) / Math.max(Math.abs(price), 1e-9) >= 1e-4) {
+        closeDerivedPrev = validPairs[0].close;
       }
     }
+
     const rawOfficialPct = meta.regularMarketChangePercent != null && Number.isFinite(Number(meta.regularMarketChangePercent))
       ? Number(meta.regularMarketChangePercent)
       : null;
@@ -48,40 +105,23 @@ async function fetchQuote(symbol) {
       ? price / (1 + rawOfficialPct / 100)
       : null;
 
+    const scaledMetaPrev = meta.previousClose != null ? scaleSubunitValue(meta.previousClose, rawCurrency, symUpper) : null;
+    const scaledRegPrev = meta.regularMarketPreviousClose != null ? scaleSubunitValue(meta.regularMarketPreviousClose, rawCurrency, symUpper) : null;
+    const scaledChartPrev = meta.chartPreviousClose != null ? scaleSubunitValue(meta.chartPreviousClose, rawCurrency, symUpper) : null;
+
     let prev =
-      meta.previousClose ??
-      meta.regularMarketPreviousClose ??
+      scaledMetaPrev ??
+      scaledRegPrev ??
       closeDerivedPrev ??
       pctDerivedPrev ??
-      meta.chartPreviousClose ??
+      scaledChartPrev ??
       null;
-    if (prev != null) prev = Number(prev);
-    let currency = meta.currency ?? null;
-
-    const sub = currency && SUBUNIT[currency];
-    if (sub) {
-      if (price != null) price = price / sub.factor;
-      if (prev != null) prev = prev / sub.factor;
-      currency = sub.major;
-    } else if (symbol && typeof symbol === 'string') {
-      const symUpper = symbol.toUpperCase();
-      if (symUpper.endsWith('.KW')) {
-        if (price != null && price > 5) price = price / 1000;
-        if (prev != null && prev > 5) prev = prev / 1000;
-        currency = 'KWD';
-      } else if (symUpper.endsWith('.L')) {
-        if (price != null && price > 100) price = price / 100;
-        if (prev != null && prev > 100) prev = prev / 100;
-        currency = 'GBP';
-      }
-    }
 
     if (price && prev) {
-      const symUpper = symbol && typeof symbol === 'string' ? symbol.toUpperCase() : '';
-      if (symUpper.endsWith('.KW') || (currency === 'KWD')) {
+      if (symUpper.endsWith('.KW') || currency === 'KWD') {
         if (prev / price > 5) prev = prev / 1000;
         else if (price / prev > 5) price = price / 1000;
-      } else if (symUpper.endsWith('.L') || (currency === 'GBP')) {
+      } else if (symUpper.endsWith('.L') || currency === 'GBP') {
         if (prev / price > 5) prev = prev / 100;
         else if (price / prev > 5) price = price / 100;
       } else {
@@ -98,6 +138,7 @@ async function fetchQuote(symbol) {
 
     return {
       symbol,
+      name: meta.shortName || meta.longName || null,
       price,
       currency,
       previousClose: prev,
@@ -105,22 +146,37 @@ async function fetchQuote(symbol) {
       marketState: meta.marketState ?? null,
     };
   } catch (e) {
-    return { symbol, price: null, currency: null, previousClose: null, changePercent: null, marketState: null, error: e && e.message ? e.message : 'fetch failed' };
+    return { symbol, name: null, price: null, currency: null, previousClose: null, changePercent: null, marketState: null, error: e && e.message ? e.message : 'fetch failed' };
   }
 }
 
 function buildSyntheticKwIndex(quotes) {
   const basket = quotes.filter(q =>
     KW_INDEX_BASKET.includes(q.symbol) && q.changePercent !== null);
-  const avgChange = basket.length
-    ? Number((basket.reduce((s, q) => s + q.changePercent, 0) / basket.length).toFixed(4))
-    : null;
   const basePrev = 7000;
-  const synPrev = avgChange != null ? basePrev : null;
-  const synPrice = avgChange != null ? Number((basePrev * (1 + avgChange / 100)).toFixed(2)) : null;
+  if (basket.length === 0) {
+    return {
+      symbol: '^KWSE',
+      name: 'Boursa Kuwait All-Share Index',
+      price: basePrev,
+      currency: 'KWD',
+      previousClose: basePrev,
+      changePercent: 0,
+      marketState: 'CLOSED',
+      synthetic: true,
+    };
+  }
+  const avgChange = Number((basket.reduce((s, q) => s + q.changePercent, 0) / basket.length).toFixed(4));
+  const synPrev = basePrev;
+  const synPrice = Number((basePrev * (1 + avgChange / 100)).toFixed(2));
   return {
-    symbol: '^KWSE', price: synPrice, currency: 'KWD', previousClose: synPrev,
-    changePercent: avgChange, marketState: basket[0] && basket[0].marketState ? basket[0].marketState : null,
+    symbol: '^KWSE',
+    name: 'Boursa Kuwait All-Share Index',
+    price: synPrice,
+    currency: 'KWD',
+    previousClose: synPrev,
+    changePercent: avgChange,
+    marketState: basket[0] && basket[0].marketState ? basket[0].marketState : 'CLOSED',
     synthetic: true,
   };
 }

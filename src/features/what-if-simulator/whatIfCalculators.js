@@ -22,7 +22,7 @@ export function resolveBaselineFinances(financialData, storeState = null) {
     Number(ex3.totalIncome) ||
     (financialData?.exercise2?.incomeSources || []).reduce((a, b) => a + (Number(b.amount) || 0), 0);
 
-  const mExpensesOrig = (metrics.baseExpenses + metrics.customExpSum) ||
+  const mExpensesOrig = metrics.mExpenses ||
     Number(ex3.totalExpenses) ||
     Number(financialData?.settings?.monthlyExpenses) || 0;
 

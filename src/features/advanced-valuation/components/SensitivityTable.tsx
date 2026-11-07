@@ -20,6 +20,7 @@ import {
 } from "../lib/calculator";
 import { formatCurrency } from "../lib/formatter";
 import { GlassPanel } from "./ui/GlassPanel";
+import { FinValue } from "./ui/FinValue";
 
 type SensVar = "growthY1Y5" | "growthY6Y10" | "requiredReturn" | "exitMultiple";
 type SensScenario = ScenarioKey | "weighted";
@@ -104,6 +105,7 @@ function computeForVariation(
 export const SensitivityTable: React.FC = () => {
   const t = useT();
   const lang = useStockStore((s: any) => s.lang);
+  const isPrivacy = useStockStore((s: any) => s.isPrivacy);
   const assumptions = useStockStore((s: any) => s.assumptions);
   const selectedStock = useStockStore((s: any) => s.selectedStock);
   const currency = selectedStock?.currency || "USD";
@@ -353,7 +355,10 @@ export const SensitivityTable: React.FC = () => {
                         className="fin"
                         dir="ltr"
                       >
-                        {formatCurrency(val, currency)}
+                        <FinValue
+                          value={formatCurrency(val, currency)}
+                          privacy
+                        />
                       </td>
                     );
                   })}
@@ -376,7 +381,7 @@ export const SensitivityTable: React.FC = () => {
               {t("upsideDownside")} ↓ &nbsp;
               {t("chart.currentPrice").replace(
                 "{price}",
-                formatCurrency(currentPrice, currency),
+                formatCurrency(currentPrice, currency, isPrivacy),
               )}
             </div>
           )}

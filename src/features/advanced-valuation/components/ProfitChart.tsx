@@ -72,7 +72,8 @@ const MultiTooltip: React.FC<{
   label?: number;
   yearLabel: string;
   currency: string;
-}> = ({ active, payload, label, yearLabel, currency }) => {
+  isPrivacy?: boolean;
+}> = ({ active, payload, label, yearLabel, currency, isPrivacy }) => {
   if (!active || !payload?.length) return null;
   return (
     <div
@@ -95,7 +96,7 @@ const MultiTooltip: React.FC<{
         >
           {entry.name}:{" "}
           <span className="fin" dir="ltr">
-            {formatCurrency(entry.value, currency)}
+            {formatCurrency(entry.value, currency, isPrivacy)}
           </span>
         </div>
       ))}
@@ -107,6 +108,7 @@ export const ProfitChart: React.FC = () => {
   const t = useT();
   const theme = useStockStore((s: any) => s.theme);
   const selectedStock = useStockStore((s: any) => s.selectedStock);
+  const isPrivacy = useStockStore((s: any) => s.isPrivacy);
   const currency = selectedStock?.currency || "USD";
   const { scenarios } = useValuation();
   const [colors, setColors] = useState<ChartColors>(FALLBACK);
@@ -190,6 +192,7 @@ export const ProfitChart: React.FC = () => {
 
       <div
         dir="ltr"
+        className={isPrivacy ? "privacy-blur" : undefined}
         style={{ width: "100%", height: 320, position: "relative" }}
       >
         {/* BUG A FIX: in discounted mode show price as corner label (reference line
@@ -214,7 +217,7 @@ export const ProfitChart: React.FC = () => {
           >
             {t("chart.currentPrice").replace(
               "{price}",
-              formatCurrency(currentPrice, currency),
+              formatCurrency(currentPrice, currency, isPrivacy),
             )}
           </div>
         )}
@@ -261,12 +264,16 @@ export const ProfitChart: React.FC = () => {
                 stroke={colors.grid}
                 domain={yDomain}
                 tickFormatter={(v) =>
-                  formatCurrency(v, currency).replace(/\s/g, "")
+                  formatCurrency(v, currency, isPrivacy).replace(/\s/g, "")
                 }
               />
               <Tooltip
                 content={
-                  <MultiTooltip yearLabel={t("year")} currency={currency} />
+                  <MultiTooltip
+                    yearLabel={t("year")}
+                    currency={currency}
+                    isPrivacy={isPrivacy}
+                  />
                 }
               />
               <Legend wrapperStyle={{ fontSize: "0.85rem" }} />
@@ -281,7 +288,7 @@ export const ProfitChart: React.FC = () => {
                   strokeDasharray="6 3"
                   strokeWidth={1.5}
                   label={{
-                    value: `${t("chart.currentPrice").replace("{price}", formatCurrency(currentPrice, currency))}`,
+                    value: `${t("chart.currentPrice").replace("{price}", formatCurrency(currentPrice, currency, isPrivacy))}`,
                     position: "right",
                     fill: colors.worst,
                     fontSize: 10,

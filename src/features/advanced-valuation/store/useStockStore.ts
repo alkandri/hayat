@@ -105,6 +105,7 @@ interface StockStore {
 
   // Privacy
   isPrivacy: boolean;
+  setPrivacy: (val: boolean) => void;
   togglePrivacy: () => void;
 
   // Selected Stock
@@ -189,6 +190,7 @@ export const useStockStore = create<StockStore>((set) => ({
   setSiteCurrency: (c) => set({ siteCurrency: c }),
 
   isPrivacy: INITIAL_STATE.isPrivacy,
+  setPrivacy: (val) => set({ isPrivacy: Boolean(val) }),
   togglePrivacy: () => set((state) => ({ isPrivacy: !state.isPrivacy })),
 
   selectedStock: null,

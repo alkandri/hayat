@@ -38,7 +38,7 @@ export default function TopHeader() {
   const getSmartGreeting = () => {
     let displayUser = userName;
     
-    if (['حمد (تجريبي)', 'مستخدم تجريبي', 'Demo User', 'Hamad (Demo)'].includes(userName)) {
+    if (['حمد (تجريبي)', 'مستخدم تجريبي', 'Demo User', 'Hamad (Demo)', 'user', 'demo-user'].includes(userName)) {
       displayUser = isEn ? 'Hamad (Demo)' : 'حمد (تجريبي)';
     }
 
@@ -192,23 +192,29 @@ export default function TopHeader() {
           padding-bottom: 0.4rem;
           border-bottom: 1px solid var(--glass-border);
           flex-direction: row;
-          gap: 0.75rem;
+          gap: 0.65rem;
+          flex-wrap: nowrap;
         }
         .header-search {
-          flex: 1 1 220px;
-          min-width: 180px;
+          flex: 1 1 200px;
+          min-width: 140px;
           display: flex;
           justify-content: center;
         }
-        @media (max-width: 640px) {
+        @media (max-width: 900px) {
           .header-layout {
             flex-wrap: wrap;
+            gap: 0.4rem;
+            margin-bottom: 0.5rem;
+          }
+          .header-layout h2 {
+            font-size: 0.98rem !important;
           }
           .header-search {
             order: 3;
             width: 100%;
             flex: 1 1 100%;
-            margin-top: 0.35rem;
+            margin-top: 0.15rem;
           }
         }
       `}</style>
@@ -222,7 +228,7 @@ export default function TopHeader() {
           <TopAIGuide />
         </div>
 
-        <div className="header-utility-group" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', justifyContent: 'flex-end', flex: '0 1 auto' }}>
+        <div className="header-utility-group" style={{ display: 'flex', gap: '0.4rem', justifyContent: 'flex-end', flex: '0 0 auto' }}>
           <button onClick={() => router.push('/help-center')} className="btn btn-secondary" style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '0.35rem', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer', minHeight: '44px', minWidth: '44px', justifyContent: 'center' }} title={isEn ? "Help & Glossary" : "المساعدة والمصطلحات"} aria-label={isEn ? "Help & Glossary" : "المساعدة والمصطلحات"}>
             <div style={{ pointerEvents: 'none', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
               <BookOpen size={14} /> <span className="hide-on-mobile">{isEn ? 'Help' : 'المساعدة'}</span>
@@ -248,14 +254,16 @@ export default function TopHeader() {
         <div
           role="dialog"
           aria-modal="true"
+          aria-labelledby="reset-demo-dialog-title"
           aria-label={isEn ? 'Start Your Real Journey' : 'بدء رحلتي الحقيقية'}
+          onKeyDown={(e) => { if (e.key === 'Escape') setShowConfirm(false); }}
           style={{
             position: 'fixed', top: 0, left: 0, width: '100%', height: '100%',
             background: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999
           }}
         >
           <div className="glass-panel animate-fade-in-up" style={{ padding: '2rem', maxWidth: '400px', width: '90%', textAlign: 'center' }}>
-            <h3 style={{ marginBottom: '1rem', color: 'var(--accent-red)' }}>
+            <h3 id="reset-demo-dialog-title" style={{ marginBottom: '1rem', color: 'var(--accent-red)' }}>
               {isEn ? 'Are you sure?' : 'هل أنت متأكد؟'}
             </h3>
             <p style={{ marginBottom: '1rem', color: 'var(--text-secondary)' }}>

@@ -254,7 +254,8 @@ export const api = {
             user.salt = data.salt;
             if (!getSessionKey()) {
               try {
-                const fallbackKey = await hashPin('0000', data.salt);
+                const isDemoAcct = data.id === 'demo-user' || ['user', 'demo-user', 'guest'].includes(String(data.name || '').toLowerCase());
+                const fallbackKey = await hashPin(isDemoAcct ? '1234' : '0000', data.salt);
                 setSessionKey(fallbackKey);
               } catch (e) {}
             }
@@ -1165,55 +1166,53 @@ export const api = {
 
     if (dataStr && dataStr.startsWith('U2FsdGVkX1')) {
       try {
-        let userKey = getSessionKey();
-        if (!userKey) {
-          // Attempt fallback key recovery using default PIN ('0000') with stored salt or un-salted
+        const tryDecryptWithKey = (k) => {
+          if (!k) return '';
           try {
-            const usersStr = local.getItem('finance_app_users_list');
-            const currUserStr = local.getItem('finance_app_current_user');
-            const users = usersStr ? JSON.parse(usersStr) : [];
-            const currUser = currUserStr ? JSON.parse(currUserStr) : null;
-            const normTarget = (userName || '').trim().normalize('NFC').toLowerCase();
-            const uObj = users.find(u => u && (u.id === userName || (u.name || '').trim().normalize('NFC').toLowerCase() === normTarget)) || currUser;
-            const userSalt = uObj?.salt;
-            if (userSalt) {
-              const defaultKeyWithSalt = await hashPin('0000', userSalt);
-              const bytesTest = CryptoJS.AES.decrypt(dataStr, defaultKeyWithSalt);
-              const decryptedString = bytesTest.toString(CryptoJS.enc.Utf8);
-              if (decryptedString) {
-                userKey = defaultKeyWithSalt;
-                setSessionKey(defaultKeyWithSalt);
-              }
-            }
-            if (!userKey) {
-              const defaultKey = await hashPin('0000');
-              const bytesTest = CryptoJS.AES.decrypt(dataStr, defaultKey);
-              const decryptedString = bytesTest.toString(CryptoJS.enc.Utf8);
-              if (decryptedString) {
-                userKey = defaultKey;
-                setSessionKey(defaultKey);
-              }
-            }
-          } catch (e) {}
-        }
-        const trySecretFallback = () => { try { const currStr = local.getItem('finance_app_current_user'); if (!currStr) return ''; const currObj = JSON.parse(currStr); const normTarget = (userName || '').trim().normalize('NFC').toLowerCase(); const isOwner = currObj && (currObj.id === userName || (currObj.name || '').trim().normalize('NFC').toLowerCase() === normTarget); if (!isOwner) return ''; return CryptoJS.AES.decrypt(dataStr, SECRET_KEY).toString(CryptoJS.enc.Utf8); } catch (e) { return ''; } };
-        if (!userKey) { const fallbackDec = trySecretFallback(); if (fallbackDec) { dataStr = fallbackDec; } else { console.warn('Security Block: Attempted to decrypt data without a valid user session key.'); return serverData || null; } } else {
-        let decryptedString = '';
-        try {
-          const bytes = CryptoJS.AES.decrypt(dataStr, userKey);
-          decryptedString = bytes.toString(CryptoJS.enc.Utf8);
-        } catch (innerErr) {
-          decryptedString = '';
-        }
+            const out = CryptoJS.AES.decrypt(dataStr, k).toString(CryptoJS.enc.Utf8);
+            if (out && out.trim().startsWith('{')) return out;
+            return '';
+          } catch {
+            return '';
+          }
+        };
+        const usersStr = local.getItem('finance_app_users_list');
+        const currUserStr = local.getItem('finance_app_current_user');
+        const users = usersStr ? JSON.parse(usersStr) : [];
+        const currUser = currUserStr ? JSON.parse(currUserStr) : null;
+        const normTarget = (userName || '').trim().normalize('NFC').toLowerCase();
+        const uObj = users.find(u => u && (u.id === userName || (u.name || '').trim().normalize('NFC').toLowerCase() === normTarget)) || currUser;
+        const userSalt = uObj?.salt || currUser?.salt;
+        const isOwner = Boolean(currUser && (currUser.id === userName || (currUser.name || '').trim().normalize('NFC').toLowerCase() === normTarget || (normTarget === 'demo-user' && String(currUser.name || '').toLowerCase() === 'user')));
+
+        let decryptedString = tryDecryptWithKey(getSessionKey());
         if (!decryptedString) {
-          decryptedString = trySecretFallback();
+          const candidatePins = ['1234', '0000'];
+          for (const pinCandidate of candidatePins) {
+            if (userSalt) {
+              const saltedKey = await hashPin(pinCandidate, userSalt);
+              decryptedString = tryDecryptWithKey(saltedKey);
+              if (decryptedString) {
+                setSessionKey(saltedKey);
+                break;
+              }
+            }
+            const unsaltedKey = await hashPin(pinCandidate);
+            decryptedString = tryDecryptWithKey(unsaltedKey);
+            if (decryptedString) {
+              setSessionKey(unsaltedKey);
+              break;
+            }
+          }
+        }
+        if (!decryptedString && isOwner) {
+          decryptedString = tryDecryptWithKey(SECRET_KEY);
         }
         if (decryptedString) {
           dataStr = decryptedString;
         } else {
           console.warn('Security Block: Decryption yielded empty content for user:', userName);
           return serverData || null;
-        }
         }
       } catch (decErr) {
         console.warn('Failed to decrypt data for user:', userName, decErr);

@@ -19,7 +19,7 @@ export const selectMetrics = (financialData, hhMult = 1, storeState = null) => {
   if (!rawIncome && !financialData?.incomeStatement?.cleared) {
     rawIncome = (Number(financialData?.exercise3?.totalIncome) || Number(financialData?.exercise2?.totalIncome) || Number(financialData?.budget?.current?.salary) || 0) * hhMult;
   }
-  const taxSum = ((dExp.fedTax||0) + (dExp.stateTax||0) + (dExp.hcTax||0) + (dExp.otherTax||0)) * hhMult + cSum('expTaxes');
+  const taxSum = ((dExp.fedTax||0) + (dExp.stateTax||0) + (dExp.ssTax||0) + (dExp.hcTax||0) + (dExp.otherTax||0)) * hhMult + cSum('expTaxes');
   const mIncome = Math.max(0, rawIncome - taxSum);
 
   let baseExpenses = Object.values(dExp).reduce((s, v) => s + (Number(v)||0), 0) * hhMult;
