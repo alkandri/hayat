@@ -29,10 +29,12 @@ import { ComparisonView } from "./ComparisonView";
 
 interface StockValuationPageProps {
   embedded?: boolean;
+  initialSymbol?: string;
 }
 
 export const StockValuationPage: React.FC<StockValuationPageProps> = ({
   embedded = false,
+  initialSymbol,
 }) => {
   const t = useT();
   const setShowTour = useStockStore((s: any) => s.setShowTour);
@@ -99,6 +101,26 @@ export const StockValuationPage: React.FC<StockValuationPageProps> = ({
     const profileHasSeen = financialData?.settings?.tourCompleted === true;
 
     if (!session) {
+      if (initialSymbol) {
+        const initStock = getStockByTicker(initialSymbol);
+        if (initStock) {
+          setSelectedStock(initStock);
+        } else {
+          setSelectedStock({
+            ticker: initialSymbol.toUpperCase(),
+            name: initialSymbol.toUpperCase(),
+            nameAr: initialSymbol.toUpperCase(),
+            price: 0,
+            eps: 0,
+            sector: "Consumer",
+            currency: initialSymbol.toUpperCase().endsWith(".KW")
+              ? "KWD"
+              : "USD",
+            exchange: "",
+          });
+        }
+        return;
+      }
       // Show welcome tour on first visit
       if (!embedded) {
         try {
@@ -169,7 +191,21 @@ export const StockValuationPage: React.FC<StockValuationPageProps> = ({
     hydratedTickerRef.current = upper;
 
     useStockStore.getState().setFetchingFinancials(true);
-    hydrateStockMarketData(ticker)
+    hydrateStockMarketData(ticker, {
+      forceQuote: true,
+      onQuoteReady: (quotePatch) => {
+        const live = useStockStore.getState().selectedStock;
+        if (live && live.ticker.toUpperCase() === upper) {
+          useStockStore.getState().updateSelectedStock({
+            ...quotePatch,
+            ...(live.name && live.name !== live.ticker && quotePatch.name
+              ? { name: live.name }
+              : {}),
+          });
+          useStockStore.getState().setFetchingFinancials(false);
+        }
+      },
+    })
       .then((patch) => {
         const current = useStockStore.getState().selectedStock;
         if (patch && current && current.ticker.toUpperCase() === upper) {

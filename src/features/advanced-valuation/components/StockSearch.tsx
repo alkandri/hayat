@@ -123,7 +123,20 @@ export const StockSearch: React.FC = () => {
     const targetUpper = ticker.toUpperCase();
     setFetchingFinancials(true);
     try {
-      const patch = await hydrateStockMarketData(ticker);
+      const patch = await hydrateStockMarketData(ticker, {
+        forceQuote: true,
+        onQuoteReady: (quotePatch) => {
+          const live = useStockStore.getState().selectedStock;
+          if (!live || live.ticker.toUpperCase() !== targetUpper) return;
+          updateSelectedStock({
+            ...quotePatch,
+            ...(live.name && live.name !== live.ticker && quotePatch.name
+              ? { name: live.name }
+              : {}),
+          });
+          setFetchingFinancials(false);
+        },
+      });
       if (!patch) return;
       // Ignore stale responses if the user switched stocks meanwhile
       const current = useStockStore.getState().selectedStock;
@@ -261,10 +274,8 @@ export const StockSearch: React.FC = () => {
               type="button"
               role="option"
               aria-selected={false}
-              onMouseDown={(e) => {
-                e.preventDefault();
-                selectLocal(stock);
-              }}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => selectLocal(stock)}
               className="w-full text-start p-3 flex items-center justify-between gap-3"
               style={itemStyle}
               onMouseEnter={(e) =>
@@ -297,10 +308,8 @@ export const StockSearch: React.FC = () => {
               type="button"
               role="option"
               aria-selected={false}
-              onMouseDown={(e) => {
-                e.preventDefault();
-                selectApi(result);
-              }}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => selectApi(result)}
               className="w-full text-start p-3 flex items-center justify-between gap-3"
               style={itemStyle}
               onMouseEnter={(e) =>

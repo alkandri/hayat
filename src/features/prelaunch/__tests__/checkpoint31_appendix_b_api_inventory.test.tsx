@@ -312,12 +312,20 @@ describe("Checkpoint 31 — Appendix B API Inventory Contract & UI Alignment", (
     const lowerLookup = await fetchQuote("aapl", { force: true });
     expect(lowerLookup.quote?.price).toBe(348.22);
 
-    // Select static AAPL (213.25 in local DB) and hydrate live quote + fundamentals
+    // Select static AAPL (213.25 in local DB) and verify onQuoteReady updates price IMMEDIATELY
+    // even while /api/fundamentals is still settling
     const staticAapl = getStockByTicker("AAPL")!;
     expect(staticAapl.price).toBe(213.25);
     useStockStore.getState().setSelectedStock(staticAapl);
 
-    const patch = await hydrateStockMarketData("AAPL", { forceQuote: true });
+    let immediateQuotePrice: number | undefined;
+    const patch = await hydrateStockMarketData("AAPL", {
+      forceQuote: true,
+      onQuoteReady: (quotePatch) => {
+        immediateQuotePrice = quotePatch.price;
+      },
+    });
+    expect(immediateQuotePrice).toBe(348.22);
     expect(patch).not.toBeNull();
     useStockStore.getState().updateSelectedStock(patch!);
 

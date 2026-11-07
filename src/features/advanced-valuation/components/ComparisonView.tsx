@@ -146,10 +146,8 @@ const SlotSearch: React.FC<{
                 <button
                   key={s.ticker}
                   type="button"
-                  onMouseDown={(e) => {
-                    e.preventDefault();
-                    select(s);
-                  }}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => select(s)}
                   style={{
                     display: "block",
                     width: "100%",

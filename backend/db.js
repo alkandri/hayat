@@ -7,6 +7,23 @@ const DB_FILE = path.join(DB_DIR, 'db.json');
 const CREDS_FILE = path.join(DB_DIR, 'credentials.json');
 const USERS_FILE = path.join(DB_DIR, 'users.json');
 
+const DEFAULT_DEMO_USERS = {
+  user: {
+    id: 'demo-user',
+    name: 'user',
+    role: 'user',
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+  },
+  'demo-user': {
+    id: 'demo-user',
+    name: 'user',
+    role: 'user',
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+  },
+};
+
 async function ensureDB() {
   try {
     await fs.access(DB_DIR);
@@ -29,7 +46,7 @@ async function ensureDB() {
   try {
     await fs.access(USERS_FILE);
   } catch {
-    await fs.writeFile(USERS_FILE, JSON.stringify({}));
+    await fs.writeFile(USERS_FILE, JSON.stringify(DEFAULT_DEMO_USERS, null, 2));
   }
 }
 
@@ -65,7 +82,7 @@ async function getUsers() {
     const data = await fs.readFile(USERS_FILE, 'utf-8');
     return JSON.parse(data);
   } catch {
-    return {};
+    return { ...DEFAULT_DEMO_USERS };
   }
 }
 
@@ -80,5 +97,5 @@ module.exports = {
   getCredentials,
   saveCredentials,
   getUsers,
-  saveUsers
+  saveUsers,
 };
