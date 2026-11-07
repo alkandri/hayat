@@ -65,11 +65,13 @@ export default function OnboardingTour({ active, onClose }) {
     }
   ], [isEn]);
 
+  const activeStepIndex = Math.min(Math.max(0, currentStep), steps.length - 1);
+
   useEffect(() => {
     if (!active) return;
     
     const updateSpotlight = (shouldScroll = false) => {
-      const step = steps[currentStep];
+      const step = steps[activeStepIndex];
       if (!step || !step.target) {
         setSpotlightStyle(null);
         setPopoverStyle({
@@ -188,11 +190,11 @@ export default function OnboardingTour({ active, onClose }) {
       window.removeEventListener('resize', handleUpdateOnly);
       document.removeEventListener('scroll', handleUpdateOnly, { capture: true });
     };
-  }, [active, currentStep, steps]);
+  }, [active, activeStepIndex, steps]);
 
   if (!active) return null;
 
-  const currentData = steps[currentStep] || steps[0];
+  const currentData = steps[activeStepIndex] || steps[0];
 
   const handleClose = () => {
     setCurrentStep(0);
@@ -203,16 +205,16 @@ export default function OnboardingTour({ active, onClose }) {
   };
 
   const handleNext = () => {
-    if (currentStep < steps.length - 1) {
-      setCurrentStep(prev => prev + 1);
+    if (activeStepIndex < steps.length - 1) {
+      setCurrentStep(activeStepIndex + 1);
     } else {
       handleClose();
     }
   };
 
   const handleBack = () => {
-    if (currentStep > 0) {
-      setCurrentStep(prev => prev - 1);
+    if (activeStepIndex > 0) {
+      setCurrentStep(activeStepIndex - 1);
     }
   };
 
@@ -261,7 +263,7 @@ export default function OnboardingTour({ active, onClose }) {
         </button>
 
         <div data-testid="onboarding-tour-step-counter" style={{ fontSize: '0.75rem', fontWeight: 'bold', color: 'var(--accent-gold)', marginBottom: '0.5rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-          {isEn ? `Step ${currentStep + 1} of ${steps.length}` : `الخطوة ${currentStep + 1} من ${steps.length}`}
+          {isEn ? `Step ${activeStepIndex + 1} of ${steps.length}` : `الخطوة ${activeStepIndex + 1} من ${steps.length}`}
         </div>
 
         <h3 id="onboarding-tour-title" style={{ margin: '0 0 0.75rem 0', fontSize: '1.2rem', fontWeight: 'bold', color: 'var(--text-primary)' }}>
@@ -282,7 +284,7 @@ export default function OnboardingTour({ active, onClose }) {
           </button>
 
           <div style={{ display: 'flex', gap: '0.5rem', flexDirection: 'row' }}>
-            {currentStep > 0 && (
+            {activeStepIndex > 0 && (
               <button 
                 type="button"
                 onClick={handleBack} 
@@ -295,12 +297,12 @@ export default function OnboardingTour({ active, onClose }) {
             )}
             <button 
               type="button"
-              onClick={currentStep === steps.length - 1 ? handleClose : handleNext} 
+              onClick={activeStepIndex === steps.length - 1 ? handleClose : handleNext} 
               className="btn btn-primary" 
               style={{ padding: '0.4rem 1rem', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '4px', background: 'var(--accent-gold)', color: 'var(--text-on-gold)', border: 'none', fontWeight: 'bold', cursor: 'pointer' }}
             >
-              {currentStep === steps.length - 1 ? (isEn ? "Finish" : "تم") : (isEn ? "Next" : "التالي")}
-              {currentStep < steps.length - 1 && (isEn ? <ArrowRight size={14} /> : <ArrowLeft size={14} />)}
+              {activeStepIndex === steps.length - 1 ? (isEn ? "Finish" : "تم") : (isEn ? "Next" : "التالي")}
+              {activeStepIndex < steps.length - 1 && (isEn ? <ArrowRight size={14} /> : <ArrowLeft size={14} />)}
             </button>
           </div>
         </div>

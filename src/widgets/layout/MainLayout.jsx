@@ -777,7 +777,7 @@ export default function MainLayout({ navMode, userName, children }) {
           </div>
           )
         }
-        <OnboardingTour active={tourActive && pathname === '/' && !isDataLoading} onClose={handleCloseTour} />
+        <OnboardingTour active={tourActive && pathname === '/'} onClose={handleCloseTour} />
         <KeyboardShortcutsModal isOpen={showShortcuts} onClose={() => setShowShortcuts(false)} />
       </div>
     );
@@ -834,7 +834,7 @@ export default function MainLayout({ navMode, userName, children }) {
         </button>
       </div>
 
-      <OnboardingTour active={tourActive && pathname === '/' && !isDataLoading} onClose={handleCloseTour} />
+      <OnboardingTour active={tourActive && pathname === '/'} onClose={handleCloseTour} />
       <KeyboardShortcutsModal isOpen={showShortcuts} onClose={() => setShowShortcuts(false)} />
     </div>
   );
