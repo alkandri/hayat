@@ -144,7 +144,7 @@ export default function MainLayout({ navMode, userName, children }) {
       window.removeEventListener('offline', onOffline);
     };
   }, []);
-  const isManualReplayRef = useRef(false);
+  const [isManualReplay, setIsManualReplay] = useState(false);
   const [tourActive, setTourActive] = useState(() => {
     if (typeof window !== 'undefined') {
       const userKey = `hayat_${currentUser?.name || 'default'}_tour_completed`;
@@ -158,9 +158,11 @@ export default function MainLayout({ navMode, userName, children }) {
     return false;
   });
 
+  const effectiveTourActive =
+    tourActive && (isManualReplay || !financialData?.settings?.tourCompleted);
+
   useEffect(() => {
-    if (financialData?.settings?.tourCompleted && !isManualReplayRef.current) {
-      setTourActive(false);
+    if (financialData?.settings?.tourCompleted) {
       try {
         localStorage.setItem('tourCompleted', 'true');
         localStorage.setItem('hayat_app_tour_completed', 'true');
@@ -171,7 +173,7 @@ export default function MainLayout({ navMode, userName, children }) {
   }, [financialData?.settings?.tourCompleted]);
 
   const handleCloseTour = () => {
-    isManualReplayRef.current = false;
+    setIsManualReplay(false);
     try {
       localStorage.setItem('tourCompleted', 'true');
       localStorage.setItem('hayat_app_tour_completed', 'true');
@@ -212,7 +214,7 @@ export default function MainLayout({ navMode, userName, children }) {
 
   useEffect(() => {
     const handleReplayTour = () => {
-      isManualReplayRef.current = true;
+      setIsManualReplay(true);
       if (location.pathname !== '/') {
         navigate('/');
       }
@@ -803,7 +805,7 @@ export default function MainLayout({ navMode, userName, children }) {
           </div>
           )
         }
-        <OnboardingTour active={tourActive && pathname === '/'} onClose={handleCloseTour} />
+        <OnboardingTour active={effectiveTourActive && pathname === '/'} onClose={handleCloseTour} />
         <KeyboardShortcutsModal isOpen={showShortcuts} onClose={() => setShowShortcuts(false)} />
       </div>
     );
@@ -860,7 +862,7 @@ export default function MainLayout({ navMode, userName, children }) {
         </button>
       </div>
 
-      <OnboardingTour active={tourActive && pathname === '/'} onClose={handleCloseTour} />
+      <OnboardingTour active={effectiveTourActive && pathname === '/'} onClose={handleCloseTour} />
       <KeyboardShortcutsModal isOpen={showShortcuts} onClose={() => setShowShortcuts(false)} />
     </div>
   );
