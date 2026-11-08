@@ -87,7 +87,7 @@ const NotFound = () => {
 
 export default function MainLayout({ navMode, userName, children }) {
   const { t, lang } = useLanguage();
-  const { financialData, isDataLoading, privacyMode, togglePrivacyMode } = useFinanceData();
+  const { financialData, updateFinancialData, isDataLoading, privacyMode, togglePrivacyMode } = useFinanceData();
   const navStyle = financialData?.settings?.navStyle || 'sidebar';
   const { theme, toggleTheme } = useTheme();
   
@@ -144,21 +144,46 @@ export default function MainLayout({ navMode, userName, children }) {
       window.removeEventListener('offline', onOffline);
     };
   }, []);
+  const isManualReplayRef = useRef(false);
   const [tourActive, setTourActive] = useState(() => {
     if (typeof window !== 'undefined') {
-      const completed = localStorage.getItem('hayat_app_tour_completed') === 'true';
+      const userKey = `hayat_${currentUser?.name || 'default'}_tour_completed`;
+      const completed =
+        Boolean(financialData?.settings?.tourCompleted) ||
+        localStorage.getItem('tourCompleted') === 'true' ||
+        localStorage.getItem('hayat_app_tour_completed') === 'true' ||
+        localStorage.getItem(userKey) === 'true';
       return !completed && location.pathname === '/';
     }
     return false;
   });
 
+  useEffect(() => {
+    if (financialData?.settings?.tourCompleted && !isManualReplayRef.current) {
+      setTourActive(false);
+      try {
+        localStorage.setItem('tourCompleted', 'true');
+        localStorage.setItem('hayat_app_tour_completed', 'true');
+      } catch {
+        // ignore storage quota errors
+      }
+    }
+  }, [financialData?.settings?.tourCompleted]);
+
   const handleCloseTour = () => {
+    isManualReplayRef.current = false;
     try {
+      localStorage.setItem('tourCompleted', 'true');
       localStorage.setItem('hayat_app_tour_completed', 'true');
-      // Also set the old key just in case
       localStorage.setItem(`hayat_${currentUser?.name || 'default'}_tour_completed`, 'true');
     } catch (err) {
       console.warn('Failed to save tour state:', err);
+    }
+    if (typeof updateFinancialData === 'function') {
+      updateFinancialData('settings', {
+        ...(financialData?.settings || {}),
+        tourCompleted: true
+      });
     }
     setTourActive(false);
   };
@@ -187,6 +212,7 @@ export default function MainLayout({ navMode, userName, children }) {
 
   useEffect(() => {
     const handleReplayTour = () => {
+      isManualReplayRef.current = true;
       if (location.pathname !== '/') {
         navigate('/');
       }
