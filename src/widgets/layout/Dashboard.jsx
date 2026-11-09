@@ -271,7 +271,7 @@ export default function Dashboard() {
         </div>
       )}
 
-      <div className="animate-fade-in-up dashboard-container" style={{ width: '100%', maxWidth: '1000px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '1.5rem', paddingBottom: '3rem', position: 'relative' }}>
+      <div className="animate-fade-in-up dashboard-container" style={{ width: '100%', maxWidth: '1000px', minWidth: 0, boxSizing: 'border-box', overflowX: 'hidden', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '1.5rem', paddingBottom: '3rem', position: 'relative' }}>
 
       {/* HEADER SECTION */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem', flexWrap: 'wrap', gap: '0.5rem' }}>
@@ -503,7 +503,7 @@ export default function Dashboard() {
             <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '4px', background: 'linear-gradient(90deg, #d31510, #e59f00, #00a325, #004b87, #7e0095)' }}></div>
             <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-muted)', fontWeight: 'bold' }}>{isEn ? 'Financial Health Score' : 'مؤشر الصحة المالية'}</div>
             
-            <div style={{ width: '100%', maxWidth: '310px', margin: '0 auto', display: 'flex', justifyContent: 'center' }}>
+            <div style={{ width: '100%', maxWidth: '310px', margin: '0 auto', display: 'flex', justifyContent: 'center', overflow: 'hidden' }}>
               <PieChart width={310} height={175} aria-label={isEn ? "Current Status: " + grade.label : "الوضع الحالي: " + grade.label}>
                 <Pie
                   data={[
@@ -804,7 +804,7 @@ export default function Dashboard() {
       </Suspense>
 
       {/* Analytics Matrix */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1.5rem' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '1.5rem' }}>
         
         {/* Insights */}
         <div className="glass-panel" style={{ padding: '1.5rem' }}>

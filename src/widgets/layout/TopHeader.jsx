@@ -194,6 +194,9 @@ export default function TopHeader() {
           flex-direction: row;
           gap: 0.65rem;
           flex-wrap: nowrap;
+          max-width: 100%;
+          min-width: 0;
+          box-sizing: border-box;
         }
         .header-search {
           flex: 1 1 200px;
@@ -209,11 +212,18 @@ export default function TopHeader() {
           }
           .header-layout h2 {
             font-size: 0.98rem !important;
+            min-width: 0;
+          }
+          .header-utility-group {
+            flex-wrap: wrap !important;
+            max-width: 100%;
+            min-width: 0;
           }
           .header-search {
             order: 3;
             width: 100%;
             flex: 1 1 100%;
+            min-width: 0;
             margin-top: 0.15rem;
           }
         }

@@ -103,6 +103,7 @@ export default function MainLayout({ navMode, userName, children }) {
   const isAdvancedValuation = pathname.includes('/valuation') || pathname.includes('/advanced-valuation') || pathname.includes('/stock-valuation');
   const isStaff = currentUser && ['superadmin', 'admin', 'employee'].includes(currentUser.role);
 
+  const [userExpandedOnCompact, setUserExpandedOnCompact] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => {
     if (typeof window !== 'undefined' && window.innerWidth <= 860) return true;
     const isPinned = financialData?.settings?.sidebarPinned ?? true;
@@ -113,6 +114,7 @@ export default function MainLayout({ navMode, userName, children }) {
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth <= 860) {
+        setUserExpandedOnCompact(false);
         setIsSidebarCollapsed(true);
       } else {
         const isPinned = financialData?.settings?.sidebarPinned ?? true;
@@ -120,13 +122,23 @@ export default function MainLayout({ navMode, userName, children }) {
       }
     };
     window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+    const mql = typeof window.matchMedia === 'function' ? window.matchMedia('(max-width: 860px)') : null;
+    if (mql && typeof mql.addEventListener === 'function') {
+      mql.addEventListener('change', handleResize);
+    }
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      if (mql && typeof mql.removeEventListener === 'function') {
+        mql.removeEventListener('change', handleResize);
+      }
+    };
   }, [financialData?.settings?.sidebarPinned]);
 
   if (financialData?.settings?.sidebarPinned !== prevSidebarPinned) {
     setPrevSidebarPinned(financialData?.settings?.sidebarPinned);
     if (financialData?.settings?.sidebarPinned !== undefined) {
-      setIsSidebarCollapsed(!financialData.settings.sidebarPinned);
+      const isCompact = typeof window !== 'undefined' && window.innerWidth <= 860;
+      setIsSidebarCollapsed(isCompact ? true : !financialData.settings.sidebarPinned);
     }
   }
 
@@ -579,10 +591,12 @@ export default function MainLayout({ navMode, userName, children }) {
     const isFloating = navStyle === 'floating' && !isStaff;
     
     return (
-      <div className={`app-shell ${isFloating ? 'floating' : ''}`} style={{ height: '100vh', position: 'relative', overflowX: 'hidden', maxWidth: '100%' }}>
+      <div className={`app-shell ${isFloating ? 'floating' : ''}`} style={{ height: '100vh', position: 'relative', overflowX: 'hidden', maxWidth: '100%', minWidth: 0 }}>
         {!isFloating && (
-          <aside className="glass-panel desktop-sidebar sidebar" style={{
+          <aside className={`glass-panel desktop-sidebar sidebar ${isSidebarCollapsed ? 'sidebar-collapsed' : 'sidebar-expanded'}${userExpandedOnCompact ? ' user-expanded' : ''}`} style={{
             width: isSidebarCollapsed ? '70px' : '280px',
+            minWidth: isSidebarCollapsed ? '70px' : undefined,
+            maxWidth: isSidebarCollapsed ? '70px' : '280px',
             transition: 'width 0.3s ease, padding 0.3s ease',
             flexShrink: 0, display: 'flex', flexDirection: 'column',
             padding: isSidebarCollapsed ? '1rem 0.5rem' : '1.5rem',
@@ -594,7 +608,13 @@ export default function MainLayout({ navMode, userName, children }) {
               className="mobile-menu-btn no-print btn btn-secondary"
               aria-label={isSidebarCollapsed ? (isEn ? "Open sidebar menu" : "فتح قائمة التنقل") : (isEn ? "Close sidebar menu" : "إغلاق قائمة التنقل")}
               title={isSidebarCollapsed ? (isEn ? "Open menu" : "فتح القائمة") : (isEn ? "Close menu" : "إغلاق القائمة")}
-              onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
+              onClick={() => {
+                const nextCollapsed = !isSidebarCollapsed;
+                setIsSidebarCollapsed(nextCollapsed);
+                if (typeof window !== 'undefined' && window.innerWidth <= 860) {
+                  setUserExpandedOnCompact(!nextCollapsed);
+                }
+              }}
               style={{ padding: '0.5rem', border: 'none', background: 'transparent', color: 'var(--text-secondary)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', minWidth: '44px', minHeight: '44px' }}
             >
               <Menu size={20} />

@@ -103,7 +103,7 @@ const CustomRow = ({ item, onLabel, onNote, onValue, onImpValue, onRemove, total
   const arrowColor = isImproved ? (isExp ? 'var(--accent-save)' : 'var(--accent-protect)') : 'var(--border)';
 
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(80px, 1fr) minmax(100px, 1.2fr) 90px 45px 24px 90px 45px 28px', gap: '6px', alignItems: 'center', padding: '10px 16px', borderBottom: '1px solid var(--border)', background: 'rgba(99,179,237,0.03)' }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1.2fr) 90px 45px 24px 90px 45px 28px', gap: '6px', alignItems: 'center', padding: '10px 16px', borderBottom: '1px solid var(--border)', background: 'rgba(99,179,237,0.03)' }}>
       <input id={`custom_${item.id}_label`} name={`custom_${item.id}_label`} aria-label={isEn ? "Custom Category Name" : "اسم البند المخصص"} value={item.label} onChange={e => onLabel(e.target.value)} placeholder={isEn ? 'Name…' : 'اسم البند…'} style={{ background: 'transparent', border: 'none', borderBottom: '1px dashed var(--border)', color: 'var(--text-primary)', fontSize: '0.9rem', outline: 'none', padding: '2px 4px', textAlign: isEn ? 'left' : 'right', width: '100%', minWidth: 0, textOverflow: 'ellipsis', overflow: 'hidden' }} />
       <input id={`custom_${item.id}_note`} name={`custom_${item.id}_note`} aria-label={isEn ? "Why reduce this? Note" : "سبب تقليل المصروف؟ أو ملاحظة"} title={isEn ? "Why reduce this? Note" : "سبب تقليل المصروف؟ أو ملاحظة"} value={item.note || ''} onChange={e => onNote && onNote(e.target.value)} placeholder={isEn ? 'Why reduce this? Note...' : 'سبب تقليل المصروف؟ أو ملاحظة...'} style={{ background: 'transparent', border: 'none', borderBottom: '1px dashed rgba(255,255,255,0.1)', color: 'var(--text-secondary)', fontSize: '0.8rem', outline: 'none', padding: '2px 4px', textAlign: isEn ? 'left' : 'right', width: '100%', minWidth: 0, textOverflow: 'ellipsis', overflow: 'hidden' }} />
       <FinancialNumberInput min={0} max={9999999} id={`custom_${item.id}_current`} name={`custom_${item.id}_current`} value={v === 0 ? '' : v} onChange={e => onValue(e.target.value)} placeholder="0" style={{ width: '100%', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', background: 'rgba(236,201,75,0.1)', border: '1px solid rgba(236,201,75,0.4)', borderRadius: 'var(--radius-sm)', padding: '6px', color: 'var(--text-primary)', textAlign: isEn ? 'left' : 'right', outline: 'none' }} />
@@ -497,9 +497,9 @@ export default function IncomeStatement() {
   }
 
   return (
-    <div className="animate-fade-in-up" style={{ width: '100%', maxWidth: '1000px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '2rem', paddingBottom: '3rem' }}>
+    <div className="animate-fade-in-up income-statement-container" style={{ width: '100%', maxWidth: '1000px', minWidth: 0, boxSizing: 'border-box', overflowX: 'hidden', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '2rem', paddingBottom: '3rem' }}>
       
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '-1rem', position: 'relative', zIndex: 50, flexDirection: isEn ? 'row' : 'row-reverse' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '-1rem', position: 'relative', zIndex: 50, flexDirection: isEn ? 'row' : 'row-reverse', flexWrap: 'wrap', gap: '0.5rem' }}>
         <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', fontSize: '0.9rem', fontWeight: 'bold', textDecoration: 'none' }} className="hover-effect">
           {isEn ? <ArrowLeft size={18} /> : <ArrowRight size={18} />}
           {isEn ? 'Back to Dashboard' : 'العودة للداشبورد'}
@@ -747,7 +747,7 @@ export default function IncomeStatement() {
         {/* FLUTTER_COMMENT: RATIO_INPUT_SYNC 
             "الخانات البيضاء في الإكسل (Your Calculation) يجب أن تكون في الموقع حقولاً تُحسب تلقائياً (Auto-calculated) بمجرد إدخال الأرقام."
         */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', gap: '1.5rem' }}>
           
           {/* 1. Savings Rate */}
           {/* FLUTTER: SAVINGS_RATE_LOGIC */}
