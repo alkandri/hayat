@@ -75,6 +75,10 @@ function extractQuotePatch(
     patch.exchange = quote.exchange;
   }
 
+  if (quote.historicalFallback === true) {
+    (patch as Record<string, unknown>).historicalFallback = true;
+  }
+
   return patch;
 }
 

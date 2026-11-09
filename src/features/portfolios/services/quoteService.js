@@ -18,6 +18,24 @@ function readCache(symbols) {
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const REQ_TIMEOUT_MS = 5000;
+
+function withTimeoutSignal(callerSignal, timeoutMs = REQ_TIMEOUT_MS) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(new Error("timeout")), timeoutMs);
+  const onCallerAbort = () => ctrl.abort(callerSignal.reason);
+  if (callerSignal) {
+    if (callerSignal.aborted) ctrl.abort(callerSignal.reason);
+    else callerSignal.addEventListener("abort", onCallerAbort, { once: true });
+  }
+  return {
+    signal: ctrl.signal,
+    cleanup: () => {
+      clearTimeout(timer);
+      if (callerSignal) callerSignal.removeEventListener("abort", onCallerAbort);
+    },
+  };
+}
 
 // جلب حزمة الأسعار مع معالجة مرنة للبيانات القادمة من ياهو
 async function fetchChunk(part, signal) {
@@ -25,15 +43,19 @@ async function fetchChunk(part, signal) {
   let lastErr = "network_error";
   
   for (let attempt = 0; attempt < 2; attempt++) {
+    const { signal: reqSignal, cleanup } = withTimeoutSignal(signal);
     try {
-      const res = await fetch(url, { signal, headers: { Accept: "application/json" } });
+      const res = await fetch(url, { signal: reqSignal, headers: { Accept: "application/json" } });
       if (!res.ok) {
         lastErr = "proxy_" + res.status;
-        if (res.status >= 500 || res.status === 429) {
-          await sleep(400);
+        if ((res.status >= 500 || res.status === 429) && attempt === 0) {
+          cleanup();
+          await sleep(300);
           continue; 
         }
-        throw new Error(lastErr);
+        const err = new Error(lastErr);
+        err.noRetry = true;
+        throw err;
       }
       
       const jsonResult = await res.json();
@@ -76,12 +98,19 @@ async function fetchChunk(part, signal) {
       return { quotes: processedQuotes, errors: processedErrors };
       
     } catch (e) {
-      if (e.name === "AbortError") throw e;
+      if (signal && signal.aborted) {
+        const abortErr = new Error("Aborted");
+        abortErr.name = "AbortError";
+        throw abortErr;
+      }
       lastErr = e.message || "network_error";
-      if (attempt === 0) {
-        await sleep(400);
+      if (!e.noRetry && attempt === 0) {
+        await sleep(300);
         continue;
       }
+      break;
+    } finally {
+      cleanup();
     }
   }
   throw new Error(lastErr);

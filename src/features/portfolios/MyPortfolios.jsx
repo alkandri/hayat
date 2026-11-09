@@ -274,19 +274,22 @@ export default function MyPortfolios() {
   // prices. There is no mock/demo mode: this simply reflects whether live
   // quotes hydrated the holdings on the last refresh.
   const livePriceCount = view.holdings.filter((h) => h.priceAvailable).length;
-  const isLive = status === "success" && livePriceCount > 0;
+  const hasLiveNonFallback = Object.values(quotes).some(
+    (q) => q && q.price != null && !q.synthetic && !q.historicalFallback
+  );
+  const isLive = status === "success" && livePriceCount > 0 && hasLiveNonFallback;
 
   return (
     <div className="portfolios-container mx-auto w-full overflow-x-hidden space-y-4 px-4 py-4 sm:px-8 sm:py-5">
       <div className="sticky top-0 z-20 -mx-4 mb-1 flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-100 bg-canvas/80 px-4 py-3 backdrop-blur supports-[backdrop-filter]:bg-canvas/70 sm:-mx-8 sm:px-8">
         <div className="min-w-0 w-full lg:w-auto lg:flex-1">
           <h1 className="truncate text-xl font-bold text-slate-900">{t("appTitle")}</h1>
-          <p className="truncate text-xs text-slate-500">
-            {status === "loading" ? t("refreshing") : 
-             status === "unavailable" ? (lang === "en" ? "Historical prices only in this version" : "الأسعار التاريخية فقط في هذه النسخة") :
-             lastUpdated ? `${t("updated")} ${lastUpdated.toLocaleTimeString()}` : 
-             t("notLoaded")}
-            {status === "error" && <span className="mx-2 text-red-500">· {t("quoteError")}</span>}
+          <p className="truncate text-xs text-slate-500" data-testid="portfolio-price-status">
+            {status === "loading" && lastUpdated
+              ? t("refreshing")
+              : isLive && lastUpdated
+                ? `${t("updated")} ${lastUpdated.toLocaleTimeString()}`
+                : t("historicalPricesOnly")}
           </p>
           <span className={`mt-1 inline-flex max-w-full items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${isLive ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>
             <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${isLive ? "bg-emerald-500" : "bg-amber-500"}`} />
@@ -356,7 +359,7 @@ export default function MyPortfolios() {
         />
       )}
 
-      {Object.keys(errors).filter((k) => k !== "_global").length > 0 && (
+      {isLive && Object.keys(errors).filter((k) => k !== "_global").length > 0 && (
         <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-700">
           {t("noLiveQuoteFor")}: {Object.keys(errors).filter((k) => k !== "_global").join(", ")}. {t("costBasisShown")}
         </div>

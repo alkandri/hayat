@@ -1,9 +1,10 @@
-import { parseSymbolsParam } from '../_lib/tickers.js';
+import { parseSymbolsParam, getFallbackFundamentals } from '../_lib/tickers.js';
 import { NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
 const SUMMARY_URL = (s) =>
   `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(s)}?interval=1mo&range=1y&events=div`;
+const UPSTREAM_TIMEOUT_MS = 3500;
 
 const SUBUNIT = {
   KWF: { factor: 1000, major: 'KWD' },
@@ -23,12 +24,24 @@ export async function GET(req) {
   }
 
   const results = await Promise.all(symbols.map(async (symbol) => {
+    const fb = getFallbackFundamentals(symbol);
     try {
-      const r = await fetch(SUMMARY_URL(symbol), { headers: { 'User-Agent': 'Mozilla/5.0 (HayatApp/1.0)' } });
-      if (!r.ok) return { symbol, error: `upstream ${r.status}` };
+      const fetchOpts = { headers: { 'User-Agent': 'Mozilla/5.0 (HayatApp/1.0)' } };
+      if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {
+        fetchOpts.signal = AbortSignal.timeout(UPSTREAM_TIMEOUT_MS);
+      }
+      const r = await fetch(SUMMARY_URL(symbol), fetchOpts);
+      if (!r.ok) {
+        if (fb) return fb;
+        return { symbol, error: `upstream ${r.status}` };
+      }
       const j = await r.json();
       const result = j?.chart?.result?.[0];
       const meta = result?.meta;
+      if (!meta) {
+        if (fb) return fb;
+        return { symbol, error: 'no data' };
+      }
       const divEvents = result?.events?.dividends ?? {};
       let price = meta?.regularMarketPrice != null ? Number(meta.regularMarketPrice) : null;
       let currency = meta?.currency ?? null;
@@ -66,15 +79,31 @@ export async function GET(req) {
         })
         .sort((a, b) => a.date - b.date);
       const ttmDividend = Number(dividends.reduce((s, d) => s + d.amount, 0).toFixed(6));
+      const dividendYieldPct = price && ttmDividend ? Number(((ttmDividend / price) * 100).toFixed(4)) : null;
       return {
+        ...(fb ? {
+          sector: fb.sector,
+          industry: fb.industry,
+          trailingPE: fb.trailingPE,
+          forwardPE: fb.forwardPE,
+          returnOnEquity: fb.returnOnEquity,
+          payoutRatio: fb.payoutRatio,
+          recommendationKey: fb.recommendationKey,
+          recommendationMean: fb.recommendationMean,
+          analyst: fb.analyst,
+          frequency: fb.frequency,
+          dividendRate: ttmDividend || fb.dividendRate,
+          dividendYield: dividendYieldPct != null ? dividendYieldPct / 100 : fb.dividendYield,
+        } : {}),
         symbol,
         price,
         currency,
         dividends,                                   // → Income Calendar card
         ttmDividend,
-        dividendYieldPct: price && ttmDividend ? Number(((ttmDividend / price) * 100).toFixed(4)) : null, // → Dividend Yield card
+        dividendYieldPct,                            // → Dividend Yield card
       };
     } catch (e) {
+      if (fb) return fb;
       return { symbol, error: e?.message ?? 'fetch failed' };
     }
   }));

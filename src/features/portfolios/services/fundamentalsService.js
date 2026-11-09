@@ -12,6 +12,24 @@ const CACHE_TTL = 6 * 60 * 60 * 1000; // 6 hours
 const cache = new Map();
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const REQ_TIMEOUT_MS = 5000;
+
+function withTimeoutSignal(callerSignal, timeoutMs = REQ_TIMEOUT_MS) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(new Error("timeout")), timeoutMs);
+  const onCallerAbort = () => ctrl.abort(callerSignal.reason);
+  if (callerSignal) {
+    if (callerSignal.aborted) ctrl.abort(callerSignal.reason);
+    else callerSignal.addEventListener("abort", onCallerAbort, { once: true });
+  }
+  return {
+    signal: ctrl.signal,
+    cleanup: () => {
+      clearTimeout(timer);
+      if (callerSignal) callerSignal.removeEventListener("abort", onCallerAbort);
+    },
+  };
+}
 
 function ingest(jsonResult, into) {
   if (!jsonResult) return;
@@ -61,12 +79,19 @@ export async function fetchFundamentals(symbols, { force = false, signal } = {})
     let ok = false;
 
     for (let attempt = 0; attempt < 2 && !ok; attempt++) {
+      const { signal: reqSignal, cleanup } = withTimeoutSignal(signal);
       try {
-        const res = await fetch(url, { signal, headers: { Accept: "application/json" } });
+        const res = await fetch(url, { signal: reqSignal, headers: { Accept: "application/json" } });
         if (!res.ok) {
           lastErr = `proxy_${res.status}`;
-          if ((res.status >= 500 || res.status === 429) && attempt === 0) { await sleep(400); continue; }
-          throw new Error(lastErr);
+          if ((res.status >= 500 || res.status === 429) && attempt === 0) {
+            cleanup();
+            await sleep(300);
+            continue;
+          }
+          const err = new Error(lastErr);
+          err.noRetry = true;
+          throw err;
         }
         const jsonResult = await res.json();
         const parsed = {};
@@ -80,9 +105,16 @@ export async function fetchFundamentals(symbols, { force = false, signal } = {})
         if (jsonResult && jsonResult.errors) Object.assign(errors, jsonResult.errors);
         ok = true;
       } catch (e) {
-        if (e.name === "AbortError") throw e;
+        if (signal && signal.aborted) {
+          const abortErr = new Error("Aborted");
+          abortErr.name = "AbortError";
+          throw abortErr;
+        }
         lastErr = e.message || "network_error";
-        if (attempt === 0) { await sleep(400); continue; }
+        if (!e.noRetry && attempt === 0) { await sleep(300); continue; }
+        break;
+      } finally {
+        cleanup();
       }
     }
     if (!ok) for (const sym of part) errors[sym] = lastErr;

@@ -199,6 +199,13 @@ export const StockValuationPage: React.FC<StockValuationPageProps> = ({
     hydratedTickerRef.current = upper;
 
     useStockStore.getState().setFetchingFinancials(true);
+    const safetyTimer = setTimeout(() => {
+      const current = useStockStore.getState().selectedStock;
+      if (current && current.ticker.toUpperCase() === upper) {
+        useStockStore.getState().setFetchingFinancials(false);
+      }
+    }, 6000);
+
     hydrateStockMarketData(ticker, {
       forceQuote: true,
       onQuoteReady: (quotePatch) => {
@@ -226,11 +233,16 @@ export const StockValuationPage: React.FC<StockValuationPageProps> = ({
         }
       })
       .finally(() => {
+        clearTimeout(safetyTimer);
         const current = useStockStore.getState().selectedStock;
         if (current && current.ticker.toUpperCase() === upper) {
           useStockStore.getState().setFetchingFinancials(false);
         }
       });
+
+    return () => {
+      clearTimeout(safetyTimer);
+    };
   }, [selectedStock?.ticker]);
 
   // ── Feature 4: Session Save (debounced, 800ms after last change) ──────────

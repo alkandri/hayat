@@ -393,7 +393,7 @@ export const StockSearch: React.FC = () => {
           >
             {t("earnings")} ↗
           </a>
-          {fetchingFinancials && (
+          {fetchingFinancials && !(selectedStock.price > 0) ? (
             <span
               className="flex items-center gap-2"
               style={{ color: "var(--text-muted)", fontSize: "0.85rem" }}
@@ -401,6 +401,16 @@ export const StockSearch: React.FC = () => {
               <span className="inline-spinner" aria-hidden />
               {t("loadingMarketData")}
             </span>
+          ) : (
+            (selectedStock.changePercent == null ||
+              (selectedStock as any).historicalFallback) && (
+              <span
+                style={{ color: "var(--text-muted)", fontSize: "0.8rem" }}
+                data-testid="valuation-price-status"
+              >
+                {t("historicalPricesOnly")}
+              </span>
+            )
           )}
           <button
             type="button"

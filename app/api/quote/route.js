@@ -1,10 +1,11 @@
-import { parseSymbolsParam, KW_INDEX_BASKET } from '../_lib/tickers.js';
+import { parseSymbolsParam, KW_INDEX_BASKET, getFallbackQuote } from '../_lib/tickers.js';
 import { NextResponse } from 'next/server';
 import { checkRateLimit } from '@/shared/lib/ratelimit';
 
 export const dynamic = 'force-dynamic';
 const CHART_URL = (s) =>
   `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(s)}?interval=1d&range=5d`;
+const UPSTREAM_TIMEOUT_MS = 3500;
 
 const SUBUNIT = {
   KWF: { factor: 1000, major: 'KWD' },
@@ -45,14 +46,24 @@ function formatDateInTz(epochSec, tz) {
 
 async function fetchQuote(symbol) {
   try {
-    const r = await fetch(CHART_URL(symbol), {
+    const fetchOpts = {
       headers: { 'User-Agent': 'Mozilla/5.0 (HayatApp/1.0)' },
-    });
-    if (!r.ok) return { symbol, name: null, price: null, currency: null, previousClose: null, changePercent: null, marketState: null, error: `upstream ${r.status}` };
+    };
+    if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {
+      fetchOpts.signal = AbortSignal.timeout(UPSTREAM_TIMEOUT_MS);
+    }
+    const r = await fetch(CHART_URL(symbol), fetchOpts);
+    if (!r.ok) {
+      const fb = getFallbackQuote(symbol);
+      if (fb) return fb;
+      return { symbol, name: null, price: null, currency: null, previousClose: null, changePercent: null, marketState: null, error: `upstream ${r.status}` };
+    }
     const j = await r.json();
     const chartRes = j && j.chart && j.chart.result && j.chart.result[0] ? j.chart.result[0] : null;
     const meta = chartRes ? chartRes.meta : null;
     if (!meta || !meta.regularMarketPrice) {
+      const fb = getFallbackQuote(symbol);
+      if (fb) return fb;
       return { symbol, name: null, price: null, currency: null, previousClose: null, changePercent: null, marketState: null, error: 'no data' };
     }
 
@@ -136,9 +147,10 @@ async function fetchQuote(symbol) {
     const computedPct = prev && price ? Number((((price - prev) / prev) * 100).toFixed(4)) : null;
     const changePercent = computedPct != null && !isNaN(computedPct) ? computedPct : officialPct;
 
+    const fbMeta = getFallbackQuote(symbol);
     return {
       symbol,
-      name: meta.shortName || meta.longName || null,
+      name: meta.shortName || meta.longName || (fbMeta ? fbMeta.name : null),
       price,
       currency,
       previousClose: prev,
@@ -146,6 +158,8 @@ async function fetchQuote(symbol) {
       marketState: meta.marketState ?? null,
     };
   } catch (e) {
+    const fb = getFallbackQuote(symbol);
+    if (fb) return fb;
     return { symbol, name: null, price: null, currency: null, previousClose: null, changePercent: null, marketState: null, error: e && e.message ? e.message : 'fetch failed' };
   }
 }

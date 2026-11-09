@@ -30,12 +30,23 @@ const CurrentPriceCard: React.FC = () => {
     selectedStock.dividendYieldPct > 0
       ? selectedStock.dividendYieldPct
       : null;
-  const subtextParts = [t("asOfToday")];
+  const isLiveQuote = Boolean(
+    selectedStock &&
+    (dayChangePct !== null || selectedStock.marketState) &&
+    !(selectedStock as any).historicalFallback,
+  );
+  const subtextParts = [
+    selectedStock && !fetchingFinancials && !isLiveQuote
+      ? t("historicalPricesOnly")
+      : t("asOfToday"),
+  ];
   if (divYieldPct !== null) {
     subtextParts.push(
       `${t("dividendYield")}: ${isPrivacy ? "••••" : `${divYieldPct.toFixed(2)}%`}`,
     );
   }
+  const showSkeleton =
+    fetchingFinancials && !(selectedStock && selectedStock.price > 0);
   return (
     <KPICard
       label={t("currentPrice")}
@@ -56,7 +67,7 @@ const CurrentPriceCard: React.FC = () => {
           : undefined
       }
       privacy
-      loading={fetchingFinancials}
+      loading={showSkeleton}
     />
   );
 };
@@ -68,6 +79,8 @@ const EstimatedValueCard: React.FC = () => {
   const selectedStock = useStockStore((s: any) => s.selectedStock);
   const currency = selectedStock?.currency || "USD";
   const { weightedPrice } = useValuation();
+  const showSkeleton =
+    fetchingFinancials && !(selectedStock && selectedStock.price > 0);
   return (
     <KPICard
       label={t("estimatedValue")}
@@ -75,7 +88,7 @@ const EstimatedValueCard: React.FC = () => {
       subtext={t("basedOnAssumptions")}
       valueColor="var(--accent-make)"
       privacy
-      loading={fetchingFinancials}
+      loading={showSkeleton}
     />
   );
 };
@@ -87,13 +100,15 @@ const UpsideDownsideCard: React.FC = () => {
   const fetchingFinancials = useStockStore((s: any) => s.fetchingFinancials);
   const isPrivacy = useStockStore((s: any) => s.isPrivacy);
   const { upside, isGain } = useValuation();
+  const showSkeleton =
+    fetchingFinancials && !(selectedStock && selectedStock.price > 0);
   return (
     <KPICard
       label={t("upsideDownside")}
       value={selectedStock ? formatPercent(upside) : "-"}
       valueColor={isGain ? "var(--accent-green)" : "var(--accent-red)"}
       privacy
-      loading={fetchingFinancials}
+      loading={showSkeleton}
       badge={
         selectedStock && !fetchingFinancials && !isPrivacy
           ? {

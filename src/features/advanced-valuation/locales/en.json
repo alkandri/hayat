@@ -48,6 +48,7 @@
     "loss": "Loss",
     "clear": "✕ Clear",
     "asOfToday": "As of today",
+    "historicalPricesOnly": "Historical prices only in this version",
     "dividendYield": "Div Yield",
     "ttmDividend": "TTM Div",
     "privacy": "Privacy",
