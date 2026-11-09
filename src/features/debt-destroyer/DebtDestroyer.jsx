@@ -224,7 +224,7 @@ export default function DebtDestroyer() {
                     onClick={() => handleRemove(d.id)} 
                     aria-label={isEn ? "Delete debt" : "حذف الدين"}
                     title={isEn ? "Delete debt" : "حذف الدين"}
-                    style={{ padding: '0.5rem', borderColor: 'transparent', color: 'var(--text-muted)' }}
+                    style={{ padding: '10px', minWidth: '44px', minHeight: '44px', width: '44px', height: '44px', borderColor: 'transparent', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}
                   >
                     <Trash2 size={16} />
                   </button>

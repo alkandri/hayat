@@ -47,7 +47,9 @@ export const MarketModeToggle: React.FC = () => {
     display: "flex",
     alignItems: "center",
     gap: "0.3rem",
-    padding: "0.3rem 0.75rem",
+    padding: "0.5rem 0.9rem",
+    minHeight: "44px",
+    minWidth: "44px",
     border: `1px solid ${active ? "var(--accent-make)" : "var(--border)"}`,
     background: active ? "var(--accent-make)" : "transparent",
     color: active

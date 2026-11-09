@@ -251,7 +251,7 @@ export default function Dashboard() {
           }}
         >
           <div className="glass-panel animate-fade-in-up" style={{ padding: '3rem', textAlign: 'center', maxWidth: '500px', width: '90%', position: 'relative' }}>
-            <button aria-label={isEn ? 'Close popup' : 'إغلاق النافذة'} onClick={() => setShowPopup(false)} style={{ position: 'absolute', top: '15px', right: isEn ? '15px' : 'auto', left: isEn ? 'auto' : '15px', background: 'transparent', border: 'none', color: 'var(--text-muted)', fontSize: '1.5rem', cursor: 'pointer' }}>×</button>
+            <button aria-label={isEn ? 'Close popup' : 'إغلاق النافذة'} onClick={() => setShowPopup(false)} style={{ position: 'absolute', top: '8px', right: isEn ? '8px' : 'auto', left: isEn ? 'auto' : '8px', background: 'transparent', border: 'none', color: 'var(--text-muted)', fontSize: '1.5rem', cursor: 'pointer', minWidth: '44px', minHeight: '44px', width: '44px', height: '44px', padding: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>×</button>
             <div style={{ marginBottom: '1rem', color: 'var(--text-muted)', display: 'flex', justifyContent: 'center' }}><Lock size={64} strokeWidth={1.5} /></div>
             <h2 id="data-required-dialog-title" style={{ color: 'var(--accent-gold)', marginBottom: '1rem' }}>{isEn ? 'Data Required' : 'البيانات غير مكتملة'}</h2>
             <p style={{ color: 'var(--text-secondary)', marginBottom: '2rem', lineHeight: 1.6 }}>
@@ -292,6 +292,8 @@ export default function Dashboard() {
             color: 'var(--accent-gold)', 
             borderRadius: '100px', 
             padding: '0.5rem 1.1rem', 
+            minHeight: '44px',
+            minWidth: '44px',
             fontSize: '0.8rem', 
             cursor: 'pointer', 
             transition: 'all 0.2s ease', 
@@ -634,10 +636,10 @@ export default function Dashboard() {
                 <div title={isEn ? "Verified match (NW = Assets - Liab)" : "تم التحقق (الأصول - الالتزامات)"} style={{ color: 'var(--accent-protect)', display: 'flex' }}><CheckCircle2 size={14} /></div>
               </div>
               <div className="no-print" style={{ display: 'flex', gap: '0.5rem' }}>
-                <button aria-label={isEn ? 'Save Snapshot' : 'حفظ اللقطة'} onClick={saveSnapshot} style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', background: 'rgba(52,211,153,0.1)', border: '1px solid var(--save)', color: 'var(--save)', borderRadius: '6px', padding: '4px 8px', fontSize: '0.7rem', cursor: 'pointer', transition: '0.2s' }}>
+                <button aria-label={isEn ? 'Save Snapshot' : 'حفظ اللقطة'} onClick={saveSnapshot} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.3rem', background: 'rgba(52,211,153,0.1)', border: '1px solid var(--save)', color: 'var(--save)', borderRadius: '6px', padding: '8px 12px', minHeight: '44px', minWidth: '44px', fontSize: '0.7rem', cursor: 'pointer', transition: '0.2s' }}>
                   <Printer size={12} /> {isEn ? 'Save Snapshot' : 'حفظ اللقطة'}
                 </button>
-                <button aria-label={isEn ? 'Toggle Currency' : 'تبديل العملة'} onClick={() => setShowUSD(!showUSD)} style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border)', color: 'var(--text-muted)', borderRadius: '6px', padding: '4px 8px', fontSize: '0.7rem', cursor: 'pointer', transition: '0.2s' }}>
+                <button aria-label={isEn ? 'Toggle Currency' : 'تبديل العملة'} onClick={() => setShowUSD(!showUSD)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.3rem', background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border)', color: 'var(--text-muted)', borderRadius: '6px', padding: '8px 12px', minHeight: '44px', minWidth: '44px', fontSize: '0.7rem', cursor: 'pointer', transition: '0.2s' }}>
                   {showUSD ? currency : 'USD'} <RefreshCcw size={12} />
                 </button>
               </div>

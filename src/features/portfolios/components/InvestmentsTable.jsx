@@ -92,10 +92,12 @@ export default function InvestmentsTable({ rows, baseCurrency, lang = "en", onDe
     return (
       <div className="flex items-center justify-end gap-1">
         <button type="button" title={t("decreaseQty")} aria-label={`${t("decreaseQty")} ${r.ticker}`} onClick={() => onAdjust?.(r, -step)}
-          className="flex h-5 w-5 items-center justify-center rounded border border-slate-200 text-slate-500 hover:bg-red-50 hover:text-red-600">−</button>
+          style={{ minWidth: '44px', minHeight: '44px', width: '44px', height: '44px', padding: '10px' }}
+          className="flex h-11 w-11 min-h-[44px] min-w-[44px] p-2.5 items-center justify-center rounded border border-slate-200 text-slate-500 hover:bg-red-50 hover:text-red-600">−</button>
         <span className="min-w-[3.5rem] text-right tabular-nums">{qtyText}</span>
         <button type="button" title={t("increaseQty")} aria-label={`${t("increaseQty")} ${r.ticker}`} onClick={() => onAdjust?.(r, step)}
-          className="flex h-5 w-5 items-center justify-center rounded border border-slate-200 text-slate-500 hover:bg-emerald-50 hover:text-emerald-600">+</button>
+          style={{ minWidth: '44px', minHeight: '44px', width: '44px', height: '44px', padding: '10px' }}
+          className="flex h-11 w-11 min-h-[44px] min-w-[44px] p-2.5 items-center justify-center rounded border border-slate-200 text-slate-500 hover:bg-emerald-50 hover:text-emerald-600">+</button>
       </div>
     );
   };
@@ -231,7 +233,8 @@ export default function InvestmentsTable({ rows, baseCurrency, lang = "en", onDe
                       title={t("deleteAsset")}
                       aria-label={t("deleteAsset")}
                       onClick={() => onDelete?.(r)}
-                      className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 text-slate-400 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600"
+                      style={{ minWidth: '44px', minHeight: '44px', width: '44px', height: '44px', padding: '10px' }}
+                      className="inline-flex h-11 w-11 min-h-[44px] min-w-[44px] p-2.5 items-center justify-center rounded-lg border border-slate-200 text-slate-400 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600"
                     >
                       ✕
                     </button>

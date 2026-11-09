@@ -403,8 +403,8 @@ export default function TopAIGuide() {
             cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
             background: inputValue.trim() ? 'var(--accent-blue)' : 'transparent',
             color: inputValue.trim() ? '#fff' : 'var(--text-muted)',
-            border: 'none', borderRadius: '50%', width: '28px', height: '28px',
-            transition: 'all 0.2s ease', padding: 0
+            border: 'none', borderRadius: '50%', minWidth: '44px', minHeight: '44px', width: '44px', height: '44px',
+            transition: 'all 0.2s ease', padding: '10px', margin: '-6px', flexShrink: 0
           }}
         >
           {inputValue.trim() ? <Send size={14} /> : <ChevronDown size={18} style={{ transform: isOpen ? 'rotate(180deg)' : 'rotate(0)' }} />}
@@ -494,7 +494,7 @@ export default function TopAIGuide() {
                     sessionStorage.removeItem(chatStorageKey);
                   }
                 }}
-                style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border)', borderRadius: '6px', padding: '0.3rem 0.6rem', fontSize: '0.75rem', color: 'var(--text-muted)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.3rem', transition: 'all 0.2s' }}
+                style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border)', borderRadius: '6px', padding: '0.4rem 0.75rem', minHeight: '44px', minWidth: '44px', fontSize: '0.75rem', color: 'var(--text-muted)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.3rem', transition: 'all 0.2s' }}
                 onMouseOver={(e) => { e.currentTarget.style.color = 'var(--text-primary)'; e.currentTarget.style.background = 'rgba(255,255,255,0.1)'; }}
                 onMouseOut={(e) => { e.currentTarget.style.color = 'var(--text-muted)'; e.currentTarget.style.background = 'rgba(255,255,255,0.05)'; }}
               >
@@ -546,10 +546,10 @@ export default function TopAIGuide() {
                     <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.5rem', paddingTop: '0.5rem', borderTop: '1px solid rgba(255,255,255,0.05)', justifyContent: 'flex-end' }}>
                       {!m.feedback ? (
                         <>
-                          <button aria-label={isEn ? "Good response" : "إجابة جيدة"} onClick={() => handleFeedback(i, 'up')} style={{ background: 'transparent', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', color: 'var(--text-muted)' }} title={isEn ? "Good response" : "إجابة جيدة"}>
+                          <button aria-label={isEn ? "Good response" : "إجابة جيدة"} onClick={() => handleFeedback(i, 'up')} style={{ background: 'transparent', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)', minWidth: '44px', minHeight: '44px', width: '44px', height: '44px', padding: '10px' }} title={isEn ? "Good response" : "إجابة جيدة"}>
                             <ThumbsUp size={14} className="hover:text-green-500 transition-colors" />
                           </button>
-                          <button aria-label={isEn ? "Poor response" : "إجابة سيئة"} onClick={() => handleFeedback(i, 'down')} style={{ background: 'transparent', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', color: 'var(--text-muted)' }} title={isEn ? "Poor response" : "إجابة سيئة"}>
+                          <button aria-label={isEn ? "Poor response" : "إجابة سيئة"} onClick={() => handleFeedback(i, 'down')} style={{ background: 'transparent', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)', minWidth: '44px', minHeight: '44px', width: '44px', height: '44px', padding: '10px' }} title={isEn ? "Poor response" : "إجابة سيئة"}>
                             <ThumbsDown size={14} className="hover:text-red-500 transition-colors" />
                           </button>
                         </>
@@ -634,14 +634,16 @@ export default function TopAIGuide() {
                 color: panelInputValue.trim() ? '#fff' : 'var(--text-muted)',
                 border: 'none',
                 borderRadius: '8px',
-                width: '34px',
-                height: '34px',
+                minWidth: '44px',
+                minHeight: '44px',
+                width: '44px',
+                height: '44px',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 cursor: panelInputValue.trim() ? 'pointer' : 'default',
                 transition: 'all 0.2s',
-                padding: 0
+                padding: '10px'
               }}
             >
               <Send size={15} />

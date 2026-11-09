@@ -259,7 +259,7 @@ export default function BankComparison() {
                   )}
 
                   <div style={{ height: '30px', display: 'flex', justifyContent: isEn ? 'flex-end' : 'flex-start', alignItems: 'flex-end' }}>
-                     <button aria-label="Remove bank" onClick={() => removeBank(bank.id)} style={{ background: 'var(--danger)', color: 'white', border: 'none', borderRadius: '50%', width: '24px', height: '24px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1rem' }} title={isEn ? "Remove" : "حذف"}>×</button>
+                     <button aria-label="Remove bank" onClick={() => removeBank(bank.id)} style={{ background: 'var(--danger)', color: 'white', border: 'none', borderRadius: '50%', minWidth: '44px', minHeight: '44px', width: '44px', height: '44px', padding: '10px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1rem' }} title={isEn ? "Remove" : "حذف"}>×</button>
                   </div>
 
                   <div style={{ height: '100px', display: 'flex', flexDirection: 'column', gap: '0.4rem', position: 'relative' }}>

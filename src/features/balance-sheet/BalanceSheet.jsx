@@ -19,7 +19,7 @@ const Row = ({ label, name, val, onChange, isLiab, pctBase, isEn, action, explic
   const showZero = Boolean(explicitZeros?.[name]);
   const pct = pctBase > 0 ? ((v / pctBase) * 100).toFixed(1) : '-';
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: action ? 'minmax(0,1fr) 120px 60px 40px' : 'minmax(0,1fr) 120px 80px', gap: '8px', alignItems: 'center', padding: '8px 16px', borderBottom: '1px solid rgba(255,255,255,0.03)' }}>
+    <div style={{ display: 'grid', gridTemplateColumns: action ? 'minmax(0,1fr) 120px 60px 44px' : 'minmax(0,1fr) 120px 80px', gap: '8px', alignItems: 'center', padding: '8px 16px', borderBottom: '1px solid rgba(255,255,255,0.03)' }}>
       <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '0.5rem', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
         {label}
       </div>
@@ -37,11 +37,11 @@ const CustomRow = ({ itm, val, onValChange, onLabelChange, onRemove, isLiab, pct
   const v = Number(val) || 0;
   const pct = pctBase > 0 ? ((v / pctBase) * 100).toFixed(1) : '-';
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 120px 60px 30px', gap: '8px', alignItems: 'center', padding: '8px 16px', borderBottom: '1px solid rgba(255,255,255,0.03)' }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 120px 60px 44px', gap: '8px', alignItems: 'center', padding: '8px 16px', borderBottom: '1px solid rgba(255,255,255,0.03)' }}>
       <input type="text" value={itm.label} onChange={(e) => onLabelChange(itm.id, e.target.value)} style={{ width: '100%', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', background: 'transparent', border: 'none', borderBottom: '1px dashed var(--border)', color: 'var(--text-secondary)', outline: 'none', fontSize: '0.85rem', padding: '4px' }} placeholder={isEn ? "Label" : "الوصف"} />
       <FinancialNumberInput min={0} max={9999999} value={v === 0 ? '' : v} onChange={(e) => onValChange(e, itm.id)} style={{ width: '100%', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '6px 10px', color: 'var(--text-primary)', textAlign: isEn ? 'left' : 'right', outline: 'none' }} placeholder="0" />
       <div style={{ fontSize: '0.75rem', color: isLiab ? 'var(--danger)' : 'var(--text-muted)', textAlign: isEn ? 'right' : 'left', fontFamily: 'var(--font-mono)', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{pct !== '-' ? `${pct}%` : '-'}</div>
-      <button aria-label="Remove item" onClick={() => onRemove(itm.id)} style={{ background: 'transparent', border: 'none', color: 'var(--danger)', cursor: 'pointer', fontSize: '1.2rem', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>×</button>
+      <button aria-label="Remove item" onClick={() => onRemove(itm.id)} style={{ background: 'transparent', border: 'none', color: 'var(--danger)', cursor: 'pointer', fontSize: '1.2rem', minWidth: '44px', minHeight: '44px', width: '44px', height: '44px', padding: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>×</button>
     </div>
   );
 };
@@ -54,7 +54,7 @@ const ForeignRow = ({ itm, onUpdate, onRemove, isEn, baseCurrencySymbol }) => {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', padding: '12px 16px', borderBottom: '1px solid rgba(255,255,255,0.03)', background: 'rgba(255,255,255,0.01)' }}>
       <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexDirection: isEn ? 'row' : 'row-reverse' }}>
         <input type="text" value={itm.name} onChange={(e) => onUpdate(itm.id, 'name', e.target.value)} style={{ flex: 1, background: 'transparent', border: 'none', borderBottom: '1px dashed var(--border)', color: 'var(--text-secondary)', outline: 'none', fontSize: '0.85rem', padding: '4px' }} placeholder={isEn ? "Asset Name (e.g. US Stocks)" : "اسم الأصل (مثال: أسهم أمريكية)"} />
-        <button aria-label="Remove item" onClick={() => onRemove(itm.id)} style={{ background: 'transparent', border: 'none', color: 'var(--danger)', cursor: 'pointer', fontSize: '1.2rem' }}>×</button>
+        <button aria-label="Remove item" onClick={() => onRemove(itm.id)} style={{ background: 'transparent', border: 'none', color: 'var(--danger)', cursor: 'pointer', fontSize: '1.2rem', minWidth: '44px', minHeight: '44px', width: '44px', height: '44px', padding: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>×</button>
       </div>
       <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexDirection: isEn ? 'row' : 'row-reverse' }}>
         <input type="text" value={itm.currency} onChange={(e) => onUpdate(itm.id, 'currency', e.target.value)} style={{ width: '60px', background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '6px', color: 'var(--text-primary)', textAlign: 'center', outline: 'none', fontSize: '0.8rem' }} placeholder="USD" />
@@ -548,7 +548,7 @@ export default function BalanceSheet() {
             onChange={hA} 
             pctBase={tA} 
             action={
-              <Link href="/stock-valuations" title={isEn ? 'Smart Valuer (Pro)' : 'مُقيّم الأصول (برو)'} aria-label={isEn ? 'Smart Valuer (Pro)' : 'مُقيّم الأصول (برو)'} style={{ background: 'var(--accent-save)', color: '#fff', border: 'none', borderRadius: '4px', padding: '4px 8px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}><Bot size={14} /></Link>
+              <Link href="/stock-valuations" title={isEn ? 'Smart Valuer (Pro)' : 'مُقيّم الأصول (برو)'} aria-label={isEn ? 'Smart Valuer (Pro)' : 'مُقيّم الأصول (برو)'} style={{ background: 'var(--accent-save)', color: '#fff', border: 'none', borderRadius: '6px', minWidth: '44px', minHeight: '44px', width: '44px', height: '44px', padding: '10px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}><Bot size={14} /></Link>
             }
           />
           <Row explicitZeros={explicitZeros} isEn={isEn} label={isEn ? 'Education Savings' : 'صناديق ادخار الأبناء / الجامعة'} name="edu_sav" val={aArgs.edu_sav} onChange={hA} pctBase={tA} />

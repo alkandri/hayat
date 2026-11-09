@@ -48,7 +48,7 @@ export default function PortfolioManager({ portfolios, onAdd, onUpdate, onRemove
       <div className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-[2rem] border border-slate-100 bg-white shadow-soft-lg">
         <div className="sticky top-0 flex items-center justify-between border-b border-slate-100 bg-white px-4 py-3">
           <h3 className="text-base font-semibold text-slate-800">{t("managePortfolios")}</h3>
-          <button onClick={onClose} aria-label={t("close")} className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">✕</button>
+          <button onClick={onClose} aria-label={t("close")} style={{ minWidth: '44px', minHeight: '44px', width: '44px', height: '44px', padding: '10px' }} className="flex h-11 w-11 min-h-[44px] min-w-[44px] p-2.5 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">✕</button>
         </div>
 
         <div className="p-4">

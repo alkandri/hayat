@@ -1676,16 +1676,16 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
           {/* Social Logins & Footer Links */}
           <div style={{ marginTop: '2rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1.25rem' }}>
             <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center' }}>
-              <button type="button" aria-label={isEn ? "Continue with Google" : "المتابعة باستخدام قوقل"} onClick={handleGoogleAuth} style={{ width: '40px', height: '40px', borderRadius: '50%', background: 'var(--bg-card)', border: '1px solid var(--border)', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', boxShadow: 'var(--md-sys-elevation-1)', transition: 'transform 0.2s' }} onMouseOver={(e) => e.currentTarget.style.transform='scale(1.1)'} onMouseOut={(e) => e.currentTarget.style.transform='scale(1)'}>
+              <button type="button" aria-label={isEn ? "Continue with Google" : "المتابعة باستخدام قوقل"} onClick={handleGoogleAuth} style={{ minWidth: '44px', minHeight: '44px', width: '44px', height: '44px', padding: '10px', borderRadius: '50%', background: 'var(--bg-card)', border: '1px solid var(--border)', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', boxShadow: 'var(--md-sys-elevation-1)', transition: 'transform 0.2s' }} onMouseOver={(e) => e.currentTarget.style.transform='scale(1.1)'} onMouseOut={(e) => e.currentTarget.style.transform='scale(1)'}>
                 <GoogleIcon />
               </button>
-              <button type="button" aria-label={isEn ? "Continue with Apple" : "المتابعة باستخدام أبل"} onClick={handleAppleAuth} style={{ width: '40px', height: '40px', borderRadius: '50%', background: 'var(--bg-card)', border: '1px solid var(--border)', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', boxShadow: 'var(--md-sys-elevation-1)', transition: 'transform 0.2s' }} onMouseOver={(e) => e.currentTarget.style.transform='scale(1.1)'} onMouseOut={(e) => e.currentTarget.style.transform='scale(1)'}>
+              <button type="button" aria-label={isEn ? "Continue with Apple" : "المتابعة باستخدام أبل"} onClick={handleAppleAuth} style={{ minWidth: '44px', minHeight: '44px', width: '44px', height: '44px', padding: '10px', borderRadius: '50%', background: 'var(--bg-card)', border: '1px solid var(--border)', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', boxShadow: 'var(--md-sys-elevation-1)', transition: 'transform 0.2s' }} onMouseOver={(e) => e.currentTarget.style.transform='scale(1.1)'} onMouseOut={(e) => e.currentTarget.style.transform='scale(1)'}>
                 <AppleIcon />
               </button>
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem', flexWrap: 'wrap', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-              <button type="button" data-testid="try-demo-btn" onClick={() => onDemoSelect()} style={{ background: 'transparent', border: 'none', color: '#10b981', cursor: 'pointer', fontWeight: 'bold' }}>
+              <button type="button" data-testid="try-demo-btn" onClick={() => onDemoSelect()} style={{ background: 'transparent', border: 'none', color: '#10b981', cursor: 'pointer', fontWeight: 'bold', minHeight: '44px', minWidth: '44px', padding: '0.5rem 0.75rem', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
                 <Sparkles size={12} style={{ marginInlineEnd: '4px' }} />
                 {isEn ? "Try Demo" : "الجولة التجريبية"}
               </button>
@@ -1694,7 +1694,7 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
                 id="admin-portal-link"
                 data-testid="admin-portal-link"
                 onClick={() => { setAdminAuthError(''); setShowAdminModal(true); }} 
-                style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}
+                style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', minHeight: '44px', minWidth: '44px', padding: '0.5rem 0.75rem', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
               >
                 <ShieldAlert size={12} style={{ marginInlineEnd: '4px' }} />
                 {isEn ? "Admin Portal" : "بوابة الإدارة"}

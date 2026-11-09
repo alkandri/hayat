@@ -77,7 +77,7 @@ const GroupHeader = ({ title, onAdd, isEn }) => (
   <div style={{ padding: '10px 16px', fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-secondary)', fontWeight: 'bold', background: 'var(--glass-bg)', borderBottom: '1px solid var(--border)', borderTop: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
     <span>{title}</span>
     {onAdd && (
-      <button aria-label={isEn ? 'Add row' : 'إضافة بند'} onClick={onAdd} title={isEn ? 'Add row' : 'إضافة بند'} style={{ background: 'rgba(99,179,237,0.15)', border: '1px solid rgba(99,179,237,0.4)', borderRadius: '50%', minWidth: '44px', minHeight: '44px', width: '44px', height: '44px', cursor: 'pointer', color: 'var(--accent-protect)', fontSize: '1.2rem', lineHeight: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', flexShrink: 0 }}>+</button>
+      <button aria-label={isEn ? 'Add row' : 'إضافة بند'} onClick={onAdd} title={isEn ? 'Add row' : 'إضافة بند'} style={{ background: 'rgba(99,179,237,0.15)', border: '1px solid rgba(99,179,237,0.4)', borderRadius: '50%', minWidth: '44px', minHeight: '44px', width: '44px', height: '44px', padding: '10px', cursor: 'pointer', color: 'var(--accent-protect)', fontSize: '1.2rem', lineHeight: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', flexShrink: 0 }}>+</button>
     )}
   </div>
 );
@@ -103,7 +103,7 @@ const CustomRow = ({ item, onLabel, onNote, onValue, onImpValue, onRemove, total
   const arrowColor = isImproved ? (isExp ? 'var(--accent-save)' : 'var(--accent-protect)') : 'var(--border)';
 
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1.2fr) 90px 45px 24px 90px 45px 28px', gap: '6px', alignItems: 'center', padding: '10px 16px', borderBottom: '1px solid var(--border)', background: 'rgba(99,179,237,0.03)' }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1.2fr) 90px 45px 24px 90px 45px 44px', gap: '6px', alignItems: 'center', padding: '10px 16px', borderBottom: '1px solid var(--border)', background: 'rgba(99,179,237,0.03)' }}>
       <input id={`custom_${item.id}_label`} name={`custom_${item.id}_label`} aria-label={isEn ? "Custom Category Name" : "اسم البند المخصص"} value={item.label} onChange={e => onLabel(e.target.value)} placeholder={isEn ? 'Name…' : 'اسم البند…'} style={{ background: 'transparent', border: 'none', borderBottom: '1px dashed var(--border)', color: 'var(--text-primary)', fontSize: '0.9rem', outline: 'none', padding: '2px 4px', textAlign: isEn ? 'left' : 'right', width: '100%', minWidth: 0, textOverflow: 'ellipsis', overflow: 'hidden' }} />
       <input id={`custom_${item.id}_note`} name={`custom_${item.id}_note`} aria-label={isEn ? "Why reduce this? Note" : "سبب تقليل المصروف؟ أو ملاحظة"} title={isEn ? "Why reduce this? Note" : "سبب تقليل المصروف؟ أو ملاحظة"} value={item.note || ''} onChange={e => onNote && onNote(e.target.value)} placeholder={isEn ? 'Why reduce this? Note...' : 'سبب تقليل المصروف؟ أو ملاحظة...'} style={{ background: 'transparent', border: 'none', borderBottom: '1px dashed rgba(255,255,255,0.1)', color: 'var(--text-secondary)', fontSize: '0.8rem', outline: 'none', padding: '2px 4px', textAlign: isEn ? 'left' : 'right', width: '100%', minWidth: 0, textOverflow: 'ellipsis', overflow: 'hidden' }} />
       <FinancialNumberInput min={0} max={9999999} id={`custom_${item.id}_current`} name={`custom_${item.id}_current`} value={v === 0 ? '' : v} onChange={e => onValue(e.target.value)} placeholder="0" style={{ width: '100%', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', background: 'rgba(236,201,75,0.1)', border: '1px solid rgba(236,201,75,0.4)', borderRadius: 'var(--radius-sm)', padding: '6px', color: 'var(--text-primary)', textAlign: isEn ? 'left' : 'right', outline: 'none' }} />
@@ -116,7 +116,7 @@ const CustomRow = ({ item, onLabel, onNote, onValue, onImpValue, onRemove, total
       <FinancialNumberInput min={0} max={9999999} id={`custom_${item.id}_target`} name={`custom_${item.id}_target`} value={iv === 0 ? '' : iv} onChange={e => onImpValue(e.target.value)} placeholder="0" style={{ width: '100%', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', background: 'rgba(66,153,225,0.1)', border: '1px solid rgba(66,153,225,0.4)', borderRadius: 'var(--radius-sm)', padding: '6px', color: 'var(--text-primary)', textAlign: isEn ? 'left' : 'right', outline: 'none' }} />
       <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textAlign: isEn ? 'right' : 'left', fontFamily: 'var(--font-mono)', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{impPct !== '-' ? `${impPct}%` : '-'}</div>
       
-      <button aria-label={isEn ? 'Delete row' : 'حذف البند'} onClick={onRemove} title={isEn ? 'Delete row' : 'حذف البند'} style={{ background: 'rgba(252,129,129,0.1)', border: '1px solid rgba(252,129,129,0.3)', borderRadius: '6px', cursor: 'pointer', color: 'var(--danger)', fontSize: '0.8rem', padding: '4px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Trash2 size={14} /></button>
+      <button aria-label={isEn ? 'Delete row' : 'حذف البند'} onClick={onRemove} title={isEn ? 'Delete row' : 'حذف البند'} style={{ background: 'rgba(252,129,129,0.1)', border: '1px solid rgba(252,129,129,0.3)', borderRadius: '6px', cursor: 'pointer', color: 'var(--danger)', fontSize: '0.8rem', minWidth: '44px', minHeight: '44px', width: '44px', height: '44px', padding: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Trash2 size={14} /></button>
     </div>
   );
 };
@@ -500,11 +500,11 @@ export default function IncomeStatement() {
     <div className="animate-fade-in-up income-statement-container" style={{ width: '100%', maxWidth: '1000px', minWidth: 0, boxSizing: 'border-box', overflowX: 'hidden', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '2rem', paddingBottom: '3rem' }}>
       
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '-1rem', position: 'relative', zIndex: 50, flexDirection: isEn ? 'row' : 'row-reverse', flexWrap: 'wrap', gap: '0.5rem' }}>
-        <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', fontSize: '0.9rem', fontWeight: 'bold', textDecoration: 'none' }} className="hover-effect">
+        <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', fontSize: '0.9rem', fontWeight: 'bold', textDecoration: 'none', minHeight: '44px', minWidth: '44px', padding: '0.5rem 0.75rem' }} className="hover-effect">
           {isEn ? <ArrowLeft size={18} /> : <ArrowRight size={18} />}
           {isEn ? 'Back to Dashboard' : 'العودة للداشبورد'}
         </Link>
-        <button onClick={handleCopyCurrentToOptimized} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(62,207,142,0.1)', border: '1px solid rgba(62,207,142,0.3)', borderRadius: '12px', padding: '0.5rem 1.1rem', color: 'var(--accent-save)', cursor: 'pointer', fontSize: '0.9rem', fontWeight: 'bold' }} className="hover-effect">
+        <button onClick={handleCopyCurrentToOptimized} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(62,207,142,0.1)', border: '1px solid rgba(62,207,142,0.3)', borderRadius: '12px', padding: '0.5rem 1.1rem', color: 'var(--accent-save)', cursor: 'pointer', fontSize: '0.9rem', fontWeight: 'bold', minHeight: '44px', minWidth: '44px' }} className="hover-effect">
           <Save size={16} />
           {isEn ? 'Copy All Current to Target' : 'نسخ الخطة الحالية إلى المستهدفة'}
         </button>

@@ -256,7 +256,7 @@ export default function OnboardingTour({ active, onClose }) {
           type="button"
           onClick={handleClose} 
           aria-label={isEn ? "Skip Tour" : "تخطي الجولة"}
-          style={{ position: 'absolute', top: '10px', [isEn ? 'right' : 'left']: '10px', background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', display: 'flex' }}
+          style={{ position: 'absolute', top: '4px', [isEn ? 'right' : 'left']: '4px', background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', minWidth: '44px', minHeight: '44px', width: '44px', height: '44px', padding: '10px' }}
           title={isEn ? "Skip Tour" : "تخطي الجولة"}
         >
           <X size={18} />
@@ -278,7 +278,7 @@ export default function OnboardingTour({ active, onClose }) {
           <button 
             type="button"
             onClick={handleClose} 
-            style={{ background: 'none', border: 'none', color: 'var(--text-muted)', fontSize: '0.85rem', cursor: 'pointer' }}
+            style={{ background: 'none', border: 'none', color: 'var(--text-muted)', fontSize: '0.85rem', cursor: 'pointer', minWidth: '44px', minHeight: '44px', padding: '0.5rem 0.75rem', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
           >
             {isEn ? "Skip" : "تخطي"}
           </button>
@@ -289,7 +289,7 @@ export default function OnboardingTour({ active, onClose }) {
                 type="button"
                 onClick={handleBack} 
                 className="btn btn-secondary" 
-                style={{ padding: '0.4rem 0.8rem', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '4px', cursor: 'pointer' }}
+                style={{ padding: '0.5rem 0.85rem', minHeight: '44px', minWidth: '44px', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '4px', cursor: 'pointer' }}
               >
                 {isEn ? <ArrowLeft size={14} /> : <ArrowRight size={14} />}
                 {isEn ? "Back" : "السابق"}
@@ -299,7 +299,7 @@ export default function OnboardingTour({ active, onClose }) {
               type="button"
               onClick={activeStepIndex === steps.length - 1 ? handleClose : handleNext} 
               className="btn btn-primary" 
-              style={{ padding: '0.4rem 1rem', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '4px', background: 'var(--accent-gold)', color: 'var(--text-on-gold)', border: 'none', fontWeight: 'bold', cursor: 'pointer' }}
+              style={{ padding: '0.5rem 1rem', minHeight: '44px', minWidth: '44px', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '4px', background: 'var(--accent-gold)', color: 'var(--text-on-gold)', border: 'none', fontWeight: 'bold', cursor: 'pointer' }}
             >
               {activeStepIndex === steps.length - 1 ? (isEn ? "Finish" : "تم") : (isEn ? "Next" : "التالي")}
               {activeStepIndex < steps.length - 1 && (isEn ? <ArrowRight size={14} /> : <ArrowLeft size={14} />)}

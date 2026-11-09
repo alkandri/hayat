@@ -463,9 +463,11 @@ export default function MainLayout({ navMode, userName, children }) {
         onClick={() => toggleSection(id)}
         style={{
           width: '100%',
+          minHeight: '44px',
+          minWidth: '44px',
           background: 'transparent',
           border: 'none',
-          padding: '0.25rem 0',
+          padding: '0.5rem 0.25rem',
           marginTop: id === 'overview' ? '0' : '2rem',
           marginBottom: '1rem',
           color: color,
@@ -479,9 +481,10 @@ export default function MainLayout({ navMode, userName, children }) {
           userSelect: 'none'
         }}
       >
-        <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>{text}</span>
+        <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', pointerEvents: 'none' }}>{text}</span>
         <span style={{
           display: 'flex', alignItems: 'center',
+          pointerEvents: 'none',
           transition: 'transform 0.2s',
           transform: isCollapsed ? (isEn ? 'rotate(-90deg)' : 'rotate(90deg)') : 'rotate(0)'
         }}>
@@ -532,7 +535,7 @@ export default function MainLayout({ navMode, userName, children }) {
       className={`sidebar-nav-item ${isActive ? 'active' : ''}`}
       style={{
         display: 'flex', alignItems: 'center', gap: isSidebarCollapsed ? '0' : '0.75rem', width: '100%',
-        padding: isSidebarCollapsed ? '0.75rem 0' : '0.75rem 1rem', minHeight: '44px',
+        padding: isSidebarCollapsed ? '10px 0' : '0.75rem 1rem', minHeight: '44px', minWidth: '44px',
         marginBottom: '0.2rem', border: 'none', borderRadius: '12px',
         background: isActive ? activeBg : undefined,
         color: isActive ? activeColor : 'var(--text-secondary)',
@@ -549,7 +552,7 @@ export default function MainLayout({ navMode, userName, children }) {
             color: isSmall ? (isActive ? activeColor : 'var(--text-secondary)') : (isActive ? (theme !== 'light' ? '#000' : '#fff') : 'var(--text-secondary)'),
             width: isSmall && !isSidebarCollapsed ? 'auto' : '28px', height: isSmall && !isSidebarCollapsed ? 'auto' : '28px', borderRadius: '8px',
             display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: isSmall && !isSidebarCollapsed ? '0.6rem' : '0.8rem',
-            fontWeight: 'bold', flexShrink: 0
+            fontWeight: 'bold', flexShrink: 0, pointerEvents: 'none'
           }}>
             {emoji}
           </div>
@@ -563,7 +566,8 @@ export default function MainLayout({ navMode, userName, children }) {
               display: 'flex', 
               alignItems: 'center', 
               gap: '0.5rem',
-              whiteSpace: 'normal'
+              whiteSpace: 'normal',
+              pointerEvents: 'none'
             }}>
               <span style={{
                 flex: 1
@@ -615,9 +619,9 @@ export default function MainLayout({ navMode, userName, children }) {
                   setUserExpandedOnCompact(!nextCollapsed);
                 }
               }}
-              style={{ padding: '0.5rem', border: 'none', background: 'transparent', color: 'var(--text-secondary)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', minWidth: '44px', minHeight: '44px' }}
+              style={{ padding: '10px', border: 'none', background: 'transparent', color: 'var(--text-secondary)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', minWidth: '44px', minHeight: '44px', width: '44px', height: '44px', flexShrink: 0 }}
             >
-              <Menu size={20} />
+              <Menu size={20} style={{ pointerEvents: 'none' }} />
             </button>
           </div>
 
@@ -702,7 +706,7 @@ export default function MainLayout({ navMode, userName, children }) {
                   if (mainRef.current) mainRef.current.scrollTop = 0;
                 }} 
                 className="btn btn-secondary" 
-                style={{ padding: '0.5rem', borderRadius: '50%', minWidth: '44px', minHeight: '44px', width: '44px', height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer', flexShrink: 0 }} 
+                style={{ padding: '10px', borderRadius: '50%', minWidth: '44px', minHeight: '44px', width: '44px', height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer', flexShrink: 0 }} 
                 title={isEn ? "Privacy Mode" : "وضع الخصوصية"}
                 aria-label={isEn ? "Toggle Privacy Mode" : "تبديل وضع الخصوصية"}
               >
@@ -715,7 +719,7 @@ export default function MainLayout({ navMode, userName, children }) {
                   if (mainRef.current) mainRef.current.scrollTop = 0;
                 }} 
                 className="btn btn-secondary" 
-                style={{ padding: '0.5rem', borderRadius: '50%', minWidth: '44px', minHeight: '44px', width: '44px', height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer', flexShrink: 0 }} 
+                style={{ padding: '10px', borderRadius: '50%', minWidth: '44px', minHeight: '44px', width: '44px', height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer', flexShrink: 0 }} 
                 title={isEn ? "Settings" : "الإعدادات"}
                 aria-label={isEn ? "Settings" : "الإعدادات"}
               >
@@ -729,7 +733,7 @@ export default function MainLayout({ navMode, userName, children }) {
                     if (mainRef.current) mainRef.current.scrollTop = 0;
                   }} 
                   className="btn btn-secondary" 
-                  style={{ padding: '0.5rem', borderRadius: '50%', minWidth: '44px', minHeight: '44px', width: '44px', height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer', flexShrink: 0 }} 
+                  style={{ padding: '10px', borderRadius: '50%', minWidth: '44px', minHeight: '44px', width: '44px', height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer', flexShrink: 0 }} 
                   title={isEn ? "Toggle Theme" : "تبديل المظهر"}
                   aria-label={isEn ? "Toggle Theme" : "تبديل المظهر"}
                 >
@@ -749,7 +753,7 @@ export default function MainLayout({ navMode, userName, children }) {
                  if (mainRef.current) mainRef.current.scrollTop = 0;
                }}
                style={{ 
-                 padding: '0.5rem', 
+                 padding: '10px', 
                  borderRadius: '50%', 
                  minWidth: '44px',
                  minHeight: '44px',
@@ -764,7 +768,8 @@ export default function MainLayout({ navMode, userName, children }) {
                  zIndex: 10, 
                  cursor: 'pointer',
                  transition: 'all 0.2s ease',
-                 textDecoration: 'none'
+                 textDecoration: 'none',
+                 flexShrink: 0
                }} 
                className="btn btn-secondary"
                title={isEn ? "Smart Support" : "الدعم والتواصل"}
@@ -802,25 +807,25 @@ export default function MainLayout({ navMode, userName, children }) {
             <FloatingDock />
           ) : (
             <div className="mobile-tab-bar">
-            <Link href="/" onClick={() => { if (mainRef.current) mainRef.current.scrollTop = 0; }} style={{ background: 'transparent', border: 'none', color: pathname === '/' ? 'var(--accent-dash)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', textDecoration: 'none' }}>
-              <LayoutDashboard size={24} />
-              <span style={{ fontSize: '0.65rem', fontWeight: pathname === '/' ? 'bold' : 'normal' }}>{isEn ? 'Dash' : 'الرئيسية'}</span>
+            <Link href="/" onClick={() => { if (mainRef.current) mainRef.current.scrollTop = 0; }} style={{ background: 'transparent', border: 'none', color: pathname === '/' ? 'var(--accent-dash)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '4px', textDecoration: 'none', minWidth: '44px', minHeight: '44px', padding: '6px 8px' }}>
+              <LayoutDashboard size={24} style={{ pointerEvents: 'none' }} />
+              <span style={{ fontSize: '0.65rem', fontWeight: pathname === '/' ? 'bold' : 'normal', pointerEvents: 'none' }}>{isEn ? 'Dash' : 'الرئيسية'}</span>
             </Link>
-            <Link href="/analytics" onClick={() => { if (mainRef.current) mainRef.current.scrollTop = 0; }} style={{ background: 'transparent', border: 'none', color: pathname === '/analytics' ? 'var(--accent-save)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', textDecoration: 'none' }}>
-              <Wallet size={24} />
-              <span style={{ fontSize: '0.65rem', fontWeight: pathname === '/analytics' ? 'bold' : 'normal' }}>{isEn ? 'Save' : 'توفير'}</span>
+            <Link href="/analytics" onClick={() => { if (mainRef.current) mainRef.current.scrollTop = 0; }} style={{ background: 'transparent', border: 'none', color: pathname === '/analytics' ? 'var(--accent-save)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '4px', textDecoration: 'none', minWidth: '44px', minHeight: '44px', padding: '6px 8px' }}>
+              <Wallet size={24} style={{ pointerEvents: 'none' }} />
+              <span style={{ fontSize: '0.65rem', fontWeight: pathname === '/analytics' ? 'bold' : 'normal', pointerEvents: 'none' }}>{isEn ? 'Save' : 'توفير'}</span>
             </Link>
-            <Link href="/protection-audit" onClick={() => { if (mainRef.current) mainRef.current.scrollTop = 0; }} style={{ background: 'transparent', border: 'none', color: pathname === '/protection-audit' ? 'var(--accent-protect)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', textDecoration: 'none' }}>
-              <ShieldCheck size={24} />
-              <span style={{ fontSize: '0.65rem', fontWeight: pathname === '/protection-audit' ? 'bold' : 'normal' }}>{isEn ? 'Protect' : 'حماية'}</span>
+            <Link href="/protection-audit" onClick={() => { if (mainRef.current) mainRef.current.scrollTop = 0; }} style={{ background: 'transparent', border: 'none', color: pathname === '/protection-audit' ? 'var(--accent-protect)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '4px', textDecoration: 'none', minWidth: '44px', minHeight: '44px', padding: '6px 8px' }}>
+              <ShieldCheck size={24} style={{ pointerEvents: 'none' }} />
+              <span style={{ fontSize: '0.65rem', fontWeight: pathname === '/protection-audit' ? 'bold' : 'normal', pointerEvents: 'none' }}>{isEn ? 'Protect' : 'حماية'}</span>
             </Link>
-            <Link href="/portfolio-journal" onClick={() => { if (mainRef.current) mainRef.current.scrollTop = 0; }} style={{ background: 'transparent', border: 'none', color: pathname === '/portfolio-journal' ? 'var(--accent-make)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', textDecoration: 'none' }}>
-              <LineChart size={24} />
-              <span style={{ fontSize: '0.65rem', fontWeight: pathname === '/portfolio-journal' ? 'bold' : 'normal' }}>{isEn ? 'Invest' : 'استثمار'}</span>
+            <Link href="/portfolio-journal" onClick={() => { if (mainRef.current) mainRef.current.scrollTop = 0; }} style={{ background: 'transparent', border: 'none', color: pathname === '/portfolio-journal' ? 'var(--accent-make)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '4px', textDecoration: 'none', minWidth: '44px', minHeight: '44px', padding: '6px 8px' }}>
+              <LineChart size={24} style={{ pointerEvents: 'none' }} />
+              <span style={{ fontSize: '0.65rem', fontWeight: pathname === '/portfolio-journal' ? 'bold' : 'normal', pointerEvents: 'none' }}>{isEn ? 'Invest' : 'استثمار'}</span>
             </Link>
-            <Link href="/settings" onClick={() => { if (mainRef.current) mainRef.current.scrollTop = 0; }} style={{ background: 'transparent', border: 'none', color: pathname === '/settings' ? 'var(--text-primary)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', textDecoration: 'none' }}>
-              <Settings size={24} />
-              <span style={{ fontSize: '0.65rem', fontWeight: pathname === '/settings' ? 'bold' : 'normal' }}>{isEn ? 'Settings' : 'إعدادات'}</span>
+            <Link href="/settings" onClick={() => { if (mainRef.current) mainRef.current.scrollTop = 0; }} style={{ background: 'transparent', border: 'none', color: pathname === '/settings' ? 'var(--text-primary)' : 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '4px', textDecoration: 'none', minWidth: '44px', minHeight: '44px', padding: '6px 8px' }}>
+              <Settings size={24} style={{ pointerEvents: 'none' }} />
+              <span style={{ fontSize: '0.65rem', fontWeight: pathname === '/settings' ? 'bold' : 'normal', pointerEvents: 'none' }}>{isEn ? 'Settings' : 'إعدادات'}</span>
             </Link>
           </div>
           )
