@@ -21,12 +21,12 @@ export default function MoneyOut() {
 
   const handleCurrentChange = (e) => {
     const fieldName = e.target.name.replace('_current', '');
-    setCurrent({ ...current, [fieldName]: Math.min(999999999, Math.max(0, Number(e.target.value) || 0)) });
+    setCurrent({ ...current, [fieldName]: Math.min(9999999, Math.max(0, Number(e.target.value) || 0)) });
   };
 
   const handleTargetChange = (e) => {
     const fieldName = e.target.name.replace('_target', '');
-    setTarget({ ...target, [fieldName]: Math.min(999999999, Math.max(0, Number(e.target.value) || 0)) });
+    setTarget({ ...target, [fieldName]: Math.min(9999999, Math.max(0, Number(e.target.value) || 0)) });
   };
 
   const currentTotal = (current.rent||0) + (current.utilities||0) + (current.food||0) + (current.entertainment||0) + (current.debt||0);

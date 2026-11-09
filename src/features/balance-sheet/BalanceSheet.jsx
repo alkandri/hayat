@@ -20,14 +20,14 @@ const Row = ({ label, name, val, onChange, isLiab, pctBase, isEn, action, explic
   const pct = pctBase > 0 ? ((v / pctBase) * 100).toFixed(1) : '-';
   return (
     <div style={{ display: 'grid', gridTemplateColumns: action ? 'minmax(0,1fr) 120px 60px 40px' : 'minmax(0,1fr) 120px 80px', gap: '8px', alignItems: 'center', padding: '8px 16px', borderBottom: '1px solid rgba(255,255,255,0.03)' }}>
-      <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+      <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '0.5rem', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
         {label}
       </div>
       <FinancialNumberInput min={0} max={9999999} name={name} value={v === 0 && !showZero ? '' : v} onChange={onChange}
-        style={{ width: '100%', background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '6px 10px', color: 'var(--text-primary)', textAlign: isEn ? 'left' : 'right', outline: 'none' }}
+        style={{ width: '100%', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '6px 10px', color: 'var(--text-primary)', textAlign: isEn ? 'left' : 'right', outline: 'none' }}
         placeholder="0"
       />
-      <div style={{ fontSize: '0.75rem', color: isLiab ? 'var(--danger)' : 'var(--text-muted)', textAlign: isEn ? 'right' : 'left', fontFamily: 'var(--font-mono)' }}>{pct !== '-' ? `${pct}%` : '-'}</div>
+      <div style={{ fontSize: '0.75rem', color: isLiab ? 'var(--danger)' : 'var(--text-muted)', textAlign: isEn ? 'right' : 'left', fontFamily: 'var(--font-mono)', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{pct !== '-' ? `${pct}%` : '-'}</div>
       {action && <div style={{ display: 'flex', justifyContent: 'center' }}>{action}</div>}
     </div>
   );
@@ -38,9 +38,9 @@ const CustomRow = ({ itm, val, onValChange, onLabelChange, onRemove, isLiab, pct
   const pct = pctBase > 0 ? ((v / pctBase) * 100).toFixed(1) : '-';
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 120px 60px 30px', gap: '8px', alignItems: 'center', padding: '8px 16px', borderBottom: '1px solid rgba(255,255,255,0.03)' }}>
-      <input type="text" value={itm.label} onChange={(e) => onLabelChange(itm.id, e.target.value)} style={{ width: '100%', background: 'transparent', border: 'none', borderBottom: '1px dashed var(--border)', color: 'var(--text-secondary)', outline: 'none', fontSize: '0.85rem', padding: '4px' }} placeholder={isEn ? "Label" : "الوصف"} />
-      <FinancialNumberInput min={0} max={9999999} value={v === 0 ? '' : v} onChange={(e) => onValChange(e, itm.id)} style={{ width: '100%', background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '6px 10px', color: 'var(--text-primary)', textAlign: isEn ? 'left' : 'right', outline: 'none' }} placeholder="0" />
-      <div style={{ fontSize: '0.75rem', color: isLiab ? 'var(--danger)' : 'var(--text-muted)', textAlign: isEn ? 'right' : 'left', fontFamily: 'var(--font-mono)' }}>{pct !== '-' ? `${pct}%` : '-'}</div>
+      <input type="text" value={itm.label} onChange={(e) => onLabelChange(itm.id, e.target.value)} style={{ width: '100%', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', background: 'transparent', border: 'none', borderBottom: '1px dashed var(--border)', color: 'var(--text-secondary)', outline: 'none', fontSize: '0.85rem', padding: '4px' }} placeholder={isEn ? "Label" : "الوصف"} />
+      <FinancialNumberInput min={0} max={9999999} value={v === 0 ? '' : v} onChange={(e) => onValChange(e, itm.id)} style={{ width: '100%', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '6px 10px', color: 'var(--text-primary)', textAlign: isEn ? 'left' : 'right', outline: 'none' }} placeholder="0" />
+      <div style={{ fontSize: '0.75rem', color: isLiab ? 'var(--danger)' : 'var(--text-muted)', textAlign: isEn ? 'right' : 'left', fontFamily: 'var(--font-mono)', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{pct !== '-' ? `${pct}%` : '-'}</div>
       <button aria-label="Remove item" onClick={() => onRemove(itm.id)} style={{ background: 'transparent', border: 'none', color: 'var(--danger)', cursor: 'pointer', fontSize: '1.2rem', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>×</button>
     </div>
   );
@@ -73,9 +73,9 @@ const Subtotal = ({ label, val, isLiab, pctBase, isEn }) => {
   const pct = pctBase > 0 ? ((val / pctBase) * 100).toFixed(1) : '-';
   return (
     <div style={{ display: 'grid', gridTemplateColumns: '1fr 120px 80px', gap: '8px', alignItems: 'center', padding: '10px 16px', background: isLiab ? 'rgba(252,129,129,0.05)' : 'rgba(99,179,237,0.05)', borderTop: `1px solid ${isLiab ? 'rgba(252,129,129,0.15)' : 'rgba(99,179,237,0.15)'}`, borderBottom: `1px solid ${isLiab ? 'rgba(252,129,129,0.15)' : 'rgba(99,179,237,0.15)'}` }}>
-      <div style={{ fontSize: '0.85rem', color: 'var(--text-primary)', fontWeight: 'bold' }}>{label}</div>
-      <div style={{ fontSize: '0.9rem', fontWeight: 'bold', color: isLiab ? 'var(--danger)' : 'var(--text-primary)', textAlign: isEn ? 'left' : 'right', fontFamily: 'var(--font-mono)' }}>{formatCurrency(val, '')}</div>
-      <div style={{ fontSize: '0.75rem', fontWeight: 'bold', color: isLiab ? 'var(--danger)' : 'var(--accent-protect)', textAlign: isEn ? 'right' : 'left', fontFamily: 'var(--font-mono)' }}>{pct !== '-' ? `${pct}%` : '-'}</div>
+      <div style={{ fontSize: '0.85rem', color: 'var(--text-primary)', fontWeight: 'bold', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{label}</div>
+      <div style={{ fontSize: '0.9rem', fontWeight: 'bold', color: isLiab ? 'var(--danger)' : 'var(--text-primary)', textAlign: isEn ? 'left' : 'right', fontFamily: 'var(--font-mono)', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={formatCurrency(val, '')}>{formatCurrency(val, '')}</div>
+      <div style={{ fontSize: '0.75rem', fontWeight: 'bold', color: isLiab ? 'var(--danger)' : 'var(--accent-protect)', textAlign: isEn ? 'right' : 'left', fontFamily: 'var(--font-mono)', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{pct !== '-' ? `${pct}%` : '-'}</div>
     </div>
   );
 };

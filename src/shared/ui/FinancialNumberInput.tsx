@@ -132,12 +132,8 @@ export default function FinancialNumberInput(props: FinancialNumberInputProps) {
     }
 
     const minVal =
-      rest.min !== undefined
-        ? Number(rest.min)
-        : allowNegative
-          ? -999999999
-          : 0;
-    const maxVal = rest.max !== undefined ? Number(rest.max) : 999999999;
+      rest.min !== undefined ? Number(rest.min) : allowNegative ? -9999999 : 0;
+    const maxVal = rest.max !== undefined ? Number(rest.max) : 9999999;
 
     // If the input doesn't allow negatives, instantly reject and zero it out instead of converting to positive
     if (minVal >= 0 && rawVal.includes("-")) {
@@ -213,12 +209,8 @@ export default function FinancialNumberInput(props: FinancialNumberInputProps) {
     }, 1500);
 
     const minVal =
-      rest.min !== undefined
-        ? Number(rest.min)
-        : allowNegative
-          ? -999999999
-          : 0;
-    const maxVal = rest.max !== undefined ? Number(rest.max) : 999999999;
+      rest.min !== undefined ? Number(rest.min) : allowNegative ? -9999999 : 0;
+    const maxVal = rest.max !== undefined ? Number(rest.max) : 9999999;
 
     let numValue = parseNumber(localValue);
 
@@ -304,6 +296,7 @@ export default function FinancialNumberInput(props: FinancialNumberInputProps) {
   };
 
   const mergedStyle = {
+    minWidth: 0,
     overflow: "hidden",
     textOverflow: "ellipsis",
     whiteSpace: "nowrap",
@@ -318,13 +311,14 @@ export default function FinancialNumberInput(props: FinancialNumberInputProps) {
         display: "flex",
         alignItems: "center",
         width: style?.width || "100%",
+        minWidth: 0,
       }}
     >
       <input
         type="text"
         inputMode="decimal"
         min={rest.min !== undefined ? rest.min : "0"}
-        max={rest.max !== undefined ? rest.max : "999999999"}
+        max={rest.max !== undefined ? rest.max : "9999999"}
         style={{ ...mergedStyle, width: "100%" }}
         className={className}
         value={
