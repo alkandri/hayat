@@ -1,4 +1,4 @@
-import { getSavingsRate } from '@/shared/lib/utils/financeMath';
+import { getSavingsRate, calculateIncomeStatementTotals } from '@/shared/lib/utils/financeMath';
 import { useFinanceStore } from '@/shared/store/financeStore';
 
 /**
@@ -13,20 +13,22 @@ export const selectMetrics = (financialData, hhMult = 1, storeState = null) => {
   }
   const dInc = financialData?.incomeStatement?.income || {};
   const dExp = financialData?.incomeStatement?.expenses || {};
-  const cSum = (sec) => (financialData?.incomeStatement?.custom?.[sec] || []).reduce((s, i) => s + (Number(i.value) || 0), 0) * hhMult;
+  const dCustom = financialData?.incomeStatement?.custom || {};
+  const cSum = (sec) => (dCustom?.[sec] || []).reduce((s, i) => s + (Number(i.value) || 0), 0) * hhMult;
 
-  let rawIncome = (Object.values(dInc).reduce((a, b) => a + (Number(b)||0), 0) + (financialData?.incomeStatement?.custom?.incJob || []).reduce((s, i) => s + (Number(i.value) || 0), 0) + (financialData?.incomeStatement?.custom?.incOther || []).reduce((s, i) => s + (Number(i.value) || 0), 0)) * hhMult;
+  const isTotals = calculateIncomeStatementTotals(dInc, dExp, dCustom, false);
+  let rawIncome = isTotals.totalIncome * hhMult;
   if (!rawIncome && !financialData?.incomeStatement?.cleared) {
     rawIncome = (Number(financialData?.exercise3?.totalIncome) || Number(financialData?.exercise2?.totalIncome) || Number(financialData?.budget?.current?.salary) || 0) * hhMult;
   }
-  const taxSum = ((dExp.fedTax||0) + (dExp.stateTax||0) + (dExp.ssTax||0) + (dExp.hcTax||0) + (dExp.otherTax||0)) * hhMult + cSum('expTaxes');
+  const taxSum = isTotals.tax * hhMult;
   const mIncome = Math.max(0, rawIncome - taxSum);
 
-  let baseExpenses = Object.values(dExp).reduce((s, v) => s + (Number(v)||0), 0) * hhMult;
-  if (!baseExpenses) {
+  const customExpSum = cSum('expHousing') + cSum('expCar') + cSum('expFood') + cSum('expOther') + cSum('expTaxes');
+  let baseExpenses = Math.max(0, (isTotals.totalExpenses * hhMult) - customExpSum);
+  if (!baseExpenses && !customExpSum && !financialData?.incomeStatement?.cleared) {
     baseExpenses = (Number(financialData?.exercise3?.totalExpenses) || 0) * hhMult;
   }
-  const customExpSum = cSum('expHousing') + cSum('expCar') + cSum('expFood') + cSum('expOther') + cSum('expTaxes');
   
   // LIVE DEBTS: Resolve from passed storeState, fallback to useFinanceStore.getState(), or financialData
   const activeStore = storeState || (typeof window !== 'undefined' ? useFinanceStore.getState() : null);

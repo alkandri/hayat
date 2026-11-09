@@ -6,7 +6,7 @@ import { useFinanceData } from '@/shared/lib/context/FinanceContext';
 import { useFinanceStore } from '@/shared/store/financeStore';
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
 import { useToast } from '@/shared/lib/context/ToastContext';
-import { getSavingsRate, formatCurrency } from '@/shared/lib/utils/financeMath';
+import { getSavingsRate, formatCurrency, calculateIncomeStatementTotals } from '@/shared/lib/utils/financeMath';
 import { toneForAmount, FINANCE_TONE_CLASSES } from '@/utils/financeColor';
 import { ArrowRight, ArrowLeft, AlertTriangle, X, MessageCircle, Wallet, Banknote, Home, Car, Utensils, CreditCard, Smartphone, CheckCircle, Trash2, TrendingUp, TrendingDown, Star, Sparkles, PartyPopper, Check, Save } from 'lucide-react';
 import FinancialNumberInput from '@/shared/ui/FinancialNumberInput';
@@ -232,46 +232,25 @@ export default function IncomeStatement() {
   };
 
   const getExpensesTotals = (expensesData, isImproved = false) => {
-    const sumFn = isImproved ? cImpSum : cSum;
-    const v = (key, aliases = []) => getExpVal(expensesData, key, aliases);
-
-    const taxKeys = ['fedTax', 'stateTax', 'ssTax', 'hcTax', 'otherTax'];
-    const housingKeys = ['rent', 'mortgage', 'utilities', 'water', 'cable', 'internet', 'streaming', 'homeIns', 'propTax', 'homeMaint', 'furniture'];
-    const carKeys = ['carIns', 'carMaint', 'carPmt', 'gas', 'parking', 'transit', 'transportOther'];
-    const foodKeys = ['groceries', 'dining', 'coffee', 'otherFood'];
-    const knownOtherKeys = ['otherLoans', 'daycare', 'mobile', 'hobbies', 'clothing', 'healthIns', 'medical', 'healthInsurance', 'pharmacy', 'health', 'gym', 'otherExp1'];
-
-    const accountedBases = new Set([...taxKeys, ...housingKeys, ...carKeys, ...foodKeys, ...knownOtherKeys]);
-    let extraOther = 0;
-    if (expensesData && typeof expensesData === 'object') {
-      Object.entries(expensesData).forEach(([k, rawV]) => {
-        const baseKey = String(k).replace(/_target$|_current$/, '');
-        if (!accountedBases.has(baseKey)) {
-          extraOther += Number(rawV) || 0;
-        }
-      });
-    }
-
-    const tax = v('fedTax') + v('stateTax') + v('ssTax') + v('hcTax') + v('otherTax') + sumFn('expTaxes');
-    const housing = v('rent') + v('mortgage') + v('utilities', ['water']) + v('cable', ['internet', 'streaming']) + v('homeIns') + v('propTax') + v('homeMaint') + v('furniture') + sumFn('expHousing');
-    const car = v('carIns') + v('carMaint') + v('carPmt') + v('gas') + v('parking') + v('transit') + v('transportOther') + sumFn('expCar');
-    const food = v('groceries') + v('dining') + v('coffee') + v('otherFood') + sumFn('expFood');
-    const other = v('otherLoans') + v('daycare') + v('mobile') + v('hobbies') + v('clothing') + v('healthIns', ['medical', 'healthInsurance', 'pharmacy', 'health']) + v('gym') + v('otherExp1') + extraOther + sumFn('expOther');
-    return { tax, housing, car, food, other, total: tax + housing + car + food + other };
+    return calculateIncomeStatementTotals(
+      isImproved ? impIncArgs : incArgs,
+      expensesData,
+      custom,
+      isImproved
+    );
   };
 
   // Totals - Current
-  const jobTotal = getIncVal(incArgs, 'salary') + getIncVal(incArgs, 'commissions') + getIncVal(incArgs, 'jobOther1') + getIncVal(incArgs, 'jobOther2') + cSum('incJob');
-  const otherIncTotal = getIncVal(incArgs, 'dividends') + getIncVal(incArgs, 'interest') + getIncVal(incArgs, 'rental') + getIncVal(incArgs, 'freelance') + getIncVal(incArgs, 'other1') + getIncVal(incArgs, 'other2') + cSum('incOther');
-  const totalIncome = jobTotal + otherIncTotal;
-
   const currentExp = getExpensesTotals(expArgs, false);
+  const jobTotal = currentExp.jobTotal;
+  const otherIncTotal = currentExp.otherIncTotal;
+  const totalIncome = currentExp.totalIncome;
   const housingTotal = currentExp.housing;
   const carTotal     = currentExp.car;
   const foodTotal    = currentExp.food;
   const otherExpTotal = currentExp.other;
   const totalExpenses = currentExp.total;
-  const totalSavings = totalIncome - totalExpenses;
+  const totalSavings = currentExp.totalSavings;
   const savingsRate  = getSavingsRate(totalIncome, totalExpenses);
   
   const housingRatio = totalIncome > 0 ? (housingTotal / totalIncome) * 100 : 0;
@@ -282,17 +261,16 @@ export default function IncomeStatement() {
   const debtRatio = totalIncome > 0 ? (debtTotal / totalIncome) * 100 : 0;
 
   // Totals - Improved
-  const impJobTotal = getIncVal(impIncArgs, 'salary') + getIncVal(impIncArgs, 'commissions') + getIncVal(impIncArgs, 'jobOther1') + getIncVal(impIncArgs, 'jobOther2') + cImpSum('incJob');
-  const impOtherIncTotal = getIncVal(impIncArgs, 'dividends') + getIncVal(impIncArgs, 'interest') + getIncVal(impIncArgs, 'rental') + getIncVal(impIncArgs, 'freelance') + getIncVal(impIncArgs, 'other1') + getIncVal(impIncArgs, 'other2') + cImpSum('incOther');
-  const impTotalIncome = impJobTotal + impOtherIncTotal;
-
   const improvedExp = getExpensesTotals(impExpArgs, true);
+  const impJobTotal = improvedExp.jobTotal;
+  const impOtherIncTotal = improvedExp.otherIncTotal;
+  const impTotalIncome = improvedExp.totalIncome;
   const impHousingTotal = improvedExp.housing;
   const impCarTotal     = improvedExp.car;
   const impFoodTotal    = improvedExp.food;
   const impOtherExpTotal = improvedExp.other;
   const impTotalExpenses = improvedExp.total;
-  const impTotalSavings = impTotalIncome - impTotalExpenses;
+  const impTotalSavings = improvedExp.totalSavings;
   const impSavingsRate  = getSavingsRate(impTotalIncome, impTotalExpenses);
   const impExplicitDebt = getExpVal(impExpArgs, 'mortgage') + getExpVal(impExpArgs, 'otherLoans') + getExpVal(impExpArgs, 'carPmt');
   const impDebtTotal = Math.max(impExplicitDebt, ddMinPayments);

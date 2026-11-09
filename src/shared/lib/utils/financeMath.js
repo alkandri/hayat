@@ -105,3 +105,118 @@ export function getSavingsRate(income, expenses) {
   if (!income || income <= 0) return 0;
   return ((income - expenses) / income) * 100;
 }
+
+export function getExpFieldVal(obj, key, aliases = []) {
+  if (!obj) return 0;
+  if (obj[key] !== undefined && obj[key] !== null && obj[key] !== '') return Number(obj[key]) || 0;
+  if (obj[`${key}_target`] !== undefined && obj[`${key}_target`] !== null && obj[`${key}_target`] !== '') return Number(obj[`${key}_target`]) || 0;
+  if (obj[`${key}_current`] !== undefined && obj[`${key}_current`] !== null && obj[`${key}_current`] !== '') return Number(obj[`${key}_current`]) || 0;
+  for (const a of aliases) {
+    if (obj[a] !== undefined && obj[a] !== null && obj[a] !== '') return Number(obj[a]) || 0;
+    if (obj[`${a}_target`] !== undefined && obj[`${a}_target`] !== null && obj[`${a}_target`] !== '') return Number(obj[`${a}_target`]) || 0;
+    if (obj[`${a}_current`] !== undefined && obj[`${a}_current`] !== null && obj[`${a}_current`] !== '') return Number(obj[`${a}_current`]) || 0;
+  }
+  return 0;
+}
+
+export function getIncFieldVal(obj, key) {
+  if (!obj) return 0;
+  if (obj[key] !== undefined && obj[key] !== null && obj[key] !== '') return Number(obj[key]) || 0;
+  if (obj[`${key}_target`] !== undefined && obj[`${key}_target`] !== null && obj[`${key}_target`] !== '') return Number(obj[`${key}_target`]) || 0;
+  if (obj[`${key}_current`] !== undefined && obj[`${key}_current`] !== null && obj[`${key}_current`] !== '') return Number(obj[`${key}_current`]) || 0;
+  return 0;
+}
+
+export function calculateIncomeStatementTotals(incomeData = {}, expensesData = {}, customData = {}, isImproved = false) {
+  const sumCustom = (sec) =>
+    (customData?.[sec] || []).reduce(
+      (s, i) => s + (Number(isImproved ? i.impValue : i.value) || 0),
+      0
+    );
+  const vInc = (key) => getIncFieldVal(incomeData, key);
+  const vExp = (key, aliases = []) => getExpFieldVal(expensesData, key, aliases);
+
+  const jobTotal =
+    vInc('salary') +
+    vInc('commissions') +
+    vInc('bonus') +
+    vInc('jobOther1') +
+    vInc('jobOther2') +
+    sumCustom('incJob');
+  const otherIncTotal =
+    vInc('dividends') +
+    vInc('interest') +
+    vInc('rental') +
+    vInc('freelance') +
+    vInc('otherIncome') +
+    vInc('other1') +
+    vInc('other2') +
+    sumCustom('incOther');
+  const totalIncome = jobTotal + otherIncTotal;
+
+  const tax =
+    vExp('fedTax') +
+    vExp('stateTax') +
+    vExp('ssTax') +
+    vExp('hcTax') +
+    vExp('otherTax') +
+    sumCustom('expTaxes');
+  const housing =
+    vExp('rent') +
+    vExp('mortgage') +
+    vExp('utilities', ['water']) +
+    vExp('cable', ['internet', 'streaming']) +
+    vExp('homeIns') +
+    vExp('propTax') +
+    vExp('homeMaint') +
+    vExp('furniture') +
+    sumCustom('expHousing');
+  const car =
+    vExp('carIns') +
+    vExp('carMaint') +
+    vExp('carPmt') +
+    vExp('gas') +
+    vExp('parking') +
+    vExp('transit') +
+    vExp('transportOther') +
+    sumCustom('expCar');
+  const food =
+    vExp('groceries') +
+    vExp('dining') +
+    vExp('coffee') +
+    vExp('otherFood') +
+    sumCustom('expFood');
+  const other =
+    vExp('otherLoans') +
+    vExp('studentLoans') +
+    vExp('ccInterest') +
+    vExp('otherDebt') +
+    vExp('daycare') +
+    vExp('mobile') +
+    vExp('hobbies') +
+    vExp('clothing') +
+    vExp('healthIns', ['medical', 'healthInsurance', 'pharmacy', 'health']) +
+    vExp('gym') +
+    vExp('otherExp1') +
+    vExp('otherExp2') +
+    sumCustom('expOther');
+
+  const totalExpenses = tax + housing + car + food + other;
+  const totalSavings = totalIncome - totalExpenses;
+  const savingsRate = getSavingsRate(totalIncome, totalExpenses);
+
+  return {
+    jobTotal,
+    otherIncTotal,
+    totalIncome,
+    tax,
+    housing,
+    car,
+    food,
+    other,
+    total: totalExpenses,
+    totalExpenses,
+    totalSavings,
+    savingsRate
+  };
+}

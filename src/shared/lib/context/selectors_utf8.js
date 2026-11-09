@@ -1,4 +1,4 @@
-import { getSavingsRate } from '@/shared/lib/utils/financeMath';
+import { getSavingsRate, calculateIncomeStatementTotals } from '@/shared/lib/utils/financeMath';
 import { useFinanceStore } from '@/shared/store/financeStore';
 
 /**
@@ -7,16 +7,28 @@ import { useFinanceStore } from '@/shared/store/financeStore';
  * @param {any} [storeState=null]
  */
 export const selectMetrics = (financialData, hhMult = 1, storeState = null) => {
+  if (typeof hhMult === 'object' && hhMult !== null) {
+    storeState = hhMult;
+    hhMult = 1;
+  }
   const dInc = financialData?.incomeStatement?.income || {};
   const dExp = financialData?.incomeStatement?.expenses || {};
-  const cSum = (sec) => (financialData?.incomeStatement?.custom?.[sec] || []).reduce((s, i) => s + (Number(i.value) || 0), 0) * hhMult;
+  const dCustom = financialData?.incomeStatement?.custom || {};
+  const cSum = (sec) => (dCustom?.[sec] || []).reduce((s, i) => s + (Number(i.value) || 0), 0) * hhMult;
 
-  const rawIncome = (Object.values(dInc).reduce((a, b) => a + (Number(b)||0), 0) + (financialData?.incomeStatement?.custom?.incJob || []).reduce((s, i) => s + (Number(i.value) || 0), 0) + (financialData?.incomeStatement?.custom?.incOther || []).reduce((s, i) => s + (Number(i.value) || 0), 0)) * hhMult;
-  const taxSum = ((dExp.fedTax||0) + (dExp.stateTax||0) + (dExp.hcTax||0) + (dExp.otherTax||0)) * hhMult + cSum('expTaxes');
+  const isTotals = calculateIncomeStatementTotals(dInc, dExp, dCustom, false);
+  let rawIncome = isTotals.totalIncome * hhMult;
+  if (!rawIncome && !financialData?.incomeStatement?.cleared) {
+    rawIncome = (Number(financialData?.exercise3?.totalIncome) || Number(financialData?.exercise2?.totalIncome) || Number(financialData?.budget?.current?.salary) || 0) * hhMult;
+  }
+  const taxSum = isTotals.tax * hhMult;
   const mIncome = Math.max(0, rawIncome - taxSum);
 
-  const baseExpenses = Object.values(dExp).reduce((s, v) => s + (Number(v)||0), 0) * hhMult;
   const customExpSum = cSum('expHousing') + cSum('expCar') + cSum('expFood') + cSum('expOther') + cSum('expTaxes');
+  let baseExpenses = Math.max(0, (isTotals.totalExpenses * hhMult) - customExpSum);
+  if (!baseExpenses && !customExpSum && !financialData?.incomeStatement?.cleared) {
+    baseExpenses = (Number(financialData?.exercise3?.totalExpenses) || 0) * hhMult;
+  }
   
   // LIVE DEBTS: Resolve from passed storeState, fallback to useFinanceStore.getState(), or financialData
   const activeStore = storeState || (typeof window !== 'undefined' ? useFinanceStore.getState() : null);
@@ -28,8 +40,10 @@ export const selectMetrics = (financialData, hhMult = 1, storeState = null) => {
   const explicitDebtExp = ((Number(dExp.carPmt) || 0) + (Number(dExp.otherLoans) || 0) + (Number(dExp.studentLoans) || 0) + (Number(dExp.ccInterest) || 0) + (Number(dExp.otherDebt) || 0)) * hhMult;
   const debtExp = Math.max(explicitDebtExp, ddMinPayments);
 
-  // TRUE LIVE EXPENSES (use the unified debtExp instead of explicitDebtExp)
-  const trueTotalExpenses = baseExpenses + customExpSum - explicitDebtExp + debtExp;
+  // TRUE LIVE EXPENSES: Use Income Statement expenses when present; fall back to debt minimum payments when Income Statement is empty
+  const trueTotalExpenses = (baseExpenses + customExpSum) > 0
+    ? (baseExpenses + customExpSum)
+    : debtExp;
   
   const mExpenses = Math.max(0, trueTotalExpenses - taxSum);
   const mSavings = mIncome - mExpenses;
@@ -62,16 +76,16 @@ export const selectMetrics = (financialData, hhMult = 1, storeState = null) => {
 
   const liveAssets = Object.values(assets).reduce((s, v) => s + (Number(v)||0), 0) + customSumA + foreignSumA + portfolioSum;
   
-  // LIVE LIAB: Prevent double-counting by excluding short-term consumer debts from the static balance sheet.
-  // Debt Snowball (ddDebtsSum) serves as the single source of truth for consumer debts.
-  const liveLiab = (Number(liab.mortg_bal)||0) + (Number(liab.heloc)||0) + (Number(liab.tax_owed)||0) + customSumL + ddDebtsSum;
+  // LIVE LIAB: Single source of truth across Dashboard, Balance Sheet, What-If & AI Copilot (BS liabilities + custom + Debt Destroyer)
+  const bsLiabSum = Object.values(liab).reduce((s, v) => s + (Number(v) || 0), 0);
+  const liveLiab = bsLiabSum + customSumL + ddDebtsSum;
   const liveNW = liveAssets - liveLiab;
 
   const totalAssets = liveAssets * hhMult;
   const totalLiab = liveLiab * hhMult;
   const netWorth = liveNW * hhMult;
   const solvency = totalAssets > 0 ? (netWorth / totalAssets) * 100 : null;
-  const dte = netWorth > 0 ? (totalLiab / netWorth) * 100 : null;
+  const dte = netWorth !== 0 ? (totalLiab / netWorth) * 100 : null;
   const liquid = ((assets.checking||0) + (assets.savings||0) + (assets.cash||0) + (assets.money_market||0)) * hhMult;
   const efMonths = mExpenses > 0 ? liquid / mExpenses : null;
 
