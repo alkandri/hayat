@@ -95,7 +95,7 @@ export default function CommandPalette() {
             value={query}
             onChange={e => { setQuery(e.target.value); setSelectedIndex(0); }}
             onKeyDown={handleKeyDown}
-            placeholder={isEn ? "Search tools, exercises, and actions... (Press Esc to close)" : "ابحث عن أدوات، تحليلات، أو قرارات... (اضغط Esc للإغلاق)"}
+            aria-label={isEn ? "Search tools, exercises, and actions" : "ابحث عن أدوات، تحليلات، أو قرارات"} placeholder={isEn ? "Search tools, exercises, and actions... (Press Esc to close)" : "ابحث عن أدوات، تحليلات، أو قرارات... (اضغط Esc للإغلاق)"}
             style={{ flex: 1, background: 'transparent', border: 'none', color: 'var(--text-primary)', fontSize: '1.1rem', outline: 'none' }}
           />
           <button 

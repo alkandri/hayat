@@ -74,7 +74,7 @@ const ForcePinSetup = ({ userName, role, updateUserPin, isEn }) => {
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
           <div>
             <input 
-              type="password" 
+              type="password" aria-label={isEn ? "Security PIN" : "الرمز السري"}
               maxLength={6} 
               inputMode="numeric"
               pattern="[0-9]*"
@@ -431,7 +431,7 @@ function App() {
                 </button>
               )}
               {isDemoUser && (
-                <button onClick={handleStartJourney} className="btn btn-primary" style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem', background: 'var(--accent-gold)', borderColor: 'var(--accent-gold)', color: 'var(--text-on-gold)', display: 'flex', alignItems: 'center', gap: '0.35rem', cursor: 'pointer', minHeight: '44px', minWidth: '44px', justifyContent: 'center' }}>
+                <button aria-label={lang === 'en' ? "Start My Journey" : "بدء رحلتي الحقيقية"} onClick={handleStartJourney} className="btn btn-primary" style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem', background: 'var(--accent-gold)', borderColor: 'var(--accent-gold)', color: 'var(--text-on-gold)', display: 'flex', alignItems: 'center', gap: '0.35rem', cursor: 'pointer', minHeight: '44px', minWidth: '44px', justifyContent: 'center' }}>
                    <Rocket size={14} /> {lang === 'en' ? 'Start My Journey' : 'بدء رحلتي الحقيقية'}
                 </button>
               )}

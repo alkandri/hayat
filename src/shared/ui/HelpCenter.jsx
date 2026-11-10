@@ -375,7 +375,7 @@ const TermCard = ({ item, isEn, navigate, activeTotals, onReset, isBookmarked, o
           {/* Copy Button */}
           <button 
             onClick={handleCopy} 
-            title={isEn ? "Copy to clipboard" : "نسخ إلى الحافظة"}
+            title={isEn ? "Copy to clipboard" : "نسخ إلى الحافظة"} aria-label={isEn ? "Copy to clipboard" : "نسخ إلى الحافظة"}
             style={{ background: 'rgba(255, 255, 255, 0.02)', border: '1px solid var(--border)', borderRadius: '6px', minWidth: '44px', minHeight: '44px', width: '44px', height: '44px', padding: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: copied ? 'var(--accent-green)' : 'var(--text-secondary)' }}
             className="hover-effect"
           >
@@ -385,7 +385,7 @@ const TermCard = ({ item, isEn, navigate, activeTotals, onReset, isBookmarked, o
           {/* Bookmark Button */}
           <button 
             onClick={handleBookmarkClick}
-            title={isBookmarked ? (isEn ? "Remove Bookmark" : "إلغاء الحفظ") : (isEn ? "Bookmark insight" : "حفظ المؤشر")}
+            title={isBookmarked ? (isEn ? "Remove Bookmark" : "إلغاء الحفظ") : (isEn ? "Bookmark insight" : "حفظ المؤشر")} aria-label={isBookmarked ? (isEn ? "Remove Bookmark" : "إلغاء الحفظ") : (isEn ? "Bookmark insight" : "حفظ المؤشر")}
             style={{ background: 'rgba(255, 255, 255, 0.02)', border: '1px solid var(--border)', borderRadius: '6px', minWidth: '44px', minHeight: '44px', width: '44px', height: '44px', padding: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: isBookmarked ? 'var(--accent-gold)' : 'var(--text-secondary)' }}
             className="hover-effect"
           >

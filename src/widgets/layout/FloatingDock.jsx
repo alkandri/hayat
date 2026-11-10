@@ -72,7 +72,7 @@ export default function FloatingDock() {
             <Link
               key={index}
               href={item.path}
-              title={item.title}
+              title={item.title} aria-label={item.title}
               onClick={() => { window.scrollTo(0, 0); }}
               style={{
                 display: 'flex',
@@ -112,7 +112,7 @@ export default function FloatingDock() {
           {/* More Options Button */}
           <button
             onClick={() => setIsMoreOpen(!isMoreOpen)}
-            title={isEn ? 'More Options' : 'المزيد من الخيارات'}
+            title={isEn ? 'More Options' : 'المزيد من الخيارات'} aria-label={isEn ? 'Open/close more options' : 'فتح/إغلاق المزيد من الخيارات'}
             style={{
               display: 'flex',
               alignItems: 'center',

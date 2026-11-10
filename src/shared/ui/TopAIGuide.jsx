@@ -389,7 +389,9 @@ export default function TopAIGuide() {
           }}
         />
         <button 
-          aria-label={inputValue.trim() ? (isEn ? "Send message" : "إرسال رسالة") : (isEn ? "Open/close suggestions" : "فتح/إغلاق الاقتراحات")}
+          type="button"
+          aria-label={inputValue.trim() ? (isEn ? "Send message" : "إرسال رسالة") : (isEn ? "Open/close smart financial advisor" : "فتح/إغلاق المرشد المالي الذكي")}
+          title={inputValue.trim() ? (isEn ? "Send message" : "إرسال رسالة") : (isEn ? "Open/close smart financial advisor" : "فتح/إغلاق المرشد المالي الذكي")}
           onClick={(e) => {
             e.stopPropagation();
             if (inputValue.trim()) {
@@ -605,7 +607,7 @@ export default function TopAIGuide() {
           }}>
             <input
               type="text"
-              aria-label={isEn ? "Ask Copilot anything..." : "اكتب سؤالك المالي هنا..."}
+              aria-label={isEn ? "Ask the smart financial advisor" : "اسأل المرشد المالي الذكي"}
               placeholder={isEn ? "Ask Copilot anything..." : "اكتب سؤالك المالي هنا..."}
               value={panelInputValue}
               onChange={(e) => setPanelInputValue(e.target.value)}

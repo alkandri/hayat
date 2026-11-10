@@ -545,6 +545,7 @@ export default function MainLayout({ navMode, userName, children }) {
         ...(customStyle ? (typeof customStyle === 'function' ? customStyle(isActive) : customStyle) : {})
       }}
       title={isSidebarCollapsed ? title : undefined}
+      aria-label={typeof title === 'string' ? title : undefined}
     >
         <>
           <div style={{
@@ -609,8 +610,10 @@ export default function MainLayout({ navMode, userName, children }) {
           <div style={{ display: 'flex', justifyContent: isSidebarCollapsed ? 'center' : 'space-between', alignItems: 'center', marginBottom: '1.5rem', flexShrink: 0 }}>
             {!isSidebarCollapsed && <h3 style={{ margin: 0, color: 'var(--accent-gold)', textAlign: isEn ? 'left' : 'right', fontSize: '1.15rem' }}>{t('sidebarTitle')}</h3>}
             <button
+              type="button"
               className="mobile-menu-btn no-print btn btn-secondary"
-              aria-label={isSidebarCollapsed ? (isEn ? "Open sidebar menu" : "فتح قائمة التنقل") : (isEn ? "Close sidebar menu" : "إغلاق قائمة التنقل")}
+              aria-expanded={!isSidebarCollapsed}
+              aria-label={isEn ? "Open/close navigation menu" : "فتح/إغلاق قائمة التنقل"}
               title={isSidebarCollapsed ? (isEn ? "Open menu" : "فتح القائمة") : (isEn ? "Close menu" : "إغلاق القائمة")}
               onClick={() => {
                 const nextCollapsed = !isSidebarCollapsed;

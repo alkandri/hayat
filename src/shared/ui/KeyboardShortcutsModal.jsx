@@ -53,7 +53,7 @@ export default function KeyboardShortcutsModal({ isOpen, onClose }) {
         onClick={e => e.stopPropagation()}
       >
         <button 
-          onClick={onClose}
+          onClick={onClose} aria-label={isEn ? "Close keyboard shortcuts guide" : "إغلاق دليل اختصارات لوحة المفاتيح"}
           style={{ 
             position: 'absolute', 
             top: '15px', 

@@ -57,7 +57,7 @@ export default function HayatAICopilot() {
     <>
       {/* Floating Action Button */}
       <div 
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={() => setIsOpen(!isOpen)} role="button" tabIndex={0} aria-label={isEn ? "Open/close smart financial advisor" : "فتح/إغلاق المرشد المالي الذكي"}
         className="hover-glow"
         style={{
           position: 'fixed', bottom: '2rem', right: isEn ? '2rem' : 'auto', left: isEn ? 'auto' : '2rem',
@@ -119,7 +119,7 @@ export default function HayatAICopilot() {
             <input 
               type="text" 
               className="input-field" 
-              aria-label="Ask Hayat AI"
+              aria-label={isEn ? "Ask the smart financial advisor" : "اسأل المرشد المالي الذكي"}
               placeholder={isEn ? "Ask me anything..." : "اسألني أي شيء..."}
               value={inputValue}
               onChange={e => setInputValue(e.target.value)}
@@ -127,7 +127,7 @@ export default function HayatAICopilot() {
               style={{ borderRadius: '100px', padding: '0.6rem 1rem' }}
             />
             <button 
-              onClick={handleSend}
+              onClick={handleSend} aria-label={isEn ? "Send message" : "إرسال رسالة"}
               className="btn btn-primary"
               style={{ background: 'var(--accent-blue)', color: '#fff', padding: '0', width: '42px', height: '42px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
             >
