@@ -243,14 +243,14 @@ export default function DebtDestroyer() {
                     <label style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{isEn ? 'Min Pmt' : 'القسط الأدنى'}</label>
                     <FinancialNumberInput min={0} max={9999999} aria-label={isEn ? 'Min Pmt' : 'القسط الأدنى'} className="input-field" value={d.minPayment ?? ''} onChange={e => handleUpdate(d.id, 'minPayment', e.target.value)} style={{ padding: '0.5rem' }} />
                     {Number(d.balance) > 0 && Number(d.minPayment || 0) === 0 && (
-                      <span style={{ fontSize: '0.65rem', color: payoff.months > 0 ? '#f59e0b' : 'var(--danger)', display: 'block', marginTop: '2px', fontWeight: 600 }}>
+                      <span style={{ fontSize: '0.65rem', color: payoff.months > 0 ? 'var(--accent-gold)' : 'var(--danger)', display: 'block', marginTop: '2px', fontWeight: 600 }}>
                         {payoff.months > 0
                           ? (isEn ? '⏳ Clears via snowball rollover' : '⏳ يُسدد بعد ترحيل الفائض')
                           : (isEn ? '⚠️ 0 pmt: infinite debt' : '⚠️ القسط 0: سداد لا نهائي')}
                       </span>
                     )}
                     {Number(d.balance) > 0 && Number(d.minPayment || 0) > 0 && Number(d.minPayment) <= (Number(d.balance) * ((Number(d.rate || 0) / 100) / 12)) && (
-                      <span style={{ fontSize: '0.65rem', color: '#f59e0b', display: 'block', marginTop: '2px', fontWeight: 600 }}>
+                      <span style={{ fontSize: '0.65rem', color: 'var(--accent-gold)', display: 'block', marginTop: '2px', fontWeight: 600 }}>
                         {payoff.months > 0
                           ? (isEn ? '⚠️ Min < interest (snowball covers)' : '⚠️ أقل من الفائدة (يغطيه فائض السداد)')
                           : (isEn ? '⚠️ Below interest' : '⚠️ أقل من الفائدة')}

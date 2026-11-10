@@ -86,8 +86,8 @@ export default function AiInsightsTicker() {
 
   return (
     <div style={{
-      background: 'rgba(230, 157, 0, 0.1)',
-      border: '1px solid rgba(230, 157, 0, 0.3)',
+      background: 'rgba(120, 67, 0, 0.12)',
+      border: '1px solid rgba(120, 67, 0, 0.35)',
       borderRadius: '8px',
       padding: '0.75rem 1rem',
       marginBottom: '1.5rem',

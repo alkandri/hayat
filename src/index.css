@@ -61,6 +61,7 @@
   --accent-blue: #7fcfff;
   --accent-primary: var(--md-sys-color-primary);
   --accent-orange: #ff9f43;
+  --warning: #fbbf24;
   
   --accent-save: var(--md-sys-color-primary);
   --accent-protect: #aec6ff;
@@ -122,7 +123,7 @@
   --md-sys-color-primary-container: #74f3be;
   --md-sys-color-on-primary-container: #002114;
   
-  --md-sys-color-secondary: #8c5000;
+  --md-sys-color-secondary: #784300;
   --md-sys-color-on-secondary: #ffffff;
   --md-sys-color-secondary-container: #ffdcbf;
   --md-sys-color-on-secondary-container: #2d1600;
@@ -145,9 +146,9 @@
   --md-sys-color-surface-container-highest: #e6e0e9;
   
   --md-sys-color-on-surface: #1d1b20;
-  --md-sys-color-on-surface-variant: #49454f;
+  --md-sys-color-on-surface-variant: #3f3b45;
   
-  --md-sys-color-outline: #625b71;
+  --md-sys-color-outline: #524c5f;
   --md-sys-color-outline-variant: #cac4d0;
   
   --bg-primary: var(--md-sys-color-background);
@@ -157,20 +158,21 @@
   
   --text-primary: var(--md-sys-color-on-surface);
   --text-secondary: var(--md-sys-color-on-surface-variant);
-  --text-muted: var(--md-sys-color-on-surface-variant); /* Was outline (#625b71 or #79747e). Using on-surface-variant (#49454f) for 4.5:1 WCAG contrast */
+  --text-muted: var(--md-sys-color-on-surface-variant); /* Using darkened on-surface-variant (#3f3b45) for >8:1 WCAG contrast */
   
   --accent-gold: var(--md-sys-color-secondary);
-  --accent-teal: #006a6c;
+  --accent-teal: #005658;
   --accent-green: var(--md-sys-color-primary); 
   --accent-red: var(--md-sys-color-error);
-  --accent-blue: #0061a4;
+  --accent-blue: #00528c;
   --accent-primary: var(--md-sys-color-primary);
-  --accent-orange: #b45309; /* Darkened for contrast */
+  --accent-orange: #8c4000; /* Darkened for WCAG AA contrast */
+  --warning: #784300;
   
   --accent-save: var(--md-sys-color-primary);
-  --accent-protect: #2a5eb6;
-  --accent-make: #543000; /* Darker amber/orange for better contrast (WCAG AA against orange tint) */
-  --accent-dash: #381e72; /* Darker purple for better contrast (WCAG AA against purple tint) */
+  --accent-protect: #1e4b94;
+  --accent-make: #543000; /* Darker amber/orange for WCAG AA contrast against pale lavender/orange tint */
+  --accent-dash: #381e72; /* Darker purple for WCAG AA contrast against pale lavender/purple tint */
   
   --save: var(--accent-save);
   --protect: var(--accent-protect);
@@ -182,7 +184,7 @@
   --text-on-primary: var(--md-sys-color-on-primary);
   --text-on-secondary: var(--md-sys-color-on-secondary);
   --text-on-gold: var(--md-sys-color-on-secondary);
-  --text-on-make: #000000; /* Force dark text for bright amber */
+  --text-on-make: #ffffff;
   --text-on-save: var(--md-sys-color-on-primary);
   --text-on-blue: #ffffff;
   --text-on-protect: #ffffff;
@@ -195,7 +197,7 @@
   --bg-hover: var(--md-sys-color-surface-container-high);
   --border: var(--md-sys-color-outline-variant);
   
-  --glass-bg: rgba(243, 237, 247, 0.55);
+  --glass-bg: rgba(243, 237, 247, 0.85);
   --glass-border: rgba(0, 0, 0, 0.05);
   --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.04);
   --md-sys-elevation-1: 0 4px 12px rgba(0, 0, 0, 0.03);
@@ -225,9 +227,9 @@
   --md-sys-color-surface-container: #141414;
   --md-sys-color-surface-container-high: #202020;
   --md-sys-color-on-surface: #fdfdfd;
-  --md-sys-color-on-surface-variant: #a0a0a0;
+  --md-sys-color-on-surface-variant: #c4c4c4;
   
-  --md-sys-color-outline: #666666;
+  --md-sys-color-outline: #a3a3a3;
   --md-sys-color-outline-variant: #333333;
   
   --bg-primary: var(--md-sys-color-background);
@@ -240,17 +242,18 @@
   --text-muted: var(--md-sys-color-outline);
   
   --accent-gold: var(--md-sys-color-primary);
-  --accent-teal: #14b8a6;
+  --accent-teal: #2dd4bf;
   --accent-green: var(--md-sys-color-primary); 
   --accent-red: var(--md-sys-color-error);
-  --accent-blue: #3b82f6;
+  --accent-blue: #60a5fa;
   --accent-primary: var(--md-sys-color-primary);
-  --accent-orange: #b45309;
+  --accent-orange: #fbbf24;
+  --warning: #fbbf24;
   
   --accent-save: var(--md-sys-color-primary);
-  --accent-protect: #737373; /* Sophisticated gray */
-  --accent-make: #543000;
-  --accent-dash: #381e72;
+  --accent-protect: #aec6ff;
+  --accent-make: #fbbf24;
+  --accent-dash: #d0bcff;
   
   --save: var(--accent-save);
   --protect: var(--accent-protect);
@@ -1050,14 +1053,16 @@ a.button-like {
   --bg-hover: rgba(255, 255, 255, 0.8);
   
   --text-primary: #0f172a;
-  --text-secondary: #334155;
-  --text-muted: #64748b;
+  --text-secondary: #1e293b;
+  --text-muted: #334155;
   
-  --accent-green: #0d9488;
-  --accent-primary: #0d9488;
+  --accent-green: #00573D;
+  --accent-primary: #00573D;
   --accent-make: #543000;
   --accent-dash: #381e72;
-  --accent-gold: #b45309;
+  --accent-gold: #784300;
+  --accent-orange: #8c4000;
+  --warning: #784300;
   
   --border: rgba(255, 255, 255, 0.6);
   --border-highlight: rgba(255, 255, 255, 1);

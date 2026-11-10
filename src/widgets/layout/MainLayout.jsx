@@ -497,7 +497,7 @@ export default function MainLayout({ navMode, userName, children }) {
   const ComingSoonTag = () => {
     return (
       <span style={{ 
-        background: 'rgba(56, 189, 248, 0.1)', 
+        background: 'rgba(0, 82, 140, 0.14)', 
         color: 'var(--accent-blue)', 
         padding: '2px 6px', 
         borderRadius: '4px', 
@@ -549,7 +549,7 @@ export default function MainLayout({ navMode, userName, children }) {
         <>
           <div style={{
             background: isSmall ? 'transparent' : (isActive ? activeColor : 'var(--bg-secondary)'),
-            color: isSmall ? (isActive ? activeColor : 'var(--text-secondary)') : (isActive ? (theme !== 'light' ? '#000' : '#fff') : 'var(--text-secondary)'),
+            color: isSmall ? (isActive ? activeColor : 'var(--text-secondary)') : (isActive ? (!['light', 'glassmorph-light'].includes(theme) ? '#000' : '#fff') : 'var(--text-secondary)'),
             width: isSmall && !isSidebarCollapsed ? 'auto' : '28px', height: isSmall && !isSidebarCollapsed ? 'auto' : '28px', borderRadius: '8px',
             display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: isSmall && !isSidebarCollapsed ? '0.6rem' : '0.8rem',
             fontWeight: 'bold', flexShrink: 0, pointerEvents: 'none'
@@ -643,27 +643,27 @@ export default function MainLayout({ navMode, userName, children }) {
                 {renderSectionHeader('overview', isEn ? 'Overview' : 'نظرة عامة', 'var(--text-secondary)')}
                 {(!collapsedSections.overview || isSidebarCollapsed) && (
                   <>
-                    {renderSidebarLink('/', t('exTitles.dash'), <LayoutDashboard size={18} />, 'var(--accent-dash)', 'rgba(183, 148, 244, 0.1)')}
-                    {renderSidebarLink('/self-assessment', t('selfAssessment.title'), <ClipboardList size={18} />, 'var(--accent-gold)', 'rgba(204, 164, 59, 0.1)')}
-                    {renderSidebarLink('/what-if', isEn ? 'Smart What-If Lab' : 'مختبر القرارات', <FlaskConical size={18} />, 'var(--accent-blue)', 'rgba(56, 189, 248, 0.1)', false, true)}
-                    {renderSidebarLink('/terminal', isEn ? 'Pro Terminal' : 'منصة التداول (Pro)', <Terminal size={18} />, '#8c5000', 'rgba(140, 80, 0, 0.1)', false, true, null, false)}
-                    {renderSidebarLink('/advanced-valuation', isEn ? 'DCF Valuation' : 'التقييم المتقدم للأسهم', <LineChart size={18} />, 'var(--accent-make)', 'rgba(246, 173, 85, 0.1)', false, true)}
+                    {renderSidebarLink('/', t('exTitles.dash'), <LayoutDashboard size={18} />, 'var(--accent-dash)', 'rgba(56, 30, 114, 0.12)')}
+                    {renderSidebarLink('/self-assessment', t('selfAssessment.title'), <ClipboardList size={18} />, 'var(--accent-gold)', 'rgba(120, 67, 0, 0.12)')}
+                    {renderSidebarLink('/what-if', isEn ? 'Smart What-If Lab' : 'مختبر القرارات', <FlaskConical size={18} />, 'var(--accent-blue)', 'rgba(0, 82, 140, 0.12)', false, true)}
+                    {renderSidebarLink('/terminal', isEn ? 'Pro Terminal' : 'منصة التداول (Pro)', <Terminal size={18} />, 'var(--accent-gold)', 'rgba(120, 67, 0, 0.12)', false, true, null, false)}
+                    {renderSidebarLink('/advanced-valuation', isEn ? 'DCF Valuation' : 'التقييم المتقدم للأسهم', <LineChart size={18} />, 'var(--accent-make)', 'rgba(84, 48, 0, 0.12)', false, true)}
                   </>
                 )}
 
                 {renderSectionHeader('save', <><Wallet size={16} /> {isEn ? 'Save Money' : 'وفر المال (Save)'}</>, 'var(--accent-save)', '/analytics')}
                 {(!collapsedSections.save || isSidebarCollapsed) && exercises.filter(ex => [2, 5, 14].includes(ex.id)).map(ex =>
-                  <div key={ex.id}>{renderSidebarLink(ex.path, ex.title, getIconForId(ex.id), 'var(--accent-save)', 'rgba(62, 207, 142, 0.1)', true)}</div>
+                  <div key={ex.id}>{renderSidebarLink(ex.path, ex.title, getIconForId(ex.id), 'var(--accent-save)', 'rgba(0, 87, 61, 0.12)', true)}</div>
                 )}
 
                 {renderSectionHeader('protect', <><Shield size={16} /> {isEn ? 'Protect Money' : 'الأمان المالي'}</>, 'var(--accent-protect)', '/protection-audit')}
                 {(!collapsedSections.protect || isSidebarCollapsed) && exercises.filter(ex => [8, 9, 16, 13, 15].includes(ex.id)).map(ex =>
-                  <div key={ex.id}>{renderSidebarLink(ex.path, ex.title, getIconForId(ex.id), 'var(--accent-protect)', 'rgba(99, 179, 237, 0.1)', true)}</div>
+                  <div key={ex.id}>{renderSidebarLink(ex.path, ex.title, getIconForId(ex.id), 'var(--accent-protect)', 'rgba(30, 75, 148, 0.12)', true)}</div>
                 )}
 
                 {renderSectionHeader('make', <><LineChart size={16} /> {isEn ? 'Make Money' : 'تنمية الأموال'}</>, 'var(--accent-make)', '/portfolio-journal')}
                 {(!collapsedSections.make || isSidebarCollapsed) && exercises.filter(ex => [1, 18, 19, 20, 21, 23, 24, 26].includes(ex.id)).map(ex =>
-                  <div key={ex.id}>{renderSidebarLink(ex.path, ex.title, getIconForId(ex.id), 'var(--accent-make)', 'rgba(246, 173, 85, 0.1)', true, ex.id === 26)}</div>
+                  <div key={ex.id}>{renderSidebarLink(ex.path, ex.title, getIconForId(ex.id), 'var(--accent-make)', 'rgba(84, 48, 0, 0.12)', true, ex.id === 26)}</div>
                 )}
 
                 {renderSectionHeader('future', <><Target size={16} /> {isEn ? 'Future & Links' : 'الطموحات والروابط'}</>, 'var(--text-primary)')}

@@ -17,7 +17,7 @@ export default function ExportPdfButton() {
         alignItems: 'center', 
         gap: '0.5rem',
         background: 'var(--bg-hover)',
-        borderColor: 'var(--glass-border)',
+        borderColor: 'var(--glass-border)', color: 'var(--text-secondary)', opacity: 1,
         cursor: 'not-allowed',
         padding: '1rem',
         borderRadius: '16px',
@@ -25,10 +25,10 @@ export default function ExportPdfButton() {
         textAlign: 'center'
       }}
     >
-      <span style={{ fontWeight: 'bold', fontSize: '0.9rem', lineHeight: 1.2, display: 'flex', alignItems: 'center', gap: '0.4rem', color: 'var(--text-muted)' }}>
+      <span style={{ fontWeight: 'bold', fontSize: '0.9rem', lineHeight: 1.2, display: 'flex', alignItems: 'center', gap: '0.4rem', color: 'var(--text-secondary)' }}>
         {isEn ? 'Export Report (Coming Soon)' : 'تصدير التقرير (قريباً)'}
       </span>
-      <Download size={24} color="var(--text-muted)" />
+      <Download size={24} color="var(--text-secondary)" />
     </button>
   );
 }

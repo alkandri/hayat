@@ -112,7 +112,7 @@ export default function GoalsWidget({ showUSD = false, fxRate = 1 }) {
         target: td.dreamCost,
         current: 0,
         icon: 'Plane',
-        color: '#f59e0b'
+        color: 'var(--accent-gold)'
       });
     }
 

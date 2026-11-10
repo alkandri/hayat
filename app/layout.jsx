@@ -66,7 +66,7 @@ const jetBrainsMono = JetBrains_Mono({
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="ar" dir="rtl" className={`${notoSansArabic.variable} ${jetBrainsMono.variable}`} suppressHydrationWarning>
+    <html lang="ar" dir="rtl" data-theme="light" className={`${notoSansArabic.variable} ${jetBrainsMono.variable}`} suppressHydrationWarning>
       <head>
         <OrganizationJsonLd />
         <link rel="preconnect" href="https://query1.finance.yahoo.com" />
@@ -75,6 +75,11 @@ export default function RootLayout({ children }) {
             __html: `
               (function() {
                 try {
+                  if (typeof window !== 'undefined' && window.localStorage) {
+                    var rawTheme = window.localStorage.getItem('finance_app_theme');
+                    var cleanTheme = rawTheme ? rawTheme.replace(/['"]/g, '').trim() : 'light';
+                    document.documentElement.setAttribute('data-theme', cleanTheme || 'light');
+                  }
                   // Synchronously purge legacy keys and seeded privileged accounts
                   if (typeof window !== 'undefined' && window.localStorage) {
                     window.localStorage.removeItem('finance_app_credentials');

@@ -147,7 +147,7 @@ const MiniCalculator = ({ formulaType, isEn, activeTotals, onReset }) => {
         : '🟢 ممتاز: أنت تبني ثروتك بطريقة ذكية وفعالة';
       Icon = CheckCircle2;
     } else {
-      color = '#f59e0b';
+      color = '#8c5000';
       zoneText = isEn 
         ? 'Exceptional: The Fast Track to Financial Independence' 
         : 'استثنائي: أنت في المسار السريع نحو الاستقلال المالي';

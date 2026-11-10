@@ -83,10 +83,10 @@ export default function FloatingDock() {
                 width: isActive ? 'auto' : '48px',
                 height: '48px', minWidth: '44px', minHeight: '44px',
                 borderRadius: '24px',
-                color: isActive ? 'var(--accent-gold, #cca43b)' : 'var(--text-secondary)',
+                color: isActive ? '#784300' : '#334155',
                 textDecoration: 'none',
                 transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-                background: isActive ? 'rgba(204, 164, 59, 0.1)' : 'transparent',
+                background: isActive ? 'rgba(120, 67, 0, 0.14)' : 'transparent',
               }}
               className={isActive ? 'dock-item active' : 'dock-item'}
             >
@@ -181,7 +181,7 @@ export default function FloatingDock() {
                       padding: '12px 8px', minWidth: '44px', minHeight: '44px',
                       borderRadius: '16px',
                       color: isActive ? 'var(--accent-gold)' : 'var(--text-primary)',
-                      background: isActive ? 'rgba(204, 164, 59, 0.1)' : 'transparent',
+                      background: isActive ? 'rgba(120, 67, 0, 0.14)' : 'transparent',
                       textDecoration: 'none',
                       transition: 'all 0.2s',
                       textAlign: 'center'

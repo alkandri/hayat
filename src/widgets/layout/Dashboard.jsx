@@ -287,7 +287,7 @@ export default function Dashboard() {
             display: 'flex', 
             alignItems: 'center', 
             gap: '0.35rem', 
-            background: 'rgba(140, 80, 0, 0.05)', 
+            background: 'rgba(120, 67, 0, 0.12)', 
             border: '1px solid var(--accent-gold)', 
             color: 'var(--accent-gold)', 
             borderRadius: '100px', 
@@ -299,8 +299,8 @@ export default function Dashboard() {
             transition: 'all 0.2s ease', 
             fontWeight: 'bold' 
           }}
-          onMouseOver={e => e.currentTarget.style.background = 'rgba(140, 80, 0, 0.1)'}
-          onMouseOut={e => e.currentTarget.style.background = 'rgba(140, 80, 0, 0.05)'}
+          onMouseOver={e => e.currentTarget.style.background = 'rgba(120, 67, 0, 0.18)'}
+          onMouseOut={e => e.currentTarget.style.background = 'rgba(120, 67, 0, 0.12)'}
         >
           <Trophy size={14} /> {isEn ? 'Replay Tour' : 'جولة إرشادية للموقع'}
         </button>
@@ -480,7 +480,7 @@ export default function Dashboard() {
            <button 
              disabled
              className="btn btn-secondary" 
-             style={{ padding: '1rem 1.5rem', fontSize: '1rem', background: 'var(--bg-panel)', color: 'var(--text-muted)', border: '1px solid var(--glass-border)', display: 'flex', alignItems: 'center', gap: '0.5rem', textAlign: 'center', opacity: 0.6, cursor: 'not-allowed' }}
+             style={{ padding: '1rem 1.5rem', fontSize: '1rem', background: 'var(--bg-panel)', color: 'var(--text-secondary)', border: '1px solid var(--glass-border)', display: 'flex', alignItems: 'center', gap: '0.5rem', textAlign: 'center', opacity: 1, cursor: 'not-allowed' }}
            >
              <Sparkles size={16} /> {isEn ? 'Route to Portfolio (Coming Soon)' : 'تحويل للمحفظة (قريباً)'}
            </button>

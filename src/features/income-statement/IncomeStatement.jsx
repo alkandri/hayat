@@ -838,7 +838,7 @@ export default function IncomeStatement() {
 
       {/* Manual Save Footer */}
       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', marginTop: '1.5rem', gap: '1.5rem', flexWrap: 'wrap' }}>
-         <div data-testid="income-autosave-status" style={{ color: syncStatus === 'local-only' ? 'var(--warning, #f59e0b)' : 'var(--accent-green)', fontSize: '0.9rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+         <div data-testid="income-autosave-status" style={{ color: syncStatus === 'local-only' ? 'var(--warning, var(--accent-gold))' : 'var(--accent-green)', fontSize: '0.9rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
            {syncStatus === 'local-only' ? <AlertTriangle size={18} /> : <Check size={18} />}
            {syncStatus === 'local-only'
              ? (isEn ? 'Saved locally (Cloud sync unavailable)' : 'محفوظ محلياً (تعذر المزامنة السحابية)')
