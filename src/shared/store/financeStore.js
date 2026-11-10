@@ -13,8 +13,20 @@ export const useFinanceStore = create(
       // --- Reset State ---
       reset: () => set({ assets: [], liabilities: [], debts: [], portfolio: [] }),
 
-      // --- Dummy Sync ---
-      calculateDerivedState: (data) => {},
+      // --- Sync from Context financialData ---
+      calculateDerivedState: (data) => {
+        if (!data) return;
+        const dd = data?.debtDestroyer;
+        if (dd?.cleared) {
+          get().updateDebts([]);
+        } else if (Array.isArray(dd?.debts) && get().debts.length === 0) {
+          get().updateDebts(dd.debts);
+        }
+        const pj = data?.portfolioJournal;
+        if (Array.isArray(pj?.holdings) && get().portfolio.length === 0) {
+          get().updatePortfolio(pj.holdings);
+        }
+      },
 
       // --- Assets ---
       setAssets: (assets) => set({ assets }),
@@ -68,6 +80,7 @@ export const useFinanceStore = create(
           ],
         };
       }),
+      setDebts: (debts) => get().updateDebts(debts),
 
       // --- PortfolioJournal Sync ---
       addHolding: (holding) => set((state) => {
@@ -99,6 +112,7 @@ export const useFinanceStore = create(
           ],
         };
       }),
+      setPortfolio: (portfolio) => get().updatePortfolio(portfolio),
 
       // --- Computed Derivatives ---
       totalAssets: Object.assign(

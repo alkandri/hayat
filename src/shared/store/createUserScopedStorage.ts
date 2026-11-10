@@ -51,10 +51,20 @@ export function createUserScopedStorage(baseKey: string) {
       const key = getSessionKey();
       try {
         if (raw.startsWith("U2FsdGVkX1")) {
-          if (!key) return EMPTY_STATE;
-          const bytes = CryptoJS.AES.decrypt(raw, key);
-          const decrypted = bytes.toString(CryptoJS.enc.Utf8);
+          const tryDecrypt = (k: string | null) => {
+            if (!k) return "";
+            try {
+              const bytes = CryptoJS.AES.decrypt(raw as string, k);
+              const out = bytes.toString(CryptoJS.enc.Utf8);
+              return out && out.trim().startsWith("{") ? out : "";
+            } catch {
+              return "";
+            }
+          };
+          const decrypted =
+            tryDecrypt(key) || tryDecrypt("hayat_finance_local_secret_key");
           if (!decrypted) {
+            if (!key) return EMPTY_STATE;
             console.warn(
               "Security Block: Decryption yielded empty content for user store:",
               userKey,
@@ -81,7 +91,7 @@ export function createUserScopedStorage(baseKey: string) {
       const userKey = user ? user.id || user.name : null;
       if (!userKey || userKey === "guest") return;
 
-      const key = getSessionKey();
+      const key = getSessionKey() || "hayat_finance_local_secret_key";
       let storedValue = value;
       if (key && baseKey === "hayat_finance_store") {
         storedValue = CryptoJS.AES.encrypt(value, key).toString();

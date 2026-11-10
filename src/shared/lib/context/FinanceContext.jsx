@@ -387,10 +387,6 @@ export const FinanceProvider = ({ children }) => {
           if (typeof window !== "undefined") window.isSwitchingUser = true;
           useFinanceStore.getState().reset();
           if (typeof window !== "undefined") window.isSwitchingUser = false;
-          
-          if (useFinanceStore.persist && useFinanceStore.persist.rehydrate) {
-            useFinanceStore.persist.rehydrate();
-          }
         }
         let data = await api.getFinancialData(uName);
         
@@ -415,6 +411,10 @@ export const FinanceProvider = ({ children }) => {
         }
 
         if (mounted) {
+          if (useFinanceStore.persist && useFinanceStore.persist.rehydrate) {
+            useFinanceStore.persist.rehydrate();
+          }
+          useFinanceStore.getState().calculateDerivedState(data);
           setFinancialData(data);
           financialDataRef.current = data;
         }
@@ -716,6 +716,7 @@ export const FinanceProvider = ({ children }) => {
         }
       }
       const store = useFinanceStore.getState();
+      if (store.reset) store.reset();
       if (store.setDebts) store.setDebts([]);
       if (store.setPortfolio) store.setPortfolio([]);
       if (store.setBalanceSheetAssets) store.setBalanceSheetAssets([]);
@@ -729,6 +730,18 @@ export const FinanceProvider = ({ children }) => {
       incomeStatement: {
         ...baseEmpty.incomeStatement,
         cleared: true,
+        userEdited: true,
+      },
+      balanceSheet: {
+        ...baseEmpty.balanceSheet,
+        cleared: true,
+        userEdited: false,
+      },
+      debtDestroyer: {
+        debts: [],
+        extraPayment: 0,
+        cleared: true,
+        userEdited: true,
       },
       _updatedAt: Date.now(),
     };
@@ -743,7 +756,10 @@ export const FinanceProvider = ({ children }) => {
 
   const loadDemoFinancialData = () => {
     const newData = consolidateFinancialData(getDemoData(initialLang));
+    financialDataRef.current = newData;
     setFinancialData(newData);
+    const store = useFinanceStore.getState();
+    if (store.updateDebts) store.updateDebts(newData?.debtDestroyer?.debts || []);
     saveInBackground(newData);
   };
 

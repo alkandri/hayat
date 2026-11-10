@@ -187,7 +187,10 @@ export default function BalanceSheet() {
   const storeDebts = useFinanceStore(state => state.debts);
   const activeStoreDebts = (storeDebts || []).filter(d => !d.isExample);
   const fallbackDebts = (financialData?.debtDestroyer?.debts || []).filter(d => !d.isExample);
-  const effectiveDebts = activeStoreDebts.length > 0 ? activeStoreDebts : fallbackDebts;
+  const ddCleared = Boolean(financialData?.debtDestroyer?.cleared);
+  const effectiveDebts = ddCleared
+    ? (activeStoreDebts.length > 0 ? activeStoreDebts : [])
+    : (activeStoreDebts.length > 0 ? activeStoreDebts : fallbackDebts);
   const ddDebtsSum = effectiveDebts.reduce((s, d) => s + (Number(d.balance)||0), 0);
   
   const storePortfolio = useFinanceStore(state => state.portfolio);
@@ -218,7 +221,8 @@ export default function BalanceSheet() {
       foreignAssets,
       explicitZeros,
       life_ins_payout: lifeIns,
-      efTarget: efTgt
+      efTarget: efTgt,
+      userEdited: true
     });
     updateExerciseData('exercise7', { totalAssets: tA, totalLiabilities: tL });
   }, [isInitialized, aArgs, lArgs, customAssets, customLiabs, foreignAssets, explicitZeros, lifeIns, efTgt, tA, tL, updateExerciseData]);
@@ -230,7 +234,7 @@ export default function BalanceSheet() {
       if (!hasUserEditedRef.current) return;
       const s = stateRef.current;
       updateExerciseDataSync('balanceSheet', {
-        assets: s.aArgs, liabilities: s.lArgs, customAssets: s.customAssets, customLiabs: s.customLiabs, foreignAssets: s.foreignAssets, explicitZeros: s.explicitZeros, life_ins_payout: s.lifeIns, efTarget: s.efTgt
+        assets: s.aArgs, liabilities: s.lArgs, customAssets: s.customAssets, customLiabs: s.customLiabs, foreignAssets: s.foreignAssets, explicitZeros: s.explicitZeros, life_ins_payout: s.lifeIns, efTarget: s.efTgt, userEdited: true
       });
       updateExerciseDataSync('exercise7', { totalAssets: s.tA, totalLiabilities: s.tL });
     };

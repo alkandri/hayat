@@ -1129,11 +1129,30 @@ export const api = {
         }
 
         // Scenario 3: Orphaned data blob recovery across UUID regeneration or hard reload
+        // Guard against cross-profile data leaks: never copy another registered user's key or demo-user key into a distinct profile.
         if (!dataStr && typeof local.length === 'number') {
           const activeKey = getSessionKey();
+          const knownUserKeys = new Set();
+          users.forEach(u => {
+            if (u?.id && u.id !== userName && u.name !== userName) knownUserKeys.add(`finance_app_data_${u.id}`);
+            if (u?.name && u.name !== userName && u.id !== userName) knownUserKeys.add(`finance_app_data_${u.name}`);
+          });
+          if (userName !== 'demo-user' && userName !== 'user') {
+            knownUserKeys.add('finance_app_data_demo-user');
+            knownUserKeys.add('finance_app_data_user');
+          }
+          const targetDisplayName = currUser?.name || userName;
+          const canRecoverOrphan = users.length <= 1;
+
           for (let i = 0; i < local.length; i++) {
             const k = local.key(i);
-            if (k && k.startsWith('finance_app_data_') && k !== 'finance_app_data_guest' && k !== 'finance_app_data_undefined') {
+            if (
+              k &&
+              k.startsWith('finance_app_data_') &&
+              k !== 'finance_app_data_guest' &&
+              k !== 'finance_app_data_undefined' &&
+              !knownUserKeys.has(k)
+            ) {
               const candidate = local.getItem(k);
               if (candidate && candidate.length > 50) {
                 if (candidate.startsWith('U2FsdGVkX1')) {
@@ -1141,9 +1160,13 @@ export const api = {
                     try {
                       const dec = CryptoJS.AES.decrypt(candidate, activeKey).toString(CryptoJS.enc.Utf8);
                       if (dec && (dec.includes('incomeStatement') || dec.includes('balanceSheet') || dec.includes('settings'))) {
-                        dataStr = candidate;
-                        local.setItem(`finance_app_data_${userName}`, candidate);
-                        break;
+                        const parsedDec = JSON.parse(dec);
+                        const blobOwner = parsedDec?.settings?.firstName;
+                        if (canRecoverOrphan || (blobOwner && blobOwner === targetDisplayName)) {
+                          dataStr = candidate;
+                          local.setItem(`finance_app_data_${userName}`, candidate);
+                          break;
+                        }
                       }
                     } catch (e) {}
                   }
@@ -1151,9 +1174,12 @@ export const api = {
                   try {
                     const parsed = JSON.parse(candidate);
                     if (parsed && (parsed.incomeStatement || parsed.balanceSheet || parsed.settings)) {
-                      dataStr = candidate;
-                      local.setItem(`finance_app_data_${userName}`, candidate);
-                      break;
+                      const blobOwner = parsed?.settings?.firstName;
+                      if (canRecoverOrphan || (blobOwner && blobOwner === targetDisplayName)) {
+                        dataStr = candidate;
+                        local.setItem(`finance_app_data_${userName}`, candidate);
+                        break;
+                      }
                     }
                   } catch (e) {}
                 }

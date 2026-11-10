@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import FinancialNumberInput from '@/shared/ui/FinancialNumberInput';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -95,7 +95,7 @@ export default function DebtDestroyer() {
   const router = useRouter();
   const navigate = (path) => router.push(path);
   const { lang } = useLanguage();
-  const { financialData, updateFinancialData, saveFinancialDataImmediate } = useFinanceData();
+  const { financialData, isDataLoading, updateFinancialData, updateExerciseData, updateExerciseDataSync, saveFinancialDataImmediate } = useFinanceData();
   const { addToast } = useToast();
   const isEn = lang === 'en';
   
@@ -109,16 +109,71 @@ export default function DebtDestroyer() {
   const updateStoreDebts = useFinanceStore(state => state.updateDebts);
   
   // Still keep extraPayment in Context or local state as it's specific to this module's calculation
-  const [extraPayment, setExtraPayment] = useState(
-    financialData?.debtDestroyer?.extraPayment || 0
-  );
+  const [localExtraPayment, setLocalExtraPayment] = useState(null);
+  const extraPayment = localExtraPayment !== null ? localExtraPayment : (Number(financialData?.debtDestroyer?.extraPayment) || 0);
+  const hasUserEditedRef = useRef(false);
+  const isHydratedRef = useRef(false);
+
+  // Hydrate store from financialData.debtDestroyer on initial load if Zustand store is empty and not explicitly cleared
+  useEffect(() => {
+    if (isDataLoading || isHydratedRef.current) return;
+    isHydratedRef.current = true;
+    const dd = financialData?.debtDestroyer;
+    if (allStoreDebts.length === 0 && !dd?.cleared && Array.isArray(dd?.debts) && dd.debts.length > 0) {
+      updateStoreDebts(dd.debts);
+    }
+  }, [isDataLoading, financialData, allStoreDebts.length, updateStoreDebts]);
+
+  const syncDebtStateToContext = (nextAllDebts, nextExtra) => {
+    hasUserEditedRef.current = true;
+    const cleanDebts = (nextAllDebts || []).filter(d => !d.isExample);
+    const payload = {
+      debts: cleanDebts,
+      extraPayment: nextExtra,
+      cleared: cleanDebts.length === 0,
+      userEdited: true,
+    };
+    if (updateExerciseData) {
+      updateExerciseData('debtDestroyer', payload);
+    } else if (updateFinancialData) {
+      updateFinancialData('debtDestroyer', payload);
+    }
+  };
+
+  const stateRef = useRef({ storeDebts, extraPayment });
+  const nextDebtIdRef = useRef(1000);
+  useEffect(() => {
+    stateRef.current = { storeDebts, extraPayment };
+  }, [storeDebts, extraPayment]);
+
+  useEffect(() => {
+    const handleBeforeUnload = () => {
+      if (!hasUserEditedRef.current || !updateExerciseDataSync) return;
+      const s = stateRef.current;
+      updateExerciseDataSync('debtDestroyer', {
+        debts: s.storeDebts,
+        extraPayment: s.extraPayment,
+        cleared: s.storeDebts.length === 0,
+        userEdited: true,
+      });
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+      handleBeforeUnload();
+    };
+  }, [updateExerciseDataSync]);
 
   const handleAddDebt = () => {
-    updateStoreDebts([...allStoreDebts, { id: Date.now(), name: '', balance: 0, rate: 0, minPayment: 0 }]);
+    const maxExistingId = allStoreDebts.reduce((max, d) => Math.max(max, Number(d.id) || 0), 0);
+    nextDebtIdRef.current = Math.max(nextDebtIdRef.current + 1, maxExistingId + 1);
+    const nextDebts = [...allStoreDebts, { id: nextDebtIdRef.current, name: '', balance: 0, rate: 0, minPayment: 0 }];
+    updateStoreDebts(nextDebts);
+    syncDebtStateToContext(nextDebts, extraPayment);
   };
 
   const handleUpdate = (id, field, value) => {
-    updateStoreDebts(allStoreDebts.map(d => {
+    const nextDebts = allStoreDebts.map(d => {
       if (d.id !== id) return d;
       let val = field === 'name' ? value : (Number(value) || 0);
       if (field === 'balance' || field === 'minPayment' || field === 'rate') {
@@ -126,16 +181,25 @@ export default function DebtDestroyer() {
         val = Math.min(upperBound, Math.max(0, Number(val) || 0));
       }
       return { ...d, [field]: val };
-    }));
+    });
+    updateStoreDebts(nextDebts);
+    syncDebtStateToContext(nextDebts, extraPayment);
   };
 
   const handleRemove = (id) => {
-    updateStoreDebts(allStoreDebts.filter(d => d.id !== id));
+    const nextDebts = allStoreDebts.filter(d => d.id !== id);
+    updateStoreDebts(nextDebts);
+    syncDebtStateToContext(nextDebts, extraPayment);
+  };
+
+  const handleExtraPaymentChange = (nextExtra) => {
+    setLocalExtraPayment(nextExtra);
+    syncDebtStateToContext(allStoreDebts, nextExtra);
   };
 
   const handleSave = async () => {
-    // We only need to save extraPayment to Context now (or we could save the whole thing to context for legacy support)
-    if (saveFinancialDataImmediate) { const res = await saveFinancialDataImmediate('debtDestroyer', { debts: storeDebts, extraPayment }); if (res && res.synced === false) { addToast(isEn ? 'Debt plan saved locally (Cloud sync unavailable)' : 'تم حفظ خطة السداد محلياً (تعذر المزامنة السحابية)', 'warning'); return; } } else { updateFinancialData('debtDestroyer', { debts: storeDebts, extraPayment }); }
+    const payload = { debts: storeDebts, extraPayment, cleared: storeDebts.length === 0, userEdited: true };
+    if (saveFinancialDataImmediate) { const res = await saveFinancialDataImmediate('debtDestroyer', payload); if (res && res.synced === false) { addToast(isEn ? 'Debt plan saved locally (Cloud sync unavailable)' : 'تم حفظ خطة السداد محلياً (تعذر المزامنة السحابية)', 'warning'); return; } } else { updateFinancialData('debtDestroyer', payload); }
     addToast(isEn ? 'Debt plan saved successfully!' : 'تم حفظ خطة التخلص من الديون!', 'success');
   };
 
@@ -287,7 +351,7 @@ export default function DebtDestroyer() {
                 aria-label={isEn ? 'Extra Monthly Payment' : 'دفعة إضافية شهرية'}
                 className="input-field" 
                 value={extraPayment ?? ''} 
-                onChange={e => setExtraPayment(Math.min(9999999, Math.max(0, Number(e.target.value))))} 
+                onChange={e => handleExtraPaymentChange(Math.min(9999999, Math.max(0, Number(e.target.value))))} 
                 style={{ fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--save)', width: '140px', height: '60px', textAlign: 'center' }} 
               />
               <span style={{ color: 'var(--text-muted)' }}>/ {isEn ? 'mo' : 'شهر'}</span>

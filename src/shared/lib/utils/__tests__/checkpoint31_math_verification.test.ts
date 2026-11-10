@@ -356,4 +356,103 @@ describe("Checkpoint 31 — Section 8 Math Verification Table (M1–M46)", () =>
     expect(val.projections[5]!.profit).toBeCloseTo(14.384, 2); // Y6 -> 14.38
     expect(val.projections[9]!.profit).toBeCloseTo(19.57, 2); // Y10 -> 19.57
   });
+
+  it("M3 / M7 / I3: Three independently-seeded profiles derive distinct Net Worth, Assets, Liabilities, Solvency, DTI, and Savings Rate from live Budget Editor + Debt Snowball state", () => {
+    const staleDemoBalanceSheet = {
+      assets: {
+        checking: 5000,
+        savings: 15000,
+        cash: 300,
+        ret_acct: 45000,
+        home_val: 60000,
+        car_val: 9000,
+      },
+      liabilities: {
+        car_loan: 7500,
+        cc1: 1000,
+      },
+      foreignAssets: [
+        {
+          id: 1,
+          name: "US Stocks",
+          amount: 15000,
+          currency: "USD",
+          fxRate: 0.30173,
+        },
+      ],
+      customAssets: [],
+      customLiabs: [],
+    };
+
+    const profile1 = selectMetrics({
+      incomeStatement: {
+        userEdited: true,
+        income: { salary: 3000 },
+        expenses: { rent: 600, groceries: 400, utilities: 100 },
+        custom: {},
+      },
+      balanceSheet: staleDemoBalanceSheet,
+      debtDestroyer: {
+        userEdited: true,
+        debts: [
+          { id: 1, name: "Auto Loan", balance: 6000, rate: 5, minPayment: 150 },
+        ],
+      },
+    });
+
+    const profile2 = selectMetrics({
+      incomeStatement: {
+        userEdited: true,
+        income: { salary: 1800 },
+        expenses: { rent: 540, groceries: 360, otherLoans: 360 },
+        custom: {},
+      },
+      balanceSheet: staleDemoBalanceSheet,
+      debtDestroyer: {
+        userEdited: true,
+        debts: [
+          {
+            id: 1,
+            name: "Personal Loan",
+            balance: 14400,
+            rate: 7,
+            minPayment: 360,
+          },
+        ],
+      },
+    });
+
+    const profile3 = selectMetrics({
+      incomeStatement: {
+        userEdited: true,
+        income: { salary: 2500 },
+        expenses: { mortgage: 500, groceries: 300, utilities: 200 },
+        custom: {},
+      },
+      balanceSheet: staleDemoBalanceSheet,
+      debtDestroyer: {
+        userEdited: true,
+        cleared: true,
+        debts: [],
+      },
+    });
+
+    // None of the three profiles may stick to the hardcoded Demo snapshot (138,826 / 18,000 / 120,826)
+    for (const p of [profile1, profile2, profile3]) {
+      expect(Math.round(p.totalAssets)).not.toBe(138826);
+      expect(Math.round(p.totalLiab)).not.toBe(18000);
+      expect(Math.round(p.netWorth)).not.toBe(120826);
+      expect(p.netWorth).toBeCloseTo(p.totalAssets - p.totalLiab, 2);
+    }
+
+    // All three profiles produce distinct Net Worth, Assets, Liabilities, Solvency, DTI, and Savings Rate
+    expect(profile1.netWorth).not.toBe(profile2.netWorth);
+    expect(profile2.netWorth).not.toBe(profile3.netWorth);
+    expect(profile1.totalDti).toBeCloseTo((150 / 3000) * 100, 2); // 5.0%
+    expect(profile2.totalDti).toBeCloseTo((360 / 1800) * 100, 2); // 20.0%
+    expect(profile3.totalDti).toBeCloseTo((500 / 2500) * 100, 2); // 20.0% (mortgage included without double counting)
+    expect(profile1.savRate).toBeCloseTo(((3000 - 1100) / 3000) * 100, 2);
+    expect(profile2.savRate).toBeCloseTo(((1800 - 1260) / 1800) * 100, 2);
+    expect(profile3.savRate).toBeCloseTo(((2500 - 1000) / 2500) * 100, 2);
+  });
 });

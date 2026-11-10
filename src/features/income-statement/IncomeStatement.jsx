@@ -258,8 +258,16 @@ export default function IncomeStatement() {
   
   const housingRatio = totalIncome > 0 ? (housingTotal / totalIncome) * 100 : 0;
   const activeDebts = (storeDebts || []).filter(d => !d.isExample);
-  const ddMinPayments = (activeDebts.length > 0 ? activeDebts : (financialData?.debtDestroyer?.debts || [])).reduce((s, d) => s + (Number(d.minPayment) || 0), 0);
-  const explicitDebt = getExpVal(expArgs, 'mortgage') + getExpVal(expArgs, 'otherLoans') + getExpVal(expArgs, 'carPmt');
+  const ddCleared = Boolean(financialData?.debtDestroyer?.cleared);
+  const isDebtEdited = Boolean(financialData?.debtDestroyer?.userEdited || ddCleared);
+  const isIncomeEdited = Boolean(hasUserEditedRef.current || financialData?.incomeStatement?.userEdited || financialData?.incomeStatement?.cleared);
+  const effectiveDebtsForMin = ddCleared
+    ? (activeDebts.length > 0 ? activeDebts : [])
+    : (activeDebts.length > 0 && (!isIncomeEdited || isDebtEdited)
+        ? activeDebts
+        : (isIncomeEdited && !isDebtEdited ? [] : (financialData?.debtDestroyer?.debts || [])));
+  const ddMinPayments = effectiveDebtsForMin.reduce((s, d) => s + (Number(d.minPayment) || 0), 0);
+  const explicitDebt = getExpVal(expArgs, 'mortgage') + getExpVal(expArgs, 'otherLoans') + getExpVal(expArgs, 'carPmt') + getExpVal(expArgs, 'studentLoans') + getExpVal(expArgs, 'ccInterest') + getExpVal(expArgs, 'otherDebt');
   const debtTotal = Math.max(explicitDebt, ddMinPayments);
   const debtRatio = totalIncome > 0 ? (debtTotal / totalIncome) * 100 : 0;
 
@@ -275,7 +283,7 @@ export default function IncomeStatement() {
   const impTotalExpenses = improvedExp.total;
   const impTotalSavings = improvedExp.totalSavings;
   const impSavingsRate  = getSavingsRate(impTotalIncome, impTotalExpenses);
-  const impExplicitDebt = getExpVal(impExpArgs, 'mortgage') + getExpVal(impExpArgs, 'otherLoans') + getExpVal(impExpArgs, 'carPmt');
+  const impExplicitDebt = getExpVal(impExpArgs, 'mortgage') + getExpVal(impExpArgs, 'otherLoans') + getExpVal(impExpArgs, 'carPmt') + getExpVal(impExpArgs, 'studentLoans') + getExpVal(impExpArgs, 'ccInterest') + getExpVal(impExpArgs, 'otherDebt');
   const impDebtTotal = Math.max(impExplicitDebt, ddMinPayments);
 
   const totalInc = totalIncome;
@@ -290,7 +298,7 @@ export default function IncomeStatement() {
     const handleBeforeUnload = () => {
       if (!hasUserEditedRef.current || !isInitialized) return;
       const s = stateRef.current;
-      updateExerciseDataSync('incomeStatement', { income: s.incArgs, expenses: s.expArgs, improvedIncome: s.impIncArgs, improvedExpenses: s.impExpArgs, custom: s.custom, explicitZeros: s.explicitZeros, targetTotalIncome: s.impTotalInc, targetTotalExpenses: s.impTotalExp });
+      updateExerciseDataSync('incomeStatement', { income: s.incArgs, expenses: s.expArgs, improvedIncome: s.impIncArgs, improvedExpenses: s.impExpArgs, custom: s.custom, explicitZeros: s.explicitZeros, targetTotalIncome: s.impTotalInc, targetTotalExpenses: s.impTotalExp, userEdited: true });
       updateExerciseDataSync('exercise3', { expenses: [], totalIncome: s.totalInc, totalExpenses: s.totalExp });
     };
     
@@ -304,7 +312,7 @@ export default function IncomeStatement() {
   // Sync back to context
   useEffect(() => {
     if (!isInitialized || !hasUserEditedRef.current) return;
-    updateExerciseData('incomeStatement', { income: incArgs, expenses: expArgs, improvedIncome: impIncArgs, improvedExpenses: impExpArgs, custom, explicitZeros, targetTotalIncome: impTotalInc, targetTotalExpenses: impTotalExp, cleared: totalInc === 0 && totalExp === 0 && impTotalInc === 0 && impTotalExp === 0 });
+    updateExerciseData('incomeStatement', { income: incArgs, expenses: expArgs, improvedIncome: impIncArgs, improvedExpenses: impExpArgs, custom, explicitZeros, targetTotalIncome: impTotalInc, targetTotalExpenses: impTotalExp, cleared: totalInc === 0 && totalExp === 0 && impTotalInc === 0 && impTotalExp === 0, userEdited: true });
     updateExerciseData('exercise2', { totalIncome: totalInc });
     updateExerciseData('exercise3', { totalExpenses: totalExp, totalIncome: totalInc });
   }, [incArgs, expArgs, impIncArgs, impExpArgs, custom, explicitZeros, impTotalInc, impTotalExp, totalInc, totalExp, updateExerciseData, isInitialized]);
@@ -427,7 +435,8 @@ export default function IncomeStatement() {
       explicitZeros: {},
       targetTotalIncome: 0,
       targetTotalExpenses: 0,
-      cleared: true
+      cleared: true,
+      userEdited: true
     });
     updateExerciseData('exercise2', { totalIncome: 0 });
     updateExerciseData('exercise3', { expenses: [], totalExpenses: 0, totalIncome: 0 });
