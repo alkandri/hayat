@@ -1,6 +1,10 @@
 import { describe, it, expect } from "vitest";
 import { selectMetrics } from "@/shared/lib/context/selectors";
-import { calculateSnowballPayoff } from "@/features/debt-destroyer/DebtDestroyer";
+import {
+  calculateSnowballPayoff,
+  isPayoffScenarioResolvable,
+  MAX_PAYOFF_HORIZON_MONTHS,
+} from "@/features/debt-destroyer/DebtDestroyer";
 import {
   resolveBaselineFinances,
   calcPurchaseScenario,
@@ -454,5 +458,68 @@ describe("Checkpoint 31 — Section 8 Math Verification Table (M1–M46)", () =>
     expect(profile1.savRate).toBeCloseTo(((3000 - 1100) / 3000) * 100, 2);
     expect(profile2.savRate).toBeCloseTo(((1800 - 1260) / 1800) * 100, 2);
     expect(profile3.savRate).toBeCloseTo(((2500 - 1000) / 2500) * 100, 2);
+  });
+
+  it("M5: caps Total Interest Paid and marks payoff unresolvable whenever negative amortization prevents payoff", () => {
+    // 1. Single 30,000 KWD debt where minimum payment (100) doesn't cover monthly interest (600 @ 24% APR)
+    const singleNegAmort = calculateSnowballPayoff(
+      [
+        {
+          id: 1,
+          name: "Toxic Loan",
+          balance: 30000,
+          rate: 24,
+          minPayment: 100,
+        },
+      ],
+      0,
+    );
+    expect(singleNegAmort.resolvable).toBe(false);
+    expect(singleNegAmort.months).toBe(-1);
+    expect(singleNegAmort.interest).toBe(-1);
+    expect(isPayoffScenarioResolvable(singleNegAmort, 30000)).toBe(false);
+
+    // 2. Multi-debt negative amortization: small companion debt pays principal while 30,000 KWD debt compounds past total monthly payments
+    const multiNegAmort = calculateSnowballPayoff(
+      [
+        { id: 1, name: "Small Card", balance: 500, rate: 0, minPayment: 50 },
+        {
+          id: 2,
+          name: "30k High-APR Debt",
+          balance: 30000,
+          rate: 36,
+          minPayment: 100,
+        },
+      ],
+      0,
+    );
+    expect(multiNegAmort.resolvable).toBe(false);
+    expect(multiNegAmort.months).toBe(-1);
+    expect(multiNegAmort.interest).toBe(-1);
+    expect(isPayoffScenarioResolvable(multiNegAmort, 30500)).toBe(false);
+
+    // 3. Horizon cap (> MAX_PAYOFF_HORIZON_MONTHS): payment barely covers interest by 0.01 KWD/month
+    const horizonExceeded = calculateSnowballPayoff(
+      [
+        {
+          id: 1,
+          name: "Perpetual Debt",
+          balance: 30000,
+          rate: 12,
+          minPayment: 300.01,
+        },
+      ],
+      0,
+    );
+    expect(horizonExceeded.resolvable).toBe(false);
+    expect(horizonExceeded.months).toBe(-1);
+    expect(horizonExceeded.interest).toBe(-1);
+    expect(isPayoffScenarioResolvable(horizonExceeded, 30000)).toBe(false);
+    expect(MAX_PAYOFF_HORIZON_MONTHS).toBe(600);
+
+    // 4. Shared guard rejects any payload whose timeline is Never (-1), even if interest held a numeric value
+    expect(
+      isPayoffScenarioResolvable({ months: -1, interest: 398630000000 }, 30000),
+    ).toBe(false);
   });
 });

@@ -691,14 +691,15 @@ export default function MakeMoney() {
   const renderMortgage = () => {
     // Hidden to save token space - remains functionally same
     // Just rendering the UI as placeholder since task didn't ask changes here, but wait I need to provide full file! I'll include it.
-    const loan = mArgs.price - mArgs.down;
-    const pmtFixed = mortgagePayment(loan, mArgs.rate, mArgs.term);
-    const totalFixed = pmtFixed * 12 * mArgs.term;
-    const intFixed = totalFixed - loan;
+    const loan = Math.max(0, Number(mArgs.price || 0) - Number(mArgs.down || 0));
+    const safeTerm = Math.max(0, Number(mArgs.term || 0));
+    const pmtFixed = mortgagePayment(loan, mArgs.rate, safeTerm);
+    const totalFixed = pmtFixed * 12 * safeTerm;
+    const intFixed = Math.max(0, totalFixed - loan);
 
-    const pmtVar = mortgagePayment(loan, mArgs.varRate, mArgs.term);
-    const totalVar = pmtVar * 12 * mArgs.term;
-    const intVar = totalVar - loan;
+    const pmtVar = mortgagePayment(loan, mArgs.varRate, safeTerm);
+    const totalVar = pmtVar * 12 * safeTerm;
+    const intVar = Math.max(0, totalVar - loan);
 
     return (
       <div className="glass-panel accent-make" style={{ padding: '2rem' }}>

@@ -54,8 +54,10 @@ export default function MortgageCalculator() {
   
   const totalF = pmtF * term * 12;
   const totalV = pmtV * term * 12;
-  const intF = totalF - loan;
-  const intV = totalV - loan;
+  const intF = Math.max(0, totalF - loan);
+  const intV = Math.max(0, totalV - loan);
+  const isFixedAmortResolvable = loan <= 0 || (term > 0 && pmtF > (loan * (Math.max(0, rate) / 100 / 12)) && Number.isFinite(intF));
+  const isVarAmortResolvable = loan <= 0 || (term > 0 && pmtV > (loan * (Math.max(0, varRate) / 100 / 12)) && Number.isFinite(intV));
 
   // 2x Rule
   const ok2x = loan <= (income * 2);
@@ -124,15 +126,15 @@ export default function MortgageCalculator() {
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '1.5rem', marginBottom: '2rem' }}>
           <div>
             <label className="input-label">{isEn ? 'Home Purchase Price' : 'إجمالي سعر المنزل'}</label>
-            <FinancialNumberInput className="input-field" value={price} onChange={e => setPrice(Number(e.target.value))} />
+            <FinancialNumberInput min={0} max={9999999} className="input-field" value={price} onChange={e => setPrice(Math.min(9999999, Math.max(0, Number(e.target.value) || 0)))} />
           </div>
           <div>
             <label className="input-label">{isEn ? 'Down Payment (Cash)' : 'الدفعة المقدمة (الكاش)'}</label>
-            <FinancialNumberInput className="input-field" value={down} onChange={e => setDown(Number(e.target.value))} />
+            <FinancialNumberInput min={0} max={9999999} className="input-field" value={down} onChange={e => setDown(Math.min(9999999, Math.max(0, Number(e.target.value) || 0)))} />
           </div>
           <div>
             <label className="input-label">{isEn ? 'Annual Rate: Fixed (%)' : 'معدل الفائدة السنوي: الثابت (%)'}</label>
-            <FinancialNumberInput step="0.1" className="input-field" value={rate} onChange={e => setRate(Number(e.target.value))} />
+            <FinancialNumberInput formatAs="number" min={0} max={100} step="0.1" className="input-field" value={rate} onChange={e => setRate(Math.min(100, Math.max(0, Number(e.target.value) || 0)))} />
           </div>
           <div>
             <label className="input-label">{isEn ? 'Loan Term (Years)' : 'مدة القرض (سنوات)'}</label>
@@ -145,11 +147,11 @@ export default function MortgageCalculator() {
           </div>
           <div>
             <label className="input-label">{isEn ? 'Annual Rate: Variable/Worst Case (%)' : 'الفائدة المتغيرة: أسوأ سيناريو (%)'}</label>
-            <FinancialNumberInput step="0.1" className="input-field" value={varRate} onChange={e => setVarRate(Number(e.target.value))} />
+            <FinancialNumberInput formatAs="number" min={0} max={100} step="0.1" className="input-field" value={varRate} onChange={e => setVarRate(Math.min(100, Math.max(0, Number(e.target.value) || 0)))} />
           </div>
           <div>
             <label className="input-label">{isEn ? 'Annual Household Income (For 2× check)' : 'الدخل السنوي للأسرة (لفحص قاعدة الضعف)'}</label>
-            <FinancialNumberInput className="input-field" value={income} onChange={e => setIncome(Number(e.target.value))} />
+            <FinancialNumberInput min={0} max={9999999} className="input-field" value={income} onChange={e => setIncome(Math.min(9999999, Math.max(0, Number(e.target.value) || 0)))} />
           </div>
         </div>
 
@@ -174,11 +176,15 @@ export default function MortgageCalculator() {
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', padding: '0.5rem 0', borderBottom: '1px solid rgba(255,255,255,0.05)', fontSize: '0.85rem' }}>
               <span style={{ color: 'var(--text-secondary)' }}>{isEn ? 'Total Interest Paid' : 'إجمالي الفوائد المدفوعة'}</span>
-              <span style={{ fontWeight: 'bold', color: 'var(--danger)' }}>{formatCurrency(intF, '')}</span>
+              <span style={{ fontWeight: 'bold', color: 'var(--danger)' }}>
+                {isFixedAmortResolvable
+                  ? formatCurrency(intF, '')
+                  : (isEn ? "Not calculable — current payment doesn't cover interest" : 'غير قابل للحساب — الدفعة الحالية لا تغطي الفائدة')}
+              </span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', padding: '0.5rem 0', fontSize: '0.85rem' }}>
               <span style={{ color: 'var(--text-secondary)' }}>{isEn ? 'Interest % of Total' : 'نسبة الفوائد من الإجمالي'}</span>
-              <span style={{ fontWeight: 'bold' }}>{totalF > 0 ? (intF / totalF * 100).toFixed(1) : 0}%</span>
+              <span style={{ fontWeight: 'bold' }}>{isFixedAmortResolvable && totalF > 0 ? `${(intF / totalF * 100).toFixed(1)}%` : '-'}</span>
             </div>
           </div>
 
@@ -202,11 +208,15 @@ export default function MortgageCalculator() {
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', padding: '0.5rem 0', borderBottom: '1px solid rgba(255,255,255,0.05)', fontSize: '0.85rem' }}>
               <span style={{ color: 'var(--text-secondary)' }}>{isEn ? 'Total Interest Paid' : 'إجمالي الفوائد المدفوعة'}</span>
-              <span style={{ fontWeight: 'bold', color: 'var(--danger)' }}>{formatCurrency(intV, '')}</span>
+              <span style={{ fontWeight: 'bold', color: 'var(--danger)' }}>
+                {isVarAmortResolvable
+                  ? formatCurrency(intV, '')
+                  : (isEn ? "Not calculable — current payment doesn't cover interest" : 'غير قابل للحساب — الدفعة الحالية لا تغطي الفائدة')}
+              </span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', padding: '0.5rem 0', fontSize: '0.85rem' }}>
               <span style={{ color: 'var(--text-secondary)' }}>{isEn ? 'Extra Cost vs Fixed' : 'التكلفة الإضافية المرعبة للمتغير'}</span>
-              <span style={{ fontWeight: 'bold', color: 'var(--danger)' }}>{formatCurrency(totalV - totalF, '')}</span>
+              <span style={{ fontWeight: 'bold', color: 'var(--danger)' }}>{isFixedAmortResolvable && isVarAmortResolvable ? formatCurrency(Math.max(0, totalV - totalF), '') : '-'}</span>
             </div>
           </div>
         </div>

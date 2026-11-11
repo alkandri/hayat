@@ -36,11 +36,17 @@ export function pmtForFV(fv, rAnnual, years, freq = 12, isAnnuityDue = false) {
  * Mortgage Monthly Payment calculation
  */
 export function mortgagePayment(loan, rAnnual, years) {
-  const r = rAnnual / 100 / 12;
-  const n = years * 12;
-  if (n <= 0) return 0;
-  if (r === 0) return loan / n;
-  return loan * r * Math.pow(1 + r, n) / (Math.pow(1 + r, n) - 1);
+  const safeLoan = Math.max(0, Number(loan) || 0);
+  const safeRate = Math.min(100, Math.max(0, Number(rAnnual) || 0));
+  const safeYears = Math.min(50, Math.max(0, Number(years) || 0));
+  const r = safeRate / 100 / 12;
+  const n = safeYears * 12;
+  if (n <= 0 || safeLoan <= 0) return 0;
+  if (r === 0) return safeLoan / n;
+  const pow = Math.pow(1 + r, n);
+  if (!Number.isFinite(pow) || pow <= 1) return safeLoan * r;
+  const pmt = (safeLoan * r * pow) / (pow - 1);
+  return Number.isFinite(pmt) ? pmt : 0;
 }
 
 let appLang = 'ar';

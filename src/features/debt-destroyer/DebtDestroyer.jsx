@@ -10,17 +10,31 @@ import { formatCurrency, formatNum } from '@/shared/lib/utils/financeMath';
 import { Flame, Plus, Trash2, TrendingDown, Target, Save, CheckCircle, ArrowRight, ArrowLeft } from 'lucide-react';
 import { useToast } from '@/shared/lib/context/ToastContext';
 
+export const MAX_PAYOFF_HORIZON_MONTHS = 600;
+
+export function isPayoffScenarioResolvable(payoff, totalDebt = 0) {
+  if ((Number(totalDebt) || 0) <= 0) return true;
+  if (!payoff || payoff.resolvable === false) return false;
+  return (
+    Number.isFinite(payoff.months) &&
+    payoff.months > 0 &&
+    payoff.months <= MAX_PAYOFF_HORIZON_MONTHS &&
+    Number.isFinite(payoff.interest) &&
+    payoff.interest >= 0
+  );
+}
+
 export function calculateSnowballPayoff(debtsInput = [], extraPayment = 0) {
   const validDebts = (debtsInput || []).filter(d => !d?.isExample && (Number(d?.balance) || 0) > 0);
   const sortedDebts = [...validDebts].sort((a, b) => Number(a.balance) - Number(b.balance));
   const totalDebt = sortedDebts.reduce((sum, d) => sum + (Number(d.balance) || 0), 0);
-  if (totalDebt <= 0) return { months: 0, interest: 0, blockingDebt: null };
+  if (totalDebt <= 0) return { months: 0, interest: 0, resolvable: true, blockingDebt: null };
 
   let months = 0;
   let currentDebts = sortedDebts.map(d => ({
     ...d,
     balance: Math.min(9999999, Math.max(0, Number(d.balance) || 0)),
-    rate: Math.min(9999999, Math.max(0, Number(d.rate) || 0)),
+    rate: Math.min(100, Math.max(0, Number(d.rate) || 0)),
     minPayment: Math.min(9999999, Math.max(0, Number(d.minPayment) || 0)),
   }));
   let extra = Math.min(9999999, Math.max(0, Number(extraPayment) || 0));
@@ -29,15 +43,25 @@ export function calculateSnowballPayoff(debtsInput = [], extraPayment = 0) {
 
   const zeroMinDebt = currentDebts.find(d => d.minPayment <= 0);
   if (zeroMinDebt) {
-    return { months: -1, interest: -1, blockingDebt: zeroMinDebt };
+    return { months: -1, interest: -1, resolvable: false, blockingDebt: zeroMinDebt };
   }
 
   const totalInitialMonthly = currentDebts.reduce((s, d) => s + d.minPayment, 0) + extra;
   if (totalInitialMonthly <= 0) {
-    return { months: -1, interest: -1, blockingDebt: currentDebts[0] || null };
+    return { months: -1, interest: -1, resolvable: false, blockingDebt: currentDebts[0] || null };
   }
 
-  while (currentDebts.length > 0 && failsafe < 1200) {
+  // Mathematical ceiling check: even after all other debts roll their minimums into a single debt,
+  // total monthly payment can never exceed totalInitialMonthly. If any debt's monthly interest alone
+  // already equals or exceeds totalInitialMonthly, it can never amortize.
+  const mathematicallyUnpayableDebt = currentDebts.find(
+    d => d.rate > 0 && (d.balance * ((d.rate / 100) / 12)) >= totalInitialMonthly
+  );
+  if (mathematicallyUnpayableDebt) {
+    return { months: -1, interest: -1, resolvable: false, blockingDebt: mathematicallyUnpayableDebt };
+  }
+
+  while (currentDebts.length > 0 && failsafe < MAX_PAYOFF_HORIZON_MONTHS) {
     failsafe++;
     months++;
     let freedUpMin = 0;
@@ -53,6 +77,10 @@ export function calculateSnowballPayoff(debtsInput = [], extraPayment = 0) {
       }
 
       let interest = d.balance * ((d.rate / 100) / 12);
+      if (d.rate > 0 && interest >= totalInitialMonthly) {
+        return { months: -1, interest: -1, resolvable: false, blockingDebt: d };
+      }
+
       let payment = d.minPayment + extraToApply;
 
       if (payment > interest) {
@@ -73,22 +101,26 @@ export function calculateSnowballPayoff(debtsInput = [], extraPayment = 0) {
       } else {
         d.balance = totalRequired - payment;
       }
+
+      if (!Number.isFinite(d.balance) || !Number.isFinite(totalInterestPaid)) {
+        return { months: -1, interest: -1, resolvable: false, blockingDebt: d };
+      }
     }
 
     if (!anyPrincipalPaid) {
       const blocking = currentDebts.find(d => !d.paidOff) || sortedDebts[0] || null;
-      return { months: -1, interest: -1, blockingDebt: blocking };
+      return { months: -1, interest: -1, resolvable: false, blockingDebt: blocking };
     }
 
     extra += freedUpMin;
     currentDebts = currentDebts.filter(d => !d.paidOff);
   }
 
-  if (failsafe >= 1200) {
-    return { months: -1, interest: -1, blockingDebt: currentDebts[0] || sortedDebts[0] || null };
+  if (failsafe >= MAX_PAYOFF_HORIZON_MONTHS || currentDebts.length > 0) {
+    return { months: -1, interest: -1, resolvable: false, blockingDebt: currentDebts[0] || sortedDebts[0] || null };
   }
 
-  return { months, interest: totalInterestPaid, blockingDebt: null };
+  return { months, interest: totalInterestPaid, resolvable: true, blockingDebt: null };
 }
 
 export default function DebtDestroyer() {
@@ -209,7 +241,8 @@ export default function DebtDestroyer() {
   const totalMinPayment = storeDebts.reduce((sum, d) => sum + (Number(d.minPayment) || 0), 0);
 
   const payoff = calculateSnowballPayoff(storeDebts, extraPayment);
-  const yearsToPayoff = payoff.months === 0 ? '0' : payoff.months > 0 ? formatNum(payoff.months / 12, 1) : '∞';
+  const isResolvable = isPayoffScenarioResolvable(payoff, totalDebt);
+  const yearsToPayoff = totalDebt === 0 ? '0' : isResolvable ? formatNum(payoff.months / 12, 1) : '∞';
 
   return (
     <div className="animate-fade-in-up screen-container" style={{ maxWidth: '1000px' }}>
@@ -247,8 +280,8 @@ export default function DebtDestroyer() {
         </div>
         <div style={{ flex: 1, minWidth: '200px' }}>
           <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{isEn ? 'Debt-Free In' : 'التحرر من الديون خلال'}</div>
-          <div style={{ fontSize: (totalDebt === 0 || payoff.months === -1) ? '1.75rem' : '2.5rem', fontFamily: 'var(--font-display)', fontWeight: 'bold', color: 'var(--save)' }}>
-            {totalDebt === 0 ? (isEn ? 'Debt Free!' : 'متحرر من الديون!') : payoff.months === -1 ? (isEn ? 'Never' : 'أبدًا (زد الدفعات)') : `${yearsToPayoff} ${isEn ? 'Yrs' : 'سنة'}`}
+          <div style={{ fontSize: (totalDebt === 0 || !isResolvable) ? '1.75rem' : '2.5rem', fontFamily: 'var(--font-display)', fontWeight: 'bold', color: 'var(--save)' }}>
+            {totalDebt === 0 ? (isEn ? 'Debt Free!' : 'متحرر من الديون!') : !isResolvable ? (isEn ? 'Never (Increase Payments)' : 'أبدًا (زد الدفعات)') : `${yearsToPayoff} ${isEn ? 'Yrs' : 'سنة'}`}
           </div>
         </div>
       </div>
@@ -307,15 +340,15 @@ export default function DebtDestroyer() {
                     <label style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{isEn ? 'Min Pmt' : 'القسط الأدنى'}</label>
                     <FinancialNumberInput min={0} max={9999999} aria-label={isEn ? 'Min Pmt' : 'القسط الأدنى'} className="input-field" value={d.minPayment ?? ''} onChange={e => handleUpdate(d.id, 'minPayment', e.target.value)} style={{ padding: '0.5rem' }} />
                     {Number(d.balance) > 0 && Number(d.minPayment || 0) === 0 && (
-                      <span style={{ fontSize: '0.65rem', color: payoff.months > 0 ? 'var(--accent-gold)' : 'var(--danger)', display: 'block', marginTop: '2px', fontWeight: 600 }}>
-                        {payoff.months > 0
+                      <span style={{ fontSize: '0.65rem', color: isResolvable ? 'var(--accent-gold)' : 'var(--danger)', display: 'block', marginTop: '2px', fontWeight: 600 }}>
+                        {isResolvable
                           ? (isEn ? '⏳ Clears via snowball rollover' : '⏳ يُسدد بعد ترحيل الفائض')
                           : (isEn ? '⚠️ 0 pmt: infinite debt' : '⚠️ القسط 0: سداد لا نهائي')}
                       </span>
                     )}
                     {Number(d.balance) > 0 && Number(d.minPayment || 0) > 0 && Number(d.minPayment) <= (Number(d.balance) * ((Number(d.rate || 0) / 100) / 12)) && (
                       <span style={{ fontSize: '0.65rem', color: 'var(--accent-gold)', display: 'block', marginTop: '2px', fontWeight: 600 }}>
-                        {payoff.months > 0
+                        {isResolvable
                           ? (isEn ? '⚠️ Min < interest (snowball covers)' : '⚠️ أقل من الفائدة (يغطيه فائض السداد)')
                           : (isEn ? '⚠️ Below interest' : '⚠️ أقل من الفائدة')}
                       </span>
@@ -362,20 +395,22 @@ export default function DebtDestroyer() {
             <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '0.5rem' }}>{isEn ? 'Strategy Visualization' : 'الخطة الزمنية المتوقعة'}</div>
             
              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginTop: '1rem' }}>
-               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem' }}>
+               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '0.75rem', fontSize: '0.9rem' }}>
                  <span>{isEn ? 'Total Interest Paid' : 'إجمالي الفوائد المدفوعة'}</span>
-                 <span style={{ color: 'var(--danger)', fontWeight: 'bold' }}>
-                   {payoff.months === -1 
-                     ? (isEn ? 'Not calculable — current payment doesn\'t cover interest' : 'غير قابل للحساب — الدفعة الحالية لا تغطي الفائدة')
-                     : (totalDebt === 0 ? formatCurrency(0, currency) : formatCurrency(payoff.interest, currency))}
+                 <span style={{ color: 'var(--danger)', fontWeight: 'bold', textAlign: 'end' }}>
+                   {totalDebt === 0
+                     ? formatCurrency(0, currency)
+                     : !isResolvable
+                       ? (isEn ? "Not calculable — current payment doesn't cover interest" : 'غير قابل للحساب — الدفعة الحالية لا تغطي الفائدة')
+                       : formatCurrency(payoff.interest, currency)}
                  </span>
                </div>
-               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem' }}>
+               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '0.75rem', fontSize: '0.9rem' }}>
                  <span>{isEn ? 'Months to Freedom' : 'أشهر حتى التحرر'}</span>
-                 <span style={{ color: 'var(--save)', fontWeight: 'bold' }}>
+                 <span style={{ color: 'var(--save)', fontWeight: 'bold', textAlign: 'end' }}>
                     {totalDebt === 0 
                       ? '0' 
-                      : payoff.months === -1 
+                      : !isResolvable 
                         ? (isEn ? 'Never (Increase Payments)' : 'أبدًا (زد الدفعات)') 
                         : `${payoff.months} ${isEn ? 'Months' : 'شهر'}`}
                  </span>
@@ -384,11 +419,11 @@ export default function DebtDestroyer() {
             
             {sortedDebts.filter(d => d.balance > 0).length > 0 && (() => {
               const activeDebts = sortedDebts.filter(d => d.balance > 0);
-              const focusDebt = (payoff.months === -1 && payoff.blockingDebt) ? payoff.blockingDebt : activeDebts[0];
+              const focusDebt = (!isResolvable && payoff.blockingDebt) ? payoff.blockingDebt : activeDebts[0];
               return (
               <div style={{ marginTop: '1.5rem' }}>
                 <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '0.5rem' }}>
-                  {payoff.months === -1
+                  {!isResolvable
                     ? (isEn ? 'Payoff Blocker (Action Needed)' : 'الالتزام المُعطِّل للخطة:')
                     : (isEn ? 'Focus Order (Snowball Target)' : 'ترتيب الهجوم الآن:')}
                 </div>
@@ -396,7 +431,7 @@ export default function DebtDestroyer() {
                   <CheckCircle size={16} color="var(--danger)" /> {focusDebt.name || (isEn ? 'Unnamed Debt' : 'دين غير مسمى')}
                 </div>
                 <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: '0.5rem', lineHeight: 1.5 }}>
-                  {payoff.months === -1
+                  {!isResolvable
                     ? (isEn 
                         ? "This debt will not be paid off at current payment levels — increase the monthly payment" 
                         : "لن يختفي هذا الالتزام بمعدلات السداد الحالية — يلزم رفع الدفعة الشهرية")
