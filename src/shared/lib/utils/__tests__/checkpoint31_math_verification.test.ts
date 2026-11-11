@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { selectMetrics } from "@/shared/lib/context/selectors";
 import {
   calculateSnowballPayoff,
+  getSnowballCoachingPlan,
   isPayoffScenarioResolvable,
   MAX_PAYOFF_HORIZON_MONTHS,
 } from "@/features/debt-destroyer/DebtDestroyer";
@@ -521,5 +522,94 @@ describe("Checkpoint 31 — Section 8 Math Verification Table (M1–M46)", () =>
     expect(
       isPayoffScenarioResolvable({ months: -1, interest: 398630000000 }, 30000),
     ).toBe(false);
+  });
+
+  it("M6: gates snowball attack-order coaching copy behind resolvability and monthly-interest coverage checks", () => {
+    // 1. Zero payment + zero extra on "قرض سيارة": never renders contradictory "0 KWD شهرياً حتى يختفي تماماً!"
+    const zeroPmtDebts = [
+      { id: 1, name: "قرض سيارة", balance: 10000, rate: 6, minPayment: 0 },
+    ];
+    const zeroPayoff = calculateSnowballPayoff(zeroPmtDebts, 0);
+    const zeroPlanAr = getSnowballCoachingPlan({
+      sortedDebts: zeroPmtDebts,
+      payoff: zeroPayoff,
+      extraPayment: 0,
+      totalDebt: 10000,
+      currency: "KWD",
+      isEn: false,
+    });
+    const zeroPlanEn = getSnowballCoachingPlan({
+      sortedDebts: zeroPmtDebts,
+      payoff: zeroPayoff,
+      extraPayment: 0,
+      totalDebt: 10000,
+      currency: "KWD",
+      isEn: true,
+    });
+    expect(zeroPlanAr?.mode).toBe("unresolvable");
+    expect(zeroPlanAr?.isWarning).toBe(true);
+    expect(zeroPlanAr?.message).toBe(
+      "لن يختفي هذا الالتزام بمعدلات السداد الحالية — يلزم رفع الدفعة الشهرية",
+    );
+    expect(zeroPlanAr?.message).not.toContain("حتى يختفي تماماً");
+    expect(zeroPlanEn?.message).toBe(
+      "This debt will not be paid off at current payment levels — increase the monthly payment",
+    );
+    expect(zeroPlanEn?.message).not.toContain("until it's gone");
+
+    // 2. Negative amortization (extra = 0, minPayment < monthly interest): shows warning instead of attack copy
+    const negAmortDebts = [
+      { id: 1, name: "قرض سيارة", balance: 30000, rate: 24, minPayment: 100 },
+    ];
+    const negPayoff = calculateSnowballPayoff(negAmortDebts, 0);
+    const negPlanAr = getSnowballCoachingPlan({
+      sortedDebts: negAmortDebts,
+      payoff: negPayoff,
+      extraPayment: 0,
+      totalDebt: 30000,
+      currency: "KWD",
+      isEn: false,
+    });
+    expect(negPlanAr?.mode).toBe("unresolvable");
+    expect(negPlanAr?.isWarning).toBe(true);
+    expect(negPlanAr?.message).not.toContain("حتى يختفي تماماً");
+
+    // 3. Multi-debt rollover pending: smallest debt's own payment (25) < monthly interest (40), even though overall plan resolves via rollover
+    const rolloverDebts = [
+      { id: 1, name: "قرض سيارة", balance: 4000, rate: 12, minPayment: 25 },
+      { id: 2, name: "قرض شخصي", balance: 5000, rate: 0, minPayment: 500 },
+    ];
+    const rolloverPayoff = calculateSnowballPayoff(rolloverDebts, 0);
+    expect(isPayoffScenarioResolvable(rolloverPayoff, 9000)).toBe(true);
+    const rolloverPlanAr = getSnowballCoachingPlan({
+      sortedDebts: rolloverDebts,
+      payoff: rolloverPayoff,
+      extraPayment: 0,
+      totalDebt: 9000,
+      currency: "KWD",
+      isEn: false,
+    });
+    expect(rolloverPlanAr?.mode).toBe("rollover_pending");
+    expect(rolloverPlanAr?.isWarning).toBe(true);
+    expect(rolloverPlanAr?.message).not.toContain("حتى يختفي تماماً");
+    expect(rolloverPlanAr?.message).toContain("قرض شخصي");
+
+    // 4. Resolvable snowball scenario where payment covers monthly interest: renders normal attack copy
+    const validDebts = [
+      { id: 1, name: "قرض سيارة", balance: 4000, rate: 6, minPayment: 150 },
+      { id: 2, name: "قرض شخصي", balance: 8000, rate: 5, minPayment: 200 },
+    ];
+    const validPayoff = calculateSnowballPayoff(validDebts, 50);
+    const validPlanAr = getSnowballCoachingPlan({
+      sortedDebts: validDebts,
+      payoff: validPayoff,
+      extraPayment: 50,
+      totalDebt: 12000,
+      currency: "KWD",
+      isEn: false,
+    });
+    expect(validPlanAr?.mode).toBe("attack");
+    expect(validPlanAr?.isWarning).toBe(false);
+    expect(validPlanAr?.message).toContain("حتى يختفي تماماً");
   });
 });

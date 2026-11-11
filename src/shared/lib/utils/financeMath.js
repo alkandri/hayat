@@ -58,7 +58,9 @@ export function setFinanceLang(lang) {
 
 export function setFinancePrivacyMode(mode) {
   isPrivacyMode = mode;
-  window.financeAppPrivacyMode = mode; // Backward compatibility
+  if (typeof window !== 'undefined') {
+    window.financeAppPrivacyMode = mode; // Backward compatibility
+  }
 }
 
 export function formatNum(n, decimals = 0) {
@@ -78,7 +80,7 @@ export function formatPct(n, decimals = 1) {
 }
 
 export function formatCurrency(n, curSymbol = '', exact = false) {
-  if (isPrivacyMode || window.financeAppPrivacyMode) {
+  if (isPrivacyMode || (typeof window !== 'undefined' && window.financeAppPrivacyMode)) {
     return curSymbol ? `***** ${curSymbol}` : `*****`;
   }
   if (n === null || n === undefined || !isFinite(n)) n = 0;

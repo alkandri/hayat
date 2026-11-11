@@ -7,7 +7,7 @@ import { useLanguage } from '@/shared/lib/context/LanguageContext';
 import { useFinanceData, isDemoUser } from '@/shared/lib/context/FinanceContext';
 import { useFinanceStore } from '@/shared/store/financeStore';
 import { formatCurrency, formatNum } from '@/shared/lib/utils/financeMath';
-import { Flame, Plus, Trash2, TrendingDown, Target, Save, CheckCircle, ArrowRight, ArrowLeft } from 'lucide-react';
+import { Flame, Plus, Trash2, TrendingDown, Target, Save, CheckCircle, AlertTriangle, ArrowRight, ArrowLeft } from 'lucide-react';
 import { useToast } from '@/shared/lib/context/ToastContext';
 
 export const MAX_PAYOFF_HORIZON_MONTHS = 600;
@@ -22,6 +22,112 @@ export function isPayoffScenarioResolvable(payoff, totalDebt = 0) {
     Number.isFinite(payoff.interest) &&
     payoff.interest >= 0
   );
+}
+
+/**
+ * @param {{
+ *   sortedDebts?: Array<{ id?: number | string; name?: string; balance?: number; rate?: number; minPayment?: number; isExample?: boolean }>;
+ *   payoff?: { months: number; interest: number; resolvable?: boolean; blockingDebt?: any } | null;
+ *   extraPayment?: number;
+ *   totalDebt?: number;
+ *   currency?: string;
+ *   isEn?: boolean;
+ * }} [options]
+ */
+export function getSnowballCoachingPlan(options = {}) {
+  const {
+    sortedDebts = [],
+    payoff = null,
+    extraPayment = 0,
+    totalDebt = 0,
+    currency = 'KWD',
+    isEn = false,
+  } = options || {};
+  const activeDebts = (sortedDebts || []).filter(d => !d?.isExample && (Number(d?.balance) || 0) > 0);
+  const effectiveTotalDebt = (Number(totalDebt) || 0) > 0
+    ? Number(totalDebt)
+    : activeDebts.reduce((sum, d) => sum + (Number(d.balance) || 0), 0);
+
+  if (activeDebts.length === 0 || effectiveTotalDebt <= 0) {
+    return null;
+  }
+
+  const fallbackName = isEn ? 'Unnamed Debt' : 'دين غير مسمى';
+  const resolvable = isPayoffScenarioResolvable(payoff, effectiveTotalDebt);
+
+  if (!resolvable) {
+    const underInterestDebt = activeDebts.find(
+      d => (Number(d.minPayment) || 0) <= ((Number(d.balance) || 0) * (((Number(d.rate) || 0) / 100) / 12))
+    );
+    const focusDebt = payoff?.blockingDebt || underInterestDebt || activeDebts[0];
+    const targetName = String(focusDebt?.name || '').trim() || fallbackName;
+    return {
+      mode: 'unresolvable',
+      isWarning: true,
+      focusDebt,
+      targetName,
+      label: isEn ? 'Payoff Blocker (Action Needed)' : 'الالتزام المُعطِّل للخطة:',
+      message: isEn
+        ? 'This debt will not be paid off at current payment levels — increase the monthly payment'
+        : 'لن يختفي هذا الالتزام بمعدلات السداد الحالية — يلزم رفع الدفعة الشهرية',
+    };
+  }
+
+  const targetDebt = activeDebts[0];
+  const targetName = String(targetDebt?.name || '').trim() || fallbackName;
+  const safeMin = Math.max(0, Number(targetDebt?.minPayment) || 0);
+  const safeExtra = Math.max(0, Number(extraPayment) || 0);
+  const targetMonthlyPayment = safeMin + safeExtra;
+  const targetMonthlyInterest =
+    Math.max(0, Number(targetDebt?.balance) || 0) * ((Math.max(0, Number(targetDebt?.rate) || 0) / 100) / 12);
+
+  if (targetMonthlyPayment <= 0 || targetMonthlyPayment <= targetMonthlyInterest) {
+    const rolloverSource = activeDebts.find(
+      d =>
+        d.id !== targetDebt.id &&
+        (Number(d.minPayment) || 0) > ((Number(d.balance) || 0) * (((Number(d.rate) || 0) / 100) / 12))
+    );
+
+    if (!rolloverSource) {
+      return {
+        mode: 'unresolvable',
+        isWarning: true,
+        focusDebt: targetDebt,
+        targetName,
+        label: isEn ? 'Payoff Blocker (Action Needed)' : 'الالتزام المُعطِّل للخطة:',
+        message: isEn
+          ? 'This debt will not be paid off at current payment levels — increase the monthly payment'
+          : 'لن يختفي هذا الالتزام بمعدلات السداد الحالية — يلزم رفع الدفعة الشهرية',
+      };
+    }
+
+    const sourceName = String(rolloverSource?.name || '').trim() || fallbackName;
+    return {
+      mode: 'rollover_pending',
+      isWarning: true,
+      focusDebt: targetDebt,
+      targetName,
+      label: isEn ? 'Payoff Warning (Rollover Needed)' : 'تنبيه السداد (يتطلب ترحيل الفائض):',
+      message: isEn
+        ? `Current payment on "${targetName}" (${formatCurrency(targetMonthlyPayment, currency)}/mo) does not cover its monthly interest — it will only begin shrinking after "${sourceName}" clears and rolls over its installment. Increase your monthly payment to pay it down sooner.`
+        : `الدفعة الحالية على "${targetName}" (${formatCurrency(targetMonthlyPayment, currency)} شهرياً) لا تغطي الفائدة الشهرية — لن يبدأ بالتناقص إلا بعد سداد "${sourceName}" وترحيل قسطه، أو ارفع الدفعة الشهرية الآن.`,
+    };
+  }
+
+  return {
+    mode: 'attack',
+    isWarning: false,
+    focusDebt: targetDebt,
+    targetName,
+    label: isEn ? 'Focus Order (Snowball Target)' : 'ترتيب الهجوم الآن:',
+    message: activeDebts.length > 1
+      ? (isEn
+          ? `Pay the minimum on everything else. Attack "${targetName}" with ${formatCurrency(targetMonthlyPayment, currency)}/mo until it's gone!`
+          : `ادفع الحد الأدنى للبقية. سدد "${targetName}" بقيمة ${formatCurrency(targetMonthlyPayment, currency)} شهرياً حتى يختفي تماماً!`)
+      : (isEn
+          ? `Attack "${targetName}" with ${formatCurrency(targetMonthlyPayment, currency)}/mo until it's gone!`
+          : `سدد "${targetName}" بقيمة ${formatCurrency(targetMonthlyPayment, currency)} شهرياً حتى يختفي تماماً!`),
+  };
 }
 
 export function calculateSnowballPayoff(debtsInput = [], extraPayment = 0) {
@@ -242,6 +348,14 @@ export default function DebtDestroyer() {
 
   const payoff = calculateSnowballPayoff(storeDebts, extraPayment);
   const isResolvable = isPayoffScenarioResolvable(payoff, totalDebt);
+  const coachingPlan = getSnowballCoachingPlan({
+    sortedDebts,
+    payoff,
+    extraPayment,
+    totalDebt,
+    currency,
+    isEn,
+  });
   const yearsToPayoff = totalDebt === 0 ? '0' : isResolvable ? formatNum(payoff.months / 12, 1) : '∞';
 
   return (
@@ -300,9 +414,9 @@ export default function DebtDestroyer() {
                 
                 <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
                   <div style={{ 
-                    background: index === 0 ? 'var(--danger)' : 'var(--bg-input)', 
-                    color: index === 0 ? '#fff' : 'var(--text-secondary)', 
-                    border: `1px solid ${index === 0 ? 'var(--danger)' : 'var(--border)'}`,
+                    background: (coachingPlan ? coachingPlan.focusDebt?.id === d.id : index === 0) ? 'var(--danger)' : 'var(--bg-input)', 
+                    color: (coachingPlan ? coachingPlan.focusDebt?.id === d.id : index === 0) ? '#fff' : 'var(--text-secondary)', 
+                    border: `1px solid ${(coachingPlan ? coachingPlan.focusDebt?.id === d.id : index === 0) ? 'var(--danger)' : 'var(--border)'}`,
                     width: '24px', 
                     height: '24px', 
                     borderRadius: '50%', 
@@ -417,31 +531,37 @@ export default function DebtDestroyer() {
                </div>
              </div>
             
-            {sortedDebts.filter(d => d.balance > 0).length > 0 && (() => {
-              const activeDebts = sortedDebts.filter(d => d.balance > 0);
-              const focusDebt = (!isResolvable && payoff.blockingDebt) ? payoff.blockingDebt : activeDebts[0];
-              return (
-              <div style={{ marginTop: '1.5rem' }}>
-                <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '0.5rem' }}>
-                  {!isResolvable
-                    ? (isEn ? 'Payoff Blocker (Action Needed)' : 'الالتزام المُعطِّل للخطة:')
-                    : (isEn ? 'Focus Order (Snowball Target)' : 'ترتيب الهجوم الآن:')}
+            {coachingPlan && (
+              <div
+                role={coachingPlan.isWarning ? 'alert' : undefined}
+                style={{
+                  marginTop: '1.5rem',
+                  ...(coachingPlan.isWarning
+                    ? {
+                        background: 'rgba(239, 68, 68, 0.06)',
+                        border: '1px solid rgba(239, 68, 68, 0.35)',
+                        borderRadius: 'var(--radius-sm)',
+                        padding: '0.85rem 1rem',
+                      }
+                    : {}),
+                }}
+              >
+                <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: coachingPlan.isWarning ? 'var(--danger)' : 'var(--text-muted)', fontWeight: coachingPlan.isWarning ? 700 : 600, marginBottom: '0.5rem' }}>
+                  {coachingPlan.label}
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--text-primary)', fontWeight: 'bold' }}>
-                  <CheckCircle size={16} color="var(--danger)" /> {focusDebt.name || (isEn ? 'Unnamed Debt' : 'دين غير مسمى')}
+                  {coachingPlan.isWarning ? (
+                    <AlertTriangle size={16} color="var(--danger)" />
+                  ) : (
+                    <CheckCircle size={16} color="var(--save)" />
+                  )}
+                  <span>{coachingPlan.targetName}</span>
                 </div>
-                <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: '0.5rem', lineHeight: 1.5 }}>
-                  {!isResolvable
-                    ? (isEn 
-                        ? "This debt will not be paid off at current payment levels — increase the monthly payment" 
-                        : "لن يختفي هذا الالتزام بمعدلات السداد الحالية — يلزم رفع الدفعة الشهرية")
-                    : (isEn 
-                        ? `Pay the minimum on everything else. Attack "${activeDebts[0].name}" with ${formatCurrency(Number(activeDebts[0].minPayment) + Number(extraPayment), currency)}/mo until it's gone!` 
-                        : `ادفع الحد الأدنى للبقية. سدد "${activeDebts[0].name}" بقيمة ${formatCurrency(Number(activeDebts[0].minPayment) + Number(extraPayment), currency)} شهرياً حتى يختفي تماماً!`)}
+                <p style={{ fontSize: '0.8rem', color: coachingPlan.isWarning ? 'var(--text-primary)' : 'var(--text-secondary)', marginTop: '0.5rem', lineHeight: 1.5, marginBottom: 0 }}>
+                  {coachingPlan.message}
                 </p>
               </div>
-              );
-            })()}
+            )}
           </div>
 
           <div style={{ marginTop: 'auto' }}>
