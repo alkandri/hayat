@@ -481,9 +481,9 @@ export default function BalanceSheet() {
 
           {tA > 0 && (
             <div className="animate-fade-in-up" style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1.5rem', background: 'rgba(255,255,255,0.01)', borderBottom: '1px solid var(--border)' }}>
-              <div style={{ width: '100%', height: '140px' }}>
-                <div className="min-w-0 w-full" style={{ minWidth: 260, minHeight: 260 }}>
-<ResponsiveContainer width="100%" height="100%">
+              <div style={{ width: '100%', height: '140px', minWidth: 0 }}>
+                <div className="min-w-0 w-full" style={{ width: '100%', height: 140, minWidth: 0 }}>
+                  <ResponsiveContainer width="100%" height={140} minWidth={1} minHeight={1} initialDimension={{ width: 280, height: 140 }}>
                   <PieChart>
                     <Pie
                       data={[
@@ -819,10 +819,10 @@ export default function BalanceSheet() {
           </div>
         </div>
         
-        <div style={{ width: '100%', maxWidth: '250px', height: '250px', flex: 1 }}>
+        <div style={{ width: '100%', maxWidth: '250px', height: '250px', flex: 1, minWidth: 0 }}>
           {tA > 0 ? (
-            <div className="min-w-0 w-full" style={{ minWidth: 260, minHeight: 260 }}>
-<ResponsiveContainer width="100%" height="100%">
+            <div className="min-w-0 w-full" style={{ width: '100%', height: 250, minWidth: 0 }}>
+              <ResponsiveContainer width="100%" height={250} minWidth={1} minHeight={1} initialDimension={{ width: 250, height: 250 }}>
               <PieChart>
                 <Pie
                   data={[

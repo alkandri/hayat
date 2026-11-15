@@ -64,8 +64,8 @@ export default function AssetAllocationChart({ showUSD = false, fxRate = 1 }) {
   return (
     <div style={{ width: '100%', height: '300px', minWidth: 0, minHeight: 300 }}>
       {isMounted && (
-        <div className="min-w-0 w-full" style={{ minWidth: 260, minHeight: 260 }}>
-          <ResponsiveContainer width="99%" height={300}>
+        <div className="min-w-0 w-full" style={{ width: '100%', height: 300, minWidth: 0 }}>
+          <ResponsiveContainer width="100%" height={300} minWidth={1} minHeight={1} initialDimension={{ width: 320, height: 300 }}>
             <PieChart margin={{ top: 10, right: 10, left: 10, bottom: 10 }}>
           <Pie
             data={data}

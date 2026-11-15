@@ -35,8 +35,8 @@ function Donut({ title, data, currency, tipText, emptyText, totalLabel = "Total"
       ) : (
         <div className="flex flex-col items-center gap-5 sm:flex-row">
           <div className="relative h-[210px] w-full sm:w-1/2">
-            <div className="min-w-0 w-full" style={{ minWidth: 260, minHeight: 260 }}>
-<ResponsiveContainer width="100%" height="100%">
+            <div className="min-w-0 w-full" style={{ width: '100%', height: 210, minWidth: 0 }}>
+              <ResponsiveContainer width="100%" height={210} minWidth={1} minHeight={1} initialDimension={{ width: 240, height: 210 }}>
               <PieChart>
                 <Pie data={withPct} dataKey="value" nameKey="name" cx="50%" cy="50%" innerRadius={64} outerRadius={92} paddingAngle={2} stroke="none">
                   {withPct.map((_, i) => (<Cell key={i} fill={PALETTE[i % PALETTE.length]} />))}

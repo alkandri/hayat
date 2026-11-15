@@ -223,9 +223,15 @@ export const ProfitChart: React.FC = () => {
         )}
         <div
           className="min-w-0 w-full"
-          style={{ minWidth: 260, minHeight: 260 }}
+          style={{ width: "100%", height: 320, minWidth: 0 }}
         >
-          <ResponsiveContainer width="100%" height="100%">
+          <ResponsiveContainer
+            width="100%"
+            height={320}
+            minWidth={1}
+            minHeight={1}
+            initialDimension={{ width: 320, height: 320 }}
+          >
             <AreaChart
               data={data}
               margin={{ top: 10, right: 24, bottom: 0, left: 0 }}

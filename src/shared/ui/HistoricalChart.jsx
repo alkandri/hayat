@@ -84,8 +84,8 @@ export default function HistoricalChart({ netWorth = 0, mSavings = 0, liquid = 0
   return (
     <div style={{ width: '100%', height: '300px', minWidth: 0, minHeight: 300 }}>
       {isMounted && (
-        <div className="min-w-0 w-full" style={{ minWidth: 260, minHeight: 260 }}>
-          <ResponsiveContainer width="100%" height="100%">
+        <div className="min-w-0 w-full" style={{ width: '100%', height: 300, minWidth: 0 }}>
+          <ResponsiveContainer width="100%" height={300} minWidth={1} minHeight={1} initialDimension={{ width: 320, height: 300 }}>
             <LineChart data={displayHistory} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
               <XAxis 

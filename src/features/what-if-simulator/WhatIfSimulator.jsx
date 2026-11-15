@@ -561,8 +561,8 @@ export default function WhatIfSimulator() {
               </div>
               
               <div style={{ width: '100%', height: '350px', minHeight: 350, direction: 'ltr' }}>
-                 <div className="min-w-0 w-full" style={{ minWidth: 260, minHeight: 260 }}>
-<ResponsiveContainer width="99%" height="100%">
+                 <div className="min-w-0 w-full" style={{ width: '100%', height: 350, minWidth: 0 }}>
+                   <ResponsiveContainer width="100%" height={350} minWidth={1} minHeight={1} initialDimension={{ width: 320, height: 350 }}>
                    <AreaChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                      <defs>
                        <linearGradient id="colorBase" x1="0" y1="0" x2="0" y2="1">

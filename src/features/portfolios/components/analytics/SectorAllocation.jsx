@@ -66,8 +66,8 @@ export default function SectorAllocation({ data, currency, loading, lang = "en" 
         <p className="py-12 text-center text-sm text-slate-400">{t("noSectorData")}</p>
       ) : (
         <div dir="ltr" style={{ width: '100%', direction: 'ltr' }}>
-          <div className="min-w-0 w-full" style={{ minWidth: 260, minHeight: 260 }}>
-<ResponsiveContainer width="100%" height={Math.max(160, data.length * 40)}>
+          <div className="min-w-0 w-full" style={{ width: '100%', minHeight: Math.max(160, data.length * 40), minWidth: 0 }}>
+            <ResponsiveContainer width="100%" height={Math.max(160, data.length * 40)} minWidth={1} minHeight={1} initialDimension={{ width: 280, height: Math.max(160, data.length * 40) }}>
             <BarChart data={data} layout="vertical" margin={{ left: lang === 'ar' ? 44 : 8, right: lang === 'ar' ? 8 : 44, top: 4, bottom: 4 }}>
               <XAxis type="number" hide domain={[0, "dataMax"]} />
               <YAxis 

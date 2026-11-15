@@ -94,8 +94,8 @@ export default function PortfolioHeatmap({ holdings, currency, lang = "en" }) {
       {data.length === 0 ? (
         <p className="py-12 text-center text-sm text-slate-400">{t("noHoldings")}</p>
       ) : (
-        <div className="min-w-0 w-full" style={{ minWidth: 260, minHeight: 260 }}>
-<ResponsiveContainer width="100%" height={320}>
+        <div className="min-w-0 w-full" style={{ width: '100%', height: 320, minWidth: 0 }}>
+          <ResponsiveContainer width="100%" height={320} minWidth={1} minHeight={1} initialDimension={{ width: 320, height: 320 }}>
           <Treemap data={data} dataKey="size" nameKey="ticker" stroke="#fff" isAnimationActive={false} content={<HeatCell />}>
             <Tooltip content={renderTooltip} />
           </Treemap>
