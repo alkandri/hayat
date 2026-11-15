@@ -126,6 +126,15 @@ export default function AppWrapper({ children }) {
 
   const handleStartDemo = async () => {
     const demoName = 'user';
+    if (typeof window !== 'undefined') {
+      try {
+        sessionStorage.setItem('hayat_fresh_demo_reset', 'true');
+        for (const key of ['user', 'demo-user', 'Demo User', 'مستخدم تجريبي', 'حمد (تجريبي)', 'Hamad (Demo)']) {
+          localStorage.removeItem(`finance_app_data_${key}`);
+          localStorage.removeItem(`hayat_finance_store_${key}`);
+        }
+      } catch (e) {}
+    }
     try {
       await login(demoName, '1234');
       checkPostAuthRedirect();

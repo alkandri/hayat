@@ -127,7 +127,7 @@ export const DEMO_DATA = {
     mentorship: { mentorName: 'وارن بافيت', tips: [{ id: 1, tip: 'القاعدة الأولى: لا تخسر المال أبداً', action: 'وضع صندوق طوارئ' }, { id: 2, tip: '', action: '' }, { id: 3, tip: '', action: '' }, { id: 4, tip: '', action: '' }, { id: 5, tip: '', action: '' }] },
     ex4Analytics: { customKPIs: [] },
     checklistSelections: {},
-    exercise7: { totalAssets: 125000, totalLiabilities: 9500 },
+    exercise7: { totalAssets: 138826, totalLiabilities: 9500 },
     balanceSheet: {
       assets: { checking: 5000, savings: 15000, money_market: 0, cash: 300, ret_acct: 45000, inv_acct: 60000, edu_sav: 0, home_val: 0, rental_prop: 0, car_val: 9000, collectibles: 0, ins_val: 0, owed_to_you: 0, oa1: 0, oa2: 0 },
       liabilities: { mortg_bal: 0, heloc: 0, car_loan: 0, student_loan: 0, cc1: 0, cc2: 0, cc3: 0, pers_loan: 0, fam_loans: 0, tax_owed: 0, ol1: 0, ol2: 0 },
@@ -388,7 +388,18 @@ export const FinanceProvider = ({ children }) => {
           useFinanceStore.getState().reset();
           if (typeof window !== "undefined") window.isSwitchingUser = false;
         }
-        let data = await api.getFinancialData(uName);
+        const isFreshDemoReset = (() => {
+          if (typeof window === 'undefined' || !isDemoUser(currentUser?.name || uName)) return false;
+          try {
+            if (window.sessionStorage.getItem('hayat_fresh_demo_reset') === 'true') {
+              window.sessionStorage.removeItem('hayat_fresh_demo_reset');
+              return true;
+            }
+          } catch (e) {}
+          return false;
+        })();
+
+        let data = isFreshDemoReset ? null : await api.getFinancialData(uName);
         
         if (data === null) {
           const isDemoAccount = isDemoUser(currentUser?.name || uName);
@@ -411,8 +422,10 @@ export const FinanceProvider = ({ children }) => {
         }
 
         if (mounted) {
-          if (useFinanceStore.persist && useFinanceStore.persist.rehydrate) {
+          if (!isFreshDemoReset && useFinanceStore.persist && useFinanceStore.persist.rehydrate) {
             useFinanceStore.persist.rehydrate();
+          } else if (isFreshDemoReset) {
+            useFinanceStore.getState().reset();
           }
           useFinanceStore.getState().calculateDerivedState(data);
           setFinancialData(data);
