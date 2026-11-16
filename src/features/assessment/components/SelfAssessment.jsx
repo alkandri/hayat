@@ -124,6 +124,7 @@ export default function SelfAssessment() {
 
   // Keep a robust ref for answers and timer state to avoid stale closures and race conditions
   const answersRef = useRef(answers);
+  const isResultsViewRef = useRef(false);
   const stateRef = useRef();
   // Only update stateRef properties without overwriting the entire object,
   // to avoid losing synchronous mutations made by handleSelectOption during render phases.
@@ -135,14 +136,17 @@ export default function SelfAssessment() {
     stateRef.current.answers = answers;
     stateRef.current.isCurrentSubmitted = isCurrentSubmitted;
     stateRef.current.attemptsCount = attemptsCount;
-  }, [currentQuestionIndex, answers, isCurrentSubmitted, attemptsCount]);
+    isResultsViewRef.current = view === 'results';
+  }, [currentQuestionIndex, answers, isCurrentSubmitted, attemptsCount, view]);
 
   // Live Global Stopwatch
   useEffect(() => {
     if (view !== 'quiz' || isPaused || showConfirmEnd) return;
 
     const interval = setInterval(() => {
+      if (isResultsViewRef.current) return;
       setTimer((prev) => {
+        if (isResultsViewRef.current) return prev;
         const nextTime = prev + 1;
         const state = stateRef.current;
         saveSessionToStorage(
@@ -169,6 +173,7 @@ export default function SelfAssessment() {
   // Start Assessment
   const handleStartAssessment = () => {
     const startingAttempts = savedAssessment?.attemptsCount || 1;
+    isResultsViewRef.current = false;
     setAnswers({});
     answersRef.current = {};
     setCurrentQuestionIndex(0);
@@ -271,11 +276,11 @@ export default function SelfAssessment() {
 
   // Submit assessment
   const handleSubmit = async () => {
+    isResultsViewRef.current = true;
     setIsFinishing(true);
     setFinishError(null);
     try {
       const finalAnswers = answersRef.current || answers;
-      const answeredCount = Object.keys(finalAnswers).length;
 
       const { score, persona, categoryScores } = calculateResults(finalAnswers);
       
@@ -289,13 +294,12 @@ export default function SelfAssessment() {
         elapsedTime: timer
       };
 
+      localStorage.removeItem(`hayat_${currentUser?.name || 'default'}_self_assessment_session`);
       updateFinancialData('selfAssessment', assessmentData);
       setLocalResults(assessmentData);
       setView('results');
-      
-      // Purge temporary session cache
-      localStorage.removeItem(`hayat_${currentUser?.name || 'default'}_self_assessment_session`);
     } catch (err) {
+      isResultsViewRef.current = false;
       console.error('[Quiz] finish failed:', err);
       setFinishError(isEn ? 'Error submitting assessment. Try again.' : 'حدث خطأ أثناء تحليل النتائج. حاول مرة أخرى.');
     } finally {
@@ -306,6 +310,7 @@ export default function SelfAssessment() {
   // Reset quiz
   const handleRetake = () => {
     const newAttempts = (savedAssessment?.attemptsCount || 1) + 1;
+    isResultsViewRef.current = false;
     setAnswers({});
     answersRef.current = {};
     setCurrentQuestionIndex(0);
