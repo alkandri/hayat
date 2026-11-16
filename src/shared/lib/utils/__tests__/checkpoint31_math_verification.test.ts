@@ -612,4 +612,94 @@ describe("Checkpoint 31 — Section 8 Math Verification Table (M1–M46)", () =>
     expect(validPlanAr?.isWarning).toBe(false);
     expect(validPlanAr?.message).toContain("حتى يختفي تماماً");
   });
+
+  it("Resume Persona D & E: handles Zero-Income profile and All-Fields-Maxed (9,999,999) profile without NaN, Infinity, or static snapshot fallback", () => {
+    // Persona D: Zero-Income Profile with active expenses and debt
+    const zeroIncomeMetrics = selectMetrics(
+      {
+        incomeStatement: {
+          userEdited: true,
+          cleared: false,
+          income: { salary: 0, rental: 0, freelance: 0 },
+          expenses: { rent: 400, groceries: 150, utilities: 50 },
+          custom: {},
+        },
+        balanceSheet: { assets: {}, liabilities: {} },
+        debtDestroyer: {
+          userEdited: true,
+          debts: [
+            {
+              id: 1,
+              name: "قرض طارئ",
+              balance: 5000,
+              rate: 10,
+              minPayment: 150,
+            },
+          ],
+          extraPayment: 0,
+        },
+      },
+      1,
+      {
+        debts: [
+          { id: 1, name: "قرض طارئ", balance: 5000, rate: 10, minPayment: 150 },
+        ],
+        portfolio: [],
+      },
+    );
+
+    expect(zeroIncomeMetrics.mIncome).toBe(0);
+    expect(zeroIncomeMetrics.mExpenses).toBe(600);
+    expect(zeroIncomeMetrics.mSavings).toBe(-600);
+    expect(zeroIncomeMetrics.savRate).toBeNull();
+    expect(zeroIncomeMetrics.houseRatio).toBeNull();
+    expect(zeroIncomeMetrics.totalDti).toBeNull();
+    expect(zeroIncomeMetrics.totalLiab).toBe(5000);
+    expect(Number.isFinite(zeroIncomeMetrics.netWorth)).toBe(true);
+
+    // Persona E: All-Fields-Maxed Profile (9,999,999 KWD per field)
+    const MAX = 9999999;
+    const maxedDebts = [
+      { id: 1, name: "دين أقصى 1", balance: MAX, rate: 100, minPayment: MAX },
+      { id: 2, name: "دين أقصى 2", balance: MAX, rate: 50, minPayment: MAX },
+    ];
+    const maxedMetrics = selectMetrics(
+      {
+        incomeStatement: {
+          userEdited: true,
+          income: { salary: MAX, rental: MAX, freelance: MAX, dividends: MAX },
+          expenses: { rent: MAX, groceries: MAX, carPmt: MAX },
+          custom: {},
+        },
+        balanceSheet: {
+          userEdited: true,
+          assets: { checking: MAX, savings: MAX, inv_acct: MAX, home_val: MAX },
+          liabilities: {},
+        },
+        debtDestroyer: {
+          userEdited: true,
+          debts: maxedDebts,
+          extraPayment: MAX,
+        },
+      },
+      1,
+      { debts: maxedDebts, portfolio: [] },
+    );
+
+    expect(maxedMetrics.mIncome).toBe(MAX * 4);
+    expect(maxedMetrics.mExpenses).toBe(MAX * 3);
+    expect(maxedMetrics.mSavings).toBe(MAX);
+    expect(maxedMetrics.savRate).toBeCloseTo(25, 2);
+    expect(maxedMetrics.totalAssets).toBe(MAX * 4);
+    expect(maxedMetrics.totalLiab).toBe(MAX * 2);
+    expect(maxedMetrics.netWorth).toBe(MAX * 2);
+    expect(maxedMetrics.solvency).toBeCloseTo(50, 2);
+    expect(maxedMetrics.totalDti).toBeCloseTo(50, 2); // (2 * MAX) / (4 * MAX) = 50%
+
+    const maxedPayoff = calculateSnowballPayoff(maxedDebts, MAX);
+    expect(maxedPayoff.resolvable).toBe(true);
+    expect(maxedPayoff.months).toBeGreaterThan(0);
+    expect(maxedPayoff.months).toBeLessThanOrEqual(3);
+    expect(Number.isFinite(maxedPayoff.interest)).toBe(true);
+  });
 });

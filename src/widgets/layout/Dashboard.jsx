@@ -760,21 +760,21 @@ export default function Dashboard() {
             value: savRate !== null ? formatPct(savRate) : "-",
             target: isEn ? "Target 20% | Limit 10%" : "المستهدف \u200E20% | حد \u200E10%",
             tooltipText: isEn ? "(Income - Expenses) / Income. Global Limit is 10%." : "(الدخل - المصروفات) ÷ الدخل. الحد العالمي الأدنى هو \u200E10%.",
-            tone: (savRate !== null && savRate < 10) ? 'text-[var(--danger)]' : (savRate !== null && savRate >= 10 && savRate < 20) ? 'text-[var(--accent-gold)]' : 'text-[var(--save)]'
+            tone: savRate === null ? 'text-[var(--text-muted)]' : savRate < 10 ? 'text-[var(--danger)]' : savRate < 20 ? 'text-[var(--accent-gold)]' : 'text-[var(--save)]'
           },
           {
             label: isEn ? "Housing Burden" : "السكن",
             value: formatPct(houseRatio),
             target: isEn ? "Target <28% | Limit 30%" : "المستهدف <\u200E28% | حد \u200E30%",
             tooltipText: isEn ? "Housing Costs / Income. Rule of 28% or 30%." : "تكاليف السكن ÷ الدخل. قاعدة الـ \u200E28% أو \u200E30%.",
-            tone: houseRatio > 30 ? 'text-[var(--danger)]' : (houseRatio > 28 && houseRatio <= 30) ? 'text-[var(--accent-gold)]' : 'text-[var(--save)]'
+            tone: houseRatio === null ? 'text-[var(--text-muted)]' : houseRatio > 30 ? 'text-[var(--danger)]' : houseRatio > 28 ? 'text-[var(--accent-gold)]' : 'text-[var(--save)]'
           },
           {
             label: isEn ? "Debt Drain (DTI)" : "الالتزامات (DTI)",
             value: formatPct(totalDti),
             target: isEn ? "Target <36% | Limit 43%" : "المستهدف <\u200E36% | حد \u200E43%",
             tooltipText: isEn ? "Total Debt Payments / Gross Income. Target <36%." : "إجمالي أقساط الديون ÷ إجمالي الدخل. المستهدف <\u200E36%.",
-            tone: totalDti > 43 ? 'text-[var(--danger)]' : (totalDti > 36 && totalDti <= 43) ? 'text-[var(--accent-gold)]' : 'text-[var(--save)]'
+            tone: totalDti === null ? 'text-[var(--text-muted)]' : totalDti > 43 ? 'text-[var(--danger)]' : totalDti > 36 ? 'text-[var(--accent-gold)]' : 'text-[var(--save)]'
           },
           {
             label: isEn ? "Life Ins. Cover" : "التأمين",
