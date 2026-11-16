@@ -16,7 +16,7 @@ export async function GET(req) {
     const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (HayatApp/1.0)' } });
     
     if (!r.ok) { 
-      return NextResponse.json({ error: `upstream ${r.status}`, news: [] }, { status: 502 }); 
+      return NextResponse.json({ symbol, news: [], degraded: true, error: `upstream ${r.status}` }, { status: 200 }); 
     }
     
     const j = await r.json();
@@ -35,6 +35,6 @@ export async function GET(req) {
     response.headers.set('Cache-Control', 's-maxage=900, stale-while-revalidate=3600');
     return response;
   } catch (e) {
-    return NextResponse.json({ error: e?.message, news: [] }, { status: 500 });
+    return NextResponse.json({ symbol, news: [], degraded: true, error: e?.message }, { status: 200 });
   }
 }

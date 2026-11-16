@@ -51,16 +51,17 @@ export default function TaxAndDreams() {
   };
   
   const fvNoTax = calculateFV(state.annualSavings, state.expectedReturn, state.years);
-  const taxLoss = fvNoTax * (state.taxRate / 100);
-  const fvWithTax = fvNoTax - taxLoss;
+  const netTaxReturn = state.expectedReturn * (1 - (Math.min(100, Math.max(0, Number(state.taxRate) || 0)) / 100));
+  const fvWithTax = calculateFV(state.annualSavings, netTaxReturn, state.years);
+  const taxLoss = Math.max(0, fvNoTax - fvWithTax);
 
   const calculateDreamPMT = (targetCost, rate, years, taxPct) => {
     if (years <= 0 || targetCost <= 0) return 0;
-    const r = rate / 100;
-    const postTaxTarget = targetCost / (1 - (taxPct/100));
-    if (r === 0) return postTaxTarget / years;
+    const netRate = rate * (1 - (Math.min(100, Math.max(0, Number(taxPct) || 0)) / 100));
+    const r = netRate / 100;
+    if (r <= 0) return targetCost / years;
     const divisor = ((Math.pow(1 + r, years) - 1) / r);
-    return postTaxTarget / divisor;
+    return targetCost / divisor;
   };
 
   const dreamReq = calculateDreamPMT(state.dreamCost, state.dreamReturn, state.dreamYears, state.dreamTaxRate);
