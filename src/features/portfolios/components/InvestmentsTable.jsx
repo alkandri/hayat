@@ -32,8 +32,20 @@ function AvgCostCell({ r, onAvgCostChange, overridden, t }) {
   }, [r.avgCostAsset]);
   const commit = () => {
     const raw = val.trim();
-    if (raw === String(r.avgCostAsset)) return;
-    onAvgCostChange?.(r, raw === "" ? "" : Number(raw));
+    if (raw === "") {
+      if (raw === String(r.avgCostAsset ?? "")) return;
+      onAvgCostChange?.(r, "");
+      return;
+    }
+    const parsed = Number(raw);
+    if (!Number.isFinite(parsed) || parsed < 0) {
+      setVal(String(r.avgCostAsset ?? ""));
+      return;
+    }
+    const clamped = Math.min(9999999, Math.max(0, parsed));
+    setVal(String(clamped));
+    if (String(clamped) === String(r.avgCostAsset)) return;
+    onAvgCostChange?.(r, clamped);
   };
   return (
     <div className="flex items-center justify-end gap-1">
@@ -41,7 +53,10 @@ function AvgCostCell({ r, onAvgCostChange, overridden, t }) {
       <input
         value={val}
         inputMode="decimal"
-        onChange={(e) => setVal(e.target.value)}
+        onChange={(e) => {
+          const next = e.target.value.replace(/[^0-9.]/g, "");
+          setVal(next);
+        }}
         onBlur={commit}
         onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
         title={t("colAvgCost")}
