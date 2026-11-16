@@ -174,6 +174,8 @@ export default function SelfAssessment() {
   const handleStartAssessment = () => {
     const startingAttempts = savedAssessment?.attemptsCount || 1;
     isResultsViewRef.current = false;
+    setLocalResults(null);
+    setFinishError(null);
     setAnswers({});
     answersRef.current = {};
     setCurrentQuestionIndex(0);
@@ -311,6 +313,8 @@ export default function SelfAssessment() {
   const handleRetake = () => {
     const newAttempts = (savedAssessment?.attemptsCount || 1) + 1;
     isResultsViewRef.current = false;
+    setLocalResults(null);
+    setFinishError(null);
     setAnswers({});
     answersRef.current = {};
     setCurrentQuestionIndex(0);
