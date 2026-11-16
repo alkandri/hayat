@@ -108,8 +108,11 @@ export const hashPin = async (pin, providedSalt = null) => {
   );
 
   let saltArray;
-  if (providedSalt) {
+  const isHexSalt = typeof providedSalt === 'string' && providedSalt.length >= 2 && providedSalt.length % 2 === 0 && /^[0-9a-fA-F]+$/.test(providedSalt);
+  if (isHexSalt) {
     saltArray = new Uint8Array(providedSalt.match(/.{1,2}/g).map(byte => parseInt(byte, 16)));
+  } else if (providedSalt) {
+    saltArray = encoder.encode(String(providedSalt));
   } else {
     saltArray = crypto.getRandomValues(new Uint8Array(16));
   }
@@ -410,7 +413,6 @@ export const api = {
       id: finalId,
       email: existingUser?.email || '',
       salt: data.salt || existingUser?.salt || undefined,
-      pin: existingUser?.pin,
       pinLength: resolvedPinLength,
       disabledModules: existingUser?.disabledModules || {},
       created_at: existingUser?.created_at || new Date().toISOString(),
@@ -537,10 +539,10 @@ export const api = {
     
     const data = await res.json();
     
-    let pinSha = '';
+    let pinPbkdf2 = '';
     if (normalizedPin) {
       try {
-        pinSha = await hashPinSha256(normalizedPin);
+        pinPbkdf2 = await hashPin(normalizedPin, data.salt || null);
       } catch (e) {}
     }
 
@@ -551,7 +553,7 @@ export const api = {
       role: data.role || role,
       status: 'active',
       salt: data.salt || undefined,
-      pin: pinSha || undefined,
+      pin: pinPbkdf2 || undefined,
       pinLength: normalizedPin.length || 4,
       disabledModules: {},
       last_active: new Date().toISOString(),
@@ -560,8 +562,9 @@ export const api = {
     
     users.push(newUser);
     
+    const { pin: _omitSessionPin, ...sessionUserMeta } = newUser;
     (typeof window !== 'undefined' ? window.localStorage : { setItem: () => {} }).setItem('finance_app_users_list', JSON.stringify(users));
-    (typeof window !== 'undefined' ? window.localStorage : { setItem: () => {} }).setItem('finance_app_current_user', JSON.stringify(newUser));
+    (typeof window !== 'undefined' ? window.localStorage : { setItem: () => {} }).setItem('finance_app_current_user', JSON.stringify(sessionUserMeta));
     
     // Set the AES encryption key into session (derived from PIN)
     const effectivePin = normalizedPin || '0000';
@@ -620,11 +623,11 @@ export const api = {
       setSessionKey(pinHash);
     }
     
-    // Update local structures with hashed credentials & pin length for offline/fallback access
-    let pinSha = '';
+    // Update local structures with salted PBKDF2 hash & pin length for offline/fallback access
+    let pinPbkdf2 = '';
     if (normalizedPin) {
       try {
-        pinSha = await hashPinSha256(normalizedPin);
+        pinPbkdf2 = await hashPin(normalizedPin, data.salt || null);
       } catch (e) {}
     }
 
@@ -633,7 +636,7 @@ export const api = {
     const normTarget = (name || '').trim().normalize('NFC').toLowerCase();
     const updatedUsers = users.map(u => 
       (u.name || '').trim().normalize('NFC').toLowerCase() === normTarget 
-        ? { ...u, pin: pinSha || undefined, pinLength: normalizedPin.length || 4 } 
+        ? { ...u, pin: pinPbkdf2 || undefined, pinLength: normalizedPin.length || 4 } 
         : u
     );
     (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null }).setItem('finance_app_users_list', JSON.stringify(updatedUsers));
@@ -642,7 +645,8 @@ export const api = {
     if (currUserStr) {
       const currUser = JSON.parse(currUserStr);
       if ((currUser.name || '').trim().normalize('NFC').toLowerCase() === normTarget) {
-        (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null }).setItem('finance_app_current_user', JSON.stringify({ ...currUser, pin: pinSha || undefined, pinLength: normalizedPin.length || 4 }));
+        const { pin: _omitCurrPin, ...safeCurr } = currUser;
+        (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null }).setItem('finance_app_current_user', JSON.stringify({ ...safeCurr, pinLength: normalizedPin.length || 4 }));
       }
     }
     this.addAuditLog(name, 'update_pin', 'User updated security PIN');

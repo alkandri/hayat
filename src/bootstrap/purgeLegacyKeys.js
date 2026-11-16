@@ -25,21 +25,32 @@ export function purgeLegacyStorage() {
     if (usersStr) {
       const parsed = JSON.parse(usersStr);
       if (Array.isArray(parsed)) {
-        const cleaned = parsed.filter(u => {
-          if (!u) return false;
-          const n = (u.name || '').trim().toLowerCase();
-          const em = (u.email || '').trim().toLowerCase();
-          if (privilegedNames.includes(n)) return false;
-          if (em.endsWith('@financeos.com') || em.includes('@financeos.com')) return false;
-          return true;
-        });
-        if (cleaned.length !== parsed.length) {
+        let strippedLegacyPin = false;
+        const cleaned = parsed
+          .filter(u => {
+            if (!u) return false;
+            const n = (u.name || '').trim().toLowerCase();
+            const em = (u.email || '').trim().toLowerCase();
+            if (privilegedNames.includes(n)) return false;
+            if (em.endsWith('@financeos.com') || em.includes('@financeos.com')) return false;
+            return true;
+          })
+          .map(u => {
+            // Strip legacy unsalted SHA-256 or plaintext PINs from localStorage
+            if (u.pin && !String(u.pin).startsWith('pbkdf2:')) {
+              strippedLegacyPin = true;
+              const { pin: _legacyPin, ...rest } = u;
+              return rest;
+            }
+            return u;
+          });
+        if (cleaned.length !== parsed.length || strippedLegacyPin) {
           localStorage.setItem('finance_app_users_list', JSON.stringify(cleaned));
         }
       }
     }
 
-    // Ensure current_user is not a seeded privileged account
+    // Ensure current_user is not a seeded privileged account and never stores PIN hashes
     const currStr = localStorage.getItem('finance_app_current_user');
     if (currStr) {
       const curr = JSON.parse(currStr);
@@ -48,6 +59,9 @@ export function purgeLegacyStorage() {
         const cem = (curr.email || '').trim().toLowerCase();
         if (privilegedNames.includes(cn) || cem.includes('@financeos.com')) {
           localStorage.removeItem('finance_app_current_user');
+        } else if (curr.pin !== undefined) {
+          const { pin: _currPin, ...safeCurr } = curr;
+          localStorage.setItem('finance_app_current_user', JSON.stringify(safeCurr));
         }
       }
     }
