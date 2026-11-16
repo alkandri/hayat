@@ -238,26 +238,40 @@ export default function TopHeader() {
           <TopAIGuide />
         </div>
 
-        <div className="header-utility-group" style={{ display: 'flex', gap: '0.4rem', justifyContent: 'flex-end', flex: '0 0 auto' }}>
-          <button onClick={() => router.push('/help-center')} className="btn btn-secondary" style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '0.35rem', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer', minHeight: '44px', minWidth: '44px', justifyContent: 'center' }} title={isEn ? "Help & Glossary" : "المساعدة والمصطلحات"} aria-label={isEn ? "Help & Glossary" : "المساعدة والمصطلحات"}>
-            <div style={{ pointerEvents: 'none', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-              <BookOpen size={14} /> <span className="hide-on-mobile">{isEn ? 'Help' : 'المساعدة'}</span>
+        {(() => {
+          const isAdvancedValuation = Boolean(
+            location && (
+              location === '/advanced-valuation' ||
+              location === '/stock-valuation' ||
+              location === '/valuation' ||
+              location.startsWith('/valuation/')
+            )
+          );
+          return (
+            <div className="header-utility-group" style={{ display: 'flex', gap: '0.4rem', justifyContent: 'flex-end', flex: '0 0 auto' }}>
+              <button onClick={() => router.push('/help-center')} className="btn btn-secondary" style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '0.35rem', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer', minHeight: '44px', minWidth: '44px', justifyContent: 'center' }} title={isEn ? "Help & Glossary" : "المساعدة والمصطلحات"} aria-label={isEn ? "Help & Glossary" : "المساعدة والمصطلحات"}>
+                <div style={{ pointerEvents: 'none', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                  <BookOpen size={14} /> <span className="hide-on-mobile">{isEn ? 'Help' : 'المساعدة'}</span>
+                </div>
+              </button>
+              {!isAdvancedValuation && (
+                <button tabIndex="0" aria-label={isEn ? "Change Language" : "تغيير اللغة"} onClick={toggleLanguage} onKeyDown={(e) => { if(e.key === 'Enter') toggleLanguage(); }} className="btn btn-secondary" style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '0.35rem', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer', minHeight: '44px', minWidth: '44px', justifyContent: 'center' }}>
+                  <div style={{ pointerEvents: 'none', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                    {lang === 'ar' ? 'English' : 'العربية'} <Globe size={14} />
+                  </div>
+                </button>
+              )}
+              {isDemoUser && (
+                <button aria-label={isEn ? "Start My Journey" : "بدء رحلتي الحقيقية"} onClick={() => setShowConfirm(true)} className="btn btn-primary" style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem', background: 'var(--accent-gold)', borderColor: 'var(--accent-gold)', color: 'var(--text-on-gold)', display: 'flex', alignItems: 'center', gap: '0.35rem', cursor: 'pointer', minHeight: '44px', minWidth: '44px', justifyContent: 'center' }}>
+                   <Rocket size={14} /> {isEn ? 'Start My Journey' : 'بدء رحلتي الحقيقية'}
+                </button>
+              )}
+              <button onClick={logout} className="btn btn-secondary" style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem', color: 'var(--accent-red)', borderColor: 'var(--accent-red)', zIndex: 10, cursor: 'pointer', minHeight: '44px', minWidth: '44px', justifyContent: 'center' }} title={isEn ? "Logout" : "تسجيل الخروج"} aria-label={isEn ? "Logout" : "تسجيل الخروج"}>
+                <div style={{ pointerEvents: 'none' }}>{isEn ? 'Logout' : 'خروج'}</div>
+              </button>
             </div>
-          </button>
-          <button tabIndex="0" aria-label={isEn ? "Change Language" : "تغيير اللغة"} onClick={toggleLanguage} onKeyDown={(e) => { if(e.key === 'Enter') toggleLanguage(); }} className="btn btn-secondary" style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '0.35rem', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer', minHeight: '44px', minWidth: '44px', justifyContent: 'center' }}>
-            <div style={{ pointerEvents: 'none', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-              {lang === 'ar' ? 'English' : 'العربية'} <Globe size={14} />
-            </div>
-          </button>
-          {isDemoUser && (
-            <button aria-label={isEn ? "Start My Journey" : "بدء رحلتي الحقيقية"} onClick={() => setShowConfirm(true)} className="btn btn-primary" style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem', background: 'var(--accent-gold)', borderColor: 'var(--accent-gold)', color: 'var(--text-on-gold)', display: 'flex', alignItems: 'center', gap: '0.35rem', cursor: 'pointer', minHeight: '44px', minWidth: '44px', justifyContent: 'center' }}>
-               <Rocket size={14} /> {isEn ? 'Start My Journey' : 'بدء رحلتي الحقيقية'}
-            </button>
-          )}
-          <button onClick={logout} className="btn btn-secondary" style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem', color: 'var(--accent-red)', borderColor: 'var(--accent-red)', zIndex: 10, cursor: 'pointer', minHeight: '44px', minWidth: '44px', justifyContent: 'center' }} title={isEn ? "Logout" : "تسجيل الخروج"} aria-label={isEn ? "Logout" : "تسجيل الخروج"}>
-            <div style={{ pointerEvents: 'none' }}>{isEn ? 'Logout' : 'خروج'}</div>
-          </button>
-        </div>
+          );
+        })()}
       </header>
 
       {showConfirm && (
