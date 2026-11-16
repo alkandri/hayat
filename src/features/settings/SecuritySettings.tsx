@@ -57,20 +57,30 @@ const PinSetupModal = ({ onDone, onCancel }: any) => {
 
         <input
           type="password"
+          inputMode="numeric"
+          pattern="[0-9]*"
           maxLength={6}
+          aria-label="الرمز السري الجديد (4-6 أرقام)"
           className="input-field text-center tracking-widest text-lg"
           placeholder="الرمز (4-6 أرقام)"
           value={pin}
-          onChange={(e) => setPin(e.target.value)}
+          onChange={(e) =>
+            setPin(e.target.value.replace(/[^0-9]/g, "").slice(0, 6))
+          }
         />
 
         <input
           type="password"
+          inputMode="numeric"
+          pattern="[0-9]*"
           maxLength={6}
+          aria-label="تأكيد الرمز السري"
           className="input-field text-center tracking-widest text-lg"
           placeholder="تأكيد الرمز"
           value={confirm}
-          onChange={(e) => setConfirm(e.target.value)}
+          onChange={(e) =>
+            setConfirm(e.target.value.replace(/[^0-9]/g, "").slice(0, 6))
+          }
         />
 
         <div className="flex gap-3 mt-2">
