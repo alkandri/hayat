@@ -1,6 +1,5 @@
 import React, { useState, useEffect, lazy, Suspense } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 
 import { useFinanceData } from '@/shared/lib/context/FinanceContext';
 import { useFinanceStore } from '@/shared/store/financeStore';
@@ -67,8 +66,6 @@ export default function Dashboard() {
   const { lang } = useLanguage();
   const { addToast } = useToast();
   const { currentUser } = useAuth();
-  const router = useRouter();
-  const navigate = (path) => router.push(path);
   const isEn = lang === 'en';
 
   const uName = currentUser?.name || '';
@@ -257,16 +254,14 @@ export default function Dashboard() {
             <p style={{ color: 'var(--text-secondary)', marginBottom: '2rem', lineHeight: 1.6 }}>
               {isEn ? 'You must complete your financial data to unlock dashboard insights.' : 'يرجى إكمال بيانات قائمة الدخل والمصروفات لكي تظهر البيانات والتحليلات في هذه الشاشة.'}
             </p>
-            <button 
+            <Link 
+              href="/income-statement"
               className="btn btn-primary" 
-              onClick={() => {
-                setShowPopup(false);
-                navigate('/income-statement');
-              }} 
-              style={{ width: '100%', display: 'inline-block', textAlign: 'center' }}
+              onClick={() => setShowPopup(false)} 
+              style={{ width: '100%', minHeight: '44px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', textDecoration: 'none' }}
             >
               {isEn ? 'Go to Income Statement' : 'الذهاب لقائمة الدخل'}
-            </button>
+            </Link>
           </div>
         </div>
       )}
@@ -658,12 +653,12 @@ export default function Dashboard() {
                     {isEn ? 'We need your financial data to calculate your Net Worth. Start by setting up your Income or Balance Sheet.' : 'نحتاج إلى بياناتك المالية لحساب صافي ثروتك. ابدأ بإعداد قائمة الدخل أو الميزانية العمومية.'}
                   </div>
                   <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
-                    <button onClick={() => navigate('/income-statement')} className="btn-primary" style={{ padding: '0.75rem 1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem', flex: '1 1 180px', justifyContent: 'center', fontSize: '0.95rem', background: 'var(--accent-save)' }}>
+                    <Link href="/income-statement" className="btn-primary" style={{ padding: '0.75rem 1.5rem', minHeight: '44px', display: 'flex', alignItems: 'center', gap: '0.5rem', flex: '1 1 180px', justifyContent: 'center', fontSize: '0.95rem', background: 'var(--accent-save)', textDecoration: 'none' }}>
                       <PlusCircle size={18} /> {isEn ? 'Add Income' : 'إضافة الدخل'}
-                    </button>
-                    <button onClick={() => navigate('/balance-sheet')} className="btn-primary" style={{ padding: '0.75rem 1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem', flex: '1 1 180px', justifyContent: 'center', fontSize: '0.95rem', background: 'var(--accent-make)' }}>
+                    </Link>
+                    <Link href="/balance-sheet" className="btn-primary" style={{ padding: '0.75rem 1.5rem', minHeight: '44px', display: 'flex', alignItems: 'center', gap: '0.5rem', flex: '1 1 180px', justifyContent: 'center', fontSize: '0.95rem', background: 'var(--accent-make)', textDecoration: 'none' }}>
                       <Scale size={18} /> {isEn ? 'Add Assets' : 'إضافة الأصول'}
-                    </button>
+                    </Link>
                   </div>
                 </div>
               </div>
