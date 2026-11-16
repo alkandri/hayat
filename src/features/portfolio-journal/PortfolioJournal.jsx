@@ -183,8 +183,9 @@ export default function PortfolioJournal() {
       updatePortfolio(state.holdings.map(h => ({
         id: h.id,
         ticker: h.ticker,
-        quantity: h.shares || 0,
-        currentPrice: h.currentPrice || 0
+        quantity: Number(h.shares ?? h.quantity) || 0,
+        avgPrice: Number(h.avgPrice) || 0,
+        currentPrice: Number(h.currentPrice) > 0 ? Number(h.currentPrice) : (Number(h.avgPrice) || 0)
       })));
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps

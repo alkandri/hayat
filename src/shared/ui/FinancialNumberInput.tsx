@@ -165,6 +165,9 @@ export default function FinancialNumberInput(props: FinancialNumberInputProps) {
       return;
     }
 
+    // Strip leading zeros before non-zero digits (e.g. "05" -> "5") while keeping "0" and "0.5"
+    rawVal = rawVal.replace(/^(-?)0+(?=\d)/, "$1");
+
     const numValue = parseNumber(rawVal);
     let finalStr = rawVal;
     let clampedValue = numValue;

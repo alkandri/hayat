@@ -109,22 +109,22 @@ export const IdentityTab = ({ isEn, isDemo, onAutoSave }) => {
           {/* Display Name Fields */}
           <div style={{ marginBottom: '1.25rem', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
             <div>
-              <label className="form-label">{isEn ? 'First Name' : 'الاسم الأول'}</label>
+              <label htmlFor="settings-first-name" className="form-label">{isEn ? 'First Name' : 'الاسم الأول'}</label>
               <input 
+                id="settings-first-name"
                 className="input-field" 
                 type="text" 
                 {...register('firstName')}
-                disabled={isDemo}
                 placeholder={isEn ? "e.g. Ahmed" : "مثال: أحمد"} 
               />
             </div>
             <div>
-              <label className="form-label">{isEn ? 'Last Name' : 'الاسم الأخير'}</label>
+              <label htmlFor="settings-last-name" className="form-label">{isEn ? 'Last Name' : 'الاسم الأخير'}</label>
               <input 
+                id="settings-last-name"
                 className="input-field" 
                 type="text" 
                 {...register('lastName')}
-                disabled={isDemo}
                 placeholder={isEn ? "e.g. Ali" : "مثال: علي"} 
               />
             </div>

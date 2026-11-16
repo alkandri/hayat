@@ -337,13 +337,17 @@ export default function SettingsProfile() {
         <div style={{ display: 'flex', gap: '2rem', flexDirection: 'row', alignItems: 'flex-start' }} className="settings-layout">
           
           {/* Sidebar */}
-          <div className="glass-panel" style={{ width: '250px', flexShrink: 0, padding: '1rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+          <div role="tablist" aria-label={isEn ? 'Settings Sections' : 'أقسام الإعدادات'} className="glass-panel" style={{ width: '250px', flexShrink: 0, padding: '1rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
             {tabs.map(t => {
               const Icon = t.icon;
               const isActive = activeTab === t.id;
               return (
                 <button
                   key={t.id}
+                  id={`settings-tab-${t.id}`}
+                  role="tab"
+                  aria-selected={isActive}
+                  aria-controls={`settings-panel-${t.id}`}
                   type="button"
                   onClick={() => setActiveTab(t.id)}
                   style={{
@@ -364,7 +368,7 @@ export default function SettingsProfile() {
           </div>
 
           {/* Content Area */}
-          <div style={{ flex: 1, minWidth: 0 }}>
+          <div id={`settings-panel-${activeTab}`} role="tabpanel" aria-labelledby={`settings-tab-${activeTab}`} style={{ flex: 1, minWidth: 0 }}>
             {activeTab === 'identity' && <IdentityTab isEn={isEn} onAutoSave={() => saveSettings(getValues(), false)} isDemo={isDemo} />}
             {activeTab === 'financial' && <FinancialTab isEn={isEn} onAutoSave={() => saveSettings(getValues(), false)} />}
             {activeTab === 'taxes' && <TaxesTab isEn={isEn} onAutoSave={() => saveSettings(getValues(), false)} />}

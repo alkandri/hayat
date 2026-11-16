@@ -405,10 +405,13 @@ export default function PinScreen({ onUnlock }) {
       <input
         ref={inputRef}
         type="password"
+        inputMode="numeric"
+        pattern="[0-9]*"
+        aria-label={isEn ? "Session PIN" : "رمز قفل الجلسة"}
         value={pin}
         onChange={(e) => {
           if (recoveryStep !== 'none') return;
-          const val = e.target.value.replace(/[^a-zA-Z0-9]/g, '');
+          const val = e.target.value.replace(/[^0-9]/g, '');
           const maxLen = (hasKnownLength && expectedLength > 4) ? expectedLength : 6;
           if (val.length <= maxLen) {
             verifyAndSetPin(val);
