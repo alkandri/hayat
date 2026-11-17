@@ -652,13 +652,52 @@ export default function IncomeStatement() {
             <div style={{ padding: '1rem', background: 'rgba(252,129,129,0.07)', display: 'flex', justifyContent: 'space-between', fontWeight: 'bold', borderTop: '2px solid rgba(252,129,129,0.3)' }}>
               <span style={{ color: 'var(--text-primary)' }}>{isEn ? 'Total Monthly Expenses' : 'إجمالي المصروفات الكلي'}</span>
               <div style={{ display: 'flex', gap: '2rem' }}>
-                <span style={{ color: 'var(--danger)', fontSize: '1.2rem' }}>{fmtCurrency(totalExpenses)}</span>
-                <span style={{ color: 'var(--danger)', fontSize: '1.2rem' }}>{fmtCurrency(impTotalExpenses)}</span>
+                <span className="finance-rose" style={{ color: 'var(--danger)', fontSize: '1.2rem' }}>{fmtCurrency(totalExpenses)}</span>
+                <span className="finance-rose" style={{ color: 'var(--danger)', fontSize: '1.2rem' }}>{fmtCurrency(impTotalExpenses)}</span>
               </div>
             </div>
 
           </div>
         )}
+      </div>
+
+      {/* NET SAVINGS / DEFICIT LINE-TOTAL */}
+      <div
+        data-testid="income-net-savings-bar"
+        className="glass-panel"
+        style={{
+          padding: '1rem 1.25rem',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          flexWrap: 'wrap',
+          gap: '1rem',
+          fontWeight: 'bold',
+          background: totalSavings < 0 ? 'rgba(252,129,129,0.07)' : totalSavings > 0 ? 'rgba(62,207,142,0.08)' : 'var(--bg-card)',
+          border: `1.5px solid ${totalSavings < 0 ? 'rgba(252,129,129,0.35)' : totalSavings > 0 ? 'rgba(62,207,142,0.35)' : 'var(--border)'}`
+        }}
+      >
+        <span style={{ color: 'var(--text-primary)', fontSize: '1.05rem' }}>
+          {isEn
+            ? (totalSavings < 0 ? 'Net Monthly Deficit' : 'Net Monthly Savings')
+            : (totalSavings < 0 ? 'صافي العجز الشهري' : 'صافي الادخار الشهري')}
+        </span>
+        <div style={{ display: 'flex', gap: '2rem', alignItems: 'center' }}>
+          <span
+            data-testid="net-savings-current"
+            className={FINANCE_TONE_CLASSES[toneForAmount(totalSavings, { zeroIsNeutral: true })]}
+            style={{ fontSize: '1.25rem', fontFamily: 'var(--font-mono)' }}
+          >
+            {fmtCurrency(totalSavings)} {currency}
+          </span>
+          <span
+            data-testid="net-savings-target"
+            className={FINANCE_TONE_CLASSES[toneForAmount(impTotalSavings, { zeroIsNeutral: true })]}
+            style={{ fontSize: '1.25rem', fontFamily: 'var(--font-mono)' }}
+          >
+            {fmtCurrency(impTotalSavings)} {currency}
+          </span>
+        </div>
       </div>
 
       {/* EXPENSE BAR CHARTS */}
@@ -836,12 +875,36 @@ export default function IncomeStatement() {
       </div>
 
       {/* Smart Action Call */}
-        <div title={isEn ? `Calculated via (Income - Essentials). Reducing luxury spend by 10% increases this to ${fmtCurrency(totalSavings + (otherExpTotal * 0.10))} ${currency}.` : `محسوبة عبر (الدخل - الأساسيات). تقليل الصرف الكمالي بـ 10% يرفع الادخار إلى ${fmtCurrency(totalSavings + (otherExpTotal * 0.10))} ${currency}.`} className="glass-panel" style={{ padding: '1.5rem', marginTop: '2rem', border: '1px dashed var(--accent-save)', borderRadius: 'var(--radius)', textAlign: 'center', cursor: 'help', background: 'rgba(62,207,142,0.02)' }}>
+        <div
+          title={isEn ? `Calculated via (Income - Essentials). Reducing luxury spend by 10% increases this to ${fmtCurrency(totalSavings + (otherExpTotal * 0.10))} ${currency}.` : `محسوبة عبر (الدخل - الأساسيات). تقليل الصرف الكمالي بـ 10% يرفع الادخار إلى ${fmtCurrency(totalSavings + (otherExpTotal * 0.10))} ${currency}.`}
+          className="glass-panel"
+          style={{
+            padding: '1.5rem',
+            marginTop: '2rem',
+            border: `1px dashed ${totalSavings < 0 ? 'var(--danger)' : totalSavings > 0 ? 'var(--accent-save)' : 'var(--border)'}`,
+            borderRadius: 'var(--radius)',
+            textAlign: 'center',
+            cursor: 'help',
+            background: totalSavings < 0 ? 'rgba(252,129,129,0.04)' : totalSavings > 0 ? 'rgba(62,207,142,0.02)' : 'transparent'
+          }}
+        >
           <div style={{ fontWeight: 'bold', color: 'var(--text-primary)', marginBottom: '0.5rem', fontSize: '1.1rem' }}>
             {isEn ? 'Smart Action Call' : 'التوجيه الذكي'}
           </div>
           <div style={{ color: 'var(--text-secondary)' }}>
-            {isEn ? `You have ${fmtCurrency(totalSavings)} ${currency} of free cash flow. Prioritize an emergency fund first!` : `لديك ${fmtCurrency(totalSavings)} ${currency} كتدفق نقدي حر. أعطِ الأولوية لصندوق الطوارئ أولاً!`}
+            {totalSavings < 0 ? (
+              isEn ? (
+                <>You have a monthly deficit of <strong className={FINANCE_TONE_CLASSES[toneForAmount(totalSavings, { zeroIsNeutral: true })]}>{fmtCurrency(totalSavings)} {currency}</strong>. Reduce discretionary expenses or increase income to restore positive cash flow!</>
+              ) : (
+                <>لديك عجز شهري بقيمة <strong className={FINANCE_TONE_CLASSES[toneForAmount(totalSavings, { zeroIsNeutral: true })]}>{fmtCurrency(totalSavings)} {currency}</strong>. قلّص المصروفات الكمالية أو ارفع الدخل لاستعادة التدفق النقدي الموجب!</>
+              )
+            ) : (
+              isEn ? (
+                <>You have <strong className={FINANCE_TONE_CLASSES[toneForAmount(totalSavings, { zeroIsNeutral: true })]}>{fmtCurrency(totalSavings)} {currency}</strong> of free cash flow. Prioritize an emergency fund first!</>
+              ) : (
+                <>لديك <strong className={FINANCE_TONE_CLASSES[toneForAmount(totalSavings, { zeroIsNeutral: true })]}>{fmtCurrency(totalSavings)} {currency}</strong> كتدفق نقدي حر. أعطِ الأولوية لصندوق الطوارئ أولاً!</>
+              )
+            )}
           </div>
         </div>
 

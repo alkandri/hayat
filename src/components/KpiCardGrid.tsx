@@ -8,6 +8,48 @@ export interface KpiCardProps {
   tooltipText?: string;
 }
 
+function resolveToneColor(tone?: string): string | undefined {
+  if (!tone || tone === "text-[var(--text-primary)]") {
+    return "var(--text-primary)";
+  }
+  if (
+    tone === "finance-emerald" ||
+    tone === "emerald" ||
+    tone === "save" ||
+    tone === "text-[var(--save)]" ||
+    tone === "text-[var(--accent-save)]" ||
+    tone === "text-emerald-600" ||
+    tone === "text-emerald-700"
+  ) {
+    return "var(--accent-save)";
+  }
+  if (
+    tone === "finance-rose" ||
+    tone === "rose" ||
+    tone === "danger" ||
+    tone === "text-[var(--danger)]" ||
+    tone === "text-rose-600" ||
+    tone === "text-rose-700"
+  ) {
+    return "var(--danger)";
+  }
+  if (
+    tone === "gold" ||
+    tone === "accent-gold" ||
+    tone === "text-[var(--accent-gold)]"
+  ) {
+    return "var(--accent-gold)";
+  }
+  if (
+    tone === "finance-neutral" ||
+    tone === "neutral" ||
+    tone === "text-[var(--text-muted)]"
+  ) {
+    return "var(--text-muted)";
+  }
+  return undefined;
+}
+
 export function KpiCardGrid({ cards }: { cards: Array<KpiCardProps> }) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
@@ -36,20 +78,7 @@ export function KpiCardGrid({ cards }: { cards: Array<KpiCardProps> }) {
 
           <div
             className={`truncate text-lg sm:text-xl font-bold mt-1 ${c.tone || ""}`}
-            style={{
-              color:
-                c.tone === "finance-emerald" || c.tone === "save"
-                  ? "var(--accent-save)"
-                  : c.tone === "finance-rose" ||
-                      c.tone === "danger" ||
-                      c.tone === "rose"
-                    ? "var(--danger)"
-                    : c.tone === "gold" || c.tone === "accent-gold"
-                      ? "var(--accent-gold)"
-                      : c.tone === "finance-neutral"
-                        ? "var(--text-muted)"
-                        : "var(--text-primary)",
-            }}
+            style={{ color: resolveToneColor(c.tone) }}
           >
             {c.value}
           </div>
