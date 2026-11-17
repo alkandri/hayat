@@ -114,31 +114,36 @@ export function getSavingsRate(income, expenses) {
   return ((income - expenses) / income) * 100;
 }
 
+const toNonNegativeFinite = (raw) => {
+  const n = Number(raw);
+  return Number.isFinite(n) && n > 0 ? n : 0;
+};
+
 export function getExpFieldVal(obj, key, aliases = []) {
   if (!obj) return 0;
-  if (obj[key] !== undefined && obj[key] !== null && obj[key] !== '') return Number(obj[key]) || 0;
-  if (obj[`${key}_target`] !== undefined && obj[`${key}_target`] !== null && obj[`${key}_target`] !== '') return Number(obj[`${key}_target`]) || 0;
-  if (obj[`${key}_current`] !== undefined && obj[`${key}_current`] !== null && obj[`${key}_current`] !== '') return Number(obj[`${key}_current`]) || 0;
+  if (obj[key] !== undefined && obj[key] !== null && obj[key] !== '') return toNonNegativeFinite(obj[key]);
+  if (obj[`${key}_target`] !== undefined && obj[`${key}_target`] !== null && obj[`${key}_target`] !== '') return toNonNegativeFinite(obj[`${key}_target`]);
+  if (obj[`${key}_current`] !== undefined && obj[`${key}_current`] !== null && obj[`${key}_current`] !== '') return toNonNegativeFinite(obj[`${key}_current`]);
   for (const a of aliases) {
-    if (obj[a] !== undefined && obj[a] !== null && obj[a] !== '') return Number(obj[a]) || 0;
-    if (obj[`${a}_target`] !== undefined && obj[`${a}_target`] !== null && obj[`${a}_target`] !== '') return Number(obj[`${a}_target`]) || 0;
-    if (obj[`${a}_current`] !== undefined && obj[`${a}_current`] !== null && obj[`${a}_current`] !== '') return Number(obj[`${a}_current`]) || 0;
+    if (obj[a] !== undefined && obj[a] !== null && obj[a] !== '') return toNonNegativeFinite(obj[a]);
+    if (obj[`${a}_target`] !== undefined && obj[`${a}_target`] !== null && obj[`${a}_target`] !== '') return toNonNegativeFinite(obj[`${a}_target`]);
+    if (obj[`${a}_current`] !== undefined && obj[`${a}_current`] !== null && obj[`${a}_current`] !== '') return toNonNegativeFinite(obj[`${a}_current`]);
   }
   return 0;
 }
 
 export function getIncFieldVal(obj, key) {
   if (!obj) return 0;
-  if (obj[key] !== undefined && obj[key] !== null && obj[key] !== '') return Number(obj[key]) || 0;
-  if (obj[`${key}_target`] !== undefined && obj[`${key}_target`] !== null && obj[`${key}_target`] !== '') return Number(obj[`${key}_target`]) || 0;
-  if (obj[`${key}_current`] !== undefined && obj[`${key}_current`] !== null && obj[`${key}_current`] !== '') return Number(obj[`${key}_current`]) || 0;
+  if (obj[key] !== undefined && obj[key] !== null && obj[key] !== '') return toNonNegativeFinite(obj[key]);
+  if (obj[`${key}_target`] !== undefined && obj[`${key}_target`] !== null && obj[`${key}_target`] !== '') return toNonNegativeFinite(obj[`${key}_target`]);
+  if (obj[`${key}_current`] !== undefined && obj[`${key}_current`] !== null && obj[`${key}_current`] !== '') return toNonNegativeFinite(obj[`${key}_current`]);
   return 0;
 }
 
 export function calculateIncomeStatementTotals(incomeData = {}, expensesData = {}, customData = {}, isImproved = false) {
   const sumCustom = (sec) =>
     (customData?.[sec] || []).reduce(
-      (s, i) => s + (Number(isImproved ? i.impValue : i.value) || 0),
+      (s, i) => s + toNonNegativeFinite(isImproved ? i.impValue : i.value),
       0
     );
   const vInc = (key) => getIncFieldVal(incomeData, key);

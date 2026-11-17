@@ -1,5 +1,10 @@
-import { getSavingsRate, calculateIncomeStatementTotals } from '@/shared/lib/utils/financeMath';
+import { getSavingsRate, calculateIncomeStatementTotals, getExpFieldVal, getIncFieldVal } from '@/shared/lib/utils/financeMath';
 import { useFinanceStore } from '@/shared/store/financeStore';
+
+const nonNeg = (v) => {
+  const n = Number(v);
+  return Number.isFinite(n) && n > 0 ? n : 0;
+};
 
 /**
  * @param {any} financialData
@@ -14,12 +19,12 @@ export const selectMetrics = (financialData, hhMult = 1, storeState = null) => {
   const dInc = financialData?.incomeStatement?.income || {};
   const dExp = financialData?.incomeStatement?.expenses || {};
   const dCustom = financialData?.incomeStatement?.custom || {};
-  const cSum = (sec) => (dCustom?.[sec] || []).reduce((s, i) => s + (Number(i.value) || 0), 0) * hhMult;
+  const cSum = (sec) => (dCustom?.[sec] || []).reduce((s, i) => s + nonNeg(i.value), 0) * hhMult;
 
   const isTotals = calculateIncomeStatementTotals(dInc, dExp, dCustom, false);
   let rawIncome = isTotals.totalIncome * hhMult;
   if (!rawIncome && !financialData?.incomeStatement?.cleared) {
-    rawIncome = (Number(financialData?.exercise3?.totalIncome) || Number(financialData?.exercise2?.totalIncome) || Number(financialData?.budget?.current?.salary) || 0) * hhMult;
+    rawIncome = (nonNeg(financialData?.exercise3?.totalIncome) || nonNeg(financialData?.exercise2?.totalIncome) || nonNeg(financialData?.budget?.current?.salary)) * hhMult;
   }
   const taxSum = isTotals.tax * hhMult;
   const mIncome = Math.max(0, rawIncome - taxSum);
@@ -27,7 +32,7 @@ export const selectMetrics = (financialData, hhMult = 1, storeState = null) => {
   const customExpSum = cSum('expHousing') + cSum('expCar') + cSum('expFood') + cSum('expOther') + cSum('expTaxes');
   let baseExpenses = Math.max(0, (isTotals.totalExpenses * hhMult) - customExpSum);
   if (!baseExpenses && !customExpSum && !financialData?.incomeStatement?.cleared) {
-    baseExpenses = (Number(financialData?.exercise3?.totalExpenses) || 0) * hhMult;
+    baseExpenses = nonNeg(financialData?.exercise3?.totalExpenses) * hhMult;
   }
   
   // LIVE DEBTS: Resolve from passed storeState, fallback to useFinanceStore.getState(), or financialData
@@ -44,8 +49,8 @@ export const selectMetrics = (financialData, hhMult = 1, storeState = null) => {
         ? rawStoreDebts
         : (isIncomeEdited && !isDebtEdited ? [] : rawFinancialDebts));
 
-  const ddMinPayments = ddDebts.reduce((sum, d) => sum + (Number(d.minPayment) || 0), 0) * hhMult;
-  const rawExplicitDebtExp = ((Number(dExp.carPmt) || 0) + (Number(dExp.otherLoans) || 0) + (Number(dExp.studentLoans) || 0) + (Number(dExp.ccInterest) || 0) + (Number(dExp.otherDebt) || 0)) * hhMult;
+  const ddMinPayments = ddDebts.reduce((sum, d) => sum + nonNeg(d.minPayment), 0) * hhMult;
+  const rawExplicitDebtExp = (getExpFieldVal(dExp, 'carPmt') + getExpFieldVal(dExp, 'otherLoans') + getExpFieldVal(dExp, 'studentLoans') + getExpFieldVal(dExp, 'ccInterest') + getExpFieldVal(dExp, 'otherDebt')) * hhMult;
   const explicitDebtExp = (isDebtEdited && !isIncomeEdited) ? 0 : rawExplicitDebtExp;
   const debtExp = Math.max(explicitDebtExp, ddMinPayments);
 
@@ -65,28 +70,28 @@ export const selectMetrics = (financialData, hhMult = 1, storeState = null) => {
   const customAssets = bs.customAssets || [];
   const customLiabs = bs.customLiabs || [];
 
-  const mortgagePmt = Number(dExp.mortgage) || 0;
+  const mortgagePmt = getExpFieldVal(dExp, 'mortgage');
   const effectiveMortgageExp = (isDebtEdited && !isIncomeEdited) ? 0 : (mortgagePmt * hhMult);
-  const houseExp = ((dExp.rent||0) + mortgagePmt + (dExp.utilities||0) + (dExp.cable||0) + (dExp.homeIns||0) + (dExp.propTax||0) + (dExp.homeMaint||0) + (dExp.furniture||0)) * hhMult + cSum('expHousing');
-  const foodExp = ((dExp.groceries||0) + (dExp.dining||0) + (dExp.coffee||0)) * hhMult + cSum('expFood');
+  const houseExp = (getExpFieldVal(dExp, 'rent') + mortgagePmt + getExpFieldVal(dExp, 'utilities', ['water']) + getExpFieldVal(dExp, 'cable', ['internet', 'streaming']) + getExpFieldVal(dExp, 'homeIns') + getExpFieldVal(dExp, 'propTax') + getExpFieldVal(dExp, 'homeMaint') + getExpFieldVal(dExp, 'furniture')) * hhMult + cSum('expHousing');
+  const foodExp = (getExpFieldVal(dExp, 'groceries') + getExpFieldVal(dExp, 'dining', ['coffee', 'otherFood'])) * hhMult + cSum('expFood');
 
   const houseRatio = mIncome > 0 ? (houseExp / mIncome) * 100 : null;
   const debtRatio = mIncome > 0 ? (debtExp / mIncome) * 100 : null;
 
-  const customSumA = customAssets.reduce((s, c) => s + (Number(c.amount)||0), 0);
-  const customSumL = customLiabs.reduce((s, c) => s + (Number(c.amount)||0), 0);
-  const foreignSumA = foreignAssets.reduce((s, fa) => s + ((Number(fa.amount)||0) * (Number(fa.fxRate)||1)), 0);
-  const ddDebtsSum = ddDebts.reduce((s, d) => s + (Number(d.balance)||0), 0);
+  const customSumA = customAssets.reduce((s, c) => s + nonNeg(c.amount), 0);
+  const customSumL = customLiabs.reduce((s, c) => s + nonNeg(c.amount), 0);
+  const foreignSumA = foreignAssets.reduce((s, fa) => s + (nonNeg(fa.amount) * (nonNeg(fa.fxRate) || 1)), 0);
+  const ddDebtsSum = ddDebts.reduce((s, d) => s + nonNeg(d.balance), 0);
 
   // LIVE PORTFOLIO: Resolve from passed storeState, fallback to useFinanceStore.getState(), or financialData
   const rawStorePortfolio = activeStore?.portfolio || [];
   const rawFinancialPortfolio = financialData?.portfolioJournal?.holdings || [];
   const storePortfolio = rawStorePortfolio.length > 0 ? rawStorePortfolio : rawFinancialPortfolio;
-  const portfolioSum = storePortfolio.reduce((s, h) => { const price = (h.currentPrice && h.currentPrice > 0) ? h.currentPrice : h.avgPrice; return s + ((Number(h.quantity) || 0) * (Number(price) || 0)); }, 0);
+  const portfolioSum = storePortfolio.reduce((s, h) => { const price = (h.currentPrice && h.currentPrice > 0) ? h.currentPrice : h.avgPrice; return s + (nonNeg(h.quantity) * nonNeg(price)); }, 0);
 
-  const monthlyInvested = (Number(financialData?.retirement?.monthlySavings || 0) + Number(financialData?.education?.monthlySavings || 0) + Number(financialData?.feeImpact?.monthlySavings || 0)) * hhMult;
+  const monthlyInvested = (nonNeg(financialData?.retirement?.monthlySavings) + nonNeg(financialData?.education?.monthlySavings) + nonNeg(financialData?.feeImpact?.monthlySavings)) * hhMult;
   const investRate = mSavings > 0 ? Math.min(100, (monthlyInvested / mSavings) * 100) : 0;
-  const passiveInc = ((Number(dInc.rental) || 0) + (Number(dInc.dividends) || 0) + (Number(dInc.interest) || 0)) * hhMult;
+  const passiveInc = (getIncFieldVal(dInc, 'rental') + getIncFieldVal(dInc, 'dividends') + getIncFieldVal(dInc, 'interest')) * hhMult;
   const passiveCover = mExpenses > 0 ? (passiveInc / mExpenses) * 100 : 0;
 
   const isBalanceSheetEdited = Boolean(bs?.userEdited || bs?.cleared);
@@ -118,10 +123,10 @@ export const selectMetrics = (financialData, hhMult = 1, storeState = null) => {
     const derivedBudgetDebtBalance = uncoveredMonthlyDebt * 12;
     liveLiab = customSumL + ddDebtsSum + derivedBudgetDebtBalance;
   } else {
-    liquid = ((assets.checking||0) + (assets.savings||0) + (assets.cash||0) + (assets.money_market||0)) * hhMult;
-    liveAssets = Object.values(assets).reduce((s, v) => s + (Number(v)||0), 0) + customSumA + foreignSumA + portfolioSum;
+    liquid = (nonNeg(assets.checking) + nonNeg(assets.savings) + nonNeg(assets.cash) + nonNeg(assets.money_market)) * hhMult;
+    liveAssets = Object.values(assets).reduce((s, v) => s + nonNeg(v), 0) + customSumA + foreignSumA + portfolioSum;
     // LIVE LIAB: Single source of truth across Dashboard, Balance Sheet, What-If & AI Copilot (BS liabilities + custom + Debt Destroyer)
-    const bsLiabSum = Object.values(liab).reduce((s, v) => s + (Number(v) || 0), 0);
+    const bsLiabSum = Object.values(liab).reduce((s, v) => s + nonNeg(v), 0);
     liveLiab = bsLiabSum + customSumL + ddDebtsSum;
   }
 

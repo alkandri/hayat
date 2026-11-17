@@ -322,6 +322,7 @@ export default function FinancialNumberInput(props: FinancialNumberInputProps) {
         inputMode="decimal"
         min={rest.min !== undefined ? rest.min : "0"}
         max={rest.max !== undefined ? rest.max : "9999999"}
+        aria-invalid={Boolean(validationMsg)}
         style={{ ...mergedStyle, width: "100%" }}
         className={className}
         value={
@@ -334,6 +335,9 @@ export default function FinancialNumberInput(props: FinancialNumberInputProps) {
       />
       {validationMsg && (
         <span
+          role="alert"
+          aria-live="polite"
+          data-testid="financial-input-validation-msg"
           style={{
             position: "absolute",
             bottom: "calc(100% + 4px)",

@@ -6,7 +6,7 @@ import { useFinanceData } from '@/shared/lib/context/FinanceContext';
 import { useFinanceStore } from '@/shared/store/financeStore';
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
 import { useToast } from '@/shared/lib/context/ToastContext';
-import { getSavingsRate, formatCurrency, calculateIncomeStatementTotals } from '@/shared/lib/utils/financeMath';
+import { getSavingsRate, formatCurrency, calculateIncomeStatementTotals, getExpFieldVal, getIncFieldVal } from '@/shared/lib/utils/financeMath';
 import { toneForAmount, FINANCE_TONE_CLASSES } from '@/utils/financeColor';
 import { ArrowRight, ArrowLeft, AlertTriangle, X, MessageCircle, Wallet, Banknote, Home, Car, Utensils, CreditCard, Smartphone, CheckCircle, Trash2, TrendingUp, TrendingDown, Star, Sparkles, PartyPopper, Check, Save } from 'lucide-react';
 import FinancialNumberInput from '@/shared/ui/FinancialNumberInput';
@@ -158,6 +158,15 @@ export default function IncomeStatement() {
     if (hasUserEditedRef.current) return;
 
     const dataEn = financialData?.incomeStatement || {};
+    const sanitizeNonNegativeMap = (obj = {}) => {
+      if (!obj || typeof obj !== 'object') return {};
+      const out = {};
+      Object.entries(obj).forEach(([k, v]) => {
+        const n = Number(v);
+        out[k] = Number.isFinite(n) && n > 0 ? Math.min(9999999, n) : 0;
+      });
+      return out;
+    };
     const normalizeExpenseKeys = (obj = {}) => {
       if (!obj) return {};
       const normalized = { ...obj };
@@ -175,11 +184,11 @@ export default function IncomeStatement() {
       delete normalized.water;
       delete normalized.internet;
       delete normalized.streaming;
-      return normalized;
+      return sanitizeNonNegativeMap(normalized);
     };
-    setIncArgs(dataEn.income || {});
+    setIncArgs(sanitizeNonNegativeMap(dataEn.income || {}));
     setExpArgs(normalizeExpenseKeys(dataEn.expenses || {}));
-    setImpIncArgs(dataEn.improvedIncome || dataEn.income || {});
+    setImpIncArgs(sanitizeNonNegativeMap(dataEn.improvedIncome || dataEn.income || {}));
     setImpExpArgs(normalizeExpenseKeys(dataEn.improvedExpenses || dataEn.expenses || {}));
     setCustom(dataEn.custom || EMPTY_CUSTOM);
     setExplicitZeros(dataEn.explicitZeros || {});
@@ -201,8 +210,8 @@ export default function IncomeStatement() {
   const updCustom = (sec, id, field, val) => { hasUserEditedRef.current = true; setCustom(prev => ({ ...prev, [sec]: prev[sec].map(i => i.id === id ? { ...i, [field]: (field === 'value' || field === 'impValue') ? Math.min(9999999, Math.max(0, Number(val) || 0)) : val } : i) })); };
   const delCustom = (sec, id) => { hasUserEditedRef.current = true; setCustom(prev => ({ ...prev, [sec]: prev[sec].filter(i => i.id !== id) })); };
   
-  const cSum = (sec) => custom[sec].reduce((s, i) => s + (Number(i.value) || 0), 0);
-  const cImpSum = (sec) => custom[sec].reduce((s, i) => s + (Number(i.impValue) || 0), 0);
+  const cSum = (sec) => custom[sec].reduce((s, i) => s + Math.max(0, Number(i.value) || 0), 0);
+  const cImpSum = (sec) => custom[sec].reduce((s, i) => s + Math.max(0, Number(i.impValue) || 0), 0);
 
   const cleanFieldName = (rawName) => {
     if (!rawName) return '';
@@ -213,26 +222,9 @@ export default function IncomeStatement() {
     return cleaned;
   };
 
-  const getExpVal = (obj, key, aliases = []) => {
-    if (!obj) return 0;
-    if (obj[key] !== undefined && obj[key] !== null && obj[key] !== '') return Number(obj[key]) || 0;
-    if (obj[`${key}_target`] !== undefined && obj[`${key}_target`] !== null && obj[`${key}_target`] !== '') return Number(obj[`${key}_target`]) || 0;
-    if (obj[`${key}_current`] !== undefined && obj[`${key}_current`] !== null && obj[`${key}_current`] !== '') return Number(obj[`${key}_current`]) || 0;
-    for (const a of aliases) {
-      if (obj[a] !== undefined && obj[a] !== null && obj[a] !== '') return Number(obj[a]) || 0;
-      if (obj[`${a}_target`] !== undefined && obj[`${a}_target`] !== null && obj[`${a}_target`] !== '') return Number(obj[`${a}_target`]) || 0;
-      if (obj[`${a}_current`] !== undefined && obj[`${a}_current`] !== null && obj[`${a}_current`] !== '') return Number(obj[`${a}_current`]) || 0;
-    }
-    return 0;
-  };
+  const getExpVal = (obj, key, aliases = []) => getExpFieldVal(obj, key, aliases);
 
-  const getIncVal = (obj, key) => {
-    if (!obj) return 0;
-    if (obj[key] !== undefined && obj[key] !== null && obj[key] !== '') return Number(obj[key]) || 0;
-    if (obj[`${key}_target`] !== undefined && obj[`${key}_target`] !== null && obj[`${key}_target`] !== '') return Number(obj[`${key}_target`]) || 0;
-    if (obj[`${key}_current`] !== undefined && obj[`${key}_current`] !== null && obj[`${key}_current`] !== '') return Number(obj[`${key}_current`]) || 0;
-    return 0;
-  };
+  const getIncVal = (obj, key) => getIncFieldVal(obj, key);
 
   const getExpensesTotals = (expensesData, isImproved = false) => {
     return calculateIncomeStatementTotals(

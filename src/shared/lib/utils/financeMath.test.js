@@ -11,6 +11,7 @@ global.window = {
 };
 
 import { hashPin } from '@/shared/api/api';
+import { selectMetrics } from '@/shared/lib/context/selectors';
 import {
   fvAnnuity,
   fvLump,
@@ -20,7 +21,8 @@ import {
   setFinancePrivacyMode,
   formatNum,
   formatPct,
-  formatCurrency
+  formatCurrency,
+  calculateIncomeStatementTotals
 } from './financeMath';
 
 describe('Financial Math Formulas', () => {
@@ -164,6 +166,34 @@ describe('Formatting and Presentation Functions', () => {
 
     it('should verify that different PINs produce different hashes', async () => {
       expect(await hashPin('1234')).not.toBe(await hashPin('0000'));
+    });
+  });
+
+  describe('Negative Expense Guardrail (N5)', () => {
+    it('clamps negative rent_current (-5000) to 0 so negative expenses never inflate net savings', () => {
+      const totals = calculateIncomeStatementTotals(
+        { salary: 2000 },
+        { rent_current: -5000, groceries: 300 },
+        { expHousing: [{ id: 1, value: -1000, impValue: -500 }] },
+        false
+      );
+      expect(totals.housing).toBe(0);
+      expect(totals.totalExpenses).toBe(300);
+      expect(totals.totalSavings).toBe(1700);
+    });
+
+    it('clamps negative expenses in selectMetrics so Dashboard and Copilot totals stay uncorrupted', () => {
+      const metrics = selectMetrics({
+        incomeStatement: {
+          income: { salary: 2000, freelance: -400 },
+          expenses: { rent: -5000, groceries: 300 },
+          userEdited: true
+        }
+      });
+      expect(metrics.mIncome).toBe(2000);
+      expect(metrics.houseExp).toBe(0);
+      expect(metrics.mExpenses).toBe(300);
+      expect(metrics.mSavings).toBe(1700);
     });
   });
 });
