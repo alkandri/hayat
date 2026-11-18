@@ -37,9 +37,13 @@ export default function TopHeader() {
 
   const getSmartGreeting = () => {
     let displayUser = userName;
+    const customSavedName = (financialData?.settings?.fullName || '').trim();
+    const defaultDemoNames = ['حمد (تجريبي)', 'مستخدم تجريبي', 'Demo User', 'Hamad (Demo)', 'user', 'demo-user'];
     
-    if (['حمد (تجريبي)', 'مستخدم تجريبي', 'Demo User', 'Hamad (Demo)', 'user', 'demo-user'].includes(userName)) {
-      displayUser = isEn ? 'Hamad (Demo)' : 'حمد (تجريبي)';
+    if (defaultDemoNames.includes(userName)) {
+      displayUser = (customSavedName && !defaultDemoNames.includes(customSavedName))
+        ? customSavedName
+        : (isEn ? 'Hamad (Demo)' : 'حمد (تجريبي)');
     }
 
     const country = financialData?.settings?.country || 'Kuwait';

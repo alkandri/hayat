@@ -16,7 +16,7 @@ const COUNTRIES_CURRENCIES = [
 ];
 
 export const IdentityTab = ({ isEn, isDemo, onAutoSave }) => {
-  const { register, watch, setValue } = useFormContext();
+  const { watch, setValue } = useFormContext();
   const [isFxLoading, setIsFxLoading] = useState(false);
   const currencySymbol = watch('currencySymbol');
   const country = watch('country');
@@ -112,9 +112,11 @@ export const IdentityTab = ({ isEn, isDemo, onAutoSave }) => {
               <label htmlFor="settings-first-name" className="form-label">{isEn ? 'First Name' : 'الاسم الأول'}</label>
               <input 
                 id="settings-first-name"
+                name="firstName"
                 className="input-field" 
                 type="text" 
-                {...register('firstName')}
+                value={watch('firstName') ?? ''}
+                onChange={e => setValue('firstName', e.target.value, { shouldDirty: true, shouldTouch: true, shouldValidate: true })}
                 placeholder={isEn ? "e.g. Ahmed" : "مثال: أحمد"} 
               />
             </div>
@@ -122,9 +124,11 @@ export const IdentityTab = ({ isEn, isDemo, onAutoSave }) => {
               <label htmlFor="settings-last-name" className="form-label">{isEn ? 'Last Name' : 'الاسم الأخير'}</label>
               <input 
                 id="settings-last-name"
+                name="lastName"
                 className="input-field" 
                 type="text" 
-                {...register('lastName')}
+                value={watch('lastName') ?? ''}
+                onChange={e => setValue('lastName', e.target.value, { shouldDirty: true, shouldTouch: true, shouldValidate: true })}
                 placeholder={isEn ? "e.g. Ali" : "مثال: علي"} 
               />
             </div>
