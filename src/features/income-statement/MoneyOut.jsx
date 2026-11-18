@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useFinanceData } from '@/shared/lib/context/FinanceContext';
 import { CreditCard, CircleDot, CheckCircle2, CircleDollarSign, AlertTriangle } from 'lucide-react';
 import FinancialNumberInput from '@/shared/ui/FinancialNumberInput';
+import { formatCurrency as sharedFormatCurrency } from '@/shared/lib/utils/financeMath';
 export default function MoneyOut() {
   const { financialData, updateExerciseData } = useFinanceData();
   const settings = financialData?.settings || {};
@@ -33,10 +34,7 @@ export default function MoneyOut() {
   const targetTotal = (target.rent||0) + (target.utilities||0) + (target.food||0) + (target.entertainment||0) + (target.debt||0);
   const savingsTarget = currentTotal - targetTotal; // Positive if target is less than current
 
-  const formatCurrency = (val) => {
-    const num = new Intl.NumberFormat('en-US', { numberingSystem: 'latn', maximumFractionDigits: 0 }).format(val || 0);
-    return `${num} ${settings?.currency || 'د.ك'}`;
-  };
+  const formatCurrency = (val) => sharedFormatCurrency(val || 0, settings?.currencySymbol || settings?.currency || 'د.ك');
 
   return (
     <div className="center-content">

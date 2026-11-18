@@ -1,6 +1,6 @@
 import { useFinanceData } from '@/shared/lib/context/FinanceContext';
 import { BarChart3, CircleDot, CheckCircle2, ScrollText } from 'lucide-react';
-import { getSavingsRate } from '@/shared/lib/utils/financeMath';
+import { getSavingsRate, formatCurrency as sharedFormatCurrency } from '@/shared/lib/utils/financeMath';
 import { toneForAmount, FINANCE_TONE_CLASSES } from '@/utils/financeColor';
 
 export default function SummaryDashboard() {
@@ -23,10 +23,7 @@ export default function SummaryDashboard() {
   const targetNet = targetIncome - targetExpenses;
   const targetSavingsRate = getSavingsRate(targetIncome, targetExpenses);
 
-  const formatCurrency = (val) => {
-    const num = new Intl.NumberFormat('en-US', { numberingSystem: 'latn', maximumFractionDigits: 0 }).format(Math.abs(val));
-    return `${val < 0 ? '-' : ''}${num} ${settings?.currency || 'د.ك'}`;
-  };
+  const formatCurrency = (val) => sharedFormatCurrency(val || 0, settings?.currencySymbol || settings?.currency || 'د.ك');
 
   const mentorship = financialData?.mentorship || null;
   const hasTips = mentorship?.mentorName && mentorship?.tips?.some(t => t.tip.trim());
