@@ -321,7 +321,7 @@ export default function TopAIGuide() {
   const parseMarkdown = formatMarkdown;
 
   return (
-    <div ref={dropdownRef} style={{ position: 'relative', width: '100%', maxWidth: '500px', margin: '0 auto', zIndex: 1000 }}>
+    <div ref={dropdownRef} style={{ position: 'relative', width: '100%', minWidth: 0, maxWidth: '500px', margin: '0 auto', zIndex: 1000, boxSizing: 'border-box' }}>
       {/* Search Input Bar */}
       <div 
         className="ai-copilot-pill"
@@ -336,6 +336,7 @@ export default function TopAIGuide() {
         }}
         style={{
           display: 'flex', alignItems: 'center', gap: '0.75rem',
+          minWidth: 0, width: '100%', boxSizing: 'border-box',
           background: 'var(--bg-input)', border: '1px solid var(--border)',
           borderRadius: '100px', padding: '0.6rem 1.2rem', cursor: 'text',
           boxShadow: (isOpen || isInputFocused) ? '0 0 0 2px var(--focus-ring, #55d6a3)' : 'none',
@@ -384,7 +385,7 @@ export default function TopAIGuide() {
           }}
           onBlur={() => setIsInputFocused(false)}
           style={{
-            flex: 1, border: 'none', background: 'transparent', outline: 'none',
+            flex: 1, minWidth: 0, border: 'none', background: 'transparent', outline: 'none',
             color: 'var(--text-primary)', fontSize: '0.95rem', fontFamily: 'inherit'
           }}
         />

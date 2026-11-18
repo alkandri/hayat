@@ -193,29 +193,38 @@ export default function TopHeader() {
           border-bottom: 1px solid var(--glass-border);
           flex-direction: row;
           gap: 0.65rem;
-          flex-wrap: nowrap;
+          flex-wrap: wrap;
+          width: 100%;
           max-width: 100%;
           min-width: 0;
           box-sizing: border-box;
         }
+        .header-layout h2 {
+          min-width: 0;
+          max-width: 100%;
+          flex: 0 1 auto;
+        }
         .header-search {
           flex: 1 1 200px;
-          min-width: 140px;
+          min-width: 0;
+          max-width: 100%;
           display: flex;
           justify-content: center;
         }
-        @media (max-width: 900px) {
+        @media (max-width: 1023px) {
           .header-layout {
             flex-wrap: wrap;
-            gap: 0.4rem;
+            gap: 0.45rem;
             margin-bottom: 0.5rem;
           }
           .header-layout h2 {
             font-size: 0.98rem !important;
             min-width: 0;
+            flex: 1 1 auto;
           }
           .header-utility-group {
             flex-wrap: wrap !important;
+            flex: 0 1 auto !important;
             max-width: 100%;
             min-width: 0;
           }
@@ -248,7 +257,7 @@ export default function TopHeader() {
             )
           );
           return (
-            <div className="header-utility-group" style={{ display: 'flex', gap: '0.4rem', justifyContent: 'flex-end', flex: '0 0 auto' }}>
+            <div className="header-utility-group" style={{ display: 'flex', gap: '0.4rem', justifyContent: 'flex-end', flex: '0 1 auto', flexWrap: 'wrap', minWidth: 0, maxWidth: '100%' }}>
               <button onClick={() => router.push('/help-center')} className="btn btn-secondary" style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '0.35rem', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer', minHeight: '44px', minWidth: '44px', justifyContent: 'center' }} title={isEn ? "Help & Glossary" : "المساعدة والمصطلحات"} aria-label={isEn ? "Help & Glossary" : "المساعدة والمصطلحات"}>
                 <div style={{ pointerEvents: 'none', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
                   <BookOpen size={14} /> <span className="hide-on-mobile">{isEn ? 'Help' : 'المساعدة'}</span>

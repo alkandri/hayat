@@ -105,7 +105,7 @@ export default function MainLayout({ navMode, userName, children }) {
 
   const [userExpandedOnCompact, setUserExpandedOnCompact] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => {
-    if (typeof window !== 'undefined' && window.innerWidth <= 860) return true;
+    if (typeof window !== 'undefined' && window.innerWidth <= 1023) return true;
     const isPinned = financialData?.settings?.sidebarPinned ?? true;
     return !isPinned;
   });
@@ -113,7 +113,7 @@ export default function MainLayout({ navMode, userName, children }) {
 
   useEffect(() => {
     const handleResize = () => {
-      if (window.innerWidth <= 860) {
+      if (window.innerWidth <= 1023) {
         setUserExpandedOnCompact(false);
         setIsSidebarCollapsed(true);
       } else {
@@ -122,7 +122,7 @@ export default function MainLayout({ navMode, userName, children }) {
       }
     };
     window.addEventListener('resize', handleResize);
-    const mql = typeof window.matchMedia === 'function' ? window.matchMedia('(max-width: 860px)') : null;
+    const mql = typeof window.matchMedia === 'function' ? window.matchMedia('(max-width: 1023px)') : null;
     if (mql && typeof mql.addEventListener === 'function') {
       mql.addEventListener('change', handleResize);
     }
@@ -137,7 +137,7 @@ export default function MainLayout({ navMode, userName, children }) {
   if (financialData?.settings?.sidebarPinned !== prevSidebarPinned) {
     setPrevSidebarPinned(financialData?.settings?.sidebarPinned);
     if (financialData?.settings?.sidebarPinned !== undefined) {
-      const isCompact = typeof window !== 'undefined' && window.innerWidth <= 860;
+      const isCompact = typeof window !== 'undefined' && window.innerWidth <= 1023;
       setIsSidebarCollapsed(isCompact ? true : !financialData.settings.sidebarPinned);
     }
   }
@@ -618,7 +618,7 @@ export default function MainLayout({ navMode, userName, children }) {
               onClick={() => {
                 const nextCollapsed = !isSidebarCollapsed;
                 setIsSidebarCollapsed(nextCollapsed);
-                if (typeof window !== 'undefined' && window.innerWidth <= 860) {
+                if (typeof window !== 'undefined' && window.innerWidth <= 1023) {
                   setUserExpandedOnCompact(!nextCollapsed);
                 }
               }}

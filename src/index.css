@@ -1278,13 +1278,15 @@ img, video { aspect-ratio: attr(width) / attr(height); }
   flex: 1 1 auto;
 }
 
-@media (max-width: 950px) {
+@media (max-width: 1023px) {
   .header-utility-group {
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     flex-basis: auto;
     justify-content: flex-end;
     margin-top: 0;
     gap: 0.35rem;
+    max-width: 100%;
+    min-width: 0;
   }
 }
 
@@ -1301,8 +1303,8 @@ img, video { aspect-ratio: attr(width) / attr(height); }
   }
 }
 
-/* Tablet Overflow Protection & Sidebar Collapse at <= 860px (K1) */
-@media (max-width: 860px) {
+/* Tablet Overflow Protection & Sidebar Collapse at <= 1023px (K1 / N7) */
+@media (max-width: 1023px) {
   .screen-container,
   .app-container {
     padding: 0.75rem 1rem !important;
