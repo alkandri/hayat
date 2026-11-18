@@ -253,11 +253,12 @@ export default function IncomeStatement() {
   const ddCleared = Boolean(financialData?.debtDestroyer?.cleared);
   const isDebtEdited = Boolean(financialData?.debtDestroyer?.userEdited || ddCleared);
   const isIncomeEdited = Boolean(hasUserEditedRef.current || financialData?.incomeStatement?.userEdited || financialData?.incomeStatement?.cleared);
+  const fallbackDdDebts = (financialData?.debtDestroyer?.debts || []).filter(d => !d.isExample);
   const effectiveDebtsForMin = ddCleared
     ? (activeDebts.length > 0 ? activeDebts : [])
     : (activeDebts.length > 0 && (!isIncomeEdited || isDebtEdited)
         ? activeDebts
-        : (isIncomeEdited && !isDebtEdited ? [] : (financialData?.debtDestroyer?.debts || [])));
+        : (isIncomeEdited && !isDebtEdited ? [] : fallbackDdDebts));
   const ddMinPayments = effectiveDebtsForMin.reduce((s, d) => s + (Number(d.minPayment) || 0), 0);
   const explicitDebt = getExpVal(expArgs, 'mortgage') + getExpVal(expArgs, 'otherLoans') + getExpVal(expArgs, 'carPmt') + getExpVal(expArgs, 'studentLoans') + getExpVal(expArgs, 'ccInterest') + getExpVal(expArgs, 'otherDebt');
   const debtTotal = Math.max(explicitDebt, ddMinPayments);

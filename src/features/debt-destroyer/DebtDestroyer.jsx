@@ -257,8 +257,9 @@ export default function DebtDestroyer() {
     if (isDataLoading || isHydratedRef.current) return;
     isHydratedRef.current = true;
     const dd = financialData?.debtDestroyer;
-    if (allStoreDebts.length === 0 && !dd?.cleared && Array.isArray(dd?.debts) && dd.debts.length > 0) {
-      updateStoreDebts(dd.debts);
+    const realDebts = Array.isArray(dd?.debts) ? dd.debts.filter(d => !d.isExample) : [];
+    if (allStoreDebts.length === 0 && !dd?.cleared && realDebts.length > 0) {
+      updateStoreDebts(realDebts);
     }
   }, [isDataLoading, financialData, allStoreDebts.length, updateStoreDebts]);
 

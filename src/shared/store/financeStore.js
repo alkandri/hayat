@@ -20,7 +20,7 @@ export const useFinanceStore = create(
         if (dd?.cleared) {
           get().updateDebts([]);
         } else if (Array.isArray(dd?.debts) && get().debts.length === 0) {
-          get().updateDebts(dd.debts);
+          get().updateDebts(dd.debts.filter((d) => !d.isExample));
         }
         const pj = data?.portfolioJournal;
         if (Array.isArray(pj?.holdings) && get().portfolio.length === 0) {

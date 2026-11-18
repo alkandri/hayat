@@ -97,7 +97,7 @@ export default function Ex4Analytics() {
   const houseExp = (dExp.rent||0) + (dExp.mortgage||0) + (dExp.utilities||0) + (dExp.cable||0) + (dExp.homeIns||0) + (dExp.propTax||0) + (dExp.homeMaint||0) + (dExp.furniture||0) + cSum('expHousing');
   const storeDebts = useFinanceStore(state => state.debts) || [];
   const activeStoreDebts = storeDebts.filter(d => !d.isExample);
-  const ddDebts = activeStoreDebts.length > 0 ? activeStoreDebts : (financialData?.debtDestroyer?.debts || []);
+  const ddDebts = activeStoreDebts.length > 0 ? activeStoreDebts : (financialData?.debtDestroyer?.debts || []).filter(d => !d.isExample);
   const ddMinPayments = ddDebts.reduce((sum, d) => sum + (Number(d.minPayment) || 0), 0);
   const explicitDebtExp = (Number(dExp.carPmt) || 0) + (Number(dExp.otherLoans) || 0) + (Number(dExp.studentLoans) || 0) + (Number(dExp.ccInterest) || 0) + (Number(dExp.otherDebt) || 0);
   const debtExp = Math.max(explicitDebtExp, ddMinPayments);

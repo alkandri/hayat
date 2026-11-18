@@ -378,8 +378,7 @@ export default function BalanceSheet() {
   const estCC = ((Number(lArgs.cc1)||0) + (Number(lArgs.cc2)||0) + (Number(lArgs.cc3)||0) + getCustomSumL('credit_cards')) * 0.03;
   const estOther = ((Number(lArgs.pers_loan)||0) + (Number(lArgs.fam_loans)||0) + (Number(lArgs.tax_owed)||0) + getCustomSumL('other')) * 0.02;
 
-  const ddMinPayments = storeDebts.reduce((s, d) => s + (Number(d.minPayment) || 0), 0) ||
-    (financialData?.debtDestroyer?.debts || []).reduce((s, d) => s + (Number(d.minPayment) || 0), 0);
+  const ddMinPayments = effectiveDebts.reduce((s, d) => s + Math.max(0, Number(d.minPayment) || 0), 0);
 
   const explicitDebt = (
     (Number(expSt.mortgage) || estMortgage) +

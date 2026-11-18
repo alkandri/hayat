@@ -8,10 +8,12 @@ export function purgeLegacyStorage() {
       .forEach(k => localStorage.removeItem(k));
   } catch (e) {}
 
-  // 2. Defect #6 Security fix: Proactively purge client-side credential tables and seeded privileged accounts
+  // 2. Defect #6 & O2 Security/Isolation fix: Proactively purge client-side credential tables, unscoped legacy stores, and seeded privileged accounts
   try {
     localStorage.removeItem('finance_app_credentials');
     localStorage.removeItem('finance_app_admin_key');
+    localStorage.removeItem('hayat_finance_store');
+    localStorage.removeItem('hayat_debt_store');
 
     const privilegedNames = ['s1234', 'm1234', 'e1234'];
     privilegedNames.forEach(name => {

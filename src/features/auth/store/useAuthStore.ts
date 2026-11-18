@@ -158,6 +158,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         localStorage.removeItem(
           "myportfolios.costOverrides.v1.unauthenticated_dummy_key",
         );
+        localStorage.removeItem("hayat_finance_store");
+        localStorage.removeItem("hayat_debt_store");
       } catch (e) {}
     }
 
@@ -266,6 +268,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         localStorage.removeItem(
           "myportfolios.costOverrides.v1.unauthenticated_dummy_key",
         );
+        localStorage.removeItem("hayat_finance_store");
+        localStorage.removeItem("hayat_debt_store");
       } catch (e) {}
     }
     await legacyApi.logout();
