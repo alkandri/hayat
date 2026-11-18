@@ -91,7 +91,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             allUsers = [];
           }
           if (allUsers.length === 0) {
-            const legacyUser = { name: legacyName, email: "", pin: "1234" };
+            const legacyUser = { name: legacyName, email: "", pinLength: 4 };
             window.localStorage.setItem(
               "finance_app_users_list",
               JSON.stringify([legacyUser]),
@@ -306,7 +306,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     const users = await legacyApi.getAllUsers();
     set({ users });
     if (currentUser?.name === name) {
-      set({ currentUser: { ...currentUser, pin: newPin } as any });
+      const safeUser = {
+        ...(currentUser as any),
+        pinLength: String(newPin || "").length,
+      };
+      delete safeUser.pin;
+      set({ currentUser: safeUser });
     }
   },
 
