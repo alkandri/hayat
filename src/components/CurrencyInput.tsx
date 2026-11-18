@@ -14,7 +14,7 @@ interface CurrencyInputProps {
 }
 
 const DEFAULT_MIN = 0; // financial line items in this app are never legitimately negative
-const DEFAULT_MAX = 10_000_000; // KWD: well above any realistic personal-finance figure, blocks fat-finger overflow
+const DEFAULT_MAX = 9_999_999; // KWD: matches app-wide upper ceiling, blocks fat-finger overflow
 
 export function CurrencyInput({
   name,
@@ -32,15 +32,27 @@ export function CurrencyInput({
   const [error, setError] = useState<string | null>(null);
 
   function handleChange(raw: string) {
-    const next = raw === "" ? "" : Number(raw);
-    if (raw !== "" && Number.isNaN(next as number)) return;
-
-    // Clear error while typing if within bounds
-    if (next !== "" && (next as number) >= min && (next as number) <= max) {
+    if (raw === "") {
       setError(null);
+      onChange("" as any);
+      return;
+    }
+    const next = Number(raw);
+    if (Number.isNaN(next)) return;
+
+    if (next < min) {
+      setError(`لا يمكن إدخال رقم أقل من ${min.toLocaleString()}`);
+      onChange(min);
+      return;
+    }
+    if (next > max) {
+      setError(`الحد الأقصى المسموح هو ${max.toLocaleString()} د.ك`);
+      onChange(max);
+      return;
     }
 
-    onChange(next as any); // Let the raw number through temporarily while typing
+    setError(null);
+    onChange(next);
   }
 
   function handleBlur() {

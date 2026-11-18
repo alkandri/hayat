@@ -114,9 +114,11 @@ export function getSavingsRate(income, expenses) {
   return ((income - expenses) / income) * 100;
 }
 
+export const MAX_FINANCIAL_ITEM = 9999999;
+
 const toNonNegativeFinite = (raw) => {
   const n = Number(raw);
-  return Number.isFinite(n) && n > 0 ? n : 0;
+  return Number.isFinite(n) && n > 0 ? Math.min(MAX_FINANCIAL_ITEM, n) : 0;
 };
 
 export function getExpFieldVal(obj, key, aliases = []) {

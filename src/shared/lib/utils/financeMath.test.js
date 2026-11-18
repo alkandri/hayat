@@ -195,5 +195,26 @@ describe('Formatting and Presentation Functions', () => {
       expect(metrics.mExpenses).toBe(300);
       expect(metrics.mSavings).toBe(1700);
     });
+
+    it('clamps upper-bound overflow salary_current (999999999999) to 9,999,999 (N6)', () => {
+      const totals = calculateIncomeStatementTotals(
+        { salary_current: 999999999999 },
+        { rent: 500 },
+        {},
+        false
+      );
+      expect(totals.jobTotal).toBe(9999999);
+      expect(totals.totalIncome).toBe(9999999);
+      expect(totals.totalSavings).toBe(9999999 - 500);
+
+      const metrics = selectMetrics({
+        incomeStatement: {
+          income: { salary_current: 999999999999 },
+          expenses: { rent: 500 },
+          userEdited: true
+        }
+      });
+      expect(metrics.mIncome).toBe(9999999);
+    });
   });
 });
