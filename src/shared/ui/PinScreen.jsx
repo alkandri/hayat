@@ -2,11 +2,104 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
 import { useAuth } from '@/shared/lib/context/AuthContext';
 import { Lock, AlertCircle, RefreshCw, Mail, CheckCircle2 } from 'lucide-react';
-import { hashPin, verifyPin, getStoredPinHash } from '@/shared/api/api';
+import { verifyPin, getStoredPinHash } from '@/shared/api/api';
+
+/**
+ * Race-free PIN entry controller (O3): accumulates digits synchronously via internal
+ * state and sequences async verification so rapid 0ms digit bursts never read stale
+ * closures or trigger false "Incorrect PIN" rejections.
+ */
+export function createRapidSafePinController({
+  hasKnownLength = true,
+  expectedLength = 4,
+  isMatch,
+  onPinChange,
+  onErrorChange,
+  onUnlock,
+  onFailedAttempt,
+  unlockDelayMs = 150,
+  resetDelayMs = 300,
+}) {
+  let currentPin = '';
+  let verifySeq = 0;
+  let isUnlocking = false;
+
+  const evaluate = async (candidatePin, seq) => {
+    if (seq !== verifySeq || isUnlocking) return;
+    const minTriggerLen = hasKnownLength ? expectedLength : 4;
+    if (candidatePin.length < minTriggerLen) return;
+
+    const match = await isMatch(candidatePin);
+    if (seq !== verifySeq || isUnlocking) return;
+
+    if (match) {
+      isUnlocking = true;
+      onErrorChange?.(false);
+      if (unlockDelayMs <= 0) {
+        onUnlock?.();
+      } else {
+        setTimeout(() => onUnlock?.(), unlockDelayMs);
+      }
+      return;
+    }
+
+    const maxLen = hasKnownLength ? expectedLength : 6;
+    if (candidatePin.length >= maxLen) {
+      onFailedAttempt?.();
+      const applyError = () => {
+        if (seq !== verifySeq || isUnlocking) return;
+        onErrorChange?.(true);
+        currentPin = '';
+        onPinChange?.('');
+      };
+      if (resetDelayMs <= 0) {
+        applyError();
+      } else {
+        setTimeout(applyError, resetDelayMs);
+      }
+    }
+  };
+
+  const setValue = (nextVal) => {
+    if (isUnlocking) return currentPin;
+    const maxLen = hasKnownLength ? expectedLength : 6;
+    const clean = String(nextVal || '').replace(/[^0-9]/g, '').slice(0, maxLen);
+    currentPin = clean;
+    onPinChange?.(clean);
+    onErrorChange?.(false);
+    const seq = ++verifySeq;
+    queueMicrotask(() => {
+      evaluate(clean, seq);
+    });
+    return currentPin;
+  };
+
+  return {
+    getPin: () => currentPin,
+    pressDigit: (d) => {
+      if (isUnlocking) return currentPin;
+      const maxLen = hasKnownLength ? expectedLength : 6;
+      if (currentPin.length >= maxLen) return currentPin;
+      return setValue(currentPin + String(d).replace(/[^0-9]/g, ''));
+    },
+    backspace: () => {
+      if (isUnlocking || currentPin.length === 0) return currentPin;
+      return setValue(currentPin.slice(0, -1));
+    },
+    setValue,
+    reset: () => {
+      verifySeq++;
+      isUnlocking = false;
+      currentPin = '';
+      onPinChange?.('');
+      onErrorChange?.(false);
+    },
+  };
+}
 
 export default function PinScreen({ onUnlock }) {
   const { lang } = useLanguage();
-  const { logout, updateUserPin } = useAuth();
+  const { updateUserPin } = useAuth();
   const isEn = lang === 'en';
   const [pin, setPin] = useState('');
   const [error, setError] = useState(false);
@@ -87,77 +180,97 @@ export default function PinScreen({ onUnlock }) {
     currentUser.name.toLowerCase() === 'demo'
   );
 
-  const verifyAndSetPin = useCallback(async (newPinVal) => {
-    setPin(newPinVal);
-    setError(false);
+  const pinRef = useRef('');
+  const verifySeqRef = useRef(0);
+  const isUnlockingRef = useRef(false);
 
+  const evaluatePin = useCallback(async (candidatePin, seq) => {
+    if (seq !== verifySeqRef.current || isUnlockingRef.current) return;
     if (cooldownTime > 0) return;
 
-    if (newPinVal.length >= 4) {
-      const match = await isMatch(newPinVal);
-      if (match) {
-        setFailedAttempts(0);
-        setTimeout(onUnlock, 150);
-        return;
-      }
+    const minTriggerLen = hasKnownLength ? expectedLength : 4;
+    if (candidatePin.length < minTriggerLen) return;
 
-      // Reached maximum allowed PIN length without a match
-      const maxLen = (hasKnownLength && expectedLength > 4) ? expectedLength : 6;
-      if (newPinVal.length >= maxLen) {
-        setFailedAttempts(prev => {
-          const newAttempts = prev + 1;
-          if (newAttempts >= 5) setCooldownTime(60);
-          return newAttempts;
-        });
-        setTimeout(() => {
-          setError(true);
-          setPin('');
-        }, 300);
-      }
+    const match = await isMatch(candidatePin);
+    if (seq !== verifySeqRef.current || isUnlockingRef.current) return;
+
+    if (match) {
+      isUnlockingRef.current = true;
+      setFailedAttempts(0);
+      setError(false);
+      setTimeout(onUnlock, 150);
+      return;
+    }
+
+    // Reached maximum allowed PIN length without a match
+    const maxLen = hasKnownLength ? expectedLength : 6;
+    if (candidatePin.length >= maxLen) {
+      setFailedAttempts(prev => {
+        const newAttempts = prev + 1;
+        if (newAttempts >= 5) setCooldownTime(60);
+        return newAttempts;
+      });
+      setTimeout(() => {
+        if (seq !== verifySeqRef.current || isUnlockingRef.current) return;
+        setError(true);
+        pinRef.current = '';
+        setPin('');
+      }, 300);
     }
   }, [hasKnownLength, expectedLength, cooldownTime, isMatch, onUnlock]);
 
-  const handleKeyPress = useCallback((num) => {
-    if (cooldownTime > 0 || recoveryStep !== 'none') return;
-    const maxLen = 6;
-    setPin(prev => {
-      if (prev.length >= maxLen) return prev;
-      const next = prev + num;
-      verifyAndSetPin(next);
-      return next;
+  const verifyAndSetPin = useCallback((newPinVal) => {
+    pinRef.current = newPinVal;
+    setPin(newPinVal);
+    setError(false);
+    const seq = ++verifySeqRef.current;
+    queueMicrotask(() => {
+      evaluatePin(newPinVal, seq);
     });
-  }, [cooldownTime, verifyAndSetPin, recoveryStep]);
+  }, [evaluatePin]);
+
+  const handleKeyPress = useCallback((num) => {
+    if (cooldownTime > 0 || recoveryStep !== 'none' || isUnlockingRef.current) return;
+    const maxLen = hasKnownLength ? expectedLength : 6;
+    const prev = pinRef.current;
+    if (prev.length >= maxLen) return;
+    const next = prev + num;
+    verifyAndSetPin(next);
+  }, [cooldownTime, recoveryStep, hasKnownLength, expectedLength, verifyAndSetPin]);
 
   const handleBackspace = useCallback(() => {
-    if (cooldownTime > 0 || recoveryStep !== 'none') return;
-    setPin(prev => {
-      if (prev.length === 0) return prev;
-      const next = prev.slice(0, -1);
-      verifyAndSetPin(next);
-      return next;
-    });
-  }, [cooldownTime, verifyAndSetPin, recoveryStep]);
+    if (cooldownTime > 0 || recoveryStep !== 'none' || isUnlockingRef.current) return;
+    const prev = pinRef.current;
+    if (prev.length === 0) return;
+    const next = prev.slice(0, -1);
+    verifyAndSetPin(next);
+  }, [cooldownTime, recoveryStep, verifyAndSetPin]);
 
   const handleSubmit = useCallback(async (e) => {
     e?.preventDefault();
-    if (cooldownTime > 0 || recoveryStep !== 'none') return;
-    if (pin.length < 4) return;
+    if (cooldownTime > 0 || recoveryStep !== 'none' || isUnlockingRef.current) return;
+    const currentPin = pinRef.current;
+    if (currentPin.length < 4) return;
     
-    const match = await isMatch(pin);
+    const seq = ++verifySeqRef.current;
+    const match = await isMatch(currentPin);
+    if (seq !== verifySeqRef.current || isUnlockingRef.current) return;
     if (match) {
+      isUnlockingRef.current = true;
       setFailedAttempts(0);
+      setError(false);
       onUnlock();
     } else {
-      const newAttempts = failedAttempts + 1;
-      setFailedAttempts(newAttempts);
+      setFailedAttempts(prev => {
+        const newAttempts = prev + 1;
+        if (newAttempts >= 5) setCooldownTime(60);
+        return newAttempts;
+      });
       setError(true);
+      pinRef.current = '';
       setPin('');
-      
-      if (newAttempts >= 5) {
-        setCooldownTime(60);
-      }
     }
-  }, [cooldownTime, pin, isMatch, failedAttempts, onUnlock, recoveryStep]);
+  }, [cooldownTime, isMatch, onUnlock, recoveryStep]);
 
   // Keep hidden input focused for physical keyboard & mobile soft keyboard
   useEffect(() => {
@@ -174,15 +287,15 @@ export default function PinScreen({ onUnlock }) {
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (recoveryStep !== 'none') return;
-      if (e.key === 'Backspace') {
+      if (e.key === 'Backspace' && document.activeElement !== inputRef.current) {
         handleBackspace();
-      } else if (e.key === 'Enter' && pin.length >= 4) {
+      } else if (e.key === 'Enter' && pinRef.current.length >= 4) {
         handleSubmit();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [pin, handleBackspace, handleSubmit, recoveryStep]);
+  }, [handleBackspace, handleSubmit, recoveryStep]);
 
   // Cooldown timer
   useEffect(() => {
@@ -245,6 +358,7 @@ export default function PinScreen({ onUnlock }) {
       setRecoveryStep('success');
       setTimeout(() => {
         setRecoveryStep('none');
+        pinRef.current = '';
         setPin('');
         setRecoveryCode('');
         setNewPin('');
@@ -464,8 +578,9 @@ export default function PinScreen({ onUnlock }) {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1rem', maxWidth: '250px', margin: '0 auto' }}>
           {[1, 2, 3, 4, 5, 6, 7, 8, 9].map(num => (
             <button
+              type="button"
               key={num}
-              onClick={() => handleKeyPress(num.toString())}
+              onClick={(e) => { e.stopPropagation(); handleKeyPress(num.toString()); }}
               style={{
                 width: '60px', height: '60px', borderRadius: '50%', border: '1px solid var(--border)',
                 background: 'var(--bg-input)', color: 'var(--text-primary)', fontSize: '1.25rem', fontFamily: 'var(--font-display)', cursor: 'pointer',
@@ -478,7 +593,8 @@ export default function PinScreen({ onUnlock }) {
           ))}
           <div></div>
           <button
-            onClick={() => handleKeyPress('0')}
+            type="button"
+            onClick={(e) => { e.stopPropagation(); handleKeyPress('0'); }}
             style={{
               width: '60px', height: '60px', borderRadius: '50%', border: '1px solid var(--border)',
               background: 'var(--bg-input)', color: 'var(--text-primary)', fontSize: '1.25rem', fontFamily: 'var(--font-display)', cursor: 'pointer',
@@ -489,7 +605,9 @@ export default function PinScreen({ onUnlock }) {
             0
           </button>
           <button
-            onClick={handleBackspace}
+            type="button"
+            aria-label={isEn ? 'Backspace' : 'مسح رقم'}
+            onClick={(e) => { e.stopPropagation(); handleBackspace(); }}
             style={{
               width: '60px', height: '60px', borderRadius: '50%', border: 'none',
               background: 'transparent', color: 'var(--text-muted)', fontSize: '1.2rem', cursor: 'pointer',
