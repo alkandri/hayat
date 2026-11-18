@@ -453,7 +453,7 @@ export default function BalanceSheet() {
                 <span style={{ borderBottom: '1px dotted var(--text-muted)' }}>{isEn ? 'Net Worth' : 'صافي الثروة'}</span>
                 <div className="tooltip-text" style={{ fontSize: '0.85rem', whiteSpace: 'nowrap' }}>{isEn ? '(Total Assets - Total Liabilities)' : '(إجمالي الأصول - إجمالي الالتزامات)'}</div>
               </div>
-              <div className={FINANCE_TONE_CLASSES[toneForAmount(nw)]} style={{ fontFamily: 'var(--font-display)', fontSize: '1.8rem', fontWeight: 'bold' }}>{formatCurrency(nw, '')}</div>
+              <div className={FINANCE_TONE_CLASSES[toneForAmount(nw, { zeroIsNeutral: true })]} style={{ fontFamily: 'var(--font-display)', fontSize: '1.8rem', fontWeight: 'bold' }}>{formatCurrency(nw, '')}</div>
             </div>
           </div>
           

@@ -3,6 +3,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useFinanceData } from '@/shared/lib/context/FinanceContext';
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
 import { formatCurrency } from '@/shared/lib/utils/financeMath';
+import { toneForAmount, FINANCE_TONE_CLASSES } from '@/utils/financeColor';
 import { Calendar, Sparkles } from 'lucide-react';
 const MONTHS = [
   { id: 1, name: 'يناير', en: 'Jan' }, { id: 2, name: 'فبراير', en: 'Feb' }, { id: 3, name: 'مارس', en: 'Mar' },
@@ -257,7 +258,7 @@ export default function AnnualTracker() {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '1.5rem', marginBottom: '2rem' }}>
           <div style={{ background: 'var(--bg-secondary)', padding: '1.5rem', borderRadius: '12px', border: '1px solid var(--accent-dash)', textAlign: 'center', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
             <div style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>{isEn ? 'Year-To-Date Variance' : 'محصلة الالتزام للعام بأكمله (Variance)'}</div>
-            <div style={{ fontSize: '2rem', color: ytdVariance > 0 ? 'var(--accent-save)' : (ytdVariance < 0 ? 'var(--danger)' : 'var(--text-primary)'), fontWeight: 'bold' }}>
+            <div className={FINANCE_TONE_CLASSES[toneForAmount(ytdVariance, { zeroIsNeutral: true })]} style={{ fontSize: '2rem', fontWeight: 'bold' }}>
               {ytdVariance > 0 ? '+' : ''}{formatCurrency(ytdVariance, settings.currencySymbol)}
             </div>
             <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>

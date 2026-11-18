@@ -3,6 +3,9 @@ import { useFinanceData } from '@/shared/lib/context/FinanceContext';
 import { selectMetrics } from '@/shared/lib/context/selectors';
 import { useFinanceStore } from '@/shared/store/financeStore';
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
+import { formatCurrency } from '@/shared/lib/utils/financeMath';
+import { toneForAmount, FINANCE_TONE_CLASSES } from '@/utils/financeColor';
+import { KpiCardGrid } from '@/components/KpiCardGrid';
 import { Activity, CircleDollarSign, Home, CreditCard, Star, CheckCircle2, AlertTriangle } from 'lucide-react';
 import FinancialNumberInput from '@/shared/ui/FinancialNumberInput';
 
@@ -165,13 +168,40 @@ export default function Ex4Analytics() {
     <div className="center-content">
       <div className="animate-fade-in-up" style={{ width: '100%', maxWidth: '900px', textAlign: 'right' }}>
         
-        <header style={{ marginBottom: '3rem', textAlign: 'center' }}>
+        <header style={{ marginBottom: '2rem', textAlign: 'center' }}>
           <h2 style={{ fontSize: '2.5rem', color: 'var(--accent-gold)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '1rem' }}><Activity size={36} /> {isEn ? 'Financial Health Review' : 'مراجعة الصحة المالية'}</h2>
           <p style={{ color: 'var(--text-secondary)', marginTop: '0.5rem', fontSize: '1.1rem' }}>
             {isEn ? 'We compare your financial metrics with golden rules to test your financial health!' : 'نقارن الآن أرقامك الحالية مع القواعد الذهبية العالمية لنختبر مدى صحة وضعك المالي!'}
             <br/>{isEn ? '(The golden line represents the global benchmark)' : '(الخط الذهبي في المؤشرات يمثل نقطة الاختبار العالمية)'}
           </p>
         </header>
+
+        <div style={{ marginBottom: '2rem' }}>
+          <KpiCardGrid
+            cards={[
+              {
+                label: isEn ? 'Monthly Income' : 'الدخل الشهري',
+                value: formatCurrency(sharedMetrics.mIncome, financialData?.settings?.currencySymbol || 'KWD'),
+                tone: 'finance-emerald',
+              },
+              {
+                label: isEn ? 'Monthly Expenses' : 'المصروفات الشهرية',
+                value: formatCurrency(sharedMetrics.mExpenses, financialData?.settings?.currencySymbol || 'KWD'),
+                tone: 'finance-rose',
+              },
+              {
+                label: isEn ? 'Net Surplus / Deficit' : 'صافي الفائض / العجز',
+                value: formatCurrency(sharedMetrics.mSavings, financialData?.settings?.currencySymbol || 'KWD'),
+                tone: FINANCE_TONE_CLASSES[toneForAmount(sharedMetrics.mSavings, { zeroIsNeutral: true })],
+              },
+              {
+                label: isEn ? 'Net Worth' : 'صافي الثروة',
+                value: formatCurrency(sharedMetrics.netWorth, financialData?.settings?.currencySymbol || 'KWD'),
+                tone: FINANCE_TONE_CLASSES[toneForAmount(sharedMetrics.netWorth, { zeroIsNeutral: true })],
+              },
+            ]}
+          />
+        </div>
 
         <MetricGauge 
           title={<span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><CircleDollarSign size={20} /> {isEn ? "1. Savings Rate" : "1. مؤشر معدل الإدخار (Savings Rate)"}</span>}

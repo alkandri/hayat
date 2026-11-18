@@ -7,6 +7,7 @@ import { useToast } from '@/shared/lib/context/ToastContext';
 import { PieChart as PieChartIcon, Briefcase, TrendingDown, Rocket, Radio, Target, Globe } from 'lucide-react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, BarChart, Bar, XAxis, YAxis, Legend, CartesianGrid, LineChart, Line } from 'recharts';
 import { MarketSearch } from '@/features/market/components/MarketSearch';
+import { toneForAmount, FINANCE_TONE_CLASSES } from '@/utils/financeColor';
 
 const REGIONAL_CORRECTIONS = {
   'ZAIN': 'ZAIN.KW',
@@ -440,10 +441,10 @@ export default function PortfolioJournal() {
           </div>
           <div style={{ textAlign: isEn ? 'left' : 'right' }}>
             <div style={{ color: 'var(--text-muted)', fontSize: '0.85rem', textTransform: 'uppercase', marginBottom: '0.5rem' }}>{isEn ? 'Unrealized P/L' : 'الأرباح/الخسائر غير المحققة'}</div>
-            <div style={{ fontSize: '2rem', fontWeight: 'bold', fontFamily: 'var(--font-mono)', color: totalGainLoss >= 0 ? 'var(--accent-save)' : 'var(--danger)', direction: 'ltr' }}>
-               {totalGainLoss >= 0 ? '+' : ''}{formatCurrencyVal(totalGainLoss)} {currencySymbol}
-               <span style={{ fontSize: '1.2rem', marginLeft: '10px', background: totalGainLoss >= 0 ? 'rgba(16, 185, 129, 0.1)' : 'rgba(239, 68, 68, 0.1)', padding: '4px 8px', borderRadius: '8px' }}>
-                 {totalGainLoss >= 0 ? '▲' : '▼'} {Math.abs(totalGainLossPct).toFixed(2)}%
+            <div className={FINANCE_TONE_CLASSES[toneForAmount(totalGainLoss, { zeroIsNeutral: true })]} style={{ fontSize: '2rem', fontWeight: 'bold', fontFamily: 'var(--font-mono)', direction: 'ltr' }}>
+               {totalGainLoss > 0 ? '+' : ''}{formatCurrencyVal(totalGainLoss)} {currencySymbol}
+               <span style={{ fontSize: '1.2rem', marginLeft: '10px', background: totalGainLoss > 0 ? 'rgba(16, 185, 129, 0.1)' : totalGainLoss < 0 ? 'rgba(239, 68, 68, 0.1)' : 'rgba(148, 163, 184, 0.1)', padding: '4px 8px', borderRadius: '8px' }}>
+                 {totalGainLoss > 0 ? '▲' : totalGainLoss < 0 ? '▼' : '•'} {Math.abs(totalGainLossPct).toFixed(2)}%
                </span>
             </div>
           </div>
@@ -491,7 +492,8 @@ export default function PortfolioJournal() {
                  </thead>
                  <tbody>
                    {processedHoldings.map(stock => {
-                      const isProfit = stock.pl >= 0;
+                      const isProfit = stock.pl > 0;
+                      const plToneClass = FINANCE_TONE_CLASSES[toneForAmount(stock.pl, { zeroIsNeutral: true })];
                       return (
                         <tr key={stock.id}>
                           {/* Symbol */}
@@ -615,12 +617,12 @@ export default function PortfolioJournal() {
                           </td>
 
                           {/* Gain/Loss */}
-                          <td style={{ fontFamily: 'var(--font-mono)', fontWeight: 'bold', color: isProfit ? 'var(--accent-save)' : 'var(--danger)' }}>
+                          <td className={plToneClass} style={{ fontFamily: 'var(--font-mono)', fontWeight: 'bold' }}>
                             {isProfit ? '+' : ''}{formatCurrencyVal(stock.pl)}
                           </td>
 
                           {/* % Gain/Loss */}
-                          <td style={{ fontFamily: 'var(--font-mono)', fontWeight: 'bold', color: isProfit ? 'var(--accent-save)' : 'var(--danger)' }}>
+                          <td className={plToneClass} style={{ fontFamily: 'var(--font-mono)', fontWeight: 'bold' }}>
                             {isProfit ? '+' : ''}{stock.plPct.toFixed(2)}%
                           </td>
 
