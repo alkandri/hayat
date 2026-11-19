@@ -410,9 +410,9 @@ export function computeRebalance(holdings, targets = {}, thresholdPct = 5) {
     const value = current[type] || 0;
     const currentPct = total > 0 ? (value / total) * 100 : 0;
     const targetPct = Number(targets[type] ?? 0);
-    const drift = currentPct - targetPct;
-    const breach = Math.abs(drift) > thresholdPct + 1e-9;
-    const deltaValue = value - (total * targetPct) / 100;
+    const drift = total > 0 ? currentPct - targetPct : 0;
+    const breach = total > 0 && Math.abs(drift) > thresholdPct + 1e-9;
+    const deltaValue = total > 0 ? value - (total * targetPct) / 100 : 0;
     rows.push({
       assetType: type,
       currentPct: round(currentPct, 2),

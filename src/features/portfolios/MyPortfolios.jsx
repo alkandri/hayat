@@ -375,7 +375,7 @@ export default function MyPortfolios() {
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <DividendTracker holdings={view.holdings} currency={view.currency} lang={lang} fundamentals={fundamentals} />
-        <BenchmarkComparison comparison={bench} benchmarkLabel="SPY" lang={lang} />
+        <BenchmarkComparison comparison={bench} benchmarkLabel="SPY" hasHoldings={view.holdings.length > 0} lang={lang} />
       </div>
 
       <InvestmentsTable rows={view.holdings} baseCurrency={view.currency} lang={lang} onDelete={handleDelete} onAdjust={handleAdjust} onAvgCostChange={handleAvgCostChange} overrides={data.costOverrides} fundamentals={fundamentals} />

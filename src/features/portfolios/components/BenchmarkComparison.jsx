@@ -20,7 +20,7 @@ function Bar({ label, value, max, color }) {
   );
 }
 
-export default function BenchmarkComparison({ comparison, benchmarkLabel = "SPY", lang = "en" }) {
+export default function BenchmarkComparison({ comparison, benchmarkLabel = "SPY", hasHoldings = true, lang = "en" }) {
   const t = makeT(lang);
   const { portfolioReturnPct, benchmarkReturnPct, alpha } = comparison;
   const max = Math.max(Math.abs(portfolioReturnPct), Math.abs(benchmarkReturnPct), 1);
@@ -28,19 +28,31 @@ export default function BenchmarkComparison({ comparison, benchmarkLabel = "SPY"
     <div className="rounded-[2rem] border border-slate-100 bg-white p-6 shadow-soft">
       <div className="mb-3 flex items-center justify-between">
         <h3 className="text-sm font-semibold text-slate-700">{t("benchmarkComparison")}</h3>
-        <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${alpha >= 0 ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-700"}`}>
-          {alpha >= 0 ? t("outperforming") : t("lagging")} {formatPercent(alpha)}
-        </span>
+        {hasHoldings ? (
+          <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${alpha >= 0 ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-700"}`}>
+            {alpha >= 0 ? t("outperforming") : t("lagging")} {formatPercent(alpha)}
+          </span>
+        ) : (
+          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-500">
+            {t("noHoldings")}
+          </span>
+        )}
       </div>
-      <div className="space-y-3">
-        <Bar label={t("myPortfolio")} value={portfolioReturnPct} max={max} color="#8b5cf6" />
-        <Bar label={benchmarkLabel} value={benchmarkReturnPct} max={max} color="#64748b" />
-      </div>
-      {(() => {
-        const d = Math.abs(alpha).toFixed(2);
-        const key = alpha > 0.5 ? "footBenchAlpha" : alpha < -0.5 ? "footBenchBeta" : "footBenchTrack";
-        return <p className="mt-4 border-t border-slate-100 pt-3 text-xs text-slate-400">{t(key, { d })}</p>;
-      })()}
+      {hasHoldings ? (
+        <>
+          <div className="space-y-3">
+            <Bar label={t("myPortfolio")} value={portfolioReturnPct} max={max} color="#8b5cf6" />
+            <Bar label={benchmarkLabel} value={benchmarkReturnPct} max={max} color="#64748b" />
+          </div>
+          {(() => {
+            const d = Math.abs(alpha).toFixed(2);
+            const key = alpha > 0.5 ? "footBenchAlpha" : alpha < -0.5 ? "footBenchBeta" : "footBenchTrack";
+            return <p className="mt-4 border-t border-slate-100 pt-3 text-xs text-slate-400">{t(key, { d })}</p>;
+          })()}
+        </>
+      ) : (
+        <p className="py-6 text-center text-sm text-slate-400">{t("noHoldings")}</p>
+      )}
     </div>
   );
 }

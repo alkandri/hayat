@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { computePortfolio, convertResultToCurrency, valuePosition } from './finance';
+import { computePortfolio, computeRebalance, convertResultToCurrency, diversificationScore, valuePosition } from './finance';
 import { toDisplayPrice } from '@/shared/lib/utils/format';
-import { seedPortfolios, seedTransactions } from '../data/seed';
+import { defaultTargets, seedPortfolios, seedTransactions } from '../data/seed';
 
 function mergeTotals(results) {
   const acc = { valueBase: 0, costBase: 0, unrealizedBase: 0, dayChangeBase: 0, annualDividendBase: 0, realizedBase: 0 };
@@ -95,5 +95,16 @@ describe('DEF-05: Daily Change Math and Subunit Scaling', () => {
     const directRatio = (totals.dayChangeBase / totals.valueBase) * 100;
     // They should be virtually identical (within 0.2% difference due to base denominator vs prev denominator)
     expect(Math.abs(directRatio - totals.dayChangePct)).toBeLessThan(0.2);
+  });
+
+  it('P1: empty zero-data portfolio produces 0 breaches, 0 drift, and "-" health grade', () => {
+    const reb = computeRebalance([], defaultTargets, 5);
+    expect(reb.total).toBe(0);
+    expect(reb.breaches).toBe(0);
+    expect(reb.rows.every((r) => r.drift === 0 && r.action === 'HOLD')).toBe(true);
+
+    const div = diversificationScore([], []);
+    expect(div.score).toBe(0);
+    expect(div.grade).toBe('-');
   });
 });
