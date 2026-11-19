@@ -107,4 +107,22 @@ describe('DEF-05: Daily Change Math and Subunit Scaling', () => {
     expect(div.score).toBe(0);
     expect(div.grade).toBe('-');
   });
+
+  it('P2: rejects subunit-corrupted changePercent (-99.90%) so daily change never explodes to -1,557,613 KWD', () => {
+    const position = { ticker: 'KFH.KW', quantity: 2000, costBasisBase: 1440 };
+    // Upstream mixed 0.78 KWD price with 789 fils previousClose -> corrupted changePercent = -99.9011%
+    const corruptedQuote = {
+      symbol: 'KFH.KW',
+      price: 0.78,
+      currency: 'KWD',
+      previousClose: 789,
+      changePercent: -99.9011,
+    };
+    const val = valuePosition(position, corruptedQuote, 1);
+
+    // 2000 * (0.780 - 0.789) = -18 KWD (-1.14%), NOT -1,557,613 KWD!
+    expect(val.marketValueBase).toBe(1560);
+    expect(val.dayChangeBase).toBeCloseTo(-18, 1);
+    expect(val.dayChangePct).toBeCloseTo(-1.14, 2);
+  });
 });

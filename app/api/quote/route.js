@@ -143,7 +143,9 @@ async function fetchQuote(symbol) {
       }
     }
 
-    const officialPct = rawOfficialPct != null ? Number(rawOfficialPct.toFixed(4)) : null;
+    const officialPct = rawOfficialPct != null && rawOfficialPct > -60 && rawOfficialPct < 100
+      ? Number(rawOfficialPct.toFixed(4))
+      : null;
     const computedPct = prev && price ? Number((((price - prev) / prev) * 100).toFixed(4)) : null;
     const changePercent = computedPct != null && !isNaN(computedPct) ? computedPct : officialPct;
 

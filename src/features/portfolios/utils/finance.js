@@ -128,19 +128,31 @@ export function valuePosition(position, quote, fxToBase = 1) {
   const unrealizedPct =
     hasValue && position.costBasisBase > 0 ? (unrealizedBase / position.costBasisBase) * 100 : 0;
 
-  const qChangePct = toNum(quote && quote.changePercent);
-  
-  // Reconstruct safePrev if missing but qChangePct is available
-  if (safePrev == null && safePrice != null && qChangePct != null) {
+  const rawQChangePct = toNum(quote && quote.changePercent);
+  const derivedChangePct =
+    safePrice != null && safePrev != null && safePrev > 0
+      ? ((safePrice - safePrev) / safePrev) * 100
+      : null;
+
+  // Guard against upstream subunit-corrupted changePercent (e.g. -99.90% when price=0.78 KWD vs prev=789 fils,
+  // which previously divided marketValueBase by 0.001 and produced -1,557,613 KWD daily change — P2).
+  const isQChangeSane =
+    rawQChangePct != null &&
+    rawQChangePct > -60 &&
+    rawQChangePct < 100 &&
+    (derivedChangePct == null || Math.abs(rawQChangePct - derivedChangePct) <= 25);
+
+  const qChangePct = isQChangeSane ? rawQChangePct : derivedChangePct;
+
+  // Reconstruct safePrev if missing but a sane qChangePct is available
+  if (safePrev == null && safePrice != null && qChangePct != null && (1 + qChangePct / 100) > 0.4) {
     safePrev = safePrice / (1 + qChangePct / 100);
   }
 
-  // Use qChangePct as the absolute source of truth if available to bypass scaling/unit bugs
-  // in previousClose from upstream APIs.
   let dayChangeBase = 0;
   let dayChangePerShare = 0;
 
-  if (qChangePct != null && hasValue) {
+  if (qChangePct != null && hasValue && (1 + qChangePct / 100) > 0.4) {
     const prevMarketValueBase = marketValueBase / (1 + qChangePct / 100);
     dayChangeBase = marketValueBase - prevMarketValueBase;
     dayChangePerShare = safePrice - (safePrice / (1 + qChangePct / 100));
@@ -150,22 +162,15 @@ export function valuePosition(position, quote, fxToBase = 1) {
   }
 
   // Safety check: a single-day change should not exceed ±100% of the entire position market value
-  // under ordinary market exchange circuit limits
-  if (hasValue && marketValueBase > 0 && Math.abs(dayChangeBase) > marketValueBase * 1.5) {
-    if (qChangePct != null && Math.abs(qChangePct) <= 100) {
-      const prevMarketValueBase = marketValueBase / (1 + qChangePct / 100);
-      dayChangeBase = marketValueBase - prevMarketValueBase;
-      dayChangePerShare = safePrice - (safePrice / (1 + qChangePct / 100));
-    } else {
-      dayChangeBase = 0;
-      dayChangePerShare = 0;
-    }
+  if (hasValue && marketValueBase > 0 && Math.abs(dayChangeBase) > marketValueBase) {
+    dayChangeBase = 0;
+    dayChangePerShare = 0;
   }
-  
+
   let dayChangePct =
     qChangePct != null ? qChangePct : safePrev && safePrice != null && safePrev > 0 ? (dayChangePerShare / safePrev) * 100 : 0;
 
-  if (hasValue && marketValueBase > 0 && Math.abs(dayChangePct) > 150) {
+  if (hasValue && marketValueBase > 0 && (Math.abs(dayChangePct) > 100 || (dayChangeBase === 0 && Math.abs(dayChangePct) > 50))) {
     dayChangePct = 0;
   }
 
