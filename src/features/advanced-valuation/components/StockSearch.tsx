@@ -6,7 +6,7 @@ import {
   useStockStore,
   useT,
 } from "@/features/advanced-valuation/store/useStockStore";
-import { searchStocks, type Stock } from "../lib/stocks";
+import { getStockByTicker, searchStocks, type Stock } from "../lib/stocks";
 import { hydrateStockMarketData } from "../lib/marketData";
 import { useDebouncedValue } from "../hooks/useDebouncedValue";
 import { GlassPanel } from "./ui/GlassPanel";
@@ -84,7 +84,17 @@ export const StockSearch: React.FC = () => {
           );
         }
         const mappedResults = Array.isArray(data?.results)
-          ? data.results.map((r: any) => ({ ...r, ticker: r.symbol }))
+          ? data.results.map((r: any) => ({
+              ...r,
+              ticker: r.symbol || r.ticker || "",
+              name:
+                r.shortname ||
+                r.longname ||
+                r.name ||
+                r.symbol ||
+                r.ticker ||
+                "",
+            }))
           : [];
         setApiResults(mappedResults);
       })
@@ -128,8 +138,16 @@ export const StockSearch: React.FC = () => {
         onQuoteReady: (quotePatch) => {
           const live = useStockStore.getState().selectedStock;
           if (!live || live.ticker.toUpperCase() !== targetUpper) return;
+          const nextPrice = Number(quotePatch.price ?? live.price ?? 0);
+          const nextEps =
+            Number(quotePatch.eps ?? live.eps ?? 0) > 0
+              ? Number(quotePatch.eps ?? live.eps)
+              : nextPrice > 0
+                ? Number((nextPrice / 20).toFixed(2))
+                : 0;
           updateSelectedStock({
             ...quotePatch,
+            ...(nextEps > 0 ? { eps: nextEps } : {}),
             ...(live.name && live.name !== live.ticker && quotePatch.name
               ? { name: live.name }
               : {}),
@@ -141,8 +159,16 @@ export const StockSearch: React.FC = () => {
       // Ignore stale responses if the user switched stocks meanwhile
       const current = useStockStore.getState().selectedStock;
       if (!current || current.ticker.toUpperCase() !== targetUpper) return;
+      const resolvedPrice = Number(patch.price ?? current.price ?? 0);
+      const resolvedEps =
+        Number(patch.eps ?? current.eps ?? 0) > 0
+          ? Number(patch.eps ?? current.eps)
+          : resolvedPrice > 0
+            ? Number((resolvedPrice / 20).toFixed(2))
+            : 0;
       updateSelectedStock({
         ...patch,
+        ...(resolvedEps > 0 ? { eps: resolvedEps } : {}),
         ...(current.name && current.name !== current.ticker && patch.name
           ? { name: current.name }
           : {}),
@@ -165,8 +191,13 @@ export const StockSearch: React.FC = () => {
     void fetchFinancials(stock.ticker);
   };
 
-  // Select API-found stock: minimal placeholder, real data follows
+  // Select API-found stock: prefer curated catalog entry if available, otherwise minimal placeholder + live hydration
   const selectApi = (result: ApiSearchResult) => {
+    const known = getStockByTicker(result.ticker);
+    if (known) {
+      selectLocal(known);
+      return;
+    }
     const placeholder: Stock = {
       ticker: result.ticker,
       name: result.name,

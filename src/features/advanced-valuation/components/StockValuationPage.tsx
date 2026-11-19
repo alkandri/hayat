@@ -211,8 +211,16 @@ export const StockValuationPage: React.FC<StockValuationPageProps> = ({
       onQuoteReady: (quotePatch) => {
         const live = useStockStore.getState().selectedStock;
         if (live && live.ticker.toUpperCase() === upper) {
+          const nextPrice = Number(quotePatch.price ?? live.price ?? 0);
+          const nextEps =
+            Number(quotePatch.eps ?? live.eps ?? 0) > 0
+              ? Number(quotePatch.eps ?? live.eps)
+              : nextPrice > 0
+                ? Number((nextPrice / 20).toFixed(2))
+                : 0;
           useStockStore.getState().updateSelectedStock({
             ...quotePatch,
+            ...(nextEps > 0 ? { eps: nextEps } : {}),
             ...(live.name && live.name !== live.ticker && quotePatch.name
               ? { name: live.name }
               : {}),
@@ -224,8 +232,16 @@ export const StockValuationPage: React.FC<StockValuationPageProps> = ({
       .then((patch) => {
         const current = useStockStore.getState().selectedStock;
         if (patch && current && current.ticker.toUpperCase() === upper) {
+          const resolvedPrice = Number(patch.price ?? current.price ?? 0);
+          const resolvedEps =
+            Number(patch.eps ?? current.eps ?? 0) > 0
+              ? Number(patch.eps ?? current.eps)
+              : resolvedPrice > 0
+                ? Number((resolvedPrice / 20).toFixed(2))
+                : 0;
           useStockStore.getState().updateSelectedStock({
             ...patch,
+            ...(resolvedEps > 0 ? { eps: resolvedEps } : {}),
             ...(current.name && current.name !== current.ticker && patch.name
               ? { name: current.name }
               : {}),

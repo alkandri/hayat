@@ -1,9 +1,25 @@
 import { NextResponse } from 'next/server';
 import { checkRateLimit } from '@/shared/lib/ratelimit';
+import { searchStocks } from '@/features/advanced-valuation/lib/stocks';
 
 export const dynamic = 'force-dynamic';
 
+function buildLocalFallbackResults(q) {
+  try {
+    return (searchStocks(q) || []).slice(0, 15).map((s) => ({
+      symbol: s.ticker || '',
+      shortname: s.name || '',
+      longname: s.name || '',
+      exchange: s.exchange || '',
+      typeDisp: 'Equity',
+    }));
+  } catch {
+    return [];
+  }
+}
+
 export async function GET(req) {
+  let q = '';
   try {
     let rateLimit = { success: true };
     try {
@@ -16,7 +32,6 @@ export async function GET(req) {
       return NextResponse.json({ error: 'Rate limit exceeded' }, { status: 429 });
     }
 
-    let q = '';
     try {
       if (req.nextUrl && typeof req.nextUrl.searchParams?.get === 'function') {
         q = req.nextUrl.searchParams.get('q') || '';
@@ -34,10 +49,18 @@ export async function GET(req) {
     }
 
     const url = `https://query1.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(q)}&quotesCount=15&newsCount=0`;
-    const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (HayatApp/1.0)' } });
+    const r = await fetch(url, {
+      headers: { 'User-Agent': 'Mozilla/5.0 (HayatApp/1.0)' },
+      signal: typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(4000) : undefined,
+    });
 
     if (!r.ok) {
-      return NextResponse.json({ error: `upstream ${r.status}`, results: [], degraded: true }, { status: 200 });
+      const fallbackResults = buildLocalFallbackResults(q);
+      return NextResponse.json({
+        error: fallbackResults.length === 0 ? `upstream ${r.status}` : undefined,
+        results: fallbackResults,
+        degraded: fallbackResults.length === 0,
+      }, { status: 200 });
     }
 
     const j = await r.json();
@@ -49,15 +72,16 @@ export async function GET(req) {
       typeDisp: item.typeDisp || '',
     }));
 
-    return NextResponse.json({ results }, {
+    return NextResponse.json({ results: results.length > 0 ? results : buildLocalFallbackResults(q) }, {
       status: 200
     });
   } catch (e) {
     console.error("Search API Error:", e);
+    const fallbackResults = q ? buildLocalFallbackResults(q) : [];
     return NextResponse.json({
-      error: e && e.message ? e.message : String(e),
-      results: [],
-      degraded: true
+      error: fallbackResults.length === 0 ? (e && e.message ? e.message : String(e)) : undefined,
+      results: fallbackResults,
+      degraded: fallbackResults.length === 0,
     }, { status: 200 });
   }
 }
