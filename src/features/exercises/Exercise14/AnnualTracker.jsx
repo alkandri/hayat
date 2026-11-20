@@ -2,7 +2,7 @@ import FinancialNumberInput from '@/shared/ui/FinancialNumberInput';
 import React, { useState, useEffect, useRef } from 'react';
 import { useFinanceData } from '@/shared/lib/context/FinanceContext';
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
-import { formatCurrency } from '@/shared/lib/utils/financeMath';
+import { formatCurrency, MAX_FINANCIAL_ITEM, getIncFieldVal, getExpFieldVal } from '@/shared/lib/utils/financeMath';
 import { toneForAmount, FINANCE_TONE_CLASSES } from '@/utils/financeColor';
 import { Calendar, Sparkles } from 'lucide-react';
 const MONTHS = [
@@ -45,24 +45,50 @@ const AR_FIELD_NAMES = {
   daycare: 'حضانة', mobile: 'باقات الموبايل والبيانات', hobbies: 'الهوايات والترفيه', clothing: 'ملابس', pharmacy: 'صيدلية', otherExp1: 'أخرى 1', otherExp2: 'أخرى 2', booksEdu: 'كتب', tuition: 'رسوم دراسية', otherEdu: 'تعليم آخر', movies: 'سينما', magazines: 'مجلات', atmFees: 'رسوم صراف', lateFees: 'غرامات', advisorFee: 'رسوم مستشار', otherFees: 'رسوم أخرى', donations: 'تبرعات', gifts: 'هدايا', healthIns: 'تأمين صحي', dentalIns: 'تأمين أسنان', doctor: 'طبيب', gym: 'نادي رياضي', lifeIns: 'تأمين حياة', haircut: 'حلاقة/صالون', laundry: 'مصبغة', spa: 'عناية شخصية', petFood: 'طعام حيوانات', petVet: 'بيطري', electronics: 'إلكترونيات', apps: 'تطبيقات', sporting: 'رياضة', hotel: 'فنادق', flights: 'طيران', travelActivities: 'أنشطة سفر'
 };
 
+const clampTrackerAmount = (val) => {
+  const n = Number(val);
+  return Number.isFinite(n) && n > 0 ? Math.min(MAX_FINANCIAL_ITEM, n) : 0;
+};
+
 export default function AnnualTracker() {
-  const { lang } = useLanguage();
+  const { lang } = useLanguage() || {};
   const isEn = lang === 'en';
-  const { financialData, updateExerciseData, updateExerciseDataSync, isDataLoading } = useFinanceData();
+  const { financialData, updateExerciseData, updateExerciseDataSync, isDataLoading, privacyMode } = useFinanceData() || {};
   const settings = financialData?.settings || {};
 
   const incomeStatement = financialData?.incomeStatement || {};
-  const targetIncome = incomeStatement.improvedIncome || {};
-  const targetExpenses = incomeStatement.improvedExpenses || {};
+  const targetIncome = incomeStatement.improvedIncome || incomeStatement.income || {};
+  const targetExpenses = incomeStatement.improvedExpenses || incomeStatement.expenses || {};
   const customTarget = incomeStatement.custom || {};
 
   const targets = {};
-  Object.keys(targetIncome).forEach(k => targets[k] = Number(targetIncome[k]) || 0);
-  Object.keys(targetExpenses).forEach(k => targets[k] = Number(targetExpenses[k]) || 0);
+  CATEGORIES.forEach(cat => {
+    cat.fields.forEach(f => {
+      targets[f] = cat.isIncome
+        ? (getIncFieldVal(targetIncome, f) || getIncFieldVal(incomeStatement.income, f))
+        : (getExpFieldVal(targetExpenses, f) || getExpFieldVal(incomeStatement.expenses, f));
+    });
+  });
 
-  const [state, setState] = useState(financialData?.annualTracker || { months: {} });
+  const [state, setState] = useState(() => {
+    const raw = financialData?.annualTracker || { months: {} };
+    const cleanMonths = {};
+    Object.entries(raw.months || {}).forEach(([mId, mObj]) => {
+      if (!mObj || typeof mObj !== 'object') return;
+      const cleaned = {};
+      Object.entries(mObj).forEach(([k, v]) => {
+        if (v === '' || v === null || v === undefined) return;
+        const parsed = Number(v);
+        if (Number.isFinite(parsed) && parsed >= 0) {
+          cleaned[k] = Math.min(MAX_FINANCIAL_ITEM, parsed);
+        }
+      });
+      cleanMonths[mId] = cleaned;
+    });
+    return { ...raw, months: cleanMonths };
+  });
   const [expandedCats, setExpandedCats] = useState({});
-  const [isInitialized, setIsInitialized] = useState(false);
+  const [isInitialized, setIsInitialized] = useState(!isDataLoading);
   const hasUserEditedRef = useRef(false);
 
   const handleKeyDown = (e) => {
@@ -94,30 +120,31 @@ export default function AnnualTracker() {
   useEffect(() => {
     if (isDataLoading) return;
     if (hasUserEditedRef.current) return;
-      let modified = false;
       const loadedState = financialData?.annualTracker || { months: {} };
-      const newMonths = { ...loadedState.months };
+      const newMonths = {};
       
-      Object.keys(newMonths).forEach(monthId => {
-        const mData = newMonths[monthId] || {};
+      Object.keys(loadedState.months || {}).forEach(monthId => {
+        const rawMonth = loadedState.months[monthId] || {};
+        const mData = { ...rawMonth };
         if (mData.water > 0 || mData.internet > 0 || mData.streaming > 0) {
-          newMonths[monthId] = {
-            ...mData,
-            utilities: (Number(mData.utilities) || 0) + (Number(mData.water) || 0),
-            cable: (Number(mData.cable) || 0) + (Number(mData.internet) || 0) + (Number(mData.streaming) || 0),
-            water: 0,
-            internet: 0,
-            streaming: 0
-          };
-          modified = true;
+          mData.utilities = (Number(mData.utilities) || 0) + (Number(mData.water) || 0);
+          mData.cable = (Number(mData.cable) || 0) + (Number(mData.internet) || 0) + (Number(mData.streaming) || 0);
+          mData.water = 0;
+          mData.internet = 0;
+          mData.streaming = 0;
         }
+        const cleanedMonth = {};
+        Object.entries(mData).forEach(([k, v]) => {
+          if (v === '' || v === null || v === undefined) return;
+          const parsed = Number(v);
+          if (Number.isFinite(parsed) && parsed >= 0) {
+            cleanedMonth[k] = Math.min(MAX_FINANCIAL_ITEM, parsed);
+          }
+        });
+        newMonths[monthId] = cleanedMonth;
       });
       
-      if (modified) {
-        setState({ ...loadedState, months: newMonths });
-      } else {
-        setState(loadedState);
-      }
+      setState({ ...loadedState, months: newMonths });
       setIsInitialized(true);
 
   }, [isDataLoading, financialData]);
@@ -158,7 +185,9 @@ export default function AnnualTracker() {
     setState(prev => {
       const monthData = prev.months[monthId] || {};
       const parsed = parseFloat(value);
-      const finalValue = (value === "" || Number.isNaN(parsed) || parsed < 0) ? "" : parsed;
+      const finalValue = (value === "" || Number.isNaN(parsed) || parsed < 0)
+        ? ""
+        : Math.min(MAX_FINANCIAL_ITEM, parsed);
       return {
         ...prev,
         months: {
@@ -173,17 +202,17 @@ export default function AnnualTracker() {
   };
 
   const getTargetSum = (cat) => {
-    let sum = cat.fields.reduce((acc, f) => acc + (targets[f] || 0), 0);
+    let sum = cat.fields.reduce((acc, f) => acc + clampTrackerAmount(targets[f]), 0);
     const customs = customTarget[cat.customKey] || [];
-    sum += customs.reduce((acc, c) => acc + (Number(c.impValue) || 0), 0);
+    sum += customs.reduce((acc, c) => acc + clampTrackerAmount(c.impValue ?? c.value), 0);
     return sum;
   };
 
   const getActualDetailsSum = (cat, monthId) => {
     const monthData = state.months[monthId] || {};
-    let sum = cat.fields.reduce((acc, f) => acc + (Number(monthData[f]) || 0), 0);
+    let sum = cat.fields.reduce((acc, f) => acc + clampTrackerAmount(monthData[f]), 0);
     const customs = customTarget[cat.customKey] || [];
-    sum += customs.reduce((acc, c) => acc + (Number(monthData[`custom_${c.id}`]) || 0), 0);
+    sum += customs.reduce((acc, c) => acc + clampTrackerAmount(monthData[`custom_${c.id}`]), 0);
     return sum;
   };
 
@@ -201,7 +230,7 @@ export default function AnnualTracker() {
       return getActualDetailsSum(cat, monthId);
     }
     const mainSum = monthData[`__main_${cat.id}`];
-    return (mainSum !== undefined && mainSum !== "") ? Number(mainSum) : 0;
+    return (mainSum !== undefined && mainSum !== "") ? clampTrackerAmount(mainSum) : 0;
   };
 
   const isMonthLogged = (monthId) => {
@@ -259,7 +288,7 @@ export default function AnnualTracker() {
           <div style={{ background: 'var(--bg-secondary)', padding: '1.5rem', borderRadius: '12px', border: '1px solid var(--accent-dash)', textAlign: 'center', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
             <div style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>{isEn ? 'Year-To-Date Variance' : 'محصلة الالتزام للعام بأكمله (Variance)'}</div>
             <div className={FINANCE_TONE_CLASSES[toneForAmount(ytdVariance, { zeroIsNeutral: true })]} style={{ fontSize: '2rem', fontWeight: 'bold' }}>
-              {ytdVariance > 0 ? '+' : ''}{formatCurrency(ytdVariance, settings.currencySymbol)}
+              {ytdVariance > 0 ? '+' : ''}{formatCurrency(ytdVariance, settings.currencySymbol || 'KWD', privacyMode)}
             </div>
             <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
               {loggedMonthsCount} {isEn ? 'Months Logged' : 'أشهر مسجلة'} 
@@ -317,7 +346,7 @@ export default function AnnualTracker() {
                           <button aria-label={isEn ? "Toggle category" : "توسيع/طي"} onClick={() => toggleCat(cat.id)} style={{ background: 'var(--glass-bg)', border: '1px solid var(--border)', borderRadius: '4px', minWidth: '44px', minHeight: '44px', width: '44px', height: '44px', padding: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: 'var(--text-primary)', fontSize: '1.2rem' }}>
                             {isExpanded ? '-' : '+'}
                           </button>
-                          <span style={{ color: catLogged ? (catIsFav ? 'var(--accent-green)' : 'var(--accent-red)') : 'var(--text-primary)' }}>{isEn ? cat.name : cat.ar}</span>
+                          <span style={{ color: catLogged ? (catIsFav ? 'var(--accent-save)' : 'var(--danger)') : 'var(--text-primary)' }}>{isEn ? cat.name : cat.ar}</span>
                         </div>
                       </td>
                       {MONTHS.map(m => {
@@ -335,16 +364,18 @@ export default function AnnualTracker() {
                           <td key={`${cat.id}-${m.id}`} colSpan={2} style={{ padding: 0, borderRight: '1px solid var(--border)' }}>
                             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', height: '100%' }}>
                               <div style={{ padding: '0.8rem 0.5rem', textAlign: 'center', fontSize: '0.95rem', color: 'var(--text-secondary)', borderRight: isEn ? '1px dashed var(--border)' : 'none', borderLeft: isEn ? 'none' : '1px dashed var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                {formatCurrency(target, '')}
+                                {formatCurrency(target, '', privacyMode)}
                               </div>
                               <div style={{ padding: '0.4rem', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                                 {hasDetails ? (
                                    <div style={{ width: '100%', padding: '0.4rem', background: activeBg, border: `1px solid ${activeBorder}`, borderRadius: '4px', textAlign: 'center', color: 'var(--text-primary)', fontSize: '0.95rem', fontWeight: 'bold' }}>
-                                     {formatCurrency(actual, '')}
+                                     {formatCurrency(actual, '', privacyMode)}
                                    </div>
                                 ) : (
                                    <FinancialNumberInput
-                                     max="1000000000"
+                                     min={0}
+                                     max={MAX_FINANCIAL_ITEM}
+                                     allowNegative={false}
                                      formatAs="number"
                                      placeholder="0"
                                      value={mainValue}
@@ -379,10 +410,13 @@ export default function AnnualTracker() {
                                <td key={`${field}-${m.id}`} colSpan={2} style={{ padding: 0, borderRight: '1px solid var(--border)' }}>
                                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', height: '100%' }}>
                                     <div style={{ padding: '0.5rem', textAlign: 'center', fontSize: '0.8rem', color: 'var(--text-muted)', borderRight: isEn ? '1px dashed rgba(255,255,255,0.05)' : 'none', borderLeft: isEn ? 'none' : '1px dashed rgba(255,255,255,0.05)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                      {target > 0 ? formatCurrency(target, '') : '-'}
+                                      {target > 0 ? formatCurrency(target, '', privacyMode) : '-'}
                                     </div>
                                     <div style={{ padding: '0.3rem', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                                       <FinancialNumberInput
+                                        min={0}
+                                        max={MAX_FINANCIAL_ITEM}
+                                        allowNegative={false}
                                         formatAs="number"
                                         placeholder="0"
                                         value={actual}
@@ -402,7 +436,7 @@ export default function AnnualTracker() {
                     {/* CUSTOM DETAILS */}
                     {isExpanded && customItems.map(cItem => {
                       const fieldKey = `custom_${cItem.id}`;
-                      const target = Number(cItem.impValue) || 0;
+                      const target = clampTrackerAmount(cItem.impValue ?? cItem.value);
                       return (
                         <tr key={fieldKey} style={{ borderBottom: '1px dashed rgba(255,255,255,0.05)', background: 'rgba(0,0,0,0.1)' }}>
                           <td style={{ position: 'sticky', left: 0, zIndex: 10, background: 'var(--bg-card)', borderRight: '2px solid var(--border)', padding: '0.6rem 1rem', paddingLeft: isEn ? '3rem' : '1rem', paddingRight: isEn ? '1rem' : '3rem', fontSize: '0.85rem', color: 'var(--accent-dash)' }}>
@@ -414,10 +448,13 @@ export default function AnnualTracker() {
                                <td key={`${fieldKey}-${m.id}`} colSpan={2} style={{ padding: 0, borderRight: '1px solid var(--border)' }}>
                                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', height: '100%' }}>
                                     <div style={{ padding: '0.5rem', textAlign: 'center', fontSize: '0.8rem', color: 'var(--text-muted)', borderRight: isEn ? '1px dashed rgba(255,255,255,0.05)' : 'none', borderLeft: isEn ? 'none' : '1px dashed rgba(255,255,255,0.05)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                      {target > 0 ? formatCurrency(target, '') : '-'}
+                                      {target > 0 ? formatCurrency(target, '', privacyMode) : '-'}
                                     </div>
                                     <div style={{ padding: '0.3rem', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                                       <FinancialNumberInput
+                                        min={0}
+                                        max={MAX_FINANCIAL_ITEM}
+                                        allowNegative={false}
                                         formatAs="number"
                                         placeholder="0"
                                         value={actual}
@@ -460,15 +497,19 @@ export default function AnnualTracker() {
                   const mTargetNet = mTargetIncome - mTargetExpense;
                   const mActualNet = isMonthLogged(m.id) ? (mActualIncome - mActualExpense) : 0;
                   const isLogged = isMonthLogged(m.id);
+                  const targetNetTone = FINANCE_TONE_CLASSES[toneForAmount(mTargetNet, { zeroIsNeutral: true })];
+                  const actualNetTone = isLogged
+                    ? FINANCE_TONE_CLASSES[toneForAmount(mActualNet, { zeroIsNeutral: true })]
+                    : 'finance-neutral';
 
                   return (
                     <td key={`total-${m.id}`} colSpan={2} style={{ padding: 0, borderRight: '1px solid var(--border)' }}>
                       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', height: '100%' }}>
-                        <div style={{ padding: '1rem 0.5rem', textAlign: 'center', fontSize: '0.95rem', color: mTargetNet >= 0 ? 'var(--accent-save)' : 'var(--danger)', fontWeight: 'bold', borderRight: isEn ? '1px solid var(--border)' : 'none', borderLeft: isEn ? 'none' : '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                          {formatCurrency(mTargetNet, '')}
+                        <div className={targetNetTone} style={{ padding: '1rem 0.5rem', textAlign: 'center', fontSize: '0.95rem', fontWeight: 'bold', borderRight: isEn ? '1px solid var(--border)' : 'none', borderLeft: isEn ? 'none' : '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                          {formatCurrency(mTargetNet, '', privacyMode)}
                         </div>
-                        <div style={{ padding: '1rem 0.5rem', textAlign: 'center', fontSize: '1rem', color: isLogged ? (mActualNet >= 0 ? 'var(--accent-save)' : 'var(--danger)') : 'var(--text-muted)', fontWeight: 'bold', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                          {isLogged ? formatCurrency(mActualNet, '') : '-'}
+                        <div className={actualNetTone} style={{ padding: '1rem 0.5rem', textAlign: 'center', fontSize: '1rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                          {isLogged ? formatCurrency(mActualNet, '', privacyMode) : '-'}
                         </div>
                       </div>
                     </td>
