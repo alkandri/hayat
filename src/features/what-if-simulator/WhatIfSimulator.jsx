@@ -1,14 +1,14 @@
 import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 
 import { useFinanceData } from '@/shared/lib/context/FinanceContext';
 import { useFinanceStore } from '@/shared/store/financeStore';
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
-import { FlaskConical, Settings, TrendingUp, AlertTriangle, CheckCircle, ArrowLeft, ArrowRight, Home, Briefcase, Zap, LineChart, BookOpen, Lightbulb, Info } from 'lucide-react';
+import { FlaskConical, Settings, TrendingUp, AlertTriangle, CheckCircle, ArrowLeft, ArrowRight, Home, Zap, LineChart, BookOpen, Lightbulb, Info } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceLine, CartesianGrid } from 'recharts';
 import { TaxImpactCalculator } from '@/features/calculators/TaxImpactCalculator';
 import { formatCurrency } from '@/shared/lib/utils/financeMath';
+import { toneForAmount, FINANCE_TONE_CLASSES } from '@/utils/financeColor';
 import { 
   calcPurchaseScenario, 
   calcIncomeScenario, 
@@ -17,15 +17,13 @@ import {
 } from './whatIfCalculators';
 
 export default function WhatIfSimulator() {
-  const router = useRouter();
-  const navigate = (path) => router.push(path);
-  const { financialData } = useFinanceData();
-  const { lang } = useLanguage();
+  const { financialData, privacyMode } = useFinanceData() || {};
+  const { lang } = useLanguage() || {};
   const isEn = lang === 'en';
-  const currency = financialData?.settings?.currencySymbol || '';
+  const currency = financialData?.settings?.currencySymbol || 'KWD';
   
   // Formatters
-  const fmtC = (val) => formatCurrency(val, currency);
+  const fmtC = (val) => formatCurrency(val, currency, privacyMode);
 
   // Scenario Types
   const [scenario, setScenario] = useState('purchase'); // purchase, income, shock
@@ -120,8 +118,13 @@ export default function WhatIfSimulator() {
   const nwImpact = scenarioResult.nwImpact;
   const nwImpactPercent = scenarioResult.nwImpactPercent;
 
-  const netImpactColor = nwImpact > 0 ? 'var(--save)' : nwImpact < 0 ? 'var(--danger)' : 'var(--text-muted)';
-  const netImpactBg = nwImpact > 0 ? 'rgba(16, 185, 129, 0.05)' : nwImpact < 0 ? 'rgba(239, 68, 68, 0.05)' : 'rgba(255, 255, 255, 0.02)';
+  const baselineToneClass = FINANCE_TONE_CLASSES[toneForAmount(baselineNW, { zeroIsNeutral: true })];
+  const simulatedToneClass = FINANCE_TONE_CLASSES[toneForAmount(simulatedNW, { zeroIsNeutral: true })];
+  const impactToneClass = FINANCE_TONE_CLASSES[toneForAmount(nwImpact, { zeroIsNeutral: true })];
+
+  const netImpactColor = nwImpact > 0 ? 'var(--accent-save)' : nwImpact < 0 ? 'var(--danger)' : 'var(--text-muted)';
+  const netImpactBg = nwImpact > 0 ? 'rgba(16, 185, 129, 0.06)' : nwImpact < 0 ? 'rgba(239, 68, 68, 0.06)' : 'rgba(255, 255, 255, 0.02)';
+  const simChartColor = simulatedNW < 0 || nwImpact < 0 ? 'var(--danger)' : nwImpact > 0 ? 'var(--accent-save)' : 'var(--accent-make)';
 
   // Bilingual narrative configurations
   const narratives = {
@@ -216,10 +219,10 @@ export default function WhatIfSimulator() {
   return (
     <div className="animate-fade-in-up" style={{ display: 'flex', flexDirection: 'column', gap: '2rem', paddingBottom: '2rem' }}>
       <div style={{ display: 'flex', justifyContent: 'flex-start', marginBottom: '-1rem', position: 'relative', zIndex: 50 }}>
-        <button onClick={() => navigate('/')} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', fontSize: '0.9rem', fontWeight: 'bold' }} className="hover-effect">
+        <Link href="/" style={{ display: 'inline-flex', alignItems: 'center', minHeight: '44px', gap: '0.5rem', background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', fontSize: '0.9rem', fontWeight: 'bold', textDecoration: 'none' }} className="hover-effect">
           {isEn ? <ArrowLeft size={18} /> : <ArrowRight size={18} />}
           {isEn ? 'Back to Dashboard' : 'العودة للداشبورد'}
-        </button>
+        </Link>
       </div>
 
       <div>
@@ -315,7 +318,7 @@ export default function WhatIfSimulator() {
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: '1rem', padding: '0.75rem', background: 'var(--bg-app)', borderRadius: '6px', border: '1px solid var(--border)' }}>
                       <TrendingUp size={16} color="var(--accent-dash)" style={{ flexShrink: 0 }} />
                       <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', margin: 0, fontWeight: '500' }}>
-                        {isEn ? `Assumes ${Number(financialData?.settings?.investReturn) > 0 ? Number(financialData.settings.investReturn) : 7}% annual compound return on the invested amount.` : `بافتراض عائد سنوي مركّب بنسبة ${Number(financialData?.settings?.investReturn) > 0 ? Number(financialData.settings.investReturn) : 7}% على المبلغ المستثمر.`}
+                        {isEn ? `Assumes ${resolvedReturnPct}% annual compound return on the invested amount.` : `بافتراض عائد سنوي مركّب بنسبة ${resolvedReturnPct}% على المبلغ المستثمر.`}
                       </p>
                     </div>
                   </div>
@@ -481,32 +484,40 @@ export default function WhatIfSimulator() {
              flexDirection: 'column',
              gap: '1.5rem'
            }}>
-             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                {/* Baseline NW */}
-               <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '0.5rem', alignItems: 'flex-start', padding: '1rem', background: 'var(--bg-app)', borderRadius: '8px', border: '1px solid var(--border)' }}>
-                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }} title={isEn ? 'This represents your current net worth plus your current monthly savings accumulating over 120 months (10 years).' : 'هذا الرقم يمثل صافي ثروتك الحالي مضافاً إليه إجمالي مدخراتك الشهرية الحالية متراكمة لمدة 120 شهراً (10 سنوات).'}>
-                   <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: '500', whiteSpace: 'nowrap' }}>
+               <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '0.5rem', alignItems: 'flex-start', padding: '1rem', background: 'var(--bg-app)', borderRadius: '8px', border: '1px solid var(--border)', minWidth: 0 }}>
+                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', maxWidth: '100%' }} title={isEn ? 'This represents your current net worth plus your current monthly savings accumulating over 120 months (10 years).' : 'هذا الرقم يمثل صافي ثروتك الحالي مضافاً إليه إجمالي مدخراتك الشهرية الحالية متراكمة لمدة 120 شهراً (10 سنوات).'}>
+                   <span className="truncate" style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: '500' }}>
                      {isEn ? 'Baseline (10 Yrs)' : 'بدون السيناريو (10 سنوات)'}
                    </span>
                    <Info size={14} color="var(--text-muted)" style={{ cursor: 'help', flexShrink: 0 }} />
                  </div>
-                 <span style={{ fontSize: '1.6rem', fontWeight: 'bold', color: baselineNW < 0 ? 'var(--accent-red)' : baselineNW > 0 ? 'var(--accent-green)' : 'var(--text-primary)', direction: 'ltr', display: 'inline-block', whiteSpace: 'nowrap' }}>
+                 <span
+                   data-testid="whatif-baseline-nw"
+                   className={`fin truncate ${baselineToneClass}`}
+                   style={{ fontSize: '1.6rem', fontWeight: 'bold', direction: 'ltr', display: 'inline-block', maxWidth: '100%' }}
+                 >
                    {fmtC(baselineNW)}
                  </span>
                </div>
 
                {/* Simulated NW */}
-               <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '0.5rem', alignItems: 'flex-start', padding: '1rem', background: 'var(--bg-app)', borderRadius: '8px', border: '1px solid var(--border)' }}>
-                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }} title={isEn ? 'This is your baseline net worth adjusted by the financial impact of the selected scenario (including payments, depreciation, or investment growth).' : 'هذا الرقم يمثل مسار الأساس (أعلاه) مع إضافة تأثير السيناريو الذي اخترته كمدفوعات الأقساط، التمويل، إهلاك الأصول، أو النمو الاستثماري.'}>
-                   <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: '500', whiteSpace: 'nowrap' }}>
+               <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '0.5rem', alignItems: 'flex-start', padding: '1rem', background: 'var(--bg-app)', borderRadius: '8px', border: '1px solid var(--border)', minWidth: 0 }}>
+                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', maxWidth: '100%' }} title={isEn ? 'This is your baseline net worth adjusted by the financial impact of the selected scenario (including payments, depreciation, or investment growth).' : 'هذا الرقم يمثل مسار الأساس (أعلاه) مع إضافة تأثير السيناريو الذي اخترته كمدفوعات الأقساط، التمويل، إهلاك الأصول، أو النمو الاستثماري.'}>
+                   <span className="truncate" style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: '500' }}>
                      {isEn ? 'Simulated (10 Yrs)' : 'مع السيناريو (10 سنوات)'}
                    </span>
                    <Info size={14} color="var(--text-muted)" style={{ cursor: 'help', flexShrink: 0 }} />
                  </div>
-                  <span style={{ fontSize: '1.6rem', fontWeight: 'bold', color: simulatedNW < 0 ? 'var(--accent-red)' : simulatedNW > 0 ? 'var(--accent-green)' : 'var(--text-primary)', direction: 'ltr', display: 'inline-block', whiteSpace: 'nowrap' }}>
-                    {fmtC(simulatedNW)}
-                  </span>
-                </div>
+                 <span
+                   data-testid="whatif-simulated-nw"
+                   className={`fin truncate ${simulatedToneClass}`}
+                   style={{ fontSize: '1.6rem', fontWeight: 'bold', direction: 'ltr', display: 'inline-block', maxWidth: '100%' }}
+                 >
+                   {fmtC(simulatedNW)}
+                 </span>
+               </div>
              </div>
 
              {/* Wealth Impact */}
@@ -514,6 +525,8 @@ export default function WhatIfSimulator() {
                display: 'flex', 
                alignItems: 'center',
                justifyContent: 'space-between',
+               flexWrap: 'wrap',
+               gap: '0.75rem',
                padding: '1.25rem 1.5rem',
                borderRadius: '8px',
                background: netImpactBg,
@@ -522,8 +535,12 @@ export default function WhatIfSimulator() {
                <span style={{ fontSize: '1rem', fontWeight: 'bold', color: 'var(--text-primary)' }}>
                  {isEn ? 'Net Wealth Impact' : 'الأثر النهائي على الثروة'}
                </span>
-               <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                 <span style={{ fontSize: '1.8rem', fontWeight: '900', color: netImpactColor, direction: 'ltr', display: 'inline-block', whiteSpace: 'nowrap' }}>
+               <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
+                 <span
+                   data-testid="whatif-net-impact"
+                   className={`fin ${impactToneClass}`}
+                   style={{ fontSize: '1.8rem', fontWeight: '900', direction: 'ltr', display: 'inline-block', whiteSpace: 'nowrap' }}
+                 >
                    {nwImpact > 0 ? '+' : ''}{fmtC(nwImpact)}
                  </span>
                  {baselineNW !== 0 && nwImpact !== 0 && (
@@ -537,7 +554,7 @@ export default function WhatIfSimulator() {
                      fontWeight: 'bold',
                      color: '#ffffff',
                      backgroundColor: netImpactColor,
-                     boxShadow: `0 2px 6px ${netImpactColor}30`,
+                     boxShadow: nwImpact > 0 ? '0 2px 6px rgba(16, 185, 129, 0.25)' : '0 2px 6px rgba(239, 68, 68, 0.25)',
                      direction: 'ltr'
                    }}>
                      <span>{nwImpact > 0 ? '▲' : '▼'}</span>
@@ -570,8 +587,8 @@ export default function WhatIfSimulator() {
                          <stop offset="95%" stopColor="var(--text-muted)" stopOpacity={0}/>
                        </linearGradient>
                        <linearGradient id="colorSim" x1="0" y1="0" x2="0" y2="1">
-                         <stop offset="5%" stopColor={scenario === 'shock' ? 'var(--danger)' : 'var(--accent-make)'} stopOpacity={0.4}/>
-                         <stop offset="95%" stopColor={scenario === 'shock' ? 'var(--danger)' : 'var(--accent-make)'} stopOpacity={0}/>
+                         <stop offset="5%" stopColor={simChartColor} stopOpacity={0.4}/>
+                         <stop offset="95%" stopColor={simChartColor} stopOpacity={0}/>
                        </linearGradient>
                      </defs>
                      <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" opacity={0.15} />
@@ -592,8 +609,8 @@ export default function WhatIfSimulator() {
                      />
                      <Tooltip content={renderTooltip} />
                      <Area type="monotone" dataKey="baseline" stroke="var(--text-muted)" strokeWidth={2} strokeDasharray="5 5" fillOpacity={1} fill="url(#colorBase)" />
-                     <Area type="monotone" dataKey="simulated" stroke={scenario === 'shock' ? 'var(--danger)' : 'var(--accent-make)'} strokeWidth={3} fillOpacity={1} fill="url(#colorSim)" />
-                     {scenario === 'shock' && <ReferenceLine y={0} stroke="red" strokeDasharray="3 3" label="Zero Net Worth" />}
+                     <Area type="monotone" dataKey="simulated" stroke={simChartColor} strokeWidth={3} fillOpacity={1} fill="url(#colorSim)" />
+                     {(scenario === 'shock' || simulatedNW < 0) && <ReferenceLine y={0} stroke="var(--danger)" strokeDasharray="3 3" label="Zero Net Worth" />}
                    </AreaChart>
                  </ResponsiveContainer>
 </div>
@@ -605,7 +622,7 @@ export default function WhatIfSimulator() {
                    <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{isEn ? 'Current Trajectory' : 'المسار الحالي'}</span>
                  </div>
                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                   <div style={{ width: '12px', height: '4px', background: scenario === 'shock' ? 'var(--danger)' : 'var(--accent-make)' }}></div>
+                   <div style={{ width: '12px', height: '4px', background: simChartColor }}></div>
                    <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{isEn ? 'Simulated Trajectory' : 'مسار السيناريو'}</span>
                  </div>
               </div>
