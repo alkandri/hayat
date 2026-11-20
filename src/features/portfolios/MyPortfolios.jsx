@@ -280,9 +280,9 @@ export default function MyPortfolios() {
   const isLive = status === "success" && livePriceCount > 0 && hasLiveNonFallback;
 
   return (
-    <div className="portfolios-container mx-auto w-full overflow-x-hidden space-y-4 px-4 py-4 sm:px-8 sm:py-5">
-      <div className="sticky top-0 z-20 -mx-4 mb-1 flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-100 bg-canvas/80 px-4 py-3 backdrop-blur supports-[backdrop-filter]:bg-canvas/70 sm:-mx-8 sm:px-8">
-        <div className="min-w-0 w-full lg:w-auto lg:flex-1">
+    <div className="portfolios-container mx-auto w-full max-w-full min-w-0 overflow-x-hidden space-y-4 px-4 py-4 sm:px-6 sm:py-5">
+      <div className="sticky top-0 z-20 mb-1 flex w-full max-w-full min-w-0 flex-col xl:flex-row xl:flex-wrap xl:items-center justify-between gap-3 border-b border-slate-100 bg-canvas/80 px-2 py-3 backdrop-blur supports-[backdrop-filter]:bg-canvas/70">
+        <div className="min-w-0 w-full xl:w-auto xl:flex-1">
           <h1 className="truncate text-xl font-bold text-slate-900">{t("appTitle")}</h1>
           <p className="truncate text-xs text-slate-500" data-testid="portfolio-price-status">
             {status === "loading" && lastUpdated
@@ -300,7 +300,7 @@ export default function MyPortfolios() {
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 min-w-0 w-full lg:w-auto lg:flex-1 lg:justify-center xl:flex-none">
+        <div className="flex flex-wrap items-center gap-2 min-w-0 w-full xl:w-auto xl:justify-center">
           <select aria-label={t("portfolio")} title={t("portfolio")} value={selectedId} onChange={(e) => setSelectedId(e.target.value)} className="max-w-full rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-sm min-w-0">
             <option value="ALL">{t("allPortfolios")}</option>
             {portfolios.map((p) => (<option key={p.id} value={p.id}>{p.name}</option>))}
@@ -317,7 +317,7 @@ export default function MyPortfolios() {
           </select>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 min-w-0 w-full lg:w-auto lg:ms-auto">
+        <div className="flex flex-wrap items-center gap-2 min-w-0 w-full xl:w-auto xl:ms-auto">
           <button onClick={() => refresh(true)} className="rounded-full border border-slate-200 bg-white px-4 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50">{t("refresh")}</button>
           <button onClick={() => setShowManager(true)} className="rounded-full border border-slate-200 bg-white px-4 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50">{t("manage")}</button>
           <button onClick={() => setShowForm((s) => !s)} className="rounded-full bg-violet-500 px-5 py-1.5 text-sm font-semibold text-white shadow-soft transition hover:bg-violet-600">{showForm ? t("close") : t("add")}</button>
