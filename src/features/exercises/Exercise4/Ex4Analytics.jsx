@@ -149,18 +149,48 @@ export default function Ex4Analytics() {
 
   const customKPIs = financialData?.ex4Analytics?.customKPIs || [];
 
-  const handleAddKpi = (e) => {
-    if (!newKpi.title || !newKpi.targetVal) return;
-    if (newKpi.mode === 'manual' && !newKpi.manualCurrent) return;
+  const [kpiFormError, setKpiFormError] = useState('');
 
+  const sanitizeCustomPct = (val, minAllowed = 0) => {
+    const n = Number(val);
+    if (!Number.isFinite(n)) return minAllowed;
+    return Math.max(minAllowed, Math.min(100, n));
+  };
+
+  const handleAddKpi = (e) => {
+    const trimmedTitle = String(newKpi.title || '').trim();
+    const minTarget = newKpi.invertIdeal ? 0 : 1;
+    const rawTarget = Number(newKpi.targetVal);
+    const rawManual = Number(newKpi.manualCurrent);
+
+    if (!trimmedTitle || newKpi.targetVal === '' || !Number.isFinite(rawTarget)) {
+      setKpiFormError(isEn ? 'Please enter a valid KPI title and target percentage (0%–100%).' : 'يرجى إدخال اسم المؤشر ونسبة هدف صالحة بين 0% و100%.');
+      return;
+    }
+    if (rawTarget < minTarget || rawTarget > 100) {
+      setKpiFormError(
+        isEn
+          ? `Target Goal must be between ${minTarget}% and 100%.`
+          : `يجب أن تكون نسبة الهدف المخطط بين ${minTarget}% و100%.`
+      );
+      return;
+    }
+    if (newKpi.mode === 'manual') {
+      if (newKpi.manualCurrent === '' || !Number.isFinite(rawManual) || rawManual < 0 || rawManual > 100) {
+        setKpiFormError(isEn ? 'Current Ratio must be between 0% and 100%.' : 'يجب أن تكون القيمة الحالية بين 0% و100%.');
+        return;
+      }
+    }
+
+    setKpiFormError('');
     const newCustomKPI = {
       id: (e && typeof e.timeStamp === 'number' ? Math.round(e.timeStamp * 1000) : 0) + customKPIs.length + 1,
-      title: newKpi.title,
+      title: trimmedTitle,
       mode: newKpi.mode,
       linkedCategory: newKpi.linkedCategory,
-      manualCurrent: Math.max(0, Number(newKpi.manualCurrent) || 0),
-      targetVal: Math.max(0, Number(newKpi.targetVal) || 0),
-      invertIdeal: newKpi.invertIdeal
+      manualCurrent: sanitizeCustomPct(rawManual, 0),
+      targetVal: sanitizeCustomPct(rawTarget, minTarget),
+      invertIdeal: Boolean(newKpi.invertIdeal)
     };
 
     updateExerciseData('ex4Analytics', {
@@ -274,8 +304,25 @@ export default function Ex4Analytics() {
 
         {/* CUSTOM KPIs */}
         {customKPIs.map(kpi => {
-          const currentVal = kpi.mode === 'linked' ? getLinkedValue(kpi.linkedCategory) : kpi.manualCurrent;
+          const isInvert = Boolean(kpi.invertIdeal);
+          const rawCurrent = kpi.mode === 'linked' ? getLinkedValue(kpi.linkedCategory) : kpi.manualCurrent;
+          const safeCurrentVal = sanitizeCustomPct(rawCurrent, 0);
+          const safeTargetVal = sanitizeCustomPct(kpi.targetVal, isInvert ? 0 : 1);
           const kpiHasData = kpi.mode === 'manual' ? true : hasFinancialData;
+          const customGoodMsg = isInvert
+            ? (isEn
+                ? `Excellent! (${safeCurrentVal.toFixed(1)}%) is within your ${safeTargetVal.toFixed(1)}% maximum limit.`
+                : `ممتاز! نسبتك الحالية (${safeCurrentVal.toFixed(1)}%) ضمن الحد الأقصى المخصص (${safeTargetVal.toFixed(1)}%).`)
+            : (isEn
+                ? `Great! (${safeCurrentVal.toFixed(1)}%) meets or exceeds your ${safeTargetVal.toFixed(1)}% target.`
+                : `رائع! نسبتك الحالية (${safeCurrentVal.toFixed(1)}%) تحقق أو تتجاوز هدفك المخصص (${safeTargetVal.toFixed(1)}%).`);
+          const customBadMsg = isInvert
+            ? (isEn
+                ? `Warning! (${safeCurrentVal.toFixed(1)}%) exceeds your ${safeTargetVal.toFixed(1)}% maximum limit.`
+                : `تنبيه! نسبتك الحالية (${safeCurrentVal.toFixed(1)}%) تتجاوز الحد الأقصى المخصص (${safeTargetVal.toFixed(1)}%).`)
+            : (isEn
+                ? `Below target: (${safeCurrentVal.toFixed(1)}%) has not yet reached your ${safeTargetVal.toFixed(1)}% minimum goal.`
+                : `دون الهدف: نسبتك الحالية (${safeCurrentVal.toFixed(1)}%) أقل من هدفك الأدنى المخصص (${safeTargetVal.toFixed(1)}%).`);
           return (
             <div key={kpi.id} style={{ position: 'relative' }}>
               <button 
@@ -286,13 +333,13 @@ export default function Ex4Analytics() {
               >×</button>
               <MetricGauge 
                 title={<span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Star size={20} /> {kpi.title}</span>}
-                currentVal={currentVal}
-                targetVal={kpi.targetVal}
-                threshold={kpi.targetVal}
-                invertIdeal={kpi.invertIdeal}
+                currentVal={safeCurrentVal}
+                targetVal={safeTargetVal}
+                threshold={safeTargetVal}
+                invertIdeal={isInvert}
                 hasData={kpiHasData}
-                textGood={isEn ? "You are within your custom target!" : "أنت ضمن نطاق الهدف المخصص الخاص بك!"}
-                textBad={isEn ? "You have missed your custom target." : "لقد تجاوزت النطاق المخصص الخاص بك."}
+                textGood={customGoodMsg}
+                textBad={customBadMsg}
                 isEn={isEn}
               />
             </div>
@@ -300,7 +347,7 @@ export default function Ex4Analytics() {
         })}
 
         <div style={{ textAlign: 'center', marginTop: '3rem' }}>
-          <button onClick={() => setShowAddDialog(true)} className="btn btn-secondary" style={{ padding: '0.8rem 2rem', fontSize: '1rem', borderStyle: 'dashed' }}>
+          <button onClick={() => { setKpiFormError(''); setShowAddDialog(true); }} className="btn btn-secondary" style={{ padding: '0.8rem 2rem', fontSize: '1rem', borderStyle: 'dashed' }}>
             {isEn ? '+ Add Custom Health KPI' : '+ إضافة مؤشر صحة مالي مخصص'}
           </button>
         </div>
@@ -309,10 +356,15 @@ export default function Ex4Analytics() {
 
       {/* Add Custom KPI Dialog */}
       {showAddDialog && (
-        <div style={{
-          position: 'fixed', top: 0, left: 0, width: '100%', height: '100%',
-          background: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999
-        }}>
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={isEn ? 'Create Custom KPI' : 'إنشاء مؤشر مالي مخصص'}
+          style={{
+            position: 'fixed', top: 0, left: 0, width: '100%', height: '100%',
+            background: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999
+          }}
+        >
           <div className="glass-panel animate-fade-in-up" style={{ padding: '2rem', maxWidth: '450px', width: '90%', textAlign: isEn ? 'left' : 'right', maxHeight: '90vh', overflowY: 'auto' }}>
             <h3 style={{ marginBottom: '1rem', color: 'var(--accent-gold)' }}>
               {isEn ? 'Create Custom KPI' : 'إنشاء مؤشر مالي مخصص'}
@@ -322,20 +374,26 @@ export default function Ex4Analytics() {
               {isEn ? 'Choose how you want to track this indicator. You can link it to an existing budget category, or enter values manually for full control.' : 'اختر كيف تريد تتبع هذا المؤشر. يمكنك ربطه تلقائياً بأحد بنود ميزانيتك، أو إدخال القيمة يدوياً للتحكم الكامل.'}
             </p>
 
+            {kpiFormError && (
+              <div role="alert" className="finance-rose" style={{ marginBottom: '1rem', padding: '0.75rem', borderRadius: '8px', background: 'rgba(239, 68, 68, 0.08)', border: '1px solid rgba(239, 68, 68, 0.3)', fontSize: '0.85rem', fontWeight: 600 }}>
+                {kpiFormError}
+              </div>
+            )}
+
             <div style={{ marginBottom: '1.5rem' }}>
               <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>{isEn ? 'KPI Title (e.g. Education Ratio)' : 'اسم المؤشر (مثل: نسبة مصاريف التعليم)'}</label>
-              <input type="text" className="input-field" value={newKpi.title} onChange={(e) => setNewKpi({...newKpi, title: e.target.value})} placeholder={isEn ? 'Name...' : 'الاسم...'} />
+              <input type="text" className="input-field" value={newKpi.title} onChange={(e) => { setKpiFormError(''); setNewKpi({...newKpi, title: e.target.value}); }} placeholder={isEn ? 'Name...' : 'الاسم...'} />
             </div>
 
             <div style={{ marginBottom: '1.5rem' }}>
               <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>{isEn ? 'Tracking Mode' : 'طريقة التتبع'}</label>
               <div style={{ display: 'flex', gap: '1rem' }}>
                 <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer', fontSize: '0.9rem' }}>
-                  <input type="radio" checked={newKpi.mode === 'linked'} onChange={() => setNewKpi({...newKpi, mode: 'linked'})} />
+                  <input type="radio" checked={newKpi.mode === 'linked'} onChange={() => { setKpiFormError(''); setNewKpi({...newKpi, mode: 'linked'}); }} />
                   {isEn ? 'Auto-Link to Category' : 'ربط تلقائي بالبند'}
                 </label>
                 <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer', fontSize: '0.9rem' }}>
-                  <input type="radio" checked={newKpi.mode === 'manual'} onChange={() => setNewKpi({...newKpi, mode: 'manual'})} />
+                  <input type="radio" checked={newKpi.mode === 'manual'} onChange={() => { setKpiFormError(''); setNewKpi({...newKpi, mode: 'manual'}); }} />
                   {isEn ? 'Manual Entry' : 'إدخال يدوي'}
                 </label>
               </div>
@@ -358,33 +416,57 @@ export default function Ex4Analytics() {
               </div>
             ) : (
               <div style={{ marginBottom: '1.5rem' }}>
-                <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>{isEn ? 'Current Ratio (%)' : 'القيمة الحالية (%)'}</label>
-                <FinancialNumberInput max="100" className="input-field" value={newKpi.manualCurrent} onChange={(e) => setNewKpi({...newKpi, manualCurrent: e.target.value})} placeholder="0" />
+                <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>{isEn ? 'Current Ratio (%) — 0% to 100%' : 'القيمة الحالية (%) — من 0% إلى 100%'}</label>
+                <FinancialNumberInput
+                  min={0}
+                  max={100}
+                  formatAs="number"
+                  allowNegative={false}
+                  aria-label={isEn ? 'Current Ratio (%)' : 'القيمة الحالية (%)'}
+                  className="input-field"
+                  value={newKpi.manualCurrent}
+                  onChange={(e) => { setKpiFormError(''); setNewKpi({...newKpi, manualCurrent: e.target.value}); }}
+                  placeholder="0"
+                />
               </div>
             )}
 
             <div style={{ marginBottom: '1.5rem' }}>
-              <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>{isEn ? 'Target Goal (%)' : 'الهدف المخطط للنسبة (%)'}</label>
-              <FinancialNumberInput max="100" className="input-field" value={newKpi.targetVal} onChange={(e) => setNewKpi({...newKpi, targetVal: e.target.value})} placeholder="0" />
+              <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>
+                {isEn
+                  ? `Target Goal (%) — ${newKpi.invertIdeal ? '0%' : '1%'} to 100%`
+                  : `الهدف المخطط للنسبة (%) — من ${newKpi.invertIdeal ? '0%' : '1%'} إلى 100%`}
+              </label>
+              <FinancialNumberInput
+                min={newKpi.invertIdeal ? 0 : 1}
+                max={100}
+                formatAs="number"
+                allowNegative={false}
+                aria-label={isEn ? 'Target Goal (%)' : 'الهدف المخطط للنسبة (%)'}
+                className="input-field"
+                value={newKpi.targetVal}
+                onChange={(e) => { setKpiFormError(''); setNewKpi({...newKpi, targetVal: e.target.value}); }}
+                placeholder="0"
+              />
             </div>
 
             <div style={{ marginBottom: '2rem' }}>
               <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>{isEn ? 'Goal Logic' : 'المنطق'}</label>
               <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer', fontSize: '0.9rem', marginBottom: '0.5rem' }}>
-                <input type="radio" checked={newKpi.invertIdeal === true} onChange={() => setNewKpi({...newKpi, invertIdeal: true})} />
+                <input type="radio" checked={newKpi.invertIdeal === true} onChange={() => { setKpiFormError(''); setNewKpi({...newKpi, invertIdeal: true}); }} />
                 {isEn ? 'Less is Better (like Expenses/Debt)' : 'الأقل أفضل (مثل المصاريف والديون)'}
               </label>
               <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer', fontSize: '0.9rem' }}>
-                <input type="radio" checked={newKpi.invertIdeal === false} onChange={() => setNewKpi({...newKpi, invertIdeal: false})} />
+                <input type="radio" checked={newKpi.invertIdeal === false} onChange={() => { setKpiFormError(''); setNewKpi({...newKpi, invertIdeal: false}); }} />
                 {isEn ? 'More is Better (like Savings/Income)' : 'الأكثر أفضل (مثل الادخار والدخل)'}
               </label>
             </div>
 
             <div style={{ display: 'flex', gap: '1rem', justifyContent: 'flex-end' }}>
-              <button onClick={() => setShowAddDialog(false)} className="btn btn-secondary">
+              <button onClick={() => { setKpiFormError(''); setShowAddDialog(false); }} className="btn btn-secondary">
                 {isEn ? 'Cancel' : 'إلغاء'}
               </button>
-              <button onClick={handleAddKpi} className="btn btn-primary" style={{ background: 'var(--accent-gold)', borderColor: 'var(--accent-gold)' }} disabled={!newKpi.title || !newKpi.targetVal || (newKpi.mode === 'manual' && !newKpi.manualCurrent)}>
+              <button onClick={handleAddKpi} className="btn btn-primary" style={{ background: 'var(--accent-gold)', borderColor: 'var(--accent-gold)' }} disabled={!String(newKpi.title || '').trim() || newKpi.targetVal === '' || (newKpi.mode === 'manual' && newKpi.manualCurrent === '')}>
                 {isEn ? 'Create KPI' : 'إنشاء المؤشر'}
               </button>
             </div>

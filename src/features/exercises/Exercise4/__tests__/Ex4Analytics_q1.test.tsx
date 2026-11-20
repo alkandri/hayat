@@ -96,4 +96,37 @@ describe("Checkpoint 16 Q1 — Financial Health Review (/analytics) Current Stat
     expect(matches[2]![1]).toBe("0.0%");
     expect(matches[2]![0]).toContain("finance-emerald");
   });
+
+  it("Checkpoint 16 Q2 — clamps out-of-range Custom KPI targets (-999999% and 999999%) into [0..100%] and avoids inverted verdicts", () => {
+    mockFinancialData = {
+      settings: { currencySymbol: "KWD" },
+      ex4Analytics: {
+        customKPIs: [
+          {
+            id: 101,
+            title: "Negative Target KPI",
+            mode: "manual",
+            manualCurrent: 0,
+            targetVal: -999999,
+            invertIdeal: true,
+          },
+          {
+            id: 102,
+            title: "Oversized Target KPI",
+            mode: "manual",
+            manualCurrent: 120,
+            targetVal: 999999,
+            invertIdeal: false,
+          },
+        ],
+      },
+    };
+
+    const html = renderToStaticMarkup(<Ex4Analytics />);
+    expect(html).not.toContain("-999999");
+    expect(html).not.toContain("999999");
+    expect(html).not.toContain("You have missed your custom target");
+    expect(html).toContain("within your 0.0% maximum limit");
+    expect(html).toContain("meets or exceeds your 100.0% target");
+  });
 });
