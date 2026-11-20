@@ -54,4 +54,28 @@ describe("Checkpoint 16 R2 — Annual Budget Tracker (/annual-tracker) upper bou
     expect(html).toContain("9,999,999");
     expect(html).toContain("finance-emerald");
   });
+
+  it("Checkpoint 16 R4 — suppresses 'saving more than planned' at 0 months logged and shows 'Right on target!' when variance is exactly 0", () => {
+    mockFinancialData = { settings: { currencySymbol: "KWD" } };
+    const emptyHtml = renderToStaticMarkup(<AnnualTracker />);
+    expect(emptyHtml).toContain("0 Months Logged");
+    expect(emptyHtml).not.toContain("You are saving more than planned!");
+    expect(emptyHtml).not.toContain("You are overspending!");
+
+    mockFinancialData = {
+      settings: { currencySymbol: "KWD" },
+      incomeStatement: {
+        improvedIncome: { salary: 1000 },
+      },
+      annualTracker: {
+        months: {
+          1: { __main_incJob: 1000 },
+        },
+      },
+    };
+    const exactMatchHtml = renderToStaticMarkup(<AnnualTracker />);
+    expect(exactMatchHtml).toContain("1 Months Logged");
+    expect(exactMatchHtml).toContain("Right on target!");
+    expect(exactMatchHtml).not.toContain("You are saving more than planned!");
+  });
 });

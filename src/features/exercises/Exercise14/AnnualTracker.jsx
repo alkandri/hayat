@@ -291,11 +291,13 @@ export default function AnnualTracker() {
               {ytdVariance > 0 ? '+' : ''}{formatCurrency(ytdVariance, settings.currencySymbol || 'KWD', privacyMode)}
             </div>
             <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-              {loggedMonthsCount} {isEn ? 'Months Logged' : 'أشهر مسجلة'} 
+              {loggedMonthsCount} {isEn ? 'Months Logged' : 'أشهر مسجلة'}
               {loggedMonthsCount > 0 && (
-                ytdVariance >= 0 
+                ytdVariance > 0
                   ? (isEn ? ' (You are saving more than planned!)' : ' (أنت توفر أكثر مما خططت له!)')
-                  : (isEn ? ' (You are overspending!)' : ' (لديك عجز في الميزانية!)')
+                  : ytdVariance < 0
+                    ? (isEn ? ' (You are overspending!)' : ' (لديك عجز في الميزانية!)')
+                    : (isEn ? ' (Right on target!)' : ' (مطابق للخطة تماماً!)')
               )}
             </div>
           </div>
