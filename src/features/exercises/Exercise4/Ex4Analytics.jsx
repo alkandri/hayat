@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { useFinanceData } from '@/shared/lib/context/FinanceContext';
 import { selectMetrics } from '@/shared/lib/context/selectors';
 import { useFinanceStore } from '@/shared/store/financeStore';
@@ -6,12 +6,22 @@ import { useLanguage } from '@/shared/lib/context/LanguageContext';
 import { formatCurrency } from '@/shared/lib/utils/financeMath';
 import { toneForAmount, FINANCE_TONE_CLASSES } from '@/utils/financeColor';
 import { KpiCardGrid } from '@/components/KpiCardGrid';
-import { Activity, CircleDollarSign, Home, CreditCard, Star, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { Activity, CircleDollarSign, Home, CreditCard, Star, CheckCircle2, AlertTriangle, Info } from 'lucide-react';
 import FinancialNumberInput from '@/shared/ui/FinancialNumberInput';
 
-const MetricGauge = ({ title, currentVal, targetVal, threshold, textGood, textBad, invertIdeal = false, isEn }) => {
-  const isCurrentGood = invertIdeal ? currentVal <= threshold : currentVal >= threshold;
+const MetricGauge = ({ title, currentVal, targetVal, threshold, textGood, textBad, textNeutral, invertIdeal = false, hasData = true, isEn }) => {
+  const signedMargin = invertIdeal ? (threshold - currentVal) : (currentVal - threshold);
+  const currentTone = hasData ? toneForAmount(signedMargin) : 'neutral';
+  const currentToneClass = FINANCE_TONE_CLASSES[currentTone];
+  const currentToneColor = currentTone === 'emerald'
+    ? 'var(--accent-save)'
+    : currentTone === 'rose'
+      ? 'var(--danger)'
+      : 'var(--text-muted)';
+
+  const isCurrentGood = currentTone === 'emerald';
   const isTargetGood = invertIdeal ? targetVal <= threshold : targetVal >= threshold;
+  const clampedBarWidth = hasData ? Math.max(0, Math.min(currentVal, 100)) : 0;
 
   return (
     <div style={{ background: 'var(--bg-secondary)', padding: '2rem', borderRadius: '16px', border: '1px solid var(--glass-border)', boxShadow: 'var(--glass-shadow)', marginBottom: '2rem' }}>
@@ -21,20 +31,20 @@ const MetricGauge = ({ title, currentVal, targetVal, threshold, textGood, textBa
         <div style={{ 
           position: 'absolute', top: 0, bottom: 0, left: 0, 
           width: `${Math.min(targetVal, 100)}%`, 
-          background: 'var(--accent-green)', opacity: 0.3,
+          background: 'var(--accent-save)', opacity: 0.25,
           transition: 'width 1s ease-out'
         }}></div>
 
         <div style={{ 
           position: 'absolute', top: 0, bottom: 0, left: 0, 
-          width: `${Math.max(0, Math.min(currentVal, 100))}%`, 
-          background: isCurrentGood ? 'var(--accent-teal)' : 'var(--accent-red)',
+          width: `${clampedBarWidth}%`, 
+          background: currentToneColor,
           transition: 'width 1s ease-out'
         }}></div>
 
         <div style={{ 
           position: 'absolute', top: '-5px', bottom: '-5px', 
-          left: `${threshold}%`, 
+          left: `${Math.max(0, Math.min(threshold, 100))}%`, 
           width: '3px', background: 'var(--accent-gold)', zIndex: 10,
           boxShadow: '0 0 5px rgba(0,0,0,0.5)'
         }} title={`الحد الذهبي: ${threshold}%`}></div>
@@ -42,13 +52,28 @@ const MetricGauge = ({ title, currentVal, targetVal, threshold, textGood, textBa
 
       <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', fontSize: '0.9rem', gap: '1rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <span style={{ width: '12px', height: '12px', borderRadius: '50%', background: isCurrentGood ? 'var(--accent-teal)' : 'var(--accent-red)' }}></span>
-          <span style={{ color: isCurrentGood ? 'var(--accent-green)' : 'var(--accent-red)' }}>{isEn ? 'Current Status:' : 'الوضع الحالي:'} <strong dir="ltr">{currentVal.toFixed(1)}%</strong></span>
+          <span style={{ width: '12px', height: '12px', borderRadius: '50%', background: currentToneColor }}></span>
+          <span className={currentToneClass} style={{ color: currentToneColor }}>
+            {isEn ? 'Current Status:' : 'الوضع الحالي:'}{' '}
+            <strong
+              dir="ltr"
+              data-testid="kpi-current-status"
+              className={currentToneClass}
+              style={{ color: currentToneColor }}
+            >
+              {currentVal.toFixed(1)}%
+            </strong>
+          </span>
         </div>
         
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
           <span style={{ width: '12px', height: '12px', borderRadius: '50%', background: 'rgba(16, 185, 129, 0.5)' }}></span>
-          <span style={{ color: isTargetGood ? 'var(--accent-green)' : 'var(--text-secondary)' }}>{isEn ? 'Target Goal:' : 'الهدف المخطط:'} <strong dir="ltr">{targetVal.toFixed(1)}%</strong></span>
+          <span style={{ color: isTargetGood ? 'var(--accent-save)' : 'var(--text-secondary)' }}>
+            {isEn ? 'Target Goal:' : 'الهدف المخطط:'}{' '}
+            <strong dir="ltr" style={{ color: isTargetGood ? 'var(--accent-save)' : 'var(--text-secondary)' }}>
+              {targetVal.toFixed(1)}%
+            </strong>
+          </span>
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
@@ -58,12 +83,16 @@ const MetricGauge = ({ title, currentVal, targetVal, threshold, textGood, textBa
       </div>
 
       <div style={{ marginTop: '1.5rem', padding: '1rem', background: 'rgba(255,255,255,0.05)', borderRadius: '8px', fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
-        {isCurrentGood ? (
-           <span style={{ color: 'var(--accent-green)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+        {!hasData ? (
+          <span className="finance-neutral" style={{ color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <Info size={18} /> {textNeutral || (isEn ? 'Enter your income and expenses in the Budget Editor to evaluate this indicator.' : 'أدخل بيانات الدخل والمصروفات في قائمة الدخل لاحتساب وتقييم هذا المؤشر.')}
+          </span>
+        ) : isCurrentGood ? (
+           <span className="finance-emerald" style={{ color: 'var(--accent-save)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
              <CheckCircle2 size={18} /> {textGood}
            </span>
         ) : (
-           <span style={{ color: 'var(--accent-red)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+           <span className="finance-rose" style={{ color: 'var(--danger)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
              <AlertTriangle size={18} /> {textBad}
            </span>
         )}
@@ -73,60 +102,59 @@ const MetricGauge = ({ title, currentVal, targetVal, threshold, textGood, textBa
 };
 
 export default function Ex4Analytics() {
-  const { financialData, updateExerciseData } = useFinanceData();
-  const { lang } = useLanguage();
+  const { financialData, updateExerciseData, privacyMode } = useFinanceData() || {};
+  const { lang } = useLanguage() || {};
   const isEn = lang === 'en';
+  const currency = financialData?.settings?.currencySymbol || 'KWD';
 
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [newKpi, setNewKpi] = useState({
     title: '', mode: 'linked', linkedCategory: 'food', manualCurrent: '', targetVal: '', invertIdeal: true
   });
 
-  // Use Income Statement data
-  const dInc = financialData?.incomeStatement?.income || {};
   const dExp = financialData?.incomeStatement?.expenses || {};
-  const cSum = (sec) => (financialData?.incomeStatement?.custom?.[sec] || []).reduce((s, i) => s + (Number(i.value) || 0), 0);
-  
-  const taxExp = (dExp.fedTax||0) + (dExp.stateTax||0) + (dExp.ssTax||0) + (dExp.hcTax||0) + (dExp.otherTax||0) + cSum('expTaxes');
-  const rawIncome = (Object.values(dInc).reduce((a, b) => a + (Number(b)||0), 0) + cSum('incJob') + cSum('incOther')) || (financialData?.exercise3?.totalIncome) || 0;
-  const currentIncome = Math.max(0, rawIncome - taxExp);
+  const cSum = (sec) => (financialData?.incomeStatement?.custom?.[sec] || []).reduce((s, i) => s + Math.max(0, Number(i.value) || 0), 0);
+  const getExpVal = (k) => Math.max(0, Number(dExp[`${k}_current`] ?? dExp[k]) || 0);
 
-  const rawExpenses = Object.values(dExp).reduce((a, b) => a + (Number(b)||0), 0) + ['expTaxes','expHousing','expCar','expFood','expOther'].reduce((s,k) => s + cSum(k), 0);
-  const currentExpenses = Math.max(0, rawExpenses - taxExp);
-  
-  const houseExp = (dExp.rent||0) + (dExp.mortgage||0) + (dExp.utilities||0) + (dExp.cable||0) + (dExp.homeIns||0) + (dExp.propTax||0) + (dExp.homeMaint||0) + (dExp.furniture||0) + cSum('expHousing');
   const storeDebts = useFinanceStore(state => state.debts) || [];
-  const activeStoreDebts = storeDebts.filter(d => !d.isExample);
-  const ddDebts = activeStoreDebts.length > 0 ? activeStoreDebts : (financialData?.debtDestroyer?.debts || []).filter(d => !d.isExample);
-  const ddMinPayments = ddDebts.reduce((sum, d) => sum + (Number(d.minPayment) || 0), 0);
-  const explicitDebtExp = (Number(dExp.carPmt) || 0) + (Number(dExp.otherLoans) || 0) + (Number(dExp.studentLoans) || 0) + (Number(dExp.ccInterest) || 0) + (Number(dExp.otherDebt) || 0);
-  const debtExp = Math.max(explicitDebtExp, ddMinPayments);
-  const foodExp = (dExp.groceries||0) + (dExp.dining||0) + (dExp.coffee||0) + (dExp.otherFood||0) + cSum('expFood');
-  const carExp = (dExp.carPmt||0) + (dExp.carIns||0) + (dExp.carMaint||0) + (dExp.gas||0) + (dExp.parking||0) + (dExp.transit||0) + (dExp.transportOther||0) + cSum('expCar');
-  const otherExp = (dExp.daycare||0) + (dExp.mobile||0) + (dExp.hobbies||0) + (dExp.clothing||0) + (dExp.healthIns||0) + (dExp.gym||0) + (dExp.pharmacy||0) + (dExp.otherExp1||0) + cSum('expOther');
-
   const sharedMetrics = selectMetrics(financialData, 1, { debts: storeDebts });
 
+  const currentIncome = sharedMetrics.mIncome || 0;
+  const houseExp = sharedMetrics.houseExp || 0;
+  const debtExp = sharedMetrics.debtExp || 0;
+  const foodExp = sharedMetrics.foodExp || 0;
+  const taxExp = sharedMetrics.taxSum || 0;
+  const carExp = getExpVal('carPmt') + getExpVal('car_pmt') + getExpVal('carIns') + getExpVal('car_ins') + getExpVal('carMaint') + getExpVal('car_maint') + getExpVal('gas') + getExpVal('parking') + getExpVal('transit') + getExpVal('transportOther') + cSum('expCar');
+  const otherExp = getExpVal('daycare') + getExpVal('mobile') + getExpVal('hobbies') + getExpVal('clothing') + getExpVal('healthIns') + getExpVal('gym') + getExpVal('pharmacy') + getExpVal('otherExp1') + cSum('expOther');
+
+  const hasFinancialData = (sharedMetrics.rawIncome || 0) > 0 || currentIncome > 0 || (sharedMetrics.mExpenses || 0) > 0 || debtExp > 0;
+
   // 1. Savings Rate (Unified with Dashboard & Income Statement via selectMetrics)
-  const currentSavingsRate = sharedMetrics.savRate !== null ? sharedMetrics.savRate : 0;
+  const currentSavingsRate = sharedMetrics.savRate !== null
+    ? sharedMetrics.savRate
+    : ((sharedMetrics.mExpenses || 0) > 0 ? -100 : 0);
   const targetSavingsRate = 20; // 20% target
 
   // 2. Housing KPI
-  const currentHousingRate = sharedMetrics.houseRatio !== null ? sharedMetrics.houseRatio : 0;
+  const currentHousingRate = sharedMetrics.houseRatio !== null
+    ? sharedMetrics.houseRatio
+    : (houseExp > 0 ? 100 : 0);
   const targetHousingRate = 28;
 
   // 3. Debt KPI
-  const currentDebtRate = sharedMetrics.debtRatio !== null ? sharedMetrics.debtRatio : 0;
+  const currentDebtRate = sharedMetrics.debtRatio !== null
+    ? sharedMetrics.debtRatio
+    : (debtExp > 0 ? 100 : 0);
   const targetDebtRate = 15;
 
   const customKPIs = financialData?.ex4Analytics?.customKPIs || [];
 
-  const handleAddKpi = () => {
+  const handleAddKpi = (e) => {
     if (!newKpi.title || !newKpi.targetVal) return;
     if (newKpi.mode === 'manual' && !newKpi.manualCurrent) return;
 
     const newCustomKPI = {
-      id: Date.now(),
+      id: (e && typeof e.timeStamp === 'number' ? Math.round(e.timeStamp * 1000) : 0) + customKPIs.length + 1,
       title: newKpi.title,
       mode: newKpi.mode,
       linkedCategory: newKpi.linkedCategory,
@@ -159,14 +187,19 @@ export default function Ex4Analytics() {
     else if (cat === 'car') val = carExp;
     else if (cat === 'tax') val = taxExp;
     else if (cat === 'other') val = otherExp;
-    return currentIncome > 0 ? (val / currentIncome) * 100 : 0;
+    if (currentIncome > 0) return (val / currentIncome) * 100;
+    return val > 0 ? 100 : 0;
   };
 
-
+  const savingsGoodText = currentSavingsRate >= targetSavingsRate
+    ? (isEn ? 'Great! You save 20% or more of your income. Keep building wealth.' : 'رائع! أنت تدخر 20% أو أكثر من دخلك. هذا هو الطريق الصحيح لبناء الثروة.')
+    : (isEn
+        ? `Good! Your savings rate (${currentSavingsRate.toFixed(1)}%) passes the 10% minimum — keep pushing toward the 20% target.`
+        : `جيد! معدل ادخارك (${currentSavingsRate.toFixed(1)}%) يتجاوز الحد الأدنى العالمي (10%) — واصل التقدم نحو الهدف الذهبي (20%).`);
 
   return (
     <div className="center-content">
-      <div className="animate-fade-in-up" style={{ width: '100%', maxWidth: '900px', textAlign: 'right' }}>
+      <div className="animate-fade-in-up" style={{ width: '100%', maxWidth: '900px', textAlign: isEn ? 'left' : 'right' }}>
         
         <header style={{ marginBottom: '2rem', textAlign: 'center' }}>
           <h2 style={{ fontSize: '2.5rem', color: 'var(--accent-gold)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '1rem' }}><Activity size={36} /> {isEn ? 'Financial Health Review' : 'مراجعة الصحة المالية'}</h2>
@@ -181,22 +214,22 @@ export default function Ex4Analytics() {
             cards={[
               {
                 label: isEn ? 'Monthly Income' : 'الدخل الشهري',
-                value: formatCurrency(sharedMetrics.mIncome, financialData?.settings?.currencySymbol || 'KWD'),
-                tone: 'finance-emerald',
+                value: formatCurrency(sharedMetrics.mIncome, currency, privacyMode),
+                tone: FINANCE_TONE_CLASSES[toneForAmount(sharedMetrics.mIncome, { zeroIsNeutral: true })],
               },
               {
                 label: isEn ? 'Monthly Expenses' : 'المصروفات الشهرية',
-                value: formatCurrency(sharedMetrics.mExpenses, financialData?.settings?.currencySymbol || 'KWD'),
-                tone: 'finance-rose',
+                value: formatCurrency(sharedMetrics.mExpenses, currency, privacyMode),
+                tone: FINANCE_TONE_CLASSES[toneForAmount(-sharedMetrics.mExpenses, { zeroIsNeutral: true })],
               },
               {
                 label: isEn ? 'Net Surplus / Deficit' : 'صافي الفائض / العجز',
-                value: formatCurrency(sharedMetrics.mSavings, financialData?.settings?.currencySymbol || 'KWD'),
+                value: formatCurrency(sharedMetrics.mSavings, currency, privacyMode),
                 tone: FINANCE_TONE_CLASSES[toneForAmount(sharedMetrics.mSavings, { zeroIsNeutral: true })],
               },
               {
                 label: isEn ? 'Net Worth' : 'صافي الثروة',
-                value: formatCurrency(sharedMetrics.netWorth, financialData?.settings?.currencySymbol || 'KWD'),
+                value: formatCurrency(sharedMetrics.netWorth, currency, privacyMode),
                 tone: FINANCE_TONE_CLASSES[toneForAmount(sharedMetrics.netWorth, { zeroIsNeutral: true })],
               },
             ]}
@@ -209,7 +242,8 @@ export default function Ex4Analytics() {
           targetVal={targetSavingsRate}
           threshold={10}
           invertIdeal={false}
-          textGood={isEn ? "Great! You save more than 20%. Keep building wealth." : "رائع! أنت تدخر أكثر من 20% من دخلك. هذا هو الطريق الصحيح لبناء الثروة."}
+          hasData={hasFinancialData}
+          textGood={savingsGoodText}
           textBad={isEn ? `Your savings rate is ${currentSavingsRate.toFixed(1)}%. The golden rule suggests saving at least 20%.` : `معدل ادخارك الحالي هو ${currentSavingsRate.toFixed(1)}%. القاعدة الذهبية تنصح بادخار 20% على الأقل لتأمين مستقبلك.`}
           isEn={isEn}
         />
@@ -220,6 +254,7 @@ export default function Ex4Analytics() {
           targetVal={targetHousingRate}
           threshold={28}
           invertIdeal={true}
+          hasData={hasFinancialData}
           textGood={isEn ? "Excellent! Your housing costs are healthy." : "ممتاز! تكاليف سكنك في النطاق الصحي ولا ترهق ميزانيتك."}
           textBad={isEn ? `Warning! Housing consumes ${currentHousingRate.toFixed(1)}% of your income. Banks suggest staying under 28%.` : `احذر! السكن يستهلك ${currentHousingRate.toFixed(1)}% من راتبك. البنوك تحذر من تجاوز حاجز الـ 28% لتجنب الضغط المالي.`}
           isEn={isEn}
@@ -231,6 +266,7 @@ export default function Ex4Analytics() {
           targetVal={targetDebtRate}
           threshold={15}
           invertIdeal={true}
+          hasData={hasFinancialData}
           textGood={isEn ? "Perfect! Your debt installments are low." : "رائع جداً! أقساط ديونك منخفضة ومقبولة المدى."}
           textBad={isEn ? `Attention! Debt consumes ${currentDebtRate.toFixed(1)}% of your income! Excessive debt is the enemy of wealth.` : `انتباه! ديونك تقتطع ${currentDebtRate.toFixed(1)}% من دخلك! الديون المفرطة هي العدو الأول للحرية المالية.`}
           isEn={isEn}
@@ -239,6 +275,7 @@ export default function Ex4Analytics() {
         {/* CUSTOM KPIs */}
         {customKPIs.map(kpi => {
           const currentVal = kpi.mode === 'linked' ? getLinkedValue(kpi.linkedCategory) : kpi.manualCurrent;
+          const kpiHasData = kpi.mode === 'manual' ? true : hasFinancialData;
           return (
             <div key={kpi.id} style={{ position: 'relative' }}>
               <button 
@@ -253,6 +290,7 @@ export default function Ex4Analytics() {
                 targetVal={kpi.targetVal}
                 threshold={kpi.targetVal}
                 invertIdeal={kpi.invertIdeal}
+                hasData={kpiHasData}
                 textGood={isEn ? "You are within your custom target!" : "أنت ضمن نطاق الهدف المخصص الخاص بك!"}
                 textBad={isEn ? "You have missed your custom target." : "لقد تجاوزت النطاق المخصص الخاص بك."}
                 isEn={isEn}
