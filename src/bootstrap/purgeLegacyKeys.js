@@ -14,6 +14,11 @@ export function purgeLegacyStorage() {
     localStorage.removeItem('finance_app_admin_key');
     localStorage.removeItem('hayat_finance_store');
     localStorage.removeItem('hayat_debt_store');
+    ['', '.default', '.guest', '.unauthenticated_dummy_key'].forEach(sfx => {
+      localStorage.removeItem(`myportfolios.portfolios.v1${sfx}`);
+      localStorage.removeItem(`myportfolios.transactions.v1${sfx}`);
+      localStorage.removeItem(`myportfolios.costOverrides.v1${sfx}`);
+    });
 
     const privilegedNames = ['s1234', 'm1234', 'e1234'];
     privilegedNames.forEach(name => {

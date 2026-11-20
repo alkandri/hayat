@@ -4,7 +4,7 @@
 
 import { useCallback, useMemo } from "react";
 import { useLocalStorage } from "./useLocalStorage";
-import { seedPortfolios, seedTransactions, defaultTargets, DEFAULT_INCOME_TARGET, uid } from "../data/seed";
+import { defaultTargets, DEFAULT_INCOME_TARGET, uid } from "../data/seed";
 
 const PORTFOLIOS_KEY = "myportfolios.portfolios.v1";
 const TX_KEY = "myportfolios.transactions.v1";
@@ -16,13 +16,23 @@ const SCHEMA_VERSION = 1;
 export function usePortfolioData(userId = "default") {
   if (typeof window !== "undefined") {
     try {
-      if (window.localStorage.getItem(PORTFOLIOS_KEY)) window.localStorage.removeItem(PORTFOLIOS_KEY);
-      if (window.localStorage.getItem(TX_KEY)) window.localStorage.removeItem(TX_KEY);
+      const legacySuffixes = ["", ".default", ".guest", ".unauthenticated_dummy_key"];
+      for (const sfx of legacySuffixes) {
+        if (window.localStorage.getItem(`${PORTFOLIOS_KEY}${sfx}`)) {
+          window.localStorage.removeItem(`${PORTFOLIOS_KEY}${sfx}`);
+        }
+        if (window.localStorage.getItem(`${TX_KEY}${sfx}`)) {
+          window.localStorage.removeItem(`${TX_KEY}${sfx}`);
+        }
+      }
     } catch (e) {}
   }
 
-  // Prevent cross-pollution if userId resolves to 'guest' or 'default'
-  const safeId = (userId === "default" || userId === "guest") ? "unauthenticated_dummy_key" : userId;
+  // Prevent cross-pollution if userId resolves to 'guest', 'default', or falsy
+  const normalizedId = userId && String(userId).trim();
+  const safeId = (!normalizedId || normalizedId === "default" || normalizedId === "guest")
+    ? "unauthenticated_dummy_key"
+    : normalizedId;
   
   const [portfolios, setPortfolios] = useLocalStorage(`${PORTFOLIOS_KEY}.${safeId}`, []);
   const [transactions, setTransactions] = useLocalStorage(`${TX_KEY}.${safeId}`, []);
