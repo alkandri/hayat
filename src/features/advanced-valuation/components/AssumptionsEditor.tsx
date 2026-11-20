@@ -7,6 +7,7 @@ import {
   useT,
 } from "@/features/advanced-valuation/store/useStockStore";
 import {
+  ASSUMPTION_BOUNDS,
   isProbabilityValid,
   SCENARIO_KEYS,
   type ScenarioKey,
@@ -21,12 +22,42 @@ type Field =
   | "exitMultiple"
   | "probability";
 
-const ROWS: { field: Field; labelKey: string; suffix: string }[] = [
-  { field: "growthY1Y5", labelKey: "growthY1Y5", suffix: "%" },
-  { field: "growthY6Y10", labelKey: "growthY6Y10", suffix: "%" },
-  { field: "requiredReturn", labelKey: "requiredReturn", suffix: "%" },
-  { field: "exitMultiple", labelKey: "exitMultiple", suffix: "x" },
-  { field: "probability", labelKey: "probability", suffix: "%" },
+const ROWS: {
+  field: Field;
+  labelKey: string;
+  suffix: string;
+  rangeHint: string;
+}[] = [
+  {
+    field: "growthY1Y5",
+    labelKey: "growthY1Y5",
+    suffix: "%",
+    rangeHint: "-20% .. 40%",
+  },
+  {
+    field: "growthY6Y10",
+    labelKey: "growthY6Y10",
+    suffix: "%",
+    rangeHint: "-20% .. 40%",
+  },
+  {
+    field: "requiredReturn",
+    labelKey: "requiredReturn",
+    suffix: "%",
+    rangeHint: "1% .. 100%",
+  },
+  {
+    field: "exitMultiple",
+    labelKey: "exitMultiple",
+    suffix: "x",
+    rangeHint: "1x .. 50x",
+  },
+  {
+    field: "probability",
+    labelKey: "probability",
+    suffix: "%",
+    rangeHint: "0% .. 100%",
+  },
 ];
 
 const SCENARIO_LABELS: Record<ScenarioKey, string> = {
@@ -58,7 +89,7 @@ export const AssumptionsEditor: React.FC = () => {
         </span>
       </div>
 
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto" style={{ paddingTop: "0.25rem" }}>
         {/* CSS Grid: 4 columns × 6 rows */}
         <div
           className="grid"
@@ -69,7 +100,7 @@ export const AssumptionsEditor: React.FC = () => {
             background: "var(--border)",
             border: "1px solid var(--border)",
             borderRadius: "var(--md-sys-shape-corner-extra-small)",
-            overflow: "hidden",
+            overflow: "visible",
             minWidth: "640px",
           }}
         >
@@ -82,90 +113,100 @@ export const AssumptionsEditor: React.FC = () => {
           ))}
 
           {/* Field rows */}
-          {ROWS.map((row) => (
-            <React.Fragment key={row.field}>
-              {/* "What It Means" column: slightly darker background */}
-              <div
-                data-tour={
-                  row.field === "growthY1Y5"
-                    ? "growth-row"
-                    : row.field === "requiredReturn"
-                      ? "return-row"
-                      : undefined
-                }
-                style={{
-                  background: "var(--bg-hover)",
-                  color: "var(--text-primary)",
-                  fontWeight: "500",
-                  padding: "0.75rem 1rem",
-                  fontSize: "0.9rem",
-                }}
-              >
-                {t(row.labelKey)}
-              </div>
-              {SCENARIO_KEYS.map((scenario) => (
+          {ROWS.map((row) => {
+            const bounds = ASSUMPTION_BOUNDS[row.field];
+            return (
+              <React.Fragment key={row.field}>
+                {/* "What It Means" column: slightly darker background */}
                 <div
-                  key={`${row.field}-${scenario}`}
-                  style={{ background: "var(--bg-panel)", padding: "0.5rem" }}
+                  data-tour={
+                    row.field === "growthY1Y5"
+                      ? "growth-row"
+                      : row.field === "requiredReturn"
+                        ? "return-row"
+                        : undefined
+                  }
+                  style={{
+                    background: "var(--bg-hover)",
+                    color: "var(--text-primary)",
+                    fontWeight: "500",
+                    padding: "0.75rem 1rem",
+                    fontSize: "0.9rem",
+                  }}
                 >
-                  <div className="relative">
-                    <FinancialNumberInput
-                      name={`${row.field}_${scenario}`}
-                      aria-label={`${t(row.labelKey)} - ${t(SCENARIO_LABELS[scenario])}`}
-                      className="input-field input-field-sm fin text-center"
-                      dir="ltr"
-                      formatAs="number"
-                      value={assumptions[scenario][row.field]}
-                      min={
-                        row.field === "exitMultiple" ||
-                        row.field === "requiredReturn"
-                          ? 1
-                          : row.field === "growthY1Y5" ||
-                              row.field === "growthY6Y10"
-                            ? -20
-                            : 0
-                      }
-                      max={
-                        row.field === "exitMultiple"
-                          ? 50
-                          : row.field === "growthY1Y5" ||
-                              row.field === "growthY6Y10"
-                            ? 40
-                            : 100
-                      }
-                      allowNegative={
-                        row.field === "growthY1Y5" ||
-                        row.field === "growthY6Y10"
-                      }
-                      step={row.field === "exitMultiple" ? 1 : 0.5}
-                      onChange={(e: any) =>
-                        setAssumption(
-                          scenario,
-                          row.field,
-                          Number(e.target.value),
-                        )
-                      }
-                      // aria-label is not directly supported by CurrencyInput right now, but since we have row.suffix it's mostly self-explanatory visually.
-                    />
-                    <span
-                      aria-hidden
-                      style={{
-                        position: "absolute",
-                        top: "50%",
-                        transform: "translateY(-50%)",
-                        right: "0.5rem",
-                        color: "var(--text-muted)",
-                        fontSize: "0.85rem",
-                        pointerEvents: "none",
-                      }}
-                    >
-                      {row.suffix}
-                    </span>
+                  <div>{t(row.labelKey)}</div>
+                  <div
+                    dir="ltr"
+                    style={{
+                      color: "var(--text-muted)",
+                      fontSize: "0.75rem",
+                      marginTop: "0.15rem",
+                    }}
+                  >
+                    ({row.rangeHint})
                   </div>
                 </div>
-              ))}
-            </React.Fragment>
-          ))}
+                {SCENARIO_KEYS.map((scenario) => (
+                  <div
+                    key={`${row.field}-${scenario}`}
+                    className="relative focus-within:z-20"
+                    style={{ background: "var(--bg-panel)", padding: "0.5rem" }}
+                  >
+                    <div className="relative">
+                      <FinancialNumberInput
+                        name={`${row.field}_${scenario}`}
+                        aria-label={`${t(row.labelKey)} - ${t(SCENARIO_LABELS[scenario])}`}
+                        className="input-field input-field-sm fin text-center"
+                        dir="ltr"
+                        formatAs="number"
+                        value={assumptions[scenario][row.field]}
+                        min={bounds.min}
+                        max={bounds.max}
+                        allowNegative={bounds.min < 0}
+                        step={row.field === "exitMultiple" ? 1 : 0.5}
+                        onChange={(e: any) => {
+                          const raw = e?.target?.value;
+                          if (raw === "" || raw === "-") return;
+                          const parsed = Number(raw);
+                          if (!Number.isFinite(parsed)) return;
+                          setAssumption(scenario, row.field, parsed);
+                        }}
+                        onBlur={(e: any) => {
+                          const raw = e?.target?.value;
+                          const parsed = Number(raw);
+                          if (
+                            raw === "" ||
+                            raw === "-" ||
+                            !Number.isFinite(parsed)
+                          ) {
+                            setAssumption(
+                              scenario,
+                              row.field,
+                              assumptions[scenario][row.field],
+                            );
+                          }
+                        }}
+                      />
+                      <span
+                        aria-hidden
+                        style={{
+                          position: "absolute",
+                          top: "50%",
+                          transform: "translateY(-50%)",
+                          right: "0.5rem",
+                          color: "var(--text-muted)",
+                          fontSize: "0.85rem",
+                          pointerEvents: "none",
+                        }}
+                      >
+                        {row.suffix}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </React.Fragment>
+            );
+          })}
         </div>
       </div>
 

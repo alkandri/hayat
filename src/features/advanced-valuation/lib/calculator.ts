@@ -84,14 +84,71 @@ export const DEFAULT_ASSUMPTIONS: Assumptions = {
   },
 };
 
-/** Edge-case clamping per CALCULATION-ENGINE.md §3 */
-function sanitizeScenario(a: ScenarioAssumptions): ScenarioAssumptions {
+export const ASSUMPTION_BOUNDS = {
+  growthY1Y5: { min: -20, max: 40 },
+  growthY6Y10: { min: -20, max: 40 },
+  requiredReturn: { min: 1, max: 100 },
+  exitMultiple: { min: 1, max: 50 },
+  probability: { min: 0, max: 100 },
+} as const;
+
+function clampField(
+  val: unknown,
+  min: number,
+  max: number,
+  fallback: number,
+): number {
+  const num = Number(val);
+  if (!Number.isFinite(num)) return fallback;
+  return Math.max(min, Math.min(max, num));
+}
+
+/** Strict domain clamping for scenario assumptions (Checkpoint 16 P4 / J3) */
+export function sanitizeScenario(
+  a: ScenarioAssumptions,
+  fallback: ScenarioAssumptions = DEFAULT_ASSUMPTIONS.normal,
+): ScenarioAssumptions {
+  const src = a || fallback;
   return {
-    growthY1Y5: Math.max(-50, Math.min(100, a.growthY1Y5)),
-    growthY6Y10: Math.max(-50, Math.min(100, a.growthY6Y10)),
-    requiredReturn: a.requiredReturn <= 0 ? 1 : a.requiredReturn, // minimum 1%
-    exitMultiple: Math.max(1, Math.min(100, a.exitMultiple)),
-    probability: a.probability,
+    growthY1Y5: clampField(
+      src.growthY1Y5,
+      ASSUMPTION_BOUNDS.growthY1Y5.min,
+      ASSUMPTION_BOUNDS.growthY1Y5.max,
+      fallback.growthY1Y5,
+    ),
+    growthY6Y10: clampField(
+      src.growthY6Y10,
+      ASSUMPTION_BOUNDS.growthY6Y10.min,
+      ASSUMPTION_BOUNDS.growthY6Y10.max,
+      fallback.growthY6Y10,
+    ),
+    requiredReturn: clampField(
+      src.requiredReturn,
+      ASSUMPTION_BOUNDS.requiredReturn.min,
+      ASSUMPTION_BOUNDS.requiredReturn.max,
+      fallback.requiredReturn,
+    ),
+    exitMultiple: clampField(
+      src.exitMultiple,
+      ASSUMPTION_BOUNDS.exitMultiple.min,
+      ASSUMPTION_BOUNDS.exitMultiple.max,
+      fallback.exitMultiple,
+    ),
+    probability: clampField(
+      src.probability,
+      ASSUMPTION_BOUNDS.probability.min,
+      ASSUMPTION_BOUNDS.probability.max,
+      fallback.probability,
+    ),
+  };
+}
+
+export function sanitizeAssumptions(a: Assumptions): Assumptions {
+  const src = a || DEFAULT_ASSUMPTIONS;
+  return {
+    worst: sanitizeScenario(src.worst, DEFAULT_ASSUMPTIONS.worst),
+    normal: sanitizeScenario(src.normal, DEFAULT_ASSUMPTIONS.normal),
+    best: sanitizeScenario(src.best, DEFAULT_ASSUMPTIONS.best),
   };
 }
 

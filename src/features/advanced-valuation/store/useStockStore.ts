@@ -2,10 +2,12 @@
 // Zustand store: COMPONENT-ARCHITECTURE.md §2 (+ real-time data + Year-1 override + Features 4/9/10)
 import { create } from "zustand";
 import {
+  ASSUMPTION_BOUNDS,
   Assumptions,
   DEFAULT_ASSUMPTIONS,
   NO_OVERRIDES,
   OverrideYear1,
+  sanitizeAssumptions,
   ScenarioKey,
 } from "../lib/calculator";
 import type { Stock } from "../lib/stocks";
@@ -217,16 +219,11 @@ export const useStockStore = create<StockStore>((set) => ({
   setAssumption: (scenario, field, value) =>
     set((state) => {
       let val = Number(value);
-      if (isNaN(val)) val = 0;
-
-      if (field === "exitMultiple") {
-        val = Math.max(1, Math.min(50, val));
-      } else if (field === "growthY1Y5" || field === "growthY6Y10") {
-        val = Math.max(-20, Math.min(40, val));
-      } else if (field === "probability") {
-        val = Math.max(0, Math.min(100, val));
-      } else if (field === "requiredReturn") {
-        val = Math.max(1, Math.min(100, val));
+      const bounds = ASSUMPTION_BOUNDS[field];
+      if (!Number.isFinite(val)) {
+        val = state.assumptions[scenario][field];
+      } else if (bounds) {
+        val = Math.max(bounds.min, Math.min(bounds.max, val));
       } else {
         val = Math.max(0, val);
       }
@@ -240,12 +237,21 @@ export const useStockStore = create<StockStore>((set) => ({
       };
     }),
   setAssumptions: (assumptions) =>
-    set({ assumptions, assumptionsUserModified: true }),
+    set({
+      assumptions: sanitizeAssumptions(assumptions),
+      assumptionsUserModified: true,
+    }),
 
   overrideYear1: INITIAL_STATE.overrideYear1,
   setOverrideYear1: (scenario, value) =>
     set((state) => ({
-      overrideYear1: { ...state.overrideYear1, [scenario]: value },
+      overrideYear1: {
+        ...state.overrideYear1,
+        [scenario]:
+          value == null || !Number.isFinite(value)
+            ? null
+            : Math.max(0, Math.min(999999, value)),
+      },
     })),
 
   // Feature 9
