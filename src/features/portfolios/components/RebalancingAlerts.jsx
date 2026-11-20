@@ -16,7 +16,7 @@ export default function RebalancingAlerts({ rebalance, targets, onTargetChange, 
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-sm font-semibold text-slate-700">
           {t("smartRebalancing")}
-          <span className="ml-2 text-xs font-normal text-slate-400">{t("driftThreshold")} ±{thresholdPct}%</span>
+          <span className="ms-2 text-xs font-normal text-slate-400">{t("driftThreshold")} ±{thresholdPct}%</span>
         </h3>
         <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${breaches > 0 ? "bg-rose-100 text-rose-800" : "bg-emerald-50 text-emerald-700"}`}>
           {breaches > 0 ? `${breaches} ${breaches > 1 ? t("alerts") : t("alert")}` : t("onTarget")}
@@ -27,38 +27,45 @@ export default function RebalancingAlerts({ rebalance, targets, onTargetChange, 
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-slate-100 text-xs uppercase tracking-wide text-slate-500">
-              <th className="px-2 py-1.5 text-left">{t("assetTypeCol")}</th>
-              <th className="px-2 py-1.5 text-right">{t("currentCol")}</th>
-              <th className="px-2 py-1.5 text-right">{t("targetCol")}</th>
-              <th className="px-2 py-1.5 text-right">{t("driftCol")}</th>
-              <th className="px-2 py-1.5 text-right">{t("actionCol")}</th>
+              <th className="px-2 py-1.5 text-start">{t("assetTypeCol")}</th>
+              <th className="px-2 py-1.5 text-end">{t("currentCol")}</th>
+              <th className="px-2 py-1.5 text-end">{t("targetCol")}</th>
+              <th className="px-2 py-1.5 text-end">{t("driftCol")}</th>
+              <th className="px-2 py-1.5 text-end">{t("actionCol")}</th>
             </tr>
           </thead>
           <tbody>
-            {rows.map((r) => (
-              <tr key={r.assetType} className={`border-b border-slate-50 ${r.breach ? "bg-rose-50/40" : ""}`}>
-                <td className="px-2 py-2 font-medium text-slate-800">{localize(lang, r.assetType)}</td>
-                <td className="px-2 py-2 text-right tabular-nums">{r.currentPct.toFixed(1)}%</td>
-                <td className="px-2 py-2 text-right">
-                  <div className="inline-flex items-center">
-                    <FinancialNumberInput
-                      min={0} max={100} value={targets[r.assetType] ?? 0}
-                      onChange={(e) => onTargetChange(r.assetType, e.target.value)}
-                      className="w-16 rounded border border-slate-200 px-1.5 py-0.5 text-right text-sm focus:border-violet-400 focus:outline-none"
-                    />
-                    <span className="ml-0.5 text-slate-400">%</span>
-                  </div>
-                </td>
-                <td className={`px-2 py-2 text-right tabular-nums ${r.drift !== 0 ? "text-rose-600" : "text-slate-400"}`}>
-                  {formatPercent(r.drift, 1)}
-                </td>
-                <td className="px-2 py-2 text-right">
-                  <span className={`rounded px-2 py-0.5 text-xs font-semibold ${ACTION_STYLE[r.action]}`}>
-                    {r.action === "HOLD" ? t("hold") : `${actionLabel(r.action)} ${formatCurrency(r.amountBase, currency)}`}
-                  </span>
-                </td>
-              </tr>
-            ))}
+            {rows.map((r) => {
+              const driftToneClass = !r.breach
+                ? "text-slate-500"
+                : r.action === "TRIM"
+                  ? "font-semibold text-rose-600"
+                  : "font-semibold text-emerald-600";
+              return (
+                <tr key={r.assetType} className={`border-b border-slate-50 ${r.breach ? "bg-rose-50/40" : ""}`}>
+                  <td className="px-2 py-2 font-medium text-slate-800">{localize(lang, r.assetType)}</td>
+                  <td className="px-2 py-2 text-end tabular-nums" dir="ltr">{r.currentPct.toFixed(1)}%</td>
+                  <td className="px-2 py-2 text-end">
+                    <div className="inline-flex items-center" dir="ltr">
+                      <FinancialNumberInput
+                        min={0} max={100} value={targets[r.assetType] ?? 0}
+                        onChange={(e) => onTargetChange(r.assetType, e.target.value)}
+                        className="w-16 rounded border border-slate-200 px-1.5 py-0.5 text-right text-sm focus:border-violet-400 focus:outline-none"
+                      />
+                      <span className="ml-0.5 text-slate-400">%</span>
+                    </div>
+                  </td>
+                  <td className={`px-2 py-2 text-end tabular-nums ${driftToneClass}`} dir="ltr">
+                    {formatPercent(r.drift, 1)}
+                  </td>
+                  <td className="px-2 py-2 text-end">
+                    <span className={`rounded px-2 py-0.5 text-xs font-semibold ${ACTION_STYLE[r.action]}`}>
+                      {r.action === "HOLD" ? t("hold") : `${actionLabel(r.action)} ${formatCurrency(r.amountBase, currency)}`}
+                    </span>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
