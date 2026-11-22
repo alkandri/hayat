@@ -10,6 +10,7 @@ import { LanguageProvider } from "@/shared/lib/context/LanguageContext";
 import { ThemeProvider } from "@/shared/lib/context/ThemeContext";
 import { ToastProvider } from "@/shared/lib/context/ToastContext";
 import { AuthProvider } from "@/shared/lib/context/AuthContext";
+import { useAuthStore } from "@/features/auth/store/useAuthStore";
 
 function createMemoryStorage() {
   const store = new Map<string, string>();
@@ -271,5 +272,25 @@ describe("Checkpoint 31 — Section 10 Production Readiness Gate", () => {
       reload: vi.fn(),
     };
     expect(detectClientTestEnv()).toBe(false);
+  });
+
+  it("Checkpoint 19 Follow-up (b): Onboarding mounts the registration form synchronously on first paint when no profiles exist (zero silent mode-flip reset)", () => {
+    useAuthStore.setState({ users: [], currentUser: null });
+    const firstPaintHtml = renderToStaticMarkup(
+      <LanguageProvider>
+        <ThemeProvider>
+          <ToastProvider>
+            <AuthProvider>
+              <Onboarding onComplete={() => {}} onDemoSelect={() => {}} />
+            </AuthProvider>
+          </ToastProvider>
+        </ThemeProvider>
+      </LanguageProvider>,
+    );
+    expect(firstPaintHtml).toContain('name="firstName"');
+    expect(firstPaintHtml).toContain('name="lastName"');
+    expect(firstPaintHtml).toContain('name="email"');
+    expect(firstPaintHtml).toContain('data-testid="save-profile-btn"');
+    expect(firstPaintHtml).not.toContain('name="username"');
   });
 });
