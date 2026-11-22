@@ -125,7 +125,14 @@ export default function MyPortfolios() {
     portfolios.forEach((p) => (counts[p.baseCurrency] = (counts[p.baseCurrency] || 0) + 1));
     return Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0] || "USD";
   }, [portfolios]);
-  const [displayCcy, setDisplayCcy] = useState(defaultDisplay);
+  const [userDisplayCcy, setUserDisplayCcy] = useState(null);
+  const displayCcy = userDisplayCcy || defaultDisplay;
+  const isDemoAccount = Boolean(
+    currentUser &&
+      ["user", "demo-user", "demo user", "hamad (demo)", "حمد (تجريبي)", "مستخدم تجريبي"].includes(
+        String(currentUser.name || "").trim().toLowerCase()
+      )
+  );
 
   const results = useMemo(
     () => portfolios.map((p) => computePortfolio(p, transactions, quotes, fxQuotes, data.costOverrides)),
@@ -273,6 +280,7 @@ export default function MyPortfolios() {
   // Live-state, derived strictly from a successful fetch that produced real
   // prices. There is no mock/demo mode: this simply reflects whether live
   // quotes hydrated the holdings on the last refresh.
+  const hasHoldings = view.holdings.length > 0;
   const livePriceCount = view.holdings.filter((h) => h.priceAvailable).length;
   const hasLiveNonFallback = Object.values(quotes).some(
     (q) => q && q.price != null && !q.synthetic && !q.historicalFallback
@@ -283,19 +291,46 @@ export default function MyPortfolios() {
     <div className="portfolios-container mx-auto w-full max-w-full min-w-0 overflow-x-hidden space-y-4 px-4 py-4 sm:px-6 sm:py-5">
       <div className="sticky top-0 z-20 mb-1 flex w-full max-w-full min-w-0 flex-col xl:flex-row xl:flex-wrap xl:items-center justify-between gap-3 border-b border-slate-100 bg-canvas/80 px-2 py-3 backdrop-blur supports-[backdrop-filter]:bg-canvas/70">
         <div className="min-w-0 w-full xl:w-auto xl:flex-1">
-          <h1 className="truncate text-xl font-bold text-slate-900">{t("appTitle")}</h1>
+          <div className="flex items-center gap-2 min-w-0">
+            <h1 className="truncate text-xl font-bold text-slate-900">{t("appTitle")}</h1>
+            {isDemoAccount && (
+              <span
+                data-testid="demo-portfolio-badge"
+                className="shrink-0 rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-800"
+              >
+                {lang === "ar" ? "بيانات تجريبية" : "Demo Sample"}
+              </span>
+            )}
+          </div>
           <p className="truncate text-xs text-slate-500" data-testid="portfolio-price-status">
-            {status === "loading" && lastUpdated
-              ? t("refreshing")
-              : isLive && lastUpdated
-                ? `${t("updated")} ${lastUpdated.toLocaleTimeString()}`
-                : t("historicalPricesOnly")}
+            {!hasHoldings
+              ? (lang === "ar"
+                  ? "لا توجد مقتنيات مسجّلة بعد — أضف أول صفقة لبدء التتبع الفوري"
+                  : "No holdings added yet — add your first transaction to start live tracking")
+              : status === "loading" && lastUpdated
+                ? t("refreshing")
+                : isLive && lastUpdated
+                  ? `${t("updated")} ${lastUpdated.toLocaleTimeString()}`
+                  : t("historicalPricesOnly")}
           </p>
-          <span className={`mt-1 inline-flex max-w-full items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${isLive ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>
-            <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${isLive ? "bg-emerald-500" : "bg-amber-500"}`} />
+          <span
+            className={`mt-1 inline-flex max-w-full items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+              !hasHoldings
+                ? "bg-slate-100 text-slate-600"
+                : isLive
+                  ? "bg-emerald-50 text-emerald-700"
+                  : "bg-amber-50 text-amber-700"
+            }`}
+          >
+            <span
+              className={`h-1.5 w-1.5 rounded-full shrink-0 ${
+                !hasHoldings ? "bg-slate-400" : isLive ? "bg-emerald-500" : "bg-amber-500"
+              }`}
+            />
             <span className="truncate">
-              {isLive ? t("liveData") : t("offlineData")}
-              {view.holdings.length > 0 ? ` · ${t("livePricesCount", { n: livePriceCount })}` : ""}
+              {!hasHoldings
+                ? (lang === "ar" ? "محفظة فارغة (0 مقتنيات)" : "Empty portfolio (0 holdings)")
+                : `${isLive ? t("liveData") : t("offlineData")} · ${t("livePricesCount", { n: livePriceCount })}`}
             </span>
           </span>
         </div>
@@ -307,7 +342,7 @@ export default function MyPortfolios() {
           </select>
 
           {selectedId === "ALL" && (
-            <select aria-label={t("displayCurrency")} value={displayCcy} onChange={(e) => setDisplayCcy(e.target.value)} title={t("displayCurrency")} className="max-w-full rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-sm min-w-0">
+            <select aria-label={t("displayCurrency")} value={displayCcy} onChange={(e) => setUserDisplayCcy(e.target.value)} title={t("displayCurrency")} className="max-w-full rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-sm min-w-0">
               {usedCurrencies.map((c) => (<option key={c}>{c}</option>))}
             </select>
           )}
@@ -318,25 +353,59 @@ export default function MyPortfolios() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2 min-w-0 w-full xl:w-auto xl:ms-auto">
-          <button onClick={() => refresh(true)} className="rounded-full border border-slate-200 bg-white px-4 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50">{t("refresh")}</button>
-          <button onClick={() => setShowManager(true)} className="rounded-full border border-slate-200 bg-white px-4 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50">{t("manage")}</button>
-          <button onClick={() => setShowForm((s) => !s)} className="rounded-full bg-violet-500 px-5 py-1.5 text-sm font-semibold text-white shadow-soft transition hover:bg-violet-600">{showForm ? t("close") : t("add")}</button>
+          <button type="button" onClick={() => refresh(true)} className="rounded-full border border-slate-200 bg-white px-4 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50">{t("refresh")}</button>
+          <button type="button" onClick={() => setShowManager(true)} className="rounded-full border border-slate-200 bg-white px-4 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50">{t("manage")}</button>
+          <button type="button" onClick={() => setShowForm((s) => !s)} className="rounded-full bg-violet-500 px-5 py-1.5 text-sm font-semibold text-white shadow-soft transition hover:bg-violet-600">{showForm ? t("close") : t("add")}</button>
           <div className="relative">
-            <button aria-haspopup="menu" aria-expanded={exportOpen} onClick={() => setExportOpen((o) => !o)} className="rounded-full border border-slate-200 bg-white px-4 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50">{t("export")} ▾</button>
+            <button type="button" aria-haspopup="menu" aria-expanded={exportOpen} onClick={() => setExportOpen((o) => !o)} className="rounded-full border border-slate-200 bg-white px-4 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50">{t("export")} ▾</button>
             {exportOpen && (
               <>
                 <div className="fixed inset-0 z-20" onClick={() => setExportOpen(false)} />
                 <div role="menu" className="absolute end-0 z-30 mt-2 w-60 overflow-hidden rounded-2xl border border-slate-100 bg-white py-1.5 shadow-soft-lg">
-                  <button role="menuitem" onClick={handleExportJson} className="block w-full px-3 py-2 text-start text-sm text-slate-700 hover:bg-slate-50">{t("exportJson")}</button>
-                  <button role="menuitem" onClick={handleExportExcel} className="block w-full px-3 py-2 text-start text-sm text-slate-700 hover:bg-slate-50">{t("exportExcel")}</button>
+                  <button type="button" role="menuitem" onClick={handleExportJson} className="block w-full px-3 py-2 text-start text-sm text-slate-700 hover:bg-slate-50">{t("exportJson")}</button>
+                  <button type="button" role="menuitem" onClick={handleExportExcel} className="block w-full px-3 py-2 text-start text-sm text-slate-700 hover:bg-slate-50">{t("exportExcel")}</button>
                 </div>
               </>
             )}
           </div>
-          <button onClick={() => fileRef.current?.click()} className="rounded-full border border-slate-200 bg-white px-4 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50">{t("import")}</button>
+          <button type="button" onClick={() => fileRef.current?.click()} className="rounded-full border border-slate-200 bg-white px-4 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50">{t("import")}</button>
           <input ref={fileRef} type="file" accept="application/json" aria-label={t("import")} onChange={onImportFile} className="hidden" />
         </div>
       </div>
+
+      {portfolios.length === 0 && transactions.length === 0 && !showForm && !showManager && (
+        <div
+          data-testid="empty-portfolio-banner"
+          className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-dashed border-slate-200 bg-white/80 px-4 py-3.5 text-sm text-slate-600"
+        >
+          <div className="min-w-0">
+            <p className="font-semibold text-slate-800">
+              {lang === "ar" ? "ابدأ ببناء محفظتك الاستثمارية الحقيقية" : "Start building your real investment portfolio"}
+            </p>
+            <p className="text-xs text-slate-500 mt-0.5">
+              {lang === "ar"
+                ? "حسابك الجديد يبدأ فارغاً بالكامل دون أي بيانات افتراضية. أنشئ محفظة وسيط أو أضف أول صفقة للبدء."
+                : "Your fresh account starts completely empty with zero placeholder holdings. Create a broker portfolio or log your first trade."}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setShowManager(true)}
+              className="rounded-full border border-slate-200 bg-white px-4 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+            >
+              {t("managePortfolios")}
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowForm(true)}
+              className="rounded-full bg-violet-500 px-4 py-1.5 text-xs font-semibold text-white shadow-soft transition hover:bg-violet-600"
+            >
+              {t("add")}
+            </button>
+          </div>
+        </div>
+      )}
 
       {showManager && (
         <PortfolioManager

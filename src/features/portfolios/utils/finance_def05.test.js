@@ -125,4 +125,23 @@ describe('DEF-05: Daily Change Math and Subunit Scaling', () => {
     expect(val.dayChangeBase).toBeCloseTo(-18, 1);
     expect(val.dayChangePct).toBeCloseTo(-1.14, 2);
   });
+
+  it('Checkpoint 19 Step 4: exact multi-asset quote moves (KFH.KW +0.77%, AAPL -9.94%, VFINX +2.54%, BTC-USD -1.99%) maintain arithmetic consistency', () => {
+    const step4Quotes = {
+      'KFH.KW': { symbol: 'KFH.KW', price: 785, currency: 'KWF', previousClose: 779, changePercent: 0.77 },
+      'AAPL': { symbol: 'AAPL', price: 213.25, currency: 'USD', previousClose: 236.79, changePercent: -9.94 },
+      'VFINX': { symbol: 'VFINX', price: 512.70, currency: 'USD', previousClose: 500.00, changePercent: 2.54 },
+      'MSFT': { symbol: 'MSFT', price: 468.50, currency: 'USD', previousClose: 460.00, changePercent: 1.85 },
+      'BTC-USD': { symbol: 'BTC-USD', price: 65000, currency: 'USD', previousClose: 66320, changePercent: -1.99 },
+    };
+
+    const results = seedPortfolios.map((p) => computePortfolio(p, seedTransactions, step4Quotes, fxQuotes));
+    const converted = results.map((r) => convertResultToCurrency(r, 'KWD', fxQuotes));
+    const totals = mergeTotals(converted);
+
+    expect(Math.abs(totals.dayChangeBase)).toBeLessThan(totals.valueBase);
+    const prevValue = totals.valueBase - totals.dayChangeBase;
+    const expectedPct = (totals.dayChangeBase / prevValue) * 100;
+    expect(totals.dayChangePct).toBeCloseTo(expectedPct, 1);
+  });
 });
