@@ -1157,20 +1157,53 @@ export const api = {
         }
 
         // Scenario 3: Orphaned data blob recovery across UUID regeneration or hard reload
-        // Guard against cross-profile data leaks: never copy another registered user's key or demo-user key into a distinct profile.
+        // Guard against cross-profile data leaks: NEVER copy demo data or another person's blob into a fresh profile.
         if (!dataStr && typeof local.length === 'number') {
           const activeKey = getSessionKey();
+          const normStr = (v) => String(v || '').trim().normalize('NFC').toLowerCase();
+          const isDemoIdentity = (v) => {
+            const l = normStr(v);
+            return (
+              !l ||
+              ['hamad (demo)', 'حمد (تجريبي)', 'demo user', 'مستخدم تجريبي', 'guest', 'ضيف', 'user', 'demo-user'].includes(l) ||
+              l.includes('demo') ||
+              l.includes('تجريب')
+            );
+          };
           const knownUserKeys = new Set();
           users.forEach(u => {
             if (u?.id && u.id !== userName && u.name !== userName) knownUserKeys.add(`finance_app_data_${u.id}`);
             if (u?.name && u.name !== userName && u.id !== userName) knownUserKeys.add(`finance_app_data_${u.name}`);
           });
-          if (userName !== 'demo-user' && userName !== 'user') {
-            knownUserKeys.add('finance_app_data_demo-user');
-            knownUserKeys.add('finance_app_data_user');
-          }
           const targetDisplayName = currUser?.name || userName;
-          const canRecoverOrphan = users.length <= 1;
+          const targetEmail = normStr(currUser?.email);
+          const targetIsDemo = isDemoIdentity(targetDisplayName) || isDemoIdentity(userName);
+
+          const isDemoKey = (keyStr) => {
+            const suffix = String(keyStr || '').replace(/^finance_app_data_/, '');
+            return isDemoIdentity(suffix);
+          };
+
+          const matchesTargetOwner = (parsedBlob) => {
+            if (!parsedBlob || typeof parsedBlob !== 'object') return false;
+            const s = parsedBlob.settings || {};
+            const ownerEmail = normStr(s.email);
+            const ownerNames = [
+              s.fullName,
+              [s.firstName, s.lastName].filter(Boolean).join(' '),
+              s.firstName,
+            ].map(normStr).filter(Boolean);
+
+            if (!targetIsDemo) {
+              if (ownerEmail === 'demo@financeos.com' || ownerEmail === 'demo@hayat.com') return false;
+              if (ownerNames.some((n) => isDemoIdentity(n))) return false;
+            }
+
+            if (targetEmail && ownerEmail && ownerEmail === targetEmail) return true;
+            const normTargetName = normStr(targetDisplayName);
+            if (normTargetName && ownerNames.includes(normTargetName)) return true;
+            return false;
+          };
 
           for (let i = 0; i < local.length; i++) {
             const k = local.key(i);
@@ -1179,7 +1212,8 @@ export const api = {
               k.startsWith('finance_app_data_') &&
               k !== 'finance_app_data_guest' &&
               k !== 'finance_app_data_undefined' &&
-              !knownUserKeys.has(k)
+              !knownUserKeys.has(k) &&
+              (targetIsDemo || !isDemoKey(k))
             ) {
               const candidate = local.getItem(k);
               if (candidate && candidate.length > 50) {
@@ -1189,8 +1223,7 @@ export const api = {
                       const dec = CryptoJS.AES.decrypt(candidate, activeKey).toString(CryptoJS.enc.Utf8);
                       if (dec && (dec.includes('incomeStatement') || dec.includes('balanceSheet') || dec.includes('settings'))) {
                         const parsedDec = JSON.parse(dec);
-                        const blobOwner = parsedDec?.settings?.firstName;
-                        if (canRecoverOrphan || (blobOwner && blobOwner === targetDisplayName)) {
+                        if (matchesTargetOwner(parsedDec)) {
                           dataStr = candidate;
                           local.setItem(`finance_app_data_${userName}`, candidate);
                           break;
@@ -1202,8 +1235,7 @@ export const api = {
                   try {
                     const parsed = JSON.parse(candidate);
                     if (parsed && (parsed.incomeStatement || parsed.balanceSheet || parsed.settings)) {
-                      const blobOwner = parsed?.settings?.firstName;
-                      if (canRecoverOrphan || (blobOwner && blobOwner === targetDisplayName)) {
+                      if (matchesTargetOwner(parsed)) {
                         dataStr = candidate;
                         local.setItem(`finance_app_data_${userName}`, candidate);
                         break;

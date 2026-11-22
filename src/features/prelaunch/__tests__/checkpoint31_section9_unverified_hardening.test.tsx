@@ -392,4 +392,73 @@ describe("Checkpoint 31 — Section 9 (U1–U16) Unverified Surfaces Hardening S
     const ratio = contrastRatio("#FDB931", "#111827");
     expect(ratio).toBeGreaterThan(10);
   });
+
+  it("CP20 Isolation: fresh user never inherits orphaned Demo or Car Loan debt blobs from localStorage", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        if (String(url).includes("/api/auth")) {
+          return {
+            ok: true,
+            status: 200,
+            json: async () => ({
+              role: "user",
+              salt: "fedcba9876543210fedcba9876543210",
+            }),
+          } as any;
+        }
+        return {
+          ok: false,
+          status: 404,
+          json: async () => ({ error: "not found" }),
+        } as any;
+      }),
+    );
+
+    // Seed a leftover Demo blob containing a Car Loan debt before a brand-new sole user registers
+    window.localStorage.setItem(
+      "finance_app_data_حمد (تجريبي)",
+      JSON.stringify({
+        settings: { firstName: "حمد (تجريبي)", email: "demo@financeos.com" },
+        debtDestroyer: {
+          debts: [
+            {
+              id: 2,
+              name: "Car Loan",
+              balance: 8000,
+              rate: 5,
+              minPayment: 200,
+            },
+          ],
+          extraPayment: 0,
+        },
+      }),
+    );
+    window.localStorage.setItem(
+      "finance_app_data_legacy_orphan_uuid",
+      JSON.stringify({
+        settings: { firstName: "Someone Else", email: "other@example.com" },
+        debtDestroyer: {
+          debts: [
+            {
+              id: 9,
+              name: "Phantom Car Debt",
+              balance: 12000,
+              rate: 6,
+              minPayment: 300,
+            },
+          ],
+        },
+      }),
+    );
+
+    const freshUser = await api.register({
+      name: "Huda Nasser",
+      email: "huda.nasser.cp20@example.com",
+      pin: "4829",
+    });
+
+    const loaded = await api.getFinancialData(freshUser.id);
+    expect(loaded).toBeNull();
+  });
 });
