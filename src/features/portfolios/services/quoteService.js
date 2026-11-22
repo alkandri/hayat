@@ -10,7 +10,9 @@ function readCache(symbols) {
   const stale = [];
   const now = Date.now();
   for (const s of symbols) {
-    const hit = cache.get(s) || cache.get(s.toUpperCase());
+    const trimmed = String(s || "").trim();
+    const upper = trimmed.toUpperCase();
+    const hit = cache.get(s) || cache.get(trimmed) || cache.get(upper) || cache.get(`${upper}.KW`);
     if (hit && now - hit.ts < CACHE_TTL) fresh[s] = hit.quote;
     else stale.push(s);
   }
@@ -18,7 +20,7 @@ function readCache(symbols) {
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const REQ_TIMEOUT_MS = 5000;
+const REQ_TIMEOUT_MS = 12000; // Allow multi-symbol server batch (3.5s upstream + serverless cold start) to complete
 
 function withTimeoutSignal(callerSignal, timeoutMs = REQ_TIMEOUT_MS) {
   const ctrl = new AbortController();

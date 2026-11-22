@@ -9,6 +9,15 @@ import { BASE_CURRENCIES } from "../data/seed";
 
 const DEFAULT_BENCHMARKS = ["SPY", "^KWSE"];
 
+function lookupQuoteEntry(map, rawTicker) {
+  if (!map || !rawTicker) return null;
+  if (map[rawTicker]) return map[rawTicker];
+  const trimmed = String(rawTicker).trim();
+  if (map[trimmed]) return map[trimmed];
+  const upper = trimmed.toUpperCase();
+  return map[upper] || map[`${upper}.KW`] || null;
+}
+
 // Build the list of FX pairs needed to convert every asset currency to every
 // base currency in use. We can't know an asset's true currency until quoted, so
 // we seed from the transaction-declared currency and refine after the first fetch.
@@ -16,7 +25,7 @@ function deriveFxSymbols(portfolios, transactions, quotes) {
   const bases = new Set(portfolios.map((p) => p.baseCurrency));
   const assetCcys = new Set();
   for (const t of transactions) {
-    const q = quotes[t.ticker];
+    const q = lookupQuoteEntry(quotes, t.ticker);
     assetCcys.add((q && q.currency) || t.currency);
   }
   const pairs = new Set();
@@ -35,6 +44,111 @@ function deriveFxSymbols(portfolios, transactions, quotes) {
     }
   }
   return [...pairs];
+}
+
+export async function resolvePortfolioQuotes({
+  portfolios = [],
+  transactions = [],
+  benchmarks = DEFAULT_BENCHMARKS,
+  force = true,
+  signal,
+  onAssetQuotesReady,
+}) {
+  const assetSymbols = [...new Set(transactions.map((t) => t.ticker).filter(Boolean))];
+  if (assetSymbols.length === 0 && benchmarks.length === 0) {
+    return {
+      aborted: false,
+      assetMap: {},
+      benchMap: {},
+      fxMap: {},
+      errors: {},
+      hasRealAssetQuote: false,
+      hasLiveNonFallback: false,
+    };
+  }
+
+  // First pass: assets + benchmarks. FX depends on resolved currencies.
+  const { quotes: aQ, errors: aErr } = await fetchQuotes(
+    [...assetSymbols, ...benchmarks],
+    { force, signal }
+  );
+  if (signal && signal.aborted) {
+    return { aborted: true };
+  }
+
+  const upperIndex = {};
+  for (const [sym, q] of Object.entries(aQ)) {
+    upperIndex[sym] = q;
+    upperIndex[String(sym).trim().toUpperCase()] = q;
+  }
+
+  const assetMap = {};
+  const benchMap = {};
+  for (const bSym of benchmarks) {
+    const hit = lookupQuoteEntry(upperIndex, bSym);
+    if (hit) benchMap[bSym] = hit;
+  }
+  for (const aSym of assetSymbols) {
+    const hit = lookupQuoteEntry(upperIndex, aSym);
+    if (hit) {
+      assetMap[aSym] = hit;
+      if (hit.symbol) assetMap[hit.symbol] = hit;
+    }
+  }
+
+  const hasRealAssetQuote =
+    assetSymbols.length > 0
+      ? assetSymbols.some((sym) => assetMap[sym] && assetMap[sym].price != null && !assetMap[sym].synthetic)
+      : Object.values(aQ).some((q) => q && q.price != null && !q.synthetic);
+
+  const hasLiveNonFallback =
+    assetSymbols.length > 0
+      ? assetSymbols.some(
+          (sym) =>
+            assetMap[sym] &&
+            assetMap[sym].price != null &&
+            !assetMap[sym].synthetic &&
+            !assetMap[sym].historicalFallback
+        )
+      : Object.values(aQ).some(
+          (q) => q && q.price != null && !q.synthetic && !q.historicalFallback
+        );
+
+  // Q2 Fix: Commit Pass-1 asset & benchmark quotes immediately so a Pass-2 FX
+  // timeout or error can NEVER discard valid HTTP-200 asset quotes ("0 live prices" bug).
+  if (typeof onAssetQuotesReady === "function") {
+    onAssetQuotesReady({ assetMap, benchMap, errors: aErr });
+  }
+
+  // Second pass: FX pairs now that currencies are known (isolated in its own try/catch).
+  const fxSyms = deriveFxSymbols(portfolios, transactions, assetMap);
+  let fxMap = {};
+  if (fxSyms.length && hasRealAssetQuote) {
+    try {
+      const { quotes: fQ } = await fetchQuotes(fxSyms, {
+        force,
+        signal,
+      });
+      if (signal && signal.aborted) {
+        return { aborted: true };
+      }
+      fxMap = fQ;
+    } catch (fxErr) {
+      if (fxErr?.name === "AbortError" && signal?.aborted) {
+        return { aborted: true };
+      }
+    }
+  }
+
+  return {
+    aborted: Boolean(signal && signal.aborted),
+    assetMap,
+    benchMap,
+    fxMap,
+    errors: aErr,
+    hasRealAssetQuote,
+    hasLiveNonFallback,
+  };
 }
 
 export function useQuotes(portfolios, transactions, options = {}) {
@@ -63,61 +177,33 @@ export function useQuotes(portfolios, transactions, options = {}) {
       abortRef.current = ctrl;
       setStatus("loading");
       try {
-        // First pass: assets + benchmarks. FX depends on resolved currencies.
-        const { quotes: aQ, errors: aErr } = await fetchQuotes(
-          [...assetSymbols, ...benchmarks],
-          { force, signal: ctrl.signal }
-        );
+        const res = await resolvePortfolioQuotes({
+          portfolios,
+          transactions,
+          benchmarks,
+          force,
+          signal: ctrl.signal,
+          onAssetQuotesReady: ({ assetMap, benchMap, errors: aErr }) => {
+            if (ctrl.signal.aborted || abortRef.current !== ctrl) return;
+            setQuotes(assetMap);
+            setBenchmarkQuotes(benchMap);
+            setErrors(aErr);
+          },
+        });
+        if (res.aborted || ctrl.signal.aborted || abortRef.current !== ctrl) return;
 
-        const assetMap = {};
-        const benchMap = {};
-        for (const [sym, q] of Object.entries(aQ)) {
-          if (benchmarks.includes(sym)) benchMap[sym] = q;
-          if (assetSymbols.includes(sym)) assetMap[sym] = q;
+        if (res.fxMap && Object.keys(res.fxMap).length > 0) {
+          setFxQuotes(res.fxMap);
         }
 
-        const hasRealAssetQuote =
-          assetSymbols.length > 0
-            ? assetSymbols.some((sym) => assetMap[sym] && assetMap[sym].price != null && !assetMap[sym].synthetic)
-            : Object.values(aQ).some((q) => q && q.price != null && !q.synthetic);
-
-        const hasLiveNonFallback =
-          assetSymbols.length > 0
-            ? assetSymbols.some(
-                (sym) =>
-                  assetMap[sym] &&
-                  assetMap[sym].price != null &&
-                  !assetMap[sym].synthetic &&
-                  !assetMap[sym].historicalFallback
-              )
-            : Object.values(aQ).some(
-                (q) => q && q.price != null && !q.synthetic && !q.historicalFallback
-              );
-
-        // Second pass: FX pairs now that currencies are known (only if Pass 1 succeeded).
-        const fxSyms = deriveFxSymbols(portfolios, transactions, assetMap);
-        let fxMap = {};
-        if (fxSyms.length && hasRealAssetQuote) {
-          const { quotes: fQ } = await fetchQuotes(fxSyms, {
-            force,
-            signal: ctrl.signal,
-          });
-          fxMap = fQ;
-        }
-
-        setQuotes(assetMap);
-        setBenchmarkQuotes(benchMap);
-        setFxQuotes(fxMap);
-        setErrors(aErr);
-
-        if (!hasRealAssetQuote || !hasLiveNonFallback) {
+        if (!res.hasRealAssetQuote || !res.hasLiveNonFallback) {
           setStatus("unavailable");
         } else {
           setLastUpdated(new Date());
           setStatus("success");
         }
       } catch (e) {
-        if (e.name === "AbortError") return;
+        if (e.name === "AbortError" || ctrl.signal.aborted || abortRef.current !== ctrl) return;
         setStatus("unavailable");
         setErrors((prev) => ({ ...prev, _global: String(e.message || e) }));
       }

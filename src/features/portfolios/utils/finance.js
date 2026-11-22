@@ -227,6 +227,15 @@ export function resolveFxRate(assetCcy, baseCcy, fxQuotes) {
   return null;
 }
 
+function lookupByTicker(map, rawTicker) {
+  if (!map || !rawTicker) return null;
+  if (map[rawTicker]) return map[rawTicker];
+  const trimmed = String(rawTicker).trim();
+  if (map[trimmed]) return map[trimmed];
+  const upper = trimmed.toUpperCase();
+  return map[upper] || map[`${upper}.KW`] || null;
+}
+
 // ---- portfolio + total aggregation ------------------------------------------
 
 export function computePortfolio(portfolio, transactions, quotes, fxQuotes, overrides = {}) {
@@ -251,7 +260,7 @@ export function computePortfolio(portfolio, transactions, quotes, fxQuotes, over
     totalRealizedBase += position.realizedBase;
     if (position.quantity <= 0) continue;
 
-    const quote = quotes[ticker] || null;
+    const quote = lookupByTicker(quotes, ticker);
     let assetCcy = (quote && quote.currency) || txs[0].currency || base;
     if (assetCcy === "GBp" || assetCcy === "GBX") assetCcy = "GBP";
     if (assetCcy === "KWF" || (ticker && ticker.toUpperCase().endsWith('.KW') && assetCcy === "KWF")) assetCcy = "KWD";
@@ -465,7 +474,7 @@ export function sectorAllocation(holdings, fundamentals = {}) {
   const map = {};
   for (const h of holdings) {
     if (h.marketValueBase <= 0) continue;
-    const sector = inferSector(h, fundamentals[h.ticker]);
+    const sector = inferSector(h, lookupByTicker(fundamentals, h.ticker));
     map[sector] = (map[sector] || 0) + h.marketValueBase;
   }
   const total = Object.values(map).reduce((s, v) => s + v, 0);
@@ -507,7 +516,7 @@ export function dividendCalendar(holdings, fundamentals = {}, opts = {}) {
 
   for (const h of holdings) {
     if (!(h.annualDividendBase > 0)) continue;
-    const fund = fundamentals[h.ticker] || {};
+    const fund = lookupByTicker(fundamentals, h.ticker) || {};
     const freq = clampFreq(Number(fund.frequency) || 4);
     const per = h.annualDividendBase / freq;
     const step = monthsAhead / freq;
@@ -581,7 +590,7 @@ export function analystConsensus(holdings, fundamentals = {}) {
   }
   const ranked = [...byTicker.values()].sort((a, b) => b.marketValueBase - a.marketValueBase);
   for (const h of ranked) {
-    const f = fundamentals[h.ticker];
+    const f = lookupByTicker(fundamentals, h.ticker);
     const a = f && f.analyst;
     if (!a) continue;
     const counts = {

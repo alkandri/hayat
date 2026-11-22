@@ -1,5 +1,7 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { computePortfolio, computeRebalance, convertResultToCurrency, diversificationScore, valuePosition } from './finance';
+import { resolvePortfolioQuotes } from '../hooks/useQuotes';
+import { clearQuoteCache } from '../services/quoteService';
 import { toDisplayPrice } from '@/shared/lib/utils/format';
 import { defaultTargets, seedPortfolios, seedTransactions } from '../data/seed';
 
@@ -126,6 +128,11 @@ describe('DEF-05: Daily Change Math and Subunit Scaling', () => {
     expect(val.dayChangePct).toBeCloseTo(-1.14, 2);
   });
 
+  afterEach(() => {
+    clearQuoteCache();
+    vi.restoreAllMocks();
+  });
+
   it('Checkpoint 19 Step 4: exact multi-asset quote moves (KFH.KW +0.77%, AAPL -9.94%, VFINX +2.54%, BTC-USD -1.99%) maintain arithmetic consistency', () => {
     const step4Quotes = {
       'KFH.KW': { symbol: 'KFH.KW', price: 785, currency: 'KWF', previousClose: 779, changePercent: 0.77 },
@@ -143,5 +150,70 @@ describe('DEF-05: Daily Change Math and Subunit Scaling', () => {
     const prevValue = totals.valueBase - totals.dayChangeBase;
     const expectedPct = (totals.dayChangeBase / prevValue) * 100;
     expect(totals.dayChangePct).toBeCloseTo(expectedPct, 1);
+  });
+
+  it('CP21 Q2: resolvePortfolioQuotes preserves Pass-1 HTTP-200 asset quotes (AAPL -6.5%, MSFT +9.6%, BTC-USD +1.8%) even when Pass-2 FX fails or tickers use lowercase/Kuwaiti shorthand', async () => {
+    const originalFetch = globalThis.fetch;
+    try {
+      globalThis.fetch = vi.fn(async (input) => {
+        const url = String(input);
+        if (url.includes('=X')) {
+          return new Response(JSON.stringify({ error: 'FX upstream timeout' }), { status: 500 });
+        }
+        return new Response(
+          JSON.stringify({
+            quotes: [
+              { symbol: 'KFH.KW', price: 0.81, currency: 'KWD', previousClose: 0.79, changePercent: 2.5316, marketState: 'REGULAR' },
+              { symbol: 'AAPL', price: 200.0, currency: 'USD', previousClose: 213.9, changePercent: -6.5, marketState: 'REGULAR' },
+              { symbol: 'MSFT', price: 510.0, currency: 'USD', previousClose: 465.33, changePercent: 9.6, marketState: 'REGULAR' },
+              { symbol: 'BTC-USD', price: 69000.0, currency: 'USD', previousClose: 67780.0, changePercent: 1.8, marketState: 'REGULAR' },
+              { symbol: 'SPY', price: 585.0, currency: 'USD', previousClose: 580.0, changePercent: 0.86, marketState: 'REGULAR' },
+            ],
+            ts: Date.now(),
+          }),
+          { status: 200 }
+        );
+      });
+
+      const portfolios = [
+        { id: 'pf_kw', name: 'Kuwait Broker', baseCurrency: 'KWD' },
+        { id: 'pf_us', name: 'US Broker', baseCurrency: 'USD' },
+      ];
+      const transactions = [
+        { id: 't1', portfolioId: 'pf_kw', ticker: 'KFH', side: 'BUY', quantity: 1000, purchasePrice: 0.72, currency: 'KWD', fxRate: 1 },
+        { id: 't2', portfolioId: 'pf_us', ticker: 'aapl', side: 'BUY', quantity: 10, purchasePrice: 180, currency: 'USD', fxRate: 1 },
+        { id: 't3', portfolioId: 'pf_us', ticker: 'msft', side: 'BUY', quantity: 5, purchasePrice: 420, currency: 'USD', fxRate: 1 },
+        { id: 't4', portfolioId: 'pf_us', ticker: 'btc-usd', side: 'BUY', quantity: 0.1, purchasePrice: 60000, currency: 'USD', fxRate: 1 },
+      ];
+
+      let committedQuotes = null;
+      const res = await resolvePortfolioQuotes({
+        portfolios,
+        transactions,
+        force: true,
+        onAssetQuotesReady: ({ assetMap }) => {
+          committedQuotes = assetMap;
+        },
+      });
+
+      expect(res.hasRealAssetQuote).toBe(true);
+      expect(res.hasLiveNonFallback).toBe(true);
+      expect(committedQuotes).not.toBeNull();
+
+      const computed = portfolios.map((p) => computePortfolio(p, transactions, committedQuotes, res.fxMap || {}));
+      const allHoldings = computed.flatMap((r) => r.holdings);
+      const livePriceCount = allHoldings.filter((h) => h.priceAvailable).length;
+
+      // Every single holding must have live priceAvailable === true (NEVER "0 live prices")
+      expect(livePriceCount).toBe(4);
+      const converted = computed.map((r) => convertResultToCurrency(r, 'KWD', fxQuotes));
+      const totals = mergeTotals(converted);
+      expect(totals.dayChangeBase).not.toBe(0);
+      expect(totals.dayChangePct).not.toBe(0);
+      expect(totals.unrealizedBase).not.toBe(0);
+      expect(totals.unrealizedPct).not.toBe(0);
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
   });
 });
