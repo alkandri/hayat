@@ -247,6 +247,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       try {
         sessionStorage.removeItem("hayat_lock_state");
         sessionStorage.removeItem("finance_app_session_key");
+        sessionStorage.removeItem("hayat_redirect_target");
         localStorage.removeItem("hayatech_stockval_session");
         localStorage.removeItem("hayatech_stockval_session_guest");
         localStorage.removeItem("GUEST_hayatech_stockval_session");

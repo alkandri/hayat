@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
 import { X, ArrowRight, ArrowLeft, Play } from 'lucide-react';
 
@@ -192,17 +192,29 @@ export default function OnboardingTour({ active, onClose }) {
     };
   }, [active, activeStepIndex, steps]);
 
-  if (!active) return null;
-
-  const currentData = steps[activeStepIndex] || steps[0];
-
-  const handleClose = () => {
+  const handleClose = useCallback(() => {
     setCurrentStep(0);
     setSpotlightStyle(null);
     if (typeof onClose === 'function') {
       onClose();
     }
-  };
+  }, [onClose]);
+
+  useEffect(() => {
+    if (!active || typeof window === 'undefined') return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape' || e.key === 'Esc') {
+        e.preventDefault();
+        handleClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [active, handleClose]);
+
+  if (!active) return null;
+
+  const currentData = steps[activeStepIndex] || steps[0];
 
   const handleNext = () => {
     if (activeStepIndex < steps.length - 1) {

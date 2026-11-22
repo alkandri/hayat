@@ -137,7 +137,11 @@ export default function RootLayout({ children }) {
                     for (var i = 0; i < routes.length; i++) {
                       if (base === routes[i] || base.indexOf(routes[i] + '/') === 0) {
                         try {
-                          sessionStorage.setItem('hayat_redirect_target', clean);
+                          if (!window.localStorage || !window.localStorage.getItem('finance_app_current_user')) {
+                            sessionStorage.setItem('hayat_redirect_target', clean);
+                          } else {
+                            sessionStorage.removeItem('hayat_redirect_target');
+                          }
                         } catch(e) {}
                         if (window.location.pathname !== base) {
                           window.location.replace(clean);

@@ -3,8 +3,8 @@
 import { useAuth } from '@/shared/lib/context/AuthContext';
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
 import { useToast } from '@/shared/lib/context/ToastContext';
-import { Loader2 } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { Loader2, ShieldAlert } from 'lucide-react';
+import { useEffect, useRef } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import MainLayout from '@/widgets/layout/MainLayout';
 import Onboarding from '@/features/onboarding/components/Onboarding';
@@ -44,10 +44,15 @@ const GlobalLoader = ({ isEn }) => (
 export default function AppWrapper({ children }) {
   const router = useRouter();
   const pathname = usePathname();
-  const { currentUser, isAuthLoading, register, login } = useAuth();
+  const { currentUser, isAuthLoading, register, login, logout } = useAuth();
   const { lang } = useLanguage();
   const { addToast } = useToast();
   const isEn = lang === 'en';
+  const currentUserRef = useRef(currentUser);
+
+  useEffect(() => {
+    currentUserRef.current = currentUser;
+  }, [currentUser]);
 
   // Backward compatibility: automatically migrate legacy hash routes (e.g., #/debt-destroyer -> /debt-destroyer)
   useEffect(() => {
@@ -74,7 +79,12 @@ export default function AppWrapper({ children }) {
 
       if (isMatch) {
         try {
-          sessionStorage.setItem('hayat_redirect_target', cleanHash);
+          const isLoggedOut = !currentUserRef.current && !window.localStorage?.getItem('finance_app_current_user');
+          if (isLoggedOut) {
+            sessionStorage.setItem('hayat_redirect_target', cleanHash);
+          } else {
+            sessionStorage.removeItem('hayat_redirect_target');
+          }
         } catch (e) {}
 
         if (window.history && window.history.replaceState) {
@@ -165,6 +175,36 @@ export default function AppWrapper({ children }) {
     return (
       <div className="app-container">
         <Onboarding onComplete={handleRegistration} onDemoSelect={handleStartDemo} />
+      </div>
+    );
+  }
+  if (currentUser.status === 'suspended') {
+    return (
+      <div
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="suspended-account-title"
+        style={{ position: 'fixed', inset: 0, zIndex: 99999, background: 'rgba(20, 18, 24, 0.95)', backdropFilter: 'blur(15px)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: '#fff', padding: '2rem', textAlign: 'center' }}
+      >
+        <div style={{ padding: '2rem', background: 'rgba(239, 68, 68, 0.1)', borderRadius: '50%', color: '#ef4444', marginBottom: '2rem', border: '1px solid rgba(239, 68, 68, 0.2)', boxShadow: '0 0 40px rgba(239, 68, 68, 0.2)' }}>
+          <ShieldAlert size={64} />
+        </div>
+        <h2 id="suspended-account-title" style={{ fontSize: '2rem', fontFamily: 'var(--font-display)', marginBottom: '1rem', color: '#ef4444' }}>
+          {isEn ? 'Account Suspended' : 'تم إيقاف الحساب'}
+        </h2>
+        <p style={{ color: '#94a3b8', maxWidth: '500px', fontSize: '1.1rem', lineHeight: '1.6', marginBottom: '2.5rem' }}>
+          {isEn
+            ? 'Your profile has been suspended by the administration. If you believe this is an error, please contact support.'
+            : 'تم إيقاف حسابك الشخصي من قِبل إدارة المنصة. إذا كنت تعتقد أن هذا الإجراء تم بالخطأ، يرجى التواصل مع الدعم الفني.'}
+        </p>
+        <button
+          type="button"
+          onClick={() => logout()}
+          className="btn"
+          style={{ minHeight: '44px', minWidth: '44px', padding: '0.85rem 2rem', background: '#ef4444', color: '#fff', borderRadius: '12px', border: 'none', fontWeight: 'bold', fontSize: '1rem', cursor: 'pointer', transition: 'all 0.2s', boxShadow: '0 4px 15px rgba(239, 68, 68, 0.3)' }}
+        >
+          {isEn ? 'Logout & Exit' : 'تسجيل الخروج والرجوع'}
+        </button>
       </div>
     );
   }
