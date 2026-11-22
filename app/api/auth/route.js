@@ -32,8 +32,9 @@ function resolveCanonicalUserId({ id, userRecord, normName, isDemoUser }) {
 export async function POST(request) {
   try {
     const body = await request.json();
-    let { name, pin, id, isRegister, role, adminKey } = body;
+    let { name, email, pin, id, isRegister, role, adminKey, hasCustomPin } = body;
     name = typeof name === 'string' ? name.trim().normalize('NFC') : '';
+    email = typeof email === 'string' ? email.trim().normalize('NFC') : '';
     pin = typeof pin === 'string' ? pin.trim().normalize('NFC') : '';
     id = typeof id === 'string' ? id.trim() : '';
     role = typeof role === 'string' ? role.trim() : 'user';
@@ -54,6 +55,12 @@ export async function POST(request) {
       credKey = id;
     } else {
       credKey = Object.keys(creds).find(k => k.trim().normalize('NFC').toLowerCase() === normName) || (id || name);
+    }
+
+    // Q3 Cold-Start Protection: If a custom-PIN account hits a cold container without supplying its real PIN,
+    // NEVER auto-seed '0000' into creds (which previously locked out the user's real PIN like 9911).
+    if (!isRegister && !creds[credKey] && hasCustomPin && (!pin || pin === '0000') && !isDemoUser) {
+      return NextResponse.json({ error: 'الرمز السري مطلوب لتسجيل الدخول' }, { status: 401, headers: PRIVATE_HEADERS });
     }
     
     // If registration or user does not exist in credentials, create/update them
@@ -91,12 +98,14 @@ export async function POST(request) {
       credKey = keyToSave;
 
       // Save user record on server
+      const prevRecord = users[normName] || (id ? users[id] : null) || null;
       users[normName] = {
         id: ensuredId,
         name,
+        email: email || prevRecord?.email || '',
         role: finalRole,
         status: 'active',
-        created_at: new Date().toISOString()
+        created_at: prevRecord?.created_at || new Date().toISOString()
       };
       users[ensuredId] = users[normName];
       await saveUsers(users);
@@ -111,11 +120,12 @@ export async function POST(request) {
       }
       const existingRecord = users[normName] || (id ? users[id] : null) || Object.values(users).find(u => (u?.name || '').toLowerCase() === normName);
       const ensuredId = resolveCanonicalUserId({ id, userRecord: existingRecord, normName, isDemoUser });
-      if (!users[normName] || users[normName].id !== ensuredId || !users[ensuredId]) {
+      if (!users[normName] || users[normName].id !== ensuredId || !users[ensuredId] || (email && !users[normName].email)) {
         users[normName] = {
           ...(existingRecord || {}),
           id: ensuredId,
           name: existingRecord?.name || name,
+          email: email || existingRecord?.email || '',
           role: existingRecord?.role || 'user',
           status: existingRecord?.status || 'active',
           created_at: existingRecord?.created_at || new Date().toISOString()
@@ -136,7 +146,7 @@ export async function POST(request) {
     const resolvedId = resolveCanonicalUserId({ id, userRecord, normName, isDemoUser });
     
     const response = NextResponse.json(
-      { success: true, name, role: resolvedRole, salt, id: resolvedId },
+      { success: true, name, email: userRecord?.email || email || '', role: resolvedRole, salt, id: resolvedId },
       { headers: PRIVATE_HEADERS }
     );
     
@@ -220,7 +230,7 @@ export async function GET(request) {
     });
 
     const response = NextResponse.json(
-      { success: true, name, role, salt, id: resolvedId },
+      { success: true, name, email: userRecord?.email || '', role, salt, id: resolvedId },
       { headers: PRIVATE_HEADERS }
     );
 
@@ -312,28 +322,41 @@ export async function PUT(request) {
       return response;
     }
 
-    // Handle PIN update
+    // Handle PIN update (also self-heals on cold-start serverless containers where /tmp creds reset)
     name = typeof name === 'string' ? name.trim().normalize('NFC') : '';
     newPin = typeof newPin === 'string' ? newPin.trim().normalize('NFC') : '';
     id = typeof id === 'string' ? id.trim() : '';
+
+    if (!name && !id) {
+      return NextResponse.json({ error: 'User not found' }, { status: 404, headers: PRIVATE_HEADERS });
+    }
 
     const normName = name.toLowerCase();
     let credKey = null;
     if (id && creds[id]) {
       credKey = id;
     } else {
-      credKey = Object.keys(creds).find(k => k.trim().normalize('NFC').toLowerCase() === normName) || (id || name);
+      credKey = Object.keys(creds).find(k => k.trim().normalize('NFC').toLowerCase() === normName) || (id || normName || name);
     }
     
-    if (!creds[credKey]) {
-      return NextResponse.json({ error: 'User not found' }, { status: 404, headers: PRIVATE_HEADERS });
-    }
-    
-    const newHash = await hashPin(newPin);
+    const newHash = await hashPin(newPin || '0000');
     creds[credKey] = newHash;
     if (id) creds[id] = newHash;
     if (normName) creds[normName] = newHash;
     await saveCredentials(creds);
+
+    if (normName && !users[normName]) {
+      const ensuredId = id || crypto.randomUUID();
+      users[normName] = {
+        id: ensuredId,
+        name,
+        role: 'user',
+        status: 'active',
+        created_at: new Date().toISOString()
+      };
+      users[ensuredId] = users[normName];
+      await saveUsers(users);
+    }
     
     const storedHash = creds[credKey];
     let salt = null;

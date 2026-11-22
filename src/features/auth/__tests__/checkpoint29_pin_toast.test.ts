@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { POST } from "../../../../app/api/auth/route";
+import { POST, PUT } from "../../../../app/api/auth/route";
 import { api, setSessionKey, getSessionKey } from "@/shared/api/api";
 
 class MockStorage {
@@ -195,6 +195,87 @@ describe('Defect 4: Spurious "incorrect PIN" error fix on registration & login',
       expect(loggedIn).toBeDefined();
       expect(loggedIn.name).toBe("سارة خالد");
       expect(getSessionKey()).not.toBeNull();
+    });
+
+    it("CP21 Q3: preserves custom PIN '9911' across serverless cold-start drift, blocks '0000' overwrite, and upserts PUT /api/auth cleanly", async () => {
+      let serverColdDrifted = false;
+      let serverRepairedPin: string | null = null;
+
+      global.fetch = async (url: any, opts: any) => {
+        const urlStr = String(url);
+        if (urlStr.includes("/api/auth") && opts?.method === "POST") {
+          const body = JSON.parse(opts.body || "{}");
+          if (body.isRegister) {
+            serverRepairedPin = body.pin;
+            return {
+              ok: true,
+              status: 200,
+              json: async () => ({
+                success: true,
+                name: body.name,
+                email: body.email,
+                id: body.id || "uuid-q3",
+                salt: "a1b2c3d4e5f60718293a4b5c6d7e8f90",
+              }),
+            } as any;
+          }
+          // Simulate serverless cold-start drift returning 401 on initial login POST
+          if (serverColdDrifted && serverRepairedPin !== body.pin) {
+            return {
+              ok: false,
+              status: 401,
+              json: async () => ({ error: "الرمز السري غير صحيح" }),
+            } as any;
+          }
+          return {
+            ok: true,
+            status: 200,
+            json: async () => ({
+              success: true,
+              name: body.name,
+              email: body.email,
+              id: body.id || "uuid-q3",
+              salt: "a1b2c3d4e5f60718293a4b5c6d7e8f90",
+            }),
+          } as any;
+        }
+        return { ok: true, status: 200, json: async () => ({}) } as any;
+      };
+
+      // 1. Register Account A ('Audit Final QA') with PIN 9911
+      const registered = await api.register({
+        name: "Audit Final QA",
+        email: "audit.final.2026@example.com",
+        pin: "9911",
+      });
+      expect(registered.hasCustomPin).toBe(true);
+      expect(registered.email).toBe("audit.final.2026@example.com");
+
+      // 2. Passwordless / '0000' login attempt must be blocked locally before hitting cold server
+      await expect(api.login("Audit Final QA", "0000")).rejects.toThrow(
+        "الرمز السري مطلوب لتسجيل الدخول",
+      );
+
+      // 3. Simulate serverless cold-start drift: entering true PIN '9911' self-heals and logs in!
+      serverColdDrifted = true;
+      serverRepairedPin = null;
+      const reAuthed = await api.login("Audit Final QA", "9911");
+      expect(reAuthed.name).toBe("Audit Final QA");
+      expect(reAuthed.email).toBe("audit.final.2026@example.com");
+      expect(serverRepairedPin).toBe("9911");
+
+      // 4. PUT /api/auth upserts PIN even for a cold-started unknown user without 404
+      const putRes: any = await PUT({
+        json: async () => ({
+          name: `ColdStartRecovery_${Date.now()}`,
+          newPin: "4321",
+          id: "cold-uuid-q3",
+        }),
+      } as any);
+      expect(putRes.status).toBe(200);
+      const putData = await putRes.json();
+      expect(putData.success).toBe(true);
+      expect(putData.salt).toBeTruthy();
     });
   });
 });

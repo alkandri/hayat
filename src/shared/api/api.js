@@ -377,24 +377,75 @@ export const api = {
       try {
         const parsed = JSON.parse(usersStr);
         users = Array.isArray(parsed) ? parsed : [];
-        existingUser = users.find(u => u && (u.name || '').trim().normalize('NFC').toLowerCase() === normName);
+        existingUser = users.find(
+          u =>
+            u &&
+            ((u.name || '').trim().normalize('NFC').toLowerCase() === normName ||
+              (u.email || '').trim().normalize('NFC').toLowerCase() === normName)
+        );
         if (existingUser && existingUser.id) {
           clientExistingId = existingUser.id;
         }
       } catch (e) {}
     }
 
+    const effectiveLoginName = existingUser?.name || name;
+    const localStoredHash = existingUser
+      ? getStoredPinHash(existingUser.name, existingUser.id) || existingUser.pin
+      : null;
+
+    // Q3 Guard: If account registered with a custom PIN and caller explicitly passed default '0000',
+    // block locally so '0000' can never overwrite the user's real PIN during a serverless cold start.
+    if (existingUser?.hasCustomPin && pin === '0000') {
+      let matchesZeroDefault = false;
+      if (localStoredHash && localStoredHash.startsWith('pbkdf2:')) {
+        try {
+          const p = localStoredHash.split(':');
+          const c = await hashPin('0000', p[1]);
+          matchesZeroDefault = c.split(':')[2] === p[2];
+        } catch (e) {}
+      }
+      if (!matchesZeroDefault) {
+        const isLangEn = local?.getItem('finance_app_lang') === 'en';
+        throw new Error(isLangEn ? 'Session PIN is required to sign in' : 'الرمز السري مطلوب لتسجيل الدخول');
+      }
+    }
+
     // Call backend API for login
-    const res = await fetch('/api/auth', {
+    let res = await fetch('/api/auth', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        name,
+        name: effectiveLoginName,
+        email: existingUser?.email || '',
         pin: normalizedPin,
+        ...(existingUser?.hasCustomPin ? { hasCustomPin: true } : {}),
         ...(clientExistingId ? { id: clientExistingId } : {})
       })
     });
     
+    // Q3 Cold-Start Self-Heal: If serverless /tmp credentials drifted (401) but the user entered
+    // the exact PIN matching their salted PBKDF2 hash in localStorage, repair backend credentials cleanly.
+    if (!res.ok && res.status === 401 && normalizedPin && localStoredHash && localStoredHash.startsWith('pbkdf2:')) {
+      try {
+        const parts = localStoredHash.split(':');
+        const computed = await hashPin(normalizedPin, parts[1]);
+        if (computed.split(':')[2] === parts[2]) {
+          res = await fetch('/api/auth', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              name: effectiveLoginName,
+              email: existingUser?.email || '',
+              pin: normalizedPin,
+              id: clientExistingId,
+              isRegister: true,
+            })
+          });
+        }
+      } catch (e) {}
+    }
+
     if (!res.ok) {
       const data = await res.json();
       throw new Error(data.error || 'Login failed');
@@ -406,14 +457,23 @@ export const api = {
       ? normalizedPin.length 
       : (existingUser?.pinLength || 4);
 
+    // Refresh local salted PBKDF2 hash if server re-salted during cold-start self-heal
+    let updatedPinHash = existingUser?.pin;
+    if (normalizedPin && data.salt) {
+      try {
+        updatedPinHash = await hashPin(normalizedPin, data.salt);
+      } catch (e) {}
+    }
+
     const user = { 
-      name: data.name || name, 
+      name: data.name || effectiveLoginName, 
       role: data.role || existingUser?.role || 'user', 
       status: existingUser?.status || 'active', 
       id: finalId,
-      email: existingUser?.email || '',
+      email: data.email || existingUser?.email || '',
       salt: data.salt || existingUser?.salt || undefined,
       pinLength: resolvedPinLength,
+      hasCustomPin: Boolean(existingUser?.hasCustomPin || (normalizedPin && normalizedPin !== '0000' && effectiveLoginName.toLowerCase() !== 'user')),
       disabledModules: existingUser?.disabledModules || {},
       created_at: existingUser?.created_at || new Date().toISOString(),
       last_active: new Date().toISOString()
@@ -422,9 +482,22 @@ export const api = {
     if (local) {
       local.setItem('finance_app_current_user', JSON.stringify(user));
       if (users && users.length > 0) {
-        const idx = users.findIndex(u => (u.name || '').trim().normalize('NFC').toLowerCase() === normName);
-        if (idx !== -1 && !users[idx].id) {
-          users[idx].id = finalId;
+        const idx = users.findIndex(
+          u =>
+            u &&
+            ((u.name || '').trim().normalize('NFC').toLowerCase() === normName ||
+              (u.email || '').trim().normalize('NFC').toLowerCase() === normName)
+        );
+        if (idx !== -1) {
+          users[idx] = {
+            ...users[idx],
+            id: users[idx].id || finalId,
+            email: user.email || users[idx].email || '',
+            salt: user.salt || users[idx].salt,
+            pin: updatedPinHash || users[idx].pin,
+            pinLength: resolvedPinLength,
+            hasCustomPin: user.hasCustomPin,
+          };
           local.setItem('finance_app_users_list', JSON.stringify(users));
         }
       }
@@ -525,7 +598,7 @@ export const api = {
     const res = await fetch('/api/auth', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, pin: normalizedPin, id: newId, isRegister: true, role, adminKey })
+      body: JSON.stringify({ name, email, pin: normalizedPin, id: newId, isRegister: true, role, adminKey })
     });
     
     if (!res.ok) {
@@ -555,6 +628,7 @@ export const api = {
       salt: data.salt || undefined,
       pin: pinPbkdf2 || undefined,
       pinLength: normalizedPin.length || 4,
+      hasCustomPin: Boolean(normalizedPin && normalizedPin !== '0000' && normName !== 'user'),
       disabledModules: {},
       last_active: new Date().toISOString(),
       created_at: new Date().toISOString()
@@ -634,9 +708,16 @@ export const api = {
     const usersStr = (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null }).getItem('finance_app_users_list');
     const users = usersStr ? JSON.parse(usersStr) : [];
     const normTarget = (name || '').trim().normalize('NFC').toLowerCase();
+    const hasCustomPin = Boolean(normalizedPin && normalizedPin !== '0000' && normTarget !== 'user');
     const updatedUsers = users.map(u => 
       (u.name || '').trim().normalize('NFC').toLowerCase() === normTarget 
-        ? { ...u, pin: pinPbkdf2 || undefined, pinLength: normalizedPin.length || 4 } 
+        ? {
+            ...u,
+            salt: data.salt || u.salt,
+            pin: pinPbkdf2 || undefined,
+            pinLength: normalizedPin.length || 4,
+            hasCustomPin,
+          } 
         : u
     );
     (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null }).setItem('finance_app_users_list', JSON.stringify(updatedUsers));
@@ -646,7 +727,7 @@ export const api = {
       const currUser = JSON.parse(currUserStr);
       if ((currUser.name || '').trim().normalize('NFC').toLowerCase() === normTarget) {
         const { pin: _omitCurrPin, ...safeCurr } = currUser;
-        (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null }).setItem('finance_app_current_user', JSON.stringify({ ...safeCurr, pinLength: normalizedPin.length || 4 }));
+        (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null }).setItem('finance_app_current_user', JSON.stringify({ ...safeCurr, salt: data.salt || safeCurr.salt, pinLength: normalizedPin.length || 4, hasCustomPin }));
       }
     }
     this.addAuditLog(name, 'update_pin', 'User updated security PIN');

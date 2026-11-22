@@ -321,28 +321,51 @@ export default function PinScreen({ onUnlock }) {
   };
 
   // Recovery Flow Handlers
+  const resolvedEmail = (() => {
+    const raw = currentUser?.email;
+    if (!raw || typeof raw !== 'string') return '';
+    const trimmed = raw.trim();
+    if (!trimmed || trimmed === 'undefined' || trimmed === 'null') return '';
+    return trimmed;
+  })();
+
+  const maskedEmailHint = (() => {
+    if (!resolvedEmail || !resolvedEmail.includes('@')) return '';
+    const [localPart, domainPart] = resolvedEmail.split('@');
+    const prefix = localPart.slice(0, Math.min(2, localPart.length));
+    return `${prefix}***@${domainPart}`;
+  })();
+
   const handleConfirmRecovery = () => {
-    if (!currentUser?.email) return;
-    // Simulate sending OTP
+    setRecoveryError('');
+    if (!resolvedEmail) {
+      setRecoveryError(
+        isEn
+          ? 'No registered email address was found for this profile. Please contact support to recover access.'
+          : 'لا يوجد بريد إلكتروني مسجل لهذا الحساب. يرجى التواصل مع الدعم الفني لاستعادة الدخول.'
+      );
+      return;
+    }
     setRecoveryStep('verify-email');
   };
 
   const handleVerifyEmail = () => {
-    if (currentUser?.email && recoveryCode.trim().toLowerCase() === currentUser.email.toLowerCase()) {
+    if (resolvedEmail && recoveryCode.trim().toLowerCase() === resolvedEmail.toLowerCase()) {
       setRecoveryStep('set-new-pin');
       setRecoveryError('');
     } else {
-      setRecoveryError(isEn ? 'Incorrect email address.' : 'البريد الإلكتروني غير صحيح.');
+      setRecoveryError(isEn ? 'Incorrect email address.' : 'البريد الإلكتروني غير مطابق للبريد المسجل.');
     }
   };
 
   const handleSetNewPin = async () => {
-    if (!currentUser || newPin.length < 4) {
-      setRecoveryError(isEn ? 'PIN must be at least 4 digits' : 'الرمز يجب أن يكون 4 أرقام على الأقل');
+    const cleanNewPin = String(newPin || '').replace(/[^0-9]/g, '');
+    if (!currentUser || cleanNewPin.length < 4 || cleanNewPin.length > 6) {
+      setRecoveryError(isEn ? 'PIN must be 4 to 6 numeric digits' : 'الرمز يجب أن يتكون من 4 إلى 6 أرقام');
       return;
     }
     try {
-      const normalizedPin = newPin.trim().normalize('NFC');
+      const normalizedPin = cleanNewPin.normalize('NFC');
       
       // Call backend via the provided context method
       await updateUserPin(currentUser.name, normalizedPin);
@@ -352,7 +375,8 @@ export default function PinScreen({ onUnlock }) {
       const currentMeta = JSON.parse(currentMetaStr);
       window.localStorage.setItem('finance_app_current_user', JSON.stringify({
         ...currentMeta,
-        pinLength: normalizedPin.length
+        pinLength: normalizedPin.length,
+        hasCustomPin: normalizedPin !== '0000'
       }));
 
       setRecoveryStep('success');
@@ -363,7 +387,7 @@ export default function PinScreen({ onUnlock }) {
         setRecoveryCode('');
         setNewPin('');
         setRecoveryError('');
-      }, 2000);
+      }, 1500);
     } catch (e) {
       console.error('Failed to set new PIN', e);
       setRecoveryError(isEn ? 'Error saving PIN' : 'خطأ في حفظ الرمز');
@@ -391,14 +415,23 @@ export default function PinScreen({ onUnlock }) {
               <h2 style={{ fontSize: '1.5rem', marginBottom: '0.5rem', fontFamily: 'var(--font-display)' }}>
                 {isEn ? 'Reset PIN' : 'استعادة الرمز السري'}
               </h2>
-              <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '2rem', lineHeight: 1.5 }}>
-                {isEn 
-                  ? `To reset your PIN, you must verify your identity.` 
-                  : `لاستعادة الرمز السري، يجب عليك إثبات هويتك.`}
+              <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '1.25rem', lineHeight: 1.5 }}>
+                {maskedEmailHint
+                  ? (isEn
+                      ? `Verify your registered email (${maskedEmailHint}) to set a new PIN.`
+                      : `يرجى التحقق من بريدك الإلكتروني المسجل (${maskedEmailHint}) لتعيين رمز سري جديد.`)
+                  : (isEn
+                      ? 'To reset your PIN, you must verify your registered email.'
+                      : 'لاستعادة الرمز السري، يجب التحقق من البريد الإلكتروني المسجل للحساب.')}
               </p>
+              {recoveryError && (
+                <p role="alert" style={{ color: 'var(--danger)', fontSize: '0.85rem', marginBottom: '1.25rem' }}>
+                  {recoveryError}
+                </p>
+              )}
               <div style={{ display: 'flex', gap: '1rem' }}>
                 <button 
-                  onClick={() => setRecoveryStep('none')}
+                  onClick={() => { setRecoveryStep('none'); setRecoveryError(''); }}
                   style={{ flex: 1, padding: '0.8rem', background: 'transparent', border: '1px solid var(--border)', borderRadius: '8px', color: 'var(--text-primary)', cursor: 'pointer' }}
                 >
                   {isEn ? 'Cancel' : 'إلغاء'}

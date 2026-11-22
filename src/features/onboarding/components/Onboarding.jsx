@@ -74,6 +74,50 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
   const [pinVerificationInput, setPinVerificationInput] = useState('');
   const [pinVerificationError, setPinVerificationError] = useState('');
 
+  // Forgot PIN / Account Recovery Modal States (Q3)
+  const [showRecoveryModal, setShowRecoveryModal] = useState(false);
+  const [recoveryIdentifier, setRecoveryIdentifier] = useState('');
+  const [recoveryEmailInput, setRecoveryEmailInput] = useState('');
+  const [recoveryNewPin, setRecoveryNewPin] = useState('');
+  const [recoveryStage, setRecoveryStage] = useState('verify'); // 'verify' | 'reset'
+  const [recoveryTargetUser, setRecoveryTargetUser] = useState(null);
+  const [recoveryModalError, setRecoveryModalError] = useState('');
+  const [isRecovering, setIsRecovering] = useState(false);
+
+  const maskRegisteredEmail = (rawEmail) => {
+    if (!rawEmail || typeof rawEmail !== 'string') return '';
+    const trimmed = rawEmail.trim();
+    if (!trimmed || trimmed === 'undefined' || trimmed === 'null' || !trimmed.includes('@')) return '';
+    const [localPart, domainPart] = trimmed.split('@');
+    const prefix = localPart.slice(0, Math.min(2, localPart.length));
+    return `${prefix}***@${domainPart}`;
+  };
+
+  const openForgotPinModal = (preselectedUser = null) => {
+    setRecoveryModalError('');
+    setRecoveryEmailInput('');
+    setRecoveryNewPin('');
+    setRecoveryStage('verify');
+    if (preselectedUser && preselectedUser.name) {
+      setRecoveryTargetUser(preselectedUser);
+      setRecoveryIdentifier(preselectedUser.name);
+    } else {
+      const typed = (name || '').trim();
+      const normTyped = typed.normalize('NFC').toLowerCase();
+      const found = normTyped
+        ? (users || []).find(
+            (u) =>
+              u &&
+              ((u.name || '').trim().normalize('NFC').toLowerCase() === normTyped ||
+                (u.email || '').trim().normalize('NFC').toLowerCase() === normTyped)
+          )
+        : null;
+      setRecoveryTargetUser(found || null);
+      setRecoveryIdentifier(found?.name || typed);
+    }
+    setShowRecoveryModal(true);
+  };
+
   const handleAdminPortalLogin = async (e) => {
     if (e && e.preventDefault) e.preventDefault();
     const uName = (adminUsername || '').trim();
@@ -486,9 +530,10 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
       return;
     }
     
+    const hasCustomPin = Boolean(userObj.hasCustomPin);
     try {
       const financialData = await api.getFinancialData(userObj.name);
-      const requireSessionPin = financialData?.settings?.requireSessionPin ?? false;
+      const requireSessionPin = Boolean(financialData?.settings?.requireSessionPin || hasCustomPin);
       
       if (requireSessionPin) {
         setSelectedUserForPin(userObj);
@@ -499,8 +544,13 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
       }
     } catch (err) {
       console.error('Failed to get settings for user:', err);
-      // Fallback to no pin as per new default
-      onComplete({ name: userObj.name, email: userObj.email || '', pin: '0000', isNew: false });
+      if (hasCustomPin) {
+        setSelectedUserForPin(userObj);
+        setPinVerificationInput('');
+        setPinVerificationError('');
+      } else {
+        onComplete({ name: userObj.name, email: userObj.email || '', pin: '0000', isNew: false });
+      }
     }
   };
 
@@ -918,7 +968,223 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
                     {isEn ? "Verify" : "تحقق وافتح"}
                   </button>
                 </div>
+                <div style={{ marginTop: '1rem', textAlign: 'center' }}>
+                  <button
+                    type="button"
+                    data-testid="profile-pin-forgot-btn"
+                    onClick={() => {
+                      const target = selectedUserForPin;
+                      setSelectedUserForPin(null);
+                      openForgotPinModal(target);
+                    }}
+                    style={{ background: 'transparent', border: 'none', color: 'var(--text-secondary)', fontSize: '0.8rem', cursor: 'pointer', textDecoration: 'underline', minHeight: '44px', padding: '0.4rem 0.75rem' }}
+                  >
+                    {isEn ? 'Forgot PIN?' : 'نسيت الرمز السري؟'}
+                  </button>
+                </div>
               </form>
+            </div>
+          </div>
+        )}
+
+        {/* Forgot PIN / Identity Recovery Modal (Q3) */}
+        {showRecoveryModal && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={isEn ? 'Reset Session PIN' : 'استعادة الرمز السري'}
+            style={{
+              position: 'fixed',
+              inset: 0,
+              background: 'rgba(20, 18, 24, 0.85)',
+              backdropFilter: 'blur(8px)',
+              zIndex: 99999,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: '1rem'
+            }}
+          >
+            <div className="glass-panel animate-fade-in-up" style={{
+              background: 'var(--bg-card)',
+              border: '1px solid var(--border)',
+              borderRadius: '24px',
+              maxWidth: '420px',
+              width: '100%',
+              padding: '2rem',
+              boxShadow: 'var(--md-sys-elevation-4)',
+              textAlign: 'center'
+            }}>
+              <div style={{ marginBottom: '1.25rem', display: 'flex', justifyContent: 'center' }}>
+                <div style={{ width: '56px', height: '56px', background: 'rgba(85, 214, 163, 0.1)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--accent-save)' }}>
+                  <Mail size={26} />
+                </div>
+              </div>
+              <h3 style={{ margin: '0 0 0.5rem 0', fontSize: '1.25rem', color: 'var(--text-primary)' }}>
+                {isEn ? 'Reset Session PIN' : 'استعادة الرمز السري'}
+              </h3>
+
+              {recoveryStage === 'verify' ? (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    setRecoveryModalError('');
+                    const ident = (recoveryIdentifier || '').trim().normalize('NFC').toLowerCase();
+                    const emailCand = (recoveryEmailInput || '').trim().normalize('NFC').toLowerCase();
+                    if (!ident || !emailCand) {
+                      setRecoveryModalError(isEn ? 'Please enter both your profile name and registered email.' : 'يرجى إدخال اسم الحساب والبريد الإلكتروني المسجل.');
+                      return;
+                    }
+                    const usersStr = typeof window !== 'undefined' ? window.localStorage.getItem('finance_app_users_list') : null;
+                    let allUsers = [];
+                    try {
+                      const parsed = JSON.parse(usersStr || '[]');
+                      allUsers = Array.isArray(parsed) ? parsed : [];
+                    } catch {
+                      allUsers = [];
+                    }
+                    const matched = allUsers.find(
+                      (u) =>
+                        u &&
+                        ((u.name || '').trim().normalize('NFC').toLowerCase() === ident ||
+                          (u.email || '').trim().normalize('NFC').toLowerCase() === ident)
+                    );
+                    const registeredEmail = matched?.email ? String(matched.email).trim() : '';
+                    if (!matched || !registeredEmail || registeredEmail === 'undefined' || registeredEmail === 'null') {
+                      setRecoveryModalError(
+                        isEn
+                          ? 'No matching account with a registered email was found on this device.'
+                          : 'لم يتم العثور على حساب مطابق مرتبط ببريد إلكتروني مسجل.'
+                      );
+                      return;
+                    }
+                    if (registeredEmail.normalize('NFC').toLowerCase() !== emailCand) {
+                      setRecoveryModalError(isEn ? 'The email entered does not match the registered email.' : 'البريد الإلكتروني المدخل غير مطابق للبريد المسجل.');
+                      return;
+                    }
+                    setRecoveryTargetUser(matched);
+                    setRecoveryStage('reset');
+                  }}
+                >
+                  <p style={{ margin: '0 0 1.25rem 0', fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: '1.6' }}>
+                    {(() => {
+                      const hint = maskRegisteredEmail(recoveryTargetUser?.email);
+                      if (hint) {
+                        return isEn
+                          ? `Confirm your registered email (${hint}) to set a new PIN.`
+                          : `يرجى تأكيد بريدك الإلكتروني المسجل (${hint}) لتعيين رمز سري جديد.`;
+                      }
+                      return isEn
+                        ? 'Enter your profile name and registered email address to verify ownership.'
+                        : 'أدخل اسم الحساب وبريدك الإلكتروني المسجل للتحقق من ملكية الحساب.';
+                    })()}
+                  </p>
+                  <input
+                    type="text"
+                    className="input-field"
+                    aria-label={isEn ? 'Profile Name' : 'اسم الحساب'}
+                    placeholder={isEn ? 'Profile Name' : 'اسم الحساب'}
+                    value={recoveryIdentifier}
+                    onChange={(e) => { setRecoveryIdentifier(e.target.value); setRecoveryModalError(''); }}
+                    style={{ width: '100%', marginBottom: '0.75rem', borderRadius: '12px' }}
+                  />
+                  <input
+                    type="email"
+                    dir="ltr"
+                    className="input-field"
+                    aria-label={isEn ? 'Registered Email' : 'البريد الإلكتروني المسجل'}
+                    placeholder={isEn ? 'Registered Email' : 'البريد الإلكتروني المسجل'}
+                    value={recoveryEmailInput}
+                    onChange={(e) => { setRecoveryEmailInput(e.target.value); setRecoveryModalError(''); }}
+                    style={{ width: '100%', marginBottom: '1rem', borderRadius: '12px' }}
+                  />
+                  {recoveryModalError && (
+                    <p role="alert" style={{ color: 'var(--accent-red)', fontSize: '0.825rem', margin: '-0.25rem 0 1rem 0' }}>
+                      {recoveryModalError}
+                    </p>
+                  )}
+                  <div style={{ display: 'flex', gap: '0.75rem' }}>
+                    <button type="button" onClick={() => setShowRecoveryModal(false)} className="btn btn-secondary" style={{ flex: 1, borderRadius: '12px' }}>
+                      {isEn ? 'Cancel' : 'إلغاء'}
+                    </button>
+                    <button type="submit" className="btn btn-primary" style={{ flex: 1, borderRadius: '12px', fontWeight: 'bold' }}>
+                      {isEn ? 'Verify Email' : 'تحقق من البريد'}
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                <form
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    if (isRecovering) return;
+                    const cleanPin = (recoveryNewPin || '').replace(/[^0-9]/g, '');
+                    if (cleanPin.length < 4 || cleanPin.length > 6) {
+                      setRecoveryModalError(isEn ? 'PIN must be 4 to 6 numeric digits.' : 'الرمز السري يجب أن يتكون من 4 إلى 6 أرقام.');
+                      return;
+                    }
+                    setIsRecovering(true);
+                    setRecoveryModalError('');
+                    try {
+                      await api.updatePin(recoveryTargetUser.name, cleanPin);
+                      if (refreshUsers) await refreshUsers();
+                      setShowRecoveryModal(false);
+                      addToast(isEn ? 'PIN updated successfully! Signing you in...' : 'تم تحديث الرمز السري بنجاح! جاري تسجيل الدخول...', 'success');
+                      await onComplete({
+                        name: recoveryTargetUser.name,
+                        email: recoveryTargetUser.email || '',
+                        pin: cleanPin,
+                        isNew: false,
+                      });
+                    } catch (err) {
+                      setRecoveryModalError(err?.message || (isEn ? 'Failed to update PIN.' : 'تعذر تحديث الرمز السري.'));
+                    } finally {
+                      setIsRecovering(false);
+                    }
+                  }}
+                >
+                  <p style={{ margin: '0 0 1.25rem 0', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+                    {isEn ? 'Enter your new 4 to 6-digit numeric PIN.' : 'أدخل الرمز السري الجديد المكون من 4 إلى 6 أرقام.'}
+                  </p>
+                  <input
+                    type="password"
+                    inputMode="numeric"
+                    maxLength={6}
+                    dir="ltr"
+                    aria-label={isEn ? 'New PIN' : 'الرمز السري الجديد'}
+                    placeholder="••••"
+                    value={recoveryNewPin}
+                    onChange={(e) => {
+                      setRecoveryNewPin(e.target.value.replace(/[^0-9]/g, '').slice(0, 6));
+                      setRecoveryModalError('');
+                    }}
+                    style={{
+                      width: '100%',
+                      padding: '0.8rem',
+                      fontSize: '1.5rem',
+                      letterSpacing: '0.4rem',
+                      textAlign: 'center',
+                      borderRadius: '12px',
+                      border: '1px solid var(--border)',
+                      background: 'var(--bg-input)',
+                      color: 'var(--text-primary)',
+                      marginBottom: '1rem'
+                    }}
+                  />
+                  {recoveryModalError && (
+                    <p role="alert" style={{ color: 'var(--accent-red)', fontSize: '0.825rem', margin: '-0.25rem 0 1rem 0' }}>
+                      {recoveryModalError}
+                    </p>
+                  )}
+                  <div style={{ display: 'flex', gap: '0.75rem' }}>
+                    <button type="button" onClick={() => setShowRecoveryModal(false)} className="btn btn-secondary" style={{ flex: 1, borderRadius: '12px' }}>
+                      {isEn ? 'Cancel' : 'إلغاء'}
+                    </button>
+                    <button type="submit" disabled={isRecovering} className="btn btn-primary" style={{ flex: 1, borderRadius: '12px', fontWeight: 'bold' }}>
+                      {isRecovering ? (isEn ? 'Saving...' : 'جاري الحفظ...') : (isEn ? 'Save & Sign In' : 'حفظ ودخول')}
+                    </button>
+                  </div>
+                </form>
+              )}
             </div>
           </div>
         )}
@@ -1657,9 +1923,14 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
               )}
 
               <div style={{ textAlign: isEn ? 'right' : 'left', marginBottom: '1.5rem', marginTop: '-0.25rem' }}>
-                <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', cursor: 'pointer', opacity: 0.8 }}>
+                <button
+                  type="button"
+                  data-testid="forgot-pin-btn"
+                  onClick={() => openForgotPinModal(null)}
+                  style={{ background: 'transparent', border: 'none', padding: '0.25rem 0', fontSize: '0.75rem', color: 'var(--text-secondary)', cursor: 'pointer', opacity: 0.9, textDecoration: 'underline', minHeight: '44px' }}
+                >
                   {isEn ? "Forgot your password?" : "هل نسيت الرمز السري؟"}
-                </span>
+                </button>
               </div>
               
               <button
