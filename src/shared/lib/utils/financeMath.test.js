@@ -22,6 +22,7 @@ import {
   formatNum,
   formatPct,
   formatCurrency,
+  getSavingsRate,
   calculateIncomeStatementTotals
 } from './financeMath';
 
@@ -215,6 +216,43 @@ describe('Formatting and Presentation Functions', () => {
         }
       });
       expect(metrics.mIncome).toBe(9999999);
+    });
+
+    it('CP21 Section 3.1: clamps negative/oversized salary, rent, and debt principal across math & selectors', () => {
+      // 1. Salary -500 -> 0; Salary 99999999999 -> 9,999,999
+      const negSalary = calculateIncomeStatementTotals({ salary: -500 }, {}, {}, false);
+      expect(negSalary.totalIncome).toBe(0);
+      expect(negSalary.totalSavings).toBe(0);
+
+      const overSalary = calculateIncomeStatementTotals({ salary: 99999999999 }, {}, {}, false);
+      expect(overSalary.totalIncome).toBe(9999999);
+
+      // 2. Rent -800 with Salary 2500 -> housing 0% (never -32.0%), savings rate 100% (never 132.0%)
+      const negRent = selectMetrics({
+        incomeStatement: {
+          income: { salary: 2500 },
+          expenses: { rent: -800 },
+          userEdited: true,
+        },
+      });
+      expect(negRent.houseRatio).toBe(0);
+      expect(negRent.savRate).toBe(100);
+      expect(getSavingsRate(2500, -800)).toBe(100);
+
+      // 3. Debt principal -5000 -> 0; Debt principal 50000000 -> 9,999,999 (never 50.03M)
+      const negDebt = selectMetrics(
+        { debtDestroyer: { userEdited: true, debts: [{ id: 1, name: 'Test', balance: -5000, minPayment: -100 }] } },
+        1,
+        { debts: [{ id: 1, name: 'Test', balance: -5000, minPayment: -100 }] }
+      );
+      expect(negDebt.totalLiab).toBe(0);
+
+      const overDebt = selectMetrics(
+        { debtDestroyer: { userEdited: true, debts: [{ id: 1, name: 'Test', balance: 50000000, minPayment: 500 }] } },
+        1,
+        { debts: [{ id: 1, name: 'Test', balance: 50000000, minPayment: 500 }] }
+      );
+      expect(overDebt.totalLiab).toBe(9999999);
     });
   });
 });

@@ -110,8 +110,10 @@ export function formatCurrency(n, curSymbol = '', exact = false) {
 }
 
 export function getSavingsRate(income, expenses) {
-  if (!income || income <= 0) return 0;
-  return ((income - expenses) / income) * 100;
+  const safeInc = Number(income);
+  if (!Number.isFinite(safeInc) || safeInc <= 0) return 0;
+  const safeExp = Math.max(0, Number(expenses) || 0);
+  return ((safeInc - safeExp) / safeInc) * 100;
 }
 
 export const MAX_FINANCIAL_ITEM = 9999999;

@@ -1,10 +1,12 @@
-import { getSavingsRate, calculateIncomeStatementTotals, getExpFieldVal, getIncFieldVal } from '@/shared/lib/utils/financeMath';
+import { getSavingsRate, calculateIncomeStatementTotals, getExpFieldVal, getIncFieldVal, MAX_FINANCIAL_ITEM } from '@/shared/lib/utils/financeMath';
 import { useFinanceStore } from '@/shared/store/financeStore';
 
 const nonNeg = (v) => {
   const n = Number(v);
   return Number.isFinite(n) && n > 0 ? n : 0;
 };
+
+const clampItem = (v) => Math.min(MAX_FINANCIAL_ITEM, nonNeg(v));
 
 /**
  * @param {any} financialData
@@ -49,7 +51,7 @@ export const selectMetrics = (financialData, hhMult = 1, storeState = null) => {
         ? rawStoreDebts
         : (isIncomeEdited && !isDebtEdited ? [] : rawFinancialDebts));
 
-  const ddMinPayments = ddDebts.reduce((sum, d) => sum + nonNeg(d.minPayment), 0) * hhMult;
+  const ddMinPayments = ddDebts.reduce((sum, d) => sum + clampItem(d.minPayment), 0) * hhMult;
   const rawExplicitDebtExp = (getExpFieldVal(dExp, 'carPmt') + getExpFieldVal(dExp, 'otherLoans') + getExpFieldVal(dExp, 'studentLoans') + getExpFieldVal(dExp, 'ccInterest') + getExpFieldVal(dExp, 'otherDebt')) * hhMult;
   const explicitDebtExp = (isDebtEdited && !isIncomeEdited) ? 0 : rawExplicitDebtExp;
   const debtExp = Math.max(explicitDebtExp, ddMinPayments);
@@ -78,10 +80,10 @@ export const selectMetrics = (financialData, hhMult = 1, storeState = null) => {
   const houseRatio = mIncome > 0 ? (houseExp / mIncome) * 100 : null;
   const debtRatio = mIncome > 0 ? (debtExp / mIncome) * 100 : null;
 
-  const customSumA = customAssets.reduce((s, c) => s + nonNeg(c.amount), 0);
-  const customSumL = customLiabs.reduce((s, c) => s + nonNeg(c.amount), 0);
-  const foreignSumA = foreignAssets.reduce((s, fa) => s + (nonNeg(fa.amount) * (nonNeg(fa.fxRate) || 1)), 0);
-  const ddDebtsSum = ddDebts.reduce((s, d) => s + nonNeg(d.balance), 0);
+  const customSumA = customAssets.reduce((s, c) => s + clampItem(c.amount), 0);
+  const customSumL = customLiabs.reduce((s, c) => s + clampItem(c.amount), 0);
+  const foreignSumA = foreignAssets.reduce((s, fa) => s + (clampItem(fa.amount) * (nonNeg(fa.fxRate) || 1)), 0);
+  const ddDebtsSum = ddDebts.reduce((s, d) => s + clampItem(d.balance), 0);
 
   // LIVE PORTFOLIO: Resolve from passed storeState, fallback to useFinanceStore.getState(), or financialData
   const rawStorePortfolio = activeStore?.portfolio || [];
@@ -89,7 +91,7 @@ export const selectMetrics = (financialData, hhMult = 1, storeState = null) => {
   const storePortfolio = rawStorePortfolio.length > 0 ? rawStorePortfolio : rawFinancialPortfolio;
   const portfolioSum = storePortfolio.reduce((s, h) => { const price = (h.currentPrice && h.currentPrice > 0) ? h.currentPrice : h.avgPrice; return s + (nonNeg(h.quantity) * nonNeg(price)); }, 0);
 
-  const monthlyInvested = (nonNeg(financialData?.retirement?.monthlySavings) + nonNeg(financialData?.education?.monthlySavings) + nonNeg(financialData?.feeImpact?.monthlySavings)) * hhMult;
+  const monthlyInvested = (clampItem(financialData?.retirement?.monthlySavings) + clampItem(financialData?.education?.monthlySavings) + clampItem(financialData?.feeImpact?.monthlySavings)) * hhMult;
   const investRate = mSavings > 0 ? Math.min(100, (monthlyInvested / mSavings) * 100) : 0;
   const passiveInc = (getIncFieldVal(dInc, 'rental') + getIncFieldVal(dInc, 'dividends') + getIncFieldVal(dInc, 'interest')) * hhMult;
   const passiveCover = mExpenses > 0 ? (passiveInc / mExpenses) * 100 : 0;
@@ -123,10 +125,10 @@ export const selectMetrics = (financialData, hhMult = 1, storeState = null) => {
     const derivedBudgetDebtBalance = uncoveredMonthlyDebt * 12;
     liveLiab = customSumL + ddDebtsSum + derivedBudgetDebtBalance;
   } else {
-    liquid = (nonNeg(assets.checking) + nonNeg(assets.savings) + nonNeg(assets.cash) + nonNeg(assets.money_market)) * hhMult;
-    liveAssets = Object.values(assets).reduce((s, v) => s + nonNeg(v), 0) + customSumA + foreignSumA + portfolioSum;
+    liquid = (clampItem(assets.checking) + clampItem(assets.savings) + clampItem(assets.cash) + clampItem(assets.money_market)) * hhMult;
+    liveAssets = Object.values(assets).reduce((s, v) => s + clampItem(v), 0) + customSumA + foreignSumA + portfolioSum;
     // LIVE LIAB: Single source of truth across Dashboard, Balance Sheet, What-If & AI Copilot (BS liabilities + custom + Debt Destroyer)
-    const bsLiabSum = Object.values(liab).reduce((s, v) => s + nonNeg(v), 0);
+    const bsLiabSum = Object.values(liab).reduce((s, v) => s + clampItem(v), 0);
     liveLiab = bsLiabSum + customSumL + ddDebtsSum;
   }
 

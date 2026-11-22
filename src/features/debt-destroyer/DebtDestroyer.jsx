@@ -344,8 +344,8 @@ export default function DebtDestroyer() {
 
   // Sort debts by balance (Snowball Method)
   const sortedDebts = [...storeDebts].sort((a, b) => Number(a.balance) - Number(b.balance));
-  const totalDebt = storeDebts.reduce((sum, d) => sum + (Number(d.balance) || 0), 0);
-  const totalMinPayment = storeDebts.reduce((sum, d) => sum + (Number(d.minPayment) || 0), 0);
+  const totalDebt = storeDebts.reduce((sum, d) => sum + Math.min(9999999, Math.max(0, Number(d.balance) || 0)), 0);
+  const totalMinPayment = storeDebts.reduce((sum, d) => sum + Math.min(9999999, Math.max(0, Number(d.minPayment) || 0)), 0);
 
   const payoff = calculateSnowballPayoff(storeDebts, extraPayment);
   const isResolvable = isPayoffScenarioResolvable(payoff, totalDebt);
