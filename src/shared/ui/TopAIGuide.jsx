@@ -435,7 +435,7 @@ export default function TopAIGuide() {
           className="animate-fade-in-up"
           style={{
             position: 'absolute', top: '120%', right: isEn ? 'auto' : 0, left: isEn ? 0 : 'auto',
-            width: '100%', minWidth: 'min(350px, 90vw)', maxWidth: '100vw',
+            width: '100%', minWidth: 'min(320px, 100%)', maxWidth: '100%',
             background: 'var(--bg-secondary)', border: '1px solid var(--border)',
             borderRadius: '12px', padding: '0.5rem 0',
             boxShadow: '0 4px 20px rgba(0,0,0,0.2)', zIndex: 10000
@@ -484,7 +484,7 @@ export default function TopAIGuide() {
           className="glass-panel animate-fade-in-up custom-scroll"
           style={{
             position: 'absolute', top: '120%', right: isEn ? 'auto' : 0, left: isEn ? 0 : 'auto',
-            width: '100%', minWidth: 'min(350px, 90vw)', maxWidth: '100vw', height: '440px',
+            width: '100%', minWidth: 'min(320px, 100%)', maxWidth: '100%', height: '440px',
             display: 'flex', flexDirection: 'column',
             zIndex: 9999, borderRadius: '16px', overflow: 'hidden',
             boxShadow: '0 10px 40px rgba(0,0,0,0.3)',

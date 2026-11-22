@@ -201,12 +201,25 @@ export default function TopHeader() {
           width: 100%;
           max-width: 100%;
           min-width: 0;
+          overflow-x: clip;
           box-sizing: border-box;
         }
         .header-layout h2 {
           min-width: 0;
           max-width: 100%;
           flex: 0 1 auto;
+          overflow-wrap: anywhere;
+        }
+        .header-layout h2 > span {
+          min-width: 0;
+          max-width: 100%;
+          flex-wrap: wrap;
+          overflow-wrap: anywhere;
+        }
+        .header-utility-group .btn {
+          max-width: 100%;
+          flex-shrink: 0;
+          box-sizing: border-box;
         }
         .header-search {
           flex: 1 1 200px;
@@ -215,7 +228,7 @@ export default function TopHeader() {
           display: flex;
           justify-content: center;
         }
-        @media (max-width: 1023px) {
+        @media (max-width: 1100px) {
           .header-layout {
             flex-wrap: wrap;
             gap: 0.45rem;
@@ -224,19 +237,25 @@ export default function TopHeader() {
           .header-layout h2 {
             font-size: 0.98rem !important;
             min-width: 0;
+            max-width: 100%;
             flex: 1 1 auto;
           }
           .header-utility-group {
             flex-wrap: wrap !important;
             flex: 0 1 auto !important;
-            max-width: 100%;
-            min-width: 0;
+            max-width: 100% !important;
+            min-width: 0 !important;
+          }
+          .header-utility-group .btn {
+            padding: 0.35rem 0.65rem !important;
+            font-size: 0.78rem !important;
           }
           .header-search {
             order: 3;
             width: 100%;
             flex: 1 1 100%;
             min-width: 0;
+            max-width: 100%;
             margin-top: 0.15rem;
           }
         }
@@ -261,25 +280,25 @@ export default function TopHeader() {
             )
           );
           return (
-            <div className="header-utility-group" style={{ display: 'flex', gap: '0.4rem', justifyContent: 'flex-end', flex: '0 1 auto', flexWrap: 'wrap', minWidth: 0, maxWidth: '100%' }}>
-              <button onClick={() => router.push('/help-center')} className="btn btn-secondary" style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '0.35rem', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer', minHeight: '44px', minWidth: '44px', justifyContent: 'center' }} title={isEn ? "Help & Glossary" : "المساعدة والمصطلحات"} aria-label={isEn ? "Help & Glossary" : "المساعدة والمصطلحات"}>
+            <div className="header-utility-group" style={{ display: 'flex', gap: '0.4rem', justifyContent: 'flex-end', flex: '0 1 auto', flexWrap: 'wrap', minWidth: 0, maxWidth: '100%', boxSizing: 'border-box' }}>
+              <button type="button" onClick={() => router.push('/help-center')} className="btn btn-secondary" style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '0.35rem', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer', minHeight: '44px', minWidth: '44px', justifyContent: 'center' }} title={isEn ? "Help & Glossary" : "المساعدة والمصطلحات"} aria-label={isEn ? "Help & Glossary" : "المساعدة والمصطلحات"}>
                 <div style={{ pointerEvents: 'none', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
                   <BookOpen size={14} /> <span className="hide-on-mobile">{isEn ? 'Help' : 'المساعدة'}</span>
                 </div>
               </button>
               {!isAdvancedValuation && (
-                <button tabIndex="0" aria-label={isEn ? "Change Language" : "تغيير اللغة"} onClick={toggleLanguage} onKeyDown={(e) => { if(e.key === 'Enter') toggleLanguage(); }} className="btn btn-secondary" style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '0.35rem', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer', minHeight: '44px', minWidth: '44px', justifyContent: 'center' }}>
+                <button type="button" tabIndex="0" aria-label={isEn ? "Change Language" : "تغيير اللغة"} onClick={toggleLanguage} onKeyDown={(e) => { if(e.key === 'Enter') toggleLanguage(); }} className="btn btn-secondary" style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '0.35rem', color: 'var(--text-primary)', zIndex: 10, cursor: 'pointer', minHeight: '44px', minWidth: '44px', justifyContent: 'center' }}>
                   <div style={{ pointerEvents: 'none', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
                     {lang === 'ar' ? 'English' : 'العربية'} <Globe size={14} />
                   </div>
                 </button>
               )}
               {isDemoUser && (
-                <button aria-label={isEn ? "Start My Journey" : "بدء رحلتي الحقيقية"} onClick={() => setShowConfirm(true)} className="btn btn-primary" style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem', background: 'var(--accent-gold)', borderColor: 'var(--accent-gold)', color: 'var(--text-on-gold)', display: 'flex', alignItems: 'center', gap: '0.35rem', cursor: 'pointer', minHeight: '44px', minWidth: '44px', justifyContent: 'center' }}>
+                <button type="button" aria-label={isEn ? "Start My Journey" : "بدء رحلتي الحقيقية"} onClick={() => setShowConfirm(true)} className="btn btn-primary" style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem', background: 'var(--accent-gold)', borderColor: 'var(--accent-gold)', color: 'var(--text-on-gold)', display: 'flex', alignItems: 'center', gap: '0.35rem', cursor: 'pointer', minHeight: '44px', minWidth: '44px', justifyContent: 'center' }}>
                    <Rocket size={14} /> {isEn ? 'Start My Journey' : 'بدء رحلتي الحقيقية'}
                 </button>
               )}
-              <button onClick={logout} className="btn btn-secondary" style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem', color: 'var(--accent-red)', borderColor: 'var(--accent-red)', zIndex: 10, cursor: 'pointer', minHeight: '44px', minWidth: '44px', justifyContent: 'center' }} title={isEn ? "Logout" : "تسجيل الخروج"} aria-label={isEn ? "Logout" : "تسجيل الخروج"}>
+              <button type="button" onClick={logout} className="btn btn-secondary" style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem', color: 'var(--accent-red)', borderColor: 'var(--accent-red)', zIndex: 10, cursor: 'pointer', minHeight: '44px', minWidth: '44px', justifyContent: 'center' }} title={isEn ? "Logout" : "تسجيل الخروج"} aria-label={isEn ? "Logout" : "تسجيل الخروج"}>
                 <div style={{ pointerEvents: 'none' }}>{isEn ? 'Logout' : 'خروج'}</div>
               </button>
             </div>
