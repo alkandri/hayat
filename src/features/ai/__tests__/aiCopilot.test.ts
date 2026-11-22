@@ -4,6 +4,7 @@ import {
   POST,
 } from "../../../../app/api/ai/route";
 import { selectMetrics } from "../../../shared/lib/context/selectors";
+import { resolveCopilotReplyText } from "../../../shared/ui/TopAIGuide";
 
 describe('AI Copilot ("المرشد الذكي") - Hayat Financial Intelligence Engine', () => {
   const mockUserProfile = {
@@ -325,5 +326,38 @@ describe('AI Copilot ("المرشد الذكي") - Hayat Financial Intelligence 
     const metricsB = selectMetrics(dataWithExercise3, 1, {});
     expect(metricsB.savRate).toBeCloseTo(73.333, 1);
     expect(Number(metricsB.savRate).toFixed(1)).toBe("73.3");
+  });
+
+  it("12. Checkpoint 17 S4 — client resolveCopilotReplyText surfaces userMessage when text is null or empty, and POST /api/ai handles all request-body aliases", async () => {
+    const unavailablePayload = {
+      text: null,
+      unavailable: true,
+      userMessage:
+        "المساعد الذكي غير متاح حاليًا. حاول مرة أخرى لاحقًا أو تواصل مع الدعم.",
+    };
+    expect(resolveCopilotReplyText(unavailablePayload, false)).toBe(
+      "المساعد الذكي غير متاح حاليًا. حاول مرة أخرى لاحقًا أو تواصل مع الدعم.",
+    );
+    expect(
+      resolveCopilotReplyText({ ...unavailablePayload, text: "   " }, false),
+    ).toBe(
+      "المساعد الذكي غير متاح حاليًا. حاول مرة أخرى لاحقًا أو تواصل مع الدعم.",
+    );
+
+    const payloadShapes = [
+      { prompt: "What is a good savings rate?" },
+      { message: "Give me one budgeting tip" },
+      { question: "What is my net worth?" },
+      { query: "How do I build an emergency fund?" },
+      { input: "ما هو معدل الادخار الجيد؟" },
+    ];
+
+    for (const shape of payloadShapes) {
+      const res = await POST({ json: async () => shape });
+      expect(res.status).toBe(200);
+      const data = await res.json();
+      expect(typeof data.text).toBe("string");
+      expect(data.text.trim().length).toBeGreaterThan(20);
+    }
   });
 });

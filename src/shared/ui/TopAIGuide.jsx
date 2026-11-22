@@ -14,6 +14,20 @@ import { formatMarkdown } from '@/shared/lib/utils/formatMarkdown';
 const DEFAULT_GREETING_EN = "Hi! I'm Hayat Smart Copilot. Ask me anything about your finances or how to use the platform!";
 const DEFAULT_GREETING_AR = "أهلاً! أنا المرشد الذكي من حياة. اسألني أي شيء يخص أموالك أو عن كيفية استخدام المنصة!";
 
+export function resolveCopilotReplyText(responseData, isEn = false) {
+  const candidates = [
+    responseData?.text,
+    responseData?.reply,
+    responseData?.userMessage,
+    responseData?.error,
+  ];
+  const matched = candidates.find((c) => typeof c === 'string' && c.trim().length > 0);
+  if (matched) return matched.trim();
+  return isEn
+    ? 'Smart Copilot is currently unavailable. Please try again later.'
+    : 'المساعد الذكي غير متاح حاليًا. حاول مرة أخرى لاحقًا أو تواصل مع الدعم.';
+}
+
 function readStoredAiMessages(storageKey, isEn) {
   if (typeof window === 'undefined') {
     return [{ role: 'ai', isGreeting: true, text: isEn ? DEFAULT_GREETING_EN : DEFAULT_GREETING_AR }];
@@ -253,6 +267,7 @@ export default function TopAIGuide() {
     setInputValue('');
     setPanelInputValue('');
     setShowSuggestions(false);
+    setIsOpen(true);
     setIsTyping(true);
 
     try {
@@ -281,7 +296,7 @@ export default function TopAIGuide() {
 
       const responseData = await api.askAI(messages, systemInstruction, text, userProfile);
       
-      responseText = responseData.text ?? responseData.userMessage ?? (isEn ? "Service is currently unavailable." : "الخدمة غير متاحة حالياً.");
+      responseText = resolveCopilotReplyText(responseData, isEn);
 
       setMessages(prev => [...prev, {
         role: 'ai',
