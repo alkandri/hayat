@@ -15,11 +15,20 @@ const DEFAULT_GREETING_EN = "Hi! I'm Hayat Smart Copilot. Ask me anything about 
 const DEFAULT_GREETING_AR = "أهلاً! أنا المرشد الذكي من حياة. اسألني أي شيء يخص أموالك أو عن كيفية استخدام المنصة!";
 
 export function resolveCopilotReplyText(responseData, isEn = false) {
+  if (typeof responseData === 'string' && responseData.trim().length > 0) {
+    return responseData.trim();
+  }
+  const obj =
+    responseData && typeof responseData === 'object' && !Array.isArray(responseData)
+      ? responseData
+      : null;
   const candidates = [
-    responseData?.text,
-    responseData?.reply,
-    responseData?.userMessage,
-    responseData?.error,
+    obj?.text,
+    obj?.reply,
+    obj?.userMessage,
+    obj?.message,
+    obj?.content,
+    obj?.error,
   ];
   const matched = candidates.find((c) => typeof c === 'string' && c.trim().length > 0);
   if (matched) return matched.trim();
@@ -259,6 +268,7 @@ export default function TopAIGuide() {
   };
 
   const handleSend = async (textToSend) => {
+    if (isTyping) return;
     const text = typeof textToSend === 'string' ? textToSend : (panelInputValue.trim() ? panelInputValue : inputValue);
     if (!text || !text.trim()) return;
 
@@ -533,7 +543,9 @@ export default function TopAIGuide() {
                   (i === 0 && (m.text === DEFAULT_GREETING_EN || m.text === DEFAULT_GREETING_AR)));
               const renderedText = isDefaultGreeting
                 ? (isEn ? DEFAULT_GREETING_EN : DEFAULT_GREETING_AR)
-                : m.text;
+                : (m.role === 'ai'
+                    ? resolveCopilotReplyText(m, isEn)
+                    : (m.text || ''));
               return (
               <div key={i} style={{ display: 'flex', justifyContent: m.role === 'user' ? 'flex-end' : 'flex-start' }}>
                 <div style={{

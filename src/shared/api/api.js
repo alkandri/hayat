@@ -1058,7 +1058,7 @@ export const api = {
    * @param {Record<string, unknown> | null} [userProfile]
    */
   async askAI(messages, systemInstruction, text, userProfile = null) {
-    const res = await fetch('/api/ai', {
+    const fetchOpts = {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
@@ -1069,16 +1069,40 @@ export const api = {
         text,
         userProfile
       })
-    });
+    };
+    if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {
+      fetchOpts.signal = AbortSignal.timeout(15000);
+    }
+
+    const res = await fetch('/api/ai', fetchOpts);
 
     if (!res.ok) {
       throw new Error(`AI proxy returned ${res.status}`);
     }
 
+    const rawText = typeof res.text === 'function' ? await res.text() : null;
+    if (typeof rawText === 'string') {
+      if (!rawText.trim()) {
+        return { text: null, unavailable: true, userMessage: null };
+      }
+      try {
+        const parsed = JSON.parse(rawText);
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          return parsed;
+        }
+        if (typeof parsed === 'string' && parsed.trim()) {
+          return { text: parsed.trim(), unavailable: false, userMessage: null };
+        }
+        return { text: null, unavailable: true, userMessage: null };
+      } catch {
+        return { text: null, unavailable: true, userMessage: null };
+      }
+    }
+
     const data = await res.json();
-    
-    // Return the full data object so the client can handle unavailable state gracefully
-    return data;
+    return data && typeof data === 'object' && !Array.isArray(data)
+      ? data
+      : { text: null, unavailable: true, userMessage: null };
   },
 
   // --- Finance Data Service ---

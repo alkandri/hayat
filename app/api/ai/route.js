@@ -830,7 +830,12 @@ export async function POST(req) {
         generationConfig: { maxOutputTokens: 1000 },
       });
 
-      const result = await chat.sendMessage(text);
+      const result = await Promise.race([
+        chat.sendMessage(text),
+        new Promise((_, reject) =>
+          setTimeout(() => reject(new Error('Gemini upstream timeout')), 10000)
+        ),
+      ]);
 
       let replyText = result.response.text();
       if (replyText) {

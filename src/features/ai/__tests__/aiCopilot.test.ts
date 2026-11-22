@@ -1,10 +1,11 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
 import {
   generateFinancialIntelligence,
   POST,
 } from "../../../../app/api/ai/route";
 import { selectMetrics } from "../../../shared/lib/context/selectors";
 import { resolveCopilotReplyText } from "../../../shared/ui/TopAIGuide";
+import { api } from "../../../shared/api/api";
 
 describe('AI Copilot ("المرشد الذكي") - Hayat Financial Intelligence Engine', () => {
   const mockUserProfile = {
@@ -359,5 +360,66 @@ describe('AI Copilot ("المرشد الذكي") - Hayat Financial Intelligence 
       expect(typeof data.text).toBe("string");
       expect(data.text.trim().length).toBeGreaterThan(20);
     }
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("13. Checkpoint 19 Step 6 — verifies emergency fund query, malformed/non-JSON shapes, and timeout resilience", async () => {
+    const step6Res = await POST({
+      json: async () => ({
+        text: "What is a healthy emergency fund size?",
+        userProfile: mockUserProfile,
+      }),
+    });
+    expect(step6Res.status).toBe(200);
+    const step6Json = await step6Res.json();
+    expect(step6Json.text).toContain("Emergency Fund & Runway Analysis");
+    expect(step6Json.text).toContain("3-month");
+    expect(step6Json.text).toContain("6-month");
+
+    // Malformed / unexpected shapes handled safely by api.askAI + resolveCopilotReplyText
+    const malformedBodies = [
+      "<html><body>Gateway Timeout</body></html>",
+      "",
+      "null",
+      "[]",
+      "12345",
+      JSON.stringify({ unexpectedField: 42 }),
+    ];
+
+    for (const rawBody of malformedBodies) {
+      vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+        new Response(rawBody, { status: 200 }),
+      );
+      const result = await api.askAI(
+        [],
+        "",
+        "What is a healthy emergency fund size?",
+      );
+      const displayReplyEn = resolveCopilotReplyText(result, true);
+      const displayReplyAr = resolveCopilotReplyText(result, false);
+      expect(displayReplyEn).toBe(
+        "Smart Copilot is currently unavailable. Please try again later.",
+      );
+      expect(displayReplyAr).toBe(
+        "المساعد الذكي غير متاح حاليًا. حاول مرة أخرى لاحقًا أو تواصل مع الدعم.",
+      );
+    }
+
+    // String JSON response shape is preserved cleanly
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      new Response(
+        JSON.stringify("Build 3 to 6 months of essential expenses."),
+        {
+          status: 200,
+        },
+      ),
+    );
+    const strResult = await api.askAI([], "", "Emergency fund?");
+    expect(resolveCopilotReplyText(strResult, true)).toBe(
+      "Build 3 to 6 months of essential expenses.",
+    );
   });
 });
