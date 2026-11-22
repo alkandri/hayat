@@ -294,4 +294,80 @@ describe("DEF-01: Controlled A/B Cross-Account Isolation Test (New Next.js Archi
     useFinanceStore.getState().setAssets(restoredA.assets);
     expect(useFinanceStore.getState().debts[0].balance).toBe(50000);
   });
+
+  it("CP21 Q1: blocks stale Account A ('Audit Final QA') writes from leaking into fresh Account B ('Audit Final Two') before and after reload", async () => {
+    const userA = await useAuthStore.getState().register({
+      name: "Audit Final QA",
+      email: "audit.final.2026@example.com",
+      pin: "9911",
+    });
+    const userAId = userA.id!;
+
+    useFinanceStore.getState().updateDebts([
+      {
+        id: "car-debt-a",
+        name: "car",
+        balance: 8000,
+        minPayment: 200,
+        rate: 5,
+      },
+    ]);
+    await api.saveFinancialData(userAId, {
+      debtDestroyer: {
+        debts: useFinanceStore.getState().debts,
+        extraPayment: 0,
+        userEdited: true,
+      },
+    });
+
+    // Account A logs out; Account B registers fresh in the same browser
+    await useAuthStore.getState().logout();
+    const userB = await useAuthStore.getState().register({
+      name: "Audit Final Two",
+      email: "audit.final2.2026@example.com",
+      pin: "4321",
+    });
+    const userBId = userB.id!;
+    expect(userBId).not.toBe(userAId);
+
+    // Simulate a late debounced / unload write from Account A firing while Account B is active
+    await api.saveFinancialData(userAId, {
+      debtDestroyer: {
+        debts: [
+          {
+            id: "car-debt-a",
+            name: "car",
+            balance: 8000,
+            minPayment: 200,
+            rate: 5,
+          },
+        ],
+        extraPayment: 0,
+        userEdited: true,
+      },
+    });
+    api.saveFinancialDataSync(userAId, {
+      debtDestroyer: {
+        debts: [
+          {
+            id: "car-debt-a",
+            name: "car",
+            balance: 8000,
+            minPayment: 200,
+            rate: 5,
+          },
+        ],
+        extraPayment: 0,
+        userEdited: true,
+      },
+    });
+
+    // Verify Account B has zero debts in memory, zero server data, and zero local data even after reload/rehydrate
+    expect(useFinanceStore.getState().debts).toEqual([]);
+    expect(useFinanceStore.getState().liabilities).toEqual([]);
+    useFinanceStore.persist.rehydrate();
+    expect(useFinanceStore.getState().debts).toEqual([]);
+    const dataB = await api.getFinancialData(userBId);
+    expect(dataB).toBeNull();
+  });
 });

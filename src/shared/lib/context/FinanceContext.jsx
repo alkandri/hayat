@@ -421,7 +421,22 @@ export const FinanceProvider = ({ children }) => {
           }
         }
 
-        if (mounted) {
+        const matchesActiveLocalUser = () => {
+          if (typeof window === 'undefined' || !window.localStorage) return true;
+          try {
+            const currStr = window.localStorage.getItem('finance_app_current_user');
+            if (!currStr) return !currentUser;
+            const curr = JSON.parse(currStr);
+            const normTarget = String(uName || '').trim().normalize('NFC').toLowerCase();
+            const normId = String(curr?.id || '').trim().normalize('NFC').toLowerCase();
+            const normName = String(curr?.name || '').trim().normalize('NFC').toLowerCase();
+            return normTarget === normId || normTarget === normName || (normTarget === 'demo-user' && normName === 'user');
+          } catch {
+            return true;
+          }
+        };
+
+        if (mounted && matchesActiveLocalUser()) {
           if (!isFreshDemoReset && useFinanceStore.persist && useFinanceStore.persist.rehydrate) {
             useFinanceStore.persist.rehydrate();
           } else if (isFreshDemoReset) {
@@ -461,6 +476,25 @@ export const FinanceProvider = ({ children }) => {
       return;
     }
 
+    const isStillActiveLocalUser = () => {
+      if (typeof window === 'undefined' || !window.localStorage) return true;
+      try {
+        const currStr = window.localStorage.getItem('finance_app_current_user');
+        if (!currStr) return false;
+        const curr = JSON.parse(currStr);
+        const normTarget = String(targetUserId).trim().normalize('NFC').toLowerCase();
+        const normId = String(curr?.id || '').trim().normalize('NFC').toLowerCase();
+        const normName = String(curr?.name || '').trim().normalize('NFC').toLowerCase();
+        return normTarget === normId || normTarget === normName || (normTarget === 'demo-user' && normName === 'user');
+      } catch {
+        return false;
+      }
+    };
+
+    if (!isStillActiveLocalUser()) {
+      return;
+    }
+
     if (deltaPayload && deltaPayload.section) {
       if (!pendingDeltasRef.current.__full) {
         pendingDeltasRef.current[deltaPayload.section] = deltaPayload.data;
@@ -489,6 +523,7 @@ export const FinanceProvider = ({ children }) => {
       pendingDeltasRef.current = {};
       try {
         if (typeof window !== 'undefined' && window.isSwitchingUser) return;
+        if (!isStillActiveLocalUser()) return;
         const currentActiveId = currentUser ? (currentUser.id || currentUser.name) : 'guest';
         if (currentActiveId === targetUserId && targetUserId !== 'guest') {
           let effectiveDelta = null;
@@ -553,6 +588,24 @@ export const FinanceProvider = ({ children }) => {
       clearTimeout(saveTimeoutRef.current);
       saveTimeoutRef.current = null;
     }
+    if (typeof window !== 'undefined' && window.isSwitchingUser) return;
+    const userName = currentUser ? (currentUser.id || currentUser.name) : 'guest';
+    if (!userName || userName === 'guest') return;
+    if (typeof window !== 'undefined' && window.localStorage) {
+      try {
+        const currStr = window.localStorage.getItem('finance_app_current_user');
+        if (!currStr) return;
+        const curr = JSON.parse(currStr);
+        const normTarget = String(userName).trim().normalize('NFC').toLowerCase();
+        const normId = String(curr?.id || '').trim().normalize('NFC').toLowerCase();
+        const normName = String(curr?.name || '').trim().normalize('NFC').toLowerCase();
+        if (normTarget !== normId && normTarget !== normName && !(normTarget === 'demo-user' && normName === 'user')) {
+          return;
+        }
+      } catch {
+        return;
+      }
+    }
     const prev = financialDataRef.current;
     const mergedSection = {
       ...prev[exerciseKey],
@@ -570,7 +623,6 @@ export const FinanceProvider = ({ children }) => {
     pending[exerciseKey] = mergedSection;
     const keys = Object.keys(pending);
     const deltaOut = keys.length > 1 ? { sections: pending } : { section: exerciseKey, data: mergedSection };
-    const userName = currentUser ? (currentUser.id || currentUser.name) : 'guest';
     api.saveFinancialDataSync(userName, newData, deltaOut);
   }, [currentUser]);
 

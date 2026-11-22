@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
+import { useAuth } from '@/shared/lib/context/AuthContext';
 import { useFinanceData, isDemoUser } from '@/shared/lib/context/FinanceContext';
 import { useFinanceStore } from '@/shared/store/financeStore';
 import { formatCurrency, formatNum } from '@/shared/lib/utils/financeMath';
@@ -233,6 +234,7 @@ export default function DebtDestroyer() {
   const router = useRouter();
   const navigate = (path) => router.push(path);
   const { lang } = useLanguage();
+  const { currentUser } = useAuth();
   const { financialData, isDataLoading, updateFinancialData, updateExerciseData, updateExerciseDataSync, saveFinancialDataImmediate } = useFinanceData();
   const { addToast } = useToast();
   const isEn = lang === 'en';
@@ -240,6 +242,7 @@ export default function DebtDestroyer() {
   const settings = financialData?.settings || {};
   const currency = settings.currencySymbol || 'KWD';
   const isDemo = isDemoUser(settings.firstName);
+  const activeUserKey = currentUser?.id || currentUser?.name || '';
   
   // Load debts from Zustand store
   const allStoreDebts = useFinanceStore(state => state.debts);
@@ -247,10 +250,23 @@ export default function DebtDestroyer() {
   const updateStoreDebts = useFinanceStore(state => state.updateDebts);
   
   // Still keep extraPayment in Context or local state as it's specific to this module's calculation
-  const [localExtraPayment, setLocalExtraPayment] = useState(null);
-  const extraPayment = localExtraPayment !== null ? localExtraPayment : (Number(financialData?.debtDestroyer?.extraPayment) || 0);
+  const [localExtraState, setLocalExtraState] = useState({ userKey: activeUserKey, value: null });
+  const extraPayment =
+    localExtraState.userKey === activeUserKey && localExtraState.value !== null
+      ? localExtraState.value
+      : (Number(financialData?.debtDestroyer?.extraPayment) || 0);
   const hasUserEditedRef = useRef(false);
   const isHydratedRef = useRef(false);
+  const ownerKeyRef = useRef(activeUserKey);
+
+  // Q1 Cross-Account Guard: reset local refs whenever active user changes
+  useEffect(() => {
+    if (ownerKeyRef.current !== activeUserKey) {
+      ownerKeyRef.current = activeUserKey;
+      hasUserEditedRef.current = false;
+      isHydratedRef.current = false;
+    }
+  }, [activeUserKey]);
 
   // Hydrate store from financialData.debtDestroyer on initial load if Zustand store is empty and not explicitly cleared
   useEffect(() => {
@@ -288,6 +304,21 @@ export default function DebtDestroyer() {
   useEffect(() => {
     const handleBeforeUnload = () => {
       if (!hasUserEditedRef.current || !updateExerciseDataSync) return;
+      if (typeof window !== 'undefined' && window.isSwitchingUser) return;
+      // Never flush Account A's debts on logout or after switching to Account B
+      if (typeof window !== 'undefined' && window.localStorage) {
+        try {
+          const currStr = window.localStorage.getItem('finance_app_current_user');
+          if (!currStr) return;
+          const curr = JSON.parse(currStr);
+          const normOwner = String(ownerKeyRef.current || '').trim().normalize('NFC').toLowerCase();
+          const normId = String(curr?.id || '').trim().normalize('NFC').toLowerCase();
+          const normName = String(curr?.name || '').trim().normalize('NFC').toLowerCase();
+          if (!normOwner || (normOwner !== normId && normOwner !== normName)) return;
+        } catch {
+          return;
+        }
+      }
       const s = stateRef.current;
       updateExerciseDataSync('debtDestroyer', {
         debts: s.storeDebts,
@@ -332,7 +363,7 @@ export default function DebtDestroyer() {
   };
 
   const handleExtraPaymentChange = (nextExtra) => {
-    setLocalExtraPayment(nextExtra);
+    setLocalExtraState({ userKey: activeUserKey, value: nextExtra });
     syncDebtStateToContext(allStoreDebts, nextExtra);
   };
 

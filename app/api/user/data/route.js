@@ -25,8 +25,16 @@ function resolveOwnership({ users, normSession, normSessionId, sessionUser, norm
     claimedOwnerName !== normSession &&
     !(isDemoIdentity(claimedOwnerName) && isDemoIdentity(normSession))
   );
+  // Q1 Cross-Account Isolation Guard:
+  // If the active session already has a canonical ID (cookie or user record) that differs from
+  // the requested ID, NEVER treat a mismatched UUID as an "unclaimed client ID" belonging to this session.
+  const sessionHasDifferentId = Boolean(
+    (normSessionId && normReq !== normSessionId && normReq !== normSession) ||
+    (sessionUser?.id && sessionUser.id.toLowerCase() !== normReq && normReq !== normSession)
+  );
   const isUnclaimedClientId =
     !isClaimedByAnotherUser &&
+    !sessionHasDifferentId &&
     (UUID_RE.test(normReq) || (isDemoIdentity(normSession) && isDemoIdentity(normReq)));
 
   return (
@@ -171,15 +179,35 @@ export async function POST(request) {
 }
 
 export async function DELETE(request) {
+  const sessionCookie = request.cookies?.get ? request.cookies.get('finance_session') : null;
+  const sessionIdCookie = request.cookies?.get ? request.cookies.get('finance_session_id') : null;
+  if (!sessionCookie) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401, headers: PRIVATE_HEADERS });
+  }
+
   try {
+    let rawUser = sessionCookie.value;
+    let rawSessionId = sessionIdCookie?.value || '';
+    try { rawUser = decodeURIComponent(rawUser); } catch(e){}
+    try { if (rawSessionId) rawSessionId = decodeURIComponent(rawSessionId); } catch(e){}
+
     const { targetName } = await request.json();
     if (!targetName) {
       return NextResponse.json({ error: 'Missing targetName' }, { status: 400, headers: PRIVATE_HEADERS });
     }
+
+    const users = await getUsers();
+    const normSession = (rawUser || '').trim().normalize('NFC').toLowerCase();
+    const normSessionId = (rawSessionId || '').trim().toLowerCase();
+    const sessionUser = users[normSession] || (normSessionId ? users[normSessionId] : null) || Object.values(users).find(u => (u?.name || '').trim().normalize('NFC').toLowerCase() === normSession);
+    const isAdmin = sessionUser?.role === 'superadmin' || sessionUser?.role === 'admin';
+    const normTarget = String(targetName).trim().normalize('NFC').toLowerCase();
+    const isOwner = resolveOwnership({ users, normSession, normSessionId, sessionUser, normReq: normTarget });
+
+    if (!isOwner && !isAdmin) {
+      return NextResponse.json({ error: 'Forbidden: Cross-account deletion denied' }, { status: 403, headers: PRIVATE_HEADERS });
+    }
     
-    // We can "delete" the user data by saving undefined or an empty object.
-    // Setting it to undefined inside saveUserData will clear the key if we modify it to handle that.
-    // But saveUserData stringifies to JSON, so setting it to undefined will remove the key from JSON.stringify.
     await saveUserData(targetName, undefined);
     
     return NextResponse.json({ success: true }, { headers: PRIVATE_HEADERS });
@@ -190,10 +218,33 @@ export async function DELETE(request) {
 }
 
 export async function PUT(request) {
+  const sessionCookie = request.cookies?.get ? request.cookies.get('finance_session') : null;
+  const sessionIdCookie = request.cookies?.get ? request.cookies.get('finance_session_id') : null;
+  if (!sessionCookie) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401, headers: PRIVATE_HEADERS });
+  }
+
   try {
+    let rawUser = sessionCookie.value;
+    let rawSessionId = sessionIdCookie?.value || '';
+    try { rawUser = decodeURIComponent(rawUser); } catch(e){}
+    try { if (rawSessionId) rawSessionId = decodeURIComponent(rawSessionId); } catch(e){}
+
     const { oldName, newName, id } = await request.json();
     if (!oldName || !newName) {
       return NextResponse.json({ error: 'Missing oldName or newName' }, { status: 400, headers: PRIVATE_HEADERS });
+    }
+
+    const users = await getUsers();
+    const normSession = (rawUser || '').trim().normalize('NFC').toLowerCase();
+    const normSessionId = (rawSessionId || '').trim().toLowerCase();
+    const sessionUser = users[normSession] || (normSessionId ? users[normSessionId] : null) || Object.values(users).find(u => (u?.name || '').trim().normalize('NFC').toLowerCase() === normSession);
+    const isAdmin = sessionUser?.role === 'superadmin' || sessionUser?.role === 'admin';
+    const normOldReq = String(oldName).trim().normalize('NFC').toLowerCase();
+    const isOwner = resolveOwnership({ users, normSession, normSessionId, sessionUser, normReq: normOldReq });
+
+    if (!isOwner && !isAdmin) {
+      return NextResponse.json({ error: 'Forbidden: Cross-account rename denied' }, { status: 403, headers: PRIVATE_HEADERS });
     }
     
     const oldData = await getUserData(oldName);

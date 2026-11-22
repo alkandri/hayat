@@ -31,6 +31,8 @@ import {
 import {
   GET as userDataGET,
   POST as userDataPOST,
+  DELETE as userDataDELETE,
+  PUT as userDataPUT,
 } from "../../../../app/api/user/data/route";
 import { GET as quoteGET } from "../../../../app/api/quote/route";
 import { GET as searchGET } from "../../../../app/api/search/route";
@@ -202,6 +204,92 @@ describe("Checkpoint 31 — Appendix B API Inventory Contract & UI Alignment", (
     );
     const crossPostRes = await userDataPOST(crossPostReq);
     expect(crossPostRes.status).toBe(403);
+  });
+
+  it("CP21 Q1 (/api/user/data): blocks unclaimed foreign UUID cross-account POST/GET (403) and enforces auth/ownership on DELETE/PUT (401/403)", async () => {
+    const accountAUuid = "11111111-1111-4111-8111-111111111111"; // unclaimed on cold-start server
+    const accountBUuid = "22222222-2222-4222-8222-222222222222";
+    const cookieB = `finance_session=${encodeURIComponent("Audit Final Two")}; finance_session_id=${accountBUuid}`;
+
+    // Stale POST from Account A arriving under Account B's active session cookie must be rejected (403)
+    const stalePostReq = new NextRequest(
+      "http://localhost:3000/api/user/data",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Cookie: cookieB,
+          "x-user-id": accountAUuid,
+        },
+        body: JSON.stringify({
+          debtDestroyer: { debts: [{ id: 1, name: "car", balance: 8000 }] },
+        }),
+      },
+    );
+    expect((await userDataPOST(stalePostReq)).status).toBe(403);
+    expect(mockDbState.data["Audit Final Two"]).toBeUndefined();
+    expect(mockDbState.data[accountBUuid]).toBeUndefined();
+
+    // Cross-account GET for unclaimed foreign UUID must also return 403
+    const staleGetReq = new NextRequest("http://localhost:3000/api/user/data", {
+      method: "GET",
+      headers: { Cookie: cookieB, "x-user-id": accountAUuid },
+    });
+    expect((await userDataGET(staleGetReq)).status).toBe(403);
+
+    // Unauthenticated DELETE and PUT must return 401
+    expect(
+      (
+        await userDataDELETE(
+          new NextRequest("http://localhost:3000/api/user/data", {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ targetName: accountBUuid }),
+          }),
+        )
+      ).status,
+    ).toBe(401);
+    expect(
+      (
+        await userDataPUT(
+          new NextRequest("http://localhost:3000/api/user/data", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              oldName: "Audit Final QA",
+              newName: "Hijacked",
+            }),
+          }),
+        )
+      ).status,
+    ).toBe(401);
+
+    // Cross-account DELETE and PUT from Account B targeting Account A must return 403
+    expect(
+      (
+        await userDataDELETE(
+          new NextRequest("http://localhost:3000/api/user/data", {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json", Cookie: cookieB },
+            body: JSON.stringify({ targetName: accountAUuid }),
+          }),
+        )
+      ).status,
+    ).toBe(403);
+    expect(
+      (
+        await userDataPUT(
+          new NextRequest("http://localhost:3000/api/user/data", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json", Cookie: cookieB },
+            body: JSON.stringify({
+              oldName: "Audit Final QA",
+              newName: "Audit Final Two",
+            }),
+          }),
+        )
+      ).status,
+    ).toBe(403);
   });
 
   it("Row 2 UI Contract: api.saveFinancialData marks _synced=false on 403 so UI never falsely reports cloud sync success", async () => {

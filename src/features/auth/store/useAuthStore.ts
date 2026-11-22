@@ -163,8 +163,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       } catch (e) {}
     }
 
-    const newUser = await legacyApi.register(payload);
-
     if (typeof window !== "undefined") (window as any).isSwitchingUser = true;
 
     try {
@@ -178,9 +176,18 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       useStockStore.getState().reset();
     } catch (e) {}
 
+    let newUser: User;
+    try {
+      newUser = await legacyApi.register(payload);
+    } catch (err) {
+      if (typeof window !== "undefined")
+        (window as any).isSwitchingUser = false;
+      throw err;
+    }
+
     set({ users: await legacyApi.getAllUsers(), currentUser: newUser });
 
-    // Fix C-5: Rehydrate dynamically scoped stores for new user
+    // Fix C-5 / Q1: Rehydrate dynamically scoped stores for new user strictly after switching completes
     try {
       if (typeof window !== "undefined")
         (window as any).isSwitchingUser = false;
@@ -207,9 +214,16 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   login: async (name, pin) => {
-    const user = await legacyApi.login(name, pin);
-
     if (typeof window !== "undefined") (window as any).isSwitchingUser = true;
+
+    let user: User;
+    try {
+      user = await legacyApi.login(name, pin);
+    } catch (err) {
+      if (typeof window !== "undefined")
+        (window as any).isSwitchingUser = false;
+      throw err;
+    }
 
     try {
       useFinanceStore.setState({
@@ -243,6 +257,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   logout: async () => {
+    if (typeof window !== "undefined") (window as any).isSwitchingUser = true;
     if (typeof window !== "undefined") {
       try {
         sessionStorage.removeItem("hayat_lock_state");
@@ -273,9 +288,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         localStorage.removeItem("hayat_debt_store");
       } catch (e) {}
     }
-    await legacyApi.logout();
-
-    if (typeof window !== "undefined") (window as any).isSwitchingUser = true;
+    try {
+      await legacyApi.logout();
+    } catch (e) {}
 
     try {
       useFinanceStore.setState({

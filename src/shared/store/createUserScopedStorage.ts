@@ -81,13 +81,31 @@ export function createUserScopedStorage(baseKey: string) {
     setItem: (name: string, value: string) => {
       if (typeof window !== "undefined" && (window as any).isSwitchingUser)
         return;
-      let user = useAuthStore.getState().currentUser;
-      if (!user && typeof window !== "undefined") {
+      const authUser = useAuthStore.getState().currentUser;
+      let storedUserObj: any = null;
+      if (typeof window !== "undefined") {
         try {
           const storedUser = localStorage.getItem("finance_app_current_user");
-          if (storedUser) user = JSON.parse(storedUser);
+          if (storedUser) storedUserObj = JSON.parse(storedUser);
         } catch (e) {}
       }
+      // Q1 Cross-Account Isolation Guard:
+      // Never persist store state if in-memory authUser and localStorage currentUser disagree (mid-switch race).
+      if (authUser && storedUserObj) {
+        const authKey = String(authUser.id || authUser.name || "")
+          .trim()
+          .toLowerCase();
+        const localId = String(storedUserObj.id || "")
+          .trim()
+          .toLowerCase();
+        const localName = String(storedUserObj.name || "")
+          .trim()
+          .toLowerCase();
+        if (authKey && authKey !== localId && authKey !== localName) {
+          return;
+        }
+      }
+      const user = authUser || storedUserObj;
       const userKey = user ? user.id || user.name : null;
       if (!userKey || userKey === "guest") return;
 

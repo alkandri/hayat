@@ -923,6 +923,11 @@ export const api = {
           local.removeItem(`hayatech_stockval_session_${k}`);
           local.removeItem(`${k}_hayatech_stockval_session`);
           local.removeItem(`hayat_slides_completed_${k}`);
+          local.removeItem(`myportfolios.portfolios.v1.${k}`);
+          local.removeItem(`myportfolios.transactions.v1.${k}`);
+          local.removeItem(`myportfolios.targets.v1.${k}`);
+          local.removeItem(`myportfolios.incomeTarget.v1.${k}`);
+          local.removeItem(`myportfolios.costOverrides.v1.${k}`);
         }
       }
       
@@ -1323,6 +1328,27 @@ export const api = {
   async saveFinancialData(userName, data, deltaPayload = null) {
     if (!userName || userName === 'guest') return data;
     if (typeof window !== 'undefined' && window.isSwitchingUser) return data;
+
+    // Q1 Cross-Account Write Guard:
+    // If localStorage already shows a DIFFERENT active user, abort stale saves so Account A's
+    // debounced write can never hit Account B's active server cookie or local storage.
+    if (typeof window !== 'undefined' && window.localStorage) {
+      try {
+        const currStr = window.localStorage.getItem('finance_app_current_user');
+        if (currStr) {
+          const curr = JSON.parse(currStr);
+          const normReq = String(userName).trim().normalize('NFC').toLowerCase();
+          const normId = String(curr?.id || '').trim().normalize('NFC').toLowerCase();
+          const normName = String(curr?.name || '').trim().normalize('NFC').toLowerCase();
+          const isDemoAlias =
+            (normReq === 'demo-user' && normName === 'user') ||
+            (normReq === 'user' && normId === 'demo-user');
+          if ((normId || normName) && normReq !== normId && normReq !== normName && !isDemoAlias) {
+            return data;
+          }
+        }
+      } catch (e) {}
+    }
     
     const stampedData = data && typeof data === 'object' ? { ...data, _updatedAt: Date.now() } : data;
     // Optimistically update local cache
@@ -1403,6 +1429,23 @@ export const api = {
   saveFinancialDataSync(userName, data, deltaPayload = null) {
     if (!userName || userName === 'guest') return;
     if (typeof window !== 'undefined' && window.isSwitchingUser) return;
+    // Q1 Cross-Account Write Guard: never flush Account A's unload payload under Account B's session
+    if (typeof window !== 'undefined' && window.localStorage) {
+      try {
+        const currStr = window.localStorage.getItem('finance_app_current_user');
+        if (!currStr) return;
+        const curr = JSON.parse(currStr);
+        const normReq = String(userName).trim().normalize('NFC').toLowerCase();
+        const normId = String(curr?.id || '').trim().normalize('NFC').toLowerCase();
+        const normName = String(curr?.name || '').trim().normalize('NFC').toLowerCase();
+        const isDemoAlias =
+          (normReq === 'demo-user' && normName === 'user') ||
+          (normReq === 'user' && normId === 'demo-user');
+        if ((normId || normName) && normReq !== normId && normReq !== normName && !isDemoAlias) {
+          return;
+        }
+      } catch (e) {}
+    }
     try {
       const stampedData = data && typeof data === 'object' ? { ...data, _updatedAt: Date.now() } : data;
       const jsonString = JSON.stringify(stampedData);
