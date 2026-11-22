@@ -233,4 +233,35 @@ describe("Pre-Launch 10-Point Verification Suite", () => {
       "لا تدخر ما يتبقى بعد الإنفاق، بل أنفق ما يتبقى بعد الادخار.",
     );
   });
+
+  it("13️⃣ Viewport Overflow Guards (768px / 834px / 1024px — CP21 §3.4 & K1): verifies zero 100vw shell rules, strict mobile-tab-bar hiding >=600px, and 1024px containment", () => {
+    const css = fs.readFileSync(path.join(ROOT, "src/index.css"), "utf8");
+    const topHeaderCode = fs.readFileSync(
+      path.join(ROOT, "src/widgets/layout/TopHeader.jsx"),
+      "utf8",
+    );
+
+    // No 100vw width/max-width rules in index.css that would exceed clientWidth when a scrollbar is present
+    expect(css).not.toContain("100vw");
+
+    // Root html & body enforce horizontal clip + max-width: 100%
+    expect(css).toContain("overflow-x: clip;");
+
+    // .mobile-tab-bar must remain hidden at 768px, 834px, and 1024px (only shown <=599px)
+    expect(css).toMatch(
+      /\.mobile-tab-bar\s*\{\s*display:\s*none\s*!important;/,
+    );
+    expect(css).toContain("@media (max-width: 599px)");
+    expect(css).toContain("right: 0;");
+
+    // 1024px control breakpoint must enforce containment on shell & main-content
+    expect(css).toMatch(/@media \(max-width: 1024px\)[\s\S]*?\.app-shell/);
+    expect(css).toMatch(/@media \(max-width: 1024px\)[\s\S]*?\.main-content/);
+
+    // Tablet collapse (<=1023px) and TopHeader wrap (<=1100px) both stay active
+    expect(css).toContain("@media (max-width: 1023px)");
+    expect(topHeaderCode).toContain("@media (max-width: 1100px)");
+    expect(topHeaderCode).toContain("flex-wrap: wrap;");
+    expect(topHeaderCode).toContain("overflow-x: clip;");
+  });
 });
