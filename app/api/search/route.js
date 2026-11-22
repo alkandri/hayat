@@ -48,6 +48,10 @@ export async function GET(req) {
       return NextResponse.json({ error: 'q required' }, { status: 400 });
     }
 
+    if (q.length > 80 || /[<>"'`\\;\x00-\x1f]/.test(q)) {
+      return NextResponse.json({ results: [], degraded: false }, { status: 200 });
+    }
+
     const url = `https://query1.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(q)}&quotesCount=15&newsCount=0`;
     const r = await fetch(url, {
       headers: { 'User-Agent': 'Mozilla/5.0 (HayatApp/1.0)' },

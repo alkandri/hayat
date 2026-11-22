@@ -62,18 +62,33 @@ export const NewsFeed: React.FC = () => {
       return;
     }
 
+    const controller = new AbortController();
+    let cancelled = false;
     setLoading(true);
     setError(false);
 
-    fetch(`/api/news?symbol=${encodeURIComponent(ticker)}`)
+    fetch(`/api/news?symbol=${encodeURIComponent(ticker)}`, {
+      signal: controller.signal,
+    })
       .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
       .then((data: { symbol: string; news: NewsItem[] }) => {
-        const items = data.news.slice(0, 5);
+        if (cancelled) return;
+        const items = (Array.isArray(data?.news) ? data.news : []).slice(0, 5);
         newsCache.set(ticker, { data: items, ts: Date.now() });
         setNews(items);
       })
-      .catch(() => setError(true))
-      .finally(() => setLoading(false));
+      .catch((err) => {
+        if (cancelled || err?.name === "AbortError") return;
+        setError(true);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
   }, [ticker]);
 
   if (!ticker) return null;
