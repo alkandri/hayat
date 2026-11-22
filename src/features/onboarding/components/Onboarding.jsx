@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
 import { useTheme } from '@/shared/lib/context/ThemeContext';
 import { useAuth } from '@/shared/lib/context/AuthContext';
@@ -41,17 +41,18 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
   const [email, setEmail] = useState('');
   const [pin, setPin] = useState('');
   const [errors, setErrors] = useState({ name: '', firstName: '', lastName: '', email: '', pin: '' });
-  const [mode, setMode] = useState('landing');
-  const [prevUsers, setPrevUsers] = useState(null);
+  const [mode, setMode] = useState(() => (activeProfiles.length > 0 ? 'login' : 'register'));
+  const userInteractedRef = useRef(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
 
   useEffect(() => {
-    if (users && prevUsers === null) {
-      setPrevUsers(users);
-      setMode(activeProfiles.length > 0 ? 'login' : 'register');
+    if (userInteractedRef.current) return;
+    if (firstName || lastName || email || name || pin) return;
+    if (activeProfiles.length > 0 && mode === 'register') {
+      setMode('login');
     }
-  }, [users, prevUsers, activeProfiles.length]);
+  }, [activeProfiles.length, firstName, lastName, email, name, pin, mode]);
 
   // Support Modal State
   const [showSupportModal, setShowSupportModal] = useState(false);
@@ -1380,9 +1381,10 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
                   : "سجل الآن واكتشف أدوات متقدمة للتحكم بثروتك وتنمية استثماراتك بذكاء!")}
           </p>
           <button 
+            type="button"
             className="soft-btn soft-btn-outline" 
             style={{ maxWidth: '200px', zIndex: 1 }}
-            onClick={() => { resetForm(); setMode(mode === 'register' ? (activeProfiles.length > 0 ? 'login' : 'manual-login') : 'register'); }}
+            onClick={() => { userInteractedRef.current = true; resetForm(); setMode(mode === 'register' ? (activeProfiles.length > 0 ? 'login' : 'manual-login') : 'register'); }}
           >
             {mode === 'register' ? (isEn ? "SIGN IN" : "تسجيل الدخول") : (isEn ? "SIGN UP" : "إنشاء حساب")}
           </button>
@@ -1699,7 +1701,7 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
                 <ShieldAlert size={12} style={{ marginInlineEnd: '4px' }} />
                 {isEn ? "Admin Portal" : "بوابة الإدارة"}
               </button>
-              <button onClick={() => setShowSupportModal(true)} style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}>
+              <button type="button" onClick={() => setShowSupportModal(true)} style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', minHeight: '44px', minWidth: '44px', padding: '0.5rem 0.75rem', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
                 <MessageSquare size={12} style={{ marginInlineEnd: '4px' }} />
                 {isEn ? "Support" : "الدعم الفني"}
               </button>

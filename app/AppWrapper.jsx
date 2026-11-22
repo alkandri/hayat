@@ -36,8 +36,8 @@ export function isKnownAppRoute(pathname) {
 const GlobalLoader = ({ isEn }) => (
   <div style={{ position: 'fixed', inset: 0, zIndex: 99999, background: 'var(--bg-primary)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: 'var(--text-primary)' }}>
     <Loader2 size={48} className="animate-spin" style={{ color: 'var(--accent-green)', marginBottom: '1rem' }} />
-    <h2 style={{ fontFamily: 'var(--font-display)' }}>{isEn ? 'Connecting to Server...' : 'جاري الاتصال بالخادم...'}</h2>
-    <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginTop: '0.5rem' }}>{isEn ? 'Loading your financial profile' : 'جاري جلب ملفك المالي'}</p>
+    <h2 style={{ fontFamily: 'var(--font-display)' }}>{isEn ? 'Preparing Your Secure Workspace...' : 'جاري تجهيز مساحتك المالية الآمنة...'}</h2>
+    <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginTop: '0.5rem' }}>{isEn ? 'Loading your encrypted financial profile' : 'جاري فتح ملفك المالي المشفّر'}</p>
   </div>
 );
 
