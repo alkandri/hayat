@@ -40,19 +40,19 @@ export const TaxesTab = ({ isEn, onAutoSave }) => {
              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '1rem', marginBottom: '1rem' }}>
                 <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', height: '100%' }}>
                   <label className="form-label">{isEn ? 'Federal Tax' : 'ضريبة اتحادية'}</label>
-                  <FinancialNumberInput className="input-field" name="fedTax" step="0.5" formatAs="number" value={watch('fedTax')} onChange={(e) => setValue('fedTax', e.target.value === '' ? 0 : Number(e.target.value), { shouldDirty: true, shouldTouch: true, shouldValidate: true })} style={{ marginTop: 'auto' }} onBlur={() => onAutoSave && onAutoSave()} />
+                  <FinancialNumberInput min={0} max={100} className="input-field" name="fedTax" step="0.5" formatAs="number" value={watch('fedTax')} onChange={(e) => setValue('fedTax', e.target.value === '' ? 0 : Math.min(100, Math.max(0, Number(e.target.value) || 0)), { shouldDirty: true, shouldTouch: true, shouldValidate: true })} style={{ marginTop: 'auto' }} onBlur={() => onAutoSave && onAutoSave()} />
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', height: '100%' }}>
                   <label className="form-label">{isEn ? 'Social Security' : 'التأمينات الاجتماعية'}</label>
-                  <FinancialNumberInput className="input-field" name="ssTax" step="0.5" formatAs="number" value={watch('ssTax')} onChange={(e) => setValue('ssTax', e.target.value === '' ? 0 : Number(e.target.value), { shouldDirty: true, shouldTouch: true, shouldValidate: true })} style={{ marginTop: 'auto' }} onBlur={() => onAutoSave && onAutoSave()} />
+                  <FinancialNumberInput min={0} max={100} className="input-field" name="ssTax" step="0.5" formatAs="number" value={watch('ssTax')} onChange={(e) => setValue('ssTax', e.target.value === '' ? 0 : Math.min(100, Math.max(0, Number(e.target.value) || 0)), { shouldDirty: true, shouldTouch: true, shouldValidate: true })} style={{ marginTop: 'auto' }} onBlur={() => onAutoSave && onAutoSave()} />
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', height: '100%' }}>
                   <label className="form-label">{isEn ? 'State Tax' : 'ضريبة محلية'}</label>
-                  <FinancialNumberInput className="input-field" name="stateTax" step="0.5" formatAs="number" value={watch('stateTax')} onChange={(e) => setValue('stateTax', e.target.value === '' ? 0 : Number(e.target.value), { shouldDirty: true, shouldTouch: true, shouldValidate: true })} style={{ marginTop: 'auto' }} onBlur={() => onAutoSave && onAutoSave()} />
+                  <FinancialNumberInput min={0} max={100} className="input-field" name="stateTax" step="0.5" formatAs="number" value={watch('stateTax')} onChange={(e) => setValue('stateTax', e.target.value === '' ? 0 : Math.min(100, Math.max(0, Number(e.target.value) || 0)), { shouldDirty: true, shouldTouch: true, shouldValidate: true })} style={{ marginTop: 'auto' }} onBlur={() => onAutoSave && onAutoSave()} />
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', height: '100%' }}>
                   <label className="form-label">{isEn ? 'Other Tax' : 'ضرائب أخرى'}</label>
-                  <FinancialNumberInput className="input-field" name="otherTax" step="0.5" formatAs="number" value={watch('otherTax')} onChange={(e) => setValue('otherTax', e.target.value === '' ? 0 : Number(e.target.value), { shouldDirty: true, shouldTouch: true, shouldValidate: true })} style={{ marginTop: 'auto' }} onBlur={() => onAutoSave && onAutoSave()} />
+                  <FinancialNumberInput min={0} max={100} className="input-field" name="otherTax" step="0.5" formatAs="number" value={watch('otherTax')} onChange={(e) => setValue('otherTax', e.target.value === '' ? 0 : Math.min(100, Math.max(0, Number(e.target.value) || 0)), { shouldDirty: true, shouldTouch: true, shouldValidate: true })} style={{ marginTop: 'auto' }} onBlur={() => onAutoSave && onAutoSave()} />
                 </div>
              </div>
              <div>
@@ -85,7 +85,7 @@ export const TaxesTab = ({ isEn, onAutoSave }) => {
          </div>
          <div>
            <label className="form-label">{isEn ? 'Dependents' : 'المعالين (للإنفاق)'}</label>
-           <FinancialNumberInput className="input-field" name="dependents" step="1" formatAs="number" value={watch('dependents')} onChange={(e) => setValue('dependents', e.target.value === '' ? 0 : Number(e.target.value), { shouldDirty: true, shouldTouch: true, shouldValidate: true })} onBlur={() => onAutoSave && onAutoSave()} />
+           <FinancialNumberInput min={0} max={50} className="input-field" name="dependents" step="1" formatAs="number" value={watch('dependents')} onChange={(e) => setValue('dependents', e.target.value === '' ? 0 : Math.min(50, Math.max(0, Math.round(Number(e.target.value) || 0))), { shouldDirty: true, shouldTouch: true, shouldValidate: true })} onBlur={() => onAutoSave && onAutoSave()} />
          </div>
       </div>
     </div>

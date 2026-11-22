@@ -60,27 +60,27 @@ export default function MoneyOut() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
               <div>
                 <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>الإيجار أو القرض العقاري (Rent/Mortgage)</label>
-                <FinancialNumberInput name="rent_current" className="input-field" value={current.rent || ''} onChange={handleCurrentChange} />
+                <FinancialNumberInput min={0} max={9999999} name="rent_current" className="input-field" value={current.rent || ''} onChange={handleCurrentChange} />
               </div>
               
               <div>
                 <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>الفواتير (كهرباء، هاتف، إنترنت)</label>
-                <FinancialNumberInput name="utilities_current" className="input-field" value={current.utilities || ''} onChange={handleCurrentChange} />
+                <FinancialNumberInput min={0} max={9999999} name="utilities_current" className="input-field" value={current.utilities || ''} onChange={handleCurrentChange} />
               </div>
               
               <div>
                 <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>الطعام والمقاضي (Food & Groceries)</label>
-                <FinancialNumberInput name="food_current" className="input-field" value={current.food || ''} onChange={handleCurrentChange} />
+                <FinancialNumberInput min={0} max={9999999} name="food_current" className="input-field" value={current.food || ''} onChange={handleCurrentChange} />
               </div>
 
               <div>
                 <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>الرفاهية (Lifestyle & Entertainment)</label>
-                <FinancialNumberInput name="entertainment_current" className="input-field" value={current.entertainment || ''} onChange={handleCurrentChange} />
+                <FinancialNumberInput min={0} max={9999999} name="entertainment_current" className="input-field" value={current.entertainment || ''} onChange={handleCurrentChange} />
               </div>
 
               <div>
                 <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>الديون والأقساط (Debt & Loans)</label>
-                <FinancialNumberInput name="debt_current" className="input-field" value={current.debt || ''} onChange={handleCurrentChange} />
+                <FinancialNumberInput min={0} max={9999999} name="debt_current" className="input-field" value={current.debt || ''} onChange={handleCurrentChange} />
               </div>
 
               <div style={{ marginTop: '1rem', paddingTop: '1rem', borderTop: '2px dashed var(--glass-border)', textAlign: 'center' }}>
@@ -99,27 +99,27 @@ export default function MoneyOut() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
               <div>
                 <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>الإيجار المستهدف</label>
-                <FinancialNumberInput name="rent_target" className="input-field" value={target.rent || ''} onChange={handleTargetChange} />
+                <FinancialNumberInput min={0} max={9999999} name="rent_target" className="input-field" value={target.rent || ''} onChange={handleTargetChange} />
               </div>
               
               <div>
                 <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>الفواتير المقننة</label>
-                <FinancialNumberInput name="utilities_target" className="input-field" value={target.utilities || ''} onChange={handleTargetChange} />
+                <FinancialNumberInput min={0} max={9999999} name="utilities_target" className="input-field" value={target.utilities || ''} onChange={handleTargetChange} />
               </div>
               
               <div>
                 <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>ميزانية الطعام المضبوطة</label>
-                <FinancialNumberInput name="food_target" className="input-field" value={target.food || ''} onChange={handleTargetChange} />
+                <FinancialNumberInput min={0} max={9999999} name="food_target" className="input-field" value={target.food || ''} onChange={handleTargetChange} />
               </div>
 
               <div>
                 <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>ميزانية الرفاهية الذكية</label>
-                <FinancialNumberInput name="entertainment_target" className="input-field" value={target.entertainment || ''} onChange={handleTargetChange} />
+                <FinancialNumberInput min={0} max={9999999} name="entertainment_target" className="input-field" value={target.entertainment || ''} onChange={handleTargetChange} />
               </div>
 
               <div>
                 <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>تسديد الديون المخطط له</label>
-                <FinancialNumberInput name="debt_target" className="input-field" value={target.debt || ''} onChange={handleTargetChange} />
+                <FinancialNumberInput min={0} max={9999999} name="debt_target" className="input-field" value={target.debt || ''} onChange={handleTargetChange} />
               </div>
 
               <div style={{ marginTop: '1rem', paddingTop: '1rem', borderTop: '2px dashed rgba(16, 185, 129, 0.3)', textAlign: 'center' }}>

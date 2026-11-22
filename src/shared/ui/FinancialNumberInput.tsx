@@ -142,7 +142,30 @@ export default function FinancialNumberInput(props: FinancialNumberInputProps) {
     }
 
     if (rawVal.replace(/[^0-9]/g, "").length > 15) {
-      showValidation("Maximum digits reached", "تم الوصول للحد الأقصى للأرقام");
+      const clampedExtreme = rawVal.startsWith("-") ? minVal : maxVal;
+      const extremeStr = String(clampedExtreme);
+      setUserTypedZero(clampedExtreme === 0);
+      setLocalValue(extremeStr);
+      showValidation(
+        rawVal.startsWith("-")
+          ? `Minimum is ${minVal}`
+          : `Maximum is ${maxVal}`,
+        rawVal.startsWith("-")
+          ? `الحد الأدنى ${minVal}`
+          : `الحد الأقصى ${maxVal}`,
+      );
+      if (onChange) {
+        const syntheticEvent = {
+          ...e,
+          target: {
+            ...e.target,
+            value: extremeStr,
+            valueAsNumber: clampedExtreme,
+            name: e.target.name,
+          },
+        } as React.ChangeEvent<HTMLInputElement>;
+        onChange(syntheticEvent);
+      }
       return;
     }
 
@@ -215,13 +238,22 @@ export default function FinancialNumberInput(props: FinancialNumberInputProps) {
       rest.min !== undefined ? Number(rest.min) : allowNegative ? -9999999 : 0;
     const maxVal = rest.max !== undefined ? Number(rest.max) : 9999999;
 
-    let numValue = parseNumber(localValue);
+    const rawSource =
+      typeof e?.target?.value === "string" && e.target.value.trim() !== ""
+        ? e.target.value
+        : localValue;
+    let numValue = parseNumber(rawSource);
 
-    if (!isNaN(numValue) && localValue !== "") {
-      if (minVal >= 0 && (numValue < 0 || localValue.includes("-"))) {
+    if (!isNaN(numValue) && rawSource !== "") {
+      if (minVal >= 0 && (numValue < 0 || rawSource.includes("-"))) {
         numValue = 0;
       }
       const clamped = Math.max(minVal, Math.min(maxVal, numValue));
+      if (numValue > maxVal) {
+        showValidation(`Maximum is ${maxVal}`, `الحد الأقصى ${maxVal}`);
+      } else if (numValue < minVal) {
+        showValidation(`Minimum is ${minVal}`, `الحد الأدنى ${minVal}`);
+      }
       setUserTypedZero(clamped === 0);
 
       setLocalValue(String(clamped));
@@ -265,8 +297,14 @@ export default function FinancialNumberInput(props: FinancialNumberInputProps) {
       return "";
     }
 
-    const numValue = Number(valToDisplay);
-    if (isNaN(numValue)) return valToDisplay;
+    const rawNum = Number(valToDisplay);
+    if (isNaN(rawNum)) return valToDisplay;
+    const minVal =
+      rest.min !== undefined ? Number(rest.min) : allowNegative ? -9999999 : 0;
+    const maxVal = rest.max !== undefined ? Number(rest.max) : 9999999;
+    const numValue = rest.readOnly
+      ? rawNum
+      : Math.max(minVal, Math.min(maxVal, rawNum));
 
     const locale = lang === "en" ? "en-US" : "ar-KW-u-nu-latn";
     try {

@@ -60,7 +60,7 @@ const ForeignRow = ({ itm, onUpdate, onRemove, isEn, baseCurrencySymbol }) => {
         <input type="text" value={itm.currency} onChange={(e) => onUpdate(itm.id, 'currency', e.target.value)} style={{ width: '60px', background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '6px', color: 'var(--text-primary)', textAlign: 'center', outline: 'none', fontSize: '0.8rem' }} placeholder="USD" />
         <FinancialNumberInput min={0} max={9999999} currency={itm.currency || 'USD'} value={amount === 0 ? '' : amount} onChange={(e) => onUpdate(itm.id, 'amount', e.target.value)} style={{ flex: 1, background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '6px 10px', color: 'var(--text-primary)', outline: 'none' }} placeholder={isEn ? "Foreign Amount" : "القيمة الأجنبية"} />
         <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>×</div>
-        <FinancialNumberInput min={0} formatAs="number" value={fx === 0 ? '' : fx} onChange={(e) => onUpdate(itm.id, 'fxRate', e.target.value)} style={{ width: '80px', background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '6px 10px', color: 'var(--text-primary)', outline: 'none' }} placeholder="Rate" title={isEn ? "Exchange Rate to Base Currency" : "سعر الصرف للعملة الأساسية"} />
+        <FinancialNumberInput min={0} max={10000} formatAs="number" value={fx === 0 ? '' : fx} onChange={(e) => onUpdate(itm.id, 'fxRate', e.target.value)} style={{ width: '80px', background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '6px 10px', color: 'var(--text-primary)', outline: 'none' }} placeholder="Rate" title={isEn ? "Exchange Rate to Base Currency" : "سعر الصرف للعملة الأساسية"} />
         <div style={{ fontSize: '0.85rem', fontWeight: 'bold', color: 'var(--accent-protect)', minWidth: '80px', textAlign: isEn ? 'right' : 'left' }}>
           {formatCurrency(total, baseCurrencySymbol)}
         </div>
@@ -334,7 +334,13 @@ export default function BalanceSheet() {
   };
   const updateForeignAsset = (id, field, value) => {
     hasUserEditedRef.current = true;
-    setForeignAssets(foreignAssets.map(fa => fa.id === id ? { ...fa, [field]: value } : fa));
+    let nextVal = value;
+    if (field === 'amount') {
+      nextVal = Math.min(9999999, Math.max(0, Number(value) || 0));
+    } else if (field === 'fxRate') {
+      nextVal = Math.min(10000, Math.max(0, Number(value) || 0));
+    }
+    setForeignAssets(foreignAssets.map(fa => fa.id === id ? { ...fa, [field]: nextVal } : fa));
   };
   const removeForeignAsset = (id) => {
     hasUserEditedRef.current = true;
@@ -889,11 +895,11 @@ export default function BalanceSheet() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
               <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{isEn ? 'Your Life Insurance Payout:' : 'مبلغ تأمين الحياة المتوقع لك:'}</label>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <FinancialNumberInput placeholder="0" value={lifeIns === 0 ? '' : lifeIns} onChange={e => {
+                <FinancialNumberInput min={0} max={9999999} placeholder="0" value={lifeIns === 0 ? '' : lifeIns} onChange={e => {
                   const val = Number(e.target.value);
                   if (val < 0) { addToast(isEn ? 'Negative values are not allowed.' : 'لا يمكن وضع قيمة سالبة.', 'error'); return; }
                   hasUserEditedRef.current = true;
-                  setLifeIns(val);
+                  setLifeIns(Math.min(9999999, Math.max(0, Number.isFinite(val) ? val : 0)));
                 }} style={{ padding: '0.5rem', width: '100%', borderRadius: 'var(--radius)', border: '1px solid var(--border)' }} />
               </div>
             </div>
@@ -913,7 +919,7 @@ export default function BalanceSheet() {
                 const val = Number(e.target.value);
                 if (val < 0) { addToast(isEn ? 'Negative values are not allowed.' : 'لا يمكن وضع قيمة سالبة.', 'error'); return; }
                 hasUserEditedRef.current = true;
-                setEfTgt(val);
+                setEfTgt(Math.min(120, Math.max(0, Number.isFinite(val) ? val : 0)));
               }} style={{ background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', color: 'var(--text-primary)', width: '60px', padding: '4px', textAlign: 'center' }} />
               <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{isEn ? 'mo' : 'أشهر'}</span>
             </div>
