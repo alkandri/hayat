@@ -155,7 +155,24 @@ export const StockSearch: React.FC = () => {
           setFetchingFinancials(false);
         },
       });
-      if (!patch) return;
+      if (!patch) {
+        const current = useStockStore.getState().selectedStock;
+        if (
+          current &&
+          current.ticker.toUpperCase() === targetUpper &&
+          !(current.price > 0)
+        ) {
+          setSelectedStock(null);
+          setQuery(targetUpper);
+          setOpen(true);
+          setApiError(
+            lang === "ar"
+              ? "هذا الرمز غير متوفر حالياً"
+              : "This symbol is not currently available",
+          );
+        }
+        return;
+      }
       // Ignore stale responses if the user switched stocks meanwhile
       const current = useStockStore.getState().selectedStock;
       if (!current || current.ticker.toUpperCase() !== targetUpper) return;
@@ -214,6 +231,11 @@ export const StockSearch: React.FC = () => {
     void fetchFinancials(result.ticker);
   };
 
+  const manualTickerCandidate = useMemo(() => {
+    const trimmed = query.trim().toUpperCase();
+    return /^[A-Z0-9.^=-]{1,12}$/.test(trimmed) ? trimmed : null;
+  }, [query]);
+
   const itemStyle: React.CSSProperties = {
     background: "transparent",
     border: "none",
@@ -262,6 +284,23 @@ export const StockSearch: React.FC = () => {
             setOpen(true);
           }}
           onFocus={() => setOpen(true)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              if (merged.local.length > 0) {
+                e.preventDefault();
+                selectLocal(merged.local[0]);
+              } else if (merged.api.length > 0) {
+                e.preventDefault();
+                selectApi(merged.api[0]);
+              } else if (apiError && manualTickerCandidate) {
+                e.preventDefault();
+                selectApi({
+                  ticker: manualTickerCandidate,
+                  name: manualTickerCandidate,
+                });
+              }
+            }
+          }}
           role="combobox"
           aria-expanded={showDropdown}
           aria-controls="stock-search-list"
@@ -290,11 +329,47 @@ export const StockSearch: React.FC = () => {
             )}
 
           {apiError && !searchLoading && (
-            <div
-              className="p-3 text-sm"
-              style={{ color: "var(--error, #e57373)" }}
-            >
-              {apiError}
+            <div className="flex flex-col gap-1">
+              <div
+                className="p-3 text-sm"
+                style={{ color: "var(--error, #e57373)" }}
+              >
+                {apiError}
+              </div>
+              {manualTickerCandidate &&
+                merged.local.length === 0 &&
+                merged.api.length === 0 && (
+                  <button
+                    type="button"
+                    role="option"
+                    aria-selected={false}
+                    data-testid="manual-symbol-lookup-btn"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() =>
+                      selectApi({
+                        ticker: manualTickerCandidate,
+                        name: manualTickerCandidate,
+                      })
+                    }
+                    className="w-full text-start p-3 flex items-center justify-between gap-3"
+                    style={itemStyle}
+                  >
+                    <span className="flex items-center gap-3">
+                      <span
+                        className="fin font-bold"
+                        dir="ltr"
+                        style={{ color: "var(--accent-make)" }}
+                      >
+                        {manualTickerCandidate}
+                      </span>
+                      <span>
+                        {lang === "ar"
+                          ? "جلب بيانات الرمز يدوياً عبر التسعير المباشر"
+                          : "Load symbol directly via live quote"}
+                      </span>
+                    </span>
+                  </button>
+                )}
             </div>
           )}
 
