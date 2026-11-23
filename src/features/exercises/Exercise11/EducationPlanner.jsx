@@ -1,70 +1,82 @@
 import FinancialNumberInput from '@/shared/ui/FinancialNumberInput';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
+import { useAuth } from '@/shared/lib/context/AuthContext';
 import { useFinanceData, isDemoUser } from '@/shared/lib/context/FinanceContext';
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
 import { useToast } from '@/shared/lib/context/ToastContext';
 import { GraduationCap, AlertTriangle, CheckCircle2 } from 'lucide-react';
+
 export default function EducationPlanner() {
+  const { currentUser } = useAuth();
   const { financialData, updateExerciseData } = useFinanceData();
   const { lang } = useLanguage();
   const { addToast } = useToast();
   const isEn = lang === 'en';
   const settings = financialData?.settings || {};
-  const isDemo = isDemoUser(settings.firstName);
-  
-  const initialData = financialData?.education || {};
+  const activeUserKey = currentUser?.id || currentUser?.name || 'guest';
+  const isDemo = isDemoUser(currentUser?.name || settings.firstName);
 
-  // Compatibility with old data structure (which wasn't an array)
-  const defaultState = Array.isArray(initialData.children) ? initialData : {
-    children: []
+  const persistedChildren = Array.isArray(financialData?.education?.children)
+    ? financialData.education.children.filter((c) => !c?.isExample)
+    : [];
+
+  const [localDraft, setLocalDraft] = useState({ userKey: activeUserKey, children: null });
+  const children =
+    localDraft.userKey === activeUserKey && localDraft.children !== null
+      ? localDraft.children
+      : persistedChildren;
+
+  const commitChildren = (nextChildren) => {
+    setLocalDraft({ userKey: activeUserKey, children: nextChildren });
+    const totalMonthly = nextChildren.reduce(
+      (sum, c) => sum + Math.min(9999999, Math.max(0, Number(c.monthlySavings) || 0)),
+      0
+    );
+    updateExerciseData('education', {
+      children: nextChildren,
+      monthlySavings: totalMonthly,
+    });
   };
 
-  const [state, setState] = useState(defaultState);
-
-  useEffect(() => {
-    updateExerciseData('education', state);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state]);
-
   const handleChange = (id, field, value) => {
-    setState(prev => ({
-      ...prev,
-      children: prev.children.map(child => 
-        child.id === id ? { ...child, [field]: value } : child
-      )
-    }));
+    let safeValue = value;
+    if (field === 'goalCost' || field === 'monthlySavings') {
+      safeValue = Math.min(9999999, Math.max(0, Number(value) || 0));
+    } else if (field === 'yearsToCollege') {
+      safeValue = Math.min(30, Math.max(0, Number(value) || 0));
+    } else if (field === 'expectedReturn') {
+      safeValue = Math.min(50, Math.max(0, Number(value) || 0));
+    }
+    const nextChildren = children.map((child) =>
+      child.id === id ? { ...child, [field]: safeValue } : child
+    );
+    commitChildren(nextChildren);
   };
 
   const handleAddChild = () => {
-    setState(prev => ({
-      ...prev,
-      children: [
-        ...prev.children,
-        isDemo ? { 
-          id: Date.now(), 
-          name: '', 
-          goalCost: 40000, 
-          monthlySavings: 100, 
-          yearsToCollege: 15, 
-          expectedReturn: 9.5 
-        } : {
-          id: Date.now(), 
-          name: '', 
-          goalCost: 0, 
-          monthlySavings: 0, 
-          yearsToCollege: 0, 
-          expectedReturn: 0 
+    const nextChild = isDemo
+      ? {
+          id: Date.now(),
+          name: '',
+          goalCost: 40000,
+          monthlySavings: 100,
+          yearsToCollege: 15,
+          expectedReturn: 9.5,
         }
-      ]
-    }));
+      : {
+          id: Date.now(),
+          name: '',
+          goalCost: 0,
+          monthlySavings: 0,
+          yearsToCollege: 0,
+          expectedReturn: 0,
+        };
+    commitChildren([...children, nextChild]);
     addToast(isEn ? 'Child profile added' : 'تم إضافة طفل بنجاح', 'success');
   };
 
   const handleRemoveChild = (id) => {
-    setState(prev => ({
-      ...prev,
-      children: prev.children.filter(child => child.id !== id)
-    }));
+    commitChildren(children.filter((child) => child.id !== id));
     addToast(isEn ? 'Child profile removed' : 'تم حذف الطفل', 'success');
   };
 
@@ -110,7 +122,7 @@ export default function EducationPlanner() {
         </header>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '3rem' }}>
-          {state.children.length === 0 && (
+          {children.length === 0 && (
              <div className="animate-fade-in-up" style={{ padding: '4rem 2rem', textAlign: 'center', color: 'var(--text-muted)', background: 'var(--bg-panel)', borderRadius: '24px', border: '2px dashed var(--border)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1.5rem' }}>
                <div style={{ opacity: 0.5, display: 'flex', alignItems: 'center' }}><GraduationCap size={64} /></div>
                <div>
@@ -123,7 +135,7 @@ export default function EducationPlanner() {
              </div>
           )}
 
-          {state.children.map((child, index) => {
+          {children.map((child, index) => {
             const finalValue = calculateFV(child.monthlySavings, child.expectedReturn, child.yearsToCollege);
             const isGoalReached = finalValue >= child.goalCost;
             const actualPercent = child.goalCost > 0 ? (finalValue / child.goalCost) * 100 : 100;
@@ -142,6 +154,7 @@ export default function EducationPlanner() {
                   
                   <input 
                     type="text" 
+                    aria-label={isEn ? `Child #${index + 1} Name` : `اسم الطفل #${index + 1}`}
                     value={child.name}
                     onChange={(e) => handleChange(child.id, 'name', e.target.value)}
                     placeholder={isEn ? `Child #${index + 1} Name` : `اسم الطفل #${index + 1}`}
@@ -157,14 +170,14 @@ export default function EducationPlanner() {
                       <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>
                         {isEn ? 'Target Education Cost (Total)' : 'تكلفة الجامعة المستهدفة (الإجمالي)'}
                       </label>
-                      <FinancialNumberInput className="input-field" value={child.goalCost === 0 ? '' : child.goalCost} onChange={(e) => handleChange(child.id, 'goalCost', Number(e.target.value))} style={{ textAlign: isEn ? 'left' : 'right' }}/>
+                      <FinancialNumberInput min={0} max={9999999} aria-label={isEn ? 'Target Education Cost' : 'تكلفة الجامعة المستهدفة'} className="input-field" value={child.goalCost === 0 ? '' : child.goalCost} onChange={(e) => handleChange(child.id, 'goalCost', Number(e.target.value))} style={{ textAlign: isEn ? 'left' : 'right' }}/>
                     </div>
 
                     <div>
                       <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>
                         {isEn ? 'Monthly Savings for this child:' : 'ما تدخره شهرياً لهذا الطفل خصيصاً:'}
                       </label>
-                      <FinancialNumberInput className="input-field" value={child.monthlySavings === 0 ? '' : child.monthlySavings} onChange={(e) => handleChange(child.id, 'monthlySavings', Number(e.target.value))} style={{ textAlign: isEn ? 'left' : 'right' }} />
+                      <FinancialNumberInput min={0} max={9999999} aria-label={isEn ? 'Monthly Savings' : 'الادخار الشهري'} className="input-field" value={child.monthlySavings === 0 ? '' : child.monthlySavings} onChange={(e) => handleChange(child.id, 'monthlySavings', Number(e.target.value))} style={{ textAlign: isEn ? 'left' : 'right' }} />
                     </div>
 
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
@@ -172,13 +185,13 @@ export default function EducationPlanner() {
                         <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>
                           {isEn ? 'Years to College' : 'السنوات للجامعة'}
                         </label>
-                        <FinancialNumberInput min="1" className="input-field" value={child.yearsToCollege === 0 ? '' : child.yearsToCollege} onChange={(e) => handleChange(child.id, 'yearsToCollege', Number(e.target.value))} max="30" style={{ textAlign: isEn ? 'left' : 'right' }}/>
+                        <FinancialNumberInput min={0} max={30} formatAs="number" aria-label={isEn ? 'Years to College' : 'السنوات للجامعة'} className="input-field" value={child.yearsToCollege === 0 ? '' : child.yearsToCollege} onChange={(e) => handleChange(child.id, 'yearsToCollege', Number(e.target.value))} style={{ textAlign: isEn ? 'left' : 'right' }}/>
                       </div>
                       <div>
                         <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>
                           {isEn ? 'Exp. Return (%)' : 'العائد السنوي (%)'}
                         </label>
-                        <FinancialNumberInput className="input-field" value={child.expectedReturn === 0 ? '' : child.expectedReturn} onChange={(e) => handleChange(child.id, 'expectedReturn', Number(e.target.value))} step="0.5" style={{ textAlign: isEn ? 'left' : 'right' }}/>
+                        <FinancialNumberInput min={0} max={50} formatAs="number" aria-label={isEn ? 'Expected Return (%)' : 'العائد السنوي (%)'} className="input-field" value={child.expectedReturn === 0 ? '' : child.expectedReturn} onChange={(e) => handleChange(child.id, 'expectedReturn', Number(e.target.value))} step="0.5" style={{ textAlign: isEn ? 'left' : 'right' }}/>
                       </div>
                     </div>
                   </div>
@@ -236,7 +249,7 @@ export default function EducationPlanner() {
             );
           })}
 
-          {state.children.length > 0 && (
+          {children.length > 0 && (
              <div style={{ textAlign: 'center', marginTop: '1rem' }}>
                 <button onClick={handleAddChild} className="btn-secondary" style={{ padding: '1rem 2rem', fontSize: '1.1rem', borderRadius: '50px', background: 'rgba(99, 179, 237, 0.1)', color: 'var(--accent-blue)', border: '1px dashed var(--accent-blue)' }}>
                   + {isEn ? 'Add Another Child' : 'إضافة طفل آخر لحسابه'}

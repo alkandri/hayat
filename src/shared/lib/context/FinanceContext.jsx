@@ -63,7 +63,7 @@ export const EMPTY_DATA = {
     },
     riskManagement: { lifeInsurancePayout: 0 },
     retirement: { currentAge: 30, retirementAge: 60, monthlySavings: 0, expectedReturn: 8 },
-    education: { goalCost: 0, monthlySavings: 0, yearsToCollege: 0, expectedReturn: 8 },
+    education: { children: [], goalCost: 0, monthlySavings: 0, yearsToCollege: 0, expectedReturn: 8 },
     taxAndDreams: { taxRate: 0, annualSavings: 0, years: 0, expectedReturn: 0, dreamCost: 0, dreamYears: 0, dreamReturn: 0, dreamTaxRate: 0 },
     docOrganizer: { yearsLog: {} },
     annualTracker: { months: {} },

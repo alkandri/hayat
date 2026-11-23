@@ -461,4 +461,12 @@ describe("Checkpoint 31 — Section 9 (U1–U16) Unverified Surfaces Hardening S
     const loaded = await api.getFinancialData(freshUser.id);
     expect(loaded).toBeNull();
   });
+
+  it("CP21 Q6: EMPTY_DATA.education starts with zero children (children: []) so fresh accounts never pre-populate an example child", async () => {
+    const { EMPTY_DATA } = await import("@/shared/lib/context/FinanceContext");
+    expect(Array.isArray(EMPTY_DATA.education.children)).toBe(true);
+    expect(EMPTY_DATA.education.children).toHaveLength(0);
+    expect(EMPTY_DATA.education.monthlySavings).toBe(0);
+    expect(EMPTY_DATA.education.goalCost).toBe(0);
+  });
 });
