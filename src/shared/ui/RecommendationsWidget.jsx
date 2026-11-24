@@ -140,10 +140,13 @@ export default function RecommendationsWidget({ metrics }) {
         display: 'flex',
         flexDirection: 'column',
         gap: '1rem',
+        minWidth: 0,
+        maxWidth: '100%',
+        boxSizing: 'border-box',
         overflow: 'hidden'
       }}
     >
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', flexDirection: 'row' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', flexDirection: 'row', minWidth: 0, maxWidth: '100%' }}>
         
         {/* Navigation Arrow Left */}
         {total > 1 && (
@@ -171,7 +174,7 @@ export default function RecommendationsWidget({ metrics }) {
           </button>
         )}
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexDirection: 'row', flex: 1, minWidth: '280px', padding: '0 0.5rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexDirection: 'row', flex: 1, minWidth: 'min(280px, 100%)', maxWidth: '100%', padding: '0 0.5rem', boxSizing: 'border-box' }}>
           <div 
             style={{ 
               width: '48px', 
@@ -259,7 +262,7 @@ export default function RecommendationsWidget({ metrics }) {
 
       {/* Bullet Pagination Indicators */}
       {total > 1 && (
-        <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'center', alignItems: 'center', marginTop: '0.25rem' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', justifyContent: 'center', alignItems: 'center', marginTop: '0.25rem', maxWidth: '100%' }}>
           {recommendations.map((_, idx) => {
             const isActive = idx === safeIndex;
             return (

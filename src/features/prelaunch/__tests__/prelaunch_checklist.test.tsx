@@ -263,6 +263,26 @@ describe("Pre-Launch 10-Point Verification Suite", () => {
     expect(topHeaderCode).toContain("@media (max-width: 1100px)");
     expect(topHeaderCode).toContain("flex-wrap: wrap;");
     expect(topHeaderCode).toContain("overflow-x: clip;");
+
+    // CP22 K1: Dynamic Dashboard widgets (GlobalBenchmarks tab bar, Recommendations, Gamification) must wrap & clamp min-width
+    const benchmarksCode = fs.readFileSync(
+      path.join(ROOT, "src/shared/ui/GlobalBenchmarksWidget.jsx"),
+      "utf8",
+    );
+    expect(benchmarksCode).toContain("flexWrap: 'wrap'");
+    expect(benchmarksCode).toContain("minmax(min(100%, 280px), 1fr)");
+
+    const recsCode = fs.readFileSync(
+      path.join(ROOT, "src/shared/ui/RecommendationsWidget.jsx"),
+      "utf8",
+    );
+    expect(recsCode).toContain("minWidth: 'min(280px, 100%)'");
+
+    const gamificationCode = fs.readFileSync(
+      path.join(ROOT, "src/shared/ui/GamificationWidget.jsx"),
+      "utf8",
+    );
+    expect(gamificationCode).toContain("minWidth: 'min(240px, 100%)'");
   });
 
   it("14️⃣ Settings Clean-Load & Dirty-State Isolation (CP21 Q8): prevents false unsaved-changes banner, mount-time FX dirtying, and reset() auto-save on load", () => {

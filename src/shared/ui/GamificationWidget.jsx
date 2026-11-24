@@ -139,7 +139,7 @@ export default function GamificationWidget() {
         padding: '1.5rem', 
         marginBottom: '1.5rem', 
         border: '1px solid var(--accent-gold)', 
-        background: 'linear-gradient(135deg, rgba(230,157,0,0.1), rgba(230,157,0,0.02))' 
+        background: 'linear-gradient(135deg, rgba(230,157,0,0.1), rgba(230,157,0,0.02))', minWidth: 0, maxWidth: '100%', boxSizing: 'border-box', overflow: 'hidden' 
       }}
     >
       <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
@@ -168,7 +168,7 @@ export default function GamificationWidget() {
           </div>
 
           {/* Progress Bar */}
-          <div style={{ flex: 1, minWidth: '240px', display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+          <div style={{ flex: 1, minWidth: 'min(240px, 100%)', maxWidth: '100%', display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: 'var(--text-muted)', flexDirection: 'row' }}>
               <span>{isEn ? 'XP Progress to next level' : 'التقدم للمستوى التالي'}</span>
               <span>{Math.round(progress)}%</span>
@@ -200,7 +200,7 @@ export default function GamificationWidget() {
           <h4 style={{ margin: '0 0 0.85rem 0', fontSize: '0.9rem', color: 'var(--text-secondary)', textAlign: isEn ? 'left' : 'right', fontWeight: 'bold' }}>
             {isEn ? "Financial Milestones & Badges" : "أوسمتك وإنجازاتك المالية"}
           </h4>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '0.75rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 140px), 1fr))', gap: '0.75rem', minWidth: 0 }}>
             {badges.map((badge) => (
               <div 
                 key={badge.id}

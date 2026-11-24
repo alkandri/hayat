@@ -159,7 +159,11 @@ export default function GlobalBenchmarksWidget({ savRate, houseRatio, debtRatio,
           flexDirection: 'column',
           gap: '1.25rem',
           position: 'relative',
-          border: '1px solid var(--glass-border)'
+          border: '1px solid var(--glass-border)',
+          minWidth: 0,
+          maxWidth: '100%',
+          boxSizing: 'border-box',
+          overflow: 'hidden'
         }}
       >
         {/* Metric Header */}
@@ -828,17 +832,21 @@ export default function GlobalBenchmarksWidget({ savRate, houseRatio, debtRatio,
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', marginBottom: '1.5rem' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', marginBottom: '1.5rem', minWidth: 0, maxWidth: '100%', boxSizing: 'border-box' }}>
       
       {/* Premium Glassmorphic Tab Switcher */}
       <div 
         className="glass-panel" 
         style={{ 
           display: 'flex', 
+          flexWrap: 'wrap',
           gap: '0.35rem', 
           padding: '0.35rem', 
           borderRadius: 'var(--md-sys-shape-corner-medium)', 
-          overflowX: 'auto',
+          minWidth: 0,
+          maxWidth: '100%',
+          boxSizing: 'border-box',
+          overflowX: 'hidden',
           alignItems: 'center',
           border: '1px solid var(--glass-border)',
           background: 'rgba(255, 255, 255, 0.02)',
@@ -914,7 +922,7 @@ export default function GlobalBenchmarksWidget({ savRate, houseRatio, debtRatio,
             {isEn ? 'First: Liquidity & Safety Indicators' : 'أولاً: مؤشرات الأمان والسيولة (Liquidity & Safety)'}
           </h3>
           
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.25rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '1.25rem', minWidth: 0 }}>
             {renderMetric({
               title: isEn ? 'Emergency Fund Coverage' : 'مؤشر صندوق الطوارئ',
               val: efMonths,
@@ -959,7 +967,7 @@ export default function GlobalBenchmarksWidget({ savRate, houseRatio, debtRatio,
             {isEn ? 'Second: Wealth Building & Investment Indicators' : 'ثانياً: مؤشرات بناء الثروة والاستثمار (Wealth Building)'}
           </h3>
           
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.25rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '1.25rem', minWidth: 0 }}>
             {renderMetric({
               title: isEn ? 'Investment Rate' : 'مؤشر كفاءة الاستثمار',
               tooltip: isEn ? '(Monthly Investments / Monthly Savings) - Measures how much of your savings is actually invested.' : '(الاستثمارات الشهرية ÷ الفائض الشهري) يقيس نسبة مدخراتك التي يتم استثمارها فعلياً بدلاً من تجميدها.',
@@ -1005,7 +1013,7 @@ export default function GlobalBenchmarksWidget({ savRate, houseRatio, debtRatio,
             {isEn ? 'Third: Solvency & Debt Ratios' : 'ثالثاً: مؤشرات الملاءة المالية ونسبة الديون (Solvency & Debt Ratios)'}
           </h3>
           
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.25rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '1.25rem', minWidth: 0 }}>
             {renderMetric({
               title: isEn ? 'Total Debt-to-Income (DTI)' : 'إجمالي التزامات الدخل الشامل (DTI)',
               val: totalDti,
@@ -1038,7 +1046,7 @@ export default function GlobalBenchmarksWidget({ savRate, houseRatio, debtRatio,
             {isEn ? 'Fourth: Cash Flow Efficiency & Savings' : 'رابعاً: كفاءة التدفق النقدي والادخار (Cash Flow Efficiency & Savings)'}
           </h3>
           
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.25rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '1.25rem', minWidth: 0 }}>
             {renderMetric({
               title: isEn ? 'Savings Rate' : 'معدل الادخار',
               val: savRate,

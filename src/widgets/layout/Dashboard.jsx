@@ -493,10 +493,10 @@ export default function Dashboard() {
       </Suspense>
 
       {/* HERO ROW */}
-      <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-6 min-w-0 max-w-full">
         
         {/* Speedometer */}
-          <div data-tour="step-speedometer" className="glass-panel" style={{ padding: '2rem 1.5rem', textAlign: 'center', position: 'relative', overflow: 'visible', height: 'auto', minHeight: '100%', display: 'flex', flexDirection: 'column', gap: '1rem', alignItems: 'center' }}>
+          <div data-tour="step-speedometer" className="glass-panel" style={{ padding: '2rem 1.5rem', textAlign: 'center', position: 'relative', overflow: 'hidden', minWidth: 0, maxWidth: '100%', boxSizing: 'border-box', height: 'auto', minHeight: '100%', display: 'flex', flexDirection: 'column', gap: '1rem', alignItems: 'center' }}>
             <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '4px', background: 'linear-gradient(90deg, #d31510, #e59f00, #00a325, #004b87, #7e0095)' }}></div>
             <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-muted)', fontWeight: 'bold' }}>{isEn ? 'Financial Health Score' : 'مؤشر الصحة المالية'}</div>
             
@@ -622,7 +622,7 @@ export default function Dashboard() {
           </div>
 
         {/* Net Worth Hero */}
-          <div data-tour="step-networth" className="glass-panel" style={{ padding: '2rem', display: 'flex', flexDirection: 'column', position: 'relative', overflow: 'visible', height: 'auto', minHeight: '100%' }}>
+          <div data-tour="step-networth" className="glass-panel" style={{ padding: '2rem', display: 'flex', flexDirection: 'column', position: 'relative', overflow: 'hidden', minWidth: 0, maxWidth: '100%', boxSizing: 'border-box', height: 'auto', minHeight: '100%' }}>
             <div style={{ position: 'absolute', top: 0, right: 0, width: '250px', height: '250px', background: 'radial-gradient(circle at top right, rgba(183,148,244,0.1), transparent 70%)', pointerEvents: 'none' }}></div>
             
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.5rem', flexWrap: 'wrap', gap: '0.5rem' }}>
