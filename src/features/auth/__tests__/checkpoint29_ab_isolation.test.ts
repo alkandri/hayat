@@ -370,4 +370,138 @@ describe("DEF-01: Controlled A/B Cross-Account Isolation Test (New Next.js Archi
     const dataB = await api.getFinancialData(userBId);
     expect(dataB).toBeNull();
   });
+
+  it("CP21 Self-Review Closure: proves 4-store isolation (Debt Snowball, Budget Editor, Trading Platform, Balance Sheet) across create-under-A -> hard-reload-under-B", async () => {
+    const userA = await useAuthStore.getState().register({
+      name: "Noura Almutairi",
+      email: "noura.cp21@example.com",
+      pin: "7744",
+    });
+    const userAId = userA.id!;
+
+    // 1. Populate all 4 stores under Account A
+    useFinanceStore
+      .getState()
+      .updateDebts([
+        {
+          id: "d-a",
+          name: "Auto Loan",
+          balance: 11000,
+          minPayment: 220,
+          rate: 4.5,
+        },
+      ]);
+    useFinanceStore
+      .getState()
+      .setBalanceSheetAssets([
+        {
+          id: "bs_cash",
+          name: "cash",
+          amount: 25000,
+          source: "balance-sheet",
+        } as any,
+      ]);
+    useFinanceStore
+      .getState()
+      .setBalanceSheetLiabilities([
+        {
+          id: "bs_margin",
+          name: "margin",
+          amount: 4000,
+          source: "balance-sheet",
+        } as any,
+      ]);
+    useFinanceStore
+      .getState()
+      .setPortfolio([
+        {
+          id: "p-a",
+          symbol: "AAPL",
+          quantity: 15,
+          avgPrice: 185,
+          currentPrice: 192,
+        } as any,
+      ]);
+    mockLocal.setItem(
+      `myportfolios.portfolios.v1.${userAId}`,
+      JSON.stringify([
+        { id: "pf-a", name: "Noura Growth", baseCurrency: "USD" },
+      ]),
+    );
+    mockLocal.setItem(
+      `myportfolios.transactions.v1.${userAId}`,
+      JSON.stringify([
+        {
+          id: "tx-a",
+          portfolioId: "pf-a",
+          ticker: "AAPL",
+          side: "BUY",
+          quantity: 15,
+          purchasePrice: 185,
+        },
+      ]),
+    );
+
+    await api.saveFinancialData(userAId, {
+      incomeStatement: {
+        income: { salary: 3400 },
+        expenses: { rent: 850 },
+        userEdited: true,
+      },
+      balanceSheet: {
+        assets: { cash: 25000 },
+        liabilities: { margin: 4000 },
+        userEdited: true,
+      },
+      debtDestroyer: {
+        debts: useFinanceStore.getState().debts,
+        extraPayment: 150,
+        userEdited: true,
+      },
+    });
+
+    // 2. Switch to brand-new Account B and simulate hard reload (F5)
+    await useAuthStore.getState().logout();
+    const userB = await useAuthStore.getState().register({
+      name: "Faisal Alotaibi",
+      email: "faisal.cp21@example.com",
+      pin: "8822",
+    });
+    const userBId = userB.id!;
+
+    // Simulate late unload writes from Account A across Budget Editor & Balance Sheet
+    api.saveFinancialDataSync(userAId, {
+      incomeStatement: {
+        income: { salary: 3400 },
+        expenses: { rent: 850 },
+        userEdited: true,
+      },
+      balanceSheet: {
+        assets: { cash: 25000 },
+        liabilities: { margin: 4000 },
+        userEdited: true,
+      },
+    });
+
+    // Hard reload rehydration for Account B
+    useFinanceStore.persist.rehydrate();
+    const stateB = useFinanceStore.getState();
+    expect(stateB.debts).toEqual([]);
+    expect(stateB.assets).toEqual([]);
+    expect(stateB.liabilities).toEqual([]);
+    expect(stateB.portfolio).toEqual([]);
+
+    expect(
+      mockLocal.getItem(`myportfolios.portfolios.v1.${userBId}`),
+    ).toBeNull();
+    expect(
+      mockLocal.getItem(`myportfolios.transactions.v1.${userBId}`),
+    ).toBeNull();
+    expect(await api.getFinancialData(userBId)).toBeNull();
+
+    // Account A's own Trading Platform & encrypted profile remain intact for Account A
+    expect(
+      mockLocal.getItem(`myportfolios.portfolios.v1.${userAId}`),
+    ).not.toBeNull();
+  });
 });
