@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useFinanceData } from '@/shared/lib/context/FinanceContext';
 import { useFinanceStore } from '@/shared/store/financeStore';
+import { useAuthStore } from '@/features/auth/store/useAuthStore';
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
 import { useToast } from '@/shared/lib/context/ToastContext';
 import { formatCurrency } from '@/shared/lib/utils/financeMath';
@@ -135,12 +136,19 @@ export default function BalanceSheet() {
 
   const [foreignAssets, setForeignAssets] = useState(bs.foreignAssets || []);
   const [explicitZeros, setExplicitZeros] = useState(bs.explicitZeros || {});
+  const currentUser = useAuthStore(state => state.currentUser);
+  const activeUserKey = currentUser?.id || currentUser?.name || '';
   const [isInitialized, setIsInitialized] = useState(false);
   const hasUserEditedRef = useRef(false);
+  const ownerKeyRef = useRef(activeUserKey);
 
   const { setBalanceSheetAssets, setBalanceSheetLiabilities } = useFinanceStore();
 
   useEffect(() => {
+    if (ownerKeyRef.current !== activeUserKey) {
+      ownerKeyRef.current = activeUserKey;
+      hasUserEditedRef.current = false;
+    }
     if (isDataLoading) return;
     if (hasUserEditedRef.current) return;
 
@@ -177,7 +185,7 @@ export default function BalanceSheet() {
     setForeignAssets(currentBs.foreignAssets || []);
     setExplicitZeros(currentBs.explicitZeros || {});
     setIsInitialized(true);
-  }, [isDataLoading, financialData]);
+  }, [isDataLoading, financialData, activeUserKey]);
 
   // Calculations needed for ref and syncing
   const customSumA = customAssets.reduce((s, c) => s + (Number(c.amount)||0), 0);
@@ -213,6 +221,8 @@ export default function BalanceSheet() {
   // Handle normal background saving whenever user edits
   useEffect(() => {
     if (!isInitialized || !hasUserEditedRef.current) return;
+    if (ownerKeyRef.current !== activeUserKey) return;
+    if (typeof window !== 'undefined' && window.isSwitchingUser) return;
     updateExerciseData('balanceSheet', {
       assets: aArgs,
       liabilities: lArgs,
@@ -225,13 +235,27 @@ export default function BalanceSheet() {
       userEdited: true
     });
     updateExerciseData('exercise7', { totalAssets: tA, totalLiabilities: tL });
-  }, [isInitialized, aArgs, lArgs, customAssets, customLiabs, foreignAssets, explicitZeros, lifeIns, efTgt, tA, tL, updateExerciseData]);
+  }, [isInitialized, aArgs, lArgs, customAssets, customLiabs, foreignAssets, explicitZeros, lifeIns, efTgt, tA, tL, updateExerciseData, activeUserKey]);
 
   useEffect(() => {
     if (!isInitialized) return;
     
     const handleBeforeUnload = () => {
       if (!hasUserEditedRef.current) return;
+      if (typeof window !== 'undefined' && window.isSwitchingUser) return;
+      if (typeof window !== 'undefined' && window.localStorage) {
+        try {
+          const currStr = window.localStorage.getItem('finance_app_current_user');
+          if (!currStr) return;
+          const curr = JSON.parse(currStr);
+          const normOwner = String(ownerKeyRef.current || '').trim().normalize('NFC').toLowerCase();
+          const normId = String(curr?.id || '').trim().normalize('NFC').toLowerCase();
+          const normName = String(curr?.name || '').trim().normalize('NFC').toLowerCase();
+          if (!normOwner || (normOwner !== normId && normOwner !== normName)) return;
+        } catch {
+          return;
+        }
+      }
       const s = stateRef.current;
       updateExerciseDataSync('balanceSheet', {
         assets: s.aArgs, liabilities: s.lArgs, customAssets: s.customAssets, customLiabs: s.customLiabs, foreignAssets: s.foreignAssets, explicitZeros: s.explicitZeros, life_ins_payout: s.lifeIns, efTarget: s.efTgt, userEdited: true
@@ -248,6 +272,8 @@ export default function BalanceSheet() {
 
   useEffect(() => {
     if (!isInitialized) return;
+    if (ownerKeyRef.current !== activeUserKey) return;
+    if (typeof window !== 'undefined' && window.isSwitchingUser) return;
     
     // Sync to global store
     const bsAssets = [
@@ -267,7 +293,7 @@ export default function BalanceSheet() {
     const tA = Object.values(aArgs).reduce((s, v) => s + (Number(v)||0), 0) + customAssets.reduce((s, c) => s + (Number(c.amount)||0), 0) + foreignAssets.reduce((s, fa) => s + ((Number(fa.amount)||0) * (Number(fa.fxRate)||1)), 0);
     const tL = Object.values(lArgs).reduce((s, v) => s + (Number(v)||0), 0) + customLiabs.reduce((s, c) => s + (Number(c.amount)||0), 0);
     
-  }, [isInitialized, aArgs, lArgs, customAssets, customLiabs, foreignAssets, lifeIns, efTgt, tA, tL, setBalanceSheetAssets, setBalanceSheetLiabilities]);
+  }, [isInitialized, aArgs, lArgs, customAssets, customLiabs, foreignAssets, lifeIns, efTgt, tA, tL, setBalanceSheetAssets, setBalanceSheetLiabilities, activeUserKey]);
 
   const updateZeroFlag = (key, rawVal) => {
     setExplicitZeros(prev => {

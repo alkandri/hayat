@@ -1,6 +1,7 @@
 import FinancialNumberInput from '@/shared/ui/FinancialNumberInput';
 import React, { useState, useEffect, useRef } from 'react';
 import { useFinanceData } from '@/shared/lib/context/FinanceContext';
+import { useAuthStore } from '@/features/auth/store/useAuthStore';
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
 import { formatCurrency, MAX_FINANCIAL_ITEM, getIncFieldVal, getExpFieldVal } from '@/shared/lib/utils/financeMath';
 import { toneForAmount, FINANCE_TONE_CLASSES } from '@/utils/financeColor';
@@ -87,9 +88,12 @@ export default function AnnualTracker() {
     });
     return { ...raw, months: cleanMonths };
   });
+  const currentUser = useAuthStore(state => state.currentUser);
+  const activeUserKey = currentUser?.id || currentUser?.name || '';
   const [expandedCats, setExpandedCats] = useState({});
   const [isInitialized, setIsInitialized] = useState(!isDataLoading);
   const hasUserEditedRef = useRef(false);
+  const ownerKeyRef = useRef(activeUserKey);
 
   const handleKeyDown = (e) => {
     if (e.key === 'Tab') {
@@ -118,6 +122,10 @@ export default function AnnualTracker() {
   };
 
   useEffect(() => {
+    if (ownerKeyRef.current !== activeUserKey) {
+      ownerKeyRef.current = activeUserKey;
+      hasUserEditedRef.current = false;
+    }
     if (isDataLoading) return;
     if (hasUserEditedRef.current) return;
       const loadedState = financialData?.annualTracker || { months: {} };
@@ -147,7 +155,7 @@ export default function AnnualTracker() {
       setState({ ...loadedState, months: newMonths });
       setIsInitialized(true);
 
-  }, [isDataLoading, financialData]);
+  }, [isDataLoading, financialData, activeUserKey]);
 
   const stateRef = useRef(state);
   useEffect(() => {
@@ -159,9 +167,22 @@ export default function AnnualTracker() {
     
     // Ensure data persists even on fast unmounts or beforeunload
     const handleBeforeUnload = () => {
-      if (hasUserEditedRef.current) {
-        updateExerciseDataSync('annualTracker', stateRef.current);
+      if (!hasUserEditedRef.current) return;
+      if (typeof window !== 'undefined' && window.isSwitchingUser) return;
+      if (typeof window !== 'undefined' && window.localStorage) {
+        try {
+          const currStr = window.localStorage.getItem('finance_app_current_user');
+          if (!currStr) return;
+          const curr = JSON.parse(currStr);
+          const normOwner = String(ownerKeyRef.current || '').trim().normalize('NFC').toLowerCase();
+          const normId = String(curr?.id || '').trim().normalize('NFC').toLowerCase();
+          const normName = String(curr?.name || '').trim().normalize('NFC').toLowerCase();
+          if (!normOwner || (normOwner !== normId && normOwner !== normName)) return;
+        } catch {
+          return;
+        }
       }
+      updateExerciseDataSync('annualTracker', stateRef.current);
     };
     window.addEventListener('beforeunload', handleBeforeUnload);
     return () => {
@@ -173,8 +194,10 @@ export default function AnnualTracker() {
   // Handle normal background saving
   useEffect(() => {
     if (!isInitialized || !hasUserEditedRef.current) return;
+    if (ownerKeyRef.current !== activeUserKey) return;
+    if (typeof window !== 'undefined' && window.isSwitchingUser) return;
     updateExerciseData('annualTracker', state);
-  }, [state, isInitialized, updateExerciseData]);
+  }, [state, isInitialized, updateExerciseData, activeUserKey]);
 
   const toggleCat = (catId) => {
     setExpandedCats(prev => ({ ...prev, [catId]: !prev[catId] }));

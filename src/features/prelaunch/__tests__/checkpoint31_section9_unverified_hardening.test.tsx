@@ -469,4 +469,29 @@ describe("Checkpoint 31 — Section 9 (U1–U16) Unverified Surfaces Hardening S
     expect(EMPTY_DATA.education.monthlySavings).toBe(0);
     expect(EMPTY_DATA.education.goalCost).toBe(0);
   });
+
+  it("CP21 §8: BalanceSheet, AnnualTracker, and clearFinancialData enforce active-user scoping across switches and data clears", () => {
+    const bsCode = fs.readFileSync(
+      path.join(ROOT, "src/features/balance-sheet/BalanceSheet.jsx"),
+      "utf8",
+    );
+    expect(bsCode).toContain("ownerKeyRef");
+    expect(bsCode).toContain("window.isSwitchingUser");
+
+    const trackerCode = fs.readFileSync(
+      path.join(ROOT, "src/features/exercises/Exercise14/AnnualTracker.jsx"),
+      "utf8",
+    );
+    expect(trackerCode).toContain("ownerKeyRef");
+    expect(trackerCode).toContain("window.isSwitchingUser");
+
+    const financeCtxCode = fs.readFileSync(
+      path.join(ROOT, "src/shared/lib/context/FinanceContext.jsx"),
+      "utf8",
+    );
+    expect(financeCtxCode).toContain("activeId && k.endsWith(`.${activeId}`)");
+    expect(financeCtxCode).not.toContain(
+      "k.startsWith('myportfolios.') || k.startsWith('hayatech_stockval_session') || k.startsWith('hayat_')",
+    );
+  });
 });

@@ -766,9 +766,30 @@ export const FinanceProvider = ({ children }) => {
     try {
       if (typeof window !== 'undefined') {
         const keysToRemove = [];
+        const activeId = currentUser?.id ? String(currentUser.id).trim() : '';
+        const activeName = currentUser?.name ? String(currentUser.name).trim() : '';
+        const activeEmail = currentUser?.email ? String(currentUser.email).trim().toLowerCase() : '';
         for (let i = 0; i < window.localStorage.length; i++) {
           const k = window.localStorage.key(i);
-          if (k && (k.startsWith('myportfolios.') || k.startsWith('hayatech_stockval_session') || k.startsWith('hayat_'))) {
+          if (!k) continue;
+          if (k.startsWith('hayatech_stockval_session')) {
+            keysToRemove.push(k);
+          } else if (k.startsWith('myportfolios.')) {
+            if (
+              (activeId && k.endsWith(`.${activeId}`)) ||
+              (activeName && k.endsWith(`.${activeName}`)) ||
+              k.endsWith('.default') ||
+              k.endsWith('.guest') ||
+              k.endsWith('.unauthenticated_dummy_key') ||
+              k === 'myportfolios.portfolios.v1' ||
+              k === 'myportfolios.transactions.v1'
+            ) {
+              keysToRemove.push(k);
+            }
+          } else if (
+            k === `hayat_${activeName || 'default'}_aiChat` ||
+            (activeEmail && k === `hayat_lock_prefs:${activeEmail}`)
+          ) {
             keysToRemove.push(k);
           }
         }
