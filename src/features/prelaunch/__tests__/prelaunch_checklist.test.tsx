@@ -289,4 +289,43 @@ describe("Pre-Launch 10-Point Verification Suite", () => {
       /setValue\('fxRate',\s*calculatedRate,\s*\{\s*shouldDirty:\s*true\s*\}\)/,
     );
   });
+
+  it("15️⃣ Element Interaction Regression Suite (CP21 §5): verifies Header AI reply resolver, salary/rent/debt bounds + cross-account guard, and Forgot-PIN email masking", () => {
+    const topAiCode = fs.readFileSync(
+      path.join(ROOT, "src/shared/ui/TopAIGuide.jsx"),
+      "utf8",
+    );
+    expect(topAiCode).toContain("export function resolveCopilotReplyText");
+    expect(topAiCode).toContain("obj?.userMessage");
+    expect(topAiCode).toContain("resolveCopilotReplyText(responseData, isEn)");
+
+    const incomeCode = fs.readFileSync(
+      path.join(ROOT, "src/features/income-statement/IncomeStatement.jsx"),
+      "utf8",
+    );
+    expect(incomeCode).toContain("min={0} max={9999999}");
+    expect(incomeCode).toContain(
+      "Math.min(9999999, Math.max(0, Number(e.target?.value) || 0))",
+    );
+    expect(incomeCode).toContain("ownerKeyRef");
+    expect(incomeCode).toContain("window.isSwitchingUser");
+
+    const debtCode = fs.readFileSync(
+      path.join(ROOT, "src/features/debt-destroyer/DebtDestroyer.jsx"),
+      "utf8",
+    );
+    expect(debtCode).toContain("min={0} max={9999999}");
+    expect(debtCode).toContain(
+      "Math.min(upperBound, Math.max(0, Number(val) || 0))",
+    );
+
+    const pinScreenCode = fs.readFileSync(
+      path.join(ROOT, "src/shared/ui/PinScreen.jsx"),
+      "utf8",
+    );
+    expect(pinScreenCode).toContain(
+      "if (!trimmed || trimmed === 'undefined' || trimmed === 'null') return '';",
+    );
+    expect(pinScreenCode).toContain("maskedEmailHint");
+  });
 });

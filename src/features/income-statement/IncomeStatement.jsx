@@ -6,6 +6,7 @@ import { useFinanceData } from '@/shared/lib/context/FinanceContext';
 import { useFinanceStore } from '@/shared/store/financeStore';
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
 import { useToast } from '@/shared/lib/context/ToastContext';
+import { useAuth } from '@/shared/lib/context/AuthContext';
 import { getSavingsRate, formatCurrency, calculateIncomeStatementTotals, getExpFieldVal, getIncFieldVal } from '@/shared/lib/utils/financeMath';
 import { toneForAmount, FINANCE_TONE_CLASSES } from '@/utils/financeColor';
 import { ArrowRight, ArrowLeft, AlertTriangle, X, MessageCircle, Wallet, Banknote, Home, Car, Utensils, CreditCard, Smartphone, CheckCircle, Trash2, TrendingUp, TrendingDown, Star, Sparkles, PartyPopper, Check, Save } from 'lucide-react';
@@ -130,8 +131,10 @@ export default function IncomeStatement() {
   const storeDebts = useFinanceStore(state => state.debts);
   const { lang } = useLanguage();
   const { addToast } = useToast();
+  const { currentUser } = useAuth();
   const isEn = lang === 'en';
   const currency = financialData?.settings?.currencySymbol || '';
+  const activeUserKey = currentUser?.id || currentUser?.name || '';
 
   const dataEn = financialData?.incomeStatement || {};
   const data = {
@@ -152,8 +155,13 @@ export default function IncomeStatement() {
   const [openExp, setOpenExp] = useState(true);
   const [isInitialized, setIsInitialized] = useState(false);
   const hasUserEditedRef = useRef(false);
+  const ownerKeyRef = useRef(activeUserKey);
 
   useEffect(() => {
+    if (ownerKeyRef.current !== activeUserKey) {
+      ownerKeyRef.current = activeUserKey;
+      hasUserEditedRef.current = false;
+    }
     if (isDataLoading) return;
     if (hasUserEditedRef.current) return;
 
@@ -193,7 +201,7 @@ export default function IncomeStatement() {
     setCustom(dataEn.custom || EMPTY_CUSTOM);
     setExplicitZeros(dataEn.explicitZeros || {});
     setIsInitialized(true);
-  }, [isDataLoading, financialData]);
+  }, [isDataLoading, financialData, activeUserKey]);
 
   // Auto-pull ssTax from Settings if not manually set
   useEffect(() => {
@@ -285,11 +293,27 @@ export default function IncomeStatement() {
   const impTotalExp = impTotalExpenses;
 
   const stateRef = useRef({ incArgs, expArgs, impIncArgs, impExpArgs, custom, explicitZeros, impTotalInc, impTotalExp, totalInc, totalExp });
-  stateRef.current = { incArgs, expArgs, impIncArgs, impExpArgs, custom, explicitZeros, impTotalInc, impTotalExp, totalInc, totalExp };
+  useEffect(() => {
+    stateRef.current = { incArgs, expArgs, impIncArgs, impExpArgs, custom, explicitZeros, impTotalInc, impTotalExp, totalInc, totalExp };
+  }, [incArgs, expArgs, impIncArgs, impExpArgs, custom, explicitZeros, impTotalInc, impTotalExp, totalInc, totalExp]);
 
   useEffect(() => {
     const handleBeforeUnload = () => {
       if (!hasUserEditedRef.current || !isInitialized) return;
+      if (typeof window !== 'undefined' && window.isSwitchingUser) return;
+      if (typeof window !== 'undefined' && window.localStorage) {
+        try {
+          const currStr = window.localStorage.getItem('finance_app_current_user');
+          if (!currStr) return;
+          const curr = JSON.parse(currStr);
+          const normOwner = String(ownerKeyRef.current || '').trim().normalize('NFC').toLowerCase();
+          const normId = String(curr?.id || '').trim().normalize('NFC').toLowerCase();
+          const normName = String(curr?.name || '').trim().normalize('NFC').toLowerCase();
+          if (!normOwner || (normOwner !== normId && normOwner !== normName)) return;
+        } catch {
+          return;
+        }
+      }
       const s = stateRef.current;
       updateExerciseDataSync('incomeStatement', { income: s.incArgs, expenses: s.expArgs, improvedIncome: s.impIncArgs, improvedExpenses: s.impExpArgs, custom: s.custom, explicitZeros: s.explicitZeros, targetTotalIncome: s.impTotalInc, targetTotalExpenses: s.impTotalExp, userEdited: true });
       updateExerciseDataSync('exercise3', { expenses: [], totalIncome: s.totalInc, totalExpenses: s.totalExp });
@@ -305,10 +329,12 @@ export default function IncomeStatement() {
   // Sync back to context
   useEffect(() => {
     if (!isInitialized || !hasUserEditedRef.current) return;
+    if (ownerKeyRef.current !== activeUserKey) return;
+    if (typeof window !== 'undefined' && window.isSwitchingUser) return;
     updateExerciseData('incomeStatement', { income: incArgs, expenses: expArgs, improvedIncome: impIncArgs, improvedExpenses: impExpArgs, custom, explicitZeros, targetTotalIncome: impTotalInc, targetTotalExpenses: impTotalExp, cleared: totalInc === 0 && totalExp === 0 && impTotalInc === 0 && impTotalExp === 0, userEdited: true });
     updateExerciseData('exercise2', { totalIncome: totalInc });
     updateExerciseData('exercise3', { totalExpenses: totalExp, totalIncome: totalInc });
-  }, [incArgs, expArgs, impIncArgs, impExpArgs, custom, explicitZeros, impTotalInc, impTotalExp, totalInc, totalExp, updateExerciseData, isInitialized]);
+  }, [incArgs, expArgs, impIncArgs, impExpArgs, custom, explicitZeros, impTotalInc, impTotalExp, totalInc, totalExp, updateExerciseData, isInitialized, activeUserKey]);
 
   const updateZeroFlag = (key, rawVal) => {
     setExplicitZeros(prev => {
