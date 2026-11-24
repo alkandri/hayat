@@ -264,4 +264,29 @@ describe("Pre-Launch 10-Point Verification Suite", () => {
     expect(topHeaderCode).toContain("flex-wrap: wrap;");
     expect(topHeaderCode).toContain("overflow-x: clip;");
   });
+
+  it("14️⃣ Settings Clean-Load & Dirty-State Isolation (CP21 Q8): prevents false unsaved-changes banner, mount-time FX dirtying, and reset() auto-save on load", () => {
+    const settingsProfileCode = fs.readFileSync(
+      path.join(ROOT, "src/features/settings/components/SettingsProfile.jsx"),
+      "utf8",
+    );
+    const identityTabCode = fs.readFileSync(
+      path.join(ROOT, "src/features/settings/components/IdentityTab.jsx"),
+      "utf8",
+    );
+
+    // Must never show a false unsaved-changes warning banner on load
+    expect(settingsProfileCode).not.toContain("لديك تغييرات غير محفوظة");
+    expect(settingsProfileCode).not.toContain("You have unsaved changes");
+
+    // watch() auto-save subscription must ignore programmatic reset(initialValues) where info.name is undefined
+    expect(settingsProfileCode).toContain("if (!info?.name) return;");
+
+    // IdentityTab FX fetch must never mark form dirty unless user explicitly changed country/currency
+    expect(identityTabCode).toContain("userChangedCurrencyRef");
+    expect(identityTabCode).toContain("shouldDirty: isUserEdit");
+    expect(identityTabCode).not.toMatch(
+      /setValue\('fxRate',\s*calculatedRate,\s*\{\s*shouldDirty:\s*true\s*\}\)/,
+    );
+  });
 });

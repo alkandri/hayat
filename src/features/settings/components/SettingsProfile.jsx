@@ -207,12 +207,13 @@ export default function SettingsProfile() {
     }
   }, [getValues, currentUser?.name, isDemo, updateUserName, p.currencySymbol, p.fxRate, convertAllFinancialData, updateExerciseData, updateExerciseDataSync, saveFinancialDataImmediate, reset, isEn, addToast]);
 
-  // Auto-save debounced
+  // Auto-save debounced (only on real field edits — ignore programmatic reset() hydration per CP21 Q8)
   useEffect(() => {
     let timer = null;
     let pendingChange = false;
     // eslint-disable-next-line react-hooks/incompatible-library
-    const subscription = watch(() => {
+    const subscription = watch((_, info) => {
+      if (!info?.name) return;
       pendingChange = true;
       clearTimeout(timer);
       timer = setTimeout(() => {

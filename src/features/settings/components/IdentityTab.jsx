@@ -15,26 +15,26 @@ const COUNTRIES_CURRENCIES = [
   { country_en: 'Oman', country_ar: 'عمان', currency: 'riyals', sym: 'OMR', defaultFxRate: 0.385 }
 ];
 
-export const IdentityTab = ({ isEn, isDemo, onAutoSave }) => {
+export const IdentityTab = ({ isEn, onAutoSave }) => {
   const { watch, setValue } = useFormContext();
   const [isFxLoading, setIsFxLoading] = useState(false);
   const currencySymbol = watch('currencySymbol');
   const country = watch('country');
-  const prevCurrencyRef = useRef(currencySymbol);
+  const userChangedCurrencyRef = useRef(false);
 
-  // Handle FX fetching only when user changes currency symbol (never reset entire form over dirty inputs)
+  // Handle FX fetching only when user explicitly changes currency symbol (never mark form dirty on initial load — CP21 Q8)
   useEffect(() => {
     let cancelled = false;
-    const prevSym = prevCurrencyRef.current;
-    prevCurrencyRef.current = currencySymbol;
-    if (prevSym === currencySymbol && Number(watch('fxRate')) > 0) return;
+    const isUserEdit = userChangedCurrencyRef.current;
+    userChangedCurrencyRef.current = false;
+    if (!isUserEdit && Number(watch('fxRate')) > 0) return;
 
     const fetchFx = async () => {
       if (!currencySymbol) return;
       if (currencySymbol === 'USD') {
         const currentFx = watch('fxRate');
         if (currentFx !== 1) {
-          setValue('fxRate', 1, { shouldDirty: true });
+          setValue('fxRate', 1, { shouldDirty: isUserEdit });
         }
         return;
       }
@@ -64,7 +64,7 @@ export const IdentityTab = ({ isEn, isDemo, onAutoSave }) => {
         if (!cancelled && rateVsUsd) {
           const calculatedRate = Number(rateVsUsd.toFixed(5));
           if (watch('fxRate') !== calculatedRate) {
-            setValue('fxRate', calculatedRate, { shouldDirty: true });
+            setValue('fxRate', calculatedRate, { shouldDirty: isUserEdit });
           }
         }
       } catch (err) {
@@ -89,6 +89,7 @@ export const IdentityTab = ({ isEn, isDemo, onAutoSave }) => {
          : "تغيير العملة سيقوم بتحويل أرقامك المالية السابقة في البرنامج تلقائياً بناءً على أحدث أسعار الصرف. هل أنت متأكد من المتابعة؟"
       );
       if (!proceed) return;
+      userChangedCurrencyRef.current = true;
       setValue('country', selectedCtry, { shouldDirty: true });
       setValue('currencySymbol', matched.sym, { shouldDirty: true });
       setValue('currency', matched.currency, { shouldDirty: true });
@@ -162,13 +163,13 @@ export const IdentityTab = ({ isEn, isDemo, onAutoSave }) => {
            </div>
            <div>
               <label className="form-label">{isEn ? 'Currency' : 'العملة'}</label>
-              <input className="input-field" type="text" name="currencySymbol" value={watch('currencySymbol') ?? ''} onChange={(e) => setValue('currencySymbol', e.target.value.toUpperCase(), { shouldDirty: true, shouldTouch: true, shouldValidate: true })} />
+              <input className="input-field" type="text" name="currencySymbol" value={watch('currencySymbol') ?? ''} onChange={(e) => { userChangedCurrencyRef.current = true; setValue('currencySymbol', e.target.value.toUpperCase(), { shouldDirty: true, shouldTouch: true, shouldValidate: true }); }} />
            </div>
          </div>
          <div>
            <label className="form-label">{isEn ? 'FX rate (1 Local = X USD)' : 'سعر الصرف (قيمة عملتك مقابل الدولار)'}</label>
            <div style={{ position: 'relative' }}>
-             <FinancialNumberInput className="input-field" name="fxRate" step="0.00001" min={0} formatAs="number" value={watch('fxRate')} onChange={(e) => setValue('fxRate', e.target.value === '' ? 0 : Number(e.target.value), { shouldDirty: true, shouldTouch: true, shouldValidate: true })} />
+             <FinancialNumberInput className="input-field" name="fxRate" step="0.00001" min={0} max={1000} formatAs="number" value={watch('fxRate')} onChange={(e) => setValue('fxRate', e.target.value === '' ? 0 : Number(e.target.value), { shouldDirty: true, shouldTouch: true, shouldValidate: true })} />
              {isFxLoading && <span style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)' }}>⏳</span>}
            </div>
          </div>
