@@ -108,19 +108,37 @@ export default function TopHeader() {
 
   const purgeDemoArtifacts = () => {
     try {
+      const demoIds = new Set([
+        'user',
+        'demo-user',
+        'demo-hamad-demo',
+        'حمد (تجريبي)',
+        'Hamad (Demo)',
+        'Demo User',
+        'مستخدم تجريبي',
+        'guest',
+        'ضيف',
+      ]);
+      if (isDemoUser && userName) demoIds.add(userName);
+      if (isDemoUser && currentUser?.id) demoIds.add(currentUser.id);
+
       const keysToRemove = [];
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
         if (!k) continue;
+        const matchesDemoSuffix = Array.from(demoIds).some(
+          (d) => k.endsWith(`_${d}`) || k.endsWith(`.${d}`),
+        );
         if (
-          k.startsWith('myportfolios.') ||
           k.startsWith('hayatech_stockval_session') ||
-          k.startsWith('hayat_') ||
-          k === `finance_app_data_${userName}` ||
-          k === `finance_app_data_${currentUser?.id}` ||
-          k === 'finance_app_data_user' ||
-          k === 'finance_app_data_حمد (تجريبي)' ||
-          k === 'finance_app_data_Hamad (Demo)'
+          k === 'myportfolios.portfolios.v1' ||
+          k === 'myportfolios.transactions.v1' ||
+          k.endsWith('.default') ||
+          k.endsWith('.guest') ||
+          k.endsWith('.unauthenticated_dummy_key') ||
+          k === 'hayat_finance_store' ||
+          k === 'hayat_debt_store' ||
+          matchesDemoSuffix
         ) {
           keysToRemove.push(k);
         }

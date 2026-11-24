@@ -112,10 +112,22 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       ]);
 
       const prevUser = get().currentUser;
+      const sessionNorm = String(sessionUser?.name || "")
+        .trim()
+        .normalize("NFC")
+        .toLowerCase();
+      const prevNorm = String(prevUser?.name || "")
+        .trim()
+        .normalize("NFC")
+        .toLowerCase();
       const resolvedUser = sessionUser
         ? {
             ...sessionUser,
-            id: sessionUser.id || prevUser?.id,
+            id:
+              sessionUser.id ||
+              (sessionNorm && sessionNorm === prevNorm
+                ? prevUser?.id
+                : undefined),
           }
         : null;
 

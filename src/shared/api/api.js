@@ -255,13 +255,6 @@ export const api = {
           };
           if (data.salt) {
             user.salt = data.salt;
-            if (!getSessionKey()) {
-              try {
-                const isDemoAcct = data.id === 'demo-user' || ['user', 'demo-user', 'guest'].includes(String(data.name || '').toLowerCase());
-                const fallbackKey = await hashPin(isDemoAcct ? '1234' : '0000', data.salt);
-                setSessionKey(fallbackKey);
-              } catch (e) {}
-            }
           }
         }
       }
@@ -302,6 +295,8 @@ export const api = {
               user.id = curr.id;
               if (curr.pin) user.pin = curr.pin;
               if (curr.pinLength) user.pinLength = curr.pinLength;
+              if (curr.hasCustomPin !== undefined) user.hasCustomPin = curr.hasCustomPin;
+              if (curr.created_at) user.created_at = curr.created_at;
               if (curr.salt && !user.salt) user.salt = curr.salt;
               if (curr.email && !user.email) user.email = curr.email;
               if (curr.role && curr.role !== 'user') user.role = curr.role;
@@ -323,7 +318,8 @@ export const api = {
           if (found) {
             if (found.id) user.id = found.id;
             if (found.pinLength) user.pinLength = found.pinLength;
-            if (found.pin && !user.pin) user.pin = found.pin;
+            if (found.hasCustomPin !== undefined && user.hasCustomPin === undefined) user.hasCustomPin = found.hasCustomPin;
+            if (found.created_at) user.created_at = found.created_at;
             if (found.salt && !user.salt) user.salt = found.salt;
             if (found.email && !user.email) user.email = found.email;
             if (found.role) user.role = found.role;
@@ -335,11 +331,27 @@ export const api = {
       user.id = crypto.randomUUID();
     }
 
+    // Restore session encryption key safely without poisoning custom-PIN accounts with '0000'
+    if (!getSessionKey()) {
+      const storedHash = getStoredPinHash(user.name, user.id);
+      if (storedHash && storedHash.startsWith('pbkdf2:')) {
+        setSessionKey(storedHash);
+      } else if (user.salt) {
+        const isDemoAcct = user.id === 'demo-user' || String(user.id || '').startsWith('demo-') || ['user', 'demo-user', 'guest'].includes(String(user.name || '').toLowerCase());
+        if (isDemoAcct || !user.hasCustomPin) {
+          try {
+            const fallbackKey = await hashPin(isDemoAcct ? '1234' : '0000', user.salt);
+            setSessionKey(fallbackKey);
+          } catch (e) {}
+        }
+      }
+    }
 
-    // Always ensure user.id is persisted into localStorage structures
+    // Always ensure user.id is persisted into localStorage structures (omitting PIN hash per N1)
     if (local && user.id) {
       try {
-        local.setItem('finance_app_current_user', JSON.stringify(user));
+        const { pin: _omitSessionPin, ...safeSessionUser } = user;
+        local.setItem('finance_app_current_user', JSON.stringify(safeSessionUser));
         const listStr = local.getItem('finance_app_users_list');
         if (listStr) {
           const parsed = JSON.parse(listStr);

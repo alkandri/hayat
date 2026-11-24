@@ -380,48 +380,40 @@ describe("DEF-01: Controlled A/B Cross-Account Isolation Test (New Next.js Archi
     const userAId = userA.id!;
 
     // 1. Populate all 4 stores under Account A
-    useFinanceStore
-      .getState()
-      .updateDebts([
-        {
-          id: "d-a",
-          name: "Auto Loan",
-          balance: 11000,
-          minPayment: 220,
-          rate: 4.5,
-        },
-      ]);
-    useFinanceStore
-      .getState()
-      .setBalanceSheetAssets([
-        {
-          id: "bs_cash",
-          name: "cash",
-          amount: 25000,
-          source: "balance-sheet",
-        } as any,
-      ]);
-    useFinanceStore
-      .getState()
-      .setBalanceSheetLiabilities([
-        {
-          id: "bs_margin",
-          name: "margin",
-          amount: 4000,
-          source: "balance-sheet",
-        } as any,
-      ]);
-    useFinanceStore
-      .getState()
-      .setPortfolio([
-        {
-          id: "p-a",
-          symbol: "AAPL",
-          quantity: 15,
-          avgPrice: 185,
-          currentPrice: 192,
-        } as any,
-      ]);
+    useFinanceStore.getState().updateDebts([
+      {
+        id: "d-a",
+        name: "Auto Loan",
+        balance: 11000,
+        minPayment: 220,
+        rate: 4.5,
+      },
+    ]);
+    useFinanceStore.getState().setBalanceSheetAssets([
+      {
+        id: "bs_cash",
+        name: "cash",
+        amount: 25000,
+        source: "balance-sheet",
+      } as any,
+    ]);
+    useFinanceStore.getState().setBalanceSheetLiabilities([
+      {
+        id: "bs_margin",
+        name: "margin",
+        amount: 4000,
+        source: "balance-sheet",
+      } as any,
+    ]);
+    useFinanceStore.getState().setPortfolio([
+      {
+        id: "p-a",
+        symbol: "AAPL",
+        quantity: 15,
+        avgPrice: 185,
+        currentPrice: 192,
+      } as any,
+    ]);
     mockLocal.setItem(
       `myportfolios.portfolios.v1.${userAId}`,
       JSON.stringify([
@@ -503,5 +495,68 @@ describe("DEF-01: Controlled A/B Cross-Account Isolation Test (New Next.js Archi
     expect(
       mockLocal.getItem(`myportfolios.portfolios.v1.${userAId}`),
     ).not.toBeNull();
+  });
+
+  it("CP22 Q1: 'Leak Check Three' starts at 0 KWD (never inherits 38,000 KWD / 'car' from 'Audit Final Two') and survives F5 initAuth reload without cross-identity UUID bleed", async () => {
+    const userTwo = await useAuthStore.getState().register({
+      name: "Audit Final Two",
+      email: "audit.final2.2026@example.com",
+      pin: "4321",
+    });
+    const userTwoId = userTwo.id!;
+
+    // Leave "Audit Final Two" with exact CP21/CP22 state: 30,000 + 8,000 ("car") = 38,000 KWD, minPayment 750 KWD
+    useFinanceStore.getState().updateDebts([
+      {
+        id: "car-edit",
+        name: "car",
+        balance: 8000,
+        minPayment: 250,
+        rate: 5,
+      },
+      {
+        id: "seed-30k",
+        name: "قرض شخصي",
+        balance: 30000,
+        minPayment: 500,
+        rate: 6,
+      },
+    ]);
+    await api.saveFinancialData(userTwoId, {
+      debtDestroyer: {
+        debts: useFinanceStore.getState().debts,
+        extraPayment: 0,
+        userEdited: true,
+      },
+    });
+
+    // Register "Leak Check Three" (PIN 5678) directly
+    await useAuthStore.getState().logout();
+    const userThree = await useAuthStore.getState().register({
+      name: "Leak Check Three",
+      email: "leak.check3.2026@example.com",
+      pin: "5678",
+    });
+    const userThreeId = userThree.id!;
+    expect(userThreeId).not.toBe(userTwoId);
+    expect(useFinanceStore.getState().debts).toEqual([]);
+
+    // Simulate F5 hard reload where prevUser in memory transiently held userTwo OR sessionStorage lost key
+    useAuthStore.setState({ currentUser: userTwo });
+    await useAuthStore.getState().initAuth();
+
+    const reloadedUser = useAuthStore.getState().currentUser;
+    expect(reloadedUser?.name).toBe("Leak Check Three");
+    expect(reloadedUser?.id).toBe(userThreeId);
+    expect(useFinanceStore.getState().debts).toEqual([]);
+    expect(useFinanceStore.getState().liabilities).toEqual([]);
+
+    const currMeta = JSON.parse(
+      mockLocal.getItem("finance_app_current_user") || "{}",
+    );
+    expect(currMeta.name).toBe("Leak Check Three");
+    expect(currMeta.hasCustomPin).toBe(true);
+    expect(currMeta.pin).toBeUndefined();
+    expect(await api.getFinancialData(userThreeId)).toBeNull();
   });
 });
