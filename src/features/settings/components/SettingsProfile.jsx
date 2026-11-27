@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useForm, FormProvider } from 'react-hook-form';
 import { useFinanceData } from '@/shared/lib/context/FinanceContext';
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
@@ -112,6 +112,21 @@ export default function SettingsProfile() {
   });
 
   const { handleSubmit, reset, watch, getValues, formState: { isDirty } } = methods;
+  const activeUserKey = currentUser?.id || currentUser?.name || '';
+  const ownerKeyRef = useRef(activeUserKey);
+  const pendingAutoSaveRef = useRef(false);
+  const autoSaveTimerRef = useRef(null);
+
+  useEffect(() => {
+    if (ownerKeyRef.current !== activeUserKey) {
+      ownerKeyRef.current = activeUserKey;
+      pendingAutoSaveRef.current = false;
+      if (autoSaveTimerRef.current) {
+        clearTimeout(autoSaveTimerRef.current);
+        autoSaveTimerRef.current = null;
+      }
+    }
+  }, [activeUserKey]);
 
   useEffect(() => {
     if (!isDirty) {
@@ -119,19 +134,64 @@ export default function SettingsProfile() {
     }
   }, [initialValues, isDirty, reset]);
 
-  // Window beforeunload (prevents navigating away only if dirty)
+  const isActiveOwnerValid = useCallback(() => {
+    if (typeof window !== 'undefined' && window.isSwitchingUser) return false;
+    if (typeof window !== 'undefined' && window.localStorage) {
+      try {
+        const currStr = window.localStorage.getItem('finance_app_current_user');
+        if (!currStr) return false;
+        const curr = JSON.parse(currStr);
+        const normOwner = String(ownerKeyRef.current || '').trim().normalize('NFC').toLowerCase();
+        const normId = String(curr?.id || '').trim().normalize('NFC').toLowerCase();
+        const normName = String(curr?.name || '').trim().normalize('NFC').toLowerCase();
+        if (!normOwner || (normOwner !== normId && normOwner !== normName)) return false;
+      } catch {
+        return false;
+      }
+    }
+    return true;
+  }, []);
+
+  const flushSettingsSync = useCallback((rawValues = null) => {
+    if (!isActiveOwnerValid()) return;
+    const currentData = rawValues || getValues();
+    const first = (currentData.firstName || '').trim();
+    const last = (currentData.lastName || '').trim();
+    const newFullName = `${first} ${last}`.trim();
+    const settingsData = {
+      ...currentData,
+      isProfileComplete: true,
+      firstName: first,
+      lastName: last,
+      fullName: newFullName,
+    };
+    if (typeof updateExerciseDataSync === 'function') {
+      updateExerciseDataSync('settings', settingsData);
+    } else {
+      updateExerciseData('settings', settingsData);
+    }
+  }, [getValues, isActiveOwnerValid, updateExerciseDataSync, updateExerciseData]);
+
+  // Flush pending edits synchronously on page reload/close across ALL tabs without blocking the renderer (CP23 Q11)
   useEffect(() => {
-    const handleBeforeUnload = (e) => {
-      if (isDirty) {
-        e.preventDefault();
-        e.returnValue = '';
+    const handleBeforeUnload = () => {
+      if (pendingAutoSaveRef.current) {
+        pendingAutoSaveRef.current = false;
+        flushSettingsSync();
       }
     };
     window.addEventListener('beforeunload', handleBeforeUnload);
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
-  }, [isDirty]);
+  }, [flushSettingsSync]);
 
   const saveSettings = useCallback(async (data, isManual = false) => {
+    if (autoSaveTimerRef.current) {
+      clearTimeout(autoSaveTimerRef.current);
+      autoSaveTimerRef.current = null;
+    }
+    pendingAutoSaveRef.current = false;
+    if (!isActiveOwnerValid()) return;
+
     const currentData = data || getValues();
     const first = (currentData.firstName || '').trim();
     const last = (currentData.lastName || '').trim();
@@ -170,16 +230,16 @@ export default function SettingsProfile() {
     }
 
     let syncFailed = false;
-    if (isManual && typeof updateExerciseDataSync === 'function') {
+    if (typeof updateExerciseDataSync === 'function') {
       updateExerciseDataSync('settings', settingsData);
-      if (typeof saveFinancialDataImmediate === 'function') {
-        const res = await saveFinancialDataImmediate('settings', settingsData);
-        if (res && res.synced === false) {
-          syncFailed = true;
-        }
-      }
     } else {
       updateExerciseData('settings', settingsData);
+    }
+    if (isManual && typeof saveFinancialDataImmediate === 'function') {
+      const res = await saveFinancialDataImmediate('settings', settingsData);
+      if (res && res.synced === false) {
+        syncFailed = true;
+      }
     }
     
     if (isManual) {
@@ -205,30 +265,45 @@ export default function SettingsProfile() {
         lastName: last
       });
     }
-  }, [getValues, currentUser?.name, isDemo, updateUserName, p.currencySymbol, p.fxRate, convertAllFinancialData, updateExerciseData, updateExerciseDataSync, saveFinancialDataImmediate, reset, isEn, addToast]);
+  }, [getValues, isActiveOwnerValid, currentUser?.name, isDemo, updateUserName, p.currencySymbol, p.fxRate, convertAllFinancialData, updateExerciseData, updateExerciseDataSync, saveFinancialDataImmediate, reset, isEn, addToast]);
 
-  // Auto-save debounced (only on real field edits — ignore programmatic reset() hydration per CP21 Q8)
+  // Auto-save debounced across all tabs (only on real field edits — ignore programmatic reset() hydration per CP21 Q8 / CP23 Q11)
   useEffect(() => {
-    let timer = null;
-    let pendingChange = false;
     // eslint-disable-next-line react-hooks/incompatible-library
     const subscription = watch((_, info) => {
       if (!info?.name) return;
-      pendingChange = true;
-      clearTimeout(timer);
-      timer = setTimeout(() => {
-        pendingChange = false;
+      pendingAutoSaveRef.current = true;
+      if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current);
+      autoSaveTimerRef.current = setTimeout(() => {
+        autoSaveTimerRef.current = null;
+        pendingAutoSaveRef.current = false;
         saveSettings(getValues(), false);
       }, 800);
     });
     return () => {
-      clearTimeout(timer);
+      if (autoSaveTimerRef.current) {
+        clearTimeout(autoSaveTimerRef.current);
+        autoSaveTimerRef.current = null;
+      }
       subscription.unsubscribe();
-      if (pendingChange) {
-        saveSettings(getValues(), false);
+      if (pendingAutoSaveRef.current) {
+        pendingAutoSaveRef.current = false;
+        flushSettingsSync();
       }
     };
-  }, [watch, saveSettings, getValues]);
+  }, [watch, saveSettings, getValues, flushSettingsSync]);
+
+  const handleTabSwitch = useCallback((nextTabId) => {
+    if (autoSaveTimerRef.current) {
+      clearTimeout(autoSaveTimerRef.current);
+      autoSaveTimerRef.current = null;
+    }
+    if (pendingAutoSaveRef.current) {
+      pendingAutoSaveRef.current = false;
+      flushSettingsSync();
+    }
+    setActiveTab(nextTabId);
+  }, [flushSettingsSync]);
 
   const handleExportData = () => {
     exportData();
@@ -350,7 +425,7 @@ export default function SettingsProfile() {
                   aria-selected={isActive}
                   aria-controls={`settings-panel-${t.id}`}
                   type="button"
-                  onClick={() => setActiveTab(t.id)}
+                  onClick={() => handleTabSwitch(t.id)}
                   style={{
                     display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '1rem',
                     borderRadius: '12px', cursor: 'pointer', border: 'none',

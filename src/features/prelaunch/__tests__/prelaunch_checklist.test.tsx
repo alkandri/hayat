@@ -308,6 +308,11 @@ describe("Pre-Launch 10-Point Verification Suite", () => {
     expect(identityTabCode).not.toMatch(
       /setValue\('fxRate',\s*calculatedRate,\s*\{\s*shouldDirty:\s*true\s*\}\)/,
     );
+
+    // CP23 Q11: All Settings tabs persist uniformly via synchronous updateExerciseDataSync on auto-save, tab switch, unmount, and beforeunload without blocking dialogs
+    expect(settingsProfileCode).toContain("flushSettingsSync");
+    expect(settingsProfileCode).toContain("handleTabSwitch");
+    expect(settingsProfileCode).not.toContain("e.returnValue = ''");
   });
 
   it("15️⃣ Element Interaction Regression Suite (CP21 §5): verifies Header AI reply resolver, salary/rent/debt bounds + cross-account guard, and Forgot-PIN email masking", () => {
