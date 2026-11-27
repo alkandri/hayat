@@ -331,6 +331,11 @@ export default function SettingsProfile() {
 
   const handleClearData = () => {
     if (window.confirm(isEn ? 'Wipe all data and start empty? This cannot be undone.' : 'هل تريد مسح كافة البيانات والبدء من الصفر؟ لا يمكن التراجع عن هذا الإجراء.')) {
+      if (autoSaveTimerRef.current) {
+        clearTimeout(autoSaveTimerRef.current);
+        autoSaveTimerRef.current = null;
+      }
+      pendingAutoSaveRef.current = false;
       clearFinancialData();
       addToast(isEn ? 'Profile data cleared' : 'تم مسح وإعادة تعيين البيانات', 'info');
       window.location.reload();
@@ -339,6 +344,11 @@ export default function SettingsProfile() {
 
   const handleClearSession = async () => {
     if (window.confirm(isEn ? 'Clear only this session data and logout?' : 'هل تريد مسح بيانات هذه الجلسة وتسجيل الخروج؟')) {
+      if (autoSaveTimerRef.current) {
+        clearTimeout(autoSaveTimerRef.current);
+        autoSaveTimerRef.current = null;
+      }
+      pendingAutoSaveRef.current = false;
       await logout();
       addToast(isEn ? 'Session cleared' : 'تم مسح الجلسة', 'info');
     }
@@ -346,6 +356,11 @@ export default function SettingsProfile() {
 
   const handleLoadDemo = () => {
     if (window.confirm(isEn ? 'Load sample demo data? This will overwrite your current numbers.' : 'هل تريد تحميل البيانات التجريبية؟ سيؤدي ذلك لمسح وتجاوز أرقامك الحالية.')) {
+      if (autoSaveTimerRef.current) {
+        clearTimeout(autoSaveTimerRef.current);
+        autoSaveTimerRef.current = null;
+      }
+      pendingAutoSaveRef.current = false;
       loadDemoFinancialData();
       addToast(isEn ? 'Demo data loaded successfully' : 'تم تحميل البيانات التجريبية بنجاح', 'success');
       window.location.reload();

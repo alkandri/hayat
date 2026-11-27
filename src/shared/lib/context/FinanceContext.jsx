@@ -772,7 +772,14 @@ export const FinanceProvider = ({ children }) => {
         for (let i = 0; i < window.localStorage.length; i++) {
           const k = window.localStorage.key(i);
           if (!k) continue;
-          if (k.startsWith('hayatech_stockval_session')) {
+          if (
+            (activeId && k === `${activeId}_hayatech_stockval_session`) ||
+            (activeName && k === `${activeName}_hayatech_stockval_session`) ||
+            k === 'hayatech_stockval_session' ||
+            k === 'hayatech_stockval_session_guest' ||
+            k === 'GUEST_hayatech_stockval_session' ||
+            k === 'guest_hayatech_stockval_session'
+          ) {
             keysToRemove.push(k);
           } else if (k.startsWith('myportfolios.')) {
             if (
@@ -788,6 +795,11 @@ export const FinanceProvider = ({ children }) => {
             }
           } else if (
             k === `hayat_${activeName || 'default'}_aiChat` ||
+            (activeId && k === `hayat_${activeId}_aiChat`) ||
+            (activeId && k === `hayat_${activeId}_self_assessment_session`) ||
+            (activeName && k === `hayat_${activeName}_self_assessment_session`) ||
+            (activeId && k === `hayat_simulated_${activeId}`) ||
+            (activeName && k === `hayat_simulated_${activeName}`) ||
             (activeEmail && k === `hayat_lock_prefs:${activeEmail}`)
           ) {
             keysToRemove.push(k);
@@ -796,7 +808,15 @@ export const FinanceProvider = ({ children }) => {
         keysToRemove.forEach((k) => window.localStorage.removeItem(k));
         for (let i = window.sessionStorage.length - 1; i >= 0; i--) {
           const k = window.sessionStorage.key(i);
-          if (k && k.startsWith('hayatech_stockval_session')) {
+          if (
+            k &&
+            ((activeId && k === `${activeId}_hayatech_stockval_session`) ||
+              (activeName && k === `${activeName}_hayatech_stockval_session`) ||
+              k === 'hayatech_stockval_session' ||
+              k === 'hayatech_stockval_session_guest' ||
+              k === 'GUEST_hayatech_stockval_session' ||
+              k === 'guest_hayatech_stockval_session')
+          ) {
             window.sessionStorage.removeItem(k);
           }
         }
@@ -846,6 +866,10 @@ export const FinanceProvider = ({ children }) => {
     setFinancialData(newData);
     const store = useFinanceStore.getState();
     if (store.updateDebts) store.updateDebts(newData?.debtDestroyer?.debts || []);
+    const targetId = currentUser ? (currentUser.id || currentUser.name) : '';
+    if (targetId && targetId !== 'guest') {
+      api.saveFinancialDataSync(targetId, newData);
+    }
     saveInBackground(newData);
   };
 

@@ -494,4 +494,43 @@ describe("Checkpoint 31 — Section 9 (U1–U16) Unverified Surfaces Hardening S
       "k.startsWith('myportfolios.') || k.startsWith('hayatech_stockval_session') || k.startsWith('hayat_')",
     );
   });
+
+  it("CP23 Self-Review: SystemTab requires zero BYOK keys and destructive clear/reset paths cancel stale auto-save timers and flush synchronously", () => {
+    const systemTabCode = fs.readFileSync(
+      path.join(ROOT, "src/features/settings/components/SystemTab.jsx"),
+      "utf8",
+    );
+    expect(systemTabCode).not.toContain("apiHelpProvider");
+    expect(systemTabCode).toContain("لا يتطلب مفتاح API شخصي");
+
+    const settingsProfileCode = fs.readFileSync(
+      path.join(ROOT, "src/features/settings/components/SettingsProfile.jsx"),
+      "utf8",
+    );
+    expect(settingsProfileCode).toContain(
+      "pendingAutoSaveRef.current = false;\n      clearFinancialData();",
+    );
+    expect(settingsProfileCode).toContain(
+      "pendingAutoSaveRef.current = false;\n      loadDemoFinancialData();",
+    );
+
+    const financeCtxCode = fs.readFileSync(
+      path.join(ROOT, "src/shared/lib/context/FinanceContext.jsx"),
+      "utf8",
+    );
+    expect(financeCtxCode).toContain(
+      "activeId && k === `${activeId}_hayatech_stockval_session`",
+    );
+    expect(financeCtxCode).toContain(
+      "activeId && k === `hayat_simulated_${activeId}`",
+    );
+
+    const incomeStmtCode = fs.readFileSync(
+      path.join(ROOT, "src/features/income-statement/IncomeStatement.jsx"),
+      "utf8",
+    );
+    expect(incomeStmtCode).toContain(
+      "stateRef.current = { incArgs: resetInc, expArgs: resetExp",
+    );
+  });
 });

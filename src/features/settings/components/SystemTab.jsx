@@ -1,16 +1,11 @@
-import { useFormContext, Controller } from 'react-hook-form';
-import { useState } from 'react';
-import { HelpCircle, Check } from 'lucide-react';
-import { useTheme } from '@/shared/lib/context/ThemeContext';
+import { useFormContext } from 'react-hook-form';
+import { Check, Sparkles } from 'lucide-react';
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
-import { SliderWithTooltip } from './SliderWithTooltip';
 import { getNavItems } from '@/shared/lib/utils/navigationConfig';
 
 export const SystemTab = ({ isEn, onClearData, onClearSession, onLoadDemo }) => {
-  const { register, watch, setValue, control } = useFormContext();
-  const { theme, setSpecificTheme } = useTheme();
+  const { watch, setValue } = useFormContext();
   const { t } = useLanguage();
-  const [apiHelpProvider, setApiHelpProvider] = useState('groq');
   
   const enablePushNotifications = watch('enablePushNotifications');
   const sidebarPinned = watch('sidebarPinned');
@@ -190,6 +185,18 @@ export const SystemTab = ({ isEn, onClearData, onClearSession, onLoadDemo }) => 
 
 
        </div>
+
+      <div className="glass-panel" style={{ padding: '1.5rem', marginBottom: '1.5rem' }}>
+         <h4 style={{ color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '0.75rem', borderBottom: '1px solid var(--border)', paddingBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+           <Sparkles size={16} color="var(--accent-gold)" />
+           {isEn ? 'Smart AI Financial Advisor' : 'المستشار المالي الذكي'}
+         </h4>
+         <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.6 }}>
+           {isEn
+             ? 'Ready out of the box — powered securely by our server-side AI engine. No personal API key is required.'
+             : 'جاهز للعمل تلقائياً عبر الخادم الآمن — لا يتطلب مفتاح API شخصي.'}
+         </p>
+      </div>
 
       <div className="glass-panel" style={{ padding: '1.5rem' }}>
          <h4 style={{ color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '1rem', borderBottom: '1px solid var(--border)', paddingBottom: '0.5rem' }}>

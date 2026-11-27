@@ -315,7 +315,7 @@ export default function IncomeStatement() {
         }
       }
       const s = stateRef.current;
-      updateExerciseDataSync('incomeStatement', { income: s.incArgs, expenses: s.expArgs, improvedIncome: s.impIncArgs, improvedExpenses: s.impExpArgs, custom: s.custom, explicitZeros: s.explicitZeros, targetTotalIncome: s.impTotalInc, targetTotalExpenses: s.impTotalExp, userEdited: true });
+      updateExerciseDataSync('incomeStatement', { income: s.incArgs, expenses: s.expArgs, improvedIncome: s.impIncArgs, improvedExpenses: s.impExpArgs, custom: s.custom, explicitZeros: s.explicitZeros, targetTotalIncome: s.impTotalInc, targetTotalExpenses: s.impTotalExp, cleared: s.totalInc === 0 && s.totalExp === 0 && s.impTotalInc === 0 && s.impTotalExp === 0, userEdited: true });
       updateExerciseDataSync('exercise3', { expenses: [], totalIncome: s.totalInc, totalExpenses: s.totalExp });
     };
     
@@ -439,6 +439,7 @@ export default function IncomeStatement() {
     hasUserEditedRef.current = true;
     const resetInc = Object.keys(incArgs).reduce((acc, key) => ({ ...acc, [key]: 0 }), {});
     const resetExp = Object.keys(expArgs).reduce((acc, key) => ({ ...acc, [key]: 0 }), {});
+    stateRef.current = { incArgs: resetInc, expArgs: resetExp, impIncArgs: resetInc, impExpArgs: resetExp, custom: EMPTY_CUSTOM, explicitZeros: {}, impTotalInc: 0, impTotalExp: 0, totalInc: 0, totalExp: 0 };
     setIncArgs(resetInc);
     setExpArgs(resetExp);
     setImpIncArgs(resetInc);
