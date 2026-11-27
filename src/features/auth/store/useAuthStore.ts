@@ -150,6 +150,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     if (typeof window !== "undefined") {
       try {
         localStorage.removeItem("hayatech_stockval_session");
+        localStorage.removeItem("hayat_simulated");
         localStorage.removeItem("hayatech_stockval_session_guest");
         localStorage.removeItem("GUEST_hayatech_stockval_session");
         localStorage.removeItem("guest_hayatech_stockval_session");
@@ -276,6 +277,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         sessionStorage.removeItem("finance_app_session_key");
         sessionStorage.removeItem("hayat_redirect_target");
         localStorage.removeItem("hayatech_stockval_session");
+        localStorage.removeItem("hayat_simulated");
         localStorage.removeItem("hayatech_stockval_session_guest");
         localStorage.removeItem("GUEST_hayatech_stockval_session");
         localStorage.removeItem("guest_hayatech_stockval_session");

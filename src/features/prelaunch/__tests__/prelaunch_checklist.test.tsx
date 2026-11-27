@@ -283,6 +283,10 @@ describe("Pre-Launch 10-Point Verification Suite", () => {
       "utf8",
     );
     expect(gamificationCode).toContain("minWidth: 'min(240px, 100%)'");
+    expect(gamificationCode).not.toContain(
+      "localStorage.getItem('hayat_simulated')",
+    );
+    expect(gamificationCode).toContain("hayat_simulated_${k}");
   });
 
   it("14️⃣ Settings Clean-Load & Dirty-State Isolation (CP21 Q8): prevents false unsaved-changes banner, mount-time FX dirtying, and reset() auto-save on load", () => {

@@ -80,18 +80,18 @@ export default function SelfAssessment() {
 
   // Helper helper to save session to local storage
   const saveSessionToStorage = useCallback((index, answersMap, elapsedSecs, submittedFlag, attempts) => {
-    localStorage.setItem(`hayat_${currentUser?.name || 'default'}_self_assessment_session`, JSON.stringify({
+    localStorage.setItem(`hayat_${currentUser?.id || currentUser?.name || 'default'}_self_assessment_session`, JSON.stringify({
       currentQuestionIndex: index,
       answers: answersMap,
       elapsedTime: elapsedSecs,
       isCurrentSubmitted: submittedFlag,
       attemptsCount: attempts
     }));
-  }, [currentUser?.name]);
+  }, [currentUser?.id, currentUser?.name]);
 
   // Initialize view if already completed or session cached
   useEffect(() => {
-    const cachedSession = localStorage.getItem(`hayat_${currentUser?.name || 'default'}_self_assessment_session`);
+    const cachedSession = localStorage.getItem(`hayat_${currentUser?.id || currentUser?.name || 'default'}_self_assessment_session`) || (currentUser?.name ? localStorage.getItem(`hayat_${currentUser.name}_self_assessment_session`) : null);
     if (cachedSession) {
       try {
         const session = JSON.parse(cachedSession);
@@ -120,7 +120,7 @@ export default function SelfAssessment() {
       setView('intro');
       setAttemptsCount(1);
     }
-  }, [savedAssessment, currentUser?.name]);
+  }, [savedAssessment, currentUser?.id, currentUser?.name]);
 
   // Keep a robust ref for answers and timer state to avoid stale closures and race conditions
   const answersRef = useRef(answers);

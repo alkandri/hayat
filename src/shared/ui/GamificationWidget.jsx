@@ -6,6 +6,7 @@ import { useLanguage } from '@/shared/lib/context/LanguageContext';
 import { useFinanceData } from '@/shared/lib/context/FinanceContext';
 import { selectMetrics } from '@/shared/lib/context/selectors';
 import { useFinanceStore } from '@/shared/store/financeStore';
+import { useAuthStore } from '@/features/auth/store/useAuthStore';
 import { Trophy, Star, Target, ShieldCheck, Zap, Globe, Hourglass, Landmark, ShieldAlert, Lock } from 'lucide-react';
 import { formatCurrency } from '@/shared/lib/utils/financeMath';
 
@@ -81,7 +82,7 @@ export default function GamificationWidget() {
     },
     {
       id: 'traveler',
-      unlocked: localStorage.getItem('hayat_simulated') === 'true',
+      unlocked: (() => { const u = useAuthStore.getState().currentUser; const k = u?.id || u?.name; return Boolean((k && typeof window !== 'undefined' && localStorage.getItem(`hayat_simulated_${k}`) === 'true') || Number(financialData?.retirement?.monthlySavings) > 0); })(),
       xp: 200,
       value: isEn ? 'Simulated' : 'تمت المحاكاة',
       icon: <Hourglass size={22} />,
