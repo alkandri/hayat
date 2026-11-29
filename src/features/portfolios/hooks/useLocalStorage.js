@@ -61,7 +61,11 @@ export function useLocalStorage(key, initialValue) {
       setStoredState((prev) => {
         const next = value instanceof Function ? value(prev) : value;
         try {
-          if (typeof window !== "undefined") {
+          if (
+            typeof window !== "undefined" &&
+            !window.isSwitchingUser &&
+            !String(key || "").endsWith(".unauthenticated_dummy_key")
+          ) {
             window.localStorage.setItem(key, encodeStored(next));
           }
         } catch {

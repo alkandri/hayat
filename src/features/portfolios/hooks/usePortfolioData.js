@@ -17,12 +17,12 @@ export function usePortfolioData(userId = "default") {
   if (typeof window !== "undefined") {
     try {
       const legacySuffixes = ["", ".default", ".guest", ".unauthenticated_dummy_key"];
+      const allBaseKeys = [PORTFOLIOS_KEY, TX_KEY, TARGETS_KEY, INCOME_KEY, OVERRIDES_KEY];
       for (const sfx of legacySuffixes) {
-        if (window.localStorage.getItem(`${PORTFOLIOS_KEY}${sfx}`)) {
-          window.localStorage.removeItem(`${PORTFOLIOS_KEY}${sfx}`);
-        }
-        if (window.localStorage.getItem(`${TX_KEY}${sfx}`)) {
-          window.localStorage.removeItem(`${TX_KEY}${sfx}`);
+        for (const baseKey of allBaseKeys) {
+          if (window.localStorage.getItem(`${baseKey}${sfx}`) !== null) {
+            window.localStorage.removeItem(`${baseKey}${sfx}`);
+          }
         }
       }
     } catch (e) {}
