@@ -3,6 +3,7 @@ import Link from 'next/link';
 
 import { useFinanceData } from '@/shared/lib/context/FinanceContext';
 import { useFinanceStore } from '@/shared/store/financeStore';
+import { useAuthStore } from '@/features/auth/store/useAuthStore';
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
 import { FlaskConical, Settings, TrendingUp, AlertTriangle, CheckCircle, ArrowLeft, ArrowRight, Home, Zap, LineChart, BookOpen, Lightbulb, Info } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceLine, CartesianGrid } from 'recharts';
@@ -24,6 +25,15 @@ export default function WhatIfSimulator() {
   
   // Formatters
   const fmtC = (val) => formatCurrency(val, currency, privacyMode);
+
+  const markSimulated = () => {
+    try {
+      if (typeof window === 'undefined') return;
+      const u = useAuthStore.getState().currentUser;
+      const k = u?.id || u?.name;
+      if (k) window.localStorage.setItem(`hayat_simulated_${k}`, 'true');
+    } catch {}
+  };
 
   // Scenario Types
   const [scenario, setScenario] = useState('purchase'); // purchase, income, shock
@@ -233,7 +243,7 @@ export default function WhatIfSimulator() {
       </div>
 
       {/* Scenario Tabs */}
-      <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
+      <div onClickCapture={markSimulated} style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
          <button onClick={() => setScenario('purchase')} className={`btn ${scenario === 'purchase' ? 'btn-primary' : 'btn-secondary'}`} style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flex: 1, justifyContent: 'center' }}>
             <Home size={18} /> {isEn ? 'Major Purchase' : 'شراء أصل كبير'}
          </button>
@@ -256,7 +266,7 @@ export default function WhatIfSimulator() {
       <div className="simulator-grid">
         
         {/* Controls */}
-        <div className="glass-panel" style={{ padding: '2rem' }}>
+        <div onChangeCapture={markSimulated} className="glass-panel" style={{ padding: '2rem' }}>
            <h3 style={{ marginBottom: '1.5rem', color: 'var(--text-primary)', fontSize: '1.2rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
              <Settings size={20} color="var(--text-muted)" /> {isEn ? 'Configure Scenario' : 'إعدادات السيناريو'}
            </h3>

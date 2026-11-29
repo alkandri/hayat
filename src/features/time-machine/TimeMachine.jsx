@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
 import { useFinanceData } from '@/shared/lib/context/FinanceContext';
+import { useAuthStore } from '@/features/auth/store/useAuthStore';
 import { formatCurrency, formatNum } from '@/shared/lib/utils/financeMath';
 import { Hourglass, TrendingUp, Sparkles, AlertCircle, Banknote, Clock, Percent, ArrowLeft, ArrowRight } from 'lucide-react';
 
@@ -16,6 +17,15 @@ export default function TimeMachine() {
   
   const settings = financialData?.settings || {};
   const currency = settings.currencySymbol || 'KWD';
+
+  const markSimulated = () => {
+    try {
+      if (typeof window === 'undefined') return;
+      const u = useAuthStore.getState().currentUser;
+      const k = u?.id || u?.name;
+      if (k) window.localStorage.setItem(`hayat_simulated_${k}`, 'true');
+    } catch {}
+  };
   
   // Default states
   const [principal, setPrincipal] = useState(10000);
@@ -94,7 +104,7 @@ export default function TimeMachine() {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '2rem' }}>
         
         {/* Controls */}
-        <div className="glass-panel" style={{ padding: '2rem', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+        <div onChangeCapture={markSimulated} className="glass-panel" style={{ padding: '2rem', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
           <h3 style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem' }}>
             <Sparkles size={20} color="var(--accent-gold)" /> 
             {isEn ? 'Set Your Parameters' : 'أدخل متغيراتك الزمنية'}
