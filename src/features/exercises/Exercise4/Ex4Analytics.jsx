@@ -117,7 +117,8 @@ export default function Ex4Analytics() {
   const getExpVal = (k) => Math.max(0, Number(dExp[`${k}_current`] ?? dExp[k]) || 0);
 
   const storeDebts = useFinanceStore(state => state.debts) || [];
-  const sharedMetrics = selectMetrics(financialData, 1, { debts: storeDebts });
+  const storePortfolio = useFinanceStore(state => state.portfolio) || [];
+  const sharedMetrics = selectMetrics(financialData, 1, { debts: storeDebts, portfolio: storePortfolio });
 
   const currentIncome = sharedMetrics.mIncome || 0;
   const houseExp = sharedMetrics.houseExp || 0;
