@@ -700,4 +700,115 @@ describe("DEF-01: Controlled A/B Cross-Account Isolation Test (New Next.js Archi
     const restoredNouraData = await api.getFinancialData(nouraId);
     expect(restoredNouraData?.balanceSheet?.assets?.ret_acct).toBe(4500);
   });
+
+  it("CP24 §2 Controlled A->B Forensic Leak Test: 'سلمى القحطاني' (48,300 KWD debt / 16,200 KWD assets) -> Logout -> 'ريم المطيري' starts at 0 debt, 0 assets, 0 net worth, no finance_app_data_guest, and no phantom 6,040-char blob", async () => {
+    const fs = await import("node:fs");
+    const path = await import("node:path");
+    const { selectMetrics } = await import("@/shared/lib/context/selectors");
+    const { EMPTY_DATA } = await import("@/shared/lib/context/FinanceContext");
+    const { purgeLegacyStorage } = await import("@/bootstrap/purgeLegacyKeys");
+
+    // Pre-seed a stale 9,344-char finance_app_data_guest artifact to verify purge
+    mockLocal.setItem(
+      "finance_app_data_guest",
+      "U2FsdGVkX1" + "x".repeat(9334),
+    );
+    purgeLegacyStorage();
+    expect(mockLocal.getItem("finance_app_data_guest")).toBeNull();
+
+    // Verify FinanceContext never falls back to uName = 'guest' -> getDemoData when !currentUser
+    const financeCtxSrc = fs.readFileSync(
+      path.join(process.cwd(), "src/shared/lib/context/FinanceContext.jsx"),
+      "utf8",
+    );
+    expect(financeCtxSrc).toContain(
+      "if (!currentUser) {\n        if (mounted) {",
+    );
+    expect(financeCtxSrc).not.toContain(
+      "const uName = currentUser ? (currentUser.id || currentUser.name) : 'guest';",
+    );
+
+    // 1. Register Account A ("سلمى القحطاني") and populate exact CP24 state (48,300 KWD debt, 16,200 KWD assets)
+    const salma = await useAuthStore.getState().register({
+      name: "سلمى القحطاني",
+      email: "checkpoint24.a.20260809@example.com",
+      pin: "7182",
+    });
+    const salmaId = salma.id!;
+
+    useFinanceStore.getState().updateDebts([
+      {
+        id: "d1",
+        name: "قرض شخصي - بنك الخليج",
+        balance: 2500,
+        rate: 24,
+        minPayment: 80,
+      },
+      { id: "d2", name: "car", balance: 8000, rate: 6, minPayment: 250 },
+      {
+        id: "d3",
+        name: "تمويل عقاري",
+        balance: 37800,
+        rate: 35,
+        minPayment: 500,
+      },
+    ]);
+    const salmaData = {
+      ...EMPTY_DATA,
+      balanceSheet: {
+        ...EMPTY_DATA.balanceSheet,
+        assets: { checking: 4200, savings: 6000, stocks: 6000 },
+        liabilities: {},
+        userEdited: true,
+      },
+      debtDestroyer: {
+        debts: useFinanceStore.getState().debts,
+        extraPayment: 0,
+        userEdited: true,
+      },
+    };
+    await api.saveFinancialData(salmaId, salmaData);
+
+    // Account A's data MUST be persisted under BOTH her UUID and her display name ("سلمى القحطاني")
+    expect(mockLocal.getItem(`finance_app_data_${salmaId}`)).not.toBeNull();
+    expect(mockLocal.getItem("finance_app_data_سلمى القحطاني")).not.toBeNull();
+    const salmaMetrics = selectMetrics(
+      salmaData,
+      1,
+      useFinanceStore.getState(),
+    );
+    expect(salmaMetrics.totalAssets).toBe(16200);
+    expect(salmaMetrics.totalLiab).toBe(48300);
+    expect(salmaMetrics.netWorth).toBe(-32100);
+
+    // 2. Logout Account A -> register Account B ("ريم المطيري") without entering any value
+    await useAuthStore.getState().logout();
+    expect(mockLocal.getItem("finance_app_data_guest")).toBeNull();
+    expect(useFinanceStore.getState().debts).toEqual([]);
+    expect(useFinanceStore.getState().liabilities).toEqual([]);
+
+    const reem = await useAuthStore.getState().register({
+      name: "ريم المطيري",
+      email: "checkpoint24.b.20260809@example.com",
+      pin: "9351",
+    });
+    const reemId = reem.id!;
+
+    // Account B has NO phantom 6,040-char finance_app_data_ريم المطيري blob and NO leaked debts or liabilities
+    expect(mockLocal.getItem("finance_app_data_ريم المطيري")).toBeNull();
+    expect(mockLocal.getItem(`finance_app_data_${reemId}`)).toBeNull();
+    expect(mockLocal.getItem("finance_app_data_guest")).toBeNull();
+    expect(useFinanceStore.getState().debts).toEqual([]);
+    expect(useFinanceStore.getState().liabilities).toEqual([]);
+    expect(useFinanceStore.getState().assets).toEqual([]);
+
+    const reemMetrics = selectMetrics(
+      EMPTY_DATA,
+      1,
+      useFinanceStore.getState(),
+    );
+    expect(reemMetrics.totalAssets).toBe(0);
+    expect(reemMetrics.totalLiab).toBe(0);
+    expect(reemMetrics.netWorth).toBe(0);
+  });
 });

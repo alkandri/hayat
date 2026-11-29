@@ -12,6 +12,8 @@ export function purgeLegacyStorage() {
   try {
     localStorage.removeItem('finance_app_credentials');
     localStorage.removeItem('finance_app_admin_key');
+    localStorage.removeItem('finance_app_data_guest');
+    localStorage.removeItem('hayat_finance_store_guest');
     localStorage.removeItem('hayat_finance_store');
     localStorage.removeItem('hayat_debt_store');
     ['', '.default', '.guest', '.unauthenticated_dummy_key'].forEach(sfx => {

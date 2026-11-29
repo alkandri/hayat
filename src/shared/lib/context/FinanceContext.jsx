@@ -364,8 +364,9 @@ export const FinanceProvider = ({ children }) => {
   const calculateDerivedState = useFinanceStore(state => state.calculateDerivedState);
   
   useEffect(() => {
+    if (!currentUser) return;
     calculateDerivedState(financialData);
-  }, [financialData, calculateDerivedState]);
+  }, [currentUser, financialData, calculateDerivedState]);
 
   // Load data asynchronously on mount or when user changes
   useEffect(() => {
@@ -376,9 +377,21 @@ export const FinanceProvider = ({ children }) => {
         setIsDataLoading(true);
         return;
       }
+      if (!currentUser) {
+        if (mounted) {
+          const empty = consolidateFinancialData(getEmptyData(initialLang));
+          setFinancialData(empty);
+          financialDataRef.current = empty;
+          if (typeof window !== "undefined") window.isSwitchingUser = true;
+          useFinanceStore.getState().reset();
+          if (typeof window !== "undefined") window.isSwitchingUser = false;
+          setIsDataLoading(false);
+        }
+        return;
+      }
       setIsDataLoading(true);
       try {
-        const uName = currentUser ? (currentUser.id || currentUser.name) : 'guest';
+        const uName = currentUser.id || currentUser.name;
         // Fix C-5: Prevent stale data leak across sessions by clearing immediately
         if (mounted) {
           setFinancialData(isDemoUser(currentUser?.name || uName) ? consolidateFinancialData(getDemoData(initialLang)) : consolidateFinancialData(getEmptyData(initialLang)));

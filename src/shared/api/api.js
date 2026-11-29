@@ -673,6 +673,8 @@ export const api = {
     } catch (e) {}
     if (typeof window !== 'undefined' && window.localStorage) {
       window.localStorage.removeItem('finance_app_current_user');
+      window.localStorage.removeItem('finance_app_data_guest');
+      window.localStorage.removeItem('hayat_finance_store_guest');
       window.localStorage.removeItem('hayatech_stockval_session');
       window.localStorage.removeItem('hayatech_stockval_session_guest');
       window.localStorage.removeItem('GUEST_hayatech_stockval_session');
