@@ -559,4 +559,145 @@ describe("DEF-01: Controlled A/B Cross-Account Isolation Test (New Next.js Archi
     expect(currMeta.pin).toBeUndefined();
     expect(await api.getFinancialData(userThreeId)).toBeNull();
   });
+
+  it("CP23 Resume: verifies Q1 + downstream Balance Sheet/Net Worth/DTI rollup + Q9 hayatech_stockval_session isolation together ('نورة العتيبي' PIN 7429 <-> fresh Account B)", async () => {
+    const { saveSession, loadSession } =
+      await import("@/features/advanced-valuation/lib/sessionStorage");
+    const { DEFAULT_ASSUMPTIONS, NO_OVERRIDES } =
+      await import("@/features/advanced-valuation/lib/calculator");
+    const { useStockStore } =
+      await import("@/features/advanced-valuation/store/useStockStore");
+    const { selectMetrics } = await import("@/shared/lib/context/selectors");
+    const { EMPTY_DATA } = await import("@/shared/lib/context/FinanceContext");
+
+    // 1. Register Noura ("نورة العتيبي" / PIN 7429) and populate multi-section data + MSFT Stock Valuation
+    const noura = await useAuthStore.getState().register({
+      name: "نورة العتيبي",
+      email: "audit.user.20260807@example.com",
+      pin: "7429",
+    });
+    const nouraId = noura.id!;
+
+    useFinanceStore.getState().updateDebts([
+      {
+        id: "noura-debt-1",
+        name: "تمويل أجهزة",
+        balance: 2500,
+        minPayment: 80,
+        rate: 4,
+      },
+    ]);
+    const nouraFinancialData = {
+      ...EMPTY_DATA,
+      incomeStatement: {
+        ...EMPTY_DATA.incomeStatement,
+        income: { salary: 1200, commission: 100 },
+        expenses: { rent: 350, elec: 15, water: 20, groceries: 385 },
+        userEdited: true,
+      },
+      balanceSheet: {
+        ...EMPTY_DATA.balanceSheet,
+        assets: {
+          checking: 800,
+          savings: 1500,
+          cash: 100,
+          stocks: 3000,
+          ret_acct: 4500,
+        },
+        liabilities: {},
+        userEdited: true,
+      },
+      debtDestroyer: {
+        debts: useFinanceStore.getState().debts,
+        extraPayment: 50,
+        userEdited: true,
+      },
+    };
+    await api.saveFinancialData(nouraId, nouraFinancialData);
+
+    saveSession(
+      {
+        ticker: "MSFT",
+        assumptions: DEFAULT_ASSUMPTIONS,
+        overrideYear1: { ...NO_OVERRIDES },
+        theme: "dark",
+        lang: "ar",
+        isPrivacy: false,
+        marginOfSafety: 15,
+        marketMode: "bull",
+        savedAt: Date.now(),
+      },
+      nouraId,
+    );
+
+    const nouraMetrics = selectMetrics(
+      nouraFinancialData,
+      1,
+      useFinanceStore.getState(),
+    );
+    expect(nouraMetrics.totalAssets).toBe(9900);
+    expect(nouraMetrics.totalLiab).toBe(2500);
+    expect(nouraMetrics.netWorth).toBe(7400);
+    expect(loadSession()?.ticker).toBe("MSFT");
+    expect(mockLocal.getItem("hayatech_stockval_session")).toBeNull();
+
+    // 2. Logout Noura and register a brand-new Account B
+    await useAuthStore.getState().logout();
+    const freshB = await useAuthStore.getState().register({
+      name: "CP23 Fresh Verifier",
+      email: "cp23.fresh.verifier@example.com",
+      pin: "6194",
+    });
+    const freshBId = freshB.id!;
+
+    // Simulate a delayed / stale saveSession closure from Noura firing after Fresh B is active
+    saveSession(
+      {
+        ticker: "MSFT",
+        assumptions: DEFAULT_ASSUMPTIONS,
+        overrideYear1: { ...NO_OVERRIDES },
+        theme: "dark",
+        lang: "ar",
+        isPrivacy: false,
+        marginOfSafety: 15,
+        marketMode: "bull",
+        savedAt: Date.now(),
+      },
+      nouraId,
+    );
+
+    await useAuthStore.getState().initAuth();
+    useFinanceStore.persist.rehydrate();
+
+    // Verify Q1 + Downstream Rollup (Balance Sheet / Net Worth / DTI) on Fresh B
+    expect(useFinanceStore.getState().debts).toEqual([]);
+    expect(useFinanceStore.getState().liabilities).toEqual([]);
+    const freshBMetrics = selectMetrics(
+      EMPTY_DATA,
+      1,
+      useFinanceStore.getState(),
+    );
+    expect(freshBMetrics.totalLiab).toBe(0);
+    expect(freshBMetrics.netWorth).toBe(0);
+    expect(freshBMetrics.totalDti).toBeNull();
+
+    // Verify Q9 on Fresh B
+    expect(useStockStore.getState().selectedStock).toBeNull();
+    expect(loadSession()).toBeNull();
+    expect(
+      mockLocal.getItem(`${freshBId}_hayatech_stockval_session`),
+    ).toBeNull();
+    expect(mockLocal.getItem("hayatech_stockval_session")).toBeNull();
+
+    // 3. Log back into Noura ("نورة العتيبي" / PIN 7429) and confirm her multi-section data + MSFT session remain intact
+    await useAuthStore.getState().logout();
+    await useAuthStore.getState().login("نورة العتيبي", "7429");
+    useFinanceStore.persist.rehydrate();
+
+    expect(useFinanceStore.getState().debts).toHaveLength(1);
+    expect(useFinanceStore.getState().debts[0].balance).toBe(2500);
+    expect(loadSession()?.ticker).toBe("MSFT");
+    const restoredNouraData = await api.getFinancialData(nouraId);
+    expect(restoredNouraData?.balanceSheet?.assets?.ret_acct).toBe(4500);
+  });
 });

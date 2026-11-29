@@ -379,6 +379,40 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   refreshUsers: async () => {
     const users = await legacyApi.getAllUsers();
     const sessionUser = await legacyApi.getSession();
-    set({ users, currentUser: sessionUser });
+    const prevUser = get().currentUser as any;
+    if (!sessionUser) {
+      set({ users, currentUser: null });
+      return;
+    }
+    const prevNorm = String(prevUser?.name || "")
+      .trim()
+      .normalize("NFC")
+      .toLowerCase();
+    const sessionNorm = String((sessionUser as any).name || "")
+      .trim()
+      .normalize("NFC")
+      .toLowerCase();
+    const isSameIdentity = Boolean(
+      prevNorm && sessionNorm && prevNorm === sessionNorm,
+    );
+    const matchedUser = users.find(
+      (u: any) =>
+        ((sessionUser as any).id && u.id === (sessionUser as any).id) ||
+        String(u.name || "")
+          .trim()
+          .normalize("NFC")
+          .toLowerCase() === sessionNorm,
+    ) as any;
+    const resolvedUser: any = {
+      ...(isSameIdentity ? prevUser : {}),
+      ...matchedUser,
+      ...sessionUser,
+      id:
+        (sessionUser as any).id ||
+        matchedUser?.id ||
+        (isSameIdentity ? prevUser?.id : undefined),
+    };
+    delete resolvedUser.pin;
+    set({ users, currentUser: resolvedUser });
   },
 }));

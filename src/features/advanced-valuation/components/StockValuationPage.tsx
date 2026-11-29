@@ -10,6 +10,7 @@ import { useValuation } from "@/features/advanced-valuation/hooks/useValuation";
 import { getStockByTicker } from "../lib/stocks";
 import { hydrateStockMarketData } from "../lib/marketData";
 import { loadSession, saveSession } from "../lib/sessionStorage";
+import { useAuthStore } from "@/features/auth/store/useAuthStore";
 import { useLanguage } from "@/shared/lib/context/LanguageContext";
 import { useTheme } from "@/shared/lib/context/ThemeContext";
 import { useFinanceData } from "@/shared/lib/context/FinanceContext";
@@ -78,6 +79,11 @@ export const StockValuationPage: React.FC<StockValuationPageProps> = ({
     }
   }, [privacyMode, setPrivacy]);
 
+  const currentUser = useAuthStore((s: any) => s.currentUser);
+  const activeUserKey = String(currentUser?.id || currentUser?.name || "");
+  const ownerKeyRef = useRef(activeUserKey);
+  const hydratedUserKeyRef = useRef<string | null>(null);
+
   const valuation = useValuation();
   const sessionRestored = useRef(false);
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -98,10 +104,27 @@ export const StockValuationPage: React.FC<StockValuationPageProps> = ({
     }
   }, [globalTheme, theme, setTheme]);
 
-  // ── Feature 4: Session Restore (runs once on mount) ───────────────────────
   useEffect(() => {
-    if (sessionRestored.current || useStockStore.getState().hasHydratedSession)
+    if (ownerKeyRef.current !== activeUserKey) {
+      if (saveTimerRef.current) {
+        clearTimeout(saveTimerRef.current);
+        saveTimerRef.current = null;
+      }
+      ownerKeyRef.current = activeUserKey;
+      sessionRestored.current = false;
+      useStockStore.getState().reset();
+    }
+  }, [activeUserKey]);
+
+  // ── Feature 4: Session Restore (runs on mount and user identity switch) ───
+  useEffect(() => {
+    if (
+      hydratedUserKeyRef.current === activeUserKey &&
+      (sessionRestored.current || useStockStore.getState().hasHydratedSession)
+    ) {
       return;
+    }
+    hydratedUserKeyRef.current = activeUserKey;
     sessionRestored.current = true;
     useStockStore.getState().setHasHydratedSession(true);
 
@@ -184,7 +207,7 @@ export const StockValuationPage: React.FC<StockValuationPageProps> = ({
       setTimeout(() => setSessionToast(null), 4000);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [activeUserKey]);
 
   // ── Live Quote + Fundamentals Hydration on Any Stock Selection ────────────
   const hydratedTickerRef = useRef<string | null>(null);
@@ -263,18 +286,23 @@ export const StockValuationPage: React.FC<StockValuationPageProps> = ({
 
   // ── Feature 4: Session Save (debounced, 800ms after last change) ──────────
   const doSave = useCallback(() => {
-    saveSession({
-      ticker: selectedStock?.ticker ?? null,
-      assumptions,
-      overrideYear1,
-      theme,
-      lang,
-      isPrivacy,
-      marginOfSafety,
-      marketMode,
-      savedAt: Date.now(),
-    });
+    if (!activeUserKey || ownerKeyRef.current !== activeUserKey) return;
+    saveSession(
+      {
+        ticker: selectedStock?.ticker ?? null,
+        assumptions,
+        overrideYear1,
+        theme,
+        lang,
+        isPrivacy,
+        marginOfSafety,
+        marketMode,
+        savedAt: Date.now(),
+      },
+      ownerKeyRef.current,
+    );
   }, [
+    activeUserKey,
     selectedStock,
     assumptions,
     overrideYear1,

@@ -73,9 +73,25 @@ export function getSessionKey(): string {
   return primaryKey || `GUEST_${SESSION_BASE_KEY}`;
 }
 
-export function saveSession(data: SessionData): void {
+export function saveSession(
+  data: SessionData,
+  expectedOwnerKey?: string,
+): void {
   if (typeof window === "undefined") return;
   if ((window as any).isSwitchingUser) return;
+
+  const user = getCurrentUser();
+  if (!user) return;
+  if (expectedOwnerKey !== undefined) {
+    const uid = String(user.id || "");
+    const uname = String(user.name || "");
+    if (
+      !expectedOwnerKey ||
+      (expectedOwnerKey !== uid && expectedOwnerKey !== uname)
+    ) {
+      return;
+    }
+  }
 
   const { primaryKey, legacyKeys } = getSessionKeys();
   // Prevent unauthenticated or guest sessions from polluting persistent storage
