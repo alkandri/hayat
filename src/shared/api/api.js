@@ -558,8 +558,9 @@ export const api = {
         if (email) existingUser.email = email;
         existingUser.last_active = new Date().toISOString();
         const local = typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null };
+        const { pin: _omitRestoredPin, ...safeRestoredMeta } = existingUser;
         local.setItem('finance_app_users_list', JSON.stringify(users));
-        local.setItem('finance_app_current_user', JSON.stringify(existingUser));
+        local.setItem('finance_app_current_user', JSON.stringify(safeRestoredMeta));
         this.addAuditLog(name, 'restore_profile', `Restored profile from onboarding`);
 
         try {

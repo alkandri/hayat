@@ -125,7 +125,7 @@ function App() {
   const isAdvancedValuation = location.includes('/valuation') || location.includes('/advanced-valuation');
   const hideTools = location.startsWith('/advanced-valuation') || location.startsWith('/stock-valuation') || isAdvancedValuation;
   const [showConfirm, setShowConfirm] = useState(false);
-  const [prevUserName, setPrevUserName] = useState(userName);
+  const [prevUserKey, setPrevUserKey] = useState(userStorageKey);
   const [slidesCompleted, setSlidesCompleted] = useState(() => {
     if (!currentUser) return false;
     const key = currentUser.id || currentUser.name;
@@ -133,8 +133,8 @@ function App() {
            (currentUser.name ? window.localStorage.getItem(`hayat_slides_completed_${currentUser.name}`) === 'true' : false);
   });
   
-  if (userName !== prevUserName) {
-    setPrevUserName(userName);
+  if (userStorageKey !== prevUserKey) {
+    setPrevUserKey(userStorageKey);
     const key = currentUser?.id || currentUser?.name;
     const isCompleted = key 
       ? (window.localStorage.getItem(`hayat_slides_completed_${key}`) === 'true' ||
@@ -146,7 +146,7 @@ function App() {
   // Scroll to top on route changes for better UX
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [location.pathname]);
+  }, [location]);
   
   // Purge leaked Gemini API keys from localStorage
   useEffect(() => {
