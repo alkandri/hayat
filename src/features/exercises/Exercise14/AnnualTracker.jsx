@@ -65,9 +65,15 @@ export default function AnnualTracker() {
   const targets = {};
   CATEGORIES.forEach(cat => {
     cat.fields.forEach(f => {
+      const explicitTargetZero = Boolean(incomeStatement.explicitZeros?.[`${f}_target`]);
+      if (explicitTargetZero) {
+        targets[f] = 0;
+        return;
+      }
+      const extras = f === 'utilities' ? ['water'] : f === 'cable' ? ['internet', 'streaming'] : [];
       targets[f] = cat.isIncome
         ? (getIncFieldVal(targetIncome, f) || getIncFieldVal(incomeStatement.income, f))
-        : (getExpFieldVal(targetExpenses, f) || getExpFieldVal(incomeStatement.expenses, f));
+        : (getExpFieldVal(targetExpenses, f, extras) || getExpFieldVal(incomeStatement.expenses, f, extras));
     });
   });
 

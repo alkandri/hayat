@@ -165,12 +165,15 @@ export default function SettingsProfile() {
       lastName: last,
       fullName: newFullName,
     };
+    if (newFullName && currentUser?.name && newFullName !== currentUser.name && !isDemo && typeof updateUserName === 'function') {
+      Promise.resolve(updateUserName(currentUser.name, newFullName)).catch(() => {});
+    }
     if (typeof updateExerciseDataSync === 'function') {
       updateExerciseDataSync('settings', settingsData);
     } else {
       updateExerciseData('settings', settingsData);
     }
-  }, [getValues, isActiveOwnerValid, updateExerciseDataSync, updateExerciseData]);
+  }, [getValues, isActiveOwnerValid, currentUser?.name, isDemo, updateUserName, updateExerciseDataSync, updateExerciseData]);
 
   // Flush pending edits synchronously on page reload/close across ALL tabs without blocking the renderer (CP23 Q11)
   useEffect(() => {

@@ -840,7 +840,8 @@ export const api = {
         if ((currUser.name || '').trim().normalize('NFC').toLowerCase() === normOld || (currUser.id && currUser.id === stableId)) {
           currUser.name = effectiveNew;
           currUser.id = stableId;
-          local.setItem('finance_app_current_user', JSON.stringify(currUser));
+          const { pin: _omitCurrPin, ...safeCurrMeta } = currUser;
+          local.setItem('finance_app_current_user', JSON.stringify(safeCurrMeta));
         }
       }
       
@@ -852,7 +853,8 @@ export const api = {
         'hayat-app-storage',
         'hayatech_stockval_session',
         'hayat_slides_completed',
-        'hayat_settings'
+        'hayat_settings',
+        'hayat_simulated'
       ];
       storePrefixes.forEach(prefix => {
         const oldBlob = local.getItem(`${prefix}_${effectiveOld}`);
@@ -860,6 +862,20 @@ export const api = {
           if (stableId) local.setItem(`${prefix}_${stableId}`, oldBlob);
           local.setItem(`${prefix}_${effectiveNew}`, oldBlob);
           local.removeItem(`${prefix}_${effectiveOld}`);
+        }
+      });
+      const oldStockVal = local.getItem(`${effectiveOld}_hayatech_stockval_session`);
+      if (oldStockVal) {
+        if (stableId) local.setItem(`${stableId}_hayatech_stockval_session`, oldStockVal);
+        local.setItem(`${effectiveNew}_hayatech_stockval_session`, oldStockVal);
+        local.removeItem(`${effectiveOld}_hayatech_stockval_session`);
+      }
+      ['portfolios', 'transactions', 'targets', 'incomeTarget', 'costOverrides'].forEach(pfKey => {
+        const oldPf = local.getItem(`myportfolios.${pfKey}.v1.${effectiveOld}`);
+        if (oldPf) {
+          if (stableId) local.setItem(`myportfolios.${pfKey}.v1.${stableId}`, oldPf);
+          local.setItem(`myportfolios.${pfKey}.v1.${effectiveNew}`, oldPf);
+          local.removeItem(`myportfolios.${pfKey}.v1.${effectiveOld}`);
         }
       });
       
@@ -886,7 +902,8 @@ export const api = {
       }
 
       this.addAuditLog(effectiveAdmin, 'update_name', `User ${effectiveOld} changed name to ${effectiveNew}`);
-      return users[index];
+      const { pin: _omitReturnedPin, ...safeUpdatedUser } = users[index];
+      return safeUpdatedUser;
     }
     return false;
   },
