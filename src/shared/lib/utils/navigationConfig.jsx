@@ -40,6 +40,7 @@ export const getNavItems = (t, isEn) => {
     { path: '/advisors', title: isEn ? 'Advisors' : 'المستشارين', icon: Sparkles },
     { path: '/offers', title: isEn ? 'Exclusive Offers' : 'عروض حصرية', icon: Sparkles },
     { path: '/settings', title: t('exTitles.settings'), icon: Settings },
+    { path: '/help-center', title: isEn ? 'Help & Glossary' : 'المساعدة والمصطلحات', icon: BookOpen },
     { path: '/contact-center', title: isEn ? 'Smart Support' : 'الدعم والتواصل', icon: MessageSquare },
   ];
 };

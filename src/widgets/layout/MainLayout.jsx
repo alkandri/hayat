@@ -100,7 +100,7 @@ export default function MainLayout({ navMode, userName, children }) {
   const navigate = useCallback((path) => router.push(path), [router]);
   const pathname = useCurrentRoute() || '';
   const location = { pathname };
-  const isAdvancedValuation = pathname.includes('/valuation') || pathname.includes('/advanced-valuation') || pathname.includes('/stock-valuation');
+  const isAdvancedValuation = pathname === '/advanced-valuation' || pathname.startsWith('/advanced-valuation/') || pathname === '/stock-valuation' || pathname === '/valuation' || pathname.startsWith('/valuation/');
   const isStaff = currentUser && ['superadmin', 'admin', 'employee'].includes(currentUser.role);
 
   const [userExpandedOnCompact, setUserExpandedOnCompact] = useState(false);
@@ -243,7 +243,7 @@ export default function MainLayout({ navMode, userName, children }) {
     const p = pathname;
     const savePaths = ['/income-statement', '/analytics', '/annual-tracker'];
     const protectPaths = ['/balance-sheet', '/debt-destroyer', '/protection-audit', '/doc-organizer', '/bank-comparison'];
-    const makePaths = ['/portfolio-journal', '/make-money', '/bonds-discovery', '/commodities', '/reits-discovery', '/diversification', '/time-machine'];
+    const makePaths = ['/portfolio-journal', '/stock-valuations', '/make-money', '/bonds-discovery', '/commodities', '/reits-discovery', '/diversification', '/time-machine'];
     const futurePaths = ['/education-planner', '/tax-dreams', '/meeting', '/smart-habits', '/make-checklist'];
     const bonusPaths = ['/ticker-help', '/advisors', '/offers'];
 
@@ -271,7 +271,7 @@ export default function MainLayout({ navMode, userName, children }) {
         const p = pathname;
       const savePaths = ['/income-statement', '/analytics', '/annual-tracker'];
       const protectPaths = ['/balance-sheet', '/debt-destroyer', '/protection-audit', '/doc-organizer', '/bank-comparison'];
-      const makePaths = ['/portfolio-journal', '/make-money', '/bonds-discovery', '/commodities', '/reits-discovery', '/diversification', '/time-machine'];
+      const makePaths = ['/portfolio-journal', '/stock-valuations', '/make-money', '/bonds-discovery', '/commodities', '/reits-discovery', '/diversification', '/time-machine'];
       const futurePaths = ['/education-planner', '/tax-dreams', '/meeting', '/smart-habits', '/make-checklist'];
       const bonusPaths = ['/ticker-help', '/advisors', '/offers'];
   

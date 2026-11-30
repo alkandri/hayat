@@ -122,8 +122,8 @@ function App() {
   const router = useRouter();
   const navigate = (path) => router.push(path);
   const location = usePathname() || '';
-  const isAdvancedValuation = location.includes('/valuation') || location.includes('/advanced-valuation');
-  const hideTools = location.startsWith('/advanced-valuation') || location.startsWith('/stock-valuation') || isAdvancedValuation;
+  const isAdvancedValuation = location === '/advanced-valuation' || location.startsWith('/advanced-valuation/') || location === '/stock-valuation' || location === '/valuation' || location.startsWith('/valuation/');
+  const hideTools = isAdvancedValuation;
   const [showConfirm, setShowConfirm] = useState(false);
   const [prevUserKey, setPrevUserKey] = useState(userStorageKey);
   const [slidesCompleted, setSlidesCompleted] = useState(() => {

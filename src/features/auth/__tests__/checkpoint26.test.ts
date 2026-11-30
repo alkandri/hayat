@@ -1483,6 +1483,35 @@ describe("Checkpoint 26: Full End-to-End Audit & Verification", () => {
 
         const svAr = navItemsAr.find((i) => i.path === "/stock-valuations");
         expect(svAr).toBeDefined();
+
+        const hcEn = navItemsEn.find((i) => i.path === "/help-center");
+        expect(hcEn).toBeDefined();
+        expect(hcEn?.icon).toBeDefined();
+      });
+
+      it("keeps /stock-valuations in MainLayout makePaths and never misclassifies it as /advanced-valuation", () => {
+        const mainLayoutPath = path.resolve(
+          process.cwd(),
+          "src/widgets/layout/MainLayout.jsx",
+        );
+        const mainContent = fs.readFileSync(mainLayoutPath, "utf-8");
+        const makePathMatches =
+          mainContent.match(/const makePaths = \[[^\]]+\];/g) || [];
+        expect(makePathMatches.length).toBeGreaterThanOrEqual(2);
+        for (const line of makePathMatches) {
+          expect(line).toContain("'/stock-valuations'");
+        }
+        expect(mainContent).not.toContain(
+          "pathname.includes('/stock-valuation')",
+        );
+        expect(mainContent).not.toContain("pathname.includes('/valuation')");
+
+        const appPath = path.resolve(process.cwd(), "src/App.jsx");
+        const appContent = fs.readFileSync(appPath, "utf-8");
+        expect(appContent).not.toContain(
+          "location.startsWith('/stock-valuation')",
+        );
+        expect(appContent).not.toContain("location.includes('/valuation')");
       });
 
       it("ensures all 22 exercises in MainLayout are mapped to non-null components and valid routes", () => {

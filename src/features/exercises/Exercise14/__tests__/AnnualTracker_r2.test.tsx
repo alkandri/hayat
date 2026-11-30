@@ -78,4 +78,67 @@ describe("Checkpoint 16 R2 — Annual Budget Tracker (/annual-tracker) upper bou
     expect(exactMatchHtml).toContain("Right on target!");
     expect(exactMatchHtml).not.toContain("You are saving more than planned!");
   });
+
+  it("Checkpoint 26 — renders all 12 populated months accurately, honors explicit zeros, and purges legacy zero-only water/internet keys", () => {
+    const months: Record<number, Record<string, unknown>> = {};
+    for (let m = 1; m <= 12; m++) {
+      months[m] = {
+        __main_incJob: 1500,
+        __main_incOther: 0,
+        __main_expTaxes: 0,
+        __main_expHousing: 500,
+        __main_expCar: 200,
+        __main_expFood: 300,
+        __main_expDebt: 0,
+        __main_expOther: 100,
+      };
+    }
+    // Month 2 uses detail breakdown including legacy water/internet + negative noise
+    months[2] = {
+      __main_incJob: 1500,
+      __main_incOther: 0,
+      __main_expTaxes: 0,
+      rent: 450,
+      utilities: 20,
+      water: 15,
+      cable: 10,
+      internet: 5,
+      __main_expCar: 200,
+      __main_expFood: 300,
+      __main_expDebt: -50,
+      __main_expOther: 100,
+    };
+
+    mockFinancialData = {
+      settings: { currencySymbol: "KWD" },
+      incomeStatement: {
+        improvedIncome: { salary: 1500 },
+        improvedExpenses: {
+          rent: 500,
+          carPmt: 200,
+          groceries: 300,
+          mobile: 100,
+        },
+      },
+      annualTracker: { months },
+    };
+
+    const html = renderToStaticMarkup(<AnnualTracker />);
+    expect(html).toContain("12 Months Logged");
+    // Month 1 & Months 3..12: actual exp = 1100 vs target 1100 -> 0 variance
+    // Month 2: housing details = 450 + (20+15) + (10+5) = 500 -> exact target match across all 12 months!
+    expect(html).toContain("Right on target!");
+
+    // Month with only zero legacy water/internet and no real entries stays unlogged (0 months logged)
+    mockFinancialData = {
+      settings: { currencySymbol: "KWD" },
+      annualTracker: {
+        months: {
+          1: { water: 0, internet: 0, streaming: 0 },
+        },
+      },
+    };
+    const zeroLegacyHtml = renderToStaticMarkup(<AnnualTracker />);
+    expect(zeroLegacyHtml).toContain("0 Months Logged");
+  });
 });

@@ -51,6 +51,31 @@ const clampTrackerAmount = (val) => {
   return Number.isFinite(n) && n > 0 ? Math.min(MAX_FINANCIAL_ITEM, n) : 0;
 };
 
+const normalizeTrackerMonths = (rawMonths) => {
+  const cleanMonths = {};
+  Object.entries(rawMonths || {}).forEach(([mId, rawMonth]) => {
+    if (!rawMonth || typeof rawMonth !== 'object') return;
+    const mData = { ...rawMonth };
+    if (Number(mData.water) > 0 || Number(mData.internet) > 0 || Number(mData.streaming) > 0) {
+      mData.utilities = (Number(mData.utilities) || 0) + (Number(mData.water) || 0);
+      mData.cable = (Number(mData.cable) || 0) + (Number(mData.internet) || 0) + (Number(mData.streaming) || 0);
+    }
+    delete mData.water;
+    delete mData.internet;
+    delete mData.streaming;
+    const cleaned = {};
+    Object.entries(mData).forEach(([k, v]) => {
+      if (v === '' || v === null || v === undefined) return;
+      const parsed = Number(v);
+      if (Number.isFinite(parsed) && parsed >= 0) {
+        cleaned[k] = Math.min(MAX_FINANCIAL_ITEM, parsed);
+      }
+    });
+    cleanMonths[mId] = cleaned;
+  });
+  return cleanMonths;
+};
+
 export default function AnnualTracker() {
   const { lang } = useLanguage() || {};
   const isEn = lang === 'en';
@@ -79,20 +104,7 @@ export default function AnnualTracker() {
 
   const [state, setState] = useState(() => {
     const raw = financialData?.annualTracker || { months: {} };
-    const cleanMonths = {};
-    Object.entries(raw.months || {}).forEach(([mId, mObj]) => {
-      if (!mObj || typeof mObj !== 'object') return;
-      const cleaned = {};
-      Object.entries(mObj).forEach(([k, v]) => {
-        if (v === '' || v === null || v === undefined) return;
-        const parsed = Number(v);
-        if (Number.isFinite(parsed) && parsed >= 0) {
-          cleaned[k] = Math.min(MAX_FINANCIAL_ITEM, parsed);
-        }
-      });
-      cleanMonths[mId] = cleaned;
-    });
-    return { ...raw, months: cleanMonths };
+    return { ...raw, months: normalizeTrackerMonths(raw.months) };
   });
   const currentUser = useAuthStore(state => state.currentUser);
   const activeUserKey = currentUser?.id || currentUser?.name || '';
@@ -135,30 +147,7 @@ export default function AnnualTracker() {
     if (isDataLoading) return;
     if (hasUserEditedRef.current) return;
       const loadedState = financialData?.annualTracker || { months: {} };
-      const newMonths = {};
-      
-      Object.keys(loadedState.months || {}).forEach(monthId => {
-        const rawMonth = loadedState.months[monthId] || {};
-        const mData = { ...rawMonth };
-        if (mData.water > 0 || mData.internet > 0 || mData.streaming > 0) {
-          mData.utilities = (Number(mData.utilities) || 0) + (Number(mData.water) || 0);
-          mData.cable = (Number(mData.cable) || 0) + (Number(mData.internet) || 0) + (Number(mData.streaming) || 0);
-          mData.water = 0;
-          mData.internet = 0;
-          mData.streaming = 0;
-        }
-        const cleanedMonth = {};
-        Object.entries(mData).forEach(([k, v]) => {
-          if (v === '' || v === null || v === undefined) return;
-          const parsed = Number(v);
-          if (Number.isFinite(parsed) && parsed >= 0) {
-            cleanedMonth[k] = Math.min(MAX_FINANCIAL_ITEM, parsed);
-          }
-        });
-        newMonths[monthId] = cleanedMonth;
-      });
-      
-      setState({ ...loadedState, months: newMonths });
+      setState({ ...loadedState, months: normalizeTrackerMonths(loadedState.months) });
       setIsInitialized(true);
 
   }, [isDataLoading, financialData, activeUserKey]);
