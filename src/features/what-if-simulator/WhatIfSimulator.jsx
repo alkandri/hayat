@@ -280,32 +280,33 @@ export default function WhatIfSimulator() {
                      <label style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{isEn ? 'Asset Price' : 'قيمة الأصل'}</label>
                      <span style={{ fontWeight: 'bold', color: 'var(--accent-make)' }}>{fmtC(cost)}</span>
                    </div>
-                    <input type="range" min="1000" max="250000" step="1000" value={cost} onChange={e => {
+                    <input aria-label={isEn ? 'Asset Price' : 'قيمة الأصل'} type="range" min="1000" max="250000" step="1000" value={cost} onChange={e => {
                       const newCost = Number(e.target.value);
                       setCost(newCost);
                       if (down > newCost) setDown(newCost);
                     }} style={{ width: '100%', accentColor: 'var(--accent-make)' }} />
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '0.2rem' }}><span>{fmtC(1000)}</span><span>{fmtC(250000)}</span></div>
                  </div>
                  <div>
                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
                      <label style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{isEn ? 'Down Payment' : 'الدفعة الأولى'}</label>
                      <span style={{ fontWeight: 'bold', color: 'var(--accent-protect)' }}>{fmtC(down)}</span>
                    </div>
-                   <input type="range" min="0" max={cost} step="500" value={down} onChange={e => setDown(Number(e.target.value))} style={{ width: '100%', accentColor: 'var(--accent-protect)' }} />
+                   <input aria-label={isEn ? 'Down Payment' : 'الدفعة الأولى'} type="range" min="0" max={cost} step="500" value={down} onChange={e => setDown(Number(e.target.value))} style={{ width: '100%', accentColor: 'var(--accent-protect)' }} />
                  </div>
                  <div>
                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
                      <label style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{isEn ? 'Interest Rate' : 'نسبة المرابحة'}</label>
                      <span style={{ fontWeight: 'bold', color: 'var(--danger)' }}>{rate}%</span>
                    </div>
-                   <input type="range" min="0" max="15" step="0.5" value={rate} onChange={e => setRate(Number(e.target.value))} style={{ width: '100%', accentColor: 'var(--danger)' }} />
+                   <input aria-label={isEn ? 'Interest Rate' : 'نسبة المرابحة'} type="range" min="0" max="15" step="0.5" value={rate} onChange={e => setRate(Number(e.target.value))} style={{ width: '100%', accentColor: 'var(--danger)' }} />
                  </div>
                  <div>
                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
                      <label style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{isEn ? 'Term (Years)' : 'سنوات السداد'}</label>
                      <span style={{ fontWeight: 'bold', color: 'var(--text-primary)' }}>{years}</span>
                    </div>
-                   <input type="range" min="1" max="30" step="1" value={years} onChange={e => setYears(Number(e.target.value))} style={{ width: '100%', accentColor: 'var(--text-primary)' }} />
+                   <input aria-label={isEn ? 'Term (Years)' : 'سنوات السداد'} type="range" min="1" max="30" step="1" value={years} onChange={e => setYears(Number(e.target.value))} style={{ width: '100%', accentColor: 'var(--text-primary)' }} />
                  </div>
                </>
              )}
