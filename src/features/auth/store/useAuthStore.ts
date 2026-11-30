@@ -91,7 +91,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             allUsers = [];
           }
           if (allUsers.length === 0) {
-            const legacyUser = { name: legacyName, email: "", pinLength: 4 };
+            const legacyUser = { name: legacyName, email: "" };
             window.localStorage.setItem(
               "finance_app_users_list",
               JSON.stringify([legacyUser]),

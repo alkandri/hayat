@@ -1174,9 +1174,26 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
                     aria-label={isEn ? 'New PIN' : 'الرمز السري الجديد'}
                     placeholder="••••"
                     value={recoveryNewPin}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Backspace' || e.key === 'Delete') {
+                        setRecoveryModalError('');
+                        return;
+                      }
+                      if (/^[0-9٠-٩۰-۹]$/.test(e.key)) {
+                        const hasSelection = e.target.selectionStart !== e.target.selectionEnd;
+                        if ((recoveryNewPin || '').length >= 6 && !hasSelection) {
+                          setRecoveryModalError(isEn ? 'Maximum PIN length is 6 digits' : 'الحد الأقصى للرمز السري هو 6 أرقام');
+                        }
+                      }
+                    }}
                     onChange={(e) => {
-                      setRecoveryNewPin(normalizePinDigits(e.target.value).slice(0, 6));
-                      setRecoveryModalError('');
+                      const nextPin = normalizePinDigits(e.target.value);
+                      if (nextPin.length > 6) {
+                        setRecoveryModalError(isEn ? 'Maximum PIN length is 6 digits' : 'الحد الأقصى للرمز السري هو 6 أرقام');
+                      } else if (recoveryModalError && nextPin.length < 6) {
+                        setRecoveryModalError('');
+                      }
+                      setRecoveryNewPin(nextPin.slice(0, 6));
                     }}
                     style={{
                       width: '100%',

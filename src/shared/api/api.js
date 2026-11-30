@@ -502,9 +502,9 @@ export const api = {
     
     const data = await res.json();
     const finalId = clientExistingId || data.id || fallbackGeneratedId;
-    const resolvedPinLength = normalizedPin.length > 0 
+    const resolvedPinLength = normalizedPin.length >= 4 
       ? normalizedPin.length 
-      : (existingUser?.pinLength || 4);
+      : existingUser?.pinLength;
 
     // Refresh local salted PBKDF2 hash if server re-salted during cold-start self-heal
     let updatedPinHash = existingUser?.pin;

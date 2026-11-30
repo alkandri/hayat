@@ -70,6 +70,19 @@ const PinSetupModal = ({ onDone, onCancel }: any) => {
           className="input-field text-center tracking-widest text-lg"
           placeholder="الرمز (4-6 أرقام)"
           value={pin}
+          onKeyDown={(e) => {
+            if (e.key === "Backspace" || e.key === "Delete") {
+              setError(null);
+              return;
+            }
+            if (/^[0-9٠-٩۰-۹]$/.test(e.key)) {
+              const hasSelection =
+                e.currentTarget.selectionStart !== e.currentTarget.selectionEnd;
+              if (pin.length >= 6 && !hasSelection) {
+                setError("الحد الأقصى للرمز السري هو 6 أرقام");
+              }
+            }
+          }}
           onChange={(e) =>
             setPin(normalizePinDigits(e.target.value).slice(0, 6))
           }

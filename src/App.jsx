@@ -85,7 +85,7 @@ const ForcePinSetup = ({ userName, role, updateUserPin, isEn }) => {
                   setError('');
                   return;
                 }
-                if (/^\d$/.test(e.key)) {
+                if (/^[0-9٠-٩۰-۹]$/.test(e.key)) {
                   const hasSelection = e.target.selectionStart !== e.target.selectionEnd;
                   if (pin.length >= 6 && !hasSelection) {
                     setError(isEn ? 'Maximum PIN length is 6 digits' : 'الحد الأقصى للرمز السري هو 6 أرقام');
@@ -93,7 +93,10 @@ const ForcePinSetup = ({ userName, role, updateUserPin, isEn }) => {
                 }
               }}
               onChange={e => {
-                const raw = e.target.value.replace(/\D/g, '');
+                const raw = String(e.target.value || '')
+                  .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 1632))
+                  .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 1776))
+                  .replace(/\D/g, '');
                 if (raw.length > 6) {
                   setError(isEn ? 'Maximum PIN length is 6 digits' : 'الحد الأقصى للرمز السري هو 6 أرقام');
                 } else if (error && raw.length < 6) {
