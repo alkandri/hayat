@@ -283,10 +283,14 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
     let newErrors = { firstName: '', lastName: '', email: '', pin: '' };
     let hasError = false;
     
-    let fName = (firstName || '').trim();
-    let lName = (lastName || '').trim();
-    const eMail = (email || '').trim();
-    const pIn = normalizePinDigits((pin || '').trim());
+    const formData =
+      typeof HTMLFormElement !== 'undefined' && e?.currentTarget instanceof HTMLFormElement
+        ? new FormData(e.currentTarget)
+        : null;
+    let fName = (firstName || String(formData?.get('firstName') || '')).trim();
+    let lName = (lastName || String(formData?.get('lastName') || '')).trim();
+    const eMail = (email || String(formData?.get('email') || '')).trim();
+    const pIn = normalizePinDigits((pin || String(formData?.get('pin') || '')).trim());
 
     // Fallback: If fName is empty but name was provided (e.g. from an alternate layout variant or test script)
     if (!fName && name && typeof name === 'string' && name.trim()) {
@@ -367,8 +371,12 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
     let newErrors = { name: '', firstName: '', lastName: '', email: '', pin: '' };
     let hasError = false;
 
-    const identifier = (name || '').trim();
-    const pIn = normalizePinDigits((pin || '').trim());
+    const loginFormData =
+      typeof HTMLFormElement !== 'undefined' && e?.currentTarget instanceof HTMLFormElement
+        ? new FormData(e.currentTarget)
+        : null;
+    const identifier = (name || String(loginFormData?.get('username') || '')).trim();
+    const pIn = normalizePinDigits((pin || String(loginFormData?.get('pin') || '')).trim());
     const isDemoInput = identifier.toLowerCase() === 'user';
 
     if (!identifier) {

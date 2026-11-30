@@ -774,6 +774,43 @@ describe("Checkpoint 26: Full End-to-End Audit & Verification", () => {
       expect(currentUser.id).toBe(registeredUser.id);
     });
 
+    it("executes full useAuthStore.register flow (Save Profile button handler) updating currentUser, users list, and session key", async () => {
+      global.fetch = async () =>
+        ({
+          ok: true,
+          json: async () => ({
+            success: true,
+            name: "فهد الدوسري",
+            email: "fahad.cp26@example.com",
+            role: "user",
+            salt: "salt-fahad-cp26",
+          }),
+        }) as any;
+
+      const { useAuthStore } =
+        await import("@/features/auth/store/useAuthStore");
+      useAuthStore.setState({
+        users: [],
+        currentUser: null,
+        isAuthLoading: false,
+      });
+
+      const created = await useAuthStore.getState().register({
+        name: "فهد الدوسري",
+        email: "fahad.cp26@example.com",
+        pin: "54321",
+      });
+
+      expect(created.name).toBe("فهد الدوسري");
+      expect(created.id).toBeTruthy();
+      expect(useAuthStore.getState().currentUser?.name).toBe("فهد الدوسري");
+      expect(useAuthStore.getState().currentUser?.id).toBe(created.id);
+      expect(
+        useAuthStore.getState().users.some((u) => u.id === created.id),
+      ).toBe(true);
+      expect(getSessionKey()).not.toBeNull();
+    });
+
     it("New Defect 2: verifies 4-6 digit PIN validation without truncating 5-digit PINs (e.g., 54321)", async () => {
       // Validate PIN validation regex matching ForcePinSetup & Onboarding & SecuritySettings
       const pinRegex = /^\d{4,6}$/;
