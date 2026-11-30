@@ -396,12 +396,25 @@ export default function BalanceSheet() {
   const othD = (Number(lArgs.pers_loan)||0) + (Number(lArgs.fam_loans)||0) + (Number(lArgs.tax_owed)||0) + getCustomSumL('other') + ddDebtsSum;
 
   // Live unified metrics as single source of truth across Dashboard, Balance Sheet & AI Copilot
-  const metrics = selectMetrics(financialData, 1, { debts: effectiveDebts, portfolio: storePortfolio });
+  const liveBsData = {
+    ...(financialData || {}),
+    balanceSheet: {
+      ...(financialData?.balanceSheet || {}),
+      assets: aArgs,
+      liabilities: lArgs,
+      customAssets,
+      customLiabs,
+      foreignAssets,
+      life_ins_payout: lifeIns,
+      efTarget: efTgt,
+    },
+  };
+  const metrics = selectMetrics(liveBsData, 1, { debts: effectiveDebts, portfolio: storePortfolio });
 
   // Income Statement data
   const expSt = financialData?.incomeStatement?.expenses || {};
   const incSt = financialData?.incomeStatement?.income || {};
-  const mExp = (metrics?.baseExpenses || metrics?.trueTotalExpenses) || Object.values(expSt).reduce((s, v) => s + (Number(v)||0), 0) || (financialData?.exercise3?.totalExpenses) || 0;
+  const mExp = (metrics?.mExpenses ?? metrics?.baseExpenses) || Object.values(expSt).reduce((s, v) => s + (Number(v)||0), 0) || (financialData?.exercise3?.totalExpenses) || 0;
   const mIncome = (metrics?.rawIncome) || Object.values(incSt).reduce((s, v) => s + (Number(v)||0), 0) || (financialData?.exercise3?.totalIncome) || 0;
   
   // Calculate estimated monthly payments from Balance Sheet liabilities as fallback
@@ -429,7 +442,9 @@ export default function BalanceSheet() {
 
   // The Golden Six Ratios & Legacy (Unified with selectMetrics)
   const liqRatio = (metrics?.efMonths !== null && metrics?.efMonths !== undefined) ? metrics.efMonths : (mExp > 0 ? (liq / mExp) : 0);
-  const dtiRatio = (metrics?.totalDti !== null && metrics?.totalDti !== undefined) ? metrics.totalDti : (mIncome > 0 ? (mDebt / mIncome) * 100 : null);
+  const dtiRatio = mIncome > 0
+    ? Math.max(metrics?.totalDti ?? 0, (mDebt / mIncome) * 100)
+    : (metrics?.totalDti ?? null);
   const savingsRatio = (metrics?.savRate !== null && metrics?.savRate !== undefined) ? metrics.savRate : (mIncome > 0 ? (mSavings / mIncome) * 100 : 0);
   const nwProgress = nw; 
   const solvRatio = tA > 0 ? (nw / tA) * 100 : 0;
@@ -760,7 +775,11 @@ export default function BalanceSheet() {
             </div>
           </div>
           <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.75rem', fontWeight: 800, color: getDtiColor(dtiRatio) }}>{dtiRatio !== null ? dtiRatio.toFixed(1) + '%' : '-'}</div>
-          <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{isEn ? 'Total Monthly Debt ÷ Gross Monthly Income' : 'إجمالي الديون الشهرية ÷ إجمالي الدخل (يتطلب إدخال الدخل)'}</div>
+          <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
+            {dtiRatio === null
+              ? (isEn ? 'Total Monthly Debt ÷ Gross Monthly Income (requires income input)' : 'إجمالي الديون الشهرية ÷ إجمالي الدخل (يتطلب إدخال الدخل)')
+              : (isEn ? 'Total Monthly Debt ÷ Gross Monthly Income' : 'إجمالي الديون الشهرية ÷ إجمالي الدخل')}
+          </div>
           <div style={{ height: '6px', background: 'var(--bg-input)', borderRadius: '3px', margin: '0.75rem 0' }}><div style={{ height: '100%', width: `${Math.min(100, dtiRatio || 0)}%`, background: getDtiColor(dtiRatio), borderRadius: '3px', transition: '0.5s' }}></div></div>
         </div>
 
