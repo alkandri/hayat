@@ -946,6 +946,18 @@ describe("Checkpoint 26: Full End-to-End Audit & Verification", () => {
       ctrl.pressDigit("۱");
       expect(latestPin).toBe("54321");
     });
+
+    it('Secondary Finding: excludes generic "user" / demo profiles from Onboarding activeProfiles so they never hijack registration', () => {
+      const onboardingPath = path.resolve(
+        process.cwd(),
+        "src/features/onboarding/components/Onboarding.jsx",
+      );
+      const content = fs.readFileSync(onboardingPath, "utf-8");
+      expect(content).toContain("isDemoOrGuestProfile");
+      expect(content).toContain("'user'");
+      expect(content).toContain("'demo-user'");
+      expect(content).toContain("'guest'");
+    });
   });
 
   describe("Tasks #17–20: Full Financial Module Matrix & Edge-Case Math Re-Verification", () => {

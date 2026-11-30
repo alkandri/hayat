@@ -37,8 +37,18 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
   const isTestEnv = useIsTestEnv();
   const isEn = lang === 'en';
 
+  const isDemoOrGuestProfile = (u) => {
+    const lower = String(u?.name || '').trim().normalize('NFC').toLowerCase();
+    const idStr = String(u?.id || '').trim().toLowerCase();
+    return (
+      idStr === 'demo-user' ||
+      idStr.startsWith('demo-') ||
+      ['حمد (تجريبي)', 'hamad (demo)', 'demo user', 'مستخدم تجريبي', 'user', 'demo-user', 'guest', 'ضيف'].includes(lower)
+    );
+  };
+
   const activeProfiles = Array.isArray(users) 
-    ? users.filter(u => u && !u.hideFromLogin && !['superadmin', 'admin', 'employee'].includes(u.role) && u.name !== 'حمد (تجريبي)' && u.name !== 'Hamad (Demo)') 
+    ? users.filter(u => u && !u.hideFromLogin && !['superadmin', 'admin', 'employee'].includes(u.role) && !isDemoOrGuestProfile(u)) 
     : [];
 
   const [name, setName] = useState('');
