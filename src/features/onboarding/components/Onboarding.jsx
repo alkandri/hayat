@@ -890,9 +890,13 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
                 const result = await api.verifyPin(normalizedInput, storedHash, selectedUserForPin.name, selectedUserForPin.id);
                 
                 if (result.matches) {
-                  onComplete({ name: selectedUserForPin.name, email: selectedUserForPin.email || '', pin: normalizedInput, isNew: false });
-                  setSelectedUserForPin(null);
-                  addToast(isEn ? 'Identity verified successfully!' : 'تم التحقق من الهوية بنجاح!', 'success');
+                  try {
+                    await onComplete({ name: selectedUserForPin.name, email: selectedUserForPin.email || '', pin: normalizedInput, isNew: false });
+                    setSelectedUserForPin(null);
+                    addToast(isEn ? 'Identity verified successfully!' : 'تم التحقق من الهوية بنجاح!', 'success');
+                  } catch (loginErr) {
+                    setPinVerificationError(loginErr?.message || (isEn ? 'Sign-in failed' : 'تعذر تسجيل الدخول'));
+                  }
                 } else {
                   const isDemoUser = selectedUserForPin.name === 'حمد (تجريبي)' || selectedUserForPin.name === 'Hamad (Demo)';
                   const errMsg = isDemoUser 

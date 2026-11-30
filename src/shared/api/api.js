@@ -452,12 +452,23 @@ export const api = {
     });
     
     // Q3 Cold-Start Self-Heal: If serverless /tmp credentials drifted (401) but the user entered
-    // the exact PIN matching their salted PBKDF2 hash in localStorage, repair backend credentials cleanly.
-    if (!res.ok && res.status === 401 && normalizedPin && localStoredHash && localStoredHash.startsWith('pbkdf2:')) {
+    // the exact PIN matching their salted PBKDF2 or legacy SHA-256 hash in localStorage, repair backend credentials cleanly.
+    if (!res.ok && res.status === 401 && normalizedPin && localStoredHash) {
       try {
-        const parts = localStoredHash.split(':');
-        const computed = await hashPin(normalizedPin, parts[1]);
-        if (computed.split(':')[2] === parts[2]) {
+        let localMatches = false;
+        const isPbkdf2 = localStoredHash.startsWith('pbkdf2:');
+        if (isPbkdf2) {
+          const parts = localStoredHash.split(':');
+          const computed = await hashPin(normalizedPin, parts[1]);
+          localMatches = computed.split(':')[2] === parts[2];
+        } else {
+          const cleanSha = localStoredHash.startsWith('sha256:') ? localStoredHash.slice(7) : localStoredHash;
+          if (cleanSha.length === 64 && /^[0-9a-fA-F]{64}$/.test(cleanSha)) {
+            const computedSha = await hashPinSha256(normalizedPin);
+            localMatches = computedSha.toLowerCase() === cleanSha.toLowerCase();
+          }
+        }
+        if (localMatches) {
           res = await fetch('/api/auth', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -467,7 +478,7 @@ export const api = {
               pin: normalizedPin,
               id: clientExistingId,
               isRegister: true,
-              existingHash: localStoredHash,
+              ...(isPbkdf2 ? { existingHash: localStoredHash } : {}),
             })
           });
         }
