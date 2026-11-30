@@ -811,6 +811,39 @@ describe("Checkpoint 26: Full End-to-End Audit & Verification", () => {
       expect(getSessionKey()).not.toBeNull();
     });
 
+    it("survives malformed/null/object shapes in finance_app_users_list and finance_app_audit_logs without .length TypeError", async () => {
+      global.fetch = async () =>
+        ({
+          ok: true,
+          json: async () => ({
+            success: true,
+            name: "نورة الفضلي",
+            email: "noura.malformed@example.com",
+            role: "user",
+            salt: "salt-malformed-guard",
+          }),
+        }) as any;
+
+      // Plant literal "null" and non-array object shapes in localStorage
+      mockLocal.setItem("finance_app_users_list", '{"users":null}');
+      mockLocal.setItem("finance_app_audit_logs", "null");
+
+      const { useAuthStore } =
+        await import("@/features/auth/store/useAuthStore");
+      const registered = await useAuthStore.getState().register({
+        name: "نورة الفضلي",
+        email: "noura.malformed@example.com",
+      });
+
+      expect(registered.name).toBe("نورة الفضلي");
+      const storedList = JSON.parse(
+        mockLocal.getItem("finance_app_users_list") || "[]",
+      );
+      expect(Array.isArray(storedList)).toBe(true);
+      expect(storedList.length).toBe(1);
+      expect(storedList[0].name).toBe("نورة الفضلي");
+    });
+
     it("New Defect 2: verifies 4-6 digit PIN validation without truncating 5-digit PINs (e.g., 54321)", async () => {
       // Validate PIN validation regex matching ForcePinSetup & Onboarding & SecuritySettings
       const pinRegex = /^\d{4,6}$/;

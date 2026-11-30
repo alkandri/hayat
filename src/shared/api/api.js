@@ -236,6 +236,16 @@ export const verifyPin = async (rawPin, storedHash, name, id = '') => {
 // Helper to simulate network latency
 const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
+const parseStoredArray = (raw) => {
+  if (!raw || typeof raw !== 'string') return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter(Boolean) : [];
+  } catch {
+    return [];
+  }
+};
+
 export const api = {
   hashPin,
   hashPinSha256,
@@ -563,22 +573,16 @@ export const api = {
   async register({ name, email, pin, role = 'user', adminKey = undefined }) {
     await delay(NETWORK_DELAY_MS);
     const usersStr = (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null }).getItem('finance_app_users_list');
-    let users = [];
-    try {
-      const parsed = JSON.parse(usersStr || '[]');
-      users = Array.isArray(parsed) ? parsed : [];
-    } catch (e) {
-      users = [];
-    }
+    let users = parseStoredArray(usersStr);
     
     if (!name || typeof name !== 'string' || name.trim().length === 0) throw new Error('Valid name is required');
     if (name.length > 50) throw new Error('Name exceeds 50 characters');
     const normName = name.trim().normalize('NFC').toLowerCase();
-    const normEmail = email ? email.trim().normalize('NFC').toLowerCase() : '';
-    const normalizedPin = pin ? pin.trim().normalize('NFC') : '';
+    const normEmail = email ? String(email).trim().normalize('NFC').toLowerCase() : '';
+    const normalizedPin = pin != null ? String(pin).trim().normalize('NFC') : '';
     const newId = crypto.randomUUID();
 
-    const existingUser = users.find(u => (u.name || '').trim().normalize('NFC').toLowerCase() === normName);
+    const existingUser = users.find(u => u && (u.name || '').trim().normalize('NFC').toLowerCase() === normName);
     if (existingUser) {
       if (existingUser.hideFromLogin) {
         delete existingUser.hideFromLogin;
@@ -616,7 +620,7 @@ export const api = {
     }
 
     if (normEmail) {
-      const existingEmail = users.find(u => (u.email || '').trim().normalize('NFC').toLowerCase() === normEmail && !u.hideFromLogin);
+      const existingEmail = users.find(u => u && (u.email || '').trim().normalize('NFC').toLowerCase() === normEmail && !u.hideFromLogin);
       if (existingEmail) {
         throw new Error(
           (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null }).getItem('finance_app_lang') === 'en'
@@ -748,7 +752,7 @@ export const api = {
     }
 
     const usersStr = (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null }).getItem('finance_app_users_list');
-    const users = usersStr ? JSON.parse(usersStr) : [];
+    const users = parseStoredArray(usersStr);
     const normTarget = (name || '').trim().normalize('NFC').toLowerCase();
     const hasCustomPin = Boolean(normalizedPin && normalizedPin !== '0000' && normTarget !== 'user');
     const updatedUsers = users.map(u => 
@@ -780,7 +784,7 @@ export const api = {
     await delay(NETWORK_DELAY_MS);
     const local = (typeof window !== 'undefined' ? window.localStorage : null);
     const usersStr = local ? local.getItem('finance_app_users_list') : null;
-    const list = usersStr ? JSON.parse(usersStr) : [];
+    const list = parseStoredArray(usersStr);
     let updated = false;
     const safeList = list.map(u => {
       let id = u.id;
@@ -825,7 +829,7 @@ export const api = {
 
     const local = (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null });
     const usersStr = local.getItem('finance_app_users_list');
-    let users = usersStr ? JSON.parse(usersStr) : [];
+    let users = parseStoredArray(usersStr);
 
     const normOld = (effectiveOld || '').trim().normalize('NFC').toLowerCase();
     const normNew = (effectiveNew || '').trim().normalize('NFC').toLowerCase();
@@ -943,7 +947,7 @@ export const api = {
   async updateUserRoleAndStatus(adminName, targetName, { role, status, disabledModules }) {
     await delay(NETWORK_DELAY_MS);
     const usersStr = (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null }).getItem('finance_app_users_list');
-    const users = usersStr ? JSON.parse(usersStr) : [];
+    const users = parseStoredArray(usersStr);
     
     const index = users.findIndex(u => u.name === targetName);
     if (index === -1) throw new Error('User not found');
@@ -985,7 +989,7 @@ export const api = {
   async createStaffUser(adminName, { name, email, pin, role }) {
     await delay(NETWORK_DELAY_MS);
     const usersStr = (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null }).getItem('finance_app_users_list');
-    const users = usersStr ? JSON.parse(usersStr) : [];
+    const users = parseStoredArray(usersStr);
     
     if (!name || typeof name !== 'string' || name.trim().length === 0) throw new Error('Valid name is required');
     if (name.length > 50) throw new Error('Name exceeds 50 characters');
@@ -1039,7 +1043,7 @@ export const api = {
   async deleteUser(adminName, targetName, softDelete = false) {
     await delay(NETWORK_DELAY_MS);
     const usersStr = (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null }).getItem('finance_app_users_list');
-    const users = usersStr ? JSON.parse(usersStr) : [];
+    const users = parseStoredArray(usersStr);
     
     if (softDelete) {
       const updatedUsers = users.map(u => u.name === targetName ? { ...u, hideFromLogin: true } : u);
@@ -1092,7 +1096,7 @@ export const api = {
   addAuditLog(actor, action, details) {
     try {
       const logsStr = (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null }).getItem('finance_app_audit_logs');
-      const logs = logsStr ? JSON.parse(logsStr) : [];
+      const logs = parseStoredArray(logsStr);
       logs.unshift({
         id: Date.now().toString() + Math.random().toString(36).substr(2, 5),
         actor,
@@ -1277,7 +1281,7 @@ export const api = {
       try {
         const usersStr = local.getItem('finance_app_users_list');
         const currUserStr = local.getItem('finance_app_current_user');
-        const users = usersStr ? JSON.parse(usersStr) : [];
+        const users = parseStoredArray(usersStr);
         const currUser = currUserStr ? JSON.parse(currUserStr) : null;
 
         // Scenario 1: userName is an ID (UUID), legacy data stored under display name
@@ -1409,7 +1413,7 @@ export const api = {
         };
         const usersStr = local.getItem('finance_app_users_list');
         const currUserStr = local.getItem('finance_app_current_user');
-        const users = usersStr ? JSON.parse(usersStr) : [];
+        const users = parseStoredArray(usersStr);
         const currUser = currUserStr ? JSON.parse(currUserStr) : null;
         const normTarget = (userName || '').trim().normalize('NFC').toLowerCase();
         const uObj = users.find(u => u && (u.id === userName || (u.name || '').trim().normalize('NFC').toLowerCase() === normTarget)) || currUser;
@@ -1500,7 +1504,7 @@ export const api = {
         if (local) {
           const usersStr = local.getItem('finance_app_users_list');
           const currUserStr = local.getItem('finance_app_current_user');
-          const users = usersStr ? JSON.parse(usersStr) : [];
+          const users = parseStoredArray(usersStr);
           const currUser = currUserStr ? JSON.parse(currUserStr) : null;
           const normTarget = (userName || '').trim().normalize('NFC').toLowerCase();
           const uObj = users.find(u => u && (u.id === userName || (u.name || '').trim().normalize('NFC').toLowerCase() === normTarget)) || currUser;
