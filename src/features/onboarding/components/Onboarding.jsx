@@ -431,9 +431,9 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
         return;
       }
 
-      const financialData = await api.getFinancialData(matchedUser.name);
+      const financialData = await api.getFinancialData(matchedUser.id || matchedUser.name);
       const requireSessionPin = financialData?.settings?.requireSessionPin ?? false;
-      const storedHash = api.getStoredPinHash(matchedUser.name);
+      const storedHash = api.getStoredPinHash(matchedUser.name, matchedUser.id) || matchedUser.pin;
 
       if (requireSessionPin && !pIn) {
         const msg = isEn ? 'Please enter your session PIN.' : 'يرجى إدخال الرمز السري للحساب.';
