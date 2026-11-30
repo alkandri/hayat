@@ -444,7 +444,7 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
 
       if (requireSessionPin || storedHash) {
         const effectivePinInput = (pIn || '0000').normalize('NFC');
-        const pinVerification = await api.verifyPin(effectivePinInput, storedHash, matchedUser.name);
+        const pinVerification = await api.verifyPin(effectivePinInput, storedHash, matchedUser.name, matchedUser.id);
         if (!pinVerification.matches) {
           const isDemoUser = matchedUser.name === 'حمد (تجريبي)' || matchedUser.name === 'Hamad (Demo)';
           const msg = isDemoUser
@@ -887,7 +887,7 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
                 e.preventDefault();
                 const storedHash = api.getStoredPinHash(selectedUserForPin.name, selectedUserForPin.id) || selectedUserForPin.pin;
                 const normalizedInput = pinVerificationInput.trim().normalize('NFC');
-                const result = await api.verifyPin(normalizedInput, storedHash, selectedUserForPin.name);
+                const result = await api.verifyPin(normalizedInput, storedHash, selectedUserForPin.name, selectedUserForPin.id);
                 
                 if (result.matches) {
                   onComplete({ name: selectedUserForPin.name, email: selectedUserForPin.email || '', pin: normalizedInput, isNew: false });

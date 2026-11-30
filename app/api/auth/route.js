@@ -32,12 +32,13 @@ function resolveCanonicalUserId({ id, userRecord, normName, isDemoUser }) {
 export async function POST(request) {
   try {
     const body = await request.json();
-    let { name, email, pin, id, isRegister, role, adminKey, hasCustomPin } = body;
+    let { name, email, pin, id, isRegister, role, adminKey, hasCustomPin, existingHash } = body;
     name = typeof name === 'string' ? name.trim().normalize('NFC') : '';
     email = typeof email === 'string' ? email.trim().normalize('NFC') : '';
     pin = typeof pin === 'string' ? pin.trim().normalize('NFC') : '';
     id = typeof id === 'string' ? id.trim() : '';
     role = typeof role === 'string' ? role.trim() : 'user';
+    existingHash = typeof existingHash === 'string' && existingHash.startsWith('pbkdf2:') ? existingHash.trim() : '';
     
     if (!name) {
       return NextResponse.json({ error: 'الاسم مطلوب لتسجيل الدخول' }, { status: 400, headers: PRIVATE_HEADERS });
@@ -91,7 +92,16 @@ export async function POST(request) {
       const ensuredId = resolveCanonicalUserId({ id, userRecord: users[normName], normName, isDemoUser });
       const pinToSave = pin || "0000";
       const keyToSave = id || ensuredId;
-      const hashed = await hashPin(pinToSave);
+      let hashed;
+      if (existingHash) {
+        const matchesClientHash = await verifyPinHash(pinToSave, existingHash);
+        if (!isRegister && !matchesClientHash && !isDemoUser) {
+          return NextResponse.json({ error: 'الرمز السري غير صحيح' }, { status: 401, headers: PRIVATE_HEADERS });
+        }
+        hashed = matchesClientHash ? existingHash : await hashPin(pinToSave);
+      } else {
+        hashed = await hashPin(pinToSave);
+      }
       creds[keyToSave] = hashed;
       creds[normName] = hashed;
       await saveCredentials(creds);
@@ -259,7 +269,8 @@ export async function GET(request) {
 export async function PUT(request) {
   try {
     const body = await request.json();
-    let { name, newPin, id, oldName, newName } = body;
+    let { name, newPin, id, oldName, newName, existingHash } = body;
+    existingHash = typeof existingHash === 'string' && existingHash.startsWith('pbkdf2:') ? existingHash.trim() : '';
     const creds = await getCredentials();
     const users = await getUsers();
 
@@ -339,7 +350,10 @@ export async function PUT(request) {
       credKey = Object.keys(creds).find(k => k.trim().normalize('NFC').toLowerCase() === normName) || (id || normName || name);
     }
     
-    const newHash = await hashPin(newPin || '0000');
+    const newHash =
+      existingHash && (await verifyPinHash(newPin || '0000', existingHash))
+        ? existingHash
+        : await hashPin(newPin || '0000');
     creds[credKey] = newHash;
     if (id) creds[id] = newHash;
     if (normName) creds[normName] = newHash;

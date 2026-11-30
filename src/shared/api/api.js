@@ -135,21 +135,31 @@ export const hashPin = async (pin, providedSalt = null) => {
   return `pbkdf2:${saltHex}:${hashHex}`;
 };
 
-export const verifyPin = async (rawPin, storedHash, name) => {
+export const verifyPin = async (rawPin, storedHash, name, id = '') => {
   const normalizedPin = (rawPin || '').trim().normalize('NFC');
+  const targetHash = storedHash || getStoredPinHash(name, id);
+  const existingPbkdf2 = targetHash && typeof targetHash === 'string' && targetHash.startsWith('pbkdf2:') ? targetHash : undefined;
 
-  // 1. Try backend authentication first
+  // 1. Try backend authentication first (passing existingHash so cold serverless containers verify & preserve original salt)
   try {
     const res = await fetch('/api/auth', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, pin: normalizedPin })
+      body: JSON.stringify({
+        name,
+        pin: normalizedPin,
+        ...(id ? { id } : {}),
+        ...(existingPbkdf2 ? { existingHash: existingPbkdf2 } : {})
+      })
     });
     if (res.ok) {
       const data = await res.json();
-      if (data.salt) {
-        const pinHash = await hashPin(normalizedPin, data.salt);
-        setSessionKey(pinHash);
+      const preferredSalt = (existingPbkdf2 ? existingPbkdf2.split(':')[1] : null) || data.salt;
+      if (preferredSalt) {
+        const pinHash = await hashPin(normalizedPin, preferredSalt);
+        if (!existingPbkdf2 || pinHash.split(':')[2] === existingPbkdf2.split(':')[2] || data.salt) {
+          setSessionKey(data.salt ? await hashPin(normalizedPin, data.salt) : pinHash);
+        }
       }
       return { matches: true, needsUpgrade: false };
     }
@@ -158,7 +168,6 @@ export const verifyPin = async (rawPin, storedHash, name) => {
   }
 
   // 2. Client-side fallback if backend failed (e.g. 401 or offline or missing credential sync)
-  const targetHash = storedHash || getStoredPinHash(name);
   if (targetHash) {
     let clientMatches = false;
 
@@ -193,11 +202,16 @@ export const verifyPin = async (rawPin, storedHash, name) => {
         const putRes = await fetch('/api/auth', {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name, newPin: normalizedPin })
+          body: JSON.stringify({
+            name,
+            newPin: normalizedPin,
+            ...(id ? { id } : {}),
+            ...(existingPbkdf2 ? { existingHash: existingPbkdf2 } : {})
+          })
         });
         if (putRes.ok) {
           const putData = await putRes.json();
-          if (putData.salt) {
+          if (!existingPbkdf2 && putData.salt) {
             const pinHash = await hashPin(normalizedPin, putData.salt);
             setSessionKey(pinHash);
           }
@@ -432,7 +446,8 @@ export const api = {
         email: existingUser?.email || '',
         pin: normalizedPin,
         ...(existingUser?.hasCustomPin ? { hasCustomPin: true } : {}),
-        ...(clientExistingId ? { id: clientExistingId } : {})
+        ...(clientExistingId ? { id: clientExistingId } : {}),
+        ...(localStoredHash && localStoredHash.startsWith('pbkdf2:') ? { existingHash: localStoredHash } : {})
       })
     });
     
@@ -452,6 +467,7 @@ export const api = {
               pin: normalizedPin,
               id: clientExistingId,
               isRegister: true,
+              existingHash: localStoredHash,
             })
           });
         }
