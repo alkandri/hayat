@@ -28,7 +28,7 @@ const DEFAULT_PROFILE = {
   monthlyExpenses: 0,
   lifeInsurance: 0,
   dependents: 0,
-  primaryGoal: '',
+  primaryGoal: 'retirement',
   taxDeadline: '',
   eduProgram: '',
   fedTax: 0,
@@ -102,6 +102,7 @@ export default function SettingsProfile() {
     ...p,
     age: Number(p.age) >= 18 ? Number(p.age) : 30,
     retirementAge: Number(p.retirementAge) >= 40 ? Number(p.retirementAge) : 60,
+    primaryGoal: p.primaryGoal || 'retirement',
     firstName: currentFirstName,
     lastName: currentLastName
   }), [p, currentFirstName, currentLastName]);

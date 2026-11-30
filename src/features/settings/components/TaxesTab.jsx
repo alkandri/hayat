@@ -14,7 +14,7 @@ export const TaxesTab = ({ isEn, onAutoSave }) => {
            </h4>
            <label style={{ display: 'flex', alignItems: 'center', cursor: 'pointer', gap: '0.6rem' }}>
              <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{isEn ? 'Enable' : 'تفعيل'}</span>
-             <div tabIndex={0} role="button"
+             <div tabIndex={0} role="switch" aria-checked={Boolean(hasTaxes)} aria-label={isEn ? 'Enable Taxes' : 'تفعيل الضرائب'} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setValue('hasTaxes', !hasTaxes, { shouldDirty: true }); if(onAutoSave) onAutoSave(); } }}
                onClick={() => { setValue('hasTaxes', !hasTaxes, { shouldDirty: true }); if(onAutoSave) onAutoSave(); }}
                style={{
                  width: '42px', height: '24px', borderRadius: '12px', position: 'relative', cursor: 'pointer',
