@@ -845,6 +845,37 @@ describe("Checkpoint 26: Full End-to-End Audit & Verification", () => {
       expect(error).toBe("");
       expect(pin).toBe("54321");
     });
+
+    it("normalizes Eastern Arabic and Persian-Indic digits (٥٤٣٢١ / ۵۴۳۲۱) into ASCII PIN digits without silent stripping", async () => {
+      const { createRapidSafePinController } =
+        await import("@/shared/ui/PinScreen");
+      let latestPin = "";
+      let unlocked = false;
+      const ctrl = createRapidSafePinController({
+        hasKnownLength: true,
+        expectedLength: 5,
+        isMatch: async (candidate: string) => candidate === "54321",
+        onPinChange: (val: string) => {
+          latestPin = val;
+        },
+        onErrorChange: () => {},
+        onFailedAttempt: () => {},
+        onUnlock: () => {
+          unlocked = true;
+        },
+        unlockDelayMs: 0,
+      });
+
+      ctrl.setValue("٥٤٣٢١");
+      expect(latestPin).toBe("54321");
+      await new Promise((r) => setTimeout(r, 10));
+      expect(unlocked).toBe(true);
+
+      ctrl.reset();
+      ctrl.setValue("۵۴۳۲");
+      ctrl.pressDigit("۱");
+      expect(latestPin).toBe("54321");
+    });
   });
 
   describe("Tasks #17–20: Full Financial Module Matrix & Edge-Case Math Re-Verification", () => {

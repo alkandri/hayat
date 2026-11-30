@@ -23,6 +23,12 @@ const AppleIcon = () => (
   </svg>
 );
 
+const normalizePinDigits = (raw) =>
+  String(raw || '')
+    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 1632))
+    .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 1776))
+    .replace(/[^0-9]/g, '');
+
 export default function Onboarding({ onComplete, onDemoSelect }) {
   const { lang, toggleLanguage } = useLanguage();
   const { theme, toggleTheme } = useTheme();
@@ -280,7 +286,7 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
     let fName = (firstName || '').trim();
     let lName = (lastName || '').trim();
     const eMail = (email || '').trim();
-    const pIn = (pin || '').trim();
+    const pIn = normalizePinDigits((pin || '').trim());
 
     // Fallback: If fName is empty but name was provided (e.g. from an alternate layout variant or test script)
     if (!fName && name && typeof name === 'string' && name.trim()) {
@@ -362,7 +368,7 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
     let hasError = false;
 
     const identifier = (name || '').trim();
-    const pIn = (pin || '').trim();
+    const pIn = normalizePinDigits((pin || '').trim());
     const isDemoInput = identifier.toLowerCase() === 'user';
 
     if (!identifier) {
@@ -916,7 +922,7 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
                       setPinVerificationError('');
                       return;
                     }
-                    if (/^\d$/.test(e.key)) {
+                    if (/^[0-9٠-٩۰-۹]$/.test(e.key)) {
                       const hasSelection = e.target.selectionStart !== e.target.selectionEnd;
                       if (pinVerificationInput.length >= 6 && !hasSelection) {
                         setPinVerificationError(isEn ? 'Maximum PIN length is 6 digits' : 'الحد الأقصى للرمز السري هو 6 أرقام');
@@ -924,7 +930,10 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
                     }
                   }}
                   onChange={(e) => {
-                    const raw = e.target.value.replace(/[^a-zA-Z0-9]/g, '');
+                    const normalized = String(e.target.value || '')
+                      .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 1632))
+                      .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 1776));
+                    const raw = normalized.replace(/[^a-zA-Z0-9]/g, '');
                     if (raw.length > 6) {
                       setPinVerificationError(isEn ? 'Maximum PIN length is 6 digits' : 'الحد الأقصى للرمز السري هو 6 أرقام');
                     } else if (pinVerificationError && pinVerificationError.includes(isEn ? 'Maximum' : 'الحد الأقصى') && raw.length < 6) {
@@ -1121,7 +1130,7 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
                   onSubmit={async (e) => {
                     e.preventDefault();
                     if (isRecovering) return;
-                    const cleanPin = (recoveryNewPin || '').replace(/[^0-9]/g, '');
+                    const cleanPin = normalizePinDigits(recoveryNewPin);
                     if (cleanPin.length < 4 || cleanPin.length > 6) {
                       setRecoveryModalError(isEn ? 'PIN must be 4 to 6 numeric digits.' : 'الرمز السري يجب أن يتكون من 4 إلى 6 أرقام.');
                       return;
@@ -1158,7 +1167,7 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
                     placeholder="••••"
                     value={recoveryNewPin}
                     onChange={(e) => {
-                      setRecoveryNewPin(e.target.value.replace(/[^0-9]/g, '').slice(0, 6));
+                      setRecoveryNewPin(normalizePinDigits(e.target.value).slice(0, 6));
                       setRecoveryModalError('');
                     }}
                     style={{
@@ -1288,7 +1297,7 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
                       maxLength={6}
                       inputMode="numeric"
                       value={adminPin}
-                      onChange={(e) => { setAdminPin(e.target.value.replace(/\D/g, '').slice(0, 6)); setAdminAuthError(''); }}
+                      onChange={(e) => { setAdminPin(normalizePinDigits(e.target.value).slice(0, 6)); setAdminAuthError(''); }}
                       placeholder="••••"
                       style={{ 
                         width: '100%', 
@@ -1712,7 +1721,7 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
 
           {/* FORM */}
           {mode === 'register' ? (
-            <form onSubmit={handleSubmit} noValidate style={{ width: '100%', maxWidth: '350px', margin: '0 auto' }}>
+            <form onSubmit={handleSubmit} onFocusCapture={() => { userInteractedRef.current = true; }} noValidate style={{ width: '100%', maxWidth: '350px', margin: '0 auto' }}>
               <div style={{ display: 'flex', gap: '0.5rem' }}>
                 <div style={{ flex: 1 }}>
                   <input
@@ -1788,7 +1797,7 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
                     if (errors.pin) setErrors({ ...errors, pin: '' });
                     return;
                   }
-                  if (/^\d$/.test(e.key)) {
+                  if (/^[0-9٠-٩۰-۹]$/.test(e.key)) {
                     const hasSelection = e.target.selectionStart !== e.target.selectionEnd;
                     if ((pin || '').length >= 6 && !hasSelection) {
                       setErrors({ ...errors, pin: isEn ? 'Maximum PIN length is 6 digits' : 'الحد الأقصى للرمز السري هو 6 أرقام' });
@@ -1796,7 +1805,7 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
                   }
                 }}
                 onChange={(e) => {
-                  const val = e.target.value.replace(/[^0-9]/g, '');
+                  const val = normalizePinDigits(e.target.value);
                   if (val.length > 6) {
                     setErrors({ ...errors, pin: isEn ? 'Maximum PIN length is 6 digits' : 'الحد الأقصى للرمز السري هو 6 أرقام' });
                   } else {
@@ -1850,7 +1859,7 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
               </button>
             </form>
           ) : (
-            <form onSubmit={handleManualLoginSubmit} noValidate style={{ width: '100%', maxWidth: '350px', margin: '0 auto' }}>
+            <form onSubmit={handleManualLoginSubmit} onFocusCapture={() => { userInteractedRef.current = true; }} noValidate style={{ width: '100%', maxWidth: '350px', margin: '0 auto' }}>
               <input
                 type="text"
                 name="username"
@@ -1884,7 +1893,7 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
                     if (errors.pin) setErrors({ ...errors, pin: '' });
                     return;
                   }
-                  if (/^\d$/.test(e.key)) {
+                  if (/^[0-9٠-٩۰-۹]$/.test(e.key)) {
                     const hasSelection = e.target.selectionStart !== e.target.selectionEnd;
                     if ((pin || '').length >= 6 && !hasSelection) {
                       setErrors({ ...errors, pin: isEn ? 'Maximum PIN length is 6 digits' : 'الحد الأقصى للرمز السري هو 6 أرقام' });
@@ -1892,7 +1901,7 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
                   }
                 }}
                 onChange={(e) => {
-                  const val = e.target.value.replace(/[^0-9]/g, '');
+                  const val = normalizePinDigits(e.target.value);
                   if (val.length > 6) {
                     setErrors({ ...errors, pin: isEn ? 'Maximum PIN length is 6 digits' : 'الحد الأقصى للرمز السري هو 6 أرقام' });
                   } else {

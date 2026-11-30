@@ -24,6 +24,12 @@ const Switch = ({ checked, onCheckedChange, "aria-label": ariaLabel }: any) => (
   </button>
 );
 
+const normalizePinDigits = (raw: string) =>
+  String(raw || "")
+    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 1632))
+    .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 1776))
+    .replace(/[^0-9]/g, "");
+
 const PinSetupModal = ({ onDone, onCancel }: any) => {
   const [pin, setPin] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -65,7 +71,7 @@ const PinSetupModal = ({ onDone, onCancel }: any) => {
           placeholder="الرمز (4-6 أرقام)"
           value={pin}
           onChange={(e) =>
-            setPin(e.target.value.replace(/[^0-9]/g, "").slice(0, 6))
+            setPin(normalizePinDigits(e.target.value).slice(0, 6))
           }
         />
 
@@ -79,7 +85,7 @@ const PinSetupModal = ({ onDone, onCancel }: any) => {
           placeholder="تأكيد الرمز"
           value={confirm}
           onChange={(e) =>
-            setConfirm(e.target.value.replace(/[^0-9]/g, "").slice(0, 6))
+            setConfirm(normalizePinDigits(e.target.value).slice(0, 6))
           }
         />
 
@@ -113,11 +119,15 @@ const lockPrefsKey = (email: string) =>
 
 export function SecuritySettings() {
   const { currentUser } = useAuth();
-  const email = currentUser?.email || "guest";
-  const [prefs, setPrefs] = useState<LockPrefs>(() => readLockPrefs(email));
+  const email =
+    currentUser?.email || currentUser?.id || currentUser?.name || "";
+  const [prefs, setPrefs] = useState<LockPrefs>(() =>
+    readLockPrefs(email || null),
+  );
   const [stage, setStage] = useState<"idle" | "create">("idle");
 
   const save = (next: LockPrefs) => {
+    if (!email) return;
     localStorage.setItem(lockPrefsKey(email), JSON.stringify(next));
     setPrefs(next);
   };

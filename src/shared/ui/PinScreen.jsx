@@ -4,6 +4,12 @@ import { useAuth } from '@/shared/lib/context/AuthContext';
 import { Lock, AlertCircle, RefreshCw, Mail, CheckCircle2 } from 'lucide-react';
 import { verifyPin, getStoredPinHash } from '@/shared/api/api';
 
+const normalizePinDigits = (raw) =>
+  String(raw || '')
+    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 1632))
+    .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 1776))
+    .replace(/[^0-9]/g, '');
+
 /**
  * Race-free PIN entry controller (O3): accumulates digits synchronously via internal
  * state and sequences async verification so rapid 0ms digit bursts never read stale
@@ -63,7 +69,7 @@ export function createRapidSafePinController({
   const setValue = (nextVal) => {
     if (isUnlocking) return currentPin;
     const maxLen = hasKnownLength ? expectedLength : 6;
-    const clean = String(nextVal || '').replace(/[^0-9]/g, '').slice(0, maxLen);
+    const clean = normalizePinDigits(nextVal).slice(0, maxLen);
     currentPin = clean;
     onPinChange?.(clean);
     onErrorChange?.(false);
@@ -80,7 +86,7 @@ export function createRapidSafePinController({
       if (isUnlocking) return currentPin;
       const maxLen = hasKnownLength ? expectedLength : 6;
       if (currentPin.length >= maxLen) return currentPin;
-      return setValue(currentPin + String(d).replace(/[^0-9]/g, ''));
+      return setValue(currentPin + normalizePinDigits(d));
     },
     backspace: () => {
       if (isUnlocking || currentPin.length === 0) return currentPin;
@@ -147,7 +153,7 @@ export default function PinScreen({ onUnlock }) {
 
   const isMatch = useCallback(async (entered) => {
     const normalizedPin = entered.trim().normalize('NFC');
-    const result = await verifyPin(normalizedPin, CORRECT_PIN, currentUser?.name);
+    const result = await verifyPin(normalizedPin, CORRECT_PIN, currentUser?.name, currentUser?.id);
     
     if (result.matches) {
       if (result.needsUpgrade && currentUser?.name) {
@@ -359,7 +365,7 @@ export default function PinScreen({ onUnlock }) {
   };
 
   const handleSetNewPin = async () => {
-    const cleanNewPin = String(newPin || '').replace(/[^0-9]/g, '');
+    const cleanNewPin = normalizePinDigits(newPin);
     if (!currentUser || cleanNewPin.length < 4 || cleanNewPin.length > 6) {
       setRecoveryError(isEn ? 'PIN must be 4 to 6 numeric digits' : 'الرمز يجب أن يتكون من 4 إلى 6 أرقام');
       return;
@@ -494,7 +500,7 @@ export default function PinScreen({ onUnlock }) {
               <input 
                 type="password" 
                 value={newPin}
-                onChange={e => setNewPin(e.target.value.replace(/[^0-9]/g, '').slice(0, 6))}
+                onChange={e => setNewPin(normalizePinDigits(e.target.value).slice(0, 6))}
                 placeholder="••••"
                 style={{
                   width: '100%', padding: '1rem', background: 'var(--bg-input)', border: `1px solid ${recoveryError ? 'var(--danger)' : 'var(--border)'}`,
@@ -558,7 +564,7 @@ export default function PinScreen({ onUnlock }) {
         value={pin}
         onChange={(e) => {
           if (recoveryStep !== 'none') return;
-          const val = e.target.value.replace(/[^0-9]/g, '');
+          const val = normalizePinDigits(e.target.value);
           const maxLen = (hasKnownLength && expectedLength > 4) ? expectedLength : 6;
           if (val.length <= maxLen) {
             verifyAndSetPin(val);

@@ -34,7 +34,8 @@ export function readLockPrefs(email: string | null): LockPrefs {
 
 export function useScreenLock() {
   const { isAuthenticated, currentUser } = useAuth();
-  const email = currentUser?.email ?? null;
+  const email =
+    currentUser?.email || currentUser?.id || currentUser?.name || null;
   const prefs = readLockPrefs(email);
 
   const isLocked = useSyncExternalStore(

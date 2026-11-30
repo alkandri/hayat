@@ -173,6 +173,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         );
         localStorage.removeItem("hayat_finance_store");
         localStorage.removeItem("hayat_finance_store_guest");
+        localStorage.removeItem("hayat_lock_prefs:guest");
         localStorage.removeItem("finance_app_data_guest");
         localStorage.removeItem("hayat_debt_store");
       } catch (e) {}
@@ -302,6 +303,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         );
         localStorage.removeItem("hayat_finance_store");
         localStorage.removeItem("hayat_finance_store_guest");
+        localStorage.removeItem("hayat_lock_prefs:guest");
         localStorage.removeItem("finance_app_data_guest");
         localStorage.removeItem("hayat_debt_store");
       } catch (e) {}
