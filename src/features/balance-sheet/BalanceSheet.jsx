@@ -762,7 +762,7 @@ export default function BalanceSheet() {
           </div>
           <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.75rem', fontWeight: 800, color: getLiqColor(liqRatio) }}>{liqRatio.toFixed(1)} {isEn ? 'mo' : 'شهر'}</div>
           <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{isEn ? 'Cash on Hand ÷ Monthly Expenses' : 'السيولة النقدية ÷ المصروفات الشهرية'}</div>
-          <div style={{ height: '6px', background: 'var(--bg-input)', borderRadius: '3px', margin: '0.75rem 0' }}><div style={{ height: '100%', width: `${Math.min(100, (liqRatio/6)*100)}%`, background: getLiqColor(liqRatio), borderRadius: '3px', transition: '0.5s' }}></div></div>
+          <div style={{ height: '6px', background: 'var(--bg-input)', borderRadius: '3px', margin: '0.75rem 0' }}><div style={{ height: '100%', width: `${Math.max(0, Math.min(100, (liqRatio/6)*100))}%`, background: getLiqColor(liqRatio), borderRadius: '3px', transition: '0.5s' }}></div></div>
         </div>
 
         {/* 2. Debt-to-Income */}
@@ -780,7 +780,7 @@ export default function BalanceSheet() {
               ? (isEn ? 'Total Monthly Debt ÷ Gross Monthly Income (requires income input)' : 'إجمالي الديون الشهرية ÷ إجمالي الدخل (يتطلب إدخال الدخل)')
               : (isEn ? 'Total Monthly Debt ÷ Gross Monthly Income' : 'إجمالي الديون الشهرية ÷ إجمالي الدخل')}
           </div>
-          <div style={{ height: '6px', background: 'var(--bg-input)', borderRadius: '3px', margin: '0.75rem 0' }}><div style={{ height: '100%', width: `${Math.min(100, dtiRatio || 0)}%`, background: getDtiColor(dtiRatio), borderRadius: '3px', transition: '0.5s' }}></div></div>
+          <div style={{ height: '6px', background: 'var(--bg-input)', borderRadius: '3px', margin: '0.75rem 0' }}><div style={{ height: '100%', width: `${Math.max(0, Math.min(100, dtiRatio || 0))}%`, background: getDtiColor(dtiRatio), borderRadius: '3px', transition: '0.5s' }}></div></div>
         </div>
 
         {/* 3. Savings Ratio */}
@@ -794,7 +794,7 @@ export default function BalanceSheet() {
           </div>
           <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.75rem', fontWeight: 800, color: getSavingsColor(savingsRatio) }}>{savingsRatio.toFixed(1)}%</div>
           <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{isEn ? 'Monthly Savings ÷ Gross Monthly Income' : 'الادخار الشهري ÷ إجمالي الدخل'}</div>
-          <div style={{ height: '6px', background: 'var(--bg-input)', borderRadius: '3px', margin: '0.75rem 0' }}><div style={{ height: '100%', width: `${Math.min(100, (savingsRatio/20)*100)}%`, background: getSavingsColor(savingsRatio), borderRadius: '3px', transition: '0.5s' }}></div></div>
+          <div style={{ height: '6px', background: 'var(--bg-input)', borderRadius: '3px', margin: '0.75rem 0' }}><div style={{ height: '100%', width: `${Math.max(0, Math.min(100, (savingsRatio/20)*100))}%`, background: getSavingsColor(savingsRatio), borderRadius: '3px', transition: '0.5s' }}></div></div>
         </div>
 
         {/* 4. Net Worth Progress */}
@@ -822,7 +822,7 @@ export default function BalanceSheet() {
           </div>
           <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.75rem', fontWeight: 800, color: getSolvColor(solvRatio) }}>{solvRatio.toFixed(1)}%</div>
           <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{isEn ? 'Net Worth ÷ Total Assets' : 'الثروة الصافية ÷ إجمالي الأصول'}</div>
-          <div style={{ height: '6px', background: 'var(--bg-input)', borderRadius: '3px', margin: '0.75rem 0' }}><div style={{ height: '100%', width: `${Math.min(100, solvRatio)}%`, background: getSolvColor(solvRatio), borderRadius: '3px', transition: '0.5s' }}></div></div>
+          <div style={{ height: '6px', background: 'var(--bg-input)', borderRadius: '3px', margin: '0.75rem 0' }}><div style={{ height: '100%', width: `${Math.max(0, Math.min(100, solvRatio))}%`, background: getSolvColor(solvRatio), borderRadius: '3px', transition: '0.5s' }}></div></div>
         </div>
 
         {/* 6. Investment Assets Ratio */}
@@ -838,7 +838,7 @@ export default function BalanceSheet() {
           </div>
           <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.75rem', fontWeight: 800, color: getInvColor(invRatio) }}>{invRatio.toFixed(1)}%</div>
           <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{isEn ? 'Total Investments ÷ Net Worth' : 'إجمالي الاستثمارات ÷ الثروة الصافية'}</div>
-          <div style={{ height: '6px', background: 'var(--bg-input)', borderRadius: '3px', margin: '0.75rem 0' }}><div style={{ height: '100%', width: `${Math.min(100, invRatio)}%`, background: getInvColor(invRatio), borderRadius: '3px', transition: '0.5s' }}></div></div>
+          <div style={{ height: '6px', background: 'var(--bg-input)', borderRadius: '3px', margin: '0.75rem 0' }}><div style={{ height: '100%', width: `${Math.max(0, Math.min(100, invRatio))}%`, background: getInvColor(invRatio), borderRadius: '3px', transition: '0.5s' }}></div></div>
         </div>
 
       </div>
