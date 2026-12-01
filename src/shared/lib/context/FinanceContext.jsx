@@ -628,7 +628,7 @@ export const FinanceProvider = ({ children }) => {
       saveTimeoutRef.current = null;
     }
     if (typeof window !== 'undefined' && window.isSwitchingUser) return;
-    const userName = currentUser ? (currentUser.id || currentUser.name) : 'guest';
+    let userName = currentUser ? (currentUser.id || currentUser.name) : 'guest';
     if (!userName || userName === 'guest') return;
     if (typeof window !== 'undefined' && window.localStorage) {
       try {
@@ -638,7 +638,13 @@ export const FinanceProvider = ({ children }) => {
         const normTarget = String(userName).trim().normalize('NFC').toLowerCase();
         const normId = String(curr?.id || '').trim().normalize('NFC').toLowerCase();
         const normName = String(curr?.name || '').trim().normalize('NFC').toLowerCase();
-        if (normTarget !== normId && normTarget !== normName && !(normTarget === 'demo-user' && normName === 'user')) {
+        const normRenamedFull =
+          exerciseKey === 'settings' && data?.fullName
+            ? String(data.fullName).trim().normalize('NFC').toLowerCase()
+            : '';
+        if (normRenamedFull && normRenamedFull === normName) {
+          userName = curr?.id || curr?.name || userName;
+        } else if (normTarget !== normId && normTarget !== normName && !(normTarget === 'demo-user' && normName === 'user')) {
           return;
         }
       } catch {
@@ -679,7 +685,55 @@ export const FinanceProvider = ({ children }) => {
     });
   }, [saveInBackground]);
 
-  const saveFinancialDataImmediate = useCallback(async (key, data) => { if (saveTimeoutRef.current) { clearTimeout(saveTimeoutRef.current); saveTimeoutRef.current = null; } const prev = financialDataRef.current || {}; const nextSection = (data && typeof data === 'object' && !Array.isArray(data) && prev[key] && typeof prev[key] === 'object' && !Array.isArray(prev[key])) ? { ...prev[key], ...data } : data; const newData = { ...prev, [key]: nextSection, _updatedAt: Date.now() }; financialDataRef.current = newData; setFinancialData(newData); const pending = { ...pendingDeltasRef.current }; pendingDeltasRef.current = {}; delete pending.__full; pending[key] = nextSection; const deltaOut = Object.keys(pending).length > 1 ? { sections: pending } : { section: key, data: nextSection }; const targetUserId = currentUser ? (currentUser.id || currentUser.name) : 'guest'; if (!targetUserId || targetUserId === 'guest') { setSyncStatus('local-only'); return { synced: false, status: 401 }; } setIsSaving(true); try { const saved = await api.saveFinancialData(targetUserId, newData, deltaOut); const ok = Boolean(saved && saved._synced); setSyncStatus(ok ? 'synced' : 'local-only'); return { synced: ok, status: saved?._syncStatus ?? 0 }; } catch (err) { setSyncStatus('local-only'); return { synced: false, status: 0 }; } finally { setIsSaving(false); } }, [currentUser]);
+  const saveFinancialDataImmediate = useCallback(async (key, data) => {
+    if (saveTimeoutRef.current) {
+      clearTimeout(saveTimeoutRef.current);
+      saveTimeoutRef.current = null;
+    }
+    const prev = financialDataRef.current || {};
+    const nextSection =
+      data && typeof data === 'object' && !Array.isArray(data) && prev[key] && typeof prev[key] === 'object' && !Array.isArray(prev[key])
+        ? { ...prev[key], ...data }
+        : data;
+    const newData = { ...prev, [key]: nextSection, _updatedAt: Date.now() };
+    financialDataRef.current = newData;
+    setFinancialData(newData);
+    const pending = { ...pendingDeltasRef.current };
+    pendingDeltasRef.current = {};
+    delete pending.__full;
+    pending[key] = nextSection;
+    const deltaOut = Object.keys(pending).length > 1 ? { sections: pending } : { section: key, data: nextSection };
+    let targetUserId = currentUser ? (currentUser.id || currentUser.name) : 'guest';
+    if (key === 'settings' && data?.fullName && typeof window !== 'undefined' && window.localStorage) {
+      try {
+        const currStr = window.localStorage.getItem('finance_app_current_user');
+        if (currStr) {
+          const curr = JSON.parse(currStr);
+          const normFull = String(data.fullName).trim().normalize('NFC').toLowerCase();
+          const normCurr = String(curr?.name || '').trim().normalize('NFC').toLowerCase();
+          if (normFull && normFull === normCurr) {
+            targetUserId = curr.id || curr.name || targetUserId;
+          }
+        }
+      } catch {}
+    }
+    if (!targetUserId || targetUserId === 'guest') {
+      setSyncStatus('local-only');
+      return { synced: false, status: 401 };
+    }
+    setIsSaving(true);
+    try {
+      const saved = await api.saveFinancialData(targetUserId, newData, deltaOut);
+      const ok = Boolean(saved && saved._synced);
+      setSyncStatus(ok ? 'synced' : 'local-only');
+      return { synced: ok, status: saved?._syncStatus ?? 0 };
+    } catch {
+      setSyncStatus('local-only');
+      return { synced: false, status: 0 };
+    } finally {
+      setIsSaving(false);
+    }
+  }, [currentUser]);
   const convertAllFinancialData = useCallback((ratio) => {
     setFinancialData((prev) => {
       const applyRatio = (val) => (typeof val === 'number' ? Number((val * ratio).toFixed(2)) : val);

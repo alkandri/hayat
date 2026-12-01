@@ -233,11 +233,24 @@ export default function SettingsProfile() {
       fullName: newFullName 
     };
 
-    // If user modified their name, synchronize it with Auth store
+    // If user modified their name, synchronize it with Auth store (reading live stored name fallback for rapid sequential saves)
     let nameChanged = false;
-    if (newFullName && currentUser?.name && newFullName !== currentUser.name && !isDemo) {
+    let liveStoredName = currentUser?.name || '';
+    if (typeof window !== 'undefined' && window.localStorage) {
       try {
-        await updateUserName(currentUser.name, newFullName);
+        const currStr = window.localStorage.getItem('finance_app_current_user');
+        if (currStr) {
+          const curr = JSON.parse(currStr);
+          if (curr?.name && (!currentUser?.id || !curr?.id || curr.id === currentUser.id)) {
+            liveStoredName = curr.name;
+          }
+        }
+      } catch {}
+    }
+    if (newFullName && liveStoredName && newFullName !== liveStoredName && !isDemo) {
+      try {
+        const updatedUser = await updateUserName(liveStoredName, newFullName);
+        ownerKeyRef.current = updatedUser?.id || currentUser?.id || newFullName;
         nameChanged = true;
       } catch (err) {
         console.error('Failed to update user name:', err);
@@ -292,8 +305,10 @@ export default function SettingsProfile() {
         firstName: first,
         lastName: last
       });
+    } else if (!pendingAutoSaveRef.current) {
+      reset(currentData, { keepValues: true });
     }
-  }, [getValues, isActiveOwnerValid, currentUser?.name, isDemo, updateUserName, p.currencySymbol, p.fxRate, convertAllFinancialData, updateExerciseData, updateExerciseDataSync, saveFinancialDataImmediate, reset, isEn, addToast]);
+  }, [getValues, isActiveOwnerValid, currentUser?.id, currentUser?.name, isDemo, updateUserName, p.currencySymbol, p.fxRate, convertAllFinancialData, updateExerciseData, updateExerciseDataSync, saveFinancialDataImmediate, reset, isEn, addToast]);
 
   // Auto-save debounced across all tabs (only on real field edits — ignore programmatic reset() hydration per CP21 Q8 / CP23 Q11)
   useEffect(() => {
