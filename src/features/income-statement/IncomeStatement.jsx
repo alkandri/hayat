@@ -178,8 +178,8 @@ export default function IncomeStatement() {
     const normalizeExpenseKeys = (obj = {}) => {
       if (!obj) return {};
       const normalized = { ...obj };
-      if ((normalized.medical || normalized.healthInsurance) && !normalized.healthIns) {
-        normalized.healthIns = normalized.healthIns || normalized.medical || normalized.healthInsurance || 0;
+      if ((normalized.medical || normalized.healthInsurance || normalized.pharmacy || normalized.health) && !normalized.healthIns) {
+        normalized.healthIns = normalized.healthIns || normalized.medical || normalized.healthInsurance || normalized.pharmacy || normalized.health || 0;
       }
       if (normalized.water && !normalized.utilities) {
         normalized.utilities = normalized.water;
@@ -189,6 +189,8 @@ export default function IncomeStatement() {
       }
       delete normalized.medical;
       delete normalized.healthInsurance;
+      delete normalized.pharmacy;
+      delete normalized.health;
       delete normalized.water;
       delete normalized.internet;
       delete normalized.streaming;
@@ -224,7 +226,7 @@ export default function IncomeStatement() {
   const cleanFieldName = (rawName) => {
     if (!rawName) return '';
     let cleaned = String(rawName).replace(/_target$|_current$/, '');
-    if (cleaned === 'medical' || cleaned === 'healthInsurance') {
+    if (cleaned === 'medical' || cleaned === 'healthInsurance' || cleaned === 'pharmacy' || cleaned === 'health') {
       cleaned = 'healthIns';
     }
     return cleaned;

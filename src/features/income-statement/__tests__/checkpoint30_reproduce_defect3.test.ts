@@ -1,99 +1,30 @@
 import { describe, it, expect } from "vitest";
+import {
+  calculateIncomeStatementTotals,
+  getExpFieldVal,
+} from "@/shared/lib/utils/financeMath";
 
 describe("Income Statement Checkpoint 30 Defect #3 - Health & Medical Target calculation & percentage", () => {
   const cleanFieldName = (rawName: string) => {
     if (!rawName) return "";
     let cleaned = String(rawName).replace(/_target$|_current$/, "");
-    if (cleaned === "medical" || cleaned === "healthInsurance") {
+    if (
+      cleaned === "medical" ||
+      cleaned === "healthInsurance" ||
+      cleaned === "pharmacy" ||
+      cleaned === "health"
+    ) {
       cleaned = "healthIns";
     }
     return cleaned;
   };
 
-  const getExpVal = (
-    obj: Record<string, any>,
-    key: string,
-    aliases: string[] = [],
-  ) => {
-    if (!obj) return 0;
-    if (obj[key] !== undefined && obj[key] !== null && obj[key] !== "")
-      return Number(obj[key]) || 0;
-    if (
-      obj[`${key}_target`] !== undefined &&
-      obj[`${key}_target`] !== null &&
-      obj[`${key}_target`] !== ""
-    )
-      return Number(obj[`${key}_target`]) || 0;
-    if (
-      obj[`${key}_current`] !== undefined &&
-      obj[`${key}_current`] !== null &&
-      obj[`${key}_current`] !== ""
-    )
-      return Number(obj[`${key}_current`]) || 0;
-    for (const a of aliases) {
-      if (obj[a] !== undefined && obj[a] !== null && obj[a] !== "")
-        return Number(obj[a]) || 0;
-      if (
-        obj[`${a}_target`] !== undefined &&
-        obj[`${a}_target`] !== null &&
-        obj[`${a}_target`] !== ""
-      )
-        return Number(obj[`${a}_target`]) || 0;
-      if (
-        obj[`${a}_current`] !== undefined &&
-        obj[`${a}_current`] !== null &&
-        obj[`${a}_current`] !== ""
-      )
-        return Number(obj[`${a}_current`]) || 0;
-    }
-    return 0;
-  };
+  const getExpVal = getExpFieldVal;
 
   const getExpensesTotals = (
     expensesData: Record<string, any>,
     isImproved = false,
-  ) => {
-    const v = (key: string, aliases: string[] = []) =>
-      getExpVal(expensesData, key, aliases);
-
-    const tax =
-      v("fedTax") + v("stateTax") + v("ssTax") + v("hcTax") + v("otherTax");
-    const housing =
-      v("rent") +
-      v("mortgage") +
-      v("utilities", ["water"]) +
-      v("cable", ["internet", "streaming"]) +
-      v("homeIns") +
-      v("propTax") +
-      v("homeMaint") +
-      v("furniture");
-    const car =
-      v("carIns") +
-      v("carMaint") +
-      v("carPmt") +
-      v("gas") +
-      v("parking") +
-      v("transit") +
-      v("transportOther");
-    const food = v("groceries") + v("dining") + v("coffee") + v("otherFood");
-    const other =
-      v("otherLoans") +
-      v("daycare") +
-      v("mobile") +
-      v("hobbies") +
-      v("clothing") +
-      v("healthIns", ["medical", "healthInsurance", "pharmacy", "health"]) +
-      v("gym") +
-      v("otherExp1");
-    return {
-      tax,
-      housing,
-      car,
-      food,
-      other,
-      total: tax + housing + car + food + other,
-    };
-  };
+  ) => calculateIncomeStatementTotals({}, expensesData, {}, isImproved);
 
   it("verifies user scenario 1: 20 Target expense line items summing to 1,172 KWD", () => {
     // 20 Target expense line items with realistic figures from defect report
