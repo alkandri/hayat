@@ -1442,6 +1442,15 @@ export const api = {
           }
         }
         if (!decryptedString && isOwner) {
+          const ownerStoredHash = getStoredPinHash(uObj?.name || currUser?.name, uObj?.id || currUser?.id);
+          if (ownerStoredHash) {
+            decryptedString = tryDecryptWithKey(ownerStoredHash);
+            if (decryptedString) {
+              setSessionKey(ownerStoredHash);
+            }
+          }
+        }
+        if (!decryptedString && isOwner) {
           decryptedString = tryDecryptWithKey(SECRET_KEY);
         }
         if (decryptedString) {

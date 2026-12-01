@@ -269,4 +269,68 @@ describe("Checkpoint 6 Defect Fix: Balance Sheet and Annual Tracker Reload Persi
     expect(recoveredData.incomeStatement.income.salary).toBe(2500);
     expect(recoveredData.incomeStatement.expenses.rent).toBe(600);
   });
+
+  it("4. Checkpoint 28 §6: Custom-PIN (54321) Balance Sheet (138,826 / 18,000) & 96-cell Annual Tracker survive tab reopen even when sessionStorage is empty at t=0ms", async () => {
+    global.fetch = async (url: any) => {
+      if (String(url).includes("/api/auth")) {
+        return {
+          ok: true,
+          json: async () => ({
+            success: true,
+            name: "منيرة القحطاني",
+            salt: "salt-monira-54321",
+          }),
+        } as any;
+      }
+      return { ok: false, status: 404, json: async () => ({}) } as any;
+    };
+
+    const user = await api.register({
+      name: "منيرة القحطاني",
+      email: "monira.cp28.54321@example.com",
+      pin: "54321",
+      role: "user",
+    });
+
+    const months: Record<number, Record<string, number>> = {};
+    for (let m = 1; m <= 12; m++) {
+      months[m] = {
+        __main_incJob: 3200,
+        __main_incOther: 800,
+        __main_expTaxes: 0,
+        __main_expHousing: 845,
+        __main_expCar: 290,
+        __main_expFood: 350,
+        __main_expDebt: 0,
+        __main_expOther: 30,
+      };
+    }
+
+    await api.saveFinancialData(user.id, {
+      settings: { currencySymbol: "KWD", firstName: "منيرة" },
+      balanceSheet: {
+        assets: {
+          checking: 50000,
+          savings: 50000,
+          cash: 8826,
+          ret_acct: 30000,
+        },
+        liabilities: { car_loan: 10000, cc1: 8000 },
+      },
+      annualTracker: { months },
+    });
+
+    // Simulate closing and reopening tab: sessionStorage wiped BEFORE getSession() resolves
+    setSessionKey(null);
+    expect(getSessionKey()).toBeNull();
+
+    const reloaded = await api.getFinancialData(user.id);
+    expect(reloaded).not.toBeNull();
+    expect(reloaded.balanceSheet.assets.checking).toBe(50000);
+    expect(reloaded.balanceSheet.liabilities.car_loan).toBe(10000);
+    expect(Object.keys(reloaded.annualTracker.months).length).toBe(12);
+    expect(reloaded.annualTracker.months[1].__main_incJob).toBe(3200);
+    expect(reloaded.annualTracker.months[12].__main_expDebt).toBe(0);
+    expect(getSessionKey()).not.toBeNull();
+  });
 });

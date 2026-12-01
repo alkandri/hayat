@@ -219,14 +219,15 @@ export const consolidateFinancialData = (data) => {
     Object.keys(data.annualTracker.months).forEach(monthId => {
       const mData = data.annualTracker.months[monthId] || {};
       if (mData.water > 0 || mData.internet > 0 || mData.streaming > 0) {
-        data.annualTracker.months[monthId] = {
+        const nextMonth = {
           ...mData,
           utilities: (Number(mData.utilities) || 0) + (Number(mData.water) || 0),
           cable: (Number(mData.cable) || 0) + (Number(mData.internet) || 0) + (Number(mData.streaming) || 0),
-          water: 0,
-          internet: 0,
-          streaming: 0
         };
+        delete nextMonth.water;
+        delete nextMonth.internet;
+        delete nextMonth.streaming;
+        data.annualTracker.months[monthId] = nextMonth;
       }
     });
   }
@@ -582,10 +583,12 @@ export const FinanceProvider = ({ children }) => {
 
   const updateExerciseData = useCallback((exerciseKey, data) => {
     setFinancialData((prev) => {
-      const mergedSection = {
-        ...prev[exerciseKey],
-        ...data,
-      };
+      const mergedSection = Array.isArray(data)
+        ? [...data]
+        : {
+            ...(prev[exerciseKey] || {}),
+            ...data,
+          };
       const newData = {
         ...prev,
         [exerciseKey]: mergedSection,
@@ -620,10 +623,12 @@ export const FinanceProvider = ({ children }) => {
       }
     }
     const prev = financialDataRef.current;
-    const mergedSection = {
-      ...prev[exerciseKey],
-      ...data,
-    };
+    const mergedSection = Array.isArray(data)
+      ? [...data]
+      : {
+          ...(prev[exerciseKey] || {}),
+          ...data,
+        };
     const newData = {
       ...prev,
       [exerciseKey]: mergedSection,
