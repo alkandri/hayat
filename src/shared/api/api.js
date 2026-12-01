@@ -547,6 +547,7 @@ export const api = {
             pinLength: resolvedPinLength,
             hasCustomPin: user.hasCustomPin,
           };
+          delete users[idx].hideFromLogin;
           local.setItem('finance_app_users_list', JSON.stringify(users));
         }
       }

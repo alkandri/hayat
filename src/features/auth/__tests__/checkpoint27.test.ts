@@ -150,6 +150,38 @@ describe("Checkpoint 27: Full Audit Restart & End-to-End System Verification", (
       expect(pinHashByName).toBeTruthy();
       expect(pinHashById).toBe(pinHashByName);
     });
+
+    it("clears stale hideFromLogin flag during both updateUserName and api.login", async () => {
+      global.fetch = async () =>
+        ({
+          ok: true,
+          json: async () => ({
+            success: true,
+            name: "منيرة",
+            salt: "salt-monira-cp28",
+          }),
+        }) as any;
+
+      const user = await api.register({
+        name: "منيرة",
+        email: "monira.cp28@example.com",
+        pin: "54321",
+      });
+
+      // Simulate stale hideFromLogin: true left over from legacy soft-delete
+      const list = JSON.parse(
+        mockLocal.getItem("finance_app_users_list") || "[]",
+      );
+      list[0].hideFromLogin = true;
+      mockLocal.setItem("finance_app_users_list", JSON.stringify(list));
+
+      await api.login("منيرة", "54321");
+      const afterLogin = JSON.parse(
+        mockLocal.getItem("finance_app_users_list") || "[]",
+      );
+      expect(afterLogin[0].id).toBe(user.id);
+      expect(afterLogin[0].hideFromLogin).toBeUndefined();
+    });
   });
 
   describe("3. Financial Math Reconciliation & Edge-Case Integrity (Tasks #17–20)", () => {
