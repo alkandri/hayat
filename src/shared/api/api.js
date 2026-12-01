@@ -1518,8 +1518,13 @@ export const api = {
           const currUser = currUserStr ? JSON.parse(currUserStr) : null;
           const normTarget = (userName || '').trim().normalize('NFC').toLowerCase();
           const uObj = users.find(u => u && (u.id === userName || (u.name || '').trim().normalize('NFC').toLowerCase() === normTarget)) || currUser;
+          const storedOwnerHash = getStoredPinHash(uObj?.name || currUser?.name, uObj?.id || currUser?.id);
+          if (storedOwnerHash) {
+            userKey = storedOwnerHash;
+            setSessionKey(storedOwnerHash);
+          }
           const userSalt = uObj?.salt;
-          if (userSalt) {
+          if (!userKey && userSalt) {
             const defaultKeyWithSalt = await hashPin('0000', userSalt);
             userKey = defaultKeyWithSalt;
             setSessionKey(defaultKeyWithSalt);
@@ -1603,7 +1608,7 @@ export const api = {
     try {
       const stampedData = data && typeof data === 'object' ? { ...data, _updatedAt: Date.now() } : data;
       const jsonString = JSON.stringify(stampedData);
-      const sessionKey = getSessionKey();
+      const sessionKey = getSessionKey() || getStoredPinHash(userName, userName);
       const activeKey = sessionKey || SECRET_KEY;
       const finalString = CryptoJS.AES.encrypt(jsonString, activeKey).toString();
       const local = (typeof window !== 'undefined' ? window.localStorage : { setItem: () => {} });

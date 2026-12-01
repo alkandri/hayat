@@ -2,7 +2,7 @@
 import { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react';
 import { useLocalStorage } from '@/shared/hooks/useLocalStorage';
 import { useAuth } from './AuthContext';
-import { api, getSessionKey } from '@/shared/api/api';
+import { api, getSessionKey, getStoredPinHash } from '@/shared/api/api';
 import { useFinanceStore } from '@/shared/store/financeStore';
 import CryptoJS from 'crypto-js';
 
@@ -336,6 +336,7 @@ export const FinanceProvider = ({ children }) => {
   
   const financialDataRef = useRef(initialData);
   const lastUserName = useRef(userName);
+  const loadedIdentityRef = useRef('');
   
   // Render-phase state update to prevent stale data leaks when switching users
   const isSameUser = Boolean(
@@ -380,6 +381,7 @@ export const FinanceProvider = ({ children }) => {
       }
       if (!currentUser) {
         if (mounted) {
+          loadedIdentityRef.current = '';
           const empty = consolidateFinancialData(getEmptyData(initialLang));
           setFinancialData(empty);
           financialDataRef.current = empty;
@@ -390,9 +392,21 @@ export const FinanceProvider = ({ children }) => {
         }
         return;
       }
+      const uName = currentUser.id || currentUser.name;
+      const hasPendingDemoReset = (() => {
+        if (typeof window === 'undefined' || !isDemoUser(currentUser?.name || uName)) return false;
+        try {
+          return window.sessionStorage.getItem('hayat_fresh_demo_reset') === 'true';
+        } catch {
+          return false;
+        }
+      })();
+      if (loadedIdentityRef.current === uName && uName && !hasPendingDemoReset) {
+        if (mounted) setIsDataLoading(false);
+        return;
+      }
       setIsDataLoading(true);
       try {
-        const uName = currentUser.id || currentUser.name;
         // Fix C-5: Prevent stale data leak across sessions by clearing immediately
         if (mounted) {
           setFinancialData(isDemoUser(currentUser?.name || uName) ? consolidateFinancialData(getDemoData(initialLang)) : consolidateFinancialData(getEmptyData(initialLang)));
@@ -459,6 +473,7 @@ export const FinanceProvider = ({ children }) => {
           useFinanceStore.getState().calculateDerivedState(data);
           setFinancialData(data);
           financialDataRef.current = data;
+          loadedIdentityRef.current = uName;
         }
       } catch (err) {
         console.error('Failed to load financial data', err);
@@ -469,13 +484,18 @@ export const FinanceProvider = ({ children }) => {
     loadData();
     return () => { 
       mounted = false;
+    };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userName, isAuthLoading]);
+
+  useEffect(() => {
+    return () => {
       if (saveTimeoutRef.current) {
         clearTimeout(saveTimeoutRef.current);
         saveTimeoutRef.current = null;
       }
     };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentUser, isAuthLoading]);
+  }, []);
 
   // Optimistic background save (debounced network call, immediate local cache write)
   const saveInBackground = useCallback((newData, deltaPayload = null) => {
@@ -521,7 +541,10 @@ export const FinanceProvider = ({ children }) => {
     try {
       const stamped = { ...newData, _updatedAt: Date.now() };
       const jsonString = JSON.stringify(stamped);
-      const userKey = getSessionKey() || 'hayat_finance_local_secret_key';
+      const userKey =
+        getSessionKey() ||
+        getStoredPinHash(currentUser?.name, currentUser?.id) ||
+        'hayat_finance_local_secret_key';
       const finalString = CryptoJS.AES.encrypt(jsonString, userKey).toString();
       if (typeof window !== 'undefined' && window.localStorage) {
         window.localStorage.setItem(`finance_app_data_${targetUserId}`, finalString);
@@ -938,7 +961,10 @@ export const FinanceProvider = ({ children }) => {
         try {
           let parsed = null;
           if (raw.startsWith('U2FsdGVkX1')) {
-            const secret = getSessionKey() || 'hayat_finance_local_secret_key';
+            const secret =
+              getSessionKey() ||
+              getStoredPinHash(currentUser?.name, currentUser?.id) ||
+              'hayat_finance_local_secret_key';
             let dec = '';
             try {
               const bytes = CryptoJS.AES.decrypt(raw, secret);
