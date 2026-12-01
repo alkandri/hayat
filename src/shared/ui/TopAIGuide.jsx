@@ -67,7 +67,7 @@ export default function TopAIGuide() {
   const isEn = lang === 'en';
   const router = useRouter();
   const navigate = (path) => router.push(path);
-  const chatStorageKey = `hayat_${currentUser?.name || 'default'}_aiChat`;
+  const chatStorageKey = `hayat_${currentUser?.id || currentUser?.name || 'default'}_aiChat`;
   
   const [isOpen, setIsOpen] = useState(false);
   const [isInputFocused, setIsInputFocused] = useState(false);
@@ -322,8 +322,8 @@ export default function TopAIGuide() {
       let errorText = '';
       if (isKeyError) {
         errorText = isEn 
-          ? `Your AI connection is currently using the local financial intelligence engine. You can configure a custom API key in [Settings](/settings).` 
-          : `يعمل المرشد الذكي حالياً عبر محرك الذكاء المالي المحلي لـ "حياة". يمكنك ضبط مفتاح API اختياري في [صفحة الإعدادات](/settings).`;
+          ? `Your AI connection is seamlessly running via Hayat's built-in Financial Intelligence Engine. Ask about your [Dashboard](/) metrics anytime.` 
+          : `يعمل المرشد الذكي تلقائياً عبر محرك الذكاء المالي المدمج في "حياة". يمكنك سؤالي عن مؤشراتك في [لوحة القيادة](/) في أي وقت.`;
       } else if (isRegionError) {
         errorText = isEn
           ? `Gemini API is unavailable in this region. The local financial intelligence engine has taken over seamlessly.`
