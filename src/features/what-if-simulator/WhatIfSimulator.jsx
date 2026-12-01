@@ -318,14 +318,14 @@ export default function WhatIfSimulator() {
                       <label style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{isEn ? 'Monthly Income Boost' : 'زيادة الدخل الشهري'}</label>
                       <span style={{ fontWeight: 'bold', color: 'var(--save)' }} dir="ltr">+{fmtC(incomeBoost)}</span>
                     </div>
-                   <input type="range" min="50" max="5000" step="50" value={incomeBoost} onChange={e => setIncomeBoost(Number(e.target.value))} style={{ width: '100%', accentColor: 'var(--save)' }} />
+                   <input aria-label={isEn ? 'Monthly Income Boost' : 'زيادة الدخل الشهري'} type="range" min="50" max="5000" step="50" value={incomeBoost} onChange={e => setIncomeBoost(Number(e.target.value))} style={{ width: '100%', accentColor: 'var(--save)' }} />
                  </div>
                  <div>
                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
                      <label style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{isEn ? 'Invest % of Boost' : 'نسبة استثمار الزيادة'}</label>
                      <span style={{ fontWeight: 'bold', color: 'var(--accent-dash)' }}>{investRatio}%</span>
                    </div>
-                    <input type="range" min="0" max="100" step="5" value={investRatio} onChange={e => setInvestRatio(Number(e.target.value))} style={{ width: '100%', accentColor: 'var(--accent-dash)' }} />
+                    <input aria-label={isEn ? 'Invest % of Boost' : 'نسبة استثمار الزيادة'} type="range" min="0" max="100" step="5" value={investRatio} onChange={e => setInvestRatio(Number(e.target.value))} style={{ width: '100%', accentColor: 'var(--accent-dash)' }} />
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: '1rem', padding: '0.75rem', background: 'var(--bg-app)', borderRadius: '6px', border: '1px solid var(--border)' }}>
                       <TrendingUp size={16} color="var(--accent-dash)" style={{ flexShrink: 0 }} />
                       <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', margin: 0, fontWeight: '500' }}>
@@ -353,6 +353,7 @@ export default function WhatIfSimulator() {
                      min="1"
                      max="24"
                      step="1"
+                     aria-label={isEn ? 'Months without Income' : 'مدة انقطاع الدخل'}
                      value={shockMonths}
                      onChange={e => setShockMonths(Number(e.target.value))}
                      style={{ width: '100%', accentColor: 'var(--danger)' }}
@@ -377,6 +378,7 @@ export default function WhatIfSimulator() {
                      min="200"
                      max="10000"
                      step="50"
+                     aria-label={isEn ? 'Monthly Income Lost' : 'الدخل الشهري المنقطع'}
                      value={shockIncome}
                      onChange={e => setCustomShockIncome(Number(e.target.value))}
                      style={{ width: '100%', accentColor: 'var(--accent-make)' }}
@@ -401,6 +403,7 @@ export default function WhatIfSimulator() {
                      min="100"
                      max="10000"
                      step="50"
+                     aria-label={isEn ? 'Continuing Monthly Expenses' : 'المصروفات الشهرية المستمرة'}
                      value={shockExpenses}
                      onChange={e => setCustomShockExpenses(Number(e.target.value))}
                      style={{ width: '100%', accentColor: 'var(--accent-protect)' }}
@@ -425,6 +428,7 @@ export default function WhatIfSimulator() {
                      min="0"
                      max="50000"
                      step="250"
+                     aria-label={isEn ? 'Available Cash Buffer' : 'السيولة والاحتياطي المتاح'}
                      value={shockEmergencyFund}
                      onChange={e => setCustomEmergencyFund(Number(e.target.value))}
                      style={{ width: '100%', accentColor: 'var(--accent-dash)' }}
