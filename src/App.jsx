@@ -179,7 +179,7 @@ function App() {
       const isMatch = APP_ROUTES.some(r => basePath === r || basePath.startsWith(r + '/'));
 
       if (isMatch) {
-        if (window.history && window.history.replaceState) {
+        if (window.location.pathname === basePath && window.history && window.history.replaceState) {
           window.history.replaceState(null, '', cleanHash);
         }
         router.replace(cleanHash);

@@ -1,68 +1,7 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect } from "vitest";
+import { resolveLegacyHash, isKnownAppRoute } from "../../../../app/AppWrapper";
 
 describe("Defect 5: Legacy Hash-Style Bookmarks Route Migration", () => {
-  const APP_ROUTES = [
-    "/debt-destroyer",
-    "/income-statement",
-    "/balance-sheet",
-    "/annual-tracker",
-    "/analytics",
-    "/terminal",
-    "/what-if",
-    "/advanced-valuation",
-    "/self-assessment",
-    "/settings",
-    "/help-center",
-    "/contact-center",
-    "/make-money",
-    "/portfolio-journal",
-    "/protection-audit",
-    "/doc-organizer",
-    "/bank-comparison",
-    "/stock-valuations",
-    "/bonds-discovery",
-    "/commodities",
-    "/reits-discovery",
-    "/diversification",
-    "/time-machine",
-    "/education-planner",
-    "/tax-dreams",
-    "/meeting",
-    "/smart-habits",
-    "/make-checklist",
-    "/ticker-help",
-    "/advisors",
-    "/offers",
-    "/control-panel",
-    "/valuation",
-  ];
-
-  function resolveLegacyHash(hash: string): {
-    redirectUrl: string | null;
-    strippedHistory: boolean;
-  } {
-    if (
-      !hash ||
-      hash === "#main-content" ||
-      hash.startsWith("#main-content") ||
-      hash === "#" ||
-      hash === "#/"
-    ) {
-      return { redirectUrl: null, strippedHistory: false };
-    }
-
-    const cleanHash = hash.replace(/^#\/?/, "/");
-    const basePath = cleanHash.split("?")[0]?.split("#")[0] || "";
-    const isMatch = APP_ROUTES.some(
-      (r) => basePath === r || basePath.startsWith(r + "/"),
-    );
-
-    if (isMatch) {
-      return { redirectUrl: cleanHash, strippedHistory: true };
-    }
-    return { redirectUrl: null, strippedHistory: false };
-  }
-
   it("correctly maps #/debt-destroyer to /debt-destroyer", () => {
     const result = resolveLegacyHash("#/debt-destroyer");
     expect(result.redirectUrl).toBe("/debt-destroyer");
@@ -104,9 +43,13 @@ describe("Defect 5: Legacy Hash-Style Bookmarks Route Migration", () => {
     expect(result.strippedHistory).toBe(false);
   });
 
-  it("ignores empty hashes and generic anchors", () => {
+  it("ignores empty hashes and generic anchors, while routing unknown #/ paths to 404 instead of silently staying on current page", () => {
     expect(resolveLegacyHash("#").redirectUrl).toBeNull();
     expect(resolveLegacyHash("#/").redirectUrl).toBeNull();
     expect(resolveLegacyHash("#unrelated-anchor").redirectUrl).toBeNull();
+    expect(resolveLegacyHash("#/nonexistent-legacy-page").redirectUrl).toBe(
+      "/nonexistent-legacy-page",
+    );
+    expect(isKnownAppRoute("/nonexistent-legacy-page")).toBe(false);
   });
 });

@@ -33,6 +33,37 @@ export function isKnownAppRoute(pathname) {
   return false;
 }
 
+export function resolveLegacyHash(hash) {
+  if (
+    !hash ||
+    hash === '#main-content' ||
+    hash.startsWith('#main-content') ||
+    hash === '#' ||
+    hash === '#/'
+  ) {
+    return { redirectUrl: null, strippedHistory: false };
+  }
+
+  const hasExplicitRouteSlash = hash.startsWith('#/');
+  const cleanHash = hash.replace(/^#\/?/, '/');
+  const rawBase = cleanHash.split('?')[0]?.split('#')[0] || '';
+  const basePath = rawBase !== '/' ? rawBase.replace(/\/+$/, '') : '/';
+
+  if (basePath === '/') {
+    return { redirectUrl: null, strippedHistory: false };
+  }
+
+  const isKnownMatch =
+    KNOWN_EXACT_ROUTES.has(basePath) ||
+    Array.from(KNOWN_EXACT_ROUTES).some(r => r !== '/' && basePath.startsWith(r + '/'));
+
+  if (isKnownMatch || hasExplicitRouteSlash) {
+    return { redirectUrl: cleanHash, strippedHistory: true };
+  }
+
+  return { redirectUrl: null, strippedHistory: false };
+}
+
 const GlobalLoader = ({ isEn }) => (
   <div style={{ position: 'fixed', inset: 0, zIndex: 99999, background: 'var(--bg-primary)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: 'var(--text-primary)' }}>
     <Loader2 size={48} className="animate-spin" style={{ color: 'var(--accent-green)', marginBottom: '1rem' }} />
@@ -59,38 +90,23 @@ export default function AppWrapper({ children }) {
     if (typeof window === 'undefined') return;
     purgeLegacyStorage();
 
-    const APP_ROUTES = [
-      '/debt-destroyer', '/income-statement', '/balance-sheet', '/annual-tracker',
-      '/analytics', '/terminal', '/what-if', '/advanced-valuation', '/self-assessment',
-      '/settings', '/help-center', '/contact-center', '/make-money', '/portfolio-journal',
-      '/protection-audit', '/doc-organizer', '/bank-comparison', '/stock-valuations',
-      '/bonds-discovery', '/commodities', '/reits-discovery', '/diversification',
-      '/time-machine', '/education-planner', '/tax-dreams', '/meeting', '/smart-habits',
-      '/make-checklist', '/ticker-help', '/advisors', '/offers', '/control-panel', '/valuation', '/stock-valuation'
-    ];
-
     const migrateHashRoute = () => {
-      const hash = window.location.hash;
-      if (!hash || hash === '#main-content' || hash.startsWith('#main-content') || hash === '#' || hash === '#/') return;
-
-      const cleanHash = hash.replace(/^#\/?/, '/');
-      const basePath = cleanHash.split('?')[0].split('#')[0];
-      const isMatch = APP_ROUTES.some(r => basePath === r || basePath.startsWith(r + '/'));
-
-      if (isMatch) {
+      const { redirectUrl } = resolveLegacyHash(window.location.hash);
+      if (redirectUrl) {
+        const targetBase = redirectUrl.split('?')[0].split('#')[0];
         try {
           const isLoggedOut = !currentUserRef.current && !window.localStorage?.getItem('finance_app_current_user');
-          if (isLoggedOut) {
-            sessionStorage.setItem('hayat_redirect_target', cleanHash);
+          if (isLoggedOut && isKnownAppRoute(targetBase)) {
+            sessionStorage.setItem('hayat_redirect_target', redirectUrl);
           } else {
             sessionStorage.removeItem('hayat_redirect_target');
           }
         } catch (e) {}
 
-        if (window.history && window.history.replaceState) {
-          window.history.replaceState(null, '', cleanHash);
+        if (window.location.pathname === targetBase && window.history?.replaceState) {
+          window.history.replaceState(null, '', redirectUrl);
         }
-        router.replace(cleanHash);
+        router.replace(redirectUrl);
       }
     };
 
