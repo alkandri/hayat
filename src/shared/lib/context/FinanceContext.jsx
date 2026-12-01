@@ -328,7 +328,12 @@ export const FinanceProvider = ({ children }) => {
   const initialData = consolidateFinancialData(isDemo ? getDemoData(initialLang) : getEmptyData(initialLang));
 
   const [financialData, setFinancialData] = useState(initialData);
-  const [isDataLoading, setIsDataLoading] = useState(true);
+  const [isDataLoading, setIsDataLoadingState] = useState(true);
+  const isDataLoadingRef = useRef(true);
+  const setIsDataLoading = useCallback((val) => {
+    isDataLoadingRef.current = Boolean(val);
+    setIsDataLoadingState(Boolean(val));
+  }, []);
   const [isSaving, setIsSaving] = useState(false);
   const [syncStatus, setSyncStatus] = useState('idle');
   const saveTimeoutRef = useRef(null);
@@ -605,6 +610,7 @@ export const FinanceProvider = ({ children }) => {
   }, [financialData]);
 
   const updateExerciseData = useCallback((exerciseKey, data) => {
+    if (isDataLoadingRef.current) return;
     setFinancialData((prev) => {
       const mergedSection = Array.isArray(data)
         ? [...data]
@@ -623,6 +629,7 @@ export const FinanceProvider = ({ children }) => {
   }, [saveInBackground]);
 
   const updateExerciseDataSync = useCallback((exerciseKey, data) => {
+    if (isDataLoadingRef.current) return;
     if (saveTimeoutRef.current) {
       clearTimeout(saveTimeoutRef.current);
       saveTimeoutRef.current = null;
@@ -674,6 +681,7 @@ export const FinanceProvider = ({ children }) => {
   }, [currentUser]);
 
   const updateFinancialData = useCallback((key, data) => {
+    if (isDataLoadingRef.current) return;
     setFinancialData((prev) => {
       const newData = {
         ...prev,

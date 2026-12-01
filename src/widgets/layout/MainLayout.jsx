@@ -794,16 +794,23 @@ export default function MainLayout({ navMode, userName, children }) {
                 : '⚡ وضع عدم الاتصال / الإنترنت البطيء مفعل — جميع تعديلاتك وحساباتك المالية محفوظة محلياً وتعمل بكامل سرعتها.'}
             </div>
           )}
-          <PageTransitionWrapper>
-            <Suspense fallback={
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '300px', color: 'var(--text-primary)' }}>
-                <div className="animate-spin" style={{ width: '36px', height: '36px', border: '3px solid var(--border)', borderTopColor: 'var(--accent-gold, #cca43b)', borderRadius: '50%', marginBottom: '1rem' }} />
-                <span>{isEn ? 'Loading Module...' : 'جاري تحميل القسم...'}</span>
-              </div>
-            }>
-              {children}
-            </Suspense>
-          </PageTransitionWrapper>
+          {isDataLoading ? (
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '300px', color: 'var(--text-primary)' }}>
+              <div className="animate-spin" style={{ width: '36px', height: '36px', border: '3px solid var(--border)', borderTopColor: 'var(--accent-gold, #cca43b)', borderRadius: '50%', marginBottom: '1rem' }} />
+              <span>{isEn ? 'Loading Module...' : 'جاري تحميل القسم...'}</span>
+            </div>
+          ) : (
+            <PageTransitionWrapper>
+              <Suspense fallback={
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '300px', color: 'var(--text-primary)' }}>
+                  <div className="animate-spin" style={{ width: '36px', height: '36px', border: '3px solid var(--border)', borderTopColor: 'var(--accent-gold, #cca43b)', borderRadius: '50%', marginBottom: '1rem' }} />
+                  <span>{isEn ? 'Loading Module...' : 'جاري تحميل القسم...'}</span>
+                </div>
+              }>
+                {children}
+              </Suspense>
+            </PageTransitionWrapper>
+          )}
         </main>
 
         {isFloating ? (
@@ -846,16 +853,23 @@ export default function MainLayout({ navMode, userName, children }) {
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: '80vh' }}>
 
       <div style={{ flex: 1 }}>
-        <PageTransitionWrapper>
-          <Suspense fallback={
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '300px', color: 'var(--text-primary)' }}>
-              <div className="animate-spin" style={{ width: '36px', height: '36px', border: '3px solid var(--border)', borderTopColor: 'var(--accent-gold, #cca43b)', borderRadius: '50%', marginBottom: '1rem' }} />
-              <span>{isEn ? 'Loading Module...' : 'جاري تحميل القسم...'}</span>
-            </div>
-          }>
-            {children}
-          </Suspense>
-        </PageTransitionWrapper>
+        {isDataLoading ? (
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '300px', color: 'var(--text-primary)' }}>
+            <div className="animate-spin" style={{ width: '36px', height: '36px', border: '3px solid var(--border)', borderTopColor: 'var(--accent-gold, #cca43b)', borderRadius: '50%', marginBottom: '1rem' }} />
+            <span>{isEn ? 'Loading Module...' : 'جاري تحميل القسم...'}</span>
+          </div>
+        ) : (
+          <PageTransitionWrapper>
+            <Suspense fallback={
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '300px', color: 'var(--text-primary)' }}>
+                <div className="animate-spin" style={{ width: '36px', height: '36px', border: '3px solid var(--border)', borderTopColor: 'var(--accent-gold, #cca43b)', borderRadius: '50%', marginBottom: '1rem' }} />
+                <span>{isEn ? 'Loading Module...' : 'جاري تحميل القسم...'}</span>
+              </div>
+            }>
+              {children}
+            </Suspense>
+          </PageTransitionWrapper>
+        )}
       </div>
 
       <div className="glass-panel" style={{ marginTop: '2rem', padding: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexDirection: isEn ? 'row-reverse' : 'row' }}>
