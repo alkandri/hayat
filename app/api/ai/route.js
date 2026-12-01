@@ -99,6 +99,26 @@ function sanitizeNumericValue(val) {
   return Number.isFinite(num) ? num : 0;
 }
 
+function sumActualBreakdown(breakdown) {
+  if (!breakdown || typeof breakdown !== 'object') return 0;
+  let total = 0;
+  for (const [key, val] of Object.entries(breakdown)) {
+    if (key.endsWith('_target')) continue;
+    if (key === 'customItems') {
+      if (Array.isArray(val)) {
+        total += val.reduce(
+          (s, item) => s + Math.max(0, sanitizeNumericValue(item?.current ?? item?.val ?? item?.amount ?? item?.value)),
+          0
+        );
+      }
+      continue;
+    }
+    if (val !== null && typeof val === 'object') continue;
+    total += Math.max(0, sanitizeNumericValue(val));
+  }
+  return total;
+}
+
 export function scrubLeakedCode(rawText, fallbackContext = {}) {
   if (!rawText || typeof rawText !== 'string') return '';
   let text = rawText;
@@ -217,10 +237,10 @@ export function generateFinancialIntelligence(text, userProfile, systemInstructi
   }
 
   if (!monthlyIncome && userProfile?.incomeBreakdown) {
-    monthlyIncome = Object.values(userProfile.incomeBreakdown).reduce((s, v) => s + (cleanNumber(v) || 0), 0);
+    monthlyIncome = sumActualBreakdown(userProfile.incomeBreakdown);
   }
   if (!monthlyExpenses && userProfile?.expensesBreakdown) {
-    monthlyExpenses = Object.values(userProfile.expensesBreakdown).reduce((s, v) => s + (cleanNumber(v) || 0), 0);
+    monthlyExpenses = sumActualBreakdown(userProfile.expensesBreakdown);
   }
 
   // Derive totalLiabilities from debts array if totalLiabilities is 0 but debts exist
@@ -780,10 +800,16 @@ export async function POST(req) {
     const text = typeof rawTextCandidate === 'string' ? rawTextCandidate : String(rawTextCandidate || '');
     const rawProfile = userProfile && typeof userProfile === 'object' ? userProfile : {};
     const safeCurrency = rawProfile.currency || 'KWD';
-    const safeIncome = sanitizeNumericValue(rawProfile.monthlyIncome);
-    const safeExpenses = sanitizeNumericValue(rawProfile.monthlyExpenses);
-    const safeSavings = sanitizeNumericValue(rawProfile.monthlySavings);
-    const safeSavingsRate = sanitizeNumericValue(rawProfile.savingsRate);
+    const safeIncome =
+      sanitizeNumericValue(rawProfile.monthlyIncome) || sumActualBreakdown(rawProfile.incomeBreakdown);
+    const safeExpenses =
+      sanitizeNumericValue(rawProfile.monthlyExpenses) || sumActualBreakdown(rawProfile.expensesBreakdown);
+    const safeSavings =
+      sanitizeNumericValue(rawProfile.monthlySavings) ||
+      (safeIncome > 0 ? Math.max(0, safeIncome - safeExpenses) : 0);
+    const safeSavingsRate =
+      sanitizeNumericValue(rawProfile.savingsRate) ||
+      (safeIncome > 0 ? Number(((safeSavings / safeIncome) * 100).toFixed(1)) : 0);
     const safeAssets = sanitizeNumericValue(rawProfile.totalAssets);
     const safeLiabilities =
       sanitizeNumericValue(rawProfile.totalLiabilities) ||

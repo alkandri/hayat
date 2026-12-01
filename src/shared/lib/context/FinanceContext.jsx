@@ -621,6 +621,7 @@ export const FinanceProvider = ({ children }) => {
       const newData = {
         ...prev,
         [exerciseKey]: mergedSection,
+        _updatedAt: Date.now(),
       };
       financialDataRef.current = newData;
       saveInBackground(newData, { section: exerciseKey, data: mergedSection });
@@ -668,6 +669,7 @@ export const FinanceProvider = ({ children }) => {
     const newData = {
       ...prev,
       [exerciseKey]: mergedSection,
+      _updatedAt: Date.now(),
     };
     financialDataRef.current = newData; // Ensure back-to-back calls see each other's changes
     setFinancialData(newData);
@@ -686,6 +688,7 @@ export const FinanceProvider = ({ children }) => {
       const newData = {
         ...prev,
         [key]: data,
+        _updatedAt: Date.now(),
       };
       financialDataRef.current = newData;
       saveInBackground(newData, { section: key, data });
@@ -1043,11 +1046,23 @@ export const FinanceProvider = ({ children }) => {
             parsed = JSON.parse(raw);
           }
           if (parsed && typeof parsed === 'object') {
-            const incCurrent = Object.values(current?.incomeStatement?.income || {}).reduce((a, b) => a + (Number(b) || 0), 0) || Number(current?.exercise3?.totalIncome) || 0;
-            const incParsed = Object.values(parsed?.incomeStatement?.income || {}).reduce((a, b) => a + (Number(b) || 0), 0) || Number(parsed?.exercise3?.totalIncome) || 0;
+            const sumActualObj = (obj) =>
+              Object.entries(obj || {}).reduce(
+                (a, [k, b]) => (k.endsWith('_target') || k === 'customItems' ? a : a + (Number(b) || 0)),
+                0
+              );
+            const incCurrent = sumActualObj(current?.incomeStatement?.income) || Number(current?.exercise3?.totalIncome) || 0;
+            const incParsed = sumActualObj(parsed?.incomeStatement?.income) || Number(parsed?.exercise3?.totalIncome) || 0;
+            const assetsCurrent = sumActualObj(current?.balanceSheet?.assets) || 0;
+            const assetsParsed = sumActualObj(parsed?.balanceSheet?.assets) || 0;
             const parsedTs = Number(parsed?._updatedAt) || 0;
             const currentTs = Number(current?._updatedAt) || 0;
-            if ((parsedTs > 0 && parsedTs > currentTs) || (incParsed > 0 && (incCurrent === 0 || incParsed !== incCurrent))) {
+            if (
+              (parsedTs > 0 && parsedTs > currentTs) ||
+              (currentTs === 0 && (incParsed > 0 || assetsParsed > 0)) ||
+              (incParsed > 0 && incCurrent === 0) ||
+              (assetsParsed > 0 && assetsCurrent === 0)
+            ) {
               current = consolidateFinancialData({ ...current, ...parsed });
               financialDataRef.current = current;
               setFinancialData(current);

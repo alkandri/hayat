@@ -139,4 +139,42 @@ describe("Checkpoint 30 Defect #8: AI Copilot Live Financial Data & Markdown Ren
     expect(rendered).not.toContain("**44.9%**");
     expect(rendered).not.toContain("[قائمة الدخل]");
   });
+
+  it("6. Breakdown *_target exclusion & single-letter line preservation in formatMarkdown", () => {
+    const question = "ما هو معدل ادخاري الشهري الحالي؟";
+    const profileWithTargets = {
+      currency: "KWD",
+      monthlyIncome: 0,
+      monthlyExpenses: 0,
+      incomeBreakdown: {
+        salary: 2000,
+        salary_target: 2500,
+        commissions: 495,
+        commissions_target: 600,
+      },
+      expensesBreakdown: {
+        rent: 400,
+        rent_target: 350,
+        groceries: 975,
+        groceries_target: 800,
+      },
+    };
+
+    const response = generateFinancialIntelligence(
+      question,
+      profileWithTargets,
+      "",
+    );
+    expect(response).toContain("2,495");
+    expect(response).toContain("1,375");
+    expect(response).toContain("1,120");
+    expect(response).toContain("44.9%");
+
+    // Ensure unescaped [*-•] range never eats single-letter words at start of line
+    const prose =
+      "First line\nI recommend saving **44.9%**.\nو هذا ممتاز جداً.";
+    const html = formatMarkdown(prose);
+    expect(html).toContain("I recommend saving");
+    expect(html).toContain("و هذا ممتاز جداً.");
+  });
 });

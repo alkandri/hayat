@@ -49,8 +49,8 @@ export function formatMarkdown(text) {
   str = str.replace(/^## (.*$)/gim, '<h2 style="font-size: 1.15rem; font-weight: 700; margin: 0.5rem 0; color: var(--accent-blue, #60a5fa);">$1</h2>');
   str = str.replace(/^# (.*$)/gim, '<h1 style="font-size: 1.3rem; font-weight: 700; margin: 0.5rem 0; color: var(--accent-blue, #60a5fa);">$1</h1>');
 
-  // 9. Bullet lists: lines starting with * or - or •
-  str = str.replace(/(?:^|\n)[*-•] (.*)/g, '<div style="display: flex; gap: 6px; margin: 4px 0;"><span style="color: var(--accent-blue, #3b82f6); font-weight: bold;">•</span><span>$1</span></div>');
+  // 9. Bullet lists: lines starting with * or - or • (hyphen escaped to avoid U+002A..U+2022 character range)
+  str = str.replace(/(?:^|\n)[*\-•] (.*)/g, '<div style="display: flex; gap: 6px; margin: 4px 0;"><span style="color: var(--accent-blue, #3b82f6); font-weight: bold;">•</span><span>$1</span></div>');
 
   // 10. Numbered lists: lines starting with 1. 2. etc.
   str = str.replace(/(?:^|\n)(\d+)\. (.*)/g, '<div style="display: flex; gap: 6px; margin: 4px 0;"><span style="color: var(--accent-blue, #3b82f6); font-weight: bold;">$1.</span><span>$2</span></div>');
