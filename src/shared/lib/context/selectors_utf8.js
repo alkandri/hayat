@@ -37,12 +37,16 @@ export const selectMetrics = (financialData, hhMult = 1, storeState = null) => {
   const ddCleared = Boolean(financialData?.debtDestroyer?.cleared);
   const isIncomeEdited = Boolean(financialData?.incomeStatement?.userEdited || financialData?.incomeStatement?.cleared);
   const isDebtEdited = Boolean(financialData?.debtDestroyer?.userEdited || ddCleared);
+  const isDemoSnapshot = Boolean(
+    financialData?.settings?.firstName &&
+    ['hamad (demo)', 'حمد (تجريبي)', 'demo user'].includes(String(financialData.settings.firstName).trim().toLowerCase())
+  );
 
   const ddDebts = ddCleared
     ? (rawStoreDebts.length > 0 ? rawStoreDebts : [])
-    : (rawStoreDebts.length > 0 && (!isIncomeEdited || isDebtEdited)
+    : (rawStoreDebts.length > 0 && (!isDemoSnapshot || !isIncomeEdited || isDebtEdited)
         ? rawStoreDebts
-        : (isIncomeEdited && !isDebtEdited ? [] : rawFinancialDebts));
+        : ((isDemoSnapshot && isIncomeEdited && !isDebtEdited) ? [] : rawFinancialDebts));
 
   const ddMinPayments = ddDebts.reduce((sum, d) => sum + (Number(d.minPayment) || 0), 0) * hhMult;
   const rawExplicitDebtExp = ((Number(dExp.carPmt) || 0) + (Number(dExp.otherLoans) || 0) + (Number(dExp.studentLoans) || 0) + (Number(dExp.ccInterest) || 0) + (Number(dExp.otherDebt) || 0)) * hhMult;

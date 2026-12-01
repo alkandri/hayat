@@ -46,6 +46,34 @@ const DEFAULT_PROFILE = {
   requireSessionPin: false,
 };
 
+export const isDemoDisplayLabel = (name) => {
+  if (!name) return false;
+  const n = String(name).trim().toLowerCase();
+  return (
+    ['hamad (demo)', 'حمد (تجريبي)', 'demo user', 'guest', 'ضيف', 'demo-user'].includes(n) ||
+    n.includes('(demo)') ||
+    n.includes('(تجريبي)')
+  );
+};
+
+export const isEphemeralDemoAccount = (user) => {
+  if (!user) return true;
+  const uid = String(user.id || '').trim().toLowerCase();
+  const role = String(user.role || '').trim().toLowerCase();
+  const uname = String(user.name || '').trim().toLowerCase();
+  const uemail = String(user.email || '').trim().toLowerCase();
+  if (role === 'guest' || uid === 'guest' || uid === 'demo-user' || uid.startsWith('demo-')) {
+    return true;
+  }
+  if (
+    (!uemail || uemail === 'demo@financeos.com') &&
+    ['hamad (demo)', 'حمد (تجريبي)', 'demo user', 'guest', 'ضيف', 'demo-user'].includes(uname)
+  ) {
+    return true;
+  }
+  return false;
+};
+
 export default function SettingsProfile() {
   const { financialData, updateExerciseData, updateExerciseDataSync, saveFinancialDataImmediate, exportData, importData, clearFinancialData, loadDemoFinancialData, convertAllFinancialData } = useFinanceData();
   const { lang } = useLanguage();
@@ -56,20 +84,16 @@ export default function SettingsProfile() {
   const [activeTab, setActiveTab] = useState('identity');
 
   const p = financialData?.settings && Object.keys(financialData.settings).length > 0 ? financialData.settings : DEFAULT_PROFILE;
-  
-  const isDemoUser = (name) => {
-    if (!name) return false;
-    const n = name.toLowerCase();
-    return ['hamad (demo)', 'حمد (تجريبي)', 'demo user', 'guest', 'ضيف', 'user', 'demo-user'].includes(n) || n.includes('demo') || n.includes('تجريب');
-  };
-  const isDemo = isDemoUser(currentUser?.name) || isDemoUser(p.firstName);
+
+  const isDemo = useMemo(() => isEphemeralDemoAccount(currentUser), [currentUser]);
+  const hasDemoDisplayName = isDemoDisplayLabel(p.firstName) || isDemoDisplayLabel(currentUser?.name);
 
   // Resolve initial First Name and Last Name safely without concatenating compound first names into last name
   const { currentFirstName, currentLastName } = useMemo(() => {
     let fName = p.firstName;
     let lName = p.lastName;
 
-    if (isDemo && typeof fName === 'string' && fName.trim()) {
+    if (hasDemoDisplayName && typeof fName === 'string' && fName.trim()) {
       return { currentFirstName: fName.trim(), currentLastName: typeof lName === 'string' ? lName.trim() : '' };
     }
 
@@ -87,7 +111,7 @@ export default function SettingsProfile() {
     if (!rawFull) {
       return { currentFirstName: '', currentLastName: '' };
     }
-    if (isDemo) {
+    if (hasDemoDisplayName) {
       return { currentFirstName: rawFull, currentLastName: '' };
     }
     const parts = rawFull.split(/\s+/);
@@ -95,7 +119,7 @@ export default function SettingsProfile() {
       currentFirstName: parts[0] || '',
       currentLastName: parts.slice(1).join(' ') || ''
     };
-  }, [p.firstName, p.lastName, p.fullName, currentUser?.name, isDemo]);
+  }, [p.firstName, p.lastName, p.fullName, currentUser?.name, hasDemoDisplayName]);
 
   const initialValues = useMemo(() => ({
     ...DEFAULT_PROFILE,

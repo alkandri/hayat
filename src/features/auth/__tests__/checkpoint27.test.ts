@@ -8,6 +8,8 @@ import {
 import fs from "node:fs";
 import path from "node:path";
 import { getNavItems } from "@/shared/lib/utils/navigationConfig";
+import { selectMetrics } from "@/shared/lib/context/selectors";
+import { isEphemeralDemoAccount } from "@/features/settings/components/SettingsProfile";
 
 class MockStorage {
   store: Record<string, string> = {};
@@ -390,6 +392,59 @@ describe("Checkpoint 27: Full Audit Restart & End-to-End System Verification", (
       const navItems = getNavItems(mockT, true);
       expect(navItems.some((i) => i.path === "/portfolio-journal")).toBe(true);
       expect(navItems.some((i) => i.path === "/stock-valuations")).toBe(true);
+    });
+
+    it("Q_DTI & Q_NAME (CP28 Master List #9 & #11): preserves DTI when incomeStatement.userEdited=true before debtDestroyer flush and allows renaming real accounts even after Load Demo Data", () => {
+      // Q_DTI: Real user edited Income Statement (userEdited: true) and added debts in Zustand store before debtDestroyer.userEdited flushed
+      const m = selectMetrics(
+        {
+          settings: { firstName: "خالد الشمري", currencySymbol: "KWD" },
+          incomeStatement: {
+            userEdited: true,
+            income: { salary: 1400 },
+            expenses: { rent: 400 },
+          },
+          debtDestroyer: { debts: [] },
+          balanceSheet: { assets: { checking: 5000 }, liabilities: {} },
+        },
+        1,
+        {
+          debts: [
+            { id: 1, name: "Personal Loan", balance: 35000, minPayment: 850 },
+            { id: 2, name: "Auto Loan", balance: 16300, minPayment: 430 },
+          ],
+          portfolio: [],
+        },
+      );
+      expect(m.debtExp).toBe(1280);
+      expect(m.totalDti).toBeCloseTo((1280 / 1400) * 100, 1);
+      expect(m.debtRatio).toBeCloseTo((1280 / 1400) * 100, 1);
+
+      // Q_NAME: Persisted accounts (including seed 'user@hayat.com', 'QA Demo', or real accounts after Load Demo Data) are NOT treated as ephemeral demo sessions
+      expect(
+        isEphemeralDemoAccount({
+          id: "usr-seed",
+          name: "user",
+          email: "user@hayat.com",
+          role: "user",
+        }),
+      ).toBe(false);
+      expect(
+        isEphemeralDemoAccount({
+          id: "usr-qa",
+          name: "QA Demo Account",
+          email: "qa@example.com",
+          role: "user",
+        }),
+      ).toBe(false);
+      expect(
+        isEphemeralDemoAccount({
+          id: "demo-user",
+          name: "حمد (تجريبي)",
+          email: "demo@financeos.com",
+          role: "guest",
+        }),
+      ).toBe(true);
     });
   });
 });

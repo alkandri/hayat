@@ -44,12 +44,16 @@ export const selectMetrics = (financialData, hhMult = 1, storeState = null) => {
   const ddCleared = Boolean(financialData?.debtDestroyer?.cleared);
   const isIncomeEdited = Boolean(financialData?.incomeStatement?.userEdited || financialData?.incomeStatement?.cleared);
   const isDebtEdited = Boolean(financialData?.debtDestroyer?.userEdited || ddCleared);
+  const isDemoSnapshot = Boolean(
+    financialData?.settings?.firstName &&
+    ['hamad (demo)', 'حمد (تجريبي)', 'demo user'].includes(String(financialData.settings.firstName).trim().toLowerCase())
+  );
 
   const ddDebts = ddCleared
     ? (rawStoreDebts.length > 0 ? rawStoreDebts : [])
-    : (rawStoreDebts.length > 0 && (!isIncomeEdited || isDebtEdited)
+    : (rawStoreDebts.length > 0 && (!isDemoSnapshot || !isIncomeEdited || isDebtEdited)
         ? rawStoreDebts
-        : (isIncomeEdited && !isDebtEdited ? [] : rawFinancialDebts));
+        : ((isDemoSnapshot && isIncomeEdited && !isDebtEdited) ? [] : rawFinancialDebts));
 
   const ddMinPayments = ddDebts.reduce((sum, d) => sum + clampItem(d.minPayment), 0) * hhMult;
   const rawExplicitDebtExp = (getExpFieldVal(dExp, 'carPmt') + getExpFieldVal(dExp, 'otherLoans') + getExpFieldVal(dExp, 'studentLoans') + getExpFieldVal(dExp, 'ccInterest') + getExpFieldVal(dExp, 'otherDebt')) * hhMult;
