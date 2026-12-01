@@ -283,16 +283,25 @@ export default function TopAIGuide() {
     try {
       let responseText = "";
       
-      // Always re-read live user state per-message to prevent stale data
+      // Re-read live user state per-message; only fall back to storage fetch when in-memory state is still empty
       let liveData = getLiveFinancialData ? getLiveFinancialData() : financialData;
+      const currentMetrics = selectMetrics(liveData, 1, useFinanceStore.getState());
+      const hasLiveInMemoryData = Boolean(
+        currentMetrics.rawIncome > 0 ||
+        currentMetrics.totalAssets > 0 ||
+        currentMetrics.totalLiab > 0 ||
+        liveData?.incomeStatement?.userEdited ||
+        liveData?.incomeStatement?.cleared ||
+        liveData?.balanceSheet?.userEdited ||
+        liveData?.debtDestroyer?.userEdited
+      );
       const userKey = currentUser ? (currentUser.id || currentUser.name) : 'guest';
-      if (userKey && userKey !== 'guest') {
+      if (!hasLiveInMemoryData && userKey && userKey !== 'guest') {
         try {
           const freshData = await api.getFinancialData(userKey);
           if (freshData && typeof freshData === 'object') {
-            const freshIncome = Object.values(freshData?.incomeStatement?.income || {}).reduce((a, b) => a + (Number(b) || 0), 0) || Number(freshData?.exercise3?.totalIncome) || 0;
-            const currentIncome = Object.values(liveData?.incomeStatement?.income || {}).reduce((a, b) => a + (Number(b) || 0), 0) || Number(liveData?.exercise3?.totalIncome) || 0;
-            if (freshIncome > 0 || !currentIncome) {
+            const freshMetrics = selectMetrics(freshData, 1, useFinanceStore.getState());
+            if (freshMetrics.rawIncome > 0 || freshMetrics.totalAssets > 0 || freshMetrics.totalLiab > 0) {
               liveData = { ...liveData, ...freshData };
               if (financialDataRef) financialDataRef.current = liveData;
             }
