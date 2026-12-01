@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { formatMarkdown } from "@/shared/lib/utils/formatMarkdown";
+import { localizeBankCountry } from "@/features/exercises/Exercise15/BankComparison";
 
 describe("Section 8: Minor/Medium Logic and Localization Defects Verification", () => {
   describe("1. Negative number rejection/zeroing (Logic & Visual M-1/V-2)", () => {
@@ -87,6 +88,13 @@ describe("Section 8: Minor/Medium Logic and Localization Defects Verification", 
 
       expect(sentence).toContain("بنوك ( دولة الكويت ) تلقائياً");
       expect(sentence).not.toContain("بنوك ( Kuwait ) تلقائياً");
+
+      // Also verify the live exported localizeBankCountry helper across all IdentityTab countries & directions
+      expect(localizeBankCountry("Kuwait", false)).toBe("دولة الكويت");
+      expect(localizeBankCountry("الكويت", true)).toBe("Kuwait");
+      expect(localizeBankCountry("USA", false)).toBe("الولايات المتحدة");
+      expect(localizeBankCountry("UK", false)).toBe("المملكة المتحدة");
+      expect(localizeBankCountry("Europe", false)).toBe("الاتحاد الأوروبي");
     });
   });
 

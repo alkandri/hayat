@@ -1,7 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { useFinanceData } from '@/shared/lib/context/FinanceContext';
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
 import { useToast } from '@/shared/lib/context/ToastContext';
+import { useAuth } from '@/shared/lib/context/AuthContext';
 import { Landmark, Target, Search } from 'lucide-react';
 
 const QUESTIONS = [
@@ -69,24 +70,48 @@ const EXPANDED_BANKS_DATABASE = [
   { id: 'b_wise', name: 'Wise (Digital)', q1: '100', q2: '4.5', q3: '0', q4: '0', q5: '0', q6: '0', q7: '0', q8: '0', q9: '0', q10: '0', q11: '0', q12: '0', keywords: ['wise', 'وايز', 'transferwise'] }
 ];
 
+export const BANK_COUNTRY_NAMES = {
+  Kuwait: { ar: 'دولة الكويت', en: 'Kuwait' },
+  'الكويت': { ar: 'دولة الكويت', en: 'Kuwait' },
+  'Saudi Arabia': { ar: 'المملكة العربية السعودية', en: 'Saudi Arabia' },
+  Saudi: { ar: 'المملكة العربية السعودية', en: 'Saudi Arabia' },
+  'السعودية': { ar: 'المملكة العربية السعودية', en: 'Saudi Arabia' },
+  UAE: { ar: 'دولة الإمارات', en: 'UAE' },
+  'الإمارات': { ar: 'دولة الإمارات', en: 'UAE' },
+  Qatar: { ar: 'دولة قطر', en: 'Qatar' },
+  'قطر': { ar: 'دولة قطر', en: 'Qatar' },
+  Bahrain: { ar: 'مملكة البحرين', en: 'Bahrain' },
+  'البحرين': { ar: 'مملكة البحرين', en: 'Bahrain' },
+  Oman: { ar: 'سلطنة عمان', en: 'Oman' },
+  'عمان': { ar: 'سلطنة عمان', en: 'Oman' },
+  Egypt: { ar: 'جمهورية مصر العربية', en: 'Egypt' },
+  'مصر': { ar: 'جمهورية مصر العربية', en: 'Egypt' },
+  USA: { ar: 'الولايات المتحدة', en: 'USA' },
+  'أمريكا': { ar: 'الولايات المتحدة', en: 'USA' },
+  UK: { ar: 'المملكة المتحدة', en: 'UK' },
+  'بريطانيا': { ar: 'المملكة المتحدة', en: 'UK' },
+  Europe: { ar: 'الاتحاد الأوروبي', en: 'Europe' },
+  'أوروبا': { ar: 'الاتحاد الأوروبي', en: 'Europe' }
+};
+
+export function localizeBankCountry(rawCountryInput, isEn = false) {
+  const rawCountry = rawCountryInput || 'Kuwait';
+  return (
+    BANK_COUNTRY_NAMES[rawCountry]?.[isEn ? 'en' : 'ar'] ||
+    (rawCountry === 'Kuwait' ? (isEn ? 'Kuwait' : 'دولة الكويت') : rawCountry) ||
+    (isEn ? 'your country' : 'دولة إقامتك')
+  );
+}
+
 export default function BankComparison() {
-  const { financialData, updateExerciseData } = useFinanceData();
+  const { financialData, updateExerciseData, updateExerciseDataSync, isDataLoading } = useFinanceData();
   const { lang } = useLanguage();
+  const { currentUser } = useAuth();
   const isEn = lang === 'en';
+  const activeUserKey = currentUser?.id || currentUser?.name || '';
   
   const settings = financialData?.settings || {};
-  const countryNames = {
-    Kuwait: { ar: 'دولة الكويت', en: 'Kuwait' },
-    'Saudi Arabia': { ar: 'المملكة العربية السعودية', en: 'Saudi Arabia' },
-    Saudi: { ar: 'المملكة العربية السعودية', en: 'Saudi Arabia' },
-    UAE: { ar: 'دولة الإمارات', en: 'UAE' },
-    Qatar: { ar: 'دولة قطر', en: 'Qatar' },
-    Bahrain: { ar: 'مملكة البحرين', en: 'Bahrain' },
-    Oman: { ar: 'سلطنة عمان', en: 'Oman' },
-    Egypt: { ar: 'جمهورية مصر العربية', en: 'Egypt' }
-  };
-  const rawCountry = settings.country || 'Kuwait';
-  const country = countryNames[rawCountry]?.[isEn ? 'en' : 'ar'] || (rawCountry === 'Kuwait' ? (isEn ? 'Kuwait' : 'دولة الكويت') : rawCountry) || (isEn ? 'your country' : 'دولة إقامتك');
+  const country = localizeBankCountry(settings.country, isEn);
 
   const getDefaultBanks = () => {
     return [];
@@ -95,18 +120,55 @@ export default function BankComparison() {
   const initialData = Array.isArray(financialData?.bankComparison) && financialData.bankComparison.length > 0 ? financialData.bankComparison : getDefaultBanks();
   
   const [banks, setBanks] = useState(initialData);
-  const safeBanks = Array.isArray(banks) ? banks : [];
+  const safeBanks = useMemo(() => (Array.isArray(banks) ? banks : []), [banks]);
+  const [isInitialized, setIsInitialized] = useState(false);
+  const hasUserEditedRef = useRef(false);
+  const ownerKeyRef = useRef(activeUserKey);
+  const banksRef = useRef(safeBanks);
   const [fetchFailed, setFetchFailed] = useState(false);
   const [loadingBankId, setLoadingBankId] = useState(null);
   const [focusedBankId, setFocusedBankId] = useState(null);
   const { addToast } = useToast();
 
   useEffect(() => {
+    banksRef.current = safeBanks;
+  }, [safeBanks]);
+
+  useEffect(() => {
+    if (ownerKeyRef.current !== activeUserKey) {
+      ownerKeyRef.current = activeUserKey;
+      hasUserEditedRef.current = false;
+    }
+    if (isDataLoading || hasUserEditedRef.current) return;
+    const saved = Array.isArray(financialData?.bankComparison) ? financialData.bankComparison : getDefaultBanks();
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setBanks(saved);
+    setIsInitialized(true);
+  }, [isDataLoading, financialData, activeUserKey]);
+
+  useEffect(() => {
+    if (!isInitialized || !hasUserEditedRef.current) return;
+    if (ownerKeyRef.current !== activeUserKey) return;
+    if (typeof window !== 'undefined' && window.isSwitchingUser) return;
     updateExerciseData('bankComparison', safeBanks);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [banks]);
+  }, [safeBanks, isInitialized, activeUserKey, updateExerciseData]);
+
+  useEffect(() => {
+    if (!isInitialized || !updateExerciseDataSync) return;
+    const handleBeforeUnload = () => {
+      if (!hasUserEditedRef.current) return;
+      if (typeof window !== 'undefined' && window.isSwitchingUser) return;
+      updateExerciseDataSync('bankComparison', banksRef.current);
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+      handleBeforeUnload();
+    };
+  }, [isInitialized, updateExerciseDataSync]);
 
   const handleInputChange = (bankId, field, value) => {
+    hasUserEditedRef.current = true;
     setBanks(prev => Array.isArray(prev) ? prev.map(b => b.id === bankId ? { ...b, [field]: value } : b) : getDefaultBanks());
   };
 
@@ -128,6 +190,7 @@ export default function BankComparison() {
       );
 
       if (matchedBank) {
+        hasUserEditedRef.current = true;
         setBanks(prev => prev.map(b => {
           if (b.id === bankId) {
             return {
@@ -170,11 +233,13 @@ export default function BankComparison() {
   };
 
   const addBank = () => {
+    hasUserEditedRef.current = true;
     const newBank = { id: `b_${Date.now()}`, name: isEn ? 'New Bank...' : 'اسم البنك...' };
     setBanks([...safeBanks, newBank]);
   };
 
   const removeBank = (bankId) => {
+    hasUserEditedRef.current = true;
     setBanks(safeBanks.filter(b => b.id !== bankId));
   };
 
