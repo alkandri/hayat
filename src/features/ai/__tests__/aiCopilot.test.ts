@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import {
   generateFinancialIntelligence,
+  scrubLeakedCode,
   POST,
 } from "../../../../app/api/ai/route";
 import { selectMetrics } from "../../../shared/lib/context/selectors";
@@ -281,6 +282,21 @@ describe('AI Copilot ("المرشد الذكي") - Hayat Financial Intelligence 
     expect(data.text).not.toContain("t().totalAssets()");
     expect(data.text).not.toContain("(e,t)=>");
     expect(data.text).not.toContain("t().");
+
+    // Direct scrubLeakedCode verification on nested-parenthesis .reduce(...) expressions (e.g. if echoed by upstream LLM)
+    const rawNestedLeak =
+      "إجمالي ديونك هو t().liabilities.reduce((e,t)=>e+(Number(t.amount)||0),0) د.ك وصافي ثروتك t().totalAssets()-t().totalLiabilities() د.ك.";
+    const scrubbed = scrubLeakedCode(rawNestedLeak, {
+      totalLiabilities: 18000,
+      totalAssets: 50000,
+      netWorth: 32000,
+    });
+    expect(scrubbed).toContain("18,000");
+    expect(scrubbed).toContain("32,000");
+    expect(scrubbed).not.toContain("=>");
+    expect(scrubbed).not.toContain("Number(t.amount)");
+    expect(scrubbed).not.toContain("reduce");
+    expect(scrubbed).not.toContain("t()");
   });
 
   it("10. Defect #2 (High): Copilot and Balance Sheet Golden Indicators agree on exact 73.3% savings rate (1,500 income - 400 expenses)", () => {
