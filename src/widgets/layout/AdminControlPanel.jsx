@@ -47,7 +47,7 @@ export default function AdminControlPanel() {
   const [loading, setLoading] = useState(true);
 
   // New administrative state variables
-  const [adminKeyVal, setAdminKeyVal] = useState('admin');
+  const [adminKeyVal, setAdminKeyVal] = useState('');
   const [inspectingUser, setInspectingUser] = useState(null);
   const [inspectingData, setInspectingData] = useState(null);
   const [inspectingLoading, setInspectingLoading] = useState(false);

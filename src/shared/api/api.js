@@ -631,12 +631,9 @@ export const api = {
       }
     }
     
-    // If attempting to register with an elevated role, validate the admin activation key
-    if (role !== 'user') {
-      const activeAdminKey = (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null }).getItem('finance_app_admin_key') || 'admin';
-      if (adminKey !== activeAdminKey) {
-        throw new Error('Invalid Admin Activation Key');
-      }
+    // Elevated role validation is enforced strictly server-side via ADMIN_ACTIVATION_KEY / admin session in /api/auth
+    if (role !== 'user' && (!adminKey || typeof adminKey !== 'string' || !adminKey.trim())) {
+      throw new Error('Valid Admin Activation Key is required');
     }
     
     // Call backend to register credentials
@@ -811,10 +808,12 @@ export const api = {
 
   // --- Admin Functions ---
 
-  async updateAdminKey(adminName, newKey) {
+  async updateAdminKey(adminName) {
     await delay(NETWORK_DELAY_MS);
-    (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null }).setItem('finance_app_admin_key', newKey);
-    this.addAuditLog(adminName, 'update_admin_key', 'Admin changed the administration activation password');
+    if (typeof window !== 'undefined' && window.localStorage) {
+      window.localStorage.removeItem('finance_app_admin_key');
+    }
+    this.addAuditLog(adminName, 'update_admin_key', 'Admin activation key is managed exclusively via server environment variables');
     return true;
   },
 
@@ -942,7 +941,7 @@ export const api = {
 
   async getAdminKey() {
     await delay(NETWORK_DELAY_MS);
-    return (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null }).getItem('finance_app_admin_key') || 'admin';
+    return '';
   },
 
   async updateUserRoleAndStatus(adminName, targetName, { role, status, disabledModules }) {

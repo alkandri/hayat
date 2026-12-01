@@ -252,6 +252,11 @@ describe("Defect 6: Security - Seeded Admin/Employee Credentials & Storage Purge
       const storedStaff = usersList.find((u: any) => u.name === "موظف مالي 1");
       expect(storedStaff).toBeDefined();
       expect(storedStaff.pin).toBeUndefined();
+
+      // Verify updateAdminKey / getAdminKey never write or expose 'admin' in localStorage
+      await api.updateAdminKey("AdminSuper");
+      expect(mockLocal.getItem("finance_app_admin_key")).toBeNull();
+      expect(await api.getAdminKey()).toBe("");
     });
   });
 });

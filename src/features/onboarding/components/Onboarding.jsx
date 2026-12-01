@@ -153,6 +153,7 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
     try {
       const user = await api.login(uName, uPin);
       if (!user || !['superadmin', 'admin', 'employee'].includes(user.role)) {
+        await api.logout();
         setAdminAuthError(isEn ? 'Access denied: This account does not possess administrative privileges.' : 'تم رفض الدخول: هذا الحساب لا يمتلك صلاحيات إدارية.');
         setIsAdminSubmitting(false);
         return;
