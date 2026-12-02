@@ -14,6 +14,118 @@ export const isDemoUser = (uName) => {
   return ['hamad (demo)', 'حمد (تجريبي)', 'demo user', 'guest', 'ضيف', 'user'].includes(lower) || lower.includes('demo') || lower.includes('تجريب');
 };
 
+export const DEMO_ACCOUNT_ALIASES = [
+  'user',
+  'demo-user',
+  'Demo User',
+  'مستخدم تجريبي',
+  'حمد (تجريبي)',
+  'Hamad (Demo)',
+];
+
+export const purgeUserAuxiliaryStorage = (targetUser, includeDemoAliases = false) => {
+  if (typeof window === 'undefined') return;
+  try {
+    const activeId = targetUser?.id ? String(targetUser.id).trim() : '';
+    const activeName = targetUser?.name ? String(targetUser.name).trim() : '';
+    const activeEmail = targetUser?.email ? String(targetUser.email).trim().toLowerCase() : '';
+    const extraIds = new Set(includeDemoAliases ? DEMO_ACCOUNT_ALIASES : []);
+    if (includeDemoAliases && window.localStorage) {
+      try {
+        const usersRaw = window.localStorage.getItem('finance_app_users_list');
+        const usersList = usersRaw ? JSON.parse(usersRaw) : [];
+        if (Array.isArray(usersList)) {
+          usersList.forEach((u) => {
+            if (isDemoUser(u?.name || '') || isDemoUser(u?.id || '')) {
+              if (u?.id) extraIds.add(String(u.id).trim());
+              if (u?.name) extraIds.add(String(u.name).trim());
+            }
+          });
+        }
+      } catch {}
+    }
+
+    const keysToRemove = [];
+    for (let i = 0; i < window.localStorage.length; i++) {
+      const k = window.localStorage.key(i);
+      if (!k) continue;
+      const matchesExtraSuffix = Array.from(extraIds).some((alias) => alias && k.endsWith(`.${alias}`));
+      const matchesExtraStockVal = Array.from(extraIds).some(
+        (alias) => alias && k === `${alias}_hayatech_stockval_session`
+      );
+      const matchesExtraChatOrSim = Array.from(extraIds).some(
+        (alias) =>
+          alias &&
+          (k === `hayat_${alias}_aiChat` ||
+            k === `hayat_${alias}_self_assessment_session` ||
+            k === `hayat_simulated_${alias}`)
+      );
+
+      if (
+        (activeId && k === `${activeId}_hayatech_stockval_session`) ||
+        (activeName && k === `${activeName}_hayatech_stockval_session`) ||
+        matchesExtraStockVal ||
+        k === 'hayatech_stockval_session' ||
+        k === 'hayatech_stockval_session_guest' ||
+        k === 'GUEST_hayatech_stockval_session' ||
+        k === 'guest_hayatech_stockval_session'
+      ) {
+        keysToRemove.push(k);
+      } else if (k.startsWith('myportfolios.')) {
+        if (
+          (activeId && k.endsWith(`.${activeId}`)) ||
+          (activeName && k.endsWith(`.${activeName}`)) ||
+          matchesExtraSuffix ||
+          k.endsWith('.default') ||
+          k.endsWith('.guest') ||
+          k.endsWith('.unauthenticated_dummy_key') ||
+          k === 'myportfolios.portfolios.v1' ||
+          k === 'myportfolios.transactions.v1'
+        ) {
+          keysToRemove.push(k);
+        }
+      } else if (
+        k === `hayat_${activeName || 'default'}_aiChat` ||
+        (activeId && k === `hayat_${activeId}_aiChat`) ||
+        (activeId && k === `hayat_${activeId}_self_assessment_session`) ||
+        (activeName && k === `hayat_${activeName}_self_assessment_session`) ||
+        (activeId && k === `hayat_simulated_${activeId}`) ||
+        (activeName && k === `hayat_simulated_${activeName}`) ||
+        (activeEmail && k === `hayat_lock_prefs:${activeEmail}`) ||
+        matchesExtraChatOrSim
+      ) {
+        keysToRemove.push(k);
+      }
+    }
+    keysToRemove.forEach((k) => window.localStorage.removeItem(k));
+
+    if (window.sessionStorage) {
+      for (let i = window.sessionStorage.length - 1; i >= 0; i--) {
+        const k = window.sessionStorage.key(i);
+        const matchesExtraSession = Array.from(extraIds).some(
+          (alias) => alias && (k === `${alias}_hayatech_stockval_session` || k === `hayat_${alias}_aiChat`)
+        );
+        if (
+          k &&
+          ((activeId && k === `${activeId}_hayatech_stockval_session`) ||
+            (activeName && k === `${activeName}_hayatech_stockval_session`) ||
+            (activeId && k === `hayat_${activeId}_aiChat`) ||
+            (activeName && k === `hayat_${activeName}_aiChat`) ||
+            matchesExtraSession ||
+            k === 'hayatech_stockval_session' ||
+            k === 'hayatech_stockval_session_guest' ||
+            k === 'GUEST_hayatech_stockval_session' ||
+            k === 'guest_hayatech_stockval_session')
+        ) {
+          window.sessionStorage.removeItem(k);
+        }
+      }
+    }
+  } catch {
+    // Ignore storage cleanup errors
+  }
+};
+
 export const EMPTY_DATA = {
     settings: { 
       isProfileComplete: false,
@@ -426,6 +538,7 @@ export const FinanceProvider = ({ children }) => {
           try {
             if (window.sessionStorage.getItem('hayat_fresh_demo_reset') === 'true') {
               window.sessionStorage.removeItem('hayat_fresh_demo_reset');
+              purgeUserAuxiliaryStorage(currentUser, true);
               return true;
             }
           } catch (e) {}
@@ -870,63 +983,7 @@ export const FinanceProvider = ({ children }) => {
 
   const clearFinancialData = () => {
     try {
-      if (typeof window !== 'undefined') {
-        const keysToRemove = [];
-        const activeId = currentUser?.id ? String(currentUser.id).trim() : '';
-        const activeName = currentUser?.name ? String(currentUser.name).trim() : '';
-        const activeEmail = currentUser?.email ? String(currentUser.email).trim().toLowerCase() : '';
-        for (let i = 0; i < window.localStorage.length; i++) {
-          const k = window.localStorage.key(i);
-          if (!k) continue;
-          if (
-            (activeId && k === `${activeId}_hayatech_stockval_session`) ||
-            (activeName && k === `${activeName}_hayatech_stockval_session`) ||
-            k === 'hayatech_stockval_session' ||
-            k === 'hayatech_stockval_session_guest' ||
-            k === 'GUEST_hayatech_stockval_session' ||
-            k === 'guest_hayatech_stockval_session'
-          ) {
-            keysToRemove.push(k);
-          } else if (k.startsWith('myportfolios.')) {
-            if (
-              (activeId && k.endsWith(`.${activeId}`)) ||
-              (activeName && k.endsWith(`.${activeName}`)) ||
-              k.endsWith('.default') ||
-              k.endsWith('.guest') ||
-              k.endsWith('.unauthenticated_dummy_key') ||
-              k === 'myportfolios.portfolios.v1' ||
-              k === 'myportfolios.transactions.v1'
-            ) {
-              keysToRemove.push(k);
-            }
-          } else if (
-            k === `hayat_${activeName || 'default'}_aiChat` ||
-            (activeId && k === `hayat_${activeId}_aiChat`) ||
-            (activeId && k === `hayat_${activeId}_self_assessment_session`) ||
-            (activeName && k === `hayat_${activeName}_self_assessment_session`) ||
-            (activeId && k === `hayat_simulated_${activeId}`) ||
-            (activeName && k === `hayat_simulated_${activeName}`) ||
-            (activeEmail && k === `hayat_lock_prefs:${activeEmail}`)
-          ) {
-            keysToRemove.push(k);
-          }
-        }
-        keysToRemove.forEach((k) => window.localStorage.removeItem(k));
-        for (let i = window.sessionStorage.length - 1; i >= 0; i--) {
-          const k = window.sessionStorage.key(i);
-          if (
-            k &&
-            ((activeId && k === `${activeId}_hayatech_stockval_session`) ||
-              (activeName && k === `${activeName}_hayatech_stockval_session`) ||
-              k === 'hayatech_stockval_session' ||
-              k === 'hayatech_stockval_session_guest' ||
-              k === 'GUEST_hayatech_stockval_session' ||
-              k === 'guest_hayatech_stockval_session')
-          ) {
-            window.sessionStorage.removeItem(k);
-          }
-        }
-      }
+      purgeUserAuxiliaryStorage(currentUser, isDemoUser(currentUser?.name || currentUser?.id));
       const store = useFinanceStore.getState();
       if (store.reset) store.reset();
       if (store.setDebts) store.setDebts([]);
@@ -967,12 +1024,22 @@ export const FinanceProvider = ({ children }) => {
   };
 
   const loadDemoFinancialData = () => {
-    const newData = consolidateFinancialData(getDemoData(initialLang));
+    const targetId = currentUser ? (currentUser.id || currentUser.name) : '';
+    try {
+      purgeUserAuxiliaryStorage(currentUser, isDemoUser(currentUser?.name || targetId));
+    } catch {}
+    const newData = {
+      ...consolidateFinancialData(getDemoData(initialLang)),
+      _updatedAt: Date.now(),
+    };
     financialDataRef.current = newData;
     setFinancialData(newData);
     const store = useFinanceStore.getState();
+    if (store.reset) store.reset();
+    if (store.setPortfolio) store.setPortfolio([]);
+    if (store.setBalanceSheetAssets) store.setBalanceSheetAssets([]);
+    if (store.setBalanceSheetLiabilities) store.setBalanceSheetLiabilities([]);
     if (store.updateDebts) store.updateDebts(newData?.debtDestroyer?.debts || []);
-    const targetId = currentUser ? (currentUser.id || currentUser.name) : '';
     if (targetId && targetId !== 'guest') {
       api.saveFinancialDataSync(targetId, newData);
     }

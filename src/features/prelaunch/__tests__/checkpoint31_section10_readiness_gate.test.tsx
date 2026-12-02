@@ -2,6 +2,7 @@ import React from "react";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { api, setSessionKey, getSessionKey } from "@/shared/api/api";
+import { purgeUserAuxiliaryStorage } from "@/shared/lib/context/FinanceContext";
 import { selectMetrics } from "@/shared/lib/context/selectors";
 import { detectClientTestEnv } from "@/shared/lib/utils/useIsTestEnv";
 import InvestmentsTable from "@/features/portfolios/components/InvestmentsTable";
@@ -292,5 +293,49 @@ describe("Checkpoint 31 — Section 10 Production Readiness Gate", () => {
     expect(firstPaintHtml).toContain('name="email"');
     expect(firstPaintHtml).toContain('data-testid="save-profile-btn"');
     expect(firstPaintHtml).not.toContain('name="username"');
+  });
+
+  it("BUG-P0-TERMINALCRASH / DEMO-RESET: purgeUserAuxiliaryStorage clears Demo myportfolios.* and valuation keys without touching registered users", () => {
+    const demoUser = { id: "demo-uuid-99", name: "user" };
+    const realUser = { id: "real-uuid-42", name: "سارة الفهد" };
+
+    window.localStorage.setItem(
+      "finance_app_users_list",
+      JSON.stringify([demoUser, realUser]),
+    );
+    window.localStorage.setItem(
+      `myportfolios.portfolios.v1.${demoUser.id}`,
+      JSON.stringify([{ id: "pf1", name: "Demo Broker" }]),
+    );
+    window.localStorage.setItem(
+      `myportfolios.transactions.v1.${demoUser.id}`,
+      JSON.stringify([{ id: "tx1", ticker: "AAPL", quantity: 10 }]),
+    );
+    window.localStorage.setItem(
+      `${demoUser.id}_hayatech_stockval_session`,
+      JSON.stringify({ ticker: "AAPL" }),
+    );
+    window.localStorage.setItem(
+      `myportfolios.portfolios.v1.${realUser.id}`,
+      JSON.stringify([{ id: "pf_real", name: "محفظة سارة" }]),
+    );
+
+    purgeUserAuxiliaryStorage(demoUser, true);
+
+    expect(
+      window.localStorage.getItem(`myportfolios.portfolios.v1.${demoUser.id}`),
+    ).toBeNull();
+    expect(
+      window.localStorage.getItem(
+        `myportfolios.transactions.v1.${demoUser.id}`,
+      ),
+    ).toBeNull();
+    expect(
+      window.localStorage.getItem(`${demoUser.id}_hayatech_stockval_session`),
+    ).toBeNull();
+    // Registered user's portfolio remains completely untouched
+    expect(
+      window.localStorage.getItem(`myportfolios.portfolios.v1.${realUser.id}`),
+    ).toContain("محفظة سارة");
   });
 });

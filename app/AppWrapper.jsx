@@ -12,6 +12,7 @@ import TopHeader from '@/widgets/layout/TopHeader';
 import MobileBlocker from '@/shared/ui/MobileBlocker';
 import ErrorBoundary from '@/shared/ui/ErrorBoundary';
 import { purgeLegacyStorage } from '@/bootstrap/purgeLegacyKeys';
+import { purgeUserAuxiliaryStorage } from '@/shared/lib/context/FinanceContext';
 
 const KNOWN_EXACT_ROUTES = new Set([
   '/',
@@ -155,10 +156,26 @@ export default function AppWrapper({ children }) {
     if (typeof window !== 'undefined') {
       try {
         sessionStorage.setItem('hayat_fresh_demo_reset', 'true');
-        for (const key of ['user', 'demo-user', 'Demo User', 'مستخدم تجريبي', 'حمد (تجريبي)', 'Hamad (Demo)']) {
+        const demoTargets = new Set(['user', 'demo-user', 'Demo User', 'مستخدم تجريبي', 'حمد (تجريبي)', 'Hamad (Demo)']);
+        try {
+          const usersRaw = localStorage.getItem('finance_app_users_list');
+          const usersList = usersRaw ? JSON.parse(usersRaw) : [];
+          if (Array.isArray(usersList)) {
+            usersList.forEach((u) => {
+              const nm = String(u?.name || '').toLowerCase();
+              const uid = String(u?.id || '').toLowerCase();
+              if (nm === 'user' || nm.includes('demo') || nm.includes('تجريب') || uid.startsWith('demo')) {
+                if (u?.id) demoTargets.add(String(u.id).trim());
+                if (u?.name) demoTargets.add(String(u.name).trim());
+              }
+            });
+          }
+        } catch {}
+        for (const key of demoTargets) {
           localStorage.removeItem(`finance_app_data_${key}`);
           localStorage.removeItem(`hayat_finance_store_${key}`);
         }
+        purgeUserAuxiliaryStorage({ id: 'demo-user', name: demoName }, true);
       } catch (e) {}
     }
     try {
