@@ -34,13 +34,14 @@ const Row = ({ label, name, val, onChange, isLiab, pctBase, isEn, action, explic
   );
 };
 
-const CustomRow = ({ itm, val, onValChange, onLabelChange, onRemove, isLiab, pctBase, isEn }) => {
+const CustomRow = ({ itm, val, onValChange, onLabelChange, onRemove, isLiab, pctBase, isEn, explicitZeros }) => {
   const v = Number(val) || 0;
+  const showZero = Boolean(explicitZeros?.[itm.id]);
   const pct = pctBase > 0 ? ((v / pctBase) * 100).toFixed(1) : '-';
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 120px 60px 44px', gap: '8px', alignItems: 'center', padding: '8px 16px', borderBottom: '1px solid rgba(255,255,255,0.03)' }}>
       <input type="text" value={itm.label} onChange={(e) => onLabelChange(itm.id, e.target.value)} style={{ width: '100%', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', background: 'transparent', border: 'none', borderBottom: '1px dashed var(--border)', color: 'var(--text-secondary)', outline: 'none', fontSize: '0.85rem', padding: '4px' }} placeholder={isEn ? "Label" : "الوصف"} />
-      <FinancialNumberInput min={0} max={9999999} value={v === 0 ? '' : v} onChange={(e) => onValChange(e, itm.id)} style={{ width: '100%', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '6px 10px', color: 'var(--text-primary)', textAlign: isEn ? 'left' : 'right', outline: 'none' }} placeholder="0" />
+      <FinancialNumberInput min={0} max={9999999} value={v === 0 && !showZero ? '' : v} onChange={(e) => onValChange(e, itm.id)} style={{ width: '100%', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '6px 10px', color: 'var(--text-primary)', textAlign: isEn ? 'left' : 'right', outline: 'none' }} placeholder="0" />
       <div style={{ fontSize: '0.75rem', color: isLiab ? 'var(--danger)' : 'var(--text-muted)', textAlign: isEn ? 'right' : 'left', fontFamily: 'var(--font-mono)', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{pct !== '-' ? `${pct}%` : '-'}</div>
       <button aria-label="Remove item" onClick={() => onRemove(itm.id)} style={{ background: 'transparent', border: 'none', color: 'var(--danger)', cursor: 'pointer', fontSize: '1.2rem', minWidth: '44px', minHeight: '44px', width: '44px', height: '44px', padding: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>×</button>
     </div>
@@ -320,10 +321,12 @@ export default function BalanceSheet() {
 
   const hCustomA = (e, id) => {
     hasUserEditedRef.current = true;
+    updateZeroFlag(id, e.target.value);
     setCustomAssets(customAssets.map(c => c.id === id ? { ...c, amount: Math.min(9999999, Math.max(0, Number(e.target.value) || 0)) } : c));
   };
   const hCustomL = (e, id) => {
     hasUserEditedRef.current = true;
+    updateZeroFlag(id, e.target.value);
     setCustomLiabs(customLiabs.map(c => c.id === id ? { ...c, amount: Math.min(9999999, Math.max(0, Number(e.target.value) || 0)) } : c));
   };
 
@@ -347,10 +350,12 @@ export default function BalanceSheet() {
 
   const removeCustomA = (id) => {
     hasUserEditedRef.current = true;
+    setExplicitZeros(prev => { const next = { ...prev }; delete next[id]; return next; });
     setCustomAssets(customAssets.filter(c => c.id !== id));
   };
   const removeCustomL = (id) => {
     hasUserEditedRef.current = true;
+    setExplicitZeros(prev => { const next = { ...prev }; delete next[id]; return next; });
     setCustomLiabs(customLiabs.filter(c => c.id !== id));
   };
 
@@ -578,7 +583,7 @@ export default function BalanceSheet() {
           <Row explicitZeros={explicitZeros} isEn={isEn} label={isEn ? 'Savings Account' : 'حساب التوفير / الودائع'} name="savings" val={aArgs.savings} onChange={hA} pctBase={tA} />
           <Row explicitZeros={explicitZeros} isEn={isEn} label={isEn ? 'Cash on Hand' : 'كاش نقدي'} name="cash" val={aArgs.cash} onChange={hA} pctBase={tA} />
           {customAssets.filter(c => c.category === 'liquid').map(itm => (
-            <CustomRow key={itm.id} itm={itm} val={itm.amount} onValChange={hCustomA} onLabelChange={handleCustomLabelA} onRemove={removeCustomA} pctBase={tA} isEn={isEn} />
+            <CustomRow key={itm.id} explicitZeros={explicitZeros} itm={itm} val={itm.amount} onValChange={hCustomA} onLabelChange={handleCustomLabelA} onRemove={removeCustomA} pctBase={tA} isEn={isEn} />
           ))}
           <div style={{ padding: '0.5rem', textAlign: 'center' }}>
             <button onClick={() => addCustomAsset('liquid')} className="btn-secondary" style={{ width: '100%', padding: '0.5rem', borderRadius: '8px', fontSize: '0.85rem' }}>
@@ -603,7 +608,7 @@ export default function BalanceSheet() {
           />
           <Row explicitZeros={explicitZeros} isEn={isEn} label={isEn ? 'Education Savings' : 'صناديق ادخار الأبناء / الجامعة'} name="edu_sav" val={aArgs.edu_sav} onChange={hA} pctBase={tA} />
           {customAssets.filter(c => c.category === 'invest').map(itm => (
-            <CustomRow key={itm.id} itm={itm} val={itm.amount} onValChange={hCustomA} onLabelChange={handleCustomLabelA} onRemove={removeCustomA} pctBase={tA} isEn={isEn} />
+            <CustomRow key={itm.id} explicitZeros={explicitZeros} itm={itm} val={itm.amount} onValChange={hCustomA} onLabelChange={handleCustomLabelA} onRemove={removeCustomA} pctBase={tA} isEn={isEn} />
           ))}
           {portfolioSum > 0 && (
             <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 120px 80px', gap: '8px', alignItems: 'center', padding: '8px 16px', borderBottom: '1px solid rgba(255,255,255,0.03)', opacity: 0.8 }}>
@@ -623,7 +628,7 @@ export default function BalanceSheet() {
           <Row explicitZeros={explicitZeros} isEn={isEn} label={isEn ? 'Primary Home' : 'منزل العمر / السكن الخاص'} name="home_val" val={aArgs.home_val} onChange={hA} pctBase={tA} />
           <Row explicitZeros={explicitZeros} isEn={isEn} label={isEn ? 'Rental Property' : 'عقار استثماري / تجاري'} name="rental_prop" val={aArgs.rental_prop} onChange={hA} pctBase={tA} />
           {customAssets.filter(c => c.category === 'real_estate').map(itm => (
-            <CustomRow key={itm.id} itm={itm} val={itm.amount} onValChange={hCustomA} onLabelChange={handleCustomLabelA} onRemove={removeCustomA} pctBase={tA} isEn={isEn} />
+            <CustomRow key={itm.id} explicitZeros={explicitZeros} itm={itm} val={itm.amount} onValChange={hCustomA} onLabelChange={handleCustomLabelA} onRemove={removeCustomA} pctBase={tA} isEn={isEn} />
           ))}
           <div style={{ padding: '0.5rem', textAlign: 'center' }}>
             <button onClick={() => addCustomAsset('real_estate')} className="btn-secondary" style={{ width: '100%', padding: '0.5rem', borderRadius: '8px', fontSize: '0.85rem' }}>
@@ -638,7 +643,7 @@ export default function BalanceSheet() {
           <Row explicitZeros={explicitZeros} isEn={isEn} label={isEn ? 'Money Owed to You' : 'مستحقات مالية لدى الغير (ذمم مدينة)'} name="owed_to_you" val={aArgs.owed_to_you} onChange={hA} pctBase={tA} />
           
           {customAssets.filter(c => c.category === 'personal' || !c.category).map(itm => (
-            <CustomRow key={itm.id} itm={itm} val={itm.amount} onValChange={hCustomA} onLabelChange={handleCustomLabelA} onRemove={removeCustomA} pctBase={tA} isEn={isEn} />
+            <CustomRow key={itm.id} explicitZeros={explicitZeros} itm={itm} val={itm.amount} onValChange={hCustomA} onLabelChange={handleCustomLabelA} onRemove={removeCustomA} pctBase={tA} isEn={isEn} />
           ))}
           <div style={{ padding: '0.5rem', textAlign: 'center' }}>
             <button onClick={() => addCustomAsset('personal')} className="btn-secondary" style={{ width: '100%', padding: '0.5rem', borderRadius: '8px', fontSize: '0.85rem' }}>
@@ -676,7 +681,7 @@ export default function BalanceSheet() {
           <Row explicitZeros={explicitZeros} isEn={isEn} isLiab label={isEn ? 'Outstanding Mortgage' : 'رصيد القرض الإسكاني / العقاري (المتبقي)'} name="mortg_bal" val={lArgs.mortg_bal} onChange={hL} pctBase={tL} />
           <Row explicitZeros={explicitZeros} isEn={isEn} isLiab label={isEn ? 'Home Equity Line (HELOC)' : 'قرض بضمان العقار'} name="heloc" val={lArgs.heloc} onChange={hL} pctBase={tL} />
           {customLiabs.filter(c => c.category === 'mortgage').map(itm => (
-            <CustomRow key={itm.id} isLiab itm={itm} val={itm.amount} onValChange={hCustomL} onLabelChange={handleCustomLabelL} onRemove={removeCustomL} pctBase={tL} isEn={isEn} />
+            <CustomRow key={itm.id} explicitZeros={explicitZeros} isLiab itm={itm} val={itm.amount} onValChange={hCustomL} onLabelChange={handleCustomLabelL} onRemove={removeCustomL} pctBase={tL} isEn={isEn} />
           ))}
           <div style={{ padding: '0.5rem', textAlign: 'center' }}>
             <button onClick={() => addCustomLiab('mortgage')} className="btn-secondary" style={{ width: '100%', padding: '0.5rem', borderRadius: '8px', fontSize: '0.85rem' }}>
@@ -688,7 +693,7 @@ export default function BalanceSheet() {
           <GroupHeader title={isEn ? "Vehicle Loans" : "قروض ومرابحات السيارات"} />
           <Row explicitZeros={explicitZeros} isEn={isEn} isLiab label={isEn ? 'Car Loan Balance' : 'إجمالي المتبقي من سيارتك'} name="car_loan" val={lArgs.car_loan} onChange={hL} pctBase={tL} />
           {customLiabs.filter(c => c.category === 'vehicle').map(itm => (
-            <CustomRow key={itm.id} isLiab itm={itm} val={itm.amount} onValChange={hCustomL} onLabelChange={handleCustomLabelL} onRemove={removeCustomL} pctBase={tL} isEn={isEn} />
+            <CustomRow key={itm.id} explicitZeros={explicitZeros} isLiab itm={itm} val={itm.amount} onValChange={hCustomL} onLabelChange={handleCustomLabelL} onRemove={removeCustomL} pctBase={tL} isEn={isEn} />
           ))}
           <div style={{ padding: '0.5rem', textAlign: 'center' }}>
             <button onClick={() => addCustomLiab('vehicle')} className="btn-secondary" style={{ width: '100%', padding: '0.5rem', borderRadius: '8px', fontSize: '0.85rem' }}>
@@ -702,7 +707,7 @@ export default function BalanceSheet() {
           <Row explicitZeros={explicitZeros} isEn={isEn} isLiab label={isEn ? 'Credit Card 2' : 'بطاقة الائتمان 2'} name="cc2" val={lArgs.cc2} onChange={hL} pctBase={tL} />
           <Row explicitZeros={explicitZeros} isEn={isEn} isLiab label={isEn ? 'Credit Card 3' : 'بطاقة الائتمان 3'} name="cc3" val={lArgs.cc3} onChange={hL} pctBase={tL} />
           {customLiabs.filter(c => c.category === 'credit_cards').map(itm => (
-            <CustomRow key={itm.id} isLiab itm={itm} val={itm.amount} onValChange={hCustomL} onLabelChange={handleCustomLabelL} onRemove={removeCustomL} pctBase={tL} isEn={isEn} />
+            <CustomRow key={itm.id} explicitZeros={explicitZeros} isLiab itm={itm} val={itm.amount} onValChange={hCustomL} onLabelChange={handleCustomLabelL} onRemove={removeCustomL} pctBase={tL} isEn={isEn} />
           ))}
           <div style={{ padding: '0.5rem', textAlign: 'center' }}>
             <button onClick={() => addCustomLiab('credit_cards')} className="btn-secondary" style={{ width: '100%', padding: '0.5rem', borderRadius: '8px', fontSize: '0.85rem' }}>
@@ -717,7 +722,7 @@ export default function BalanceSheet() {
           <Row explicitZeros={explicitZeros} isEn={isEn} isLiab label={isEn ? 'Taxes Owed' : 'ضرائب / رسوم حكومية مستحقة'} name="tax_owed" val={lArgs.tax_owed} onChange={hL} pctBase={tL} />
           
           {customLiabs.filter(c => c.category === 'other' || !c.category).map(itm => (
-            <CustomRow key={itm.id} isLiab itm={itm} val={itm.amount} onValChange={hCustomL} onLabelChange={handleCustomLabelL} onRemove={removeCustomL} pctBase={tL} isEn={isEn} />
+            <CustomRow key={itm.id} explicitZeros={explicitZeros} isLiab itm={itm} val={itm.amount} onValChange={hCustomL} onLabelChange={handleCustomLabelL} onRemove={removeCustomL} pctBase={tL} isEn={isEn} />
           ))}
           {ddDebtsSum > 0 && (
             <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 120px 80px', gap: '8px', alignItems: 'center', padding: '8px 16px', borderBottom: '1px solid rgba(255,255,255,0.03)', opacity: 0.8 }}>

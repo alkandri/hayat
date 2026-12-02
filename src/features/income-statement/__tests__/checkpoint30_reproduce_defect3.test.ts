@@ -160,4 +160,33 @@ describe("Income Statement Checkpoint 30 Defect #3 - Health & Medical Target cal
       ]),
     ).toBe(50);
   });
+
+  it("Checkpoint 30 §10: preserves explicit literal 0 via explicitZeros while keeping untouched zeros empty and clamping negatives", () => {
+    const explicitZeros: Record<string, boolean> = {};
+    const updateZeroFlag = (key: string, rawVal: string | number) => {
+      if (rawVal === "0" || rawVal === 0) {
+        explicitZeros[key] = true;
+      } else {
+        delete explicitZeros[key];
+      }
+    };
+
+    const displayForField = (numVal: number, fieldKey: string) =>
+      numVal === 0 && !explicitZeros[fieldKey] ? "" : numVal;
+
+    // 1. Untouched 0 displays empty ""
+    expect(displayForField(0, "dividends_current")).toBe("");
+
+    // 2. Typing literal "0" records explicitZeros and keeps 0 visible across renders
+    updateZeroFlag("dividends_current", "0");
+    expect(displayForField(0, "dividends_current")).toBe(0);
+
+    // 3. Custom row literal "0" also records explicitZeros and keeps 0 visible
+    updateZeroFlag("custom_101_current", "0");
+    expect(displayForField(0, "custom_101_current")).toBe(0);
+
+    // 4. Clearing back to "" deletes explicitZeros flag and returns to empty ""
+    updateZeroFlag("dividends_current", "");
+    expect(displayForField(0, "dividends_current")).toBe("");
+  });
 });

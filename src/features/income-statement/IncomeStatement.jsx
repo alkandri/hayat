@@ -94,9 +94,11 @@ const ColumnHeaders = ({ isEn }) => (
   </div>
 );
 
-const CustomRow = ({ item, onLabel, onNote, onValue, onImpValue, onRemove, totalIncome, impTotalIncome, isEn, isExp }) => {
+const CustomRow = ({ item, onLabel, onNote, onValue, onImpValue, onRemove, totalIncome, impTotalIncome, isEn, isExp, explicitZeros }) => {
   const v = Number(item.value) || 0;
   const iv = Number(item.impValue) || 0;
+  const showCurZero = Boolean(explicitZeros?.[`custom_${item.id}_current`]);
+  const showImpZero = Boolean(explicitZeros?.[`custom_${item.id}_target`]);
   const pct = totalIncome > 0 ? ((v / totalIncome) * 100).toFixed(1) : '-';
   const impPct = impTotalIncome > 0 ? ((iv / impTotalIncome) * 100).toFixed(1) : '-';
   
@@ -107,14 +109,14 @@ const CustomRow = ({ item, onLabel, onNote, onValue, onImpValue, onRemove, total
     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1.2fr) 90px 45px 24px 90px 45px 44px', gap: '6px', alignItems: 'center', padding: '10px 16px', borderBottom: '1px solid var(--border)', background: 'rgba(99,179,237,0.03)' }}>
       <input id={`custom_${item.id}_label`} name={`custom_${item.id}_label`} aria-label={isEn ? "Custom Category Name" : "اسم البند المخصص"} value={item.label} onChange={e => onLabel(e.target.value)} placeholder={isEn ? 'Name…' : 'اسم البند…'} style={{ background: 'transparent', border: 'none', borderBottom: '1px dashed var(--border)', color: 'var(--text-primary)', fontSize: '0.9rem', outline: 'none', padding: '2px 4px', textAlign: isEn ? 'left' : 'right', width: '100%', minWidth: 0, textOverflow: 'ellipsis', overflow: 'hidden' }} />
       <input id={`custom_${item.id}_note`} name={`custom_${item.id}_note`} aria-label={isEn ? "Why reduce this? Note" : "سبب تقليل المصروف؟ أو ملاحظة"} title={isEn ? "Why reduce this? Note" : "سبب تقليل المصروف؟ أو ملاحظة"} value={item.note || ''} onChange={e => onNote && onNote(e.target.value)} placeholder={isEn ? 'Why reduce this? Note...' : 'سبب تقليل المصروف؟ أو ملاحظة...'} style={{ background: 'transparent', border: 'none', borderBottom: '1px dashed rgba(255,255,255,0.1)', color: 'var(--text-secondary)', fontSize: '0.8rem', outline: 'none', padding: '2px 4px', textAlign: isEn ? 'left' : 'right', width: '100%', minWidth: 0, textOverflow: 'ellipsis', overflow: 'hidden' }} />
-      <FinancialNumberInput min={0} max={9999999} id={`custom_${item.id}_current`} name={`custom_${item.id}_current`} value={v === 0 ? '' : v} onChange={e => onValue(e.target.value)} placeholder="0" style={{ width: '100%', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', background: 'rgba(236,201,75,0.1)', border: '1px solid rgba(236,201,75,0.4)', borderRadius: 'var(--radius-sm)', padding: '6px', color: 'var(--text-primary)', textAlign: isEn ? 'left' : 'right', outline: 'none' }} />
+      <FinancialNumberInput min={0} max={9999999} id={`custom_${item.id}_current`} name={`custom_${item.id}_current`} value={v === 0 && !showCurZero ? '' : v} onChange={e => onValue(e.target.value)} placeholder="0" style={{ width: '100%', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', background: 'rgba(236,201,75,0.1)', border: '1px solid rgba(236,201,75,0.4)', borderRadius: 'var(--radius-sm)', padding: '6px', color: 'var(--text-primary)', textAlign: isEn ? 'left' : 'right', outline: 'none' }} />
       <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textAlign: isEn ? 'right' : 'left', fontFamily: 'var(--font-mono)', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{pct !== '-' ? `${pct}%` : '-'}</div>
 
       <div style={{ textAlign: 'center', color: arrowColor, opacity: isImproved ? 1 : 0.3, transform: isImproved ? 'scale(1.2)' : 'scale(1)' }}>
         {isEn ? <ArrowRight size={14} /> : <ArrowLeft size={14} />}
       </div>
 
-      <FinancialNumberInput min={0} max={9999999} id={`custom_${item.id}_target`} name={`custom_${item.id}_target`} value={iv === 0 ? '' : iv} onChange={e => onImpValue(e.target.value)} placeholder="0" style={{ width: '100%', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', background: 'rgba(66,153,225,0.1)', border: '1px solid rgba(66,153,225,0.4)', borderRadius: 'var(--radius-sm)', padding: '6px', color: 'var(--text-primary)', textAlign: isEn ? 'left' : 'right', outline: 'none' }} />
+      <FinancialNumberInput min={0} max={9999999} id={`custom_${item.id}_target`} name={`custom_${item.id}_target`} value={iv === 0 && !showImpZero ? '' : iv} onChange={e => onImpValue(e.target.value)} placeholder="0" style={{ width: '100%', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', background: 'rgba(66,153,225,0.1)', border: '1px solid rgba(66,153,225,0.4)', borderRadius: 'var(--radius-sm)', padding: '6px', color: 'var(--text-primary)', textAlign: isEn ? 'left' : 'right', outline: 'none' }} />
       <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textAlign: isEn ? 'right' : 'left', fontFamily: 'var(--font-mono)', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{impPct !== '-' ? `${impPct}%` : '-'}</div>
       
       <button aria-label={isEn ? 'Delete row' : 'حذف البند'} onClick={onRemove} title={isEn ? 'Delete row' : 'حذف البند'} style={{ background: 'rgba(252,129,129,0.1)', border: '1px solid rgba(252,129,129,0.3)', borderRadius: '6px', cursor: 'pointer', color: 'var(--danger)', fontSize: '0.8rem', minWidth: '44px', minHeight: '44px', width: '44px', height: '44px', padding: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Trash2 size={14} /></button>
@@ -217,8 +219,22 @@ export default function IncomeStatement() {
 
   // Custom items helpers
   const addCustom = (sec) => { hasUserEditedRef.current = true; setCustom(prev => ({ ...prev, [sec]: [...prev[sec], { id: Date.now(), label: '', note: '', value: 0, impValue: 0 }] })); };
-  const updCustom = (sec, id, field, val) => { hasUserEditedRef.current = true; setCustom(prev => ({ ...prev, [sec]: prev[sec].map(i => i.id === id ? { ...i, [field]: (field === 'value' || field === 'impValue') ? Math.min(9999999, Math.max(0, Number(val) || 0)) : val } : i) })); };
-  const delCustom = (sec, id) => { hasUserEditedRef.current = true; setCustom(prev => ({ ...prev, [sec]: prev[sec].filter(i => i.id !== id) })); };
+  const updCustom = (sec, id, field, val) => {
+    hasUserEditedRef.current = true;
+    if (field === 'value') updateZeroFlag(`custom_${id}_current`, val);
+    else if (field === 'impValue') updateZeroFlag(`custom_${id}_target`, val);
+    setCustom(prev => ({ ...prev, [sec]: prev[sec].map(i => i.id === id ? { ...i, [field]: (field === 'value' || field === 'impValue') ? Math.min(9999999, Math.max(0, Number(val) || 0)) : val } : i) }));
+  };
+  const delCustom = (sec, id) => {
+    hasUserEditedRef.current = true;
+    setExplicitZeros(prev => {
+      const next = { ...prev };
+      delete next[`custom_${id}_current`];
+      delete next[`custom_${id}_target`];
+      return next;
+    });
+    setCustom(prev => ({ ...prev, [sec]: prev[sec].filter(i => i.id !== id) }));
+  };
   
   const cSum = (sec) => custom[sec].reduce((s, i) => s + Math.max(0, Number(i.value) || 0), 0);
   const cImpSum = (sec) => custom[sec].reduce((s, i) => s + Math.max(0, Number(i.impValue) || 0), 0);
