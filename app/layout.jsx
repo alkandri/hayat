@@ -50,23 +50,12 @@ export const metadata = {
   },
 };
 
-import { Noto_Sans_Arabic, JetBrains_Mono } from 'next/font/google'
-
-const notoSansArabic = Noto_Sans_Arabic({
-  subsets: ['arabic', 'latin'],
-  display: 'swap',
-  variable: '--font-noto',
-})
-
-const jetBrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-jetbrains',
-})
+import '@fontsource-variable/noto-sans-arabic'
+import '@fontsource/jetbrains-mono'
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="ar" dir="rtl" data-theme="light" className={`${notoSansArabic.variable} ${jetBrainsMono.variable}`} suppressHydrationWarning>
+    <html lang="ar" dir="rtl" data-theme="light" suppressHydrationWarning>
       <head>
         <OrganizationJsonLd />
         <link rel="preconnect" href="https://query1.finance.yahoo.com" />
@@ -158,7 +147,7 @@ export default function RootLayout({ children }) {
           }}
         />
       </head>
-      <body suppressHydrationWarning className={notoSansArabic.className}>
+      <body suppressHydrationWarning>
         <GoogleAnalytics />
         <Providers>
           <AppWrapper>

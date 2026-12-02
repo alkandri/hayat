@@ -86,6 +86,23 @@ export default function AppWrapper({ children }) {
     currentUserRef.current = currentUser;
   }, [currentUser]);
 
+  // Enforce pre-onboarding route gating on direct navigation (e.g. /terminal, /analytics -> /)
+  // while preserving deep-link intent in sessionStorage for post-authentication resumption (TC-1.4)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (isAuthLoading || currentUser) return;
+    if (pathname && pathname !== '/' && isKnownAppRoute(pathname)) {
+      try {
+        const existingTarget = sessionStorage.getItem('hayat_redirect_target');
+        if (!existingTarget) {
+          const searchSuffix = window.location.search || '';
+          sessionStorage.setItem('hayat_redirect_target', `${pathname}${searchSuffix}`);
+        }
+      } catch (e) {}
+      router.replace('/');
+    }
+  }, [isAuthLoading, currentUser, pathname, router]);
+
   // Backward compatibility: automatically migrate legacy hash routes (e.g., #/debt-destroyer -> /debt-destroyer)
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -206,7 +223,7 @@ export default function AppWrapper({ children }) {
   }
   if (!currentUser) {
     return (
-      <div className="app-container">
+      <div className="app-container" data-testid="onboarding-auth-gate">
         <Onboarding onComplete={handleRegistration} onDemoSelect={handleStartDemo} />
       </div>
     );

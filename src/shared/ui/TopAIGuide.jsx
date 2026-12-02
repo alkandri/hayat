@@ -22,6 +22,9 @@ export function resolveCopilotReplyText(responseData, isEn = false) {
     responseData && typeof responseData === 'object' && !Array.isArray(responseData)
       ? responseData
       : null;
+  if (obj?.unavailable === true && typeof obj.userMessage === 'string' && obj.userMessage.trim().length > 0) {
+    return obj.userMessage.trim();
+  }
   const candidates = [
     obj?.text,
     obj?.reply,

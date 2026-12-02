@@ -1,7 +1,8 @@
 import FinancialNumberInput from '@/shared/ui/FinancialNumberInput';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useFinanceStore } from '@/shared/store/financeStore';
 import { useFinanceData } from '@/shared/lib/context/FinanceContext';
+import { useAuth } from '@/shared/lib/context/AuthContext';
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
 import { useToast } from '@/shared/lib/context/ToastContext';
 import { PieChart as PieChartIcon, Briefcase, TrendingDown, Rocket, Radio, Target, Globe } from 'lucide-react';
@@ -150,33 +151,47 @@ const getRecommendation = (plPct, beta) => {
   };
 };
 
+const normalizeJournalState = (savedData = {}) => ({
+  currencyPref: savedData?.currencyPref || 'local',
+  holdings: Array.isArray(savedData?.holdings)
+    ? savedData.holdings.map(h => ({ ...h, sector: h.sector || getDefaultSector(h.ticker || '') }))
+    : [],
+  watchlist: Array.isArray(savedData?.watchlist) ? savedData.watchlist : [],
+});
+
 export default function PortfolioJournal() {
-  const { financialData, updateExerciseData } = useFinanceData();
+  const { financialData, isDataLoading, updateExerciseData } = useFinanceData();
+  const { currentUser } = useAuth();
   const { lang } = useLanguage();
   const { addToast } = useToast();
   const isEn = lang === 'en';
   const settings = financialData?.settings || {};
+  const activeUserKey = currentUser?.id || currentUser?.name || '';
 
-  const savedData = financialData?.portfolioJournal || {};
-  
-  const initialData = {
-    currencyPref: savedData.currencyPref || 'local',
-    holdings: Array.isArray(savedData.holdings) 
-      ? savedData.holdings.map(h => ({ ...h, sector: h.sector || getDefaultSector(h.ticker) }))
-      : [],
-    watchlist: Array.isArray(savedData.watchlist) ? savedData.watchlist : []
-  };
-
-  const [state, setState] = useState(initialData);
+  const [state, setState] = useState(() => normalizeJournalState(financialData?.portfolioJournal));
   const [showSuffixHelp, setShowSuffixHelp] = useState(false);
   const [triggerFetch, setTriggerFetch] = useState(0);
+  const hasUserEditedRef = useRef(false);
+  const ownerKeyRef = useRef(activeUserKey);
 
   const triggerImmediateFetch = () => setTriggerFetch(prev => prev + 1);
 
   const { updatePortfolio } = useFinanceStore();
 
-  // Sync to context when state changes
   useEffect(() => {
+    if (ownerKeyRef.current !== activeUserKey) {
+      ownerKeyRef.current = activeUserKey;
+      hasUserEditedRef.current = false;
+    }
+    if (isDataLoading || hasUserEditedRef.current) return;
+    setState(normalizeJournalState(financialData?.portfolioJournal));
+  }, [isDataLoading, financialData?.portfolioJournal, activeUserKey]);
+
+  // Sync to context when user edits state
+  useEffect(() => {
+    if (isDataLoading || !hasUserEditedRef.current) return;
+    if (ownerKeyRef.current !== activeUserKey) return;
+    if (typeof window !== 'undefined' && window.isSwitchingUser) return;
     updateExerciseData('portfolioJournal', state);
     
     // Sync to global store
@@ -189,55 +204,47 @@ export default function PortfolioJournal() {
         currentPrice: Number(h.currentPrice) > 0 ? Number(h.currentPrice) : (Number(h.avgPrice) || 0)
       })));
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state]);
+  }, [state, isDataLoading, activeUserKey, updateExerciseData, updatePortfolio]);
 
   const currencySymbol = state.currencyPref === 'usd' ? '$' : (settings.currencySymbol || 'د.ك');
 
   const handleToggleCurrency = () => {
+    hasUserEditedRef.current = true;
     setState(prev => ({ ...prev, currencyPref: prev.currencyPref === 'usd' ? 'local' : 'usd' }));
   };
 
-  // API fetcher (Replaced with static mock data per H5 audit)
-  const fetchMarketData = async (tickers) => {
-    console.warn("Live ticker fetching is disabled for this static demo version.");
+  // API fetcher (Static fallback when live quotes are not manually triggered)
+  const fetchMarketData = async () => {
     return {};
   };
 
   useEffect(() => {
-    const updateData = async () => {
-      setState(prev => {
-        const allTickers = [
-          ...prev.holdings.map(h => h.ticker),
-          ...prev.watchlist.map(w => w.ticker)
-        ].filter(t => t);
-        
-        if (allTickers.length === 0) return prev;
+    if (triggerFetch === 0) return;
+    const allTickers = [
+      ...state.holdings.map(h => h.ticker),
+      ...state.watchlist.map(w => w.ticker)
+    ].filter(Boolean);
+    if (allTickers.length === 0) return;
 
-        fetchMarketData(allTickers).then(data => {
-          setState(current => ({
-            ...current,
-            holdings: current.holdings.map(h => {
-              const apiData = data[h.ticker];
-              return apiData ? { ...h, currentPrice: apiData.currentPrice, beta: apiData.beta, dailyChange: apiData.dailyChange, dailyChangePct: apiData.dailyChangePct } : h;
-            }),
-            watchlist: current.watchlist.map(w => {
-              const apiData = data[w.ticker];
-              return apiData ? { ...w, currentPrice: apiData.currentPrice, beta: apiData.beta, dailyChange: apiData.dailyChange, dailyChangePct: apiData.dailyChangePct } : w;
-            })
-          }));
-        });
-        return prev;
-      });
-    };
-
-    updateData();
-    const interval = setInterval(updateData, 5000); // fetch every 5 seconds
-    return () => clearInterval(interval);
-   
+    fetchMarketData(allTickers).then(data => {
+      if (!data || Object.keys(data).length === 0) return;
+      setState(current => ({
+        ...current,
+        holdings: current.holdings.map(h => {
+          const apiData = data[h.ticker];
+          return apiData ? { ...h, currentPrice: apiData.currentPrice, beta: apiData.beta, dailyChange: apiData.dailyChange, dailyChangePct: apiData.dailyChangePct } : h;
+        }),
+        watchlist: current.watchlist.map(w => {
+          const apiData = data[w.ticker];
+          return apiData ? { ...w, currentPrice: apiData.currentPrice, beta: apiData.beta, dailyChange: apiData.dailyChange, dailyChangePct: apiData.dailyChangePct } : w;
+        })
+      }));
+    });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [triggerFetch]);
 
   const handleChange = (type, id, field, value) => {
+    hasUserEditedRef.current = true;
     setState(prev => ({
       ...prev,
       [type]: prev[type].map(item => item.id === id ? { ...item, [field]: value } : item)
@@ -245,6 +252,7 @@ export default function PortfolioJournal() {
   };
 
   const handleTickerChange = (type, id, newTicker) => {
+    hasUserEditedRef.current = true;
     const tickerUpper = newTicker.toUpperCase();
     setState(prev => ({
       ...prev,
@@ -262,6 +270,18 @@ export default function PortfolioJournal() {
   };
 
   const handleAdd = (type) => {
+    hasUserEditedRef.current = true;
+    if (
+      type === 'watchlist' &&
+      typeof window !== 'undefined' &&
+      'Notification' in window &&
+      Notification.permission === 'default' &&
+      settings.enablePushNotifications !== false
+    ) {
+      try {
+        Notification.requestPermission();
+      } catch {}
+    }
     setState(prev => {
       const newItem = type === 'holdings' 
         ? { id: Date.now(), ticker: '', shares: 0, avgPrice: 0, currentPrice: 0, beta: 1.0, sector: 'Technology' }
@@ -272,6 +292,7 @@ export default function PortfolioJournal() {
   };
 
   const handleRemove = (type, id) => {
+    hasUserEditedRef.current = true;
     setState(prev => ({ ...prev, [type]: prev[type].filter(item => item.id !== id) }));
     addToast(isEn ? 'Removed successfully' : 'تم الحذف بنجاح', 'success');
   };
@@ -280,13 +301,6 @@ export default function PortfolioJournal() {
     const decimals = state.currencyPref === 'usd' ? 2 : 3;
     return new Intl.NumberFormat('en-US', { numberingSystem: 'latn', minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(val || 0);
   };
-  
-  // Ask for notification permission on mount
-  useEffect(() => {
-    if ('Notification' in window && Notification.permission === 'default' && settings.enablePushNotifications !== false) {
-      Notification.requestPermission();
-    }
-  }, [settings.enablePushNotifications]);
 
   // Price Alert Logic
   useEffect(() => {

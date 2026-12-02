@@ -22,14 +22,22 @@ export function getCurrencySymbol(currency: string = "USD"): string {
   return symbols[trimmed] || (symbols[trimmed.toUpperCase()] ?? `${trimmed} `);
 }
 
+const THREE_DECIMAL_CURRENCIES = new Set(["KWD", "BHD", "OMR", "د.ك", "دينار"]);
+
 export function formatCurrency(
   value: number,
   currency: string = "USD",
   isPrivacy: boolean = false,
 ): string {
   if (isPrivacy) return "****";
-  const num = typeof value === "number" && !isNaN(value) ? value : 0;
-  return getCurrencySymbol(currency) + num.toFixed(2);
+  const num = typeof value === "number" && Number.isFinite(value) ? value : 0;
+  const trimmed = (currency || "").trim();
+  const dp =
+    THREE_DECIMAL_CURRENCIES.has(trimmed) ||
+    THREE_DECIMAL_CURRENCIES.has(trimmed.toUpperCase())
+      ? 3
+      : 2;
+  return getCurrencySymbol(currency) + num.toFixed(dp);
 }
 
 export function formatPercent(value: number): string {

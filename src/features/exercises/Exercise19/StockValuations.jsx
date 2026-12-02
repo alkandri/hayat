@@ -1,6 +1,7 @@
 import FinancialNumberInput from '@/shared/ui/FinancialNumberInput';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useFinanceData } from '@/shared/lib/context/FinanceContext';
+import { useAuth } from '@/shared/lib/context/AuthContext';
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
 import { useToast } from '@/shared/lib/context/ToastContext';
 import { Scale, BarChart3, ShieldCheck, Rocket, Globe, RefreshCw, Trash2, HelpCircle, AlertTriangle, CheckCircle } from 'lucide-react';
@@ -70,35 +71,60 @@ const STOCK_DATABASE = {
   'STC': { name: 'STC', divYield: 5.5, pb: 2.2, peTrail: 14.5, peFwd: 13.5, growth: 5.0 }
 };
 
+const createBlankStockRow = (id) => ({
+  id,
+  ticker: '',
+  name: '',
+  price: '',
+  divYield: '',
+  pb: '',
+  peTrail: '',
+  peFwd: '',
+  growth: '',
+});
+
+const normalizeStockValuationState = (raw) => {
+  const valueStocks = Array.isArray(raw?.valueStocks) && raw.valueStocks.length > 0
+    ? raw.valueStocks
+    : [createBlankStockRow(1)];
+  const growthStocks = Array.isArray(raw?.growthStocks) && raw.growthStocks.length > 0
+    ? raw.growthStocks
+    : [createBlankStockRow(2)];
+  return { valueStocks, growthStocks };
+};
+
 export default function StockValuations() {
-  const { financialData, updateExerciseData } = useFinanceData();
+  const { financialData, isDataLoading, updateExerciseData } = useFinanceData();
+  const { currentUser } = useAuth();
   const { lang } = useLanguage();
   const { addToast } = useToast();
   const isEn = lang === 'en';
+  const activeUserKey = currentUser?.id || currentUser?.name || '';
 
-  const initialData = financialData?.stockValuations || {
-    valueStocks: [
-      { id: 1, ticker: 'JNJ', name: 'Johnson & Johnson', price: '', divYield: 2.9, pb: 5.2, peTrail: 15.4, peFwd: 14.2, growth: 5.5 },
-      { id: 2, ticker: 'ZAIN.KW', name: 'Zain Group', price: '', divYield: 6.5, pb: 1.8, peTrail: 12.5, peFwd: 11.5, growth: 4.0 },
-      { id: 3, ticker: '', name: '', price: '', divYield: '', pb: '', peTrail: '', peFwd: '', growth: '' }
-    ],
-    growthStocks: [
-      { id: 4, ticker: 'MSFT', name: 'Microsoft Corp.', price: '', divYield: 0.8, pb: 12.4, peTrail: 35.2, peFwd: 31.0, growth: 12.0 },
-      { id: 5, ticker: 'NVDA', name: 'NVIDIA Corp.', price: '', divYield: 0.02, pb: 55.4, peTrail: 75.3, peFwd: 35.8, growth: 45.0 },
-      { id: 6, ticker: '', name: '', price: '', divYield: '', pb: '', peTrail: '', peFwd: '', growth: '' }
-    ]
-  };
-
-  const [state, setState] = useState(initialData);
+  const [state, setState] = useState(() => normalizeStockValuationState(financialData?.stockValuations));
   const [showSuffixHelp, setShowSuffixHelp] = useState(false);
   const [loadingStocks, setLoadingStocks] = useState({});
+  const hasUserEditedRef = useRef(false);
+  const ownerKeyRef = useRef(activeUserKey);
 
   useEffect(() => {
+    if (ownerKeyRef.current !== activeUserKey) {
+      ownerKeyRef.current = activeUserKey;
+      hasUserEditedRef.current = false;
+    }
+    if (isDataLoading || hasUserEditedRef.current) return;
+    setState(normalizeStockValuationState(financialData?.stockValuations));
+  }, [isDataLoading, financialData?.stockValuations, activeUserKey]);
+
+  useEffect(() => {
+    if (isDataLoading || !hasUserEditedRef.current) return;
+    if (ownerKeyRef.current !== activeUserKey) return;
+    if (typeof window !== 'undefined' && window.isSwitchingUser) return;
     updateExerciseData('stockValuations', state);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state]);
+  }, [state, isDataLoading, activeUserKey, updateExerciseData]);
 
   const handleChange = (type, id, field, value) => {
+    hasUserEditedRef.current = true;
     setState(prev => {
       const newState = { ...prev };
       newState[type] = prev[type].map(stock => {
@@ -232,6 +258,7 @@ export default function StockValuations() {
           growth = generateDefaultGrowth(ticker);
         }
 
+        const isKwdPrice = ticker.endsWith('.KW') || data.currency === 'KWD' || data.currency === 'KWF';
         const newStockData = {
           ticker,
           name: data.displayName || data.shortName || ticker,
@@ -240,9 +267,10 @@ export default function StockValuations() {
           pb: data.priceToBook !== undefined ? Number(data.priceToBook.toFixed(2)) : 0,
           divYield: Number(divYield.toFixed(2)),
           growth: Number(growth.toFixed(2)),
-          price: data.regularMarketPrice !== undefined ? Number(data.regularMarketPrice.toFixed(2)) : ''
+          price: data.regularMarketPrice !== undefined ? Number(data.regularMarketPrice.toFixed(isKwdPrice ? 3 : 2)) : ''
         };
 
+        hasUserEditedRef.current = true;
         setState(prev => ({
           ...prev,
           [type]: prev[type].map(stock => {
@@ -263,6 +291,7 @@ export default function StockValuations() {
     } catch (e) {
       console.warn('API error, falling back to simulated data for:', ticker, e);
       const fallback = generateSimulatedData(ticker, type);
+      hasUserEditedRef.current = true;
       setState(prev => ({
         ...prev,
         [type]: prev[type].map(stock => {
@@ -282,6 +311,7 @@ export default function StockValuations() {
   };
 
   const handleAddStock = (type) => {
+    hasUserEditedRef.current = true;
     setState(prev => ({
       ...prev,
       [type]: [
@@ -292,6 +322,7 @@ export default function StockValuations() {
   };
 
   const handleRemoveStock = (type, id) => {
+    hasUserEditedRef.current = true;
     setState(prev => ({
       ...prev,
       [type]: prev[type].filter(s => s.id !== id)

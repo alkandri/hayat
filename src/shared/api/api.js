@@ -1225,11 +1225,26 @@ export const api = {
 
     const res = await fetch('/api/ai', fetchOpts);
 
+    const rawText = typeof res.text === 'function' ? await res.text() : null;
     if (!res.ok) {
+      if (typeof rawText === 'string' && rawText.trim()) {
+        try {
+          const errParsed = JSON.parse(rawText);
+          if (
+            errParsed &&
+            typeof errParsed === 'object' &&
+            !Array.isArray(errParsed) &&
+            (errParsed.unavailable === true || typeof errParsed.userMessage === 'string')
+          ) {
+            return errParsed;
+          }
+        } catch {
+          // fall through to standard status error
+        }
+      }
       throw new Error(`AI proxy returned ${res.status}`);
     }
 
-    const rawText = typeof res.text === 'function' ? await res.text() : null;
     if (typeof rawText === 'string') {
       if (!rawText.trim()) {
         return { text: null, unavailable: true, userMessage: null };

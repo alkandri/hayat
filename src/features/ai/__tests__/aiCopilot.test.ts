@@ -2,8 +2,8 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import {
   generateFinancialIntelligence,
   scrubLeakedCode,
-  POST,
-} from "../../../../app/api/ai/route";
+} from "../../../../app/api/ai/aiEngine";
+import { POST } from "../../../../app/api/ai/route";
 import { selectMetrics } from "../../../shared/lib/context/selectors";
 import { resolveCopilotReplyText } from "../../../shared/ui/TopAIGuide";
 import { api } from "../../../shared/api/api";

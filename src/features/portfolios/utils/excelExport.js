@@ -9,11 +9,12 @@ import * as XLSXStatic from "xlsx";
 
 // CJS↔ESM interop: the real module may sit under `.default`. Pick whichever
 // actually exposes `utils`. This is the primary, synchronous, bundled path.
+const maybeDefaultXlsx = XLSXStatic ? Reflect.get(XLSXStatic, "default") : null;
 const BUNDLED =
   XLSXStatic && XLSXStatic.utils
     ? XLSXStatic
-    : XLSXStatic && XLSXStatic.default && XLSXStatic.default.utils
-    ? XLSXStatic.default
+    : maybeDefaultXlsx && maybeDefaultXlsx.utils
+    ? maybeDefaultXlsx
     : XLSXStatic;
 
 // ---- CDN fallback (only used if the bundled copy is missing utils) ----------

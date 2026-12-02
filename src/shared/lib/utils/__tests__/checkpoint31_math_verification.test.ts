@@ -14,7 +14,7 @@ import {
 } from "@/features/what-if-simulator/whatIfCalculators";
 import { calcTaxDrag } from "@/features/calculators/TaxImpactCalculator";
 import { calculateScenario } from "@/features/advanced-valuation/lib/calculator";
-import { generateFinancialIntelligence } from "@/../app/api/ai/route";
+import { generateFinancialIntelligence } from "@/../app/api/ai/aiEngine";
 
 /**
  * Exact QA dataset from Checkpoint 31 — Section 8 (Math Verification Table, M1–M46).

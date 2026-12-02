@@ -87,8 +87,10 @@
   --text-on-teal: #003738;
   --text-on-red: var(--md-sys-color-on-error);
   
+  --font-noto: 'Noto Sans Arabic Variable', 'Noto Sans Arabic', sans-serif;
+  --font-jetbrains: 'JetBrains Mono', monospace;
   --font-display: 'Inter', sans-serif;
-  --font-mono: monospace;
+  --font-mono: 'JetBrains Mono', monospace;
   --bg-card: var(--md-sys-color-surface-container);
   --bg-hover: var(--md-sys-color-surface-container-high);
   --border: var(--md-sys-color-outline-variant);

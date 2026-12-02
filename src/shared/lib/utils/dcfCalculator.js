@@ -11,14 +11,21 @@ export const DEFAULT_ASSUMPTIONS = {
   best: { growthY1Y5: 15, growthY6Y10: 10, requiredReturn: 10, exitMultiple: 25, probability: 20 },
 };
 
+function clampFinite(val, min, max, fallback) {
+  const num = Number(val);
+  if (!Number.isFinite(num)) return fallback;
+  return Math.max(min, Math.min(max, num));
+}
+
 /** Edge-case clamping */
-function sanitizeScenario(a) {
+function sanitizeScenario(a, fallback = DEFAULT_ASSUMPTIONS.normal) {
+  const src = a && typeof a === 'object' ? a : fallback;
   return {
-    growthY1Y5: Math.max(-50, Math.min(100, a.growthY1Y5)),
-    growthY6Y10: Math.max(-50, Math.min(100, a.growthY6Y10)),
-    requiredReturn: a.requiredReturn <= 0 ? 1 : a.requiredReturn, // minimum 1%
-    exitMultiple: Math.max(1, Math.min(100, a.exitMultiple)),
-    probability: a.probability,
+    growthY1Y5: clampFinite(src.growthY1Y5, -50, 100, fallback.growthY1Y5),
+    growthY6Y10: clampFinite(src.growthY6Y10, -50, 100, fallback.growthY6Y10),
+    requiredReturn: clampFinite(src.requiredReturn, 1, 100, fallback.requiredReturn), // minimum 1%, max 100%
+    exitMultiple: clampFinite(src.exitMultiple, 1, 100, fallback.exitMultiple),
+    probability: clampFinite(src.probability, 0, 100, fallback.probability),
   };
 }
 
@@ -118,8 +125,10 @@ export function calculateConsensusGrade(upside) {
 }
 
 export function calculateMomentumGrade(prices7d, prices30d) {
-  const trend7d = ((prices7d[prices7d.length - 1] - prices7d[0]) / prices7d[0]) * 100;
-  const trend30d = ((prices30d[prices30d.length - 1] - prices30d[0]) / prices30d[0]) * 100;
+  const p7Valid = Array.isArray(prices7d) && prices7d.length >= 2 && Number(prices7d[0]) > 0;
+  const p30Valid = Array.isArray(prices30d) && prices30d.length >= 2 && Number(prices30d[0]) > 0;
+  const trend7d = p7Valid ? ((Number(prices7d[prices7d.length - 1]) - Number(prices7d[0])) / Number(prices7d[0])) * 100 : 0;
+  const trend30d = p30Valid ? ((Number(prices30d[prices30d.length - 1]) - Number(prices30d[0])) / Number(prices30d[0])) * 100 : 0;
 
   let grade = 'C';
   if (trend7d > 5 && trend30d > 10) grade = 'A+';

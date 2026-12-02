@@ -275,10 +275,18 @@ export function calculateMomentumGrade(
   prices7d: number[],
   prices30d: number[],
 ): { grade: string; trend: string } {
-  const trend7d =
-    ((prices7d[prices7d.length - 1] - prices7d[0]) / prices7d[0]) * 100;
-  const trend30d =
-    ((prices30d[prices30d.length - 1] - prices30d[0]) / prices30d[0]) * 100;
+  const p7Valid =
+    Array.isArray(prices7d) && prices7d.length >= 2 && Number(prices7d[0]) > 0;
+  const p30Valid =
+    Array.isArray(prices30d) &&
+    prices30d.length >= 2 &&
+    Number(prices30d[0]) > 0;
+  const trend7d = p7Valid
+    ? ((prices7d[prices7d.length - 1] - prices7d[0]) / prices7d[0]) * 100
+    : 0;
+  const trend30d = p30Valid
+    ? ((prices30d[prices30d.length - 1] - prices30d[0]) / prices30d[0]) * 100
+    : 0;
 
   let grade = "C";
   if (trend7d > 5 && trend30d > 10) grade = "A+";

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { generateFinancialIntelligence } from "@/../app/api/ai/route";
+import { generateFinancialIntelligence } from "@/../app/api/ai/aiEngine";
 import { selectMetrics } from "@/shared/lib/context/selectors";
 import { formatMarkdown } from "@/shared/lib/utils/formatMarkdown";
 
