@@ -26,18 +26,57 @@ vi.mock("../../../../backend/db", () => ({
 
 import { isKnownAppRoute } from "../../../../app/AppWrapper";
 import { POST as authPOST } from "../../../../app/api/auth/route";
+import { buildSessionCookieHeader } from "../../../../app/api/_lib/session";
 import {
   GET as userDataGET,
   POST as userDataPOST,
   DELETE as userDataDELETE,
 } from "../../../../app/api/user/data/route";
 import { GET as quoteGET } from "../../../../app/api/quote/route";
-import { POST as aiPOST } from "../../../../app/api/ai/route";
+import { POST as rawAiPOST } from "../../../../app/api/ai/route";
 import { calculateSnowballPayoff } from "@/features/debt-destroyer/DebtDestroyer";
 import { useStockStore } from "@/features/advanced-valuation/store/useStockStore";
 import { KPIStrip } from "@/features/advanced-valuation/components/KPIStrip";
 import { getStockByTicker } from "@/features/advanced-valuation/lib/stocks";
 import FinancialNumberInput from "@/shared/ui/FinancialNumberInput";
+
+const sessionCookieValues: Record<string, string> = Object.fromEntries(
+  buildSessionCookieHeader({ name: "Copilot Tester", id: "copilot-tester-id" })
+    .split("; ")
+    .map((pair: string) => {
+      const index = pair.indexOf("=");
+      return [pair.slice(0, index), pair.slice(index + 1)];
+    }),
+);
+const withSession = async (req: any) => {
+  if (req instanceof Request) {
+    const headers = new Headers(req.headers);
+    headers.set(
+      "cookie",
+      Object.entries(sessionCookieValues)
+        .map(([key, value]) => `${key}=${value}`)
+        .join("; "),
+    );
+    if (req.method === "GET")
+      return new NextRequest(req.url, { method: req.method, headers });
+    return new NextRequest(req.url, {
+      method: req.method,
+      headers,
+      body: await req.text(),
+    });
+  }
+  return {
+    json: req.json,
+    headers: req.headers ?? { get: () => null },
+    cookies: {
+      get: (name: string) =>
+        sessionCookieValues[name]
+          ? { value: sessionCookieValues[name] }
+          : undefined,
+    },
+  };
+};
+const aiPOST = async (req: any) => rawAiPOST(await withSession(req));
 
 describe("Checkpoint 32 — Appendix A Full E2E Regression Suite (TC-001 to TC-125)", () => {
   const originalFetch = globalThis.fetch;
@@ -82,7 +121,11 @@ describe("Checkpoint 32 — Appendix A Full E2E Regression Suite (TC-001 to TC-1
     const loginReq = new NextRequest("http://localhost:3000/api/auth", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: "Hamad QA32 (Demo)", pin: "1234" }),
+      body: JSON.stringify({
+        name: "QA32 Tester",
+        pin: "4821",
+        isRegister: true,
+      }),
     });
     const loginRes = await authPOST(loginReq);
     expect(loginRes.status).toBe(200);
@@ -92,7 +135,10 @@ describe("Checkpoint 32 — Appendix A Full E2E Regression Suite (TC-001 to TC-1
     const loginJson = (await loginRes.json()) as { id: string; name: string };
     expect(loginJson.id).toBeTruthy();
 
-    const cookieHeader = `finance_session=${encodeURIComponent(loginJson.name)}; finance_session_id=${encodeURIComponent(loginJson.id)}`;
+    const cookieHeader = buildSessionCookieHeader({
+      name: loginJson.name,
+      id: loginJson.id,
+    });
 
     // 2. Seed initial profile using exact wire format from api.saveFinancialData
     const seedReq = new NextRequest("http://localhost:3000/api/user/data", {

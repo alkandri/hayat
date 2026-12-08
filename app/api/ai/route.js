@@ -1,5 +1,6 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { NextResponse } from 'next/server';
+import { readSession } from '../_lib/session';
 import { PROMPT_INJECTION_RE, isValidApiKey, sanitizeNumericValue, sumActualBreakdown, scrubLeakedCode, generateFinancialIntelligence } from './aiEngine';
 
 const PRIVATE_HEADERS = {
@@ -15,8 +16,14 @@ export async function GET() {
 }
 
 export async function POST(req) {
+  if (!readSession(req)) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401, headers: PRIVATE_HEADERS });
+  }
   try {
-    const body = (await req.json().catch(() => ({}))) || {};
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400, headers: PRIVATE_HEADERS });
+    }
     const messages = Array.isArray(body.messages) ? body.messages : [];
     const userProfile = body.userProfile ?? null;
     const lastHistoryMsg = messages.length > 0 ? messages[messages.length - 1] : null;

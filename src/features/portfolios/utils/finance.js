@@ -81,6 +81,14 @@ export function buildPosition(transactions) {
   };
 }
 
+export function heldQuantity(transactions, portfolioId, ticker) {
+  const target = String(ticker || "").trim().toUpperCase();
+  const relevant = (transactions || []).filter(
+    (tx) => String(tx.portfolioId) === String(portfolioId) && String(tx.ticker || "").trim().toUpperCase() === target
+  );
+  return relevant.length ? buildPosition(relevant).quantity : 0;
+}
+
 // ---- valuation of an open position ------------------------------------------
 
 export function valuePosition(position, quote, fxToBase = 1) {
@@ -254,17 +262,28 @@ export function computePortfolio(portfolio, transactions, quotes, fxQuotes, over
   let totalRealizedBase = 0;
 
   for (const ticker of Object.keys(byTicker)) {
-    const txs = byTicker[ticker];
+    const rawTxs = byTicker[ticker];
+    const quote = lookupByTicker(quotes, ticker);
+    let assetCcy = (quote && quote.currency) || rawTxs[0].currency || base;
+    if (assetCcy === "GBp" || assetCcy === "GBX") assetCcy = "GBP";
+    if (assetCcy === "KWF" || (ticker && ticker.toUpperCase().endsWith('.KW') && assetCcy === "KWF")) assetCcy = "KWD";
+    const fxLive = resolveFxRate(assetCcy, base, fxQuotes);
+    const txs = rawTxs.map((t) => {
+      let txCcy = t.currency || assetCcy;
+      if (txCcy === "GBp" || txCcy === "GBX") txCcy = "GBP";
+      if (txCcy === "KWF") txCcy = "KWD";
+      const fxGiven = Number(t.fxRate);
+      const fxMissing = !Number.isFinite(fxGiven) || fxGiven <= 0 || fxGiven === 1;
+      if (txCcy !== base && fxMissing) {
+        const fxForTx = resolveFxRate(txCcy, base, fxQuotes);
+        if (fxForTx != null) return { ...t, fxRate: fxForTx };
+      }
+      return t;
+    });
     const position = buildPosition(txs);
     position.ticker = ticker;
     totalRealizedBase += position.realizedBase;
     if (position.quantity <= 0) continue;
-
-    const quote = lookupByTicker(quotes, ticker);
-    let assetCcy = (quote && quote.currency) || txs[0].currency || base;
-    if (assetCcy === "GBp" || assetCcy === "GBX") assetCcy = "GBP";
-    if (assetCcy === "KWF" || (ticker && ticker.toUpperCase().endsWith('.KW') && assetCcy === "KWF")) assetCcy = "KWD";
-    const fxLive = resolveFxRate(assetCcy, base, fxQuotes);
     const fxToBase = fxLive != null ? fxLive : Number(txs[txs.length - 1].fxRate) || 1;
 
     // Manual avg-cost override (set inline in the Investments table) takes

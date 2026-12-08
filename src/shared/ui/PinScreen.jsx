@@ -157,7 +157,9 @@ export default function PinScreen({ onUnlock }) {
     
     if (result.matches) {
       if (result.needsUpgrade && currentUser?.name) {
-        await updateUserPin(currentUser.name, normalizedPin);
+        // Unlocking with the correct PIN already proves ownership: the PIN just entered is the
+        // current PIN for the purpose of this change.
+        await updateUserPin(currentUser.name, normalizedPin, entered);
       }
       return true;
     }
@@ -374,7 +376,8 @@ export default function PinScreen({ onUnlock }) {
       const normalizedPin = cleanNewPin.normalize('NFC');
       
       // Call backend via the provided context method
-      await updateUserPin(currentUser.name, normalizedPin);
+      // Logged-out recovery path: the account's registered email was verified above.
+      await updateUserPin(currentUser.name, normalizedPin, undefined, resolvedEmail);
       
       // Update local storage metadata safely
       const currentMetaStr = window.localStorage.getItem('finance_app_current_user') ?? '{}';

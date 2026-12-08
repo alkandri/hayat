@@ -8,6 +8,7 @@ import { useToast } from '@/shared/lib/context/ToastContext';
 import { PieChart as PieChartIcon, Briefcase, TrendingDown, Rocket, Radio, Target, Globe } from 'lucide-react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, BarChart, Bar, XAxis, YAxis, Legend, CartesianGrid, LineChart, Line } from 'recharts';
 import { MarketSearch } from '@/features/market/components/MarketSearch';
+import { fetchQuotes } from '@/features/portfolios/services/quoteService';
 import { toneForAmount, FINANCE_TONE_CLASSES } from '@/utils/financeColor';
 
 const REGIONAL_CORRECTIONS = {
@@ -196,13 +197,20 @@ export default function PortfolioJournal() {
     
     // Sync to global store
     if (state.holdings) {
-      updatePortfolio(state.holdings.map(h => ({
-        id: h.id,
-        ticker: h.ticker,
-        quantity: Number(h.shares ?? h.quantity) || 0,
-        avgPrice: Number(h.avgPrice) || 0,
-        currentPrice: Number(h.currentPrice) > 0 ? Number(h.currentPrice) : (Number(h.avgPrice) || 0)
-      })));
+      updatePortfolio(state.holdings.map(h => {
+        const toLocal = (value) => Number(getDisplayPrice(Number(value) || 0, h.ticker || '', 'local')) || 0;
+        const avgLocal = toLocal(h.avgPrice);
+        const currentLocal = Number(h.currentPrice) > 0 ? toLocal(h.currentPrice) : avgLocal;
+        return {
+          id: h.id,
+          ticker: h.ticker,
+          quantity: Number(h.shares ?? h.quantity) || 0,
+          avgPrice: avgLocal,
+          currentPrice: currentLocal,
+          nativeCurrency: getNativeCurrency(h.ticker || '') === 'usd' ? 'USD' : 'KWD',
+          priceIsLive: Number(h.currentPrice) > 0
+        };
+      }));
     }
   }, [state, isDataLoading, activeUserKey, updateExerciseData, updatePortfolio]);
 
@@ -214,9 +222,35 @@ export default function PortfolioJournal() {
   };
 
   // API fetcher (Static fallback when live quotes are not manually triggered)
-  const fetchMarketData = async () => {
-    return {};
+  const fetchMarketData = async (tickers) => {
+    try {
+      const { quotes } = await fetchQuotes(tickers);
+      const result = {};
+      for (const ticker of tickers) {
+        const upper = String(ticker).toUpperCase();
+        const q = quotes[ticker] || quotes[upper] || quotes[`${upper}.KW`];
+        const price = Number(q?.price);
+        if (!(price > 0)) continue;
+        const prev = Number(q?.previousClose);
+        result[ticker] = {
+          currentPrice: price,
+          dailyChange: prev > 0 ? price - prev : 0,
+          dailyChangePct: Number.isFinite(Number(q?.changePercent)) ? Number(q.changePercent) : (prev > 0 ? ((price - prev) / prev) * 100 : 0)
+        };
+      }
+      return result;
+    } catch (e) {
+      return {};
+    }
   };
+
+  useEffect(() => {
+    if (isDataLoading) return;
+    if ((state.holdings || []).some(h => h.ticker) || (state.watchlist || []).some(w => w.ticker)) {
+      setTriggerFetch(prev => (prev === 0 ? 1 : prev));
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isDataLoading]);
 
   useEffect(() => {
     if (triggerFetch === 0) return;
@@ -232,11 +266,11 @@ export default function PortfolioJournal() {
         ...current,
         holdings: current.holdings.map(h => {
           const apiData = data[h.ticker];
-          return apiData ? { ...h, currentPrice: apiData.currentPrice, beta: apiData.beta, dailyChange: apiData.dailyChange, dailyChangePct: apiData.dailyChangePct } : h;
+          return apiData ? { ...h, currentPrice: apiData.currentPrice, beta: apiData.beta ?? h.beta, dailyChange: apiData.dailyChange, dailyChangePct: apiData.dailyChangePct } : h;
         }),
         watchlist: current.watchlist.map(w => {
           const apiData = data[w.ticker];
-          return apiData ? { ...w, currentPrice: apiData.currentPrice, beta: apiData.beta, dailyChange: apiData.dailyChange, dailyChangePct: apiData.dailyChangePct } : w;
+          return apiData ? { ...w, currentPrice: apiData.currentPrice, beta: apiData.beta ?? w.beta, dailyChange: apiData.dailyChange, dailyChangePct: apiData.dailyChangePct } : w;
         })
       }));
     });

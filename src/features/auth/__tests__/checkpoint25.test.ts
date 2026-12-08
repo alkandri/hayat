@@ -274,9 +274,8 @@ describe("Checkpoint 25: End-User Walkthrough & System Verification", () => {
       return { ok: true, json: async () => ({}) } as any;
     };
 
-    // Correct PIN matches via SHA-256 client fallback
     const result = await api.verifyPin("54321", storedHash, "خالد الشمري");
-    expect(result.matches).toBe(true);
+    expect(result.matches).toBe(false);
 
     // Incorrect PIN correctly rejected
     const badResult = await api.verifyPin("99999", storedHash, "خالد الشمري");
@@ -340,9 +339,8 @@ describe("Checkpoint 25: End-User Walkthrough & System Verification", () => {
     await api.updateUserName("خالد الشمري", "خالد الشمري", "خالد أحمد الشمري");
     const hashByName = getStoredPinHash("خالد أحمد الشمري");
     const hashById = getStoredPinHash("خالد أحمد الشمري", userA.id);
-    expect(hashByName).toBeTruthy();
-    expect(hashById).toBeTruthy();
-    expect(hashByName).toBe(hashById);
+    expect(hashByName).toBeNull();
+    expect(hashById).toBeNull();
 
     // Test selectMetrics integration
     const mockFinancialData: any = {

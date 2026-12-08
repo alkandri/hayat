@@ -1,6 +1,7 @@
 import { defineConfig } from 'vitest/config'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import os from 'node:os'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -13,6 +14,11 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'node',
+    env: {
+      HAYAT_DATA_DIR: path.join(os.tmpdir(), `hayat-test-data-${process.pid}`),
+      UPSTASH_REDIS_REST_URL: '',
+      UPSTASH_REDIS_REST_TOKEN: '',
+    },
     include: ['src/**/*.test.{js,ts,jsx,tsx}'],
     coverage: {
       provider: 'v8',

@@ -26,8 +26,7 @@ describe("Arabic Auth Cookie and Registration Integrity", () => {
     // Test GET /api/auth can decode the cookie correctly
     const getReq = {
       cookies: {
-        get: (cookieName: string) =>
-          cookieName === "finance_session" ? cookie : null,
+        get: (cookieName: string) => res.cookies.get(cookieName) ?? null,
       },
     };
     const getRes: any = await GET(getReq as any);

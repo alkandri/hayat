@@ -48,3 +48,5 @@ test_scripts/
 *.png
 temp_inc.txt
 router.push(path)
+
+data/tickets.json

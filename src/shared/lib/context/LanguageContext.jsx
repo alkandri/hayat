@@ -555,6 +555,20 @@ export const LanguageProvider = ({ children }) => {
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
     document.documentElement.lang = lang;
     setFinanceLang(lang);
+    const arTitle = 'حياة | منصتك المالية الذكية';
+    const enTitle = 'Hayat | Your Smart Finance Platform';
+    const applyTitle = () => {
+      const current = document.title || '';
+      if (lang === 'en' && (!current || current.includes('حياة'))) {
+        document.title = current && current !== arTitle ? current.replace('حياة', 'Hayat') : enTitle;
+      } else if (lang === 'ar' && current.includes('Hayat')) {
+        document.title = current === enTitle ? arTitle : current.replace('Hayat', 'حياة');
+      }
+    };
+    applyTitle();
+    const observer = new MutationObserver(applyTitle);
+    observer.observe(document.head, { subtree: true, childList: true, characterData: true });
+    return () => observer.disconnect();
   }, [lang]);
 
   const toggleLanguage = () => {

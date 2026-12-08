@@ -38,8 +38,9 @@ import { GET as quoteGET } from "../../../../app/api/quote/route";
 import { GET as searchGET } from "../../../../app/api/search/route";
 import { GET as fundamentalsGET } from "../../../../app/api/fundamentals/route";
 import { GET as newsGET } from "../../../../app/api/news/route";
-import { GET as aiGET, POST as aiPOST } from "../../../../app/api/ai/route";
+import { GET as aiGET, POST as rawAiPOST } from "../../../../app/api/ai/route";
 import { hashPin as serverHashPin } from "../../../../app/api/auth/authUtils";
+import { buildSessionCookieHeader } from "../../../../app/api/_lib/session";
 
 import { api, setSessionKey } from "@/shared/api/api";
 import {
@@ -51,6 +52,44 @@ import { hydrateStockMarketData } from "@/features/advanced-valuation/lib/market
 import { getStockByTicker } from "@/features/advanced-valuation/lib/stocks";
 import { useStockStore } from "@/features/advanced-valuation/store/useStockStore";
 import { KPIStrip } from "@/features/advanced-valuation/components/KPIStrip";
+
+const sessionCookieValues: Record<string, string> = Object.fromEntries(
+  buildSessionCookieHeader({ name: "Copilot Tester", id: "copilot-tester-id" })
+    .split("; ")
+    .map((pair: string) => {
+      const index = pair.indexOf("=");
+      return [pair.slice(0, index), pair.slice(index + 1)];
+    }),
+);
+const withSession = async (req: any) => {
+  if (req instanceof Request) {
+    const headers = new Headers(req.headers);
+    headers.set(
+      "cookie",
+      Object.entries(sessionCookieValues)
+        .map(([key, value]) => `${key}=${value}`)
+        .join("; "),
+    );
+    if (req.method === "GET")
+      return new NextRequest(req.url, { method: req.method, headers });
+    return new NextRequest(req.url, {
+      method: req.method,
+      headers,
+      body: await req.text(),
+    });
+  }
+  return {
+    json: req.json,
+    headers: req.headers ?? { get: () => null },
+    cookies: {
+      get: (name: string) =>
+        sessionCookieValues[name]
+          ? { value: sessionCookieValues[name] }
+          : undefined,
+    },
+  };
+};
+const aiPOST = async (req: any) => rawAiPOST(await withSession(req));
 
 function createMemoryStorage() {
   const store = new Map<string, string>();
@@ -138,14 +177,15 @@ describe("Checkpoint 31 — Appendix B API Inventory Contract & UI Alignment", (
     mockDbState.users = {};
     const getReq = new NextRequest("http://localhost:3000/api/auth", {
       method: "GET",
-      headers: { Cookie: "finance_session=user" },
+      headers: {
+        Cookie: buildSessionCookieHeader({ name: "user", id: "demo-user" }),
+      },
     });
     const getRes = await authGET(getReq);
     expect(getRes.status).toBe(200);
     const getJson = await getRes.json();
     expect(getJson.success).toBe(true);
     expect(getJson.id).toBe("demo-user");
-    expect(getRes.cookies.get("finance_session_id")?.value).toBe("demo-user");
   });
 
   it("Row 1 + Row 2 (/api/user/data): Demo login syncs 34-module profile with 200 OK (no GET 404 or POST 403), while blocking cross-account access", async () => {
@@ -155,7 +195,7 @@ describe("Checkpoint 31 — Appendix B API Inventory Contract & UI Alignment", (
       {
         method: "GET",
         headers: {
-          Cookie: "finance_session=user; finance_session_id=demo-user",
+          Cookie: buildSessionCookieHeader({ name: "user", id: "demo-user" }),
           "x-user-id": "demo-user",
         },
       },
@@ -174,7 +214,7 @@ describe("Checkpoint 31 — Appendix B API Inventory Contract & UI Alignment", (
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Cookie: "finance_session=user",
+        Cookie: buildSessionCookieHeader({ name: "user", id: "demo-user" }),
         "x-user-id": "demo-user",
       },
       body: JSON.stringify(wholeProfile),
@@ -196,7 +236,7 @@ describe("Checkpoint 31 — Appendix B API Inventory Contract & UI Alignment", (
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Cookie: "finance_session=user; finance_session_id=demo-user",
+          Cookie: buildSessionCookieHeader({ name: "user", id: "demo-user" }),
           "x-user-id": "victim-uuid",
         },
         body: JSON.stringify(wholeProfile),
@@ -209,7 +249,10 @@ describe("Checkpoint 31 — Appendix B API Inventory Contract & UI Alignment", (
   it("CP21 Q1 (/api/user/data): blocks unclaimed foreign UUID cross-account POST/GET (403) and enforces auth/ownership on DELETE/PUT (401/403)", async () => {
     const accountAUuid = "11111111-1111-4111-8111-111111111111"; // unclaimed on cold-start server
     const accountBUuid = "22222222-2222-4222-8222-222222222222";
-    const cookieB = `finance_session=${encodeURIComponent("Audit Final Two")}; finance_session_id=${accountBUuid}`;
+    const cookieB = buildSessionCookieHeader({
+      name: "Audit Final Two",
+      id: accountBUuid,
+    });
 
     // Stale POST from Account A arriving under Account B's active session cookie must be rejected (403)
     const stalePostReq = new NextRequest(
@@ -534,7 +577,7 @@ describe("Checkpoint 31 — Appendix B API Inventory Contract & UI Alignment", (
     expect(newsJson.news[0].title).toBe("Apple posts record services revenue");
   });
 
-  it("Row 7 (/api/ai): GET returns 405, api.askAI forwards systemInstruction, and POST handles fallback cleanly", async () => {
+  it("Row 7 (/api/ai): GET returns 405, api.askAI never sends a system prompt, and POST handles fallback cleanly", async () => {
     const getRes = await aiGET();
     expect(getRes.status).toBe(405);
     expect(getRes.headers.get("Allow")).toBe("POST");
@@ -562,10 +605,10 @@ describe("Checkpoint 31 — Appendix B API Inventory Contract & UI Alignment", (
     );
 
     expect(capturedBody).toMatchObject({
-      systemInstruction: "أنت مستشار مالي كويتي",
       text: "ما هو معدل ادخاري؟",
       userProfile: { netWorth: 12000 },
     });
+    expect(capturedBody).not.toHaveProperty("systemInstruction");
     expect(aiReply.unavailable).toBe(true);
     expect(aiReply.userMessage).toContain("غير متوفرة");
 

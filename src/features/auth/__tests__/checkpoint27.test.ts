@@ -149,8 +149,8 @@ describe("Checkpoint 27: Full Audit Restart & End-to-End System Verification", (
         "عبدالله سالم العازمي",
         currentUser.id,
       );
-      expect(pinHashByName).toBeTruthy();
-      expect(pinHashById).toBe(pinHashByName);
+      expect(pinHashByName).toBeNull();
+      expect(pinHashById).toBeNull();
     });
 
     it("clears stale hideFromLogin flag during both updateUserName and api.login", async () => {

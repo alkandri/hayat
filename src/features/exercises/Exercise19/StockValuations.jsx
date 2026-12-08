@@ -7,6 +7,7 @@ import { useToast } from '@/shared/lib/context/ToastContext';
 import { Scale, BarChart3, ShieldCheck, Rocket, Globe, RefreshCw, Trash2, HelpCircle, AlertTriangle, CheckCircle } from 'lucide-react';
 import ProPaywall from '@/shared/ui/ProPaywall';
 import { fetchQuote } from '../../../features/portfolios/services/quoteService';
+import { fetchFundamental } from '../../../features/portfolios/services/fundamentalsService';
 
 const REGIONAL_CORRECTIONS = {
   'ZAIN': 'ZAIN.KW',
@@ -159,152 +160,87 @@ export default function StockValuations() {
     return null;
   };
 
-  const generateDefaultGrowth = (ticker) => {
-    const cleanTicker = ticker.toUpperCase().trim();
-    if (STOCK_DATABASE[cleanTicker] && STOCK_DATABASE[cleanTicker].growth !== undefined) {
-      return STOCK_DATABASE[cleanTicker].growth;
+  const firstFinite = (...values) => {
+    for (const v of values) {
+      const n = typeof v === 'string' && v.trim() === '' ? NaN : Number(v);
+      if (v !== null && v !== undefined && Number.isFinite(n)) return n;
     }
-    const stripped = cleanTicker.split('.')[0];
-    if (STOCK_DATABASE[stripped] && STOCK_DATABASE[stripped].growth !== undefined) {
-      return STOCK_DATABASE[stripped].growth;
-    }
-    const hash = cleanTicker.split('').reduce((a, b) => { a = ((a << 5) - a) + b.charCodeAt(0); return a & a }, 0);
-    return Number((5 + Math.abs(hash % 20)).toFixed(2));
+    return null;
   };
 
-  const generateSimulatedData = (tickerValue, type) => {
-    const ticker = tickerValue.toUpperCase().trim();
-    const localResult = lookupStock(ticker);
-    if (localResult) {
-      return {
-        name: localResult.data.name,
-        peTrail: localResult.data.peTrail,
-        peFwd: localResult.data.peFwd,
-        pb: localResult.data.pb,
-        divYield: localResult.data.divYield,
-        growth: localResult.data.growth,
-        price: type === 'valueStocks' ? 1.250 : 250.00,
-        isRealData: false
-      };
-    }
-
-    const hash = ticker.split('').reduce((a, b) => { a = ((a << 5) - a) + b.charCodeAt(0); return a & a }, 0);
-    const isKwd = ticker.endsWith('.KW');
-    const isValue = type === 'valueStocks';
-
-    const simulatedName = `${ticker} Corp.`;
-    const pb = isValue 
-      ? Number((0.8 + Math.abs(hash % 15) / 10).toFixed(2)) 
-      : Number((3.5 + Math.abs(hash % 100) / 10).toFixed(2));
-      
-    const peTrail = isValue
-      ? Number((8 + Math.abs(hash % 100) / 10).toFixed(2))
-      : Number((25 + Math.abs(hash % 300) / 10).toFixed(2));
-      
-    const peFwd = Number((peTrail * (0.85 + (hash % 10) / 100)).toFixed(2));
-    
-    const divYield = isValue
-      ? Number((2.5 + Math.abs(hash % 60) / 10).toFixed(2))
-      : Number((Math.abs(hash % 10) < 3 ? (Math.abs(hash % 20) / 10) : 0).toFixed(2));
-      
-    const growth = isValue
-      ? Number((3 + Math.abs(hash % 80) / 10).toFixed(2))
-      : Number((12 + Math.abs(hash % 250) / 10).toFixed(2));
-      
-    const price = isKwd
-      ? Number((0.2 + Math.abs(hash % 130) / 100).toFixed(3))
-      : Number((10 + Math.abs(hash % 450)).toFixed(2));
-
-    return {
-      name: simulatedName,
-      peTrail,
-      peFwd,
-      pb,
-      divYield,
-      growth,
-      price,
-      isRealData: false
-    };
-  };
-
-  const handleFetchData = async (type, id, tickerValue) => {
-    if (!tickerValue) return;
-    const ticker = tickerValue.toUpperCase().trim();
-    
-    setLoadingStocks(prev => ({ ...prev, [id]: true }));
-    
-    try {
-      const { quote, error } = await fetchQuote(ticker);
-      if (error || !quote) throw new Error('API failed');
-      
-      if (quote) {
-        const data = quote;
-        
-        let divYield = 0;
-        if (data.trailingAnnualDividendYield !== undefined) {
-          divYield = data.trailingAnnualDividendYield * 100;
-        } else if (data.dividendYield !== undefined) {
-          divYield = data.dividendYield * 100;
-        } else if (data.trailingAnnualDividendRate !== undefined && data.regularMarketPrice) {
-          divYield = (data.trailingAnnualDividendRate / data.regularMarketPrice) * 100;
-        }
-        
-        let growth = 0;
-        if (data.earningsGrowth !== undefined) {
-          growth = data.earningsGrowth * 100;
-        } else if (data.revenueGrowth !== undefined) {
-          growth = data.revenueGrowth * 100;
-        } else {
-          growth = generateDefaultGrowth(ticker);
-        }
-
-        const isKwdPrice = ticker.endsWith('.KW') || data.currency === 'KWD' || data.currency === 'KWF';
-        const newStockData = {
-          ticker,
-          name: data.displayName || data.shortName || ticker,
-          peTrail: data.trailingPE !== undefined ? Number(data.trailingPE.toFixed(2)) : 0,
-          peFwd: data.forwardPE !== undefined ? Number(data.forwardPE.toFixed(2)) : 0,
-          pb: data.priceToBook !== undefined ? Number(data.priceToBook.toFixed(2)) : 0,
-          divYield: Number(divYield.toFixed(2)),
-          growth: Number(growth.toFixed(2)),
-          price: data.regularMarketPrice !== undefined ? Number(data.regularMarketPrice.toFixed(isKwdPrice ? 3 : 2)) : ''
-        };
-
-        hasUserEditedRef.current = true;
-        setState(prev => ({
-          ...prev,
-          [type]: prev[type].map(stock => {
-            if (stock.id === id) {
-              return { ...stock, ...newStockData };
-            }
-            return stock;
-          })
-        }));
-        
-        addToast(
-          isEn ? `Successfully loaded data for ${ticker}` : `تم جلب بيانات ${ticker} بنجاح`, 
-          'success'
-        );
-      } else {
-        throw new Error('No results');
+  const handleFetchData = async (type, id, tickerValue, { explicit = false } = {}) => {
+    const ticker = String(tickerValue || '').toUpperCase().trim();
+    if (!ticker) {
+      if (explicit) {
+        addToast(isEn ? 'Enter a ticker symbol first, for example AAPL or KFH.KW.' : 'أدخل رمز السهم أولاً، مثل AAPL أو KFH.KW.', 'error');
       }
-    } catch (e) {
-      console.warn('API error, falling back to simulated data for:', ticker, e);
-      const fallback = generateSimulatedData(ticker, type);
+      return;
+    }
+
+    setLoadingStocks(prev => ({ ...prev, [id]: true }));
+    const updateRow = (patch) => {
       hasUserEditedRef.current = true;
       setState(prev => ({
         ...prev,
-        [type]: prev[type].map(stock => {
-          if (stock.id === id) {
-            return { ...stock, ticker, ...fallback };
-          }
-          return stock;
-        })
+        [type]: prev[type].map(stock => (stock.id === id ? { ...stock, ...patch } : stock))
       }));
-      addToast(
-        isEn ? `Simulated data loaded for ${ticker}` : `تم تحميل بيانات افتراضية لـ ${ticker}`, 
-        'info'
-      );
+    };
+
+    try {
+      const [quoteResult, fundamentalResult] = await Promise.all([
+        fetchQuote(ticker).catch(() => ({ quote: null })),
+        fetchFundamental(ticker).catch(() => ({ fundamental: null }))
+      ]);
+      const quote = quoteResult?.quote || null;
+      const fund = fundamentalResult?.fundamental || null;
+      const local = lookupStock(ticker)?.data || null;
+
+      const price = firstFinite(quote?.price, quote?.regularMarketPrice, fund?.price);
+      if (!(price > 0) && !local) {
+        updateRow({ ticker, name: '', price: '', peTrail: '', peFwd: '', pb: '', divYield: '', growth: '', isRealData: false });
+        addToast(
+          isEn ? `Ticker ${ticker} was not found. Check the symbol and try again.` : `لم يتم العثور على الرمز ${ticker}. تحقق من الرمز وحاول مرة أخرى.`,
+          'error'
+        );
+        return;
+      }
+
+      const pct = (v) => (v === null || v === undefined || !Number.isFinite(Number(v)) ? null : Number(v) * 100);
+      const peTrail = firstFinite(quote?.trailingPE, fund?.trailingPE, local?.peTrail);
+      const peFwd = firstFinite(quote?.forwardPE, fund?.forwardPE, local?.peFwd);
+      const pb = firstFinite(quote?.priceToBook, fund?.priceToBook, local?.pb);
+      const divYield = firstFinite(fund?.dividendYieldPct, pct(quote?.trailingAnnualDividendYield), pct(fund?.dividendYield), local?.divYield);
+      const growth = firstFinite(pct(quote?.earningsGrowth), pct(quote?.revenueGrowth), pct(fund?.earningsGrowth), local?.growth);
+      const isKwdPrice = ticker.endsWith('.KW') || quote?.currency === 'KWD';
+      const fmt = (v, dp = 2) => (v === null ? '' : Number(v.toFixed(dp)));
+
+      const missing = [];
+      if (peTrail === null) missing.push('P/E');
+      if (pb === null) missing.push('P/B');
+      if (growth === null) missing.push(isEn ? 'growth' : 'النمو');
+
+      updateRow({
+        ticker,
+        name: quote?.name || fund?.name || local?.name || ticker,
+        peTrail: fmt(peTrail),
+        peFwd: fmt(peFwd),
+        pb: fmt(pb),
+        divYield: divYield === null ? '' : fmt(divYield),
+        growth: fmt(growth),
+        price: price > 0 ? fmt(price, isKwdPrice ? 3 : 2) : '',
+        isRealData: price > 0
+      });
+
+      if (missing.length) {
+        addToast(
+          isEn
+            ? `Loaded ${ticker}. ${missing.join(', ')} not available from the data feed; enter them manually for a score.`
+            : `تم جلب ${ticker}. البيانات التالية غير متوفرة: ${missing.join('، ')}؛ أدخلها يدوياً للحصول على التقييم.`,
+          'info'
+        );
+      } else {
+        addToast(isEn ? `Successfully loaded data for ${ticker}` : `تم جلب بيانات ${ticker} بنجاح`, 'success');
+      }
     } finally {
       setLoadingStocks(prev => ({ ...prev, [id]: false }));
     }
@@ -350,6 +286,28 @@ export default function StockValuations() {
         reasons: { 
           ar: ['يرجى إدخال الرمز وبدء التحليل.'], 
           en: ['Please enter ticker and start analysis.'] 
+        }
+      };
+    }
+
+    const isBlank = (v) => v === '' || v === null || v === undefined;
+    if (isBlank(stock.peTrail) || isBlank(stock.pb) || isBlank(stock.growth)) {
+      return {
+        score: 0,
+        decision: { ar: 'بيانات غير كافية', en: 'Insufficient Data' },
+        color: '#6B7280',
+        badgeClass: 'badge-muted',
+        decisionStatus: {
+          tag: { ar: 'بيانات غير كافية', en: 'Insufficient Data' },
+          color: '#6B7280',
+          why: {
+            ar: 'لا يوجد تقييم بدون بيانات أساسية كاملة.',
+            en: 'No score is given without complete fundamentals.'
+          }
+        },
+        reasons: {
+          ar: ['لا يمكن التقييم قبل توفر مكرر الربحية والقيمة الدفترية والنمو. أدخلها يدوياً أو اختر رمزاً آخر.'],
+          en: ['A score needs P/E, P/B and growth. Enter them manually or choose another ticker.']
         }
       };
     }
@@ -756,13 +714,13 @@ export default function StockValuations() {
                                     value={stock.ticker} 
                                     onChange={e => handleChange('valueStocks', stock.id, 'ticker', e.target.value)} 
                                     onBlur={e => handleFetchData('valueStocks', stock.id, e.target.value)}
-                                    onKeyDown={e => e.key === 'Enter' && handleFetchData('valueStocks', stock.id, stock.ticker)}
+                                    onKeyDown={e => e.key === 'Enter' && handleFetchData('valueStocks', stock.id, stock.ticker, { explicit: true })}
                                     style={{ textTransform: 'uppercase', width: '100%', border: 'none', borderRadius: 0, paddingRight: '0.75rem' }} 
                                   />
                                   <button 
                                     type="button" 
                                     disabled={isLoading}
-                                    onClick={() => handleFetchData('valueStocks', stock.id, stock.ticker)}
+                                    onClick={() => handleFetchData('valueStocks', stock.id, stock.ticker, { explicit: true })}
                                     style={{ background: 'var(--bg-hover)', border: 'none', borderLeft: isEn ? '1px solid var(--border)' : 'none', borderRight: isEn ? 'none' : '1px solid var(--border)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', width: '42px', color: 'var(--accent-green)' }}
                                     title={isEn ? "Fetch Real-Time Metrics" : "جلب البيانات الفورية"}
                                   >
@@ -949,13 +907,13 @@ export default function StockValuations() {
                                     value={stock.ticker} 
                                     onChange={e => handleChange('growthStocks', stock.id, 'ticker', e.target.value)} 
                                     onBlur={e => handleFetchData('growthStocks', stock.id, e.target.value)}
-                                    onKeyDown={e => e.key === 'Enter' && handleFetchData('growthStocks', stock.id, stock.ticker)}
+                                    onKeyDown={e => e.key === 'Enter' && handleFetchData('growthStocks', stock.id, stock.ticker, { explicit: true })}
                                     style={{ textTransform: 'uppercase', width: '100%', border: 'none', borderRadius: 0, paddingRight: '0.75rem' }} 
                                   />
                                   <button 
                                     type="button" 
                                     disabled={isLoading}
-                                    onClick={() => handleFetchData('growthStocks', stock.id, stock.ticker)}
+                                    onClick={() => handleFetchData('growthStocks', stock.id, stock.ticker, { explicit: true })}
                                     style={{ background: 'var(--bg-hover)', border: 'none', borderLeft: isEn ? '1px solid var(--border)' : 'none', borderRight: isEn ? 'none' : '1px solid var(--border)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', width: '42px', color: 'var(--accent-blue)' }}
                                     title={isEn ? "Fetch Real-Time Metrics" : "جلب البيانات الفورية"}
                                   >

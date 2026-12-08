@@ -152,7 +152,7 @@ export default function AppWrapper({ children }) {
 
   const handleRegistration = async (userData) => {
     try {
-      const pinToUse = userData.pin || '0000';
+      const pinToUse = userData.pin || '';
       if (userData.isNew) {
         await register({ name: userData.name, email: userData.email, pin: pinToUse });
         addToast(isEn ? 'Profile saved successfully!' : 'تم حفظ الملف الشخصي بنجاح!', 'success');
@@ -196,16 +196,10 @@ export default function AppWrapper({ children }) {
       } catch (e) {}
     }
     try {
-      await login(demoName, '1234');
+      await login(demoName, '');
       checkPostAuthRedirect();
     } catch (e) {
-      if (e?.message) {
-        await register({ name: demoName, email: 'demo@hayat.com', pin: '1234' });
-        await login(demoName, '1234');
-        checkPostAuthRedirect();
-      } else {
-        addToast(e.message, 'error');
-      }
+      addToast(e?.message || (isEn ? 'Demo is unavailable right now' : 'الحساب التجريبي غير متاح حالياً'), 'error');
     }
   };
 

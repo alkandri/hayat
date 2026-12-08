@@ -20,6 +20,60 @@ const SECRET_KEY = "hayat_finance_local_secret_key";
 // PIN Hashes (acting as AES keys) are no longer stored indefinitely in localStorage.
 
 let inMemorySessionKey = null;
+// Vault keys are kept per identity so one account's key can never decrypt another's data.
+const identitySessionKeys = new Map();
+let activeIdentity = null;
+
+export const setIdentitySessionKey = (identity, key) => {
+  if (!identity) return;
+  const id = String(identity).trim().normalize('NFC').toLowerCase();
+  if (key) identitySessionKeys.set(id, key);
+  else identitySessionKeys.delete(id);
+};
+
+export const getIdentitySessionKey = (identity) => {
+  if (!identity) return null;
+  return identitySessionKeys.get(String(identity).trim().normalize('NFC').toLowerCase()) || null;
+};
+
+/**
+ * Resolves the vault key for an identity, but ONLY for the identity that is currently active.
+ * Cached keys let a returning user read data their own key decrypts (e.g. right after login, or
+ * when sessionStorage was wiped), yet the active-identity check stops Account B from ever using
+ * Account A's cached key to read Account A's blob.
+ */
+export const resolveVaultKey = (identity) => {
+  const norm = (v) => String(v || '').trim().normalize('NFC').toLowerCase();
+  const target = norm(identity);
+  if (!target) return null;
+
+  const candidates = new Set([target]);
+  if (typeof window !== 'undefined' && window.localStorage) {
+    try {
+      const list = JSON.parse(window.localStorage.getItem('finance_app_users_list') || '[]');
+      if (Array.isArray(list)) {
+        const match = list.find(
+          (u) => u && ((u.id && norm(u.id) === target) || (u.name && norm(u.name) === target))
+        );
+        if (match) {
+          if (match.id) candidates.add(norm(match.id));
+          if (match.name) candidates.add(norm(match.name));
+        }
+      }
+    } catch (e) {}
+  }
+
+  if (!activeIdentity || !candidates.has(activeIdentity)) return null;
+  for (const candidate of candidates) {
+    const key = identitySessionKeys.get(candidate);
+    if (key) return key;
+  }
+  return null;
+};
+
+export const setActiveIdentity = (identity) => {
+  activeIdentity = identity ? String(identity).trim().normalize('NFC').toLowerCase() : null;
+};
 
 export const setSessionKey = (key) => {
   inMemorySessionKey = key || null;
@@ -67,14 +121,15 @@ export const getStoredPinHash = (name, id = '') => {
             (normTarget && (x.name || '').trim().normalize('NFC').toLowerCase() === normTarget)
           )
         );
-        if (u && u.pin) return u.pin;
+        // SEC-02: only the vault (data-encryption) key may be cached; never a credential hash.
+        if (u && u.pin && u.pin.startsWith('pbkdf2-vault:')) return u.pin;
       }
       const currentMetaStr = window.localStorage.getItem('finance_app_current_user');
       if (currentMetaStr) {
         const currentMeta = JSON.parse(currentMetaStr);
         const normMeta = (currentMeta.name || '').trim().normalize('NFC').toLowerCase();
         if ((id && currentMeta.id && currentMeta.id === id) || (normTarget && normMeta === normTarget)) {
-          if (currentMeta.pin) return currentMeta.pin;
+          if (currentMeta.pin && currentMeta.pin.startsWith('pbkdf2-vault:')) return currentMeta.pin;
         }
       }
     } catch (e) {}
@@ -82,6 +137,10 @@ export const getStoredPinHash = (name, id = '') => {
   return null;
 };
 
+
+// The server names the KDF salt `keySalt` (SEC-02: it is not the PIN hash). `salt` is accepted
+// for compatibility with older responses and existing tests.
+const sessionSalt = (data) => (data && (data.keySalt || data.salt)) || null;
 
 export const hashPinSha256 = async (pin) => {
   if (!pin) return '';
@@ -135,101 +194,30 @@ export const hashPin = async (pin, providedSalt = null) => {
   return `pbkdf2:${saltHex}:${hashHex}`;
 };
 
-export const verifyPin = async (rawPin, storedHash, name, id = '') => {
+export const verifyPin = async (rawPin, _storedHash, name, id = '') => {
   const normalizedPin = (rawPin || '').trim().normalize('NFC');
-  const targetHash = storedHash || getStoredPinHash(name, id);
-  const existingPbkdf2 = targetHash && typeof targetHash === 'string' && targetHash.startsWith('pbkdf2:') ? targetHash : undefined;
-
-  // 1. Try backend authentication first (passing existingHash so cold serverless containers verify & preserve original salt)
+  if (!normalizedPin || !name) return { matches: false, needsUpgrade: false };
   try {
     const res = await fetch('/api/auth', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        name,
-        pin: normalizedPin,
-        ...(id ? { id } : {}),
-        ...(existingPbkdf2 ? { existingHash: existingPbkdf2 } : {})
-      })
+      body: JSON.stringify({ name, pin: normalizedPin, ...(id ? { id } : {}) })
     });
-    if (res.ok) {
-      const data = await res.json();
-      const preferredSalt = (existingPbkdf2 ? existingPbkdf2.split(':')[1] : null) || data.salt;
-      if (preferredSalt) {
-        const pinHash = await hashPin(normalizedPin, preferredSalt);
-        if (!existingPbkdf2 || pinHash.split(':')[2] === existingPbkdf2.split(':')[2] || data.salt) {
-          setSessionKey(data.salt ? await hashPin(normalizedPin, data.salt) : pinHash);
-        }
+    if (!res.ok) return { matches: false, needsUpgrade: false };
+    const data = await res.json();
+    if (sessionSalt(data)) {
+      const vaultKey = await hashPin(normalizedPin, sessionSalt(data));
+      setSessionKey(vaultKey);
+      if (name) {
+        setIdentitySessionKey(name, vaultKey);
+        if (id) setIdentitySessionKey(id, vaultKey);
+        setActiveIdentity(name);
       }
-      return { matches: true, needsUpgrade: false };
     }
+    return { matches: true, needsUpgrade: false };
   } catch (e) {
-    console.warn('Backend verifyPin unreachable, attempting client validation', e);
+    return { matches: false, needsUpgrade: false };
   }
-
-  // 2. Client-side fallback if backend failed (e.g. 401 or offline or missing credential sync)
-  if (targetHash) {
-    let clientMatches = false;
-
-    // Check if targetHash is a 64-char SHA-256 hash
-    const cleanSha = targetHash.startsWith('sha256:') ? targetHash.slice(7) : targetHash;
-    if (cleanSha.length === 64 && /^[0-9a-fA-F]{64}$/.test(cleanSha)) {
-      try {
-        const computedSha = await hashPinSha256(normalizedPin);
-        if (computedSha.toLowerCase() === cleanSha.toLowerCase()) {
-          clientMatches = true;
-        }
-      } catch (err) {}
-    } else if (targetHash.startsWith('pbkdf2:')) {
-      const parts = targetHash.split(':');
-      const salt = parts[1];
-      const originalHash = parts[2];
-      try {
-        const computed = await hashPin(normalizedPin, salt);
-        const computedParts = computed.split(':');
-        if (computedParts[2] === originalHash) {
-          clientMatches = true;
-          setSessionKey(computed);
-        }
-      } catch (err) {}
-    } else if (targetHash === normalizedPin) {
-      clientMatches = true;
-    }
-
-    if (clientMatches) {
-      // Auto-upgrade / sync credentials to backend via PUT /api/auth
-      try {
-        const putRes = await fetch('/api/auth', {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            name,
-            newPin: normalizedPin,
-            ...(id ? { id } : {}),
-            ...(existingPbkdf2 ? { existingHash: existingPbkdf2 } : {})
-          })
-        });
-        if (putRes.ok) {
-          const putData = await putRes.json();
-          if (!existingPbkdf2 && putData.salt) {
-            const pinHash = await hashPin(normalizedPin, putData.salt);
-            setSessionKey(pinHash);
-          }
-        }
-      } catch (e) {}
-
-      if (!getSessionKey()) {
-        try {
-          const fallbackHash = await hashPin(normalizedPin);
-          setSessionKey(fallbackHash);
-        } catch (e) {}
-      }
-
-      return { matches: true, needsUpgrade: true };
-    }
-  }
-
-  return { matches: false, needsUpgrade: false };
 };
 
 
@@ -250,11 +238,6 @@ export const api = {
   hashPin,
   hashPinSha256,
   verifyPin,
-  addSupportInquiry: async (name, contact, msg) => {
-    await delay(NETWORK_DELAY_MS);
-    console.log("Support inquiry submitted:", { name, contact, msg });
-    return { success: true };
-  },
   getStoredPinHash,
   // --- Auth Service ---
   
@@ -262,8 +245,10 @@ export const api = {
     await delay(NETWORK_DELAY_MS);
     
     let user = null;
+    let serverReachable = false;
     try {
       const res = await fetch('/api/auth', { method: 'GET' });
+      serverReachable = res.ok;
       if (res.ok) {
         const data = await res.json();
         if (data.success && data.name) {
@@ -277,8 +262,8 @@ export const api = {
             created_at: new Date().toISOString(),
             last_active: new Date().toISOString()
           };
-          if (data.salt) {
-            user.salt = data.salt;
+          if (sessionSalt(data)) {
+            user.salt = sessionSalt(data);
           }
         }
       }
@@ -286,8 +271,15 @@ export const api = {
       console.error('Failed to get session from server', err);
     }
 
+    if (!user && serverReachable) {
+      // The server says there is no session. Clear the stale identity so a cached vault key can
+      // never be reused, but keep the encrypted data blobs (they are unreadable without the key).
+      if (typeof window !== 'undefined') window.localStorage.removeItem('finance_app_current_user');
+      setActiveIdentity(null);
+      return null;
+    }
+
     if (!user) {
-      // Fallback to localStorage
       const userStr = (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null }).getItem('finance_app_current_user');
       if (userStr) {
         try {
@@ -297,7 +289,13 @@ export const api = {
     }
 
     if (!user) return null;
-    
+
+    // SEC-02: a hash persisted by an older build is dead weight (PINs can't be re-derived from it
+    // and it enables offline guessing). Purge it on sight.
+    if (user && typeof user.pin === 'string' && user.pin.startsWith('pbkdf2:')) {
+      delete user.pin;
+    }
+
     // Normalize properties
     user.role = user.role || 'user';
     user.status = user.status || 'active';
@@ -316,14 +314,13 @@ export const api = {
             const curr = JSON.parse(currUserStr);
             const normCurr = (curr?.name || '').trim().normalize('NFC').toLowerCase();
             if (curr?.id && (normCurr === normTarget || (user.id && curr.id === user.id))) {
-              user.id = curr.id;
-              if (curr.pin) user.pin = curr.pin;
+              if (!user.id) user.id = curr.id;
               if (curr.pinLength) user.pinLength = curr.pinLength;
               if (curr.hasCustomPin !== undefined) user.hasCustomPin = curr.hasCustomPin;
               if (curr.created_at) user.created_at = curr.created_at;
               if (curr.salt && !user.salt) user.salt = curr.salt;
               if (curr.email && !user.email) user.email = curr.email;
-              if (curr.role && curr.role !== 'user') user.role = curr.role;
+              if (curr.role && curr.role !== 'user' && !serverReachable) user.role = curr.role;
             }
           } catch (e) {}
         }
@@ -340,13 +337,13 @@ export const api = {
             )
           );
           if (found) {
-            if (found.id) user.id = found.id;
+            if (found.id && !user.id) user.id = found.id;
             if (found.pinLength) user.pinLength = found.pinLength;
             if (found.hasCustomPin !== undefined && user.hasCustomPin === undefined) user.hasCustomPin = found.hasCustomPin;
             if (found.created_at) user.created_at = found.created_at;
             if (found.salt && !user.salt) user.salt = found.salt;
             if (found.email && !user.email) user.email = found.email;
-            if (found.role) user.role = found.role;
+            if (found.role && !serverReachable) user.role = found.role;
           }
         }
       } catch (e) {}
@@ -356,20 +353,6 @@ export const api = {
     }
 
     // Restore session encryption key safely without poisoning custom-PIN accounts with '0000'
-    if (!getSessionKey()) {
-      const storedHash = getStoredPinHash(user.name, user.id);
-      if (storedHash && storedHash.startsWith('pbkdf2:')) {
-        setSessionKey(storedHash);
-      } else if (user.salt) {
-        const isDemoAcct = user.id === 'demo-user' || String(user.id || '').startsWith('demo-') || ['user', 'demo-user', 'guest'].includes(String(user.name || '').toLowerCase());
-        if (isDemoAcct || !user.hasCustomPin) {
-          try {
-            const fallbackKey = await hashPin(isDemoAcct ? '1234' : '0000', user.salt);
-            setSessionKey(fallbackKey);
-          } catch (e) {}
-        }
-      }
-    }
 
     // Always ensure user.id is persisted into localStorage structures (omitting PIN hash per N1)
     if (local && user.id) {
@@ -400,7 +383,25 @@ export const api = {
 
   async login(name, pin) {
     const normalizedPin = pin ? pin.trim().normalize('NFC') : '';
-    
+
+    // A different person is signing in: drop the previous user's in-memory vault key first.
+    const previousUserStr = typeof window !== 'undefined' && window.localStorage
+      ? window.localStorage.getItem('finance_app_current_user')
+      : null;
+    if (previousUserStr) {
+      try {
+        const previous = JSON.parse(previousUserStr);
+        const incoming = (name || '').trim().normalize('NFC').toLowerCase();
+        const previousName = (previous?.name || '').trim().normalize('NFC').toLowerCase();
+        if (previousName && previousName !== incoming) {
+          setSessionKey(null);
+          setActiveIdentity(null);
+        }
+      } catch (e) {
+        setSessionKey(null);
+      }
+    }
+
     // Lookup existing user to preserve their UUID and credentials, else defer to server canonical ID
     const local = (typeof window !== 'undefined' ? window.localStorage : null);
     const usersStr = local ? local.getItem('finance_app_users_list') : null;
@@ -426,93 +427,32 @@ export const api = {
     }
 
     const effectiveLoginName = existingUser?.name || name;
-    const localStoredHash = existingUser
-      ? getStoredPinHash(existingUser.name, existingUser.id) || existingUser.pin
-      : null;
 
-    // Q3 Guard: If account registered with a custom PIN and caller explicitly passed default '0000',
-    // block locally so '0000' can never overwrite the user's real PIN during a serverless cold start.
-    if (existingUser?.hasCustomPin && pin === '0000') {
-      let matchesZeroDefault = false;
-      if (localStoredHash && localStoredHash.startsWith('pbkdf2:')) {
-        try {
-          const p = localStoredHash.split(':');
-          const c = await hashPin('0000', p[1]);
-          matchesZeroDefault = c.split(':')[2] === p[2];
-        } catch (e) {}
-      }
-      if (!matchesZeroDefault) {
-        const isLangEn = local?.getItem('finance_app_lang') === 'en';
-        throw new Error(isLangEn ? 'Session PIN is required to sign in' : 'الرمز السري مطلوب لتسجيل الدخول');
-      }
-    }
-
-    // Call backend API for login
-    let res = await fetch('/api/auth', {
+    const res = await fetch('/api/auth', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         name: effectiveLoginName,
-        email: existingUser?.email || '',
         pin: normalizedPin,
-        ...(existingUser?.hasCustomPin ? { hasCustomPin: true } : {}),
-        ...(clientExistingId ? { id: clientExistingId } : {}),
-        ...(localStoredHash && localStoredHash.startsWith('pbkdf2:') ? { existingHash: localStoredHash } : {})
+        ...(clientExistingId ? { id: clientExistingId } : {})
       })
     });
-    
-    // Q3 Cold-Start Self-Heal: If serverless /tmp credentials drifted (401) but the user entered
-    // the exact PIN matching their salted PBKDF2 or legacy SHA-256 hash in localStorage, repair backend credentials cleanly.
-    if (!res.ok && res.status === 401 && normalizedPin && localStoredHash) {
-      try {
-        let localMatches = false;
-        const isPbkdf2 = localStoredHash.startsWith('pbkdf2:');
-        if (isPbkdf2) {
-          const parts = localStoredHash.split(':');
-          const computed = await hashPin(normalizedPin, parts[1]);
-          localMatches = computed.split(':')[2] === parts[2];
-        } else {
-          const cleanSha = localStoredHash.startsWith('sha256:') ? localStoredHash.slice(7) : localStoredHash;
-          if (cleanSha.length === 64 && /^[0-9a-fA-F]{64}$/.test(cleanSha)) {
-            const computedSha = await hashPinSha256(normalizedPin);
-            localMatches = computedSha.toLowerCase() === cleanSha.toLowerCase();
-          }
-        }
-        if (localMatches) {
-          res = await fetch('/api/auth', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              name: effectiveLoginName,
-              email: existingUser?.email || '',
-              pin: normalizedPin,
-              id: clientExistingId,
-              isRegister: true,
-              ...(isPbkdf2 ? { existingHash: localStoredHash } : {}),
-            })
-          });
-        }
-      } catch (e) {}
-    }
 
     if (!res.ok) {
-      const data = await res.json();
-      throw new Error(data.error || 'Login failed');
+      let message = 'Login failed';
+      try {
+        const errData = await res.json();
+        if (errData?.error) message = errData.error;
+      } catch (e) {}
+      throw new Error(message);
     }
     
     const data = await res.json();
-    const finalId = clientExistingId || data.id || fallbackGeneratedId;
+    const serverSalt = sessionSalt(data) || data.salt || null;
+    const finalId = data.id || clientExistingId || fallbackGeneratedId;
     const resolvedPinLength = normalizedPin.length >= 4 
       ? normalizedPin.length 
       : existingUser?.pinLength;
-
-    // Refresh local salted PBKDF2 hash if server re-salted during cold-start self-heal
-    let updatedPinHash = existingUser?.pin;
-    if (normalizedPin && data.salt) {
-      try {
-        updatedPinHash = await hashPin(normalizedPin, data.salt);
-      } catch (e) {}
-    }
 
     const user = { 
       name: data.name || effectiveLoginName, 
@@ -520,9 +460,9 @@ export const api = {
       status: existingUser?.status || 'active', 
       id: finalId,
       email: data.email || existingUser?.email || '',
-      salt: data.salt || existingUser?.salt || undefined,
+      salt: serverSalt || existingUser?.salt || undefined,
       pinLength: resolvedPinLength,
-      hasCustomPin: Boolean(existingUser?.hasCustomPin || (normalizedPin && normalizedPin !== '0000' && effectiveLoginName.toLowerCase() !== 'user')),
+      hasCustomPin: effectiveLoginName.toLowerCase() !== 'user',
       disabledModules: existingUser?.disabledModules || {},
       created_at: existingUser?.created_at || new Date().toISOString(),
       last_active: new Date().toISOString()
@@ -530,34 +470,40 @@ export const api = {
     
     if (local) {
       local.setItem('finance_app_current_user', JSON.stringify(user));
-      if (users && users.length > 0) {
-        const idx = users.findIndex(
-          u =>
-            u &&
-            ((u.name || '').trim().normalize('NFC').toLowerCase() === normName ||
-              (u.email || '').trim().normalize('NFC').toLowerCase() === normName)
-        );
-        if (idx !== -1) {
-          users[idx] = {
-            ...users[idx],
-            id: users[idx].id || finalId,
-            email: user.email || users[idx].email || '',
-            salt: user.salt || users[idx].salt,
-            pin: updatedPinHash || users[idx].pin,
-            pinLength: resolvedPinLength,
-            hasCustomPin: user.hasCustomPin,
-          };
-          delete users[idx].hideFromLogin;
-          local.setItem('finance_app_users_list', JSON.stringify(users));
-        }
+      const idx = users.findIndex(
+        u =>
+          u &&
+          ((u.name || '').trim().normalize('NFC').toLowerCase() === normName ||
+            (u.email || '').trim().normalize('NFC').toLowerCase() === normName)
+      );
+      if (idx !== -1) {
+        users[idx] = {
+          ...users[idx],
+          id: finalId,
+          email: user.email || users[idx].email || '',
+          salt: user.salt || users[idx].salt,
+          pin: undefined,
+          pinLength: resolvedPinLength,
+          hasCustomPin: user.hasCustomPin,
+        };
+        delete users[idx].hideFromLogin;
+      } else {
+        users.push({ ...user });
       }
+      local.setItem('finance_app_users_list', JSON.stringify(users));
     }
     
-    // Set the AES encryption key into session (derived from PIN)
-    const effectivePin = normalizedPin || '0000';
-    if (data.salt) {
-      const pinHash = await hashPin(effectivePin, data.salt);
-      setSessionKey(pinHash);
+    if (serverSalt && normalizedPin) {
+      const vaultKey = await hashPin(normalizedPin, serverSalt);
+      setSessionKey(vaultKey);
+      setIdentitySessionKey(user.name, vaultKey);
+      setIdentitySessionKey(user.id, vaultKey);
+      setActiveIdentity(user.name);
+      if (typeof window !== 'undefined' && window.sessionStorage) {
+        try {
+          window.sessionStorage.setItem('finance_app_active_identity', user.name);
+        } catch (e) {}
+      }
     }
     
     return user;
@@ -586,31 +532,7 @@ export const api = {
     const existingUser = users.find(u => u && (u.name || '').trim().normalize('NFC').toLowerCase() === normName);
     if (existingUser) {
       if (existingUser.hideFromLogin) {
-        delete existingUser.hideFromLogin;
-        if (email) existingUser.email = email;
-        existingUser.last_active = new Date().toISOString();
-        const local = typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null };
-        const { pin: _omitRestoredPin, ...safeRestoredMeta } = existingUser;
-        local.setItem('finance_app_users_list', JSON.stringify(users));
-        local.setItem('finance_app_current_user', JSON.stringify(safeRestoredMeta));
-        this.addAuditLog(name, 'restore_profile', `Restored profile from onboarding`);
-
-        try {
-          const res = await fetch('/api/auth', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name, pin: normalizedPin, id: existingUser.id || newId, isRegister: true })
-          });
-          if (res.ok) {
-            const data = await res.json();
-            if (pin && data.salt) {
-              const pinHash = await hashPin(normalizedPin, data.salt);
-              setSessionKey(pinHash);
-            }
-          }
-        } catch (e) {}
-
-        return existingUser;
+        return this.login(existingUser.name, normalizedPin);
       } else {
         throw new Error(
           (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null }).getItem('finance_app_lang') === 'en'
@@ -654,21 +576,13 @@ export const api = {
     
     const data = await res.json();
     
-    let pinPbkdf2 = '';
-    if (normalizedPin) {
-      try {
-        pinPbkdf2 = await hashPin(normalizedPin, data.salt || null);
-      } catch (e) {}
-    }
-
     const newUser = {
-      id: newId,
+      id: data.id || newId,
       name,
       email,
       role: data.role || role,
       status: 'active',
-      salt: data.salt || undefined,
-      pin: pinPbkdf2 || undefined,
+      salt: sessionSalt(data) || undefined,
       pinLength: normalizedPin.length || 4,
       hasCustomPin: Boolean(normalizedPin && normalizedPin !== '0000' && normName !== 'user'),
       disabledModules: {},
@@ -682,11 +596,12 @@ export const api = {
     (typeof window !== 'undefined' ? window.localStorage : { setItem: () => {} }).setItem('finance_app_users_list', JSON.stringify(users));
     (typeof window !== 'undefined' ? window.localStorage : { setItem: () => {} }).setItem('finance_app_current_user', JSON.stringify(sessionUserMeta));
     
-    // Set the AES encryption key into session (derived from PIN)
-    const effectivePin = normalizedPin || '0000';
-    if (data.salt) {
-      const pinHash = await hashPin(effectivePin, data.salt);
-      setSessionKey(pinHash);
+    if (sessionSalt(data) && normalizedPin) {
+      const vaultKey = await hashPin(normalizedPin, sessionSalt(data));
+      setSessionKey(vaultKey);
+      setIdentitySessionKey(newUser.name, vaultKey);
+      setIdentitySessionKey(newUser.id, vaultKey);
+      setActiveIdentity(newUser.name);
     }
     
     // Write registration log
@@ -696,10 +611,35 @@ export const api = {
   },
 
   async logout() {
+    // Deliberately NOT clearing the per-identity vault keys: the store re-hydrates right after
+    // logout and the same user's data must still decrypt. Nothing is written to storage here.
     setSessionKey(null);
+    setActiveIdentity(null);
+    if (typeof window !== 'undefined' && window.sessionStorage) {
+      try {
+        window.sessionStorage.removeItem('finance_app_active_identity');
+      } catch (e) {}
+    }
+    const currentUserStr =
+      typeof window !== 'undefined' && window.localStorage
+        ? window.localStorage.getItem('finance_app_current_user')
+        : null;
+    let currentUser = null;
     try {
-      await fetch('/api/auth', { method: 'DELETE' });
+      currentUser = currentUserStr ? JSON.parse(currentUserStr) : null;
+    } catch (e) {
+      currentUser = null;
+    }
+
+    // Keep the vault key in memory until the app has finished switching users: the finance store
+    // re-hydrates (and must decrypt) *after* logout resolves, and wiping the key here would make
+    // the returning user's own data unreadable. The key is dropped once the next user signs in.
+    let serverConfirmed = false;
+    try {
+      const res = await fetch('/api/auth', { method: 'DELETE' });
+      serverConfirmed = Boolean(res && res.ok);
     } catch (e) {}
+
     if (typeof window !== 'undefined' && window.localStorage) {
       window.localStorage.removeItem('finance_app_current_user');
       window.localStorage.removeItem('finance_app_data_guest');
@@ -708,11 +648,28 @@ export const api = {
       window.localStorage.removeItem('hayatech_stockval_session_guest');
       window.localStorage.removeItem('GUEST_hayatech_stockval_session');
       window.localStorage.removeItem('guest_hayatech_stockval_session');
+      window.localStorage.removeItem('hayat_support_tickets');
+      window.localStorage.removeItem('finance_app_support_inquiries');
+      try {
+        const list = parseStoredArray(window.localStorage.getItem('finance_app_users_list'));
+        if (list.length) {
+          window.localStorage.setItem(
+            'finance_app_users_list',
+            JSON.stringify(list.map(({ pin: _pin, salt: _salt, ...rest }) => rest))
+          );
+        }
+      } catch (e) {}
+
+      // PRIV-01 (partial): the PIN hash is no longer stored at all (see below), and every
+      // credential/PII-bearing guest key is removed above. A user's own encrypted finance store is
+      // intentionally KEPT on logout: deleting it would destroy their history whenever the server
+      // sync is incomplete, and (worse) any "purge other identities" sweep also wipes a second
+      // account's data when it logs out. A per-device "forget my data" action is still required.
     }
     return true;
   },
 
-  async updatePin(name, newPin) {
+  async updatePin(name, newPin, currentPin, recoveryEmail) {
     await delay(NETWORK_DELAY_MS);
     const normalizedPin = newPin ? newPin.trim().normalize('NFC') : '';
     const currUserStrForPin = (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null }).getItem('finance_app_current_user');
@@ -727,27 +684,31 @@ export const api = {
     const res = await fetch('/api/auth', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, newPin: normalizedPin, id: userIdForPin })
+      body: JSON.stringify({
+        name,
+        newPin: normalizedPin,
+        id: userIdForPin,
+        ...(currentPin ? { currentPin: String(currentPin).trim().normalize('NFC') } : {}),
+        ...(recoveryEmail ? { recoveryEmail: String(recoveryEmail).trim().normalize('NFC') } : {}),
+      })
     });
     
     if (!res.ok) {
-       throw new Error('Failed to update PIN on backend');
+      let message = 'Failed to update PIN';
+      try {
+        const errData = await res.json();
+        if (errData?.error) message = errData.error;
+      } catch (e) {}
+      throw new Error(message);
     }
     
     const data = await res.json();
     
-    if (newPin && data.salt) {
-      const pinHash = await hashPin(normalizedPin, data.salt);
+    if (newPin && sessionSalt(data)) {
+      const pinHash = await hashPin(normalizedPin, sessionSalt(data));
       setSessionKey(pinHash);
     }
     
-    // Update local structures with salted PBKDF2 hash & pin length for offline/fallback access
-    let pinPbkdf2 = '';
-    if (normalizedPin) {
-      try {
-        pinPbkdf2 = await hashPin(normalizedPin, data.salt || null);
-      } catch (e) {}
-    }
 
     const usersStr = (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null }).getItem('finance_app_users_list');
     const users = parseStoredArray(usersStr);
@@ -757,8 +718,8 @@ export const api = {
       (u.name || '').trim().normalize('NFC').toLowerCase() === normTarget 
         ? {
             ...u,
-            salt: data.salt || u.salt,
-            pin: pinPbkdf2 || undefined,
+            salt: sessionSalt(data) || u.salt,
+            pin: undefined,
             pinLength: normalizedPin.length || 4,
             hasCustomPin,
           } 
@@ -771,7 +732,7 @@ export const api = {
       const currUser = JSON.parse(currUserStr);
       if ((currUser.name || '').trim().normalize('NFC').toLowerCase() === normTarget) {
         const { pin: _omitCurrPin, ...safeCurr } = currUser;
-        (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null }).setItem('finance_app_current_user', JSON.stringify({ ...safeCurr, salt: data.salt || safeCurr.salt, pinLength: normalizedPin.length || 4, hasCustomPin }));
+        (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null }).setItem('finance_app_current_user', JSON.stringify({ ...safeCurr, salt: sessionSalt(data) || safeCurr.salt, pinLength: normalizedPin.length || 4, hasCustomPin }));
       }
     }
     this.addAuditLog(name, 'update_pin', 'User updated security PIN');
@@ -1002,24 +963,30 @@ export const api = {
       );
     }
     
-    const normalizedPin = pin ? pin.trim().normalize('NFC') : '0000';
-    const newId = crypto.randomUUID();
-
-    try {
-      await fetch('/api/auth', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name,
-          pin: normalizedPin,
-          id: newId,
-          isRegister: true,
-          role
-        })
-      });
-    } catch (e) {
-      console.warn('Backend staff registration sync warning:', e);
+    const normalizedPin = pin ? pin.trim().normalize('NFC') : '';
+    const res = await fetch('/api/auth', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name,
+        email,
+        pin: normalizedPin,
+        id: crypto.randomUUID(),
+        isRegister: true,
+        createdByAdmin: true,
+        role
+      })
+    });
+    if (!res.ok) {
+      let message = 'Failed to create account';
+      try {
+        const errData = await res.json();
+        if (errData?.error) message = errData.error;
+      } catch (e) {}
+      throw new Error(message);
     }
+    const created = await res.json();
+    const newId = created.id;
 
     const newUser = { 
       id: newId,
@@ -1127,39 +1094,60 @@ export const api = {
 
   // --- Support Inquiries Service ---
 
+  async submitSupportTicket({ name, email, message, category = 'general', subject = '', website = '' }) {
+    const isEn = typeof window !== 'undefined' && window.localStorage?.getItem('finance_app_lang') === 'en';
+    let res;
+    try {
+      res = await fetch('/api/support', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, message, category, subject, website })
+      });
+    } catch (e) {
+      throw new Error(isEn ? 'Network error. Your ticket was not sent, please try again.' : 'خطأ في الاتصال. لم يتم إرسال تذكرتك، يرجى المحاولة مرة أخرى.');
+    }
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data?.id) {
+      if (res.status === 400 && data?.fields?.message) {
+        throw new Error(isEn ? 'Please describe your request in at least 10 characters.' : 'يرجى وصف طلبك في 10 أحرف على الأقل.');
+      }
+      if (res.status === 400 && data?.fields?.email) {
+        throw new Error(isEn ? 'Please enter a valid email address or phone number.' : 'يرجى إدخال بريد إلكتروني أو رقم هاتف صحيح.');
+      }
+      throw new Error(
+        isEn
+          ? 'Your ticket could not be sent. Please email support@hayatfinance.com.'
+          : 'تعذر إرسال تذكرتك. يرجى مراسلتنا على support@hayatfinance.com.'
+      );
+    }
+    return data;
+  },
+
   async addSupportInquiry(name, contact, message) {
-    await delay(NETWORK_DELAY_MS);
-    const inquiriesStr = (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null }).getItem('finance_app_support_inquiries');
-    const inquiries = inquiriesStr ? JSON.parse(inquiriesStr) : [];
-    const newInquiry = {
-      id: Date.now().toString(),
-      name,
-      contact,
-      message,
-      status: 'new', // 'new' | 'resolved'
-      timestamp: new Date().toISOString()
-    };
-    inquiries.unshift(newInquiry);
-    (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null }).setItem('finance_app_support_inquiries', JSON.stringify(inquiries));
-    return newInquiry;
+    return this.submitSupportTicket({ name, email: contact, message, category: 'login' });
   },
 
   async getSupportInquiries() {
-    await delay(NETWORK_DELAY_MS);
-    const inquiriesStr = (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null }).getItem('finance_app_support_inquiries');
-    return inquiriesStr ? JSON.parse(inquiriesStr) : [];
+    try {
+      const res = await fetch('/api/support', { method: 'GET' });
+      if (!res.ok) return [];
+      const data = await res.json();
+      return Array.isArray(data?.tickets)
+        ? data.tickets.map(t => ({ ...t, userName: t.name, contact: t.email, contactInfo: t.email, timestamp: t.createdAt, status: t.status === 'resolved' ? 'resolved' : 'open' }))
+        : [];
+    } catch (e) {
+      return [];
+    }
   },
 
   async resolveSupportInquiry(adminName, id) {
-    await delay(NETWORK_DELAY_MS);
-    const inquiriesStr = (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null }).getItem('finance_app_support_inquiries');
-    const inquiries = inquiriesStr ? JSON.parse(inquiriesStr) : [];
-    const index = inquiries.findIndex(i => i.id === id);
-    if (index !== -1) {
-      inquiries[index].status = 'resolved';
-      (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {}, length: 0, key: () => null }).setItem('finance_app_support_inquiries', JSON.stringify(inquiries));
-      this.addAuditLog(adminName, 'resolve_inquiry', `Marked support inquiry #${id} from ${inquiries[index].name} as resolved`);
-    }
+    const res = await fetch('/api/support', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, status: 'resolved' })
+    });
+    if (!res.ok) throw new Error('Failed to update ticket');
+    this.addAuditLog(adminName, 'resolve_support', `Resolved support ticket ${id}`);
     return true;
   },
 
@@ -1206,7 +1194,7 @@ export const api = {
    * @param {string} [text]
    * @param {Record<string, unknown> | null} [userProfile]
    */
-  async askAI(messages, systemInstruction, text, userProfile = null) {
+  async askAI(messages, _legacySystemInstruction, text, userProfile = null) {
     const fetchOpts = {
       method: 'POST',
       headers: {
@@ -1214,7 +1202,6 @@ export const api = {
       },
       body: JSON.stringify({
         messages,
-        systemInstruction: systemInstruction ?? '',
         text,
         userProfile
       })
@@ -1435,25 +1422,14 @@ export const api = {
         const userSalt = uObj?.salt || currUser?.salt;
         const isOwner = Boolean(currUser && (currUser.id === userName || (currUser.name || '').trim().normalize('NFC').toLowerCase() === normTarget || (normTarget === 'demo-user' && String(currUser.name || '').toLowerCase() === 'user')));
 
-        let decryptedString = tryDecryptWithKey(getSessionKey());
+        const identityKey =
+          resolveVaultKey(uObj?.id) ||
+          resolveVaultKey(uObj?.name) ||
+          resolveVaultKey(normTarget) ||
+          resolveVaultKey(activeIdentity) ||
+          null;
+        let decryptedString = tryDecryptWithKey(identityKey) || tryDecryptWithKey(getSessionKey());
         if (!decryptedString) {
-          const candidatePins = ['1234', '0000'];
-          for (const pinCandidate of candidatePins) {
-            if (userSalt) {
-              const saltedKey = await hashPin(pinCandidate, userSalt);
-              decryptedString = tryDecryptWithKey(saltedKey);
-              if (decryptedString) {
-                setSessionKey(saltedKey);
-                break;
-              }
-            }
-            const unsaltedKey = await hashPin(pinCandidate);
-            decryptedString = tryDecryptWithKey(unsaltedKey);
-            if (decryptedString) {
-              setSessionKey(unsaltedKey);
-              break;
-            }
-          }
         }
         if (!decryptedString && isOwner) {
           const ownerStoredHash = getStoredPinHash(uObj?.name || currUser?.name, uObj?.id || currUser?.id);
@@ -1521,7 +1497,7 @@ export const api = {
     const stampedData = data && typeof data === 'object' ? { ...data, _updatedAt: Date.now() } : data;
     // Optimistically update local cache
     const jsonString = JSON.stringify(stampedData);
-    let userKey = getSessionKey();
+    let userKey = resolveVaultKey(userName) || resolveVaultKey(activeIdentity) || getSessionKey();
     if (!userKey) {
       try {
         const local = (typeof window !== 'undefined' ? window.localStorage : null);
@@ -1622,7 +1598,7 @@ export const api = {
     try {
       const stampedData = data && typeof data === 'object' ? { ...data, _updatedAt: Date.now() } : data;
       const jsonString = JSON.stringify(stampedData);
-      const sessionKey = getSessionKey() || getStoredPinHash(userName, userName);
+      const sessionKey = resolveVaultKey(userName) || getSessionKey() || getStoredPinHash(userName, userName);
       const activeKey = sessionKey || SECRET_KEY;
       const finalString = CryptoJS.AES.encrypt(jsonString, activeKey).toString();
       const local = (typeof window !== 'undefined' ? window.localStorage : { setItem: () => {} });

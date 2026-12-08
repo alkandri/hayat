@@ -218,31 +218,6 @@ export default function TopAIGuide() {
       ? debts.map(d => `${d.name || 'Debt'}: Balance ${d.balance} ${currency}, Rate: ${d.rate || d.interestRate || 0}%, Min Payment: ${d.minPayment || 0} ${currency}`).join('; ')
       : 'No active debts recorded';
 
-    const systemInstruction = `
-    You are "Hayat Smart Copilot" (حياة - المرشد الذكي), an elite, highly intelligent financial advisor built specifically for the MENA (Middle East and North Africa) region. 
-    You communicate flawlessly in the language the user speaks to you (Arabic or English). 
-    CRITICAL: When speaking Arabic, you MUST use ONLY standard, formal Arabic. NEVER mix other languages like Spanish or Greek in the middle of sentences. NEVER use glitch characters.
-    Your tone must be deeply analytical, encouraging, professional, and directly actionable. NEVER give generic, copy-pasted advice. Be smart.
-
-    CRITICAL CONTEXT - Current User Profile:
-    - Name: ${name}
-    - Age: ${age}
-    - Primary Goal: ${goal}
-    - Risk Tolerance: ${risk}
-    - Currency: ${currency}
-    - Monthly Income: ${income} ${currency}
-    - Monthly Expenses: ${expenses} ${currency}
-    - Monthly Savings: ${savings} ${currency} (Savings Rate: ${savingsRate}%)
-    - Total Debt: ${totalLiabilities} ${currency}
-    - Monthly Debt Service / Payments: ${monthlyDebtPayment} ${currency}
-    - Debt-to-Income (DTI) Rate: ${dtiRate}%
-    - Debts Breakdown: ${debtsSummary}
-    - Total Assets: ${totalAssets} ${currency}
-    - Net Worth: ${netWorth} ${currency}
-    
-    If the user asks for financial advice, refer to their profile data to give highly personalized, actionable advice. Format your response cleanly using markdown. Keep responses concise unless asked for details.
-    `;
-
     const userProfile = {
       name,
       age,
@@ -267,7 +242,7 @@ export default function TopAIGuide() {
       incomeBreakdown: incObj
     };
 
-    return { systemInstruction, userProfile };
+    return { userProfile };
   };
 
   const handleSend = async (textToSend) => {
@@ -314,9 +289,9 @@ export default function TopAIGuide() {
         }
       }
 
-      const { systemInstruction, userProfile } = buildUserContext(liveData);
+      const { userProfile } = buildUserContext(liveData);
 
-      const responseData = await api.askAI(messages, systemInstruction, text, userProfile);
+      const responseData = await api.askAI(messages, null, text, userProfile);
       
       responseText = resolveCopilotReplyText(responseData, isEn);
 

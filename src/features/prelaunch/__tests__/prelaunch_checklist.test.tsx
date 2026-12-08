@@ -70,7 +70,8 @@ describe("Pre-Launch 10-Point Verification Suite", () => {
     expect(contactCode).toContain("https://wa.me/96512345678");
     expect(contactCode).toContain("mailto:support@hayatfinance.com");
     expect(contactCode).toContain("tel:+96522004400");
-    expect(contactCode).toContain("hayat_support_tickets");
+    expect(contactCode).toContain("api\n      .submitSupportTicket(");
+    expect(contactCode).not.toContain("hayat_support_tickets");
     expect(contactCode).toContain("hayat_consultation_bookings");
     expect(contactCode).toContain('id="support-name"');
     expect(contactCode).toContain('id="support-email"');

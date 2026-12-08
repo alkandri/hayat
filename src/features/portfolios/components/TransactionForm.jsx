@@ -5,6 +5,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { ASSET_TYPES } from "../data/seed";
 import { fetchQuote } from '../services/quoteService';
 import { makeT } from '../utils/i18n';
+import { heldQuantity } from '../utils/finance';
 import FinancialNumberInput from '@/shared/ui/FinancialNumberInput';
 import { MarketSearch } from '@/features/market/components/MarketSearch';
 
@@ -29,16 +30,18 @@ function ccyForTicker(ticker) {
 /**
  * @param {Object} props
  * @param {Array<any>} [props.portfolios]
+ * @param {Array<any>} [props.transactions]
  * @param {Function} [props.onAdd]
  * @param {Function} [props.onCreatePortfolio]
  * @param {Function} [props.onOpenManager]
  * @param {string} [props.lang]
  */
-export default function TransactionForm({ portfolios = [], onAdd, onCreatePortfolio, onOpenManager, lang = "en" }) {
+export default function TransactionForm({ portfolios = [], transactions = [], onAdd, onCreatePortfolio, onOpenManager, lang = "en" }) {
   const t = makeT(lang);
   const [form, setForm] = useState({ ...EMPTY, portfolioId: String(portfolios[0]?.id || ""), currency: portfolios[0]?.baseCurrency || "" });
   const [lookup, setLookup] = useState({ state: "idle", msg: "" });
   const [errs, setErrs] = useState({});
+  const [formMessage, setFormMessage] = useState("");
   const debounceRef = useRef(null);
   const autoFilledNameRef = useRef("");
 
@@ -146,7 +149,24 @@ export default function TransactionForm({ portfolios = [], onAdd, onCreatePortfo
     if (!(Number(form.quantity) > 0)) e.quantity = "1";
     if (!(Number(form.purchasePrice) >= 0)) e.purchasePrice = "1";
     if (!(Number(form.fxRate) > 0)) e.fxRate = "1";
+    let message = "";
+    if (!e.quantity && !e.ticker && form.side === "SELL") {
+      const ticker = form.ticker.trim().toUpperCase();
+      const held = heldQuantity(transactions, targetPortfolioId, ticker);
+      if (Number(form.quantity) > held) {
+        e.quantity = "1";
+        message = lang === "ar"
+          ? `لا يمكن بيع ${Number(form.quantity)} من ${ticker}. الكمية المملوكة ${held}.`
+          : `You can't sell ${Number(form.quantity)} ${ticker}. You hold ${held}.`;
+      }
+    }
+    if (!message && Object.keys(e).length > 0) {
+      message = lang === "ar"
+        ? "يرجى تعبئة الحقول المظللة: الرمز والكمية والسعر."
+        : "Please complete the highlighted fields: ticker, quantity and price.";
+    }
     setErrs(e);
+    setFormMessage(message);
     return Object.keys(e).length === 0;
   };
 
@@ -178,6 +198,7 @@ export default function TransactionForm({ portfolios = [], onAdd, onCreatePortfo
       fees: Number(form.fees) || 0,
     });
     setForm({ ...EMPTY, portfolioId: targetPortfolioId, assetType: form.assetType });
+    setFormMessage("");
     setLookup({ state: "idle", msg: "" });
   };
 
@@ -305,6 +326,11 @@ export default function TransactionForm({ portfolios = [], onAdd, onCreatePortfo
           <FinancialNumberInput aria-label={t("fees")} currency={form.currency || "USD"} min="0" step="any" value={form.fees} onChange={(e) => set("fees", e.target.value)} className={`${field} border-slate-200`} />
         </div>
       </div>
+      {formMessage && (
+        <p role="alert" className="mt-3 text-sm font-medium text-red-600">
+          {formMessage}
+        </p>
+      )}
       <div className="mt-4 flex justify-end">
         <button type="submit" className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-violet-700">
           {t("addTransaction")}

@@ -8,21 +8,6 @@ import { getDemoData } from '@/shared/lib/context/FinanceContext';
 import { useIsTestEnv } from '@/shared/lib/utils/useIsTestEnv';
 import { Sun, Moon, User, PlusCircle, Sparkles, Banknote, ShieldAlert, TrendingUp, MessageSquare, Mail, Phone, X, ShieldCheck, Lock, KeyRound, Trash2, ArrowRight, CheckCircle } from 'lucide-react';
 
-const GoogleIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" style={{ marginRight: '8px', marginLeft: '8px', flexShrink: 0 }}>
-    <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v3.927h6.6v3.224c-.28 1.48-1.12 2.73-2.38 3.58v2.98h3.84c2.25-2.07 3.68-5.12 3.68-8.64Z"/>
-    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.84-2.98c-1.08.72-2.45 1.16-4.09 1.16-3.15 0-5.81-2.13-6.76-5.01H1.27v3.08C3.25 21.89 7.39 24 12 24Z"/>
-    <path fill="#FBBC05" d="M5.24 14.26a7.17 7.17 0 0 1 0-4.52V6.66H1.27a11.97 11.97 0 0 0 0 10.68l3.97-3.08Z"/>
-    <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.39 0 3.25 2.11 1.27 6.66l3.97 3.08c.95-2.88 3.61-5.01 6.76-5.01Z"/>
-  </svg>
-);
-
-const AppleIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style={{ marginRight: '8px', marginLeft: '8px', flexShrink: 0 }}>
-    <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 4.17c.66-.81 1.11-1.93.99-3.06-1 .04-2.2.67-2.92 1.49-.62.71-1.16 1.85-1.01 2.96 1.11.09 2.27-.58 2.94-1.39Z"/>
-  </svg>
-);
-
 const normalizePinDigits = (raw) =>
   String(raw || '')
     .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 1632))
@@ -187,104 +172,6 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
   };
 
 
-  // --- Social Auth Infrastructure & Placeholders ---
-  const handleGoogleAuth = async () => {
-    try {
-      const gName = isEn ? "Sara (Google)" : "سارة (جوجل)";
-      let user;
-      try {
-        user = await api.login(gName);
-      } catch {
-        await api.register({ name: gName, email: "sara.google@example.com", pin: "0000" });
-        user = await api.login(gName);
-      }
-      addToast(isEn ? "Successfully authenticated with Google!" : "تم تسجيل الدخول بحساب قوقل بنجاح!", "success");
-      onComplete({ name: user.name, email: user.email || '', pin: '0000', isNew: false });
-    } catch (err) {
-      addToast(isEn ? "Google authentication failed" : "فشل تسجيل الدخول بحساب قوقل", "error");
-    }
-  };
-
-  const handleAppleAuth = async () => {
-    try {
-      const aName = isEn ? "Ahmad (Apple)" : "أحمد (أبل)";
-      let user;
-      try {
-        user = await api.login(aName);
-      } catch {
-        await api.register({ name: aName, email: "ahmad.apple@example.com", pin: "0000" });
-        user = await api.login(aName);
-      }
-      addToast(isEn ? "Successfully authenticated with Apple!" : "تم تسجيل الدخول بحساب أبل بنجاح!", "success");
-      onComplete({ name: user.name, email: user.email || '', pin: '0000', isNew: false });
-    } catch (err) {
-      addToast(isEn ? "Apple authentication failed" : "فشل تسجيل الدخول بحساب أبل", "error");
-    }
-  };
-
-  const renderSocialLogin = () => {
-    return (
-      <div style={{ marginTop: '1rem', display: 'flex', flexDirection: 'column', gap: '0.75rem', width: '100%' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', width: '100%', margin: '0.25rem 0' }}>
-          <div style={{ flex: 1, height: '1px', background: 'var(--border)' }}></div>
-          <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', fontWeight: '500' }}>
-            {isEn ? "Or sign in with" : "أو تسجيل الدخول بواسطة"}
-          </span>
-          <div style={{ flex: 1, height: '1px', background: 'var(--border)' }}></div>
-        </div>
-        
-        {/* Google Login Button */}
-        <div 
-          onClick={handleGoogleAuth}
-          className="hover-card-highlight"
-          style={{ 
-            display: 'flex', 
-            alignItems: 'center', 
-            justifyContent: 'center', 
-            width: '100%', 
-            padding: '0.8rem 1rem', 
-            borderRadius: '12px', 
-            border: '1px solid var(--border)', 
-            background: 'var(--bg-panel)',
-            color: 'var(--text-primary)',
-            fontSize: '0.95rem',
-            fontWeight: '600',
-            cursor: 'pointer'
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center' }}>
-            <GoogleIcon />
-            <span>{isEn ? "Continue with Google" : "المتابعة باستخدام قوقل"}</span>
-          </div>
-        </div>
-
-        {/* Apple Login Button */}
-        <div 
-          onClick={handleAppleAuth}
-          className="hover-card-highlight"
-          style={{ 
-            display: 'flex', 
-            alignItems: 'center', 
-            justifyContent: 'center', 
-            width: '100%', 
-            padding: '0.8rem 1rem', 
-            borderRadius: '12px', 
-            border: '1px solid var(--border)', 
-            background: 'var(--bg-panel)',
-            color: 'var(--text-primary)',
-            fontSize: '0.95rem',
-            fontWeight: '600',
-            cursor: 'pointer'
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center' }}>
-            <AppleIcon />
-            <span>{isEn ? "Continue with Apple" : "المتابعة باستخدام أبل"}</span>
-          </div>
-        </div>
-      </div>
-    );
-  };
 
   const handleSubmit = async (e) => {
     if (e && e.preventDefault) e.preventDefault();
@@ -338,12 +225,12 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
       hasError = true;
     }
 
-    // PIN is optional on initial registration; if entered, validate 4-6 digits
-    if (pIn) {
-      if (pIn.length < 4 || pIn.length > 6 || !/^[0-9]{4,6}$/.test(pIn)) {
-        newErrors.pin = isEn ? 'PIN must be 4 to 6 numeric digits.' : 'الرمز السري يجب أن يتكون من 4 إلى 6 أرقام.';
-        hasError = true;
-      }
+    if (!/^[0-9]{4,6}$/.test(pIn)) {
+      newErrors.pin = isEn ? 'Choose a PIN of 4 to 6 digits to protect your account.' : 'اختر رمزاً سرياً من 4 إلى 6 أرقام لحماية حسابك.';
+      hasError = true;
+    } else if (pIn === '0000') {
+      newErrors.pin = isEn ? 'Choose a PIN other than 0000.' : 'اختر رمزاً سرياً غير 0000.';
+      hasError = true;
     }
     
     setErrors(newErrors);
@@ -356,7 +243,7 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
       return;
     }
 
-    const finalPin = pIn || '0000';
+    const finalPin = pIn;
     setIsSubmitting(true);
     setSubmitError('');
     try {
@@ -379,166 +266,35 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
     if (e && e.preventDefault) e.preventDefault();
     if (isSubmitting) return;
 
-    let newErrors = { name: '', firstName: '', lastName: '', email: '', pin: '' };
-    let hasError = false;
-
+    const newErrors = { name: '', firstName: '', lastName: '', email: '', pin: '' };
     const loginFormData =
       typeof HTMLFormElement !== 'undefined' && e?.currentTarget instanceof HTMLFormElement
         ? new FormData(e.currentTarget)
         : null;
     const identifier = (name || String(loginFormData?.get('username') || '')).trim();
     const pIn = normalizePinDigits((pin || String(loginFormData?.get('pin') || '')).trim());
-    const isDemoInput = identifier.toLowerCase() === 'user';
 
     if (!identifier) {
       newErrors.name = isEn ? 'Please enter your username.' : 'يرجى إدخال اسم المستخدم.';
-      hasError = true;
     }
-
-    if (!isDemoInput && pIn && (pIn.length < 4 || pIn.length > 6 || !/^[0-9]{4,6}$/.test(pIn))) {
-      newErrors.pin = isEn ? 'PIN must be 4 to 6 numeric digits.' : 'الرمز يجب أن يتكون من 4 إلى 6 أرقام.';
-      hasError = true;
+    if (!/^[0-9]{4,6}$/.test(pIn)) {
+      newErrors.pin = isEn ? 'Enter your 4 to 6 digit PIN.' : 'أدخل رمزك السري المكون من 4 إلى 6 أرقام.';
     }
 
     setErrors(newErrors);
-
-    if (hasError) {
-      const firstError = newErrors.name || newErrors.pin;
-      if (firstError) addToast(firstError, 'error');
+    const firstError = newErrors.name || newErrors.pin;
+    if (firstError) {
+      addToast(firstError, 'error');
       return;
     }
 
     setIsSubmitting(true);
     setSubmitError('');
-
     try {
-      const usersStr = typeof window !== 'undefined' ? window.localStorage.getItem('finance_app_users_list') : null;
-      let allUsers = [];
-      try {
-        const parsed = JSON.parse(usersStr || '[]');
-        allUsers = Array.isArray(parsed) ? parsed : [];
-      } catch (e) {
-        allUsers = [];
-      }
-
-      const normIdentifier = identifier.normalize('NFC').toLowerCase();
-      let matchedUser = allUsers.find(
-        u =>
-          u &&
-          ((u.name || '').trim().normalize('NFC').toLowerCase() === normIdentifier ||
-            (u.email || '').trim().normalize('NFC').toLowerCase() === normIdentifier)
-      );
-
-      if (!matchedUser) {
-        try {
-          const backendUser = await api.login(identifier, pIn || '0000');
-          await onComplete({
-            name: backendUser?.name || identifier,
-            email: backendUser?.email || (identifier.includes('@') ? identifier : ''),
-            pin: pIn || '0000',
-            isNew: false
-          });
-          return;
-        } catch (loginErr) {
-          const msg = isEn
-            ? 'Invalid username or PIN. Please check your credentials.'
-            : 'اسم المستخدم أو الرمز السري غير صحيح.';
-          setSubmitError(msg);
-          addToast(msg, 'error');
-          return;
-        }
-      }
-
-      if (matchedUser.status === 'suspended') {
-        const msg = isEn ? 'This account has been suspended by the administration.' : 'هذا الحساب موقوف من قبل الإدارة.';
-        setSubmitError(msg);
-        addToast(msg, 'error');
-        return;
-      }
-
-      const financialData = await api.getFinancialData(matchedUser.id || matchedUser.name);
-      const requireSessionPin = financialData?.settings?.requireSessionPin ?? false;
-      const storedHash = api.getStoredPinHash(matchedUser.name, matchedUser.id) || matchedUser.pin;
-
-      if (requireSessionPin && !pIn) {
-        const msg = isEn ? 'Please enter your session PIN.' : 'يرجى إدخال الرمز السري للحساب.';
-        setSubmitError(msg);
-        addToast(msg, 'error');
-        return;
-      }
-
-      if (requireSessionPin || storedHash) {
-        const effectivePinInput = (pIn || '0000').normalize('NFC');
-        const pinVerification = await api.verifyPin(effectivePinInput, storedHash, matchedUser.name, matchedUser.id);
-        if (!pinVerification.matches) {
-          const isDemoUser = matchedUser.name === 'حمد (تجريبي)' || matchedUser.name === 'Hamad (Demo)';
-          const msg = isDemoUser
-            ? (isEn ? 'Incorrect PIN. Try again or check demo instructions.' : 'كلمة المرور غير صحيحة. حاول مرة أخرى أو راجع تعليمات الحساب التجريبي.')
-            : (isEn ? 'Incorrect PIN' : 'الرمز السري غير صحيح');
-          setSubmitError(msg);
-          addToast(msg, 'error');
-          return;
-        }
-      }
-
-      if (matchedUser.hideFromLogin) {
-        matchedUser.hideFromLogin = false;
-        window.localStorage.setItem('finance_app_users_list', JSON.stringify(allUsers));
-        if (refreshUsers) {
-          await refreshUsers();
-        }
-      }
-
-      await onComplete({ name: matchedUser.name, email: matchedUser.email || '', pin: pIn || '0000', isNew: false });
+      await onComplete({ name: identifier, email: identifier.includes('@') ? identifier : '', pin: pIn, isNew: false });
     } catch (err) {
-      let sanitizedErr = err;
-      try {
-        if (err && typeof err === 'object') {
-          sanitizedErr = new Error(err.message || 'Login failed');
-          sanitizedErr.name = err.name;
-          sanitizedErr.stack = err.stack;
-
-          if (err.config && err.config.data) {
-            let safeData = err.config.data;
-            try {
-              const parsed = JSON.parse(err.config.data);
-              if (parsed.password) parsed.password = '***';
-              if (parsed.pin) parsed.pin = '***';
-              safeData = JSON.stringify(parsed);
-            } catch (e) {}
-            sanitizedErr.config = { ...err.config, data: safeData };
-          }
-          if (err.response && err.response.data) {
-            let safeData = err.response.data;
-            try {
-              if (typeof safeData === 'string') {
-                const parsed = JSON.parse(safeData);
-                if (parsed.password) parsed.password = '***';
-                if (parsed.pin) parsed.pin = '***';
-                safeData = JSON.stringify(parsed);
-              } else if (typeof safeData === 'object') {
-                safeData = { ...safeData };
-                if (safeData.password) safeData.password = '***';
-                if (safeData.pin) safeData.pin = '***';
-              }
-            } catch (e) {}
-            sanitizedErr.response = { ...err.response, data: safeData };
-          }
-
-          console.error('Login failed. Request config:', sanitizedErr.config?.data || 'redacted');
-        } else {
-          console.error('Login failed.', err);
-        }
-      } catch (sanitizeError) {
-        console.error('Login failed. (Error sanitized)');
-      }
-
-      if (typeof window !== 'undefined' && window._mockSentry) {
-        window._mockSentry.captureException(sanitizedErr, { extra: { action: 'login' } });
-      }
-      const errMsg = err?.message || (isEn ? 'Login failed' : 'فشل تسجيل الدخول');
+      const errMsg = err?.message || (isEn ? 'Invalid username or PIN' : 'اسم المستخدم أو الرمز السري غير صحيح');
       setSubmitError(errMsg);
-      addToast(errMsg, 'error');
     } finally {
       setIsSubmitting(false);
     }
@@ -555,28 +311,13 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
       return;
     }
     
-    const hasCustomPin = Boolean(userObj.hasCustomPin);
-    try {
-      const financialData = await api.getFinancialData(userObj.name);
-      const requireSessionPin = Boolean(financialData?.settings?.requireSessionPin || hasCustomPin);
-      
-      if (requireSessionPin) {
-        setSelectedUserForPin(userObj);
-        setPinVerificationInput('');
-        setPinVerificationError('');
-      } else {
-        onComplete({ name: userObj.name, email: userObj.email || '', pin: '0000', isNew: false });
-      }
-    } catch (err) {
-      console.error('Failed to get settings for user:', err);
-      if (hasCustomPin) {
-        setSelectedUserForPin(userObj);
-        setPinVerificationInput('');
-        setPinVerificationError('');
-      } else {
-        onComplete({ name: userObj.name, email: userObj.email || '', pin: '0000', isNew: false });
-      }
+    if ((userObj.name || '').trim().toLowerCase() === 'user') {
+      onDemoSelect?.();
+      return;
     }
+    setSelectedUserForPin(userObj);
+    setPinVerificationInput('');
+    setPinVerificationError('');
   };
 
   const renderFooterLinks = () => {
@@ -839,7 +580,7 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
                           {isEn ? "Email Support" : "البريد الإلكتروني للدعم"}
                         </span>
                       </div>
-                      <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>support@hayat.com</span>
+                      <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>support@hayatfinance.com</span>
                     </div>
 
                     <div style={{ 
@@ -910,25 +651,16 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
 
               <form onSubmit={async (e) => {
                 e.preventDefault();
-                const storedHash = api.getStoredPinHash(selectedUserForPin.name, selectedUserForPin.id) || selectedUserForPin.pin;
-                const normalizedInput = pinVerificationInput.trim().normalize('NFC');
-                const result = await api.verifyPin(normalizedInput, storedHash, selectedUserForPin.name, selectedUserForPin.id);
-                
-                if (result.matches) {
-                  try {
-                    await onComplete({ name: selectedUserForPin.name, email: selectedUserForPin.email || '', pin: normalizedInput, isNew: false });
-                    setSelectedUserForPin(null);
-                    addToast(isEn ? 'Identity verified successfully!' : 'تم التحقق من الهوية بنجاح!', 'success');
-                  } catch (loginErr) {
-                    setPinVerificationError(loginErr?.message || (isEn ? 'Sign-in failed' : 'تعذر تسجيل الدخول'));
-                  }
-                } else {
-                  const isDemoUser = selectedUserForPin.name === 'حمد (تجريبي)' || selectedUserForPin.name === 'Hamad (Demo)';
-                  const errMsg = isDemoUser 
-                    ? (isEn ? 'Incorrect PIN code. Try again or check demo instructions.' : 'كلمة المرور غير صحيحة. حاول مرة أخرى أو راجع تعليمات الحساب التجريبي.')
-                    : (isEn ? 'Incorrect PIN code' : 'الرمز السري غير صحيح');
-                  setPinVerificationError(errMsg);
-                  addToast(errMsg, 'error');
+                const normalizedInput = normalizePinDigits(pinVerificationInput.trim());
+                if (!/^[0-9]{4,6}$/.test(normalizedInput)) {
+                  setPinVerificationError(isEn ? 'Enter your 4 to 6 digit PIN.' : 'أدخل رمزك السري المكون من 4 إلى 6 أرقام.');
+                  return;
+                }
+                try {
+                  await onComplete({ name: selectedUserForPin.name, email: selectedUserForPin.email || '', pin: normalizedInput, isNew: false });
+                  setSelectedUserForPin(null);
+                } catch (loginErr) {
+                  setPinVerificationError(loginErr?.message || (isEn ? 'Invalid username or PIN' : 'اسم المستخدم أو الرمز السري غير صحيح'));
                 }
               }}>
                 <input
@@ -1822,9 +1554,9 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
                 type="password"
                 name="pin"
                 inputMode="numeric"
-                aria-label={isEn ? "Session PIN (Optional, 4-6 digits)" : "الرمز السري لحماية الحساب (اختياري، 4-6 أرقام)"}
+                aria-label={isEn ? "Account PIN (4-6 digits)" : "الرمز السري للحساب (4-6 أرقام)"}
                 aria-invalid={Boolean(errors.pin)}
-                placeholder={isEn ? "Session PIN (Optional, 4-6 digits)" : "الرمز السري لحماية الحساب (اختياري، 4-6 أرقام)"}
+                placeholder={isEn ? "Account PIN (4-6 digits)" : "الرمز السري للحساب (4-6 أرقام)"}
                 className="soft-input"
                 value={pin}
                 maxLength={6}
@@ -1995,17 +1727,7 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
             </form>
           )}
 
-          {/* Social Logins & Footer Links */}
           <div style={{ marginTop: '2rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1.25rem' }}>
-            <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center' }}>
-              <button type="button" aria-label={isEn ? "Continue with Google" : "المتابعة باستخدام قوقل"} onClick={handleGoogleAuth} style={{ minWidth: '44px', minHeight: '44px', width: '44px', height: '44px', padding: '10px', borderRadius: '50%', background: 'var(--bg-card)', border: '1px solid var(--border)', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', boxShadow: 'var(--md-sys-elevation-1)', transition: 'transform 0.2s' }} onMouseOver={(e) => e.currentTarget.style.transform='scale(1.1)'} onMouseOut={(e) => e.currentTarget.style.transform='scale(1)'}>
-                <GoogleIcon />
-              </button>
-              <button type="button" aria-label={isEn ? "Continue with Apple" : "المتابعة باستخدام أبل"} onClick={handleAppleAuth} style={{ minWidth: '44px', minHeight: '44px', width: '44px', height: '44px', padding: '10px', borderRadius: '50%', background: 'var(--bg-card)', border: '1px solid var(--border)', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', boxShadow: 'var(--md-sys-elevation-1)', transition: 'transform 0.2s' }} onMouseOver={(e) => e.currentTarget.style.transform='scale(1.1)'} onMouseOut={(e) => e.currentTarget.style.transform='scale(1)'}>
-                <AppleIcon />
-              </button>
-            </div>
-
             <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem', flexWrap: 'wrap', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
               <button type="button" data-testid="try-demo-btn" onClick={() => onDemoSelect()} style={{ background: 'transparent', border: 'none', color: '#10b981', cursor: 'pointer', fontWeight: 'bold', minHeight: '44px', minWidth: '44px', padding: '0.5rem 0.75rem', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
                 <Sparkles size={12} style={{ marginInlineEnd: '4px' }} />

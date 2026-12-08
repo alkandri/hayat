@@ -6,6 +6,7 @@ import { useLanguage } from '@/shared/lib/context/LanguageContext';
 import { useFinanceData } from '@/shared/lib/context/FinanceContext';
 import { useToast } from '@/shared/lib/context/ToastContext';
 import { useAuth } from '@/shared/lib/context/AuthContext';
+import { api } from '@/shared/api/api';
 import { 
   MessageSquare, Send, Mail, Phone, Calendar, Sparkles, 
   Check, Copy, Clock, ShieldCheck, Compass, HelpCircle, 
@@ -383,18 +384,24 @@ ${userName}`;
     setFormError('');
 
     setIsSubmitting(true);
-    setTimeout(() => {
-      const ticketId = `HYT-${Math.floor(100000 + Math.random() * 900000)}`;
-      try {
-        const existing = JSON.parse(localStorage.getItem('hayat_support_tickets') || '[]');
-        existing.unshift({ id: ticketId, ...formData, createdAt: new Date().toISOString() });
-        localStorage.setItem('hayat_support_tickets', JSON.stringify(existing.slice(0, 50)));
-      } catch (err) {}
-      setLastTicketId(ticketId);
-      setIsSubmitting(false);
-      setSubmitSuccess(true);
-      addToast(isEn ? 'Support ticket submitted successfully!' : 'تم إرسال تذكرتك بنجاح!', 'success');
-    }, 1500);
+    api
+      .submitSupportTicket({
+        name: formData.name.trim(),
+        email: formData.email.trim(),
+        message: formData.message.trim(),
+        category: formData.category
+      })
+      .then((result) => {
+        setLastTicketId(result.id);
+        setSubmitSuccess(true);
+        addToast(isEn ? `Ticket ${result.id} sent to our support team.` : `تم إرسال التذكرة ${result.id} إلى فريق الدعم.`, 'success');
+      })
+      .catch((err) => {
+        setSubmitSuccess(false);
+        setFormError(err.message);
+        addToast(err.message, 'error');
+      })
+      .finally(() => setIsSubmitting(false));
   };
 
   const handleBookingSubmit = (e) => {

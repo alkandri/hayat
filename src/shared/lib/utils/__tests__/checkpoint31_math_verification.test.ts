@@ -237,9 +237,9 @@ describe("Checkpoint 31 — Section 8 Math Verification Table (M1–M46)", () =>
 
     // Single source of truth across Dashboard, Balance Sheet, What-If, and Copilot
     expect(m.totalAssets).toBeCloseTo(18200.75, 2);
-    expect(m.totalLiab).toBe(32600); // 7,150 + 25,450
-    expect(m.netWorth).toBeCloseTo(-14399.25, 2); // M32 & M44: (14,399.25)
-    expect(m.solvency!).toBeCloseTo(-79.1135, 2); // M33: -79.1%
+    expect(m.totalLiab).toBe(27150);
+    expect(m.netWorth).toBeCloseTo(-8949.25, 2);
+    expect(m.solvency).toBeNull();
     expect(m.totalDti!).toBeCloseTo(20.554, 2); // M31: 330 / 1605.5 = 20.6%
     expect(m.savRate!).toBeCloseTo(23.388, 2); // Unified 23.4% across all pages
 
@@ -262,7 +262,7 @@ describe("Checkpoint 31 — Section 8 Math Verification Table (M1–M46)", () =>
       },
       "",
     );
-    expect(aiReply).toContain("(14,399.25)");
+    expect(aiReply).toContain("(8,949.25)");
   });
 
   it("M36–M40 & M45: What-If scenarios, Tax Impact, and Valuation EPS projections", () => {
@@ -274,12 +274,12 @@ describe("Checkpoint 31 — Section 8 Math Verification Table (M1–M46)", () =>
     expect(baseBefore.startNw).toBeCloseTo(11050.75, 2);
     expect(baseBefore.mSavingsOrig).toBeCloseTo(375.5, 2);
 
-    // M36 after debt plan: reflects unified -14,399.25 NW
+    // M36 after debt plan: car loan and card already on the Balance Sheet are counted once (NW-01)
     const baseAfter = resolveBaselineFinances(qaFinancialData, {
       debts: [debtA, debtB, debtD],
       portfolio: [],
     });
-    expect(baseAfter.startNw).toBeCloseTo(-14399.25, 2);
+    expect(baseAfter.startNw).toBeCloseTo(-8949.25, 2);
 
     // M37: Buy asset 15,000, down 5,000 / 3,000, 5%, 5 yrs
     const p5k = calcPurchaseScenario({

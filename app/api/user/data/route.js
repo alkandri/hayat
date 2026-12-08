@@ -1,6 +1,7 @@
 export const dynamic = 'force-dynamic';
 import { NextResponse } from 'next/server';
 import { getUserData, saveUserData, getCredentials, saveCredentials, getUsers } from '../../../../backend/db';
+import { readSession } from '../../_lib/session';
 
 const PRIVATE_HEADERS = { 'Cache-Control': 'private, no-store, no-cache, must-revalidate' };
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -10,9 +11,7 @@ function isDemoIdentity(val) {
   const v = val.trim().normalize('NFC').toLowerCase();
   return (
     ['hamad (demo)', 'حمد (تجريبي)', 'demo user', 'guest', 'ضيف', 'user', 'demo-user'].includes(v) ||
-    v.startsWith('demo-') ||
-    v.includes('demo') ||
-    v.includes('تجريب')
+    v.startsWith('demo-')
   );
 }
 
@@ -46,17 +45,14 @@ function resolveOwnership({ users, normSession, normSessionId, sessionUser, norm
 }
 
 export async function GET(request) {
-  const sessionCookie = request.cookies?.get ? request.cookies.get('finance_session') : null;
-  const sessionIdCookie = request.cookies?.get ? request.cookies.get('finance_session_id') : null;
-  if (!sessionCookie) {
+  const session = readSession(request);
+  if (!session) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401, headers: PRIVATE_HEADERS });
   }
 
   try {
-    let rawUser = sessionCookie.value;
-    let rawSessionId = sessionIdCookie?.value || '';
-    try { rawUser = decodeURIComponent(rawUser); } catch(e){}
-    try { if (rawSessionId) rawSessionId = decodeURIComponent(rawSessionId); } catch(e){}
+    const rawUser = session.name;
+    const rawSessionId = session.id || '';
     const requestedId = request.headers.get('x-user-id') || rawUser;
 
     // Cross-Account Isolation Enforcement:
@@ -99,17 +95,14 @@ export async function GET(request) {
 }
 
 export async function POST(request) {
-  const sessionCookie = request.cookies?.get ? request.cookies.get('finance_session') : null;
-  const sessionIdCookie = request.cookies?.get ? request.cookies.get('finance_session_id') : null;
-  if (!sessionCookie) {
+  const session = readSession(request);
+  if (!session) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401, headers: PRIVATE_HEADERS });
   }
 
   try {
-    let rawUser = sessionCookie.value;
-    let rawSessionId = sessionIdCookie?.value || '';
-    try { rawUser = decodeURIComponent(rawUser); } catch(e){}
-    try { if (rawSessionId) rawSessionId = decodeURIComponent(rawSessionId); } catch(e){}
+    const rawUser = session.name;
+    const rawSessionId = session.id || '';
     const targetUserId = request.headers.get('x-user-id') || rawUser;
     
     // Cross-Account Isolation Enforcement:
@@ -179,17 +172,14 @@ export async function POST(request) {
 }
 
 export async function DELETE(request) {
-  const sessionCookie = request.cookies?.get ? request.cookies.get('finance_session') : null;
-  const sessionIdCookie = request.cookies?.get ? request.cookies.get('finance_session_id') : null;
-  if (!sessionCookie) {
+  const session = readSession(request);
+  if (!session) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401, headers: PRIVATE_HEADERS });
   }
 
   try {
-    let rawUser = sessionCookie.value;
-    let rawSessionId = sessionIdCookie?.value || '';
-    try { rawUser = decodeURIComponent(rawUser); } catch(e){}
-    try { if (rawSessionId) rawSessionId = decodeURIComponent(rawSessionId); } catch(e){}
+    const rawUser = session.name;
+    const rawSessionId = session.id || '';
 
     const { targetName } = await request.json();
     if (!targetName) {
@@ -218,17 +208,14 @@ export async function DELETE(request) {
 }
 
 export async function PUT(request) {
-  const sessionCookie = request.cookies?.get ? request.cookies.get('finance_session') : null;
-  const sessionIdCookie = request.cookies?.get ? request.cookies.get('finance_session_id') : null;
-  if (!sessionCookie) {
+  const session = readSession(request);
+  if (!session) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401, headers: PRIVATE_HEADERS });
   }
 
   try {
-    let rawUser = sessionCookie.value;
-    let rawSessionId = sessionIdCookie?.value || '';
-    try { rawUser = decodeURIComponent(rawUser); } catch(e){}
-    try { if (rawSessionId) rawSessionId = decodeURIComponent(rawSessionId); } catch(e){}
+    const rawUser = session.name;
+    const rawSessionId = session.id || '';
 
     const { oldName, newName, id } = await request.json();
     if (!oldName || !newName) {

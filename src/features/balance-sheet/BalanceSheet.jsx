@@ -5,7 +5,7 @@ import { useAuthStore } from '@/features/auth/store/useAuthStore';
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
 import { useToast } from '@/shared/lib/context/ToastContext';
 import { formatCurrency } from '@/shared/lib/utils/financeMath';
-import { selectMetrics } from '@/shared/lib/context/selectors';
+import { selectMetrics, getUncountedDebtDestroyerBalance } from '@/shared/lib/context/selectors';
 import AnimatedCounter from '@/shared/ui/AnimatedCounter';
 import FinancialNumberInput from '@/shared/ui/FinancialNumberInput';
 import Link from 'next/link';
@@ -200,7 +200,7 @@ export default function BalanceSheet() {
   const effectiveDebts = ddCleared
     ? (activeStoreDebts.length > 0 ? activeStoreDebts : [])
     : (activeStoreDebts.length > 0 ? activeStoreDebts : fallbackDebts);
-  const ddDebtsSum = effectiveDebts.reduce((s, d) => s + (Number(d.balance)||0), 0);
+  const ddDebtsSum = getUncountedDebtDestroyerBalance(lArgs, customLiabs, effectiveDebts);
   
   const storePortfolio = useFinanceStore(state => state.portfolio);
   const effectivePortfolio = (storePortfolio && storePortfolio.length > 0)
@@ -390,7 +390,7 @@ export default function BalanceSheet() {
   // Subtotals
   // Subtotals
   const liq = (Number(aArgs.checking)||0) + (Number(aArgs.savings)||0) + (Number(aArgs.money_market)||0) + (Number(aArgs.cash)||0) + getCustomSumA('liquid');
-  const inv = (Number(aArgs.ret_acct)||0) + (Number(aArgs.inv_acct)||0) + (Number(aArgs.edu_sav)||0) + foreignSumA + getCustomSumA('invest') + portfolioSum;
+  const inv = (Number(aArgs.ret_acct)||0) + (Number(aArgs.inv_acct)||0) + (Number(aArgs.edu_sav)||0) + getCustomSumA('invest') + portfolioSum;
   const re = (Number(aArgs.home_val)||0) + (Number(aArgs.rental_prop)||0) + getCustomSumA('real_estate');
 
   const pp = (Number(aArgs.car_val)||0) + (Number(aArgs.collectibles)||0) + (Number(aArgs.owed_to_you)||0) + getCustomSumA('personal');
@@ -726,7 +726,7 @@ export default function BalanceSheet() {
           ))}
           {ddDebtsSum > 0 && (
             <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 120px 80px', gap: '8px', alignItems: 'center', padding: '8px 16px', borderBottom: '1px solid rgba(255,255,255,0.03)', opacity: 0.8 }}>
-              <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{isEn ? 'Debt Destroyer (Auto)' : 'خطة سداد الديون (تلقائي)'}</div>
+              <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{isEn ? 'Debt Destroyer (not listed above)' : 'خطة سداد الديون (غير مدرجة أعلاه)'}</div>
               <FinancialNumberInput readOnly value={ddDebtsSum} style={{ width: '100%', background: 'rgba(252,129,129,0.05)', border: '1px solid transparent', borderRadius: 'var(--radius-sm)', padding: '6px 10px', color: 'var(--danger)', textAlign: isEn ? 'left' : 'right', outline: 'none' }} />
               <div style={{ fontSize: '0.75rem', color: 'var(--danger)', textAlign: isEn ? 'right' : 'left', fontFamily: 'var(--font-mono)' }}>{tL > 0 ? ((ddDebtsSum / tL) * 100).toFixed(1) : '-'}%</div>
             </div>

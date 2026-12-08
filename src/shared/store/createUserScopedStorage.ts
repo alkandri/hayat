@@ -1,7 +1,7 @@
 import { createJSONStorage } from "zustand/middleware";
 import { useAuthStore } from "@/features/auth/store/useAuthStore";
 import CryptoJS from "crypto-js";
-import { getSessionKey } from "@/shared/api/api";
+import { getSessionKey, resolveVaultKey } from "@/shared/api/api";
 
 /**
  * Creates a dynamically scoped localStorage persistence object for Zustand.
@@ -14,6 +14,7 @@ export function createUserScopedStorage(baseKey: string) {
   return createJSONStorage(() => ({
     getItem: (name: string) => {
       let user = useAuthStore.getState().currentUser;
+
       if (!user && typeof window !== "undefined") {
         try {
           const storedUser = localStorage.getItem("finance_app_current_user");
@@ -48,7 +49,12 @@ export function createUserScopedStorage(baseKey: string) {
       }
 
       if (!raw) return EMPTY_STATE;
-      const key = getSessionKey();
+      // Prefer the vault key that belongs to *this* user; getSessionKey() is only the active one.
+      const key =
+        resolveVaultKey(userKey) ||
+        resolveVaultKey(user?.id) ||
+        resolveVaultKey(user?.name) ||
+        getSessionKey();
       try {
         if (raw.startsWith("U2FsdGVkX1")) {
           const tryDecrypt = (k: string | null) => {
@@ -109,7 +115,12 @@ export function createUserScopedStorage(baseKey: string) {
       const userKey = user ? user.id || user.name : null;
       if (!userKey || userKey === "guest") return;
 
-      const key = getSessionKey() || "hayat_finance_local_secret_key";
+      const activeUser = useAuthStore.getState().currentUser;
+      const key =
+        resolveVaultKey(activeUser?.id) ||
+        resolveVaultKey(activeUser?.name) ||
+        getSessionKey() ||
+        "hayat_finance_local_secret_key";
       let storedValue = value;
       if (key && baseKey === "hayat_finance_store") {
         storedValue = CryptoJS.AES.encrypt(value, key).toString();

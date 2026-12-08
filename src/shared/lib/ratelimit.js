@@ -26,10 +26,32 @@ try {
  * @param {string} ip - The identifier for the rate limit (e.g. IP address).
  * @returns {Promise<{ success: boolean, limit: number, remaining: number, reset: number }>}
  */
+// In-process fallback so login/PIN guessing is still throttled when Upstash is not configured
+// (local dev, preview deploys). It is per-instance and therefore weaker than the Redis limiter,
+// but an unlimited brute-force window is worse.
+const MEMORY_WINDOW_MS = 10_000;
+const MEMORY_MAX = 20;
+const memoryHits = new Map();
+
+function memoryLimit(identifier) {
+  const now = Date.now();
+  const hits = (memoryHits.get(identifier) || []).filter((t) => now - t < MEMORY_WINDOW_MS);
+  hits.push(now);
+  memoryHits.set(identifier, hits);
+  if (memoryHits.size > 5000) memoryHits.clear();
+  const success = hits.length <= MEMORY_MAX;
+  return {
+    success,
+    limit: MEMORY_MAX,
+    remaining: Math.max(0, MEMORY_MAX - hits.length),
+    reset: hits.length ? hits[0] + MEMORY_WINDOW_MS : now,
+  };
+}
+
 export async function checkRateLimit(ip) {
   if (!ratelimit) {
-    // Graceful fallback if Redis is not configured
-    return { success: true, limit: 20, remaining: 20, reset: 0 };
+    // Graceful degradation when Redis is not configured, but never unthrottled.
+    return memoryLimit(String(ip || 'anon'));
   }
   
   try {

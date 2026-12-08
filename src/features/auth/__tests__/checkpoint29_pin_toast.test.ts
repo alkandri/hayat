@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { POST, PUT } from "../../../../app/api/auth/route";
+import { POST, PUT, GET } from "../../../../app/api/auth/route";
+import { buildSessionCookieHeader } from "../../../../app/api/_lib/session";
 import { api, setSessionKey, getSessionKey } from "@/shared/api/api";
 
 class MockStorage {
@@ -27,7 +28,26 @@ const mockSession = new MockStorage();
 (globalThis as any).localStorage = mockLocal;
 (globalThis as any).sessionStorage = mockSession;
 
-describe('Defect 4: Spurious "incorrect PIN" error fix on registration & login', () => {
+const post = (body: Record<string, unknown>) =>
+  POST({ json: async () => body } as any) as Promise<any>;
+
+const cookieRequest = (header: string, body: Record<string, unknown> = {}) => {
+  const values: Record<string, string> = Object.fromEntries(
+    header.split("; ").map((pair) => {
+      const index = pair.indexOf("=");
+      return [pair.slice(0, index), pair.slice(index + 1)];
+    }),
+  );
+  return {
+    json: async () => body,
+    cookies: {
+      get: (name: string) =>
+        values[name] ? { value: values[name] } : undefined,
+    },
+  } as any;
+};
+
+describe("AUTH-01 / AUTH-03: every account needs a secret PIN", () => {
   beforeEach(() => {
     mockLocal.clear();
     mockSession.clear();
@@ -35,121 +55,146 @@ describe('Defect 4: Spurious "incorrect PIN" error fix on registration & login',
   });
 
   describe("Backend /api/auth route handling", () => {
-    it("registers without PIN, then logs in without PIN cleanly with no 401 error", async () => {
-      const username = "مستخدم تجريبي جديد " + Date.now();
+    it("rejects registration without a PIN or with the old 0000 default", async () => {
+      const username = "No PIN User " + Date.now();
+      const noPin = await post({
+        name: username,
+        email: `a${Date.now()}@example.com`,
+        isRegister: true,
+      });
+      expect(noPin.status).toBe(400);
+      expect((await noPin.json()).code).toBe("pinRequired");
 
-      // 1. Register with no PIN field
-      const regReq = {
-        json: async () => ({
-          name: username,
-          email: "newuser@example.com",
-          id: "test-uuid-no-pin",
-          isRegister: true,
-        }),
-      };
-
-      const regRes: any = await POST(regReq as any);
-      expect(regRes.status).toBe(200);
-      const regData = await regRes.json();
-      expect(regData.success).toBe(true);
-
-      // 2. Login without PIN (as happens during passwordless login or post-registration)
-      const loginReq = {
-        json: async () => ({
-          name: username,
-        }),
-      };
-
-      const loginRes: any = await POST(loginReq as any);
-      expect(loginRes.status).toBe(200);
-      const loginData = await loginRes.json();
-      expect(loginData.success).toBe(true);
-      expect(loginData.name).toBe(username);
+      const zeroPin = await post({
+        name: username,
+        pin: "0000",
+        isRegister: true,
+      });
+      expect(zeroPin.status).toBe(400);
+      expect((await zeroPin.json()).code).toBe("pinTooWeak");
     });
 
-    it("registers without PIN, and fails if wrong custom PIN is explicitly supplied", async () => {
-      const username = "مستخدم افتراضي " + Date.now();
+    it("never logs in by name alone and never auto-creates unknown usernames", async () => {
+      const username = "Name Only " + Date.now();
+      await post({ name: username, pin: "78901", isRegister: true });
 
-      await POST({
-        json: async () => ({
-          name: username,
-          email: "defaultpin@example.com",
-          id: "test-uuid-default",
-          isRegister: true,
-        }),
-      } as any);
+      const nameOnly = await post({ name: username });
+      expect(nameOnly.status).toBe(401);
+      expect(nameOnly.cookies.get("finance_session")).toBeUndefined();
 
-      // Wrong PIN
-      const loginRes: any = await POST({
-        json: async () => ({
-          name: username,
-          pin: "9999",
-        }),
-      } as any);
-
-      expect(loginRes.status).toBe(401);
-      const loginData = await loginRes.json();
-      expect(loginData.error).toBe("الرمز السري غير صحيح");
+      const unknown = await post({ name: "Ghost " + Date.now(), pin: "1234" });
+      expect(unknown.status).toBe(401);
+      expect((await unknown.json()).code).toBe("invalidCredentials");
+      const unknownAgain = await post({
+        name: "Ghost " + Date.now(),
+        pin: "1234",
+      });
+      expect(unknownAgain.status).toBe(401);
     });
 
-    it("requires PIN for custom-PIN account and differentiates missing PIN vs wrong PIN", async () => {
+    it("accepts the right PIN, rejects a wrong PIN, and refuses to overwrite an existing account", async () => {
       const username = "حساب محمي برمز " + Date.now();
+      const reg = await post({
+        name: username,
+        pin: "78901",
+        isRegister: true,
+      });
+      expect(reg.status).toBe(200);
 
-      // Register with custom PIN
-      await POST({
-        json: async () => ({
-          name: username,
-          pin: "78901",
-          email: "custompin@example.com",
-          id: "test-uuid-custom",
-          isRegister: true,
-        }),
+      const wrong = await post({ name: username, pin: "12345" });
+      expect(wrong.status).toBe(401);
+      expect((await wrong.json()).error).toBe(
+        "اسم المستخدم أو الرمز السري غير صحيح",
+      );
+
+      const takeover = await post({
+        name: username,
+        pin: "11111",
+        isRegister: true,
+      });
+      expect(takeover.status).toBe(409);
+
+      const correct = await post({ name: username, pin: "78901" });
+      expect(correct.status).toBe(200);
+      const data = await correct.json();
+      expect(data.success).toBe(true);
+      expect(correct.cookies.get("finance_session_sig")?.value).toBeTruthy();
+    });
+
+    it("ignores forged, unsigned session cookies", async () => {
+      const res: any = await GET({
+        cookies: {
+          get: (name: string) =>
+            name === "finance_session" ? { value: "victim" } : undefined,
+        },
       } as any);
+      expect((await res.json()).success).toBe(false);
+    });
 
-      // Missing PIN -> should return "الرمز السري مطلوب لتسجيل الدخول" (not "الرمز السري غير صحيح")
-      const missingRes: any = await POST({
-        json: async () => ({
-          name: username,
-        }),
+    it("PUT /api/auth requires a signed session that owns the account", async () => {
+      const username = "Pin Owner " + Date.now();
+      const reg = await post({
+        name: username,
+        pin: "24680",
+        isRegister: true,
+      });
+      const { id } = await reg.json();
+
+      const anonymous: any = await PUT({
+        json: async () => ({ name: username, newPin: "4321" }),
       } as any);
+      expect(anonymous.status).toBe(401);
 
-      expect(missingRes.status).toBe(401);
-      const missingData = await missingRes.json();
-      expect(missingData.error).toBe("الرمز السري مطلوب لتسجيل الدخول");
+      const other = await post({
+        name: "Other " + Date.now(),
+        pin: "13579",
+        isRegister: true,
+      });
+      const otherData = await other.json();
+      const foreign: any = await PUT(
+        cookieRequest(
+          buildSessionCookieHeader({ name: otherData.name, id: otherData.id }),
+          {
+            name: username,
+            id,
+            newPin: "4321",
+          },
+        ),
+      );
+      expect(foreign.status).toBe(403);
 
-      // Wrong PIN -> should return "الرمز السري غير صحيح"
-      const wrongRes: any = await POST({
-        json: async () => ({
+      const own: any = await PUT(
+        cookieRequest(buildSessionCookieHeader({ name: username, id }), {
           name: username,
-          pin: "12345",
+          id,
+          newPin: "4321",
+          currentPin: "24680",
         }),
-      } as any);
+      );
+      expect(own.status).toBe(200);
+      expect((await post({ name: username, pin: "4321" })).status).toBe(200);
 
-      expect(wrongRes.status).toBe(401);
-      const wrongData = await wrongRes.json();
-      expect(wrongData.error).toBe("الرمز السري غير صحيح");
-
-      // Correct PIN -> should succeed
-      const correctRes: any = await POST({
-        json: async () => ({
+      const noCurrentPin: any = await PUT(
+        cookieRequest(buildSessionCookieHeader({ name: username, id }), {
           name: username,
-          pin: "78901",
+          id,
+          newPin: "24680",
         }),
-      } as any);
-
-      expect(correctRes.status).toBe(200);
-      const correctData = await correctRes.json();
-      expect(correctData.success).toBe(true);
+      );
+      expect(noCurrentPin.status).toBe(401);
     });
   });
 
   describe("Client api.register and api.login session key derivation", () => {
-    it("sets AES session key when registering without a PIN", async () => {
+    it("sets AES session key after registering with a PIN", async () => {
       global.fetch = async (url: any) => {
         if (String(url).includes("/api/auth")) {
           return {
             ok: true,
-            json: async () => ({ salt: "mock-salt-default-pin" }),
+            json: async () => ({
+              salt: "a1b2c3d4e5f60718293a4b5c6d7e8f90",
+              id: "u-sara-1",
+            }),
           } as any;
         }
         return { ok: true, json: async () => ({}) } as any;
@@ -158,124 +203,39 @@ describe('Defect 4: Spurious "incorrect PIN" error fix on registration & login',
       const user = await api.register({
         name: "سارة خالد",
         email: "sara@example.com",
+        pin: "4821",
       });
-
-      expect(user).toBeDefined();
       expect(user.name).toBe("سارة خالد");
+      expect(user.id).toBe("u-sara-1");
       expect(getSessionKey()).not.toBeNull();
-    });
-
-    it("sets AES session key when logging in without a PIN for default account", async () => {
-      // First save user in local storage
-      const user = {
-        id: "u-sara-1",
-        name: "سارة خالد",
-        email: "sara@example.com",
-      };
-      mockLocal.setItem("finance_app_users_list", JSON.stringify([user]));
-      mockLocal.setItem(
-        "finance_app_user_salt_u-sara-1",
-        "mock-salt-default-pin",
+      expect(mockLocal.getItem("finance_app_users_list")).not.toContain(
+        "pbkdf2:",
       );
-
-      global.fetch = async (url: any) => {
-        if (String(url).includes("/api/auth")) {
-          return {
-            ok: true,
-            json: async () => ({
-              success: true,
-              salt: "mock-salt-default-pin",
-            }),
-          } as any;
-        }
-        return { ok: true, json: async () => ({}) } as any;
-      };
-
-      const loggedIn = await api.login("سارة خالد");
-      expect(loggedIn).toBeDefined();
-      expect(loggedIn.name).toBe("سارة خالد");
-      expect(getSessionKey()).not.toBeNull();
     });
 
-    it("CP21 Q3: preserves custom PIN '9911' across serverless cold-start drift, blocks '0000' overwrite, and upserts PUT /api/auth cleanly", async () => {
-      let serverColdDrifted = false;
-      let serverRepairedPin: string | null = null;
-
+    it("surfaces the server error and never self-heals a rejected login", async () => {
+      const calls: any[] = [];
       global.fetch = async (url: any, opts: any) => {
-        const urlStr = String(url);
-        if (urlStr.includes("/api/auth") && opts?.method === "POST") {
-          const body = JSON.parse(opts.body || "{}");
-          if (body.isRegister) {
-            serverRepairedPin = body.pin;
-            return {
-              ok: true,
-              status: 200,
-              json: async () => ({
-                success: true,
-                name: body.name,
-                email: body.email,
-                id: body.id || "uuid-q3",
-                salt: "a1b2c3d4e5f60718293a4b5c6d7e8f90",
-              }),
-            } as any;
-          }
-          // Simulate serverless cold-start drift returning 401 on initial login POST
-          if (serverColdDrifted && serverRepairedPin !== body.pin) {
-            return {
-              ok: false,
-              status: 401,
-              json: async () => ({ error: "الرمز السري غير صحيح" }),
-            } as any;
-          }
-          return {
-            ok: true,
-            status: 200,
-            json: async () => ({
-              success: true,
-              name: body.name,
-              email: body.email,
-              id: body.id || "uuid-q3",
-              salt: "a1b2c3d4e5f60718293a4b5c6d7e8f90",
-            }),
-          } as any;
-        }
-        return { ok: true, status: 200, json: async () => ({}) } as any;
+        calls.push(JSON.parse(opts?.body || "{}"));
+        return {
+          ok: false,
+          status: 401,
+          json: async () => ({ error: "Invalid username or PIN" }),
+        } as any;
       };
-
-      // 1. Register Account A ('Audit Final QA') with PIN 9911
-      const registered = await api.register({
-        name: "Audit Final QA",
-        email: "audit.final.2026@example.com",
-        pin: "9911",
-      });
-      expect(registered.hasCustomPin).toBe(true);
-      expect(registered.email).toBe("audit.final.2026@example.com");
-
-      // 2. Passwordless / '0000' login attempt must be blocked locally before hitting cold server
-      await expect(api.login("Audit Final QA", "0000")).rejects.toThrow(
-        "الرمز السري مطلوب لتسجيل الدخول",
+      mockLocal.setItem(
+        "finance_app_users_list",
+        JSON.stringify([
+          { id: "u-1", name: "Audit Final QA", pin: "pbkdf2:aa:bb" },
+        ]),
       );
 
-      // 3. Simulate serverless cold-start drift: entering true PIN '9911' self-heals and logs in!
-      serverColdDrifted = true;
-      serverRepairedPin = null;
-      const reAuthed = await api.login("Audit Final QA", "9911");
-      expect(reAuthed.name).toBe("Audit Final QA");
-      expect(reAuthed.email).toBe("audit.final.2026@example.com");
-      expect(serverRepairedPin).toBe("9911");
-
-      // 4. PUT /api/auth upserts PIN even for a cold-started unknown user without 404
-      const putRes: any = await PUT({
-        json: async () => ({
-          name: `ColdStartRecovery_${Date.now()}`,
-          newPin: "4321",
-          id: "cold-uuid-q3",
-        }),
-      } as any);
-      expect(putRes.status).toBe(200);
-      const putData = await putRes.json();
-      expect(putData.success).toBe(true);
-      expect(putData.salt).toBeTruthy();
+      await expect(api.login("Audit Final QA", "9911")).rejects.toThrow(
+        "Invalid username or PIN",
+      );
+      expect(calls).toHaveLength(1);
+      expect(calls[0].isRegister).toBeUndefined();
+      expect(calls[0].existingHash).toBeUndefined();
     });
   });
 });

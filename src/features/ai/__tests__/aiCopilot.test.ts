@@ -1,12 +1,52 @@
+import { NextRequest } from "next/server";
 import { describe, it, expect, vi, afterEach } from "vitest";
 import {
   generateFinancialIntelligence,
   scrubLeakedCode,
 } from "../../../../app/api/ai/aiEngine";
-import { POST } from "../../../../app/api/ai/route";
+import { POST as rawAiPOST } from "../../../../app/api/ai/route";
+import { buildSessionCookieHeader } from "../../../../app/api/_lib/session";
 import { selectMetrics } from "../../../shared/lib/context/selectors";
 import { resolveCopilotReplyText } from "../../../shared/ui/TopAIGuide";
 import { api } from "../../../shared/api/api";
+
+const sessionCookieValues: Record<string, string> = Object.fromEntries(
+  buildSessionCookieHeader({ name: "Copilot Tester", id: "copilot-tester-id" })
+    .split("; ")
+    .map((pair: string) => {
+      const index = pair.indexOf("=");
+      return [pair.slice(0, index), pair.slice(index + 1)];
+    }),
+);
+const withSession = async (req: any) => {
+  if (req instanceof Request) {
+    const headers = new Headers(req.headers);
+    headers.set(
+      "cookie",
+      Object.entries(sessionCookieValues)
+        .map(([key, value]) => `${key}=${value}`)
+        .join("; "),
+    );
+    if (req.method === "GET")
+      return new NextRequest(req.url, { method: req.method, headers });
+    return new NextRequest(req.url, {
+      method: req.method,
+      headers,
+      body: await req.text(),
+    });
+  }
+  return {
+    json: req.json,
+    headers: req.headers ?? { get: () => null },
+    cookies: {
+      get: (name: string) =>
+        sessionCookieValues[name]
+          ? { value: sessionCookieValues[name] }
+          : undefined,
+    },
+  };
+};
+const POST = async (req: any) => rawAiPOST(await withSession(req));
 
 describe('AI Copilot ("المرشد الذكي") - Hayat Financial Intelligence Engine', () => {
   const mockUserProfile = {

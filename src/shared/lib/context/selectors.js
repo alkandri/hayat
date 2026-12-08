@@ -9,6 +9,105 @@ const nonNeg = (v) => {
 const clampItem = (v) => Math.min(MAX_FINANCIAL_ITEM, nonNeg(v));
 
 /**
+ * Debt category buckets, so a Balance Sheet row (cc1, car_loan, mortg_bal, …) and a Debt Destroyer
+ * row ("Visa card", "Car loan", …) can be compared on meaning instead of on an exact name.
+ */
+const DEBT_CATEGORY_PATTERNS = [
+  ["credit_card", /(credit|visa|master|amex|card|cc\d|بطاق|فيزا|ماستر)/i],
+  ["mortgage", /(mortgage|mortg|heloc|home\s*loan|عقار|إسكان|رهن)/i],
+  ["vehicle", /(car|auto|vehicle|سيارة|مركبة)/i],
+  ["student", /(student|education\s*loan|دراس)/i],
+  ["personal", /(personal|family|friend|pers_loan|fam_loan|شخصي|عائلي|صديق)/i],
+  ["tax", /(tax|ضريب)/i],
+];
+
+const debtCategory = (value) => {
+  const text = String(value || "");
+  if (!text) return "";
+  for (const [category, pattern] of DEBT_CATEGORY_PATTERNS) {
+    if (pattern.test(text)) return category;
+  }
+  return "";
+};
+
+/**
+ * A Debt Destroyer debt is only already counted in the Balance Sheet when the user recorded the
+ * *same debt* in both places. Matching on amount alone silently deletes real debt (a 5,000 KWD car
+ * loan would hide an unrelated 5,000 KWD credit card), so amounts are only matched inside the same
+ * debt category, and amount-only matching is a last resort for rows that carry no name at all.
+ *
+ * @param {object} liabilities Balance Sheet liability fields ({ cc1, car_loan, ... })
+ * @param {Array<{id?:string,name?:string,amount?:number,category?:string}>} customLiabs Custom Balance Sheet rows
+ * @param {Array<{name?:string,balance?:number,bsField?:string,bsCustomId?:string,linkedToBalanceSheet?:boolean}>} ddDebts
+ * @returns {number} the Debt Destroyer total that is NOT already inside the Balance Sheet
+ */
+export const getUncountedDebtDestroyerBalance = (liabilities = {}, customLiabs = [], ddDebts = []) => {
+  const num = (v) => {
+    const n = Number(v);
+    return Number.isFinite(n) && n > 0 ? n : 0;
+  };
+  const normName = (v) =>
+    String(v || "")
+      .trim()
+      .normalize("NFC")
+      .toLowerCase()
+      .replace(/\s+/g, " ");
+
+  const manualEntries = [
+    ...Object.entries(liabilities || {}).map(([key, amount]) => ({
+      key: normName(key),
+      name: "",
+      category: debtCategory(key),
+      amount: num(amount),
+    })),
+    ...(customLiabs || []).map((c) => ({
+      key: "",
+      id: c?.id,
+      name: normName(c?.name),
+      category: debtCategory(c?.name),
+      amount: num(c?.amount),
+    })),
+  ].filter((entry) => entry.amount > 0);
+
+  const used = new Set();
+  let uncounted = 0;
+
+  for (const debt of ddDebts || []) {
+    const balance = num(debt?.balance);
+    if (!balance) continue;
+
+    // The UI linked this row to a specific Balance Sheet line: it is already counted there.
+    if (debt?.linkedToBalanceSheet) continue;
+
+    const debtName = normName(debt?.name);
+    const debtField = normName(debt?.bsField);
+    const debtCat = debtCategory(debt?.name) || debtCategory(debt?.bsField);
+
+    const matchedIndex = manualEntries.findIndex((entry, i) => {
+      if (used.has(i)) return false;
+      if (debt?.bsCustomId && entry.id && debt.bsCustomId === entry.id) return true;
+      if (debtField && entry.key && debtField === entry.key) return true;
+      if (debtName && entry.name && debtName === entry.name) return true;
+
+      const sameCategory = debtCat && entry.category && debtCat === entry.category;
+      const closeEnough = Math.abs(entry.amount - balance) <= Math.max(1, balance * 0.005);
+      if (sameCategory && closeEnough) return true;
+
+      // Last resort: neither side names the debt, so the amount is the only signal available.
+      const nothingToCompare = !debtName && !debtField && !entry.name;
+      return nothingToCompare && closeEnough;
+    });
+
+    if (matchedIndex === -1) {
+      uncounted += balance;
+    } else {
+      used.add(matchedIndex);
+    }
+  }
+  return uncounted;
+};
+
+/**
  * @param {any} financialData
  * @param {number} [hhMult=1]
  * @param {any} [storeState=null]
@@ -133,7 +232,7 @@ export const selectMetrics = (financialData, hhMult = 1, storeState = null) => {
     liveAssets = Object.values(assets).reduce((s, v) => s + clampItem(v), 0) + customSumA + foreignSumA + portfolioSum;
     // LIVE LIAB: Single source of truth across Dashboard, Balance Sheet, What-If & AI Copilot (BS liabilities + custom + Debt Destroyer)
     const bsLiabSum = Object.values(liab).reduce((s, v) => s + clampItem(v), 0);
-    liveLiab = bsLiabSum + customSumL + ddDebtsSum;
+    liveLiab = bsLiabSum + customSumL + getUncountedDebtDestroyerBalance(liab, customLiabs, ddDebts);
   }
 
   const liveNW = liveAssets - liveLiab;
@@ -141,8 +240,8 @@ export const selectMetrics = (financialData, hhMult = 1, storeState = null) => {
   const totalAssets = liveAssets * hhMult;
   const totalLiab = liveLiab * hhMult;
   const netWorth = liveNW * hhMult;
-  const solvency = totalAssets > 0 ? (netWorth / totalAssets) * 100 : null;
-  const dte = netWorth !== 0 ? (totalLiab / netWorth) * 100 : null;
+  const solvency = totalAssets > 0 && netWorth >= 0 ? (netWorth / totalAssets) * 100 : null;
+  const dte = netWorth > 0 ? (totalLiab / netWorth) * 100 : null;
   const efMonths = mExpenses > 0 ? liquid / mExpenses : null;
 
   const getDtiRate = (inc, debt) => { if (!inc || inc <= 0) return 0; return (debt / inc) * 100; };

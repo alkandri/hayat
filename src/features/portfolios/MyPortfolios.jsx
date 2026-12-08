@@ -421,6 +421,7 @@ export default function MyPortfolios() {
       {showForm && (
         <TransactionForm
           portfolios={portfolios}
+          transactions={data.transactions}
           onAdd={data.addTransaction}
           onCreatePortfolio={data.addPortfolio}
           onOpenManager={() => setShowManager(true)}

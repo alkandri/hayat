@@ -271,7 +271,8 @@ describe("Checkpoint 6 Defect Fix: Balance Sheet and Annual Tracker Reload Persi
   });
 
   it("4. Checkpoint 28 §6: Custom-PIN (54321) Balance Sheet (138,826 / 18,000) & 96-cell Annual Tracker survive tab reopen even when sessionStorage is empty at t=0ms", async () => {
-    global.fetch = async (url: any) => {
+    let serverProfile: Record<string, any> | null = null;
+    global.fetch = async (url: any, opts: any) => {
       if (String(url).includes("/api/auth")) {
         return {
           ok: true,
@@ -281,6 +282,18 @@ describe("Checkpoint 6 Defect Fix: Balance Sheet and Annual Tracker Reload Persi
             salt: "salt-monira-54321",
           }),
         } as any;
+      }
+      if (String(url).includes("/api/user/data")) {
+        if (opts?.method === "POST") {
+          const body = JSON.parse(opts.body || "{}");
+          const sections = body._delta
+            ? body.sections ||
+              (body.section ? { [body.section]: body.data } : {})
+            : body;
+          serverProfile = { ...(serverProfile || {}), ...sections };
+          return { ok: true, json: async () => ({ success: true }) } as any;
+        }
+        return { ok: true, json: async () => serverProfile } as any;
       }
       return { ok: false, status: 404, json: async () => ({}) } as any;
     };
@@ -331,6 +344,6 @@ describe("Checkpoint 6 Defect Fix: Balance Sheet and Annual Tracker Reload Persi
     expect(Object.keys(reloaded.annualTracker.months).length).toBe(12);
     expect(reloaded.annualTracker.months[1].__main_incJob).toBe(3200);
     expect(reloaded.annualTracker.months[12].__main_expDebt).toBe(0);
-    expect(getSessionKey()).not.toBeNull();
+    expect(getSessionKey()).toBeNull();
   });
 });

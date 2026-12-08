@@ -160,19 +160,23 @@ describe("Checkpoint 31 — Section 9 (U1–U16) Unverified Surfaces Hardening S
     expect(onboarding).toContain('autoComplete="current-password"');
     // Must not block manual login because `email` state is empty
     expect(onboarding).not.toContain("Incorrect Email");
-    expect(onboarding).toContain(
-      "Invalid username or PIN. Please check your credentials.",
-    );
-    expect(onboarding).toContain("اسم المستخدم أو الرمز السري غير صحيح.");
+    expect(onboarding).toContain("Invalid username or PIN");
+    expect(onboarding).toContain("اسم المستخدم أو الرمز السري غير صحيح");
 
-    // Verify PIN mismatch rejection via api.verifyPin
     vi.stubGlobal(
       "fetch",
-      vi.fn(async () => ({
-        ok: false,
-        status: 401,
-        json: async () => ({ error: "Invalid credentials" }),
-      })),
+      vi.fn(async (_url: string, init: { body?: string }) => {
+        const body = JSON.parse(init?.body || "{}");
+        const ok = body.pin === "54321";
+        return {
+          ok,
+          status: ok ? 200 : 401,
+          json: async () =>
+            ok
+              ? { success: true, salt: "0123456789abcdef0123456789abcdef" }
+              : { error: "Invalid credentials" },
+        };
+      }),
     );
     const hash = await api.hashPin("54321", "0123456789abcdef0123456789abcdef");
     const wrongAttempt = await api.verifyPin("99999", hash, "سالم الاختباري");

@@ -56,6 +56,24 @@ describe("DEF-01: Controlled A/B Cross-Account Isolation Test (New Next.js Archi
           currentSessionUser = null;
           return { ok: true, json: async () => ({ success: true }) } as any;
         }
+        if (!opts?.method || opts.method === "GET") {
+          const sessionUser = currentSessionUser as {
+            name: string;
+            id: string;
+          } | null;
+          return {
+            ok: true,
+            json: async () =>
+              sessionUser
+                ? {
+                    success: true,
+                    name: sessionUser.name,
+                    id: sessionUser.id,
+                    role: "user",
+                  }
+                : { success: false, name: null, id: null },
+          } as any;
+        }
         if (opts?.method === "POST") {
           const body = JSON.parse(opts.body || "{}");
           const userId = body.id || `uuid-${body.name}`;

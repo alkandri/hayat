@@ -2,10 +2,18 @@ const fs = require('fs/promises');
 const path = require('path');
 
 const isVercel = process.env.VERCEL === '1' || process.env.VERCEL;
-const DB_DIR = isVercel ? path.join('/tmp', 'data') : path.join(process.cwd(), 'data');
+const DB_DIR =
+  process.env.HAYAT_DATA_DIR || (isVercel ? path.join('/tmp', 'data') : path.join(process.cwd(), 'data'));
 const DB_FILE = path.join(DB_DIR, 'db.json');
 const CREDS_FILE = path.join(DB_DIR, 'credentials.json');
 const USERS_FILE = path.join(DB_DIR, 'users.json');
+const TICKETS_FILE = path.join(DB_DIR, 'tickets.json');
+
+const KEY_PREFIX = 'hayat:';
+const KEY_USERS = `${KEY_PREFIX}users`;
+const KEY_CREDS = `${KEY_PREFIX}credentials`;
+const KEY_TICKETS = `${KEY_PREFIX}support_tickets`;
+const userDataKey = (username) => `${KEY_PREFIX}data:${String(username).trim().normalize('NFC').toLowerCase()}`;
 
 const DEFAULT_DEMO_USERS = {
   user: {
@@ -24,71 +32,155 @@ const DEFAULT_DEMO_USERS = {
   },
 };
 
+let redisClient;
+
+function getRedis() {
+  if (redisClient !== undefined) return redisClient;
+  redisClient = null;
+  const url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
+  if (url && token) {
+    try {
+      const { Redis } = require('@upstash/redis');
+      redisClient = new Redis({ url, token });
+    } catch (err) {
+      console.warn('Persistent store unavailable, using file storage:', err?.message);
+      redisClient = null;
+    }
+  }
+  return redisClient;
+}
+
+function isPersistent() {
+  return Boolean(getRedis()) || !isVercel;
+}
+
 async function ensureDB() {
   try {
     await fs.access(DB_DIR);
   } catch {
     await fs.mkdir(DB_DIR, { recursive: true });
   }
-
-  try {
-    await fs.access(DB_FILE);
-  } catch {
-    await fs.writeFile(DB_FILE, JSON.stringify({}));
-  }
-
-  try {
-    await fs.access(CREDS_FILE);
-  } catch {
-    await fs.writeFile(CREDS_FILE, JSON.stringify({}));
-  }
-
-  try {
-    await fs.access(USERS_FILE);
-  } catch {
-    await fs.writeFile(USERS_FILE, JSON.stringify(DEFAULT_DEMO_USERS, null, 2));
+  const defaults = [
+    [DB_FILE, {}],
+    [CREDS_FILE, {}],
+    [USERS_FILE, DEFAULT_DEMO_USERS],
+    [TICKETS_FILE, []],
+  ];
+  for (const [file, value] of defaults) {
+    try {
+      await fs.access(file);
+    } catch {
+      await fs.writeFile(file, JSON.stringify(value, null, 2));
+    }
   }
 }
 
-async function getUserData(username) {
+async function readFileJSON(file, fallback) {
   await ensureDB();
-  const data = await fs.readFile(DB_FILE, 'utf-8');
-  const db = JSON.parse(data);
+  try {
+    return JSON.parse(await fs.readFile(file, 'utf-8'));
+  } catch {
+    return fallback;
+  }
+}
+
+async function writeFileJSON(file, value) {
+  await ensureDB();
+  await fs.writeFile(file, JSON.stringify(value, null, 2));
+}
+
+async function getUserData(username) {
+  if (!username) return null;
+  const redis = getRedis();
+  if (redis) {
+    const value = await redis.get(userDataKey(username));
+    return value ?? null;
+  }
+  const db = await readFileJSON(DB_FILE, {});
   return db[username] || null;
 }
 
 async function saveUserData(username, userData) {
-  await ensureDB();
-  const data = await fs.readFile(DB_FILE, 'utf-8');
-  const db = JSON.parse(data);
-  db[username] = userData;
-  await fs.writeFile(DB_FILE, JSON.stringify(db, null, 2));
+  if (!username) return;
+  const redis = getRedis();
+  if (redis) {
+    if (userData === undefined || userData === null) {
+      await redis.del(userDataKey(username));
+    } else {
+      await redis.set(userDataKey(username), userData);
+    }
+    return;
+  }
+  const db = await readFileJSON(DB_FILE, {});
+  if (userData === undefined || userData === null) {
+    delete db[username];
+  } else {
+    db[username] = userData;
+  }
+  await writeFileJSON(DB_FILE, db);
 }
 
 async function getCredentials() {
-  await ensureDB();
-  const data = await fs.readFile(CREDS_FILE, 'utf-8');
-  return JSON.parse(data);
+  const redis = getRedis();
+  if (redis) return (await redis.get(KEY_CREDS)) || {};
+  return readFileJSON(CREDS_FILE, {});
 }
 
 async function saveCredentials(creds) {
-  await ensureDB();
-  await fs.writeFile(CREDS_FILE, JSON.stringify(creds, null, 2));
+  const redis = getRedis();
+  if (redis) {
+    await redis.set(KEY_CREDS, creds);
+    return;
+  }
+  await writeFileJSON(CREDS_FILE, creds);
 }
 
 async function getUsers() {
-  await ensureDB();
-  try {
-    const data = await fs.readFile(USERS_FILE, 'utf-8');
-    return JSON.parse(data);
-  } catch {
-    return { ...DEFAULT_DEMO_USERS };
+  const redis = getRedis();
+  if (redis) {
+    const users = await redis.get(KEY_USERS);
+    return users && typeof users === 'object' ? { ...DEFAULT_DEMO_USERS, ...users } : { ...DEFAULT_DEMO_USERS };
   }
+  return readFileJSON(USERS_FILE, { ...DEFAULT_DEMO_USERS });
 }
 
 async function saveUsers(users) {
-  await ensureDB();
-  await fs.writeFile(USERS_FILE, JSON.stringify(users, null, 2));
+  const redis = getRedis();
+  if (redis) {
+    await redis.set(KEY_USERS, users);
+    return;
+  }
+  await writeFileJSON(USERS_FILE, users);
+}
+
+async function addSupportTicket(ticket) {
+  const redis = getRedis();
+  if (redis) {
+    await redis.lpush(KEY_TICKETS, ticket);
+    await redis.ltrim(KEY_TICKETS, 0, 4999);
+    return ticket;
+  }
+  const tickets = await readFileJSON(TICKETS_FILE, []);
+  tickets.unshift(ticket);
+  await writeFileJSON(TICKETS_FILE, tickets.slice(0, 5000));
+  return ticket;
+}
+
+async function getSupportTickets() {
+  const redis = getRedis();
+  if (redis) return (await redis.lrange(KEY_TICKETS, 0, -1)) || [];
+  return readFileJSON(TICKETS_FILE, []);
+}
+
+async function saveSupportTickets(tickets) {
+  const redis = getRedis();
+  if (redis) {
+    await redis.del(KEY_TICKETS);
+    if (tickets.length) await redis.rpush(KEY_TICKETS, ...tickets);
+    return;
+  }
+  await writeFileJSON(TICKETS_FILE, tickets);
 }
 
 module.exports = {
@@ -98,4 +190,8 @@ module.exports = {
   saveCredentials,
   getUsers,
   saveUsers,
+  addSupportTicket,
+  getSupportTickets,
+  saveSupportTickets,
+  isPersistent,
 };
