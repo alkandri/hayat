@@ -842,12 +842,12 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
                       const hint = maskRegisteredEmail(recoveryTargetUser?.email);
                       if (hint) {
                         return isEn
-                          ? `Confirm your registered email (${hint}) to set a new PIN.`
-                          : `يرجى تأكيد بريدك الإلكتروني المسجل (${hint}) لتعيين رمز سري جديد.`;
+                          ? `Enter your registered email (${hint}). We will e-mail it a one-time code to set a new PIN.`
+                          : `أدخل بريدك الإلكتروني المسجل (${hint}) وسنرسل إليه رمزاً لمرة واحدة لتعيين رمز سري جديد.`;
                       }
                       return isEn
-                        ? 'Enter your profile name and registered email address to verify ownership.'
-                        : 'أدخل اسم الحساب وبريدك الإلكتروني المسجل للتحقق من ملكية الحساب.';
+                        ? 'Enter your profile name and registered email. We will e-mail that address a one-time code.'
+                        : 'أدخل اسم الحساب وبريدك الإلكتروني المسجل، وسنرسل إلى ذلك البريد رمزاً لمرة واحدة.';
                     })()}
                   </p>
                   <input
