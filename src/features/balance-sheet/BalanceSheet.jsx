@@ -390,6 +390,9 @@ export default function BalanceSheet() {
   // Subtotals
   // Subtotals
   const liq = (Number(aArgs.checking)||0) + (Number(aArgs.savings)||0) + (Number(aArgs.money_market)||0) + (Number(aArgs.cash)||0) + getCustomSumA('liquid');
+  // Product decision (review §6.1): "Total Investments" equals the rows shown under Investments.
+  // Foreign assets have their own section and subtotal, and appear as their own slice in the
+  // allocation charts, so the five category subtotals always add up to Total Assets (tA).
   const inv = (Number(aArgs.ret_acct)||0) + (Number(aArgs.inv_acct)||0) + (Number(aArgs.edu_sav)||0) + getCustomSumA('invest') + portfolioSum;
   const re = (Number(aArgs.home_val)||0) + (Number(aArgs.rental_prop)||0) + getCustomSumA('real_estate');
 
@@ -541,7 +544,8 @@ export default function BalanceSheet() {
                         { name: isEn ? 'Liquid' : 'السيولة', value: liq, color: 'var(--accent-green)' },
                         { name: isEn ? 'Invests' : 'الاستثمارات', value: inv, color: 'var(--accent-blue)' },
                         { name: isEn ? 'Real Est.' : 'العقار', value: re, color: 'var(--accent-gold)' },
-                        { name: isEn ? 'Others' : 'أخرى', value: pp, color: 'var(--accent-dash)' }
+                        { name: isEn ? 'Others' : 'أخرى', value: pp, color: 'var(--accent-dash)' },
+                        { name: isEn ? 'Foreign' : 'أجنبية', value: foreignSumA, color: 'var(--accent-purple, #8b5cf6)' }
                       ].filter(d => d.value > 0)}
                       cx="50%"
                       cy="50%"
@@ -555,7 +559,8 @@ export default function BalanceSheet() {
                         { name: isEn ? 'Liquid' : 'السيولة', value: liq, color: 'var(--accent-green)' },
                         { name: isEn ? 'Invests' : 'الاستثمارات', value: inv, color: 'var(--accent-blue)' },
                         { name: isEn ? 'Real Est.' : 'العقار', value: re, color: 'var(--accent-gold)' },
-                        { name: isEn ? 'Others' : 'أخرى', value: pp, color: 'var(--accent-dash)' }
+                        { name: isEn ? 'Others' : 'أخرى', value: pp, color: 'var(--accent-dash)' },
+                        { name: isEn ? 'Foreign' : 'أجنبية', value: foreignSumA, color: 'var(--accent-purple, #8b5cf6)' }
                       ].filter(d => d.value > 0).map((entry, index) => (
                         <Cell key={`cell-${index}`} fill={entry.color} stroke="var(--bg-card)" strokeWidth={2} />
                       ))}
@@ -574,6 +579,9 @@ export default function BalanceSheet() {
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><div style={{ width:'10px', height:'10px', borderRadius:'50%', background:'var(--accent-blue)' }}></div> {isEn?'Invests':'الاستثمارات'} ({((inv/tA)*100).toFixed(0)}%)</div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><div style={{ width:'10px', height:'10px', borderRadius:'50%', background:'var(--accent-gold)' }}></div> {isEn?'Real Est.':'العقار'} ({((re/tA)*100).toFixed(0)}%)</div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><div style={{ width:'10px', height:'10px', borderRadius:'50%', background:'var(--accent-dash)' }}></div> {isEn?'Others':'أخرى'} ({((pp/tA)*100).toFixed(0)}%)</div>
+                {foreignSumA > 0 && (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><div style={{ width:'10px', height:'10px', borderRadius:'50%', background:'var(--accent-purple, #8b5cf6)' }}></div> {isEn?'Foreign':'أجنبية'} ({((foreignSumA/tA)*100).toFixed(0)}%)</div>
+                )}
               </div>
             </div>
           )}
@@ -871,6 +879,12 @@ export default function BalanceSheet() {
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><span style={{ width: '12px', height: '12px', borderRadius: '50%', background: 'var(--accent-dash)' }}></span><span style={{ fontSize: '0.9rem' }}>{isEn ? 'Personal Property' : 'ممتلكات عينية'}</span></div>
               <strong style={{ fontSize: '0.9rem' }}>{tA > 0 ? ((pp/tA)*100).toFixed(1) : 0}%</strong>
             </div>
+            {foreignSumA > 0 && (
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><span style={{ width: '12px', height: '12px', borderRadius: '50%', background: 'var(--accent-purple, #8b5cf6)' }}></span><span style={{ fontSize: '0.9rem' }}>{isEn ? 'Foreign Assets' : 'أصول أجنبية'}</span></div>
+                <strong style={{ fontSize: '0.9rem' }}>{tA > 0 ? ((foreignSumA/tA)*100).toFixed(1) : 0}%</strong>
+              </div>
+            )}
           </div>
         </div>
         
@@ -884,7 +898,8 @@ export default function BalanceSheet() {
                     { name: isEn ? 'Liquid Assets' : 'السيولة', value: liq, color: 'var(--accent-green)' },
                     { name: isEn ? 'Investments' : 'الاستثمارات', value: inv, color: 'var(--accent-blue)' },
                     { name: isEn ? 'Real Estate' : 'العقار', value: re, color: 'var(--accent-gold)' },
-                    { name: isEn ? 'Personal Property' : 'ممتلكات عينية', value: pp, color: 'var(--accent-dash)' }
+                    { name: isEn ? 'Personal Property' : 'ممتلكات عينية', value: pp, color: 'var(--accent-dash)' },
+                    { name: isEn ? 'Foreign Assets' : 'أصول أجنبية', value: foreignSumA, color: 'var(--accent-purple, #8b5cf6)' }
                   ].filter(d => d.value > 0)}
                   cx="50%"
                   cy="50%"
@@ -898,7 +913,8 @@ export default function BalanceSheet() {
                     { name: isEn ? 'Liquid Assets' : 'السيولة', value: liq, color: 'var(--accent-green)' },
                     { name: isEn ? 'Investments' : 'الاستثمارات', value: inv, color: 'var(--accent-blue)' },
                     { name: isEn ? 'Real Estate' : 'العقار', value: re, color: 'var(--accent-gold)' },
-                    { name: isEn ? 'Personal Property' : 'ممتلكات عينية', value: pp, color: 'var(--accent-dash)' }
+                    { name: isEn ? 'Personal Property' : 'ممتلكات عينية', value: pp, color: 'var(--accent-dash)' },
+                    { name: isEn ? 'Foreign Assets' : 'أصول أجنبية', value: foreignSumA, color: 'var(--accent-purple, #8b5cf6)' }
                   ].filter(d => d.value > 0).map((entry, index) => (
                     <Cell key={`cell-${index}`} fill={entry.color} stroke="var(--bg-primary)" strokeWidth={3} />
                   ))}

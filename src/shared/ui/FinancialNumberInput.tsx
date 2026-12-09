@@ -26,6 +26,8 @@ export default function FinancialNumberInput(props: FinancialNumberInputProps) {
     currency = "KWD",
     formatAs = "currency",
     allowNegative,
+    // Handled inside handleFocus; must not be spread onto <input> or it would replace handleFocus.
+    onFocus: _onFocusProp,
     ...rest
   } = props;
   const { lang = "ar" } = useLanguage() || {};
@@ -36,6 +38,12 @@ export default function FinancialNumberInput(props: FinancialNumberInputProps) {
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const validationTimerRef = useRef<NodeJS.Timeout | null>(null);
   const [userTypedZero, setUserTypedZero] = useState<boolean>(false);
+  // VAL-01: an entry containing a character this field cannot accept (a minus sign where negatives
+  // are not allowed, letters, "1e6"...) is shown as typed, flagged, and NEVER committed. On blur the
+  // field returns to the value it had when it was focused. Previously the bad character was dropped
+  // and the remaining digits were saved ("-100" became +100, "1e6" became 16).
+  const [invalidEntry, setInvalidEntry] = useState<boolean>(false);
+  const valueAtFocusRef = useRef<number | string | null | undefined>(undefined);
 
   const isLikelyRateOrCount =
     props.formatAs === undefined &&
@@ -96,6 +104,8 @@ export default function FinancialNumberInput(props: FinancialNumberInputProps) {
 
   const handleFocus = (e: React.FocusEvent<HTMLInputElement>) => {
     setIsFocused(true);
+    setInvalidEntry(false);
+    valueAtFocusRef.current = effectiveValue;
     setLocalValue(
       effectiveValue === null ||
         effectiveValue === undefined ||
@@ -120,7 +130,9 @@ export default function FinancialNumberInput(props: FinancialNumberInputProps) {
     rawVal = rawVal.replace(/[\u2010-\u2015\u2212\uFF0D]/g, "-");
 
     if (/[^0-9.,\-\s]/.test(rawVal)) {
-      showValidation("Numbers only", "أرقام فقط");
+      setLocalValue(originalRaw);
+      setInvalidEntry(true);
+      showValidation("Numbers only — not saved", "أرقام فقط — لم يُحفظ");
       return;
     }
 
@@ -135,11 +147,19 @@ export default function FinancialNumberInput(props: FinancialNumberInputProps) {
       rest.min !== undefined ? Number(rest.min) : allowNegative ? -9999999 : 0;
     const maxVal = rest.max !== undefined ? Number(rest.max) : 9999999;
 
-    // If the input doesn't allow negatives, instantly reject and zero it out instead of converting to positive
+    // A minus sign where negatives are not allowed: keep the text visible, flag it, commit nothing.
+    // (Zeroing it out made the next digits produce a positive number: "-100" -> 0 -> 1 -> 10 -> 100.)
     if (minVal >= 0 && rawVal.includes("-")) {
-      rawVal = "0";
-      showValidation("Negative not allowed", "السالب غير مسموح");
+      setLocalValue(originalRaw);
+      setInvalidEntry(true);
+      showValidation(
+        "Negative not allowed — not saved",
+        "السالب غير مسموح — لم يُحفظ",
+      );
+      return;
     }
+
+    setInvalidEntry(false);
 
     if (rawVal.replace(/[^0-9]/g, "").length > 15) {
       const clampedExtreme = rawVal.startsWith("-") ? minVal : maxVal;
@@ -227,6 +247,33 @@ export default function FinancialNumberInput(props: FinancialNumberInputProps) {
 
   const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
     setIsFocused(false);
+
+    if (invalidEntry) {
+      // Revert to the value the field had before this edit and say so; nothing is saved.
+      const previous = valueAtFocusRef.current;
+      const previousStr =
+        previous === null || previous === undefined ? "" : String(previous);
+      setInvalidEntry(false);
+      setLocalValue(previousStr);
+      showValidation(
+        "Not saved — previous value kept",
+        "لم يُحفظ — بقيت القيمة السابقة",
+      );
+      const restored = {
+        ...e,
+        target: {
+          ...e.target,
+          value: previousStr,
+          valueAsNumber: previousStr === "" ? NaN : Number(previousStr),
+          name: e.target.name,
+        },
+      } as React.FocusEvent<HTMLInputElement> &
+        React.ChangeEvent<HTMLInputElement>;
+      if (onChange)
+        onChange(restored as unknown as React.ChangeEvent<HTMLInputElement>);
+      if (onBlur) onBlur(restored);
+      return;
+    }
 
     setShowSaved(true);
     if (timerRef.current) clearTimeout(timerRef.current);
@@ -360,7 +407,7 @@ export default function FinancialNumberInput(props: FinancialNumberInputProps) {
         inputMode="decimal"
         min={rest.min !== undefined ? rest.min : "0"}
         max={rest.max !== undefined ? rest.max : "9999999"}
-        aria-invalid={Boolean(validationMsg)}
+        aria-invalid={Boolean(validationMsg) || invalidEntry}
         style={{ ...mergedStyle, width: "100%" }}
         className={className}
         value={
