@@ -241,6 +241,9 @@ export const selectMetrics = (financialData, hhMult = 1, storeState = null) => {
   const totalLiab = liveLiab * hhMult;
   const netWorth = liveNW * hhMult;
   const solvency = totalAssets > 0 && netWorth >= 0 ? (netWorth / totalAssets) * 100 : null;
+  // Debt-to-equity is only meaningful with positive equity. With zero/negative net worth the ratio
+  // is mathematically defined but financially meaningless (it renders as a negative percentage and
+  // would score as "healthy debt"). Report null and let the UI show "n/a".
   const dte = netWorth > 0 ? (totalLiab / netWorth) * 100 : null;
   const efMonths = mExpenses > 0 ? liquid / mExpenses : null;
 

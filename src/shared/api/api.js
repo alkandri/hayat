@@ -12,6 +12,7 @@
 
 import CryptoJS from 'crypto-js';
 import glossaryV2 from './glossary_v2.json';
+import { forgetDeviceData as purgeDeviceData } from '@/shared/lib/utils/deviceData';
 
 const NETWORK_DELAY_MS = 300;
 const SECRET_KEY = "hayat_finance_local_secret_key";
@@ -443,7 +444,22 @@ export const api = {
       try {
         const errData = await res.json();
         if (errData?.error) message = errData.error;
-      } catch (e) {}
+        if (errData?.migratable) {
+          // Legacy account without a PIN: let the UI offer first-time PIN setup.
+          const error = new Error(message);
+          // @ts-ignore - additive metadata on the thrown error
+          error.code = 'legacyPin';
+          // @ts-ignore
+          error.migratable = true;
+          // @ts-ignore
+          error.emailHint = errData.emailHint || '';
+          // @ts-ignore
+          error.loginName = effectiveLoginName;
+          throw error;
+        }
+      } catch (e) {
+        if (e && e.code === 'legacyPin') throw e;
+      }
       throw new Error(message);
     }
     
@@ -610,6 +626,61 @@ export const api = {
     return newUser;
   },
 
+  /**
+   * First-time PIN setup for a legacy (PIN-less) account. Returns the same shape as login().
+   */
+  async migrateLegacyAccount({ name, pin, email }) {
+    await delay(NETWORK_DELAY_MS);
+    const res = await fetch('/api/auth', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'migrate',
+        name: (name || '').trim().normalize('NFC'),
+        pin: String(pin || '').trim().normalize('NFC'),
+        recoveryEmail: String(email || '').trim().normalize('NFC'),
+      }),
+    });
+    if (!res.ok) {
+      let message = 'Could not set a PIN for this account.';
+      try {
+        const errData = await res.json();
+        if (errData?.error) message = errData.error;
+      } catch (e) {}
+      throw new Error(message);
+    }
+    const data = await res.json();
+    const user = {
+      name: data.name,
+      email: data.email || '',
+      role: data.role || 'user',
+      id: data.id,
+      status: 'active',
+      salt: sessionSalt(data) || undefined,
+      pinLength: String(pin || '').length || 4,
+      hasCustomPin: true,
+      disabledModules: {},
+      created_at: new Date().toISOString(),
+      last_active: new Date().toISOString(),
+    };
+    if (typeof window !== 'undefined' && window.localStorage) {
+      window.localStorage.setItem('finance_app_current_user', JSON.stringify(user));
+      const list = parseStoredArray(window.localStorage.getItem('finance_app_users_list'));
+      const idx = list.findIndex((u) => u && u.id === user.id);
+      if (idx === -1) list.push(user);
+      else list[idx] = { ...list[idx], ...user };
+      window.localStorage.setItem('finance_app_users_list', JSON.stringify(list));
+    }
+    if (sessionSalt(data) && pin) {
+      const vaultKey = await hashPin(String(pin).trim().normalize('NFC'), sessionSalt(data));
+      setSessionKey(vaultKey);
+      setIdentitySessionKey(user.name, vaultKey);
+      setIdentitySessionKey(user.id, vaultKey);
+      setActiveIdentity(user.name);
+    }
+    return user;
+  },
+
   async logout() {
     // Deliberately NOT clearing the per-identity vault keys: the store re-hydrates right after
     // logout and the same user's data must still decrypt. Nothing is written to storage here.
@@ -667,6 +738,23 @@ export const api = {
       // account's data when it logs out. A per-device "forget my data" action is still required.
     }
     return true;
+  },
+
+  /**
+   * Explicit "remove my data from this device" (PRIV-01). Unlike logout this is destructive on
+   * purpose, so the UI asks for confirmation first. It never calls the server.
+   */
+  forgetDeviceData(identity) {
+    if (typeof window === 'undefined' || !window.localStorage) return 0;
+    let removed = 0;
+    try {
+      removed = purgeDeviceData(identity);
+    } catch (e) {}
+    try {
+      window.localStorage.removeItem('finance_app_audit_logs');
+      removed += 1;
+    } catch (e) {}
+    return removed;
   },
 
   async updatePin(name, newPin, currentPin, recoveryEmail) {

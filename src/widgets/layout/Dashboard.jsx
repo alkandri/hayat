@@ -736,7 +736,9 @@ export default function Dashboard() {
               </div>
               <div>
                 <div style={{ fontSize: '0.78rem', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '0.2rem' }}>{isEn ? 'Debt/Equity' : 'الدين للملكية'}</div>
-                <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.2rem', fontWeight: 'bold', color: 'var(--text-primary)' }}>{formatPct(dte)}</div>
+                <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.2rem', fontWeight: 'bold', color: dte === null ? 'var(--text-muted)' : 'var(--text-primary)' }}>
+                  {dte === null ? (isEn ? 'n/a' : 'غير متاح') : formatPct(dte)}
+                </div>
               </div>
               <div>
                 <div style={{ fontSize: '0.78rem', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '0.2rem' }}>{isEn ? 'Emergency' : 'الطوارئ'}</div>

@@ -46,6 +46,8 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
   const userInteractedRef = useRef(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
+  // Legacy (pre-PIN) account detected at sign-in: offer first-time PIN setup instead of a dead end.
+  const [pinMigration, setPinMigration] = useState(null); // { name, emailHint, email, pin, error, busy }
 
   useEffect(() => {
     if (userInteractedRef.current) return;
@@ -294,7 +296,19 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
       await onComplete({ name: identifier, email: identifier.includes('@') ? identifier : '', pin: pIn, isNew: false });
     } catch (err) {
       const errMsg = err?.message || (isEn ? 'Invalid username or PIN' : 'اسم المستخدم أو الرمز السري غير صحيح');
-      setSubmitError(errMsg);
+      // @ts-ignore - legacyPin metadata is attached by the API layer
+      if (err?.migratable) {
+        setPinMigration({
+          name: err.loginName || identifier,
+          emailHint: err.emailHint || '',
+          email: '',
+          pin: '',
+          error: '',
+          busy: false,
+        });
+      } else {
+        setSubmitError(errMsg);
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -1700,6 +1714,103 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
                   }}
                 >
                   {submitError}
+                </div>
+              )}
+
+              {pinMigration && (
+                <div
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label={isEn ? 'Set a PIN for your account' : 'تعيين رمز سري لحسابك'}
+                  style={{
+                    background: 'var(--bg-panel)',
+                    border: '1px solid var(--border)',
+                    borderRadius: '12px',
+                    padding: '1rem',
+                    marginBottom: '1rem',
+                    textAlign: isEn ? 'left' : 'right',
+                  }}
+                >
+                  <p style={{ margin: '0 0 0.5rem 0', fontSize: '0.85rem', fontWeight: 600 }}>
+                    {isEn ? 'This account was created before PINs were required' : 'أُنشئ هذا الحساب قبل إلزام الرمز السري'}
+                  </p>
+                  <p style={{ margin: '0 0 0.75rem 0', fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+                    {isEn
+                      ? `Confirm the email on this account${pinMigration.emailHint ? ` (${pinMigration.emailHint})` : ''} and choose a PIN. Nothing else changes.`
+                      : `أكّد البريد المسجل في الحساب${pinMigration.emailHint ? ` (${pinMigration.emailHint})` : ''} واختر رمزاً سرياً. لا يتغير أي شيء آخر.`}
+                  </p>
+                  <input
+                    type="email"
+                    dir="ltr"
+                    className="input-field"
+                    aria-label={isEn ? 'Registered email' : 'البريد الإلكتروني المسجل'}
+                    placeholder={isEn ? 'Registered email' : 'البريد الإلكتروني المسجل'}
+                    value={pinMigration.email}
+                    onChange={(e) => setPinMigration({ ...pinMigration, email: e.target.value, error: '' })}
+                    style={{ width: '100%', marginBottom: '0.5rem' }}
+                  />
+                  <input
+                    type="password"
+                    inputMode="numeric"
+                    className="input-field"
+                    dir="ltr"
+                    maxLength={6}
+                    aria-label={isEn ? 'Choose a PIN (4-6 digits)' : 'اختر رمزاً سرياً (4-6 أرقام)'}
+                    placeholder={isEn ? 'New PIN (4-6 digits)' : 'رمز سري جديد (4-6 أرقام)'}
+                    value={pinMigration.pin}
+                    onChange={(e) => setPinMigration({ ...pinMigration, pin: normalizePinDigits(e.target.value).slice(0, 6), error: '' })}
+                    style={{ width: '100%', marginBottom: '0.5rem' }}
+                  />
+                  {pinMigration.error && (
+                    <p role="alert" style={{ color: 'var(--accent-red)', fontSize: '0.78rem', margin: '0 0 0.5rem 0' }}>
+                      {pinMigration.error}
+                    </p>
+                  )}
+                  <div style={{ display: 'flex', gap: '0.5rem' }}>
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      disabled={pinMigration.busy}
+                      onClick={async () => {
+                        if (!/^[0-9]{4,6}$/.test(pinMigration.pin)) {
+                          setPinMigration({ ...pinMigration, error: isEn ? 'Choose a PIN of 4 to 6 digits.' : 'اختر رمزاً من 4 إلى 6 أرقام.' });
+                          return;
+                        }
+                        if (pinMigration.pin === '0000') {
+                          setPinMigration({ ...pinMigration, error: isEn ? 'Choose a PIN other than 0000.' : 'اختر رمزاً غير 0000.' });
+                          return;
+                        }
+                        setPinMigration({ ...pinMigration, busy: true, error: '' });
+                        try {
+                          const { api } = await import('@/shared/api/api');
+                          await api.migrateLegacyAccount({
+                            name: pinMigration.name,
+                            pin: pinMigration.pin,
+                            email: pinMigration.email,
+                          });
+                          setPinMigration(null);
+                          await onComplete({ name: pinMigration.name, email: pinMigration.email, pin: pinMigration.pin, isNew: false });
+                        } catch (e) {
+                          setPinMigration({
+                            ...pinMigration,
+                            busy: false,
+                            error: e?.message || (isEn ? 'Could not verify that email. Check it and try again.' : 'تعذر التحقق من البريد. تأكد منه وحاول مرة أخرى.'),
+                          });
+                        }
+                      }}
+                      style={{ flex: 1 }}
+                    >
+                      {pinMigration.busy ? (isEn ? 'Saving…' : 'جارٍ الحفظ…') : (isEn ? 'Set PIN and sign in' : 'تعيين الرمز والدخول')}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      onClick={() => setPinMigration(null)}
+                      style={{ flex: 1 }}
+                    >
+                      {isEn ? 'Cancel' : 'إلغاء'}
+                    </button>
+                  </div>
                 </div>
               )}
 
