@@ -5,7 +5,8 @@ import os from 'os';
 import { NextRequest } from 'next/server';
 
 const tmpDir = path.join(os.tmpdir(), `hayat-migrate-${Date.now()}`);
-let authPOST, authGET, healthGET;
+let authPOST, authGET, healthGET, setRecoveryMailer;
+const outbox = [];
 
 beforeAll(async () => {
   process.env.HAYAT_DATA_DIR = tmpDir;
@@ -14,7 +15,15 @@ beforeAll(async () => {
   await fs.mkdir(tmpDir, { recursive: true });
   ({ POST: authPOST, GET: authGET } = await import('../../../../app/api/auth/route.js'));
   ({ GET: healthGET } = await import('../../../../app/api/health/route.js'));
+  ({ setRecoveryMailer } = await import('../../../../app/api/_lib/recovery.js'));
+  // Capture the one-time code instead of sending e-mail.
+  setRecoveryMailer(async (msg) => {
+    outbox.push(msg);
+    return true;
+  });
 });
+
+const lastCode = () => outbox[outbox.length - 1]?.code;
 
 const post = (body, headers = {}) =>
   new NextRequest('http://localhost/api/auth', {
@@ -45,24 +54,37 @@ describe('Legacy (PIN-less) accounts can self-migrate', () => {
     expect(res.status).toBe(403);
     expect(body.code).toBe('legacyPin');
     expect(body.migratable).toBe(true);
-    expect(body.emailHint).toMatch(/@example\.com$/);
+    // The registered address is personal data: it is not hinted to whoever types the name.
+    expect(body.emailHint).toBeUndefined();
+    expect(JSON.stringify(body)).not.toMatch(/@example\.com/);
   });
 
-  it('rejects migration with the wrong email', async () => {
-    const res = await authPOST(post({ action: 'migrate', name, pin: '4829', recoveryEmail: 'wrong@example.com' }));
-    console.log('migrate with wrong email:', res.status);
+  it('knowing the registered e-mail is NOT enough: migration needs the e-mailed code', async () => {
+    const res = await authPOST(post({ action: 'migrate', name, pin: '4829', recoveryEmail: email }));
+    console.log('migrate with e-mail but no code:', res.status);
     expect(res.status).toBe(401);
   });
 
+  it('asking for a code with the wrong e-mail sends nothing but answers the same way', async () => {
+    const before = outbox.length;
+    const res = await authPOST(post({ action: 'recovery-start', name, email: 'wrong@example.com' }));
+    expect(res.status).toBe(202);
+    expect(outbox.length).toBe(before);
+  });
+
   it('rejects a weak PIN during migration', async () => {
-    const res = await authPOST(post({ action: 'migrate', name, pin: '0000', recoveryEmail: email }));
+    await authPOST(post({ action: 'recovery-start', name, email }));
+    const res = await authPOST(post({ action: 'migrate', name, pin: '0000', recoveryCode: lastCode() }));
     expect(res.status).toBe(400);
-    const res2 = await authPOST(post({ action: 'migrate', name, pin: '12', recoveryEmail: email }));
+    const res2 = await authPOST(post({ action: 'migrate', name, pin: '12', recoveryCode: lastCode() }));
     expect(res2.status).toBe(400);
   });
 
   it('sets the PIN, returns a working session, and the new PIN signs in afterwards', async () => {
-    const res = await authPOST(post({ action: 'migrate', name, pin: '4829', recoveryEmail: email }));
+    const start = await authPOST(post({ action: 'recovery-start', name, email }));
+    expect(start.status).toBe(202);
+    expect(outbox[outbox.length - 1].to).toBe(email);
+    const res = await authPOST(post({ action: 'migrate', name, pin: '4829', recoveryCode: lastCode() }));
     const body = await res.json();
     console.log('migrate:', res.status, JSON.stringify(body).slice(0, 120));
     expect(res.status).toBe(200);
@@ -80,7 +102,9 @@ describe('Legacy (PIN-less) accounts can self-migrate', () => {
   });
 
   it('does not reveal whether an unknown account exists', async () => {
-    const res = await authPOST(post({ action: 'migrate', name: 'Nobody Here', pin: '4829', recoveryEmail: email }));
+    const start = await authPOST(post({ action: 'recovery-start', name: 'Nobody Here', email }));
+    expect(start.status).toBe(202);
+    const res = await authPOST(post({ action: 'migrate', name: 'Nobody Here', pin: '4829', recoveryCode: '123456' }));
     const body = await res.json();
     console.log('migrate unknown account:', res.status, JSON.stringify(body));
     expect(res.status).toBe(401);

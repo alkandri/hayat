@@ -8,11 +8,13 @@ const DB_FILE = path.join(DB_DIR, 'db.json');
 const CREDS_FILE = path.join(DB_DIR, 'credentials.json');
 const USERS_FILE = path.join(DB_DIR, 'users.json');
 const TICKETS_FILE = path.join(DB_DIR, 'tickets.json');
+const RECOVERY_FILE = path.join(DB_DIR, 'recovery.json');
 
 const KEY_PREFIX = 'hayat:';
 const KEY_USERS = `${KEY_PREFIX}users`;
 const KEY_CREDS = `${KEY_PREFIX}credentials`;
 const KEY_TICKETS = `${KEY_PREFIX}support_tickets`;
+const KEY_RECOVERY = `${KEY_PREFIX}recovery_codes`;
 const userDataKey = (username) => `${KEY_PREFIX}data:${String(username).trim().normalize('NFC').toLowerCase()}`;
 
 const DEFAULT_DEMO_USERS = {
@@ -183,7 +185,26 @@ async function saveSupportTickets(tickets) {
   await writeFileJSON(TICKETS_FILE, tickets);
 }
 
+// One-time PIN-recovery codes (hashed, short-lived). Kept apart from credentials so a code store
+// problem can never corrupt PIN hashes.
+async function getRecoveryCodes() {
+  const redis = getRedis();
+  if (redis) return (await redis.get(KEY_RECOVERY)) || {};
+  return readFileJSON(RECOVERY_FILE, {});
+}
+
+async function saveRecoveryCodes(codes) {
+  const redis = getRedis();
+  if (redis) {
+    await redis.set(KEY_RECOVERY, codes);
+    return;
+  }
+  await writeFileJSON(RECOVERY_FILE, codes);
+}
+
 module.exports = {
+  getRecoveryCodes,
+  saveRecoveryCodes,
   getUserData,
   saveUserData,
   getCredentials,

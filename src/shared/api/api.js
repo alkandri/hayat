@@ -452,8 +452,6 @@ export const api = {
           // @ts-ignore
           error.migratable = true;
           // @ts-ignore
-          error.emailHint = errData.emailHint || '';
-          // @ts-ignore
           error.loginName = effectiveLoginName;
           throw error;
         }
@@ -629,7 +627,35 @@ export const api = {
   /**
    * First-time PIN setup for a legacy (PIN-less) account. Returns the same shape as login().
    */
-  async migrateLegacyAccount({ name, pin, email }) {
+  /**
+   * Step 1 of PIN recovery / first-time PIN setup: ask the server to e-mail a one-time code to the
+   * account's registered address. Resolves with the server message; rejects with `code`
+   * 'recoveryUnavailable' when e-mail delivery is not configured on the server.
+   */
+  async startPinRecovery({ name, email }) {
+    const res = await fetch('/api/auth', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'recovery-start',
+        name: (name || '').trim().normalize('NFC'),
+        ...(email ? { email: String(email).trim().normalize('NFC') } : {}),
+      }),
+    });
+    let data = {};
+    try {
+      data = await res.json();
+    } catch (e) {}
+    if (!res.ok) {
+      const err = new Error(data?.error || 'Could not send a recovery code.');
+      // @ts-ignore - attach the machine-readable reason for the UI
+      err.code = data?.code || 'recoveryFailed';
+      throw err;
+    }
+    return data;
+  },
+
+  async migrateLegacyAccount({ name, pin, code }) {
     await delay(NETWORK_DELAY_MS);
     const res = await fetch('/api/auth', {
       method: 'POST',
@@ -638,7 +664,7 @@ export const api = {
         action: 'migrate',
         name: (name || '').trim().normalize('NFC'),
         pin: String(pin || '').trim().normalize('NFC'),
-        recoveryEmail: String(email || '').trim().normalize('NFC'),
+        recoveryCode: String(code || '').trim(),
       }),
     });
     if (!res.ok) {
@@ -757,7 +783,7 @@ export const api = {
     return removed;
   },
 
-  async updatePin(name, newPin, currentPin, recoveryEmail) {
+  async updatePin(name, newPin, currentPin, recoveryCode) {
     await delay(NETWORK_DELAY_MS);
     const normalizedPin = newPin ? newPin.trim().normalize('NFC') : '';
     const currUserStrForPin = (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null }).getItem('finance_app_current_user');
@@ -777,7 +803,7 @@ export const api = {
         newPin: normalizedPin,
         id: userIdForPin,
         ...(currentPin ? { currentPin: String(currentPin).trim().normalize('NFC') } : {}),
-        ...(recoveryEmail ? { recoveryEmail: String(recoveryEmail).trim().normalize('NFC') } : {}),
+        ...(recoveryCode ? { recoveryCode: String(recoveryCode).trim() } : {}),
       })
     });
     

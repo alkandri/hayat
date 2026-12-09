@@ -3,8 +3,9 @@ import crypto from 'crypto';
 export const SESSION_COOKIE = 'finance_session';
 export const SESSION_ID_COOKIE = 'finance_session_id';
 export const SESSION_SIG_COOKIE = 'finance_session_sig';
-// A "session" cookie, not a 7-day token: closing the browser ends the sign-in. A 7-day cookie
-// makes every shared/kiosk device a standing risk, and the copy in the product says "session".
+// The signed value expires after 12 hours (checked server-side in readSession). The cookie itself is
+// a browser-session cookie (no Max-Age/Expires), so closing the browser also ends the sign-in.
+// A 7-day persistent cookie made every shared/kiosk device a standing risk.
 const SESSION_MAX_AGE = 60 * 60 * 12;
 
 let ephemeralSecret = null;
@@ -78,7 +79,6 @@ function cookieOptions(request) {
     secure: process.env.NODE_ENV === 'production' && isHttps,
     sameSite: 'strict',
     path: '/',
-    maxAge: SESSION_MAX_AGE,
   };
 }
 

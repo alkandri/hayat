@@ -30,7 +30,12 @@ interface AuthState {
   createStaffUser: (payload: any) => Promise<User>;
   login: (name: string, pin?: string) => Promise<User>;
   logout: () => Promise<void>;
-  updateUserPin: (name: string, newPin: string, currentPin?: string, recoveryEmail?: string) => Promise<void>;
+  updateUserPin: (
+    name: string,
+    newPin: string,
+    currentPin?: string,
+    recoveryCode?: string,
+  ) => Promise<void>;
   updateUserName: (
     oldName: string,
     newName: string,
@@ -340,10 +345,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     }
   },
 
-  updateUserPin: async (name, newPin, currentPin, recoveryEmail) => {
-    // A self-service PIN change must prove knowledge of the current PIN (or the registered email
-    // for the logged-out recovery flow). Both are enforced server-side.
-    await legacyApi.updatePin(name, newPin, currentPin, recoveryEmail);
+  updateUserPin: async (name, newPin, currentPin, recoveryCode) => {
+    // A self-service PIN change must prove the current PIN, or a one-time code e-mailed to the
+    // registered address (recovery flow). Both are enforced server-side.
+    await legacyApi.updatePin(name, newPin, currentPin, recoveryCode);
     const { currentUser } = get();
     const users = await legacyApi.getAllUsers();
     set({ users });

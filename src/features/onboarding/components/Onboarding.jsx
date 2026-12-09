@@ -47,7 +47,7 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
   // Legacy (pre-PIN) account detected at sign-in: offer first-time PIN setup instead of a dead end.
-  const [pinMigration, setPinMigration] = useState(null); // { name, emailHint, email, pin, error, busy }
+  const [pinMigration, setPinMigration] = useState(null); // { name, email, code, codeSent, notice, pin, error, busy }
 
   useEffect(() => {
     if (userInteractedRef.current) return;
@@ -86,6 +86,9 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
   const [recoveryTargetUser, setRecoveryTargetUser] = useState(null);
   const [recoveryModalError, setRecoveryModalError] = useState('');
   const [isRecovering, setIsRecovering] = useState(false);
+  // One-time code e-mailed by the server (proof of inbox ownership) and the server's notice text.
+  const [recoveryCodeInput, setRecoveryCodeInput] = useState('');
+  const [recoveryNotice, setRecoveryNotice] = useState('');
 
   const maskRegisteredEmail = (rawEmail) => {
     if (!rawEmail || typeof rawEmail !== 'string') return '';
@@ -100,6 +103,8 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
     setRecoveryModalError('');
     setRecoveryEmailInput('');
     setRecoveryNewPin('');
+    setRecoveryCodeInput('');
+    setRecoveryNotice('');
     setRecoveryStage('verify');
     if (preselectedUser && preselectedUser.name) {
       setRecoveryTargetUser(preselectedUser);
@@ -300,8 +305,10 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
       if (err?.migratable) {
         setPinMigration({
           name: err.loginName || identifier,
-          emailHint: err.emailHint || '',
           email: '',
+          code: '',
+          codeSent: false,
+          notice: '',
           pin: '',
           error: '',
           busy: false,
@@ -804,44 +811,30 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
 
               {recoveryStage === 'verify' ? (
                 <form
-                  onSubmit={(e) => {
+                  onSubmit={async (e) => {
                     e.preventDefault();
+                    if (isRecovering) return;
                     setRecoveryModalError('');
-                    const ident = (recoveryIdentifier || '').trim().normalize('NFC').toLowerCase();
-                    const emailCand = (recoveryEmailInput || '').trim().normalize('NFC').toLowerCase();
+                    const ident = (recoveryIdentifier || '').trim().normalize('NFC');
+                    const emailCand = (recoveryEmailInput || '').trim().normalize('NFC');
                     if (!ident || !emailCand) {
                       setRecoveryModalError(isEn ? 'Please enter both your profile name and registered email.' : 'يرجى إدخال اسم الحساب والبريد الإلكتروني المسجل.');
                       return;
                     }
-                    const usersStr = typeof window !== 'undefined' ? window.localStorage.getItem('finance_app_users_list') : null;
-                    let allUsers = [];
+                    // The server e-mails a one-time code to the registered address. Knowing the address
+                    // is not proof of ownership; reading the code from the inbox is.
+                    setIsRecovering(true);
                     try {
-                      const parsed = JSON.parse(usersStr || '[]');
-                      allUsers = Array.isArray(parsed) ? parsed : [];
-                    } catch {
-                      allUsers = [];
+                      const res = await api.startPinRecovery({ name: ident, email: emailCand });
+                      setRecoveryTargetUser((prev) => (prev && prev.name ? prev : { name: ident, email: emailCand }));
+                      setRecoveryNotice(res?.message || '');
+                      setRecoveryCodeInput('');
+                      setRecoveryStage('reset');
+                    } catch (err) {
+                      setRecoveryModalError(err?.message || (isEn ? 'Could not send a recovery code.' : 'تعذر إرسال رمز الاستعادة.'));
+                    } finally {
+                      setIsRecovering(false);
                     }
-                    const matched = allUsers.find(
-                      (u) =>
-                        u &&
-                        ((u.name || '').trim().normalize('NFC').toLowerCase() === ident ||
-                          (u.email || '').trim().normalize('NFC').toLowerCase() === ident)
-                    );
-                    const registeredEmail = matched?.email ? String(matched.email).trim() : '';
-                    if (!matched || !registeredEmail || registeredEmail === 'undefined' || registeredEmail === 'null') {
-                      setRecoveryModalError(
-                        isEn
-                          ? 'No matching account with a registered email was found on this device.'
-                          : 'لم يتم العثور على حساب مطابق مرتبط ببريد إلكتروني مسجل.'
-                      );
-                      return;
-                    }
-                    if (registeredEmail.normalize('NFC').toLowerCase() !== emailCand) {
-                      setRecoveryModalError(isEn ? 'The email entered does not match the registered email.' : 'البريد الإلكتروني المدخل غير مطابق للبريد المسجل.');
-                      return;
-                    }
-                    setRecoveryTargetUser(matched);
-                    setRecoveryStage('reset');
                   }}
                 >
                   <p style={{ margin: '0 0 1.25rem 0', fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: '1.6' }}>
@@ -885,8 +878,8 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
                     <button type="button" onClick={() => setShowRecoveryModal(false)} className="btn btn-secondary" style={{ flex: 1, borderRadius: '12px' }}>
                       {isEn ? 'Cancel' : 'إلغاء'}
                     </button>
-                    <button type="submit" className="btn btn-primary" style={{ flex: 1, borderRadius: '12px', fontWeight: 'bold' }}>
-                      {isEn ? 'Verify Email' : 'تحقق من البريد'}
+                    <button type="submit" disabled={isRecovering} className="btn btn-primary" style={{ flex: 1, borderRadius: '12px', fontWeight: 'bold' }}>
+                      {isEn ? 'Email me a code' : 'أرسل رمزاً إلى بريدي'}
                     </button>
                   </div>
                 </form>
@@ -896,6 +889,11 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
                     e.preventDefault();
                     if (isRecovering) return;
                     const cleanPin = normalizePinDigits(recoveryNewPin);
+                    const cleanCode = normalizePinDigits(recoveryCodeInput);
+                    if (cleanCode.length !== 6) {
+                      setRecoveryModalError(isEn ? 'Enter the 6-digit code from your e-mail.' : 'أدخل الرمز المكوّن من 6 أرقام المرسل إلى بريدك.');
+                      return;
+                    }
                     if (cleanPin.length < 4 || cleanPin.length > 6) {
                       setRecoveryModalError(isEn ? 'PIN must be 4 to 6 numeric digits.' : 'الرمز السري يجب أن يتكون من 4 إلى 6 أرقام.');
                       return;
@@ -903,7 +901,7 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
                     setIsRecovering(true);
                     setRecoveryModalError('');
                     try {
-                      await api.updatePin(recoveryTargetUser.name, cleanPin);
+                      await api.updatePin(recoveryTargetUser.name, cleanPin, undefined, cleanCode);
                       if (refreshUsers) await refreshUsers();
                       setShowRecoveryModal(false);
                       addToast(isEn ? 'PIN updated successfully! Signing you in...' : 'تم تحديث الرمز السري بنجاح! جاري تسجيل الدخول...', 'success');
@@ -920,6 +918,24 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
                     }
                   }}
                 >
+                  {recoveryNotice && (
+                    <p role="status" style={{ margin: '0 0 0.75rem 0', fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+                      {recoveryNotice}
+                    </p>
+                  )}
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    maxLength={6}
+                    dir="ltr"
+                    aria-label={isEn ? 'Code from e-mail' : 'الرمز المرسل إلى البريد'}
+                    placeholder={isEn ? '6-digit code' : 'رمز من 6 أرقام'}
+                    value={recoveryCodeInput}
+                    onChange={(e) => { setRecoveryCodeInput(normalizePinDigits(e.target.value).slice(0, 6)); setRecoveryModalError(''); }}
+                    className="input-field"
+                    style={{ width: '100%', marginBottom: '0.75rem', borderRadius: '12px', textAlign: 'center', letterSpacing: '0.3rem' }}
+                  />
                   <p style={{ margin: '0 0 1.25rem 0', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
                     {isEn ? 'Enter your new 4 to 6-digit numeric PIN.' : 'أدخل الرمز السري الجديد المكون من 4 إلى 6 أرقام.'}
                   </p>
@@ -1735,9 +1751,11 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
                     {isEn ? 'This account was created before PINs were required' : 'أُنشئ هذا الحساب قبل إلزام الرمز السري'}
                   </p>
                   <p style={{ margin: '0 0 0.75rem 0', fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-                    {isEn
-                      ? `Confirm the email on this account${pinMigration.emailHint ? ` (${pinMigration.emailHint})` : ''} and choose a PIN. Nothing else changes.`
-                      : `أكّد البريد المسجل في الحساب${pinMigration.emailHint ? ` (${pinMigration.emailHint})` : ''} واختر رمزاً سرياً. لا يتغير أي شيء آخر.`}
+                    {pinMigration.codeSent
+                      ? (pinMigration.notice || (isEn ? 'Enter the 6-digit code we e-mailed and choose a PIN.' : 'أدخل الرمز المرسل إلى بريدك واختر رمزاً سرياً.'))
+                      : (isEn
+                        ? 'Enter the e-mail registered on this account. We will send it a one-time code so you can choose a PIN. Nothing else changes.'
+                        : 'أدخل البريد المسجل في هذا الحساب وسنرسل إليه رمزاً لمرة واحدة لتختار رمزاً سرياً. لا يتغير أي شيء آخر.')}
                   </p>
                   <input
                     type="email"
@@ -1746,9 +1764,26 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
                     aria-label={isEn ? 'Registered email' : 'البريد الإلكتروني المسجل'}
                     placeholder={isEn ? 'Registered email' : 'البريد الإلكتروني المسجل'}
                     value={pinMigration.email}
+                    disabled={pinMigration.codeSent}
                     onChange={(e) => setPinMigration({ ...pinMigration, email: e.target.value, error: '' })}
                     style={{ width: '100%', marginBottom: '0.5rem' }}
                   />
+                  {pinMigration.codeSent && (
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    className="input-field"
+                    dir="ltr"
+                    maxLength={6}
+                    aria-label={isEn ? 'Code from e-mail' : 'الرمز المرسل إلى البريد'}
+                    placeholder={isEn ? '6-digit code' : 'رمز من 6 أرقام'}
+                    value={pinMigration.code}
+                    onChange={(e) => setPinMigration({ ...pinMigration, code: normalizePinDigits(e.target.value).slice(0, 6), error: '' })}
+                    style={{ width: '100%', marginBottom: '0.5rem' }}
+                  />
+                  )}
+                  {pinMigration.codeSent && (
                   <input
                     type="password"
                     inputMode="numeric"
@@ -1761,6 +1796,7 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
                     onChange={(e) => setPinMigration({ ...pinMigration, pin: normalizePinDigits(e.target.value).slice(0, 6), error: '' })}
                     style={{ width: '100%', marginBottom: '0.5rem' }}
                   />
+                  )}
                   {pinMigration.error && (
                     <p role="alert" style={{ color: 'var(--accent-red)', fontSize: '0.78rem', margin: '0 0 0.5rem 0' }}>
                       {pinMigration.error}
@@ -1772,6 +1808,25 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
                       className="btn btn-primary"
                       disabled={pinMigration.busy}
                       onClick={async () => {
+                        if (!pinMigration.codeSent) {
+                          if (!String(pinMigration.email || '').includes('@')) {
+                            setPinMigration({ ...pinMigration, error: isEn ? 'Enter the registered e-mail.' : 'أدخل البريد المسجل.' });
+                            return;
+                          }
+                          setPinMigration({ ...pinMigration, busy: true, error: '' });
+                          try {
+                            const { api } = await import('@/shared/api/api');
+                            const res = await api.startPinRecovery({ name: pinMigration.name, email: pinMigration.email });
+                            setPinMigration({ ...pinMigration, busy: false, codeSent: true, notice: res?.message || '', error: '' });
+                          } catch (e) {
+                            setPinMigration({ ...pinMigration, busy: false, error: e?.message || (isEn ? 'Could not send a code.' : 'تعذر إرسال الرمز.') });
+                          }
+                          return;
+                        }
+                        if (!/^[0-9]{6}$/.test(pinMigration.code || '')) {
+                          setPinMigration({ ...pinMigration, error: isEn ? 'Enter the 6-digit code from your e-mail.' : 'أدخل الرمز المكوّن من 6 أرقام المرسل إلى بريدك.' });
+                          return;
+                        }
                         if (!/^[0-9]{4,6}$/.test(pinMigration.pin)) {
                           setPinMigration({ ...pinMigration, error: isEn ? 'Choose a PIN of 4 to 6 digits.' : 'اختر رمزاً من 4 إلى 6 أرقام.' });
                           return;
@@ -1786,7 +1841,7 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
                           await api.migrateLegacyAccount({
                             name: pinMigration.name,
                             pin: pinMigration.pin,
-                            email: pinMigration.email,
+                            code: pinMigration.code,
                           });
                           setPinMigration(null);
                           await onComplete({ name: pinMigration.name, email: pinMigration.email, pin: pinMigration.pin, isNew: false });
@@ -1794,13 +1849,17 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
                           setPinMigration({
                             ...pinMigration,
                             busy: false,
-                            error: e?.message || (isEn ? 'Could not verify that email. Check it and try again.' : 'تعذر التحقق من البريد. تأكد منه وحاول مرة أخرى.'),
+                            error: e?.message || (isEn ? 'That code did not work. Check it and try again.' : 'الرمز غير صحيح. تأكد منه وحاول مرة أخرى.'),
                           });
                         }
                       }}
                       style={{ flex: 1 }}
                     >
-                      {pinMigration.busy ? (isEn ? 'Saving…' : 'جارٍ الحفظ…') : (isEn ? 'Set PIN and sign in' : 'تعيين الرمز والدخول')}
+                      {pinMigration.busy
+                        ? (isEn ? 'Please wait…' : 'يرجى الانتظار…')
+                        : pinMigration.codeSent
+                          ? (isEn ? 'Set PIN and sign in' : 'تعيين الرمز والدخول')
+                          : (isEn ? 'Email me a code' : 'أرسل رمزاً إلى بريدي')}
                     </button>
                     <button
                       type="button"

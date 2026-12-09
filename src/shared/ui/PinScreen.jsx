@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useLanguage } from '@/shared/lib/context/LanguageContext';
 import { useAuth } from '@/shared/lib/context/AuthContext';
 import { Lock, AlertCircle, RefreshCw, Mail, CheckCircle2 } from 'lucide-react';
-import { verifyPin, getStoredPinHash } from '@/shared/api/api';
+import { verifyPin, getStoredPinHash, api } from '@/shared/api/api';
 
 const normalizePinDigits = (raw) =>
   String(raw || '')
@@ -344,9 +344,9 @@ export default function PinScreen({ onUnlock }) {
     return `${prefix}***@${domainPart}`;
   })();
 
-  const handleConfirmRecovery = () => {
+  const handleConfirmRecovery = async () => {
     setRecoveryError('');
-    if (!resolvedEmail) {
+    if (!resolvedEmail || !currentUser?.name) {
       setRecoveryError(
         isEn
           ? 'No registered email address was found for this profile. Please contact support to recover access.'
@@ -354,15 +354,24 @@ export default function PinScreen({ onUnlock }) {
       );
       return;
     }
-    setRecoveryStep('verify-email');
+    // Ask the server to e-mail a one-time code: only someone who can read that inbox can continue.
+    try {
+      await api.startPinRecovery({ name: currentUser.name, email: resolvedEmail });
+      setRecoveryCode('');
+      setRecoveryStep('verify-email');
+    } catch (err) {
+      setRecoveryError(err?.message || (isEn ? 'Could not send a recovery code.' : 'تعذر إرسال رمز الاستعادة.'));
+    }
   };
 
   const handleVerifyEmail = () => {
-    if (resolvedEmail && recoveryCode.trim().toLowerCase() === resolvedEmail.toLowerCase()) {
+    // The code itself is checked by the server when the new PIN is saved.
+    if (/^[0-9]{6}$/.test(normalizePinDigits(recoveryCode))) {
+      setRecoveryCode(normalizePinDigits(recoveryCode));
       setRecoveryStep('set-new-pin');
       setRecoveryError('');
     } else {
-      setRecoveryError(isEn ? 'Incorrect email address.' : 'البريد الإلكتروني غير مطابق للبريد المسجل.');
+      setRecoveryError(isEn ? 'Enter the 6-digit code from your e-mail.' : 'أدخل الرمز المكوّن من 6 أرقام المرسل إلى بريدك.');
     }
   };
 
@@ -375,9 +384,9 @@ export default function PinScreen({ onUnlock }) {
     try {
       const normalizedPin = cleanNewPin.normalize('NFC');
       
-      // Call backend via the provided context method
-      // Logged-out recovery path: the account's registered email was verified above.
-      await updateUserPin(currentUser.name, normalizedPin, undefined, resolvedEmail);
+      // Call backend via the provided context method. Proof of ownership is the e-mailed code,
+      // verified server-side.
+      await updateUserPin(currentUser.name, normalizedPin, undefined, recoveryCode);
       
       // Update local storage metadata safely
       const currentMetaStr = window.localStorage.getItem('finance_app_current_user') ?? '{}';
@@ -427,11 +436,11 @@ export default function PinScreen({ onUnlock }) {
               <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '1.25rem', lineHeight: 1.5 }}>
                 {maskedEmailHint
                   ? (isEn
-                      ? `Verify your registered email (${maskedEmailHint}) to set a new PIN.`
-                      : `يرجى التحقق من بريدك الإلكتروني المسجل (${maskedEmailHint}) لتعيين رمز سري جديد.`)
+                      ? `We will e-mail a one-time code to ${maskedEmailHint} so you can set a new PIN.`
+                      : `سنرسل رمزاً لمرة واحدة إلى ${maskedEmailHint} لتتمكن من تعيين رمز سري جديد.`)
                   : (isEn
-                      ? 'To reset your PIN, you must verify your registered email.'
-                      : 'لاستعادة الرمز السري، يجب التحقق من البريد الإلكتروني المسجل للحساب.')}
+                      ? 'To reset your PIN, we e-mail a one-time code to your registered address.'
+                      : 'لاستعادة الرمز السري، نرسل رمزاً لمرة واحدة إلى بريدك الإلكتروني المسجل.')}
               </p>
               {recoveryError && (
                 <p role="alert" style={{ color: 'var(--danger)', fontSize: '0.85rem', marginBottom: '1.25rem' }}>
@@ -461,13 +470,18 @@ export default function PinScreen({ onUnlock }) {
                 {isEn ? 'Verify Identity' : 'التحقق من الهوية'}
               </h2>
               <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '2rem' }}>
-                {isEn ? 'Please enter your registered email address to continue.' : 'يرجى إدخال بريدك الإلكتروني المسجل للمتابعة.'}
+                {isEn ? 'Enter the 6-digit code we sent to your registered e-mail.' : 'أدخل الرمز المكوّن من 6 أرقام المرسل إلى بريدك المسجل.'}
               </p>
               <input 
                 type="text" 
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+                dir="ltr"
+                aria-label={isEn ? 'Code from e-mail' : 'الرمز المرسل إلى البريد'}
                 value={recoveryCode}
-                onChange={e => setRecoveryCode(e.target.value)}
-                placeholder={isEn ? "Email Address" : "البريد الإلكتروني"}
+                onChange={e => setRecoveryCode(normalizePinDigits(e.target.value).slice(0, 6))}
+                placeholder={isEn ? '6-digit code' : 'رمز من 6 أرقام'}
                 style={{
                   width: '100%', padding: '1rem', background: 'var(--bg-input)', border: `1px solid ${recoveryError ? 'var(--danger)' : 'var(--border)'}`,
                   borderRadius: '8px', color: 'var(--text-primary)', fontSize: '1.1rem', textAlign: 'center', letterSpacing: '2px',

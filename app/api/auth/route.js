@@ -3,7 +3,8 @@ import { NextResponse } from 'next/server';
 import { getCredentials, saveCredentials, getUsers, saveUsers } from '../../../backend/db';
 import { hashPin, verifyPinHash } from './authUtils';
 import { readSession, setSessionCookies, clearSessionCookies } from '../_lib/session';
-import { checkRateLimit } from '../../../src/shared/lib/ratelimit';
+import { checkRateLimit, isAccountLocked, recordAuthFailure, clearAuthFailures } from '../../../src/shared/lib/ratelimit';
+import { issueRecoveryCode, consumeRecoveryCode, recoveryDeliveryConfigured, recoverySubject } from '../_lib/recovery';
 
 const PRIVATE_HEADERS = {
   'Cache-Control': 'private, no-store, no-cache, must-revalidate',
@@ -19,9 +20,18 @@ const MESSAGES = {
   pinTooWeak: { en: 'Choose a PIN other than 0000', ar: 'اختر رمزاً سرياً غير 0000' },
   invalidCredentials: { en: 'Invalid username or PIN', ar: 'اسم المستخدم أو الرمز السري غير صحيح' },
   legacyPin: {
-    en: 'This account was created without a PIN. Confirm your registered email to set one now.',
-    ar: 'أُنشئ هذا الحساب بدون رمز سري. أكّد بريدك المسجل لتعيين رمز الآن.',
+    en: 'This account was created without a PIN. We can e-mail a code to its registered address so you can set one.',
+    ar: 'أُنشئ هذا الحساب بدون رمز سري. يمكننا إرسال رمز تحقق إلى بريده المسجل لتعيين رمز سري.',
   },
+  recoveryUnavailable: {
+    en: 'PIN recovery by e-mail is not available yet. Please contact support.',
+    ar: 'استعادة الرمز السري عبر البريد غير متاحة حالياً. يرجى التواصل مع الدعم الفني.',
+  },
+  recoverySent: {
+    en: 'If these details match an account, a 6-digit code has been e-mailed to its registered address.',
+    ar: 'إذا تطابقت البيانات مع حساب، فقد أُرسل رمز من 6 أرقام إلى بريده المسجل.',
+  },
+  codeRequired: { en: 'Enter the 6-digit code from your e-mail', ar: 'أدخل الرمز المكوّن من 6 أرقام المرسل إلى بريدك' },
   userExists: { en: 'User already exists', ar: 'اسم المستخدم مسجل بالفعل' },
   emailExists: {
     en: 'This email is already associated with another account',
@@ -60,16 +70,6 @@ function normalize(value) {
 
 function normKey(value) {
   return normalize(value).toLowerCase();
-}
-
-function maskEmail(value) {
-  const email = String(value || '').trim();
-  const at = email.indexOf('@');
-  if (at < 1) return '';
-  const local = email.slice(0, at);
-  const domain = email.slice(at + 1);
-  const visible = local.slice(0, Math.min(2, local.length));
-  return `${visible}${'*'.repeat(Math.max(1, 3))}@${domain}`;
 }
 
 function saltOf(hash) {
@@ -191,22 +191,28 @@ async function handleLogin(request, { name, pin }) {
     // A real account with no stored credential is an account created before PINs were mandatory.
     // It can be secured without a support ticket, provided the caller proves the registered email.
     if (record && !storedHash && String(record.email || '').trim() && record.status !== 'suspended') {
-      return fail(request, 'legacyPin', 403, { migratable: true, emailHint: maskEmail(record.email) });
+      // No e-mail hint: the registered address is personal data and must not be shown to whoever
+      // types the name.
+      return fail(request, 'legacyPin', 403, { migratable: recoveryDeliveryConfigured() });
     }
     return fail(request, 'invalidCredentials', 401);
   }
   if (record.status === 'suspended') return fail(request, 'forbidden', 403);
 
+  const lockKey = recoverySubject(record);
+  if (await isAccountLocked(lockKey)) return fail(request, 'tooManyAttempts', 429);
+
   const valid = await verifyPinHash(pin, storedHash);
-  if (!valid) return fail(request, 'invalidCredentials', 401);
+  if (!valid) {
+    await recordAuthFailure(lockKey);
+    return fail(request, 'invalidCredentials', 401);
+  }
+  await clearAuthFailures(lockKey);
   if (pin === '0000') {
-    // Legacy PIN-less account: issuable without a support ticket, but the caller must present the
-    // account's registered email (see POST {action:'migrate'}).
-    const canMigrate = Boolean(String(record.email || '').trim());
-    return fail(request, 'legacyPin', 403, {
-      migratable: canMigrate,
-      ...(canMigrate ? { emailHint: maskEmail(record.email) } : {}),
-    });
+    // Legacy PIN-less account: secured through an e-mailed one-time code (see action 'recovery-start'
+    // and action 'migrate'), never by knowing the address alone.
+    const canMigrate = Boolean(String(record.email || '').trim()) && recoveryDeliveryConfigured();
+    return fail(request, 'legacyPin', 403, { migratable: canMigrate });
   }
 
   const id = record.id || crypto.randomUUID();
@@ -240,13 +246,17 @@ export async function POST(request) {
     if (!name) return fail(request, 'nameRequired', 400);
     if (name.length > 80) return fail(request, 'invalidCredentials', 400);
 
+    if (body.action === 'recovery-start') {
+      return handleRecoveryStart(request, { name, email });
+    }
+
     if (body.action === 'migrate') {
       const users = await getUsers();
       const creds = await getCredentials();
       return handleLegacyMigration(request, users, creds, {
         name,
         newPin: pin,
-        recoveryEmail: body.recoveryEmail,
+        recoveryCode: body.recoveryCode,
       });
     }
 
@@ -351,7 +361,7 @@ async function handleRename(request, session, users, creds, { oldName, newName }
   return ownsTarget ? setSessionCookies(response, request, { name: newName, id: updated.id }) : response;
 }
 
-async function handlePinChange(request, session, users, creds, { name, id, newPin, currentPin }) {
+async function handlePinChange(request, session, users, creds, { name, id, newPin, currentPin, recoveryCode }) {
   if (!PIN_RE.test(newPin)) return fail(request, 'pinRequired', 400);
   if (newPin === '0000') return fail(request, 'pinTooWeak', 400);
 
@@ -364,9 +374,20 @@ async function handlePinChange(request, session, users, creds, { name, id, newPi
 
   const existing = findCredential(creds, target, target.name);
   if (ownsTarget) {
-    if (!currentPin) return fail(request, 'currentPinRequired', 401);
-    const ok = existing ? await verifyPinHash(normalize(currentPin), existing) : false;
-    if (!ok) return fail(request, 'invalidCredentials', 401);
+    // Proof for a self-service change: the current PIN, or a one-time code from the account's inbox.
+    if (!currentPin && !recoveryCode) return fail(request, 'currentPinRequired', 401);
+    const lockKey = recoverySubject(target);
+    if (currentPin) {
+      if (await isAccountLocked(lockKey)) return fail(request, 'tooManyAttempts', 429);
+      const ok = existing ? await verifyPinHash(normalize(currentPin), existing) : false;
+      if (!ok) {
+        await recordAuthFailure(lockKey);
+        return fail(request, 'invalidCredentials', 401);
+      }
+    } else if (!(await consumeRecoveryCode(target, recoveryCode))) {
+      return fail(request, 'invalidCredentials', 401);
+    }
+    await clearAuthFailures(lockKey);
   }
 
   const newHash = await hashPin(newPin);
@@ -377,22 +398,47 @@ async function handlePinChange(request, session, users, creds, { name, id, newPi
 }
 
 /**
- * First-time PIN setup for accounts created before PINs were mandatory.
- * Proof of ownership is the account's registered email, exactly like the forgot-PIN flow.
+ * Step 1 of PIN recovery / first-time PIN setup: e-mail a one-time code to the registered address.
+ * The response is identical whether or not the account exists, so it cannot be used to probe names.
  */
-async function handleLegacyMigration(request, users, creds, { name, newPin, recoveryEmail }) {
+async function handleRecoveryStart(request, { name, email }) {
+  const ipLimit = await checkRateLimit(`auth:recover-start:${clientIp(request)}`);
+  if (!ipLimit.success) return fail(request, 'tooManyAttempts', 429);
+  if (!recoveryDeliveryConfigured()) return fail(request, 'recoveryUnavailable', 503);
+
+  const users = await getUsers();
+  const target = findUserRecord(users, name);
+  const registered = String(target?.email || '').trim().normalize('NFC').toLowerCase();
+  const supplied = String(email || '').trim().normalize('NFC').toLowerCase();
+  const eligible =
+    target && registered && target.status !== 'suspended' && (!supplied || supplied === registered);
+
+  if (eligible) {
+    // Stop anyone from flooding a person's inbox with codes.
+    const accountLimit = await checkRateLimit(`auth:recover-start:acct:${recoverySubject(target)}`);
+    if (accountLimit.success) await issueRecoveryCode(target, pickLang(request));
+  }
+  return NextResponse.json(
+    { success: true, sent: true, message: MESSAGES.recoverySent[pickLang(request)] },
+    { status: 202, headers: PRIVATE_HEADERS }
+  );
+}
+
+/**
+ * First-time PIN setup for accounts created before PINs were mandatory.
+ * Proof of ownership is a one-time code sent to the registered e-mail (see handleRecoveryStart).
+ */
+async function handleLegacyMigration(request, users, creds, { name, newPin, recoveryCode }) {
   if (!PIN_RE.test(newPin)) return fail(request, 'pinRequired', 400);
   if (newPin === '0000') return fail(request, 'pinTooWeak', 400);
 
   const limit = await checkRateLimit(`auth:migrate:${clientIp(request)}`);
   if (!limit.success) return fail(request, 'tooManyAttempts', 429);
+  if (!recoveryCode) return fail(request, 'codeRequired', 401);
 
   const target = findUserRecord(users, name);
-  const registered = String(target?.email || '').trim().normalize('NFC').toLowerCase();
-  const supplied = String(recoveryEmail || '').trim().normalize('NFC').toLowerCase();
   const newHash = await hashPin(newPin);
-
-  if (!target || !registered || !supplied || registered !== supplied) {
+  if (!target || !(await consumeRecoveryCode(target, recoveryCode))) {
     return fail(request, 'invalidCredentials', 401);
   }
   if (target.status === 'suspended') return fail(request, 'forbidden', 403);
@@ -407,6 +453,7 @@ async function handleLegacyMigration(request, users, creds, { name, newPin, reco
     await saveUsers(users);
   }
   await saveCredentials(creds);
+  await clearAuthFailures(recoverySubject(target));
 
   return sessionResponse(request, {
     name: target.name,
@@ -417,22 +464,21 @@ async function handleLegacyMigration(request, users, creds, { name, newPin, reco
   });
 }
 
-async function handleSelfServiceRecovery(request, users, creds, { name, newPin, recoveryEmail }) {
+async function handleSelfServiceRecovery(request, users, creds, { name, newPin, recoveryCode }) {
   if (!PIN_RE.test(newPin)) return fail(request, 'pinRequired', 400);
   if (newPin === '0000') return fail(request, 'pinTooWeak', 400);
+  const limit = await checkRateLimit(`auth:recover:${clientIp(request)}`);
+  if (!limit.success) return fail(request, 'tooManyAttempts', 429);
   const target = findUserRecord(users, name);
-  const registered = String(target?.email || '').trim().normalize('NFC').toLowerCase();
-  const supplied = String(recoveryEmail || '').trim().normalize('NFC').toLowerCase();
-  // Do the same work on every branch so "no such account" and "wrong email" look identical.
+  // Do the same work on every branch so "no such account" and "wrong code" look identical.
   const newHash = await hashPin(newPin);
-  if (!target || !registered || !supplied || registered !== supplied) {
-    const limit = await checkRateLimit(`auth:recover:${clientIp(request)}`);
-    if (!limit.success) return fail(request, 'tooManyAttempts', 429);
+  if (!target || !(await consumeRecoveryCode(target, recoveryCode))) {
     return fail(request, 'invalidCredentials', 401);
   }
   creds[normKey(target.name)] = newHash;
   if (target.id) creds[target.id] = newHash;
   await saveCredentials(creds);
+  await clearAuthFailures(recoverySubject(target));
   return NextResponse.json({ success: true }, { headers: PRIVATE_HEADERS });
 }
 
@@ -443,12 +489,12 @@ export async function PUT(request) {
     const users = await getUsers();
     const creds = await getCredentials();
     if (!session) {
-      // Logged-out recovery: allowed only with the account's registered email as proof.
-      if (body.name && body.newPin && body.recoveryEmail) {
+      // Logged-out recovery: allowed only with a one-time code from the account's inbox.
+      if (body.name && body.newPin && body.recoveryCode) {
         return handleSelfServiceRecovery(request, users, creds, {
           name: normalize(body.name),
           newPin: normalize(body.newPin),
-          recoveryEmail: body.recoveryEmail,
+          recoveryCode: body.recoveryCode,
         });
       }
       return fail(request, 'unauthorized', 401);
@@ -463,6 +509,7 @@ export async function PUT(request) {
       id: normalize(body.id),
       newPin: normalize(body.newPin),
       currentPin: body.currentPin,
+      recoveryCode: body.recoveryCode,
     });
   } catch (err) {
     console.error('Auth Update Error:', err?.message);
