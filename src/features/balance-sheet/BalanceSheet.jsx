@@ -390,7 +390,7 @@ export default function BalanceSheet() {
   // Subtotals
   // Subtotals
   const liq = (Number(aArgs.checking)||0) + (Number(aArgs.savings)||0) + (Number(aArgs.money_market)||0) + (Number(aArgs.cash)||0) + getCustomSumA('liquid');
-  // Product decision (review §6.1): "Total Investments" equals the rows shown under Investments.
+  // Product decision (review §6.1): "Total Investments (excl. foreign assets)" equals the rows shown under Investments.
   // Foreign assets have their own section and subtotal, and appear as their own slice in the
   // allocation charts, so the five category subtotals always add up to Total Assets (tA).
   const inv = (Number(aArgs.ret_acct)||0) + (Number(aArgs.inv_acct)||0) + (Number(aArgs.edu_sav)||0) + getCustomSumA('invest') + portfolioSum;
@@ -630,7 +630,7 @@ export default function BalanceSheet() {
               + {isEn ? 'Add Investment' : 'إضافة استثمار جديد'}
             </button>
           </div>
-          <Subtotal isEn={isEn} formatCurrency={formatCurrency} label={isEn ? "Total Investments" : "إجمالي الاستثمارات"} val={inv} pctBase={tA} />
+          <Subtotal isEn={isEn} formatCurrency={formatCurrency} label={isEn ? "Total Investments (excl. foreign assets)" : "إجمالي الاستثمارات (باستثناء الأصول الأجنبية)"} val={inv} pctBase={tA} />
 
           <GroupHeader title={isEn ? "Real Estate" : "العقار (حسب فرصة بيعه الآن)"} />
           <Row explicitZeros={explicitZeros} isEn={isEn} label={isEn ? 'Primary Home' : 'منزل العمر / السكن الخاص'} name="home_val" val={aArgs.home_val} onChange={hA} pctBase={tA} />
@@ -850,7 +850,7 @@ export default function BalanceSheet() {
             </div>
           </div>
           <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.75rem', fontWeight: 800, color: getInvColor(invRatio) }}>{invRatio.toFixed(1)}%</div>
-          <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{isEn ? 'Total Investments ÷ Net Worth' : 'إجمالي الاستثمارات ÷ الثروة الصافية'}</div>
+          <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{isEn ? 'Total Investments (excl. foreign assets) ÷ Net Worth' : 'إجمالي الاستثمارات (باستثناء الأصول الأجنبية) ÷ الثروة الصافية'}</div>
           <div style={{ height: '6px', background: 'var(--bg-input)', borderRadius: '3px', margin: '0.75rem 0' }}><div style={{ height: '100%', width: `${Math.max(0, Math.min(100, invRatio))}%`, background: getInvColor(invRatio), borderRadius: '3px', transition: '0.5s' }}></div></div>
         </div>
 
