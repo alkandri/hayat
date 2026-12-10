@@ -826,7 +826,13 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
                     setIsRecovering(true);
                     try {
                       const res = await api.startPinRecovery({ name: ident, email: emailCand });
-                      setRecoveryTargetUser((prev) => (prev && prev.name ? prev : { name: ident, email: emailCand }));
+                      // The code is bound to the account named in this form, so the reset step must target
+                      // that name, not a profile pre-selected from the login field before it was edited.
+                      setRecoveryTargetUser((prev) =>
+                        prev && (prev.name || '').trim().normalize('NFC').toLowerCase() === ident.toLowerCase()
+                          ? { ...prev, email: emailCand }
+                          : { name: ident, email: emailCand }
+                      );
                       setRecoveryNotice(res?.message || '');
                       setRecoveryCodeInput('');
                       setRecoveryStage('reset');

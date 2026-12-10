@@ -554,6 +554,10 @@ export const LanguageProvider = ({ children }) => {
   useEffect(() => {
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
     document.documentElement.lang = lang;
+    // Tell the API which language the UI is in, so server messages (and recovery e-mails) match it.
+    try {
+      document.cookie = `finance_app_lang=${lang === 'en' ? 'en' : 'ar'}; path=/; max-age=31536000; samesite=lax`;
+    } catch {}
     setFinanceLang(lang);
     const arTitle = 'حياة | منصتك المالية الذكية';
     const enTitle = 'Hayat | Your Smart Finance Platform';

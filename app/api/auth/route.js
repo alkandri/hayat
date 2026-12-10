@@ -52,7 +52,9 @@ const MESSAGES = {
 function pickLang(request) {
   const header = request.headers?.get?.('accept-language') || '';
   const cookieLang = request.cookies?.get ? request.cookies.get('finance_app_lang')?.value : '';
-  return cookieLang === 'en' || /^en/i.test(header) ? 'en' : 'ar';
+  // The UI's own choice (cookie) wins; the browser's Accept-Language is only a fallback.
+  if (cookieLang === 'en' || cookieLang === 'ar') return cookieLang;
+  return /^en/i.test(header) ? 'en' : 'ar';
 }
 
 function fail(request, key, status, extra = {}) {

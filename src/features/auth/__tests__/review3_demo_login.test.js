@@ -88,3 +88,27 @@ describe('Try Demo against the real backend/db', () => {
     expect((await demoLogin(DEMO_ACCOUNT_PIN, '10.9.4.2')).status).toBe(200);
   });
 });
+
+describe('server messages follow the UI language cookie', () => {
+  const withLang = (lang, header) =>
+    new NextRequest('http://localhost/api/auth', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-forwarded-for': '10.9.5.1',
+        'accept-language': header,
+        cookie: `finance_app_lang=${lang}`,
+      },
+      body: JSON.stringify({ name: DEMO_ACCOUNT_NAME, pin: '' }),
+    });
+
+  it('an English UI gets English even when the browser prefers Arabic', async () => {
+    const res = await authPOST(withLang('en', 'ar-KW,ar;q=0.9'));
+    expect((await res.json()).error).toMatch(/PIN/);
+  });
+
+  it('an Arabic UI gets Arabic even when the browser prefers English', async () => {
+    const res = await authPOST(withLang('ar', 'en-US,en;q=0.9'));
+    expect((await res.json()).error).toMatch(/الرمز السري/);
+  });
+});
