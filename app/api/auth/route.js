@@ -42,6 +42,10 @@ const MESSAGES = {
   currentPinRequired: { en: 'Enter your current PIN to set a new one', ar: 'أدخل رمزك السري الحالي لتعيين رمز جديد' },
   tooManyAttempts: { en: 'Too many attempts. Try again in a moment.', ar: 'محاولات كثيرة. يرجى المحاولة بعد قليل.' },
   forbidden: { en: 'Forbidden', ar: 'غير مصرح' },
+  demoPinFixed: {
+    en: 'The demo account PIN is fixed and cannot be changed',
+    ar: 'الرمز السري للحساب التجريبي ثابت ولا يمكن تغييره',
+  },
   notFound: { en: 'User not found', ar: 'المستخدم غير موجود' },
 };
 
@@ -261,7 +265,7 @@ export async function POST(request) {
     }
 
     if (isDemoAccountName(name) && !body.isRegister) {
-      // AUTH-01: demo accounts also need their PIN (the demo PIN is 1234); no PIN-free bypass.
+      // AUTH-01: demo accounts also need their PIN (the documented DEMO_PIN seeded by backend/db.js); no PIN-free bypass.
       const demoLimit = await checkRateLimit(`auth:demo:${clientIp(request)}`);
       if (!demoLimit.success) return fail(request, 'tooManyAttempts', 429);
       const demoUsers = await getUsers();
@@ -340,6 +344,8 @@ async function handleRename(request, session, users, creds, { oldName, newName }
   const ownsTarget = oldRecord && sessionRecord && oldRecord.id === sessionRecord.id;
   if (!oldRecord) return fail(request, 'notFound', 404);
   if (!ownsTarget && !isAdmin) return fail(request, 'forbidden', 403);
+  // The shared demo identity keeps its name, so "Try Demo" keeps working for every visitor.
+  if (oldRecord.id === 'demo-user' || isDemoAccountName(oldRecord.name)) return fail(request, 'forbidden', 403);
 
   const normOld = normKey(oldRecord.name);
   const normNew = normKey(newName);
@@ -371,6 +377,8 @@ async function handlePinChange(request, session, users, creds, { name, id, newPi
   if (!target) return fail(request, 'notFound', 404);
   const ownsTarget = sessionRecord && target.id === sessionRecord.id;
   if (!ownsTarget && !isAdmin) return fail(request, 'forbidden', 403);
+  // The demo PIN is a published product constant shared by every visitor; nobody may change it.
+  if (target.id === 'demo-user' || isDemoAccountName(target.name)) return fail(request, 'demoPinFixed', 403);
 
   const existing = findCredential(creds, target, target.name);
   if (ownsTarget) {

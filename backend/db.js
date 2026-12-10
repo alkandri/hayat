@@ -1,5 +1,6 @@
 const fs = require('fs/promises');
 const path = require('path');
+const crypto = require('crypto');
 
 const isVercel = process.env.VERCEL === '1' || process.env.VERCEL;
 const DB_DIR =
@@ -33,6 +34,53 @@ const DEFAULT_DEMO_USERS = {
     created_at: '2026-01-01T00:00:00.000Z',
   },
 };
+
+// The public "Try Demo" account signs in with a documented PIN through the normal PIN check
+// (AUTH-01: no PIN-free path for any name). Keep in sync with src/shared/lib/demoAccount.js.
+const DEMO_PIN = '1234';
+const DEMO_CRED_KEYS = ['demo-user', 'user'];
+
+let demoHashPromise = null;
+let knownGoodDemoHash = null;
+
+function pbkdf2Hex(pin, salt) {
+  return new Promise((resolve, reject) => {
+    crypto.pbkdf2(pin, salt, 100000, 32, 'sha256', (err, key) => (err ? reject(err) : resolve(key.toString('hex'))));
+  });
+}
+
+function demoCredentialHash() {
+  if (!demoHashPromise) {
+    const salt = crypto.randomBytes(16).toString('hex');
+    demoHashPromise = pbkdf2Hex(DEMO_PIN, salt).then((hex) => `pbkdf2:${salt}:${hex}`);
+  }
+  return demoHashPromise;
+}
+
+async function isDemoPinHash(stored) {
+  if (typeof stored !== 'string' || !stored.startsWith('pbkdf2:')) return false;
+  const [, salt, hex] = stored.split(':');
+  if (!salt || !hex) return false;
+  const actual = Buffer.from(await pbkdf2Hex(DEMO_PIN, salt), 'hex');
+  const expected = Buffer.from(hex, 'hex');
+  return actual.length === expected.length && crypto.timingSafeEqual(actual, expected);
+}
+
+// Seed the demo credential when the store has none, and repair it when what is stored is not the
+// documented PIN (a store written before the demo PIN was fixed). Verified once per stored value.
+async function withDemoCredential(creds) {
+  const c = creds && typeof creds === 'object' ? { ...creds } : {};
+  const stored = DEMO_CRED_KEYS.map((k) => c[k]).find(Boolean);
+  const consistent = DEMO_CRED_KEYS.every((k) => c[k] === stored);
+  if (stored && consistent && (stored === knownGoodDemoHash || (await isDemoPinHash(stored)))) {
+    knownGoodDemoHash = stored;
+    return c;
+  }
+  const hash = await demoCredentialHash();
+  for (const k of DEMO_CRED_KEYS) c[k] = hash;
+  knownGoodDemoHash = hash;
+  return c;
+}
 
 let redisClient;
 
@@ -125,8 +173,8 @@ async function saveUserData(username, userData) {
 
 async function getCredentials() {
   const redis = getRedis();
-  if (redis) return (await redis.get(KEY_CREDS)) || {};
-  return readFileJSON(CREDS_FILE, {});
+  if (redis) return withDemoCredential((await redis.get(KEY_CREDS)) || {});
+  return withDemoCredential(await readFileJSON(CREDS_FILE, {}));
 }
 
 async function saveCredentials(creds) {
@@ -215,4 +263,5 @@ module.exports = {
   getSupportTickets,
   saveSupportTickets,
   isPersistent,
+  DEMO_PIN,
 };

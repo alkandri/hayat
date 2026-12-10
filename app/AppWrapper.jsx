@@ -13,6 +13,7 @@ import MobileBlocker from '@/shared/ui/MobileBlocker';
 import ErrorBoundary from '@/shared/ui/ErrorBoundary';
 import { purgeLegacyStorage } from '@/bootstrap/purgeLegacyKeys';
 import { purgeUserAuxiliaryStorage } from '@/shared/lib/context/FinanceContext';
+import { DEMO_ACCOUNT_NAME, DEMO_ACCOUNT_PIN } from '@/shared/lib/demoAccount';
 
 const KNOWN_EXACT_ROUTES = new Set([
   '/',
@@ -169,7 +170,7 @@ export default function AppWrapper({ children }) {
   };
 
   const handleStartDemo = async () => {
-    const demoName = 'user';
+    const demoName = DEMO_ACCOUNT_NAME;
     if (typeof window !== 'undefined') {
       try {
         sessionStorage.setItem('hayat_fresh_demo_reset', 'true');
@@ -196,7 +197,7 @@ export default function AppWrapper({ children }) {
       } catch (e) {}
     }
     try {
-      await login(demoName, '');
+      await login(demoName, DEMO_ACCOUNT_PIN);
       checkPostAuthRedirect();
     } catch (e) {
       addToast(e?.message || (isEn ? 'Demo is unavailable right now' : 'الحساب التجريبي غير متاح حالياً'), 'error');
