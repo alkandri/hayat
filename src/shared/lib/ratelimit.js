@@ -1,9 +1,8 @@
 import { Ratelimit } from '@upstash/ratelimit';
 import { Redis } from '@upstash/redis';
 
-// Create a new ratelimiter, that allows 20 requests per 10 seconds
-// We degrade gracefully if the redis credentials are not configured
-// to ensure the business logic does not break and UX is preserved.
+// Upstash sliding window: 20 requests per 10 seconds per identifier. When Upstash is not configured,
+// or a call to it fails, the same limit is applied in process memory; it never degrades to "allow".
 
 let ratelimit = null;
 
@@ -33,12 +32,28 @@ const MEMORY_WINDOW_MS = 10_000;
 const MEMORY_MAX = 20;
 const memoryHits = new Map();
 
+// Bounded maps: drop expired keys first, then the least recently used, never everything at once
+// (a wholesale clear() would let a flood of new identifiers reset every counter).
+const MAP_CAP = 5000;
+function pruneOldest(map, windowMs) {
+  if (map.size <= MAP_CAP) return;
+  const now = Date.now();
+  for (const [key, times] of map) {
+    if (!times.length || now - times[times.length - 1] >= windowMs) map.delete(key);
+  }
+  for (const key of map.keys()) {
+    if (map.size <= MAP_CAP * 0.8) break;
+    map.delete(key);
+  }
+}
+
 function memoryLimit(identifier) {
   const now = Date.now();
   const hits = (memoryHits.get(identifier) || []).filter((t) => now - t < MEMORY_WINDOW_MS);
   hits.push(now);
+  memoryHits.delete(identifier); // re-insert so active keys stay newest for pruning
   memoryHits.set(identifier, hits);
-  if (memoryHits.size > 5000) memoryHits.clear();
+  pruneOldest(memoryHits, MEMORY_WINDOW_MS);
   const success = hits.length <= MEMORY_MAX;
   return {
     success,
@@ -55,10 +70,13 @@ export async function checkRateLimit(ip) {
   }
   
   try {
-    return await ratelimit.limit(ip);
+    const result = await ratelimit.limit(ip);
+    memoryLimit(String(ip || 'anon')); // keep the local window warm in case the store fails next
+    return result;
   } catch (error) {
-    console.warn('Rate limiting check failed, allowing request to proceed:', error);
-    return { success: true, limit: 20, remaining: 20, reset: 0 };
+    // Fail closed-ish: a storage error must never switch throttling off. Use the in-process window.
+    console.warn('Rate limiting store failed, using the in-process limiter:', error?.message);
+    return memoryLimit(String(ip || 'anon'));
   }
 }
 
@@ -96,7 +114,8 @@ async function accountKey(account) {
 function memoryFailures(key) {
   const now = Date.now();
   const recent = (accountFailures.get(key) || []).filter((t) => now - t < ACCOUNT_FAIL_WINDOW_S * 1000);
-  accountFailures.set(key, recent);
+  if (recent.length) accountFailures.set(key, recent);
+  else accountFailures.delete(key);
   return recent;
 }
 
@@ -104,33 +123,35 @@ export async function isAccountLocked(account) {
   if (!account) return false;
   const key = await accountKey(account);
   const redis = getCounterRedis();
+  const local = memoryFailures(key).length;
   if (redis) {
     try {
-      return Number(await redis.get(key)) >= ACCOUNT_FAIL_MAX;
+      return Math.max(Number(await redis.get(key)) || 0, local) >= ACCOUNT_FAIL_MAX;
     } catch (error) {
-      console.warn('Account lockout check failed:', error?.message);
+      console.warn('Account lockout store failed, checking process memory:', error?.message);
     }
   }
-  return memoryFailures(key).length >= ACCOUNT_FAIL_MAX;
+  return local >= ACCOUNT_FAIL_MAX;
 }
 
 export async function recordAuthFailure(account) {
   if (!account) return;
   const key = await accountKey(account);
   const redis = getCounterRedis();
+  // Always count in memory too, so a later store error still sees this instance's failures.
+  const recent = memoryFailures(key);
+  recent.push(Date.now());
+  accountFailures.delete(key);
+  accountFailures.set(key, recent);
+  pruneOldest(accountFailures, ACCOUNT_FAIL_WINDOW_S * 1000);
   if (redis) {
     try {
       const count = await redis.incr(key);
       if (count === 1) await redis.expire(key, ACCOUNT_FAIL_WINDOW_S);
-      return;
     } catch (error) {
-      console.warn('Account lockout counter failed:', error?.message);
+      console.warn('Account lockout store failed, counting in process memory:', error?.message);
     }
   }
-  const recent = memoryFailures(key);
-  recent.push(Date.now());
-  accountFailures.set(key, recent);
-  if (accountFailures.size > 5000) accountFailures.clear();
 }
 
 export async function clearAuthFailures(account) {
