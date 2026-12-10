@@ -27,7 +27,7 @@ async function resendMailer({ to, code, name, lang }) {
       method: 'POST',
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        from: process.env.RECOVERY_EMAIL_FROM || process.env.SUPPORT_EMAIL_FROM || 'Hayat <onboarding@resend.dev>',
+        from: recoverySender(),
         to: [to],
         subject,
         text,
@@ -47,8 +47,20 @@ export function setRecoveryMailer(fn) {
   mailer = typeof fn === 'function' ? fn : resendMailer;
 }
 
+/**
+ * The sender for recovery codes. Resend's shared test sender (onboarding@resend.dev) only delivers
+ * to the Resend account owner, so it is not a working recovery channel: without a sender on the
+ * project's own verified domain, recovery reports itself unavailable instead of "sending" codes
+ * that never arrive.
+ */
+export function recoverySender() {
+  const from = String(process.env.RECOVERY_EMAIL_FROM || process.env.SUPPORT_EMAIL_FROM || '').trim();
+  return from;
+}
+
 export function recoveryDeliveryConfigured() {
-  return mailer !== resendMailer || Boolean(process.env.RESEND_API_KEY && String(process.env.RESEND_API_KEY).trim());
+  if (mailer !== resendMailer) return true;
+  return Boolean(String(process.env.RESEND_API_KEY || '').trim() && recoverySender());
 }
 
 /** Creates a fresh 6-digit code for the account and e-mails it to the registered address. */
