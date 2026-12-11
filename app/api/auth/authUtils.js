@@ -10,33 +10,34 @@ export async function hashPin(pin) {
   });
 }
 
+// Constant-time comparison of two byte strings. timingSafeEqual throws on unequal lengths, so the
+// length is checked first (that only reveals the length, which the stored format already fixes).
+function safeEqual(a, b) {
+  if (!Buffer.isBuffer(a) || !Buffer.isBuffer(b) || a.length !== b.length || a.length === 0) return false;
+  return crypto.timingSafeEqual(a, b);
+}
+
 export async function verifyPinHash(pin, storedHash) {
-  return new Promise((resolve, reject) => {
-    if (!storedHash) {
-      resolve(false);
-      return;
-    }
-    if (storedHash.startsWith('pbkdf2:')) {
-      const parts = storedHash.split(':');
-      const salt = parts[1];
-      const originalHash = parts[2];
+  if (!storedHash || typeof storedHash !== 'string') return false;
+  const candidate = String(pin ?? '');
+  if (!candidate) return false;
 
-      crypto.pbkdf2(pin, salt, 100000, 32, 'sha256', (err, derivedKey) => {
-        if (err) reject(err);
-        resolve(derivedKey.toString('hex') === originalHash);
-      });
-      return;
-    }
+  if (storedHash.startsWith('pbkdf2:')) {
+    const [, salt, originalHash] = storedHash.split(':');
+    if (!salt || !originalHash) return false;
+    const derived = await new Promise((resolve, reject) => {
+      crypto.pbkdf2(candidate, salt, 100000, 32, 'sha256', (err, key) => (err ? reject(err) : resolve(key)));
+    });
+    return safeEqual(derived, Buffer.from(originalHash, 'hex'));
+  }
 
-    // Support standard 64-character SHA-256 hex string or sha256: prefix
-    const cleanSha = storedHash.startsWith('sha256:') ? storedHash.slice(7) : storedHash;
-    if (cleanSha.length === 64 && /^[0-9a-fA-F]{64}$/.test(cleanSha)) {
-      const computed = crypto.createHash('sha256').update(pin).digest('hex');
-      resolve(computed.toLowerCase() === cleanSha.toLowerCase());
-      return;
-    }
+  // Legacy: 64-character SHA-256 hex, optionally prefixed "sha256:" (hex compare is case-insensitive).
+  const cleanSha = storedHash.startsWith('sha256:') ? storedHash.slice(7) : storedHash;
+  if (/^[0-9a-fA-F]{64}$/.test(cleanSha)) {
+    const computed = crypto.createHash('sha256').update(candidate).digest();
+    return safeEqual(computed, Buffer.from(cleanSha, 'hex'));
+  }
 
-    // Legacy plaintext fallback
-    resolve(storedHash === pin);
-  });
+  // Legacy plaintext, kept so accounts created before hashing do not lock out.
+  return safeEqual(Buffer.from(candidate, 'utf8'), Buffer.from(storedHash, 'utf8'));
 }
