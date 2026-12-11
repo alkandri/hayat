@@ -190,7 +190,14 @@ async function handleLogin(request, { name, pin }) {
   const creds = await getCredentials();
   const users = await getUsers();
   const record = findUserRecord(users, name);
-  const storedHash = findCredential(creds, record, name);
+  const rawCredential = findCredential(creds, record, name);
+  if (rawCredential !== null && rawCredential !== undefined && typeof rawCredential !== 'string') {
+    // A corrupted (non-string) stored credential is never a match and never a server error.
+    console.error('Auth: non-string credential record for an account; refusing sign-in');
+    await hashPin(pin);
+    return fail(request, 'invalidCredentials', 401);
+  }
+  const storedHash = rawCredential || null;
 
   if (!record || !storedHash) {
     await hashPin(pin);
@@ -222,13 +229,34 @@ async function handleLogin(request, { name, pin }) {
   }
 
   const id = record.id || crypto.randomUUID();
-  if (!record.id) {
-    record.id = id;
-    users[normKey(record.name)] = record;
-    users[id] = record;
-    creds[id] = storedHash;
-    await saveUsers(users);
-    await saveCredentials(creds);
+  let activeHash = storedHash;
+  // Legacy plaintext or unsalted SHA-256 record: upgrade it to PBKDF2 on this successful sign-in,
+  // so no plaintext PIN stays in the store. Only after the PIN was verified; never on a failure.
+  const needsRehash = !storedHash.startsWith('pbkdf2:');
+  if (needsRehash || !record.id) {
+    const upgraded = needsRehash ? await hashPin(pin) : null;
+    // Re-read just before writing to keep the read-modify-write window on the blob short, and only
+    // replace keys that still hold the value we verified (a concurrent PIN change wins).
+    const fresh = await getCredentials();
+    let changed = false;
+    if (upgraded) {
+      const keys = [...new Set([record.id, normKey(record.name), normKey(name)].filter(Boolean))];
+      const stillOld = keys.filter((k) => fresh[k] === storedHash);
+      if (stillOld.length) {
+        for (const k of stillOld) fresh[k] = upgraded;
+        activeHash = upgraded;
+        changed = true;
+      }
+    }
+    if (!record.id) {
+      record.id = id;
+      users[normKey(record.name)] = record;
+      users[id] = record;
+      fresh[id] = activeHash;
+      changed = true;
+      await saveUsers(users);
+    }
+    if (changed) await saveCredentials(fresh);
   }
 
   return sessionResponse(request, {
@@ -236,7 +264,7 @@ async function handleLogin(request, { name, pin }) {
     email: record.email,
     role: record.role,
     id,
-    keySalt: saltOf(storedHash),
+    keySalt: saltOf(activeHash),
   });
 }
 
