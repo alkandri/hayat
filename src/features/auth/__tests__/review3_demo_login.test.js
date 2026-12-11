@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll } from 'vitest';
+import { describe, it, expect, beforeAll, vi } from 'vitest';
 import fs from 'fs/promises';
 import path from 'path';
 import os from 'os';
@@ -8,7 +8,7 @@ import { DEMO_ACCOUNT_NAME, DEMO_ACCOUNT_PIN } from '../../../shared/lib/demoAcc
 // Round 5 blocker: "Try Demo" must work against the REAL backend/db (no mock), starting from the
 // state the repo ships in (an empty credentials.json), and only with the documented demo PIN.
 const tmpDir = path.join(os.tmpdir(), `hayat-review3-demo-${Date.now()}`);
-let authPOST, authPUT, db, hashPin;
+let authPOST, authPUT, db, hashPin, verifyPin;
 
 const req = (method, body, { ip = '10.9.0.1', cookie = '' } = {}) =>
   new NextRequest('http://localhost/api/auth', {
@@ -29,7 +29,7 @@ beforeAll(async () => {
   await fs.writeFile(path.join(tmpDir, 'credentials.json'), '{}'); // as shipped
   ({ POST: authPOST, PUT: authPUT } = await import('../../../../app/api/auth/route.js'));
   db = await import('../../../../backend/db.js');
-  ({ hashPin } = await import('../../../../app/api/auth/authUtils.js'));
+  ({ hashPin, verifyPinHash: verifyPin } = await import('../../../../app/api/auth/authUtils.js'));
 });
 
 describe('Try Demo against the real backend/db', () => {
@@ -86,6 +86,26 @@ describe('Try Demo against the real backend/db', () => {
     const creds = JSON.parse(await fs.readFile(path.join(tmpDir, 'credentials.json'), 'utf-8'));
     expect(Object.keys(creds)).toEqual(expect.arrayContaining(['user', 'demo-user', 'normal person']));
     expect((await demoLogin(DEMO_ACCOUNT_PIN, '10.9.4.2')).status).toBe(200);
+  });
+});
+
+describe('demo credential costs no key derivation and survives cold starts', () => {
+  it('the precomputed demo hash verifies with the demo PIN and nothing else', async () => {
+    const hash = db.DEMO_PIN_HASH ?? db.default?.DEMO_PIN_HASH;
+    expect(await verifyPin(DEMO_ACCOUNT_PIN, hash)).toBe(true);
+    for (const other of ['0000', '9999', '12345', '']) expect(await verifyPin(other, hash)).toBe(false);
+  });
+
+  it('a fresh module instance (cold start) sees the same demo credential and still signs in', async () => {
+    const before = (await db.getCredentials()).user;
+    vi.resetModules();
+    const freshDb = await import('../../../../backend/db.js');
+    const { POST: freshPOST } = await import('../../../../app/api/auth/route.js');
+    const after = (await freshDb.getCredentials()).user;
+    expect(after).toBe(before);
+    expect(after).toBe(freshDb.DEMO_PIN_HASH ?? freshDb.default?.DEMO_PIN_HASH);
+    const res = await freshPOST(req('POST', { name: DEMO_ACCOUNT_NAME, pin: DEMO_ACCOUNT_PIN }, { ip: '10.9.6.1' }));
+    expect(res.status).toBe(200);
   });
 });
 

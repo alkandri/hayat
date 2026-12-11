@@ -1,6 +1,5 @@
 const fs = require('fs/promises');
 const path = require('path');
-const crypto = require('crypto');
 
 const isVercel = process.env.VERCEL === '1' || process.env.VERCEL;
 const DB_DIR =
@@ -39,46 +38,19 @@ const DEFAULT_DEMO_USERS = {
 // (AUTH-01: no PIN-free path for any name). Keep in sync with src/shared/lib/demoAccount.js.
 const DEMO_PIN = '1234';
 const DEMO_CRED_KEYS = ['demo-user', 'user'];
+// PBKDF2-SHA256 (100k) of DEMO_PIN with a fixed salt, precomputed so that seeding and repairing the
+// demo credential cost no key derivation on the request path (cold starts included). A fixed salt is
+// fine here: the PIN is public. A test checks that this verifies with DEMO_PIN and nothing else.
+// Salt = first 32 hex chars of sha256('hayat-demo-account-v1').
+const DEMO_PIN_HASH =
+  'pbkdf2:e2a1b1c01b48a841d5795d380a1a4d33:35da2d7125862fdfdaf7e22694d8cfe6fdeab21ba0f71441bb362a7d10beac1b';
 
-let demoHashPromise = null;
-let knownGoodDemoHash = null;
-
-function pbkdf2Hex(pin, salt) {
-  return new Promise((resolve, reject) => {
-    crypto.pbkdf2(pin, salt, 100000, 32, 'sha256', (err, key) => (err ? reject(err) : resolve(key.toString('hex'))));
-  });
-}
-
-function demoCredentialHash() {
-  if (!demoHashPromise) {
-    const salt = crypto.randomBytes(16).toString('hex');
-    demoHashPromise = pbkdf2Hex(DEMO_PIN, salt).then((hex) => `pbkdf2:${salt}:${hex}`);
-  }
-  return demoHashPromise;
-}
-
-async function isDemoPinHash(stored) {
-  if (typeof stored !== 'string' || !stored.startsWith('pbkdf2:')) return false;
-  const [, salt, hex] = stored.split(':');
-  if (!salt || !hex) return false;
-  const actual = Buffer.from(await pbkdf2Hex(DEMO_PIN, salt), 'hex');
-  const expected = Buffer.from(hex, 'hex');
-  return actual.length === expected.length && crypto.timingSafeEqual(actual, expected);
-}
-
-// Seed the demo credential when the store has none, and repair it when what is stored is not the
-// documented PIN (a store written before the demo PIN was fixed). Verified once per stored value.
-async function withDemoCredential(creds) {
+// Seed the demo credential when the store has none, and replace it when the stored value is anything
+// else (a store written before the demo PIN was fixed). A string comparison, so every instance and
+// every cold start converges on the same value without hashing.
+function withDemoCredential(creds) {
   const c = creds && typeof creds === 'object' ? { ...creds } : {};
-  const stored = DEMO_CRED_KEYS.map((k) => c[k]).find(Boolean);
-  const consistent = DEMO_CRED_KEYS.every((k) => c[k] === stored);
-  if (stored && consistent && (stored === knownGoodDemoHash || (await isDemoPinHash(stored)))) {
-    knownGoodDemoHash = stored;
-    return c;
-  }
-  const hash = await demoCredentialHash();
-  for (const k of DEMO_CRED_KEYS) c[k] = hash;
-  knownGoodDemoHash = hash;
+  for (const k of DEMO_CRED_KEYS) c[k] = DEMO_PIN_HASH;
   return c;
 }
 
@@ -264,4 +236,5 @@ module.exports = {
   saveSupportTickets,
   isPersistent,
   DEMO_PIN,
+  DEMO_PIN_HASH,
 };
