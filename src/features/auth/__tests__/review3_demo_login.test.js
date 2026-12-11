@@ -57,6 +57,10 @@ describe('Try Demo against the real backend/db', () => {
     expect((await wrong.json()).code).toBe('invalidCredentials');
     const noPinField = await authPOST(req('POST', { name: DEMO_ACCOUNT_NAME }, { ip: '10.9.1.4' }));
     expect(noPinField.status).toBe(401);
+    // A numeric PIN is not coerced: the route only accepts a string of 4-6 digits.
+    const numericPin = await authPOST(req('POST', { name: DEMO_ACCOUNT_NAME, pin: Number(DEMO_ACCOUNT_PIN) }, { ip: '10.9.1.5' }));
+    expect(numericPin.status).toBe(401);
+    expect((await numericPin.json()).code).toBe('pinRequired');
   });
 
   it('a stored demo credential that is not the documented PIN is repaired, not trusted', async () => {

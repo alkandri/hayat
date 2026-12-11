@@ -41,11 +41,27 @@ describe('verifyPinHash', () => {
     expect(await verifyPinHash('1234', 'pbkdf2:abcd:zz')).toBe(false);
   });
 
-  it('every branch goes through crypto.timingSafeEqual', async () => {
+  it('PBKDF2 hash part is case-insensitive hex; the salt is case-sensitive text', async () => {
+    const [, salt, hex] = (await hashPin('4829')).split(':');
+    // Node's hex decoder accepts either case, so an upper-cased hash part still verifies.
+    expect(await verifyPinHash('4829', `pbkdf2:${salt}:${hex.toUpperCase()}`)).toBe(true);
+    expect(await verifyPinHash('4830', `pbkdf2:${salt}:${hex.toUpperCase()}`)).toBe(false);
+    // The salt is fed to PBKDF2 as a string: a different-case salt is a different salt.
+    expect(await verifyPinHash('4829', `pbkdf2:${salt.toUpperCase()}:${hex}`)).toBe(false);
+  });
+
+  it('each branch, on its own, goes through crypto.timingSafeEqual', async () => {
     const spy = vi.spyOn(crypto, 'timingSafeEqual');
-    await verifyPinHash('4829', await hashPin('4829'));
-    await verifyPinHash('5150', sha('5150'));
-    await verifyPinHash('1234', '1234');
-    expect(spy).toHaveBeenCalledTimes(3);
+    const pbkdf2Record = await hashPin('4829');
+    const cases = [
+      ['pbkdf2', () => verifyPinHash('4829', pbkdf2Record)],
+      ['sha256', () => verifyPinHash('5150', sha('5150'))],
+      ['plaintext', () => verifyPinHash('1234', '1234')],
+    ];
+    for (const [name, run] of cases) {
+      spy.mockClear();
+      await run();
+      expect(spy.mock.calls.length, name).toBeGreaterThanOrEqual(1);
+    }
   });
 });
