@@ -1,7 +1,11 @@
 import { createJSONStorage } from "zustand/middleware";
 import { useAuthStore } from "@/features/auth/store/useAuthStore";
 import CryptoJS from "crypto-js";
-import { getSessionKey, resolveVaultKey } from "@/shared/api/api";
+import {
+  getLocalVaultKey,
+  getSessionKey,
+  resolveVaultKey,
+} from "@/shared/api/api";
 
 /**
  * Creates a dynamically scoped localStorage persistence object for Zustand.
@@ -116,13 +120,18 @@ export function createUserScopedStorage(baseKey: string) {
       if (!userKey || userKey === "guest") return;
 
       const activeUser = useAuthStore.getState().currentUser;
-      const key =
-        resolveVaultKey(activeUser?.id) ||
-        resolveVaultKey(activeUser?.name) ||
-        getSessionKey() ||
-        "hayat_finance_local_secret_key";
       let storedValue = value;
-      if (key && baseKey === "hayat_finance_store") {
+      if (baseKey === "hayat_finance_store") {
+        // Only the vault key derived at sign-in may encrypt the finance store. In a tab without one
+        // (e.g. a second tab) nothing is written, so the existing copy is never re-encrypted under a
+        // key that can be reproduced from the device files.
+        const key = getLocalVaultKey(
+          activeUser?.id,
+          activeUser?.name,
+          user?.id,
+          user?.name,
+        );
+        if (!key) return;
         storedValue = CryptoJS.AES.encrypt(value, key).toString();
       }
 

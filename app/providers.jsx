@@ -6,6 +6,7 @@ import { LanguageProvider } from '@/shared/lib/context/LanguageContext.jsx'
 import { ThemeProvider } from '@/shared/lib/context/ThemeContext.jsx'
 import { ToastProvider } from '@/shared/lib/context/ToastContext.jsx'
 import { LockScreenOverlay } from '@/shared/ui/LockScreenOverlay.tsx'
+import { VaultUnlockGate } from '@/shared/ui/VaultUnlockGate.jsx'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 
@@ -32,6 +33,7 @@ export function Providers({ children }) {
             <ToastProvider>
               {children}
               <LockScreenOverlay />
+              <VaultUnlockGate />
             </ToastProvider>
           </FinanceProvider>
         </ThemeProvider>

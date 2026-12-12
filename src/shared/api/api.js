@@ -76,8 +76,14 @@ export const setActiveIdentity = (identity) => {
   activeIdentity = identity ? String(identity).trim().normalize('NFC').toLowerCase() : null;
 };
 
-export const setSessionKey = (key) => {
+// Round 9 (keyless-tab fix): a session key is only a *vault* key when sign-in derived it from the
+// PIN and the server's keySalt. Only vault keys may encrypt a local copy of financial data.
+const SESSION_KEY_KIND = 'finance_app_session_key_kind';
+let inMemorySessionKeyKind = null;
+
+export const setSessionKey = (key, kind = null) => {
   inMemorySessionKey = key || null;
+  inMemorySessionKeyKind = key && kind === 'vault' ? 'vault' : null;
   if (typeof window !== 'undefined') {
     try {
       if (key) {
@@ -85,9 +91,17 @@ export const setSessionKey = (key) => {
       } else {
         window.sessionStorage.removeItem('finance_app_session_key');
       }
+      if (key && kind === 'vault') {
+        window.sessionStorage.setItem(SESSION_KEY_KIND, 'vault');
+      } else {
+        window.sessionStorage.removeItem(SESSION_KEY_KIND);
+      }
     } catch (e) {}
   }
 };
+
+/** Stores the key derived at sign-in (PBKDF2 of the PIN with the server keySalt). */
+export const setVaultSessionKey = (key) => setSessionKey(key, 'vault');
 
 export const getSessionKey = () => {
   if (typeof window !== 'undefined') {
@@ -100,6 +114,86 @@ export const getSessionKey = () => {
     } catch (e) {}
   }
   return inMemorySessionKey;
+};
+
+const getSessionKeyKind = () => {
+  if (typeof window !== 'undefined') {
+    try {
+      if (window.sessionStorage.getItem('finance_app_session_key')) {
+        return window.sessionStorage.getItem(SESSION_KEY_KIND) === 'vault' ? 'vault' : null;
+      }
+    } catch (e) {}
+  }
+  return inMemorySessionKeyKind;
+};
+
+/**
+ * The only key a local copy of financial data may be encrypted with: the vault key derived at
+ * sign-in. Never the bundle literal, and never a key derived from the default PIN 0000 and the
+ * stored salt: both can be reproduced from the device files alone. Returns null in a tab that has no
+ * vault key (a second tab starts with an empty sessionStorage); callers then skip the local write
+ * and rely on the server copy.
+ */
+export const getLocalVaultKey = (...identities) => {
+  for (const identity of identities) {
+    const key = identity ? resolveVaultKey(identity) : null;
+    if (key && key !== SECRET_KEY) return key;
+  }
+  const sessionKey = getSessionKey();
+  if (!sessionKey || sessionKey === SECRET_KEY) return null;
+  return getSessionKeyKind() === 'vault' ? sessionKey : null;
+};
+
+const readStoredCurrentUser = () => {
+  if (typeof window === 'undefined' || !window.localStorage) return null;
+  try {
+    return JSON.parse(window.localStorage.getItem('finance_app_current_user') || 'null');
+  } catch (e) {
+    return null;
+  }
+};
+
+/** True when this tab can encrypt the user's local copy. */
+export const hasLocalVaultKey = (user) => {
+  const stored = readStoredCurrentUser();
+  return Boolean(getLocalVaultKey(user?.id, user?.name, activeIdentity, stored?.id, stored?.name));
+};
+
+/**
+ * Whether to offer the lock screen so the PIN can re-derive the vault key: a signed-in user with a
+ * server salt, in a tab that has no vault key. Without a salt there is nothing to derive.
+ */
+export const shouldOfferVaultUnlock = (user) => {
+  if (!user || !(user.id || user.name)) return false;
+  const stored = readStoredCurrentUser();
+  const sameUser = stored && ((user.id && stored.id === user.id) || (user.name && stored.name === user.name));
+  const salt = user.salt || (sameUser ? stored.salt : null);
+  return Boolean(salt) && !hasLocalVaultKey(user);
+};
+
+/**
+ * Writes the encrypted local copy of a user's financial data under the vault key, to both the id
+ * and the name slot. Writes nothing (and leaves any existing copy untouched) when this tab has no
+ * vault key. Returns true when a copy was written.
+ */
+export const writeLocalFinancialCopy = (userName, jsonString) => {
+  if (!userName || typeof window === 'undefined' || !window.localStorage) return false;
+  const currUser = readStoredCurrentUser();
+  const key = getLocalVaultKey(userName, activeIdentity, currUser?.id, currUser?.name);
+  if (!key) return false;
+  const finalString = CryptoJS.AES.encrypt(jsonString, key).toString();
+  const local = window.localStorage;
+  local.setItem(`finance_app_data_${userName}`, finalString);
+  try {
+    if (currUser) {
+      if (currUser.id === userName && currUser.name) {
+        local.setItem(`finance_app_data_${currUser.name}`, finalString);
+      } else if (currUser.name === userName && currUser.id) {
+        local.setItem(`finance_app_data_${currUser.id}`, finalString);
+      }
+    }
+  } catch (e) {}
+  return true;
 };
 
 /** @param {string} name @param {string|null} [id] */
@@ -208,7 +302,7 @@ export const verifyPin = async (rawPin, _storedHash, name, id = '') => {
     const data = await res.json();
     if (sessionSalt(data)) {
       const vaultKey = await hashPin(normalizedPin, sessionSalt(data));
-      setSessionKey(vaultKey);
+      setVaultSessionKey(vaultKey);
       if (name) {
         setIdentitySessionKey(name, vaultKey);
         if (id) setIdentitySessionKey(id, vaultKey);
@@ -509,7 +603,7 @@ export const api = {
     
     if (serverSalt && normalizedPin) {
       const vaultKey = await hashPin(normalizedPin, serverSalt);
-      setSessionKey(vaultKey);
+      setVaultSessionKey(vaultKey);
       setIdentitySessionKey(user.name, vaultKey);
       setIdentitySessionKey(user.id, vaultKey);
       setActiveIdentity(user.name);
@@ -612,7 +706,7 @@ export const api = {
     
     if (sessionSalt(data) && normalizedPin) {
       const vaultKey = await hashPin(normalizedPin, sessionSalt(data));
-      setSessionKey(vaultKey);
+      setVaultSessionKey(vaultKey);
       setIdentitySessionKey(newUser.name, vaultKey);
       setIdentitySessionKey(newUser.id, vaultKey);
       setActiveIdentity(newUser.name);
@@ -699,7 +793,7 @@ export const api = {
     }
     if (sessionSalt(data) && pin) {
       const vaultKey = await hashPin(String(pin).trim().normalize('NFC'), sessionSalt(data));
-      setSessionKey(vaultKey);
+      setVaultSessionKey(vaultKey);
       setIdentitySessionKey(user.name, vaultKey);
       setIdentitySessionKey(user.id, vaultKey);
       setActiveIdentity(user.name);
@@ -820,7 +914,7 @@ export const api = {
     
     if (newPin && sessionSalt(data)) {
       const pinHash = await hashPin(normalizedPin, sessionSalt(data));
-      setSessionKey(pinHash);
+      setVaultSessionKey(pinHash);
     }
     
 
@@ -1609,58 +1703,11 @@ export const api = {
     }
     
     const stampedData = data && typeof data === 'object' ? { ...data, _updatedAt: Date.now() } : data;
-    // Optimistically update local cache
+    // Local cache: only under the vault key. A tab without one (e.g. a second tab) writes no local
+    // copy and keeps any existing one intact; the server copy below still persists the data.
     const jsonString = JSON.stringify(stampedData);
-    let userKey = resolveVaultKey(userName) || resolveVaultKey(activeIdentity) || getSessionKey();
-    if (!userKey) {
-      try {
-        const local = (typeof window !== 'undefined' ? window.localStorage : null);
-        if (local) {
-          const usersStr = local.getItem('finance_app_users_list');
-          const currUserStr = local.getItem('finance_app_current_user');
-          const users = parseStoredArray(usersStr);
-          const currUser = currUserStr ? JSON.parse(currUserStr) : null;
-          const normTarget = (userName || '').trim().normalize('NFC').toLowerCase();
-          const uObj = users.find(u => u && (u.id === userName || (u.name || '').trim().normalize('NFC').toLowerCase() === normTarget)) || currUser;
-          const storedOwnerHash = getStoredPinHash(uObj?.name || currUser?.name, uObj?.id || currUser?.id);
-          if (storedOwnerHash) {
-            userKey = storedOwnerHash;
-            setSessionKey(storedOwnerHash);
-          }
-          const userSalt = uObj?.salt;
-          if (!userKey && userSalt) {
-            const defaultKeyWithSalt = await hashPin('0000', userSalt);
-            userKey = defaultKeyWithSalt;
-            setSessionKey(defaultKeyWithSalt);
-          }
-          if (!userKey) {
-            const defaultKey = await hashPin('0000');
-            userKey = defaultKey;
-            setSessionKey(defaultKey);
-          }
-        }
-      } catch (e) {}
-    }
-    if (!userKey) {
-      userKey = SECRET_KEY;
-    }
-    const finalString = CryptoJS.AES.encrypt(jsonString, userKey).toString();
-    const local = (typeof window !== 'undefined' ? window.localStorage : { setItem: () => {} });
-    local.setItem(`finance_app_data_${userName}`, finalString);
+    writeLocalFinancialCopy(userName, jsonString);
 
-    // Maintain sync across decoupled UUID and display name keys
-    try {
-      const currUserStr = local.getItem?.('finance_app_current_user');
-      if (currUserStr) {
-        const currUser = JSON.parse(currUserStr);
-        if (currUser.id === userName && currUser.name) {
-          local.setItem(`finance_app_data_${currUser.name}`, finalString);
-        } else if (currUser.name === userName && currUser.id) {
-          local.setItem(`finance_app_data_${currUser.id}`, finalString);
-        }
-      }
-    } catch (e) {}
-    
     let synced = false;
     let syncStatus = 0;
     try {
@@ -1712,23 +1759,8 @@ export const api = {
     try {
       const stampedData = data && typeof data === 'object' ? { ...data, _updatedAt: Date.now() } : data;
       const jsonString = JSON.stringify(stampedData);
-      const sessionKey = resolveVaultKey(userName) || getSessionKey() || getStoredPinHash(userName, userName);
-      const activeKey = sessionKey || SECRET_KEY;
-      const finalString = CryptoJS.AES.encrypt(jsonString, activeKey).toString();
-      const local = (typeof window !== 'undefined' ? window.localStorage : { setItem: () => {} });
-      local.setItem(`finance_app_data_${userName}`, finalString);
-
-      try {
-        const currUserStr = local.getItem?.('finance_app_current_user');
-        if (currUserStr) {
-          const currUser = JSON.parse(currUserStr);
-          if (currUser.id === userName && currUser.name) {
-            local.setItem(`finance_app_data_${currUser.name}`, finalString);
-          } else if (currUser.name === userName && currUser.id) {
-            local.setItem(`finance_app_data_${currUser.id}`, finalString);
-          }
-        }
-      } catch (e) {}
+      // Same rule as saveFinancialData: local copy only under the vault key.
+      writeLocalFinancialCopy(userName, jsonString);
 
       const networkBody = deltaPayload
         ? JSON.stringify({ _delta: true, ...deltaPayload, _updatedAt: stampedData._updatedAt })
@@ -1744,9 +1776,6 @@ export const api = {
         keepalive: true
       }).catch(() => {});
 
-      if (!sessionKey) {
-        this.saveFinancialData(userName, stampedData, deltaPayload).catch(() => {});
-      }
     } catch (e) {
       console.error('Failed to sync save financial data:', e);
     }

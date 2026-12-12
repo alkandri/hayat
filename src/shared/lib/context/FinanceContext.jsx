@@ -2,7 +2,7 @@
 import { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react';
 import { useLocalStorage } from '@/shared/hooks/useLocalStorage';
 import { useAuth } from './AuthContext';
-import { api, getSessionKey, getStoredPinHash } from '@/shared/api/api';
+import { api, getSessionKey, getStoredPinHash, writeLocalFinancialCopy } from '@/shared/api/api';
 import { useFinanceStore } from '@/shared/store/financeStore';
 import CryptoJS from 'crypto-js';
 
@@ -655,21 +655,12 @@ export const FinanceProvider = ({ children }) => {
       pendingDeltasRef.current = { __full: true };
     }
 
-    // Write synchronously to localStorage right away so reload never loses edits
+    // Write synchronously to localStorage right away so reload never loses edits, but only under the
+    // vault key. A tab without one (e.g. a second tab) skips the local copy; the debounced server
+    // save below still persists the edit, and the lock screen offers to re-derive the key.
     try {
       const stamped = { ...newData, _updatedAt: Date.now() };
-      const jsonString = JSON.stringify(stamped);
-      const userKey =
-        getSessionKey() ||
-        getStoredPinHash(currentUser?.name, currentUser?.id) ||
-        'hayat_finance_local_secret_key';
-      const finalString = CryptoJS.AES.encrypt(jsonString, userKey).toString();
-      if (typeof window !== 'undefined' && window.localStorage) {
-        window.localStorage.setItem(`finance_app_data_${targetUserId}`, finalString);
-        if (currentUser?.name && currentUser.name !== targetUserId) {
-          window.localStorage.setItem(`finance_app_data_${currentUser.name}`, finalString);
-        }
-      }
+      writeLocalFinancialCopy(targetUserId, JSON.stringify(stamped));
     } catch (e) {}
     
     setIsSaving(true);

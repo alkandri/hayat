@@ -108,12 +108,23 @@ describe("Checkpoint 31 — Section 10 Production Readiness Gate", () => {
     expect(html).toContain("132.15%");
   });
 
-  it("BUG-P0-SETTINGSLOSS: persists Settings edits across instant reload even when sessionKey is null (Demo & tab-restore)", async () => {
-    globalThis.fetch = vi.fn().mockResolvedValue({
-      ok: true,
-      status: 200,
-      json: async () => null,
-    }) as unknown as typeof fetch;
+  it("BUG-P0-SETTINGSLOSS (round 9 contract): with no vault key (Demo / second tab) a Settings edit is sent to the server at once and an instant reload restores it from the server copy; no weak local copy is written", async () => {
+    let serverCopy: unknown = null;
+    const posts: RequestInit[] = [];
+    globalThis.fetch = vi
+      .fn()
+      .mockImplementation(async (url: unknown, opts: RequestInit = {}) => {
+        if (String(url).includes("/api/user/data") && opts.method === "POST") {
+          posts.push(opts);
+          serverCopy = JSON.parse(String(opts.body));
+          return {
+            ok: true,
+            status: 200,
+            json: async () => ({ success: true }),
+          };
+        }
+        return { ok: true, status: 200, json: async () => serverCopy };
+      }) as unknown as typeof fetch;
 
     const demoUser = { id: "demo-uuid-1", name: "حمد (تجريبي)", role: "user" };
     window.localStorage.setItem(
@@ -125,7 +136,7 @@ describe("Checkpoint 31 — Section 10 Production Readiness Gate", () => {
       JSON.stringify([demoUser]),
     );
 
-    // Explicitly simulate missing sessionStorage key (root cause of Demo / multi-tab Settings data loss)
+    // No vault key: the Demo never has one, and a second tab starts without one.
     setSessionKey(null);
     expect(getSessionKey()).toBeNull();
 
@@ -138,7 +149,15 @@ describe("Checkpoint 31 — Section 10 Production Readiness Gate", () => {
       },
     });
 
-    // Simulate instant F5 reload before any 300ms timer or async hashPin could finish
+    // Nothing encrypted under a key that could be reproduced from the device files.
+    expect(
+      window.localStorage.getItem(`finance_app_data_${demoUser.id}`),
+    ).toBeNull();
+    // Sent immediately, with keepalive, so it survives an instant reload.
+    expect(posts.length).toBe(1);
+    expect(posts[0]?.keepalive).toBe(true);
+
+    // Simulate instant F5 reload: the edit comes back from the server copy.
     setSessionKey(null);
     const reloaded = await api.getFinancialData(demoUser.id);
     expect(reloaded).not.toBeNull();

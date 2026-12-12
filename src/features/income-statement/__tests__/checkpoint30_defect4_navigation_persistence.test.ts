@@ -1,5 +1,11 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import { api, setSessionKey, getSessionKey, hashPin } from "@/shared/api/api";
+import {
+  api,
+  setSessionKey,
+  setVaultSessionKey,
+  getSessionKey,
+  hashPin,
+} from "@/shared/api/api";
 import { useAuthStore } from "@/features/auth/store/useAuthStore";
 
 class MockStorage {
@@ -42,7 +48,7 @@ describe("Checkpoint 30 Defect 4: Income Statement Navigation Away and Back Pers
     vi.clearAllMocks();
   });
 
-  it("1. saveFinancialData and saveFinancialDataSync succeed with fallback key even if getSessionKey() is null", async () => {
+  it("1. without a vault key nothing is encrypted locally but the server copy is sent; with the vault key the local copy is written and restores", async () => {
     const userId = "9c805d6b-2361-44c5-877b-d3f4865e19e4";
     const testUser = {
       id: userId,
@@ -62,6 +68,16 @@ describe("Checkpoint 30 Defect 4: Income Statement Navigation Away and Back Pers
     // Ensure session key is NOT in sessionStorage
     setSessionKey(null);
     expect(getSessionKey()).toBeNull();
+
+    const posted: string[] = [];
+    global.fetch = vi
+      .fn()
+      .mockImplementation(async (url: any, opts: any = {}) => {
+        if (String(url).includes("/api/user/data") && opts.method === "POST") {
+          posted.push(String(opts.body));
+        }
+        return { ok: false, status: 404, json: async () => ({}) };
+      }) as any;
 
     const populatedIncomeStatement = {
       income: {
@@ -137,7 +153,15 @@ describe("Checkpoint 30 Defect 4: Income Statement Navigation Away and Back Pers
       exercise3: { totalIncome: 4650, totalExpenses: 1720 },
     };
 
-    // saveFinancialData should recover the key from stored salt and encrypt successfully
+    // Round 9: with no vault key there is no fallback key (not the literal, not hashPin("0000", salt)).
+    // Nothing is encrypted locally; the server copy still receives the data.
+    await api.saveFinancialData(userId, fullData);
+    expect(mockLocal.getItem(`finance_app_data_${userId}`)).toBeNull();
+    expect(mockLocal.getItem(`finance_app_data_${testUser.name}`)).toBeNull();
+    expect(posted.some((b) => b.includes('"salary":3200'))).toBe(true);
+
+    // Signed in: the vault key derived from the PIN and the server salt encrypts the local copy.
+    setVaultSessionKey(await (hashPin as any)("4829", testUser.salt));
     await api.saveFinancialData(userId, fullData);
 
     const storedBlob = mockLocal.getItem(`finance_app_data_${userId}`);
@@ -177,8 +201,8 @@ describe("Checkpoint 30 Defect 4: Income Statement Navigation Away and Back Pers
     mockLocal.setItem("finance_app_current_user", JSON.stringify(testUser));
     mockLocal.setItem("finance_app_users_list", JSON.stringify([testUser]));
 
-    const pinKey = await (hashPin as any)("0000", testUser.salt);
-    setSessionKey(pinKey);
+    // A signed-in tab: the vault key derived from the PIN and the server salt (round 9: never "0000").
+    setVaultSessionKey(await (hashPin as any)("4321", testUser.salt));
 
     global.fetch = vi.fn().mockImplementation(async (url: any) => {
       if (String(url).includes("/api/auth")) {
