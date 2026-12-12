@@ -86,7 +86,40 @@ BASE=https://hayatwebversion.vercel.app
 
 After all five pass: the review's five spot checks, then scoring. Not before.
 
-## 5. Runbook
+## 5. After deploy: credential audit (read-only)
+
+`scripts/audit-credentials.mjs` lists the accounts whose stored credential is not PBKDF2. These are
+legacy plaintext, unsalted SHA-256, or the PIN-less marker, and they are exactly the accounts whose
+pre-deploy data is still server-only. The script prints counts per kind and one line per account
+(kind, id, name). It **never prints a credential value**, and **it never writes**: on Upstash it only
+calls GET, and on the file store it only reads.
+
+```bash
+# Against production (Upstash): run from a machine that has the production env vars
+UPSTASH_REDIS_REST_URL=... UPSTASH_REDIS_REST_TOKEN=... node scripts/audit-credentials.mjs
+node scripts/audit-credentials.mjs --json        # same report as JSON
+
+# Without Upstash variables it reads the file store in HAYAT_DATA_DIR (default ./data)
+HAYAT_DATA_DIR=/path/to/data node scripts/audit-credentials.mjs
+```
+
+Dry run (on a fixture file store with 5 accounts; not production):
+
+```
+source: file store <fixture> (read only)
+accounts: 5  credential keys: 10  by kind: pbkdf2=2 pinless-marker=1 plaintext-legacy=1 sha256-legacy=1
+accounts without a pbkdf2 credential: 3
+  kind=pinless-marker  id=c3d2e1f0-0004-4c00-a000-000000000004  name="Never Set"
+  kind=plaintext-legacy  id=3f6c1e2a-8b4d-4c1f-9a2e-7d5b6c4e1a90  name="Legacy Tester"
+  kind=sha256-legacy  id=b2e1d3c4-0003-4b00-9000-000000000003  name="Old Sha"
+credential keys with no matching account: 0
+```
+
+On that dry run, both fixture files had the same sha256 and the same mtime before and after two runs
+(text and `--json`). The output contained none of the stored plaintext or SHA-256 values. Re-run the
+audit periodically: the count should fall as legacy users sign in, and it should never rise.
+
+## 6. Runbook
 
 > Do not wipe, rotate or re-point the Upstash store until every legacy account has signed in once after deploy; until then, data those accounts entered before the deploy exists only in the server store.
 
