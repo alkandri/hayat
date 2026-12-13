@@ -13,8 +13,8 @@ export default function SecurityTab({ isEn }) {
       </div>
       <p style={{ color: 'var(--text-secondary)', marginBottom: '2rem', fontSize: '0.9rem' }}>
         {isEn 
-          ? 'Manage your PIN, screen lock, and session timeouts to keep your financial data secure.'
-          : 'إدارة الرمز السري، قفل الشاشة، وجلسات الأمان لحماية بياناتك المالية.'}
+          ? 'Change your account PIN and set up the screen lock to keep your financial data secure.'
+          : 'غيّر الرمز السري لحسابك واضبط قفل الشاشة لحماية بياناتك المالية.'}
       </p>
       
       <SecuritySettings />

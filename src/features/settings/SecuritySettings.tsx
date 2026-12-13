@@ -3,10 +3,11 @@ import { useState } from "react";
 import { useAuth } from "@/shared/lib/context/AuthContext";
 import {
   readLockPrefs,
-  DEFAULT_LOCK_PREFS,
+  writeLockPrefs,
+  useScreenLock,
   type LockPrefs,
 } from "@/shared/hooks/useScreenLock";
-import { hashPin, createVerificationHash } from "@/shared/lib/utils/pinCrypto";
+import { api } from "@/shared/api/api";
 import { forgetDeviceData } from "@/shared/lib/utils/deviceData";
 import { useLanguage } from "@/shared/lib/context/LanguageContext";
 import { useToast } from "@/shared/lib/context/ToastContext";
@@ -33,105 +34,143 @@ const normalizePinDigits = (raw: string) =>
     .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 1776))
     .replace(/[^0-9]/g, "");
 
-const PinSetupModal = ({ onDone, onCancel, t }: any) => {
-  const [pin, setPin] = useState("");
+const PIN_FORMAT = /^[0-9]{4,6}$/;
+
+/** Changes the ACCOUNT PIN on the server (the same PIN used to sign in and to unlock the screen lock). */
+const ChangePinForm = ({ currentUser, t, addToast }: any) => {
+  const [current, setCurrent] = useState("");
+  const [next, setNext] = useState("");
   const [confirm, setConfirm] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const field = (label: string, value: string, set: (v: string) => void) => (
+    <input
+      type="password"
+      inputMode="numeric"
+      autoComplete="off"
+      aria-label={label}
+      placeholder={label}
+      className="input-field text-center tracking-widest"
+      value={value}
+      onKeyDown={(e) => {
+        // Enter changes the PIN; it must not submit the Settings page form this sits in.
+        if (e.key === "Enter") {
+          e.preventDefault();
+          submit();
+        }
+      }}
+      onChange={(e) => {
+        set(normalizePinDigits(e.target.value));
+        setError(null);
+        setDone(null);
+      }}
+    />
+  );
 
   const submit = async () => {
-    const res = await onDone(pin, confirm);
-    if (res.error) setError(res.error);
+    if (busy) return;
+    if (!PIN_FORMAT.test(current) || !PIN_FORMAT.test(next)) {
+      setError(t("A PIN is 4 to 6 digits", "الرمز السري من 4 إلى 6 أرقام"));
+      return;
+    }
+    if (next !== confirm) {
+      setError(
+        t(
+          "The new PIN and its confirmation do not match",
+          "الرمز الجديد وتأكيده غير متطابقين",
+        ),
+      );
+      return;
+    }
+    if (next === current) {
+      setError(
+        t(
+          "The new PIN must differ from the current one",
+          "يجب أن يختلف الرمز الجديد عن الحالي",
+        ),
+      );
+      return;
+    }
+    setBusy(true);
+    try {
+      await api.updatePin(currentUser?.name, next, current);
+      const msg = t(
+        "PIN changed. Use the new PIN next time you sign in.",
+        "تم تغيير الرمز السري. استخدم الرمز الجديد عند تسجيل الدخول القادم.",
+      );
+      setDone(msg);
+      addToast?.(msg, "success");
+      setCurrent("");
+      setNext("");
+      setConfirm("");
+    } catch (err: any) {
+      // The server's own message, in the UI language (currentPinRequired, invalidCredentials, pinTooWeak,
+      // tooManyAttempts, demoPinFixed, ...). A failed request means nothing was changed.
+      setError(
+        err?.code
+          ? err.message
+          : t(
+              "Could not reach the server. Your PIN was not changed.",
+              "تعذر الاتصال بالخادم. لم يتغير الرمز السري.",
+            ),
+      );
+    } finally {
+      setBusy(false);
+    }
   };
 
+  // Not a <form>: the Settings page already wraps every tab in its own form, and a nested form
+  // would submit (and reload) the page instead of changing the PIN.
   return (
     <div
-      className="fixed inset-0 flex items-center justify-center z-[100]"
-      style={{ background: "rgba(0, 0, 0, 0.85)", backdropFilter: "blur(8px)" }}
+      className="mt-6 border-t pt-4 flex flex-col gap-3"
+      style={{ borderColor: "var(--border)" }}
     >
-      <div
-        className="p-6 flex flex-col gap-4 rounded-xl shadow-2xl"
-        style={{
-          width: "320px",
-          backgroundColor: "#0a0a0a",
-          border: "1px solid #333",
-        }}
-      >
-        <h3 className="font-bold text-center text-lg m-0 text-white">
-          {t("Create a PIN", "إنشاء رمز PIN")}
-        </h3>
-
-        {error && (
-          <p className="text-center text-sm m-0 text-red-500">{error}</p>
+      <h3 className="font-bold">{t("Account PIN", "الرمز السري للحساب")}</h3>
+      <p className="text-sm text-muted-foreground">
+        {t(
+          "The PIN you use to sign in and to unlock the screen lock.",
+          "الرمز الذي تستخدمه لتسجيل الدخول ولفتح قفل الشاشة.",
         )}
-
-        <input
-          type="password"
-          inputMode="numeric"
-          pattern="[0-9]*"
-          maxLength={6}
-          aria-label={t("New PIN (4-6 digits)", "الرمز السري الجديد (4-6 أرقام)")}
-          className="input-field text-center tracking-widest text-lg"
-          placeholder={t("PIN (4-6 digits)", "الرمز (4-6 أرقام)")}
-          value={pin}
-          onKeyDown={(e) => {
-            if (e.key === "Backspace" || e.key === "Delete") {
-              setError(null);
-              return;
-            }
-            if (/^[0-9٠-٩۰-۹]$/.test(e.key)) {
-              const hasSelection =
-                e.currentTarget.selectionStart !== e.currentTarget.selectionEnd;
-              if (pin.length >= 6 && !hasSelection) {
-                setError(t("The PIN can be at most 6 digits", "الحد الأقصى للرمز السري هو 6 أرقام"));
-              }
-            }
-          }}
-          onChange={(e) =>
-            setPin(normalizePinDigits(e.target.value).slice(0, 6))
-          }
-        />
-
-        <input
-          type="password"
-          inputMode="numeric"
-          pattern="[0-9]*"
-          maxLength={6}
-          aria-label={t("Confirm the PIN", "تأكيد الرمز السري")}
-          className="input-field text-center tracking-widest text-lg"
-          placeholder={t("Confirm PIN", "تأكيد الرمز")}
-          value={confirm}
-          onChange={(e) =>
-            setConfirm(normalizePinDigits(e.target.value).slice(0, 6))
-          }
-        />
-
-        <div className="flex gap-3 mt-2">
-          <button
-            className="flex-1 py-2 rounded-lg font-bold"
-            style={{ background: "var(--accent-green)", color: "#000" }}
-            onClick={submit}
-          >
-            {t("Save", "حفظ")}
-          </button>
-          <button
-            className="flex-1 py-2 rounded-lg font-bold"
-            style={{
-              background: "var(--bg-secondary)",
-              border: "1px solid var(--glass-border)",
-              color: "var(--text-primary)",
-            }}
-            onClick={onCancel}
-          >
-            {t("Cancel", "إلغاء")}
-          </button>
-        </div>
-      </div>
+      </p>
+      {field(t("Current PIN", "الرمز السري الحالي"), current, setCurrent)}
+      {field(t("New PIN", "الرمز السري الجديد"), next, setNext)}
+      {field(
+        t("Confirm new PIN", "تأكيد الرمز السري الجديد"),
+        confirm,
+        setConfirm,
+      )}
+      {error && (
+        <p
+          role="alert"
+          className="text-sm m-0"
+          style={{ color: "var(--danger)" }}
+        >
+          {error}
+        </p>
+      )}
+      {done && (
+        <p
+          role="status"
+          className="text-sm m-0"
+          style={{ color: "var(--accent-green)" }}
+        >
+          {done}
+        </p>
+      )}
+      <button
+        type="button"
+        className="btn btn-primary"
+        disabled={busy}
+        onClick={() => submit()}
+      >
+        {t("Change PIN", "تغيير الرمز السري")}
+      </button>
     </div>
   );
 };
-
-const lockPrefsKey = (email: string) =>
-  `hayat_lock_prefs:${email.toLowerCase()}`;
 
 export function SecuritySettings() {
   const { currentUser } = useAuth();
@@ -145,36 +184,17 @@ export function SecuritySettings() {
   const [prefs, setPrefs] = useState<LockPrefs>(() =>
     readLockPrefs(email || null),
   );
-  const [stage, setStage] = useState<"idle" | "create">("idle");
+  const { lockNow } = useScreenLock();
 
   const save = (next: LockPrefs) => {
     if (!email) return;
-    localStorage.setItem(lockPrefsKey(email), JSON.stringify(next));
+    writeLockPrefs(email, next);
     setPrefs(next);
   };
 
-  const onToggle = (on: boolean) => {
-    if (!on) {
-      save({ ...prefs, enabled: false, pinHash: null, pinSalt: null });
-      return;
-    }
-    setStage("create"); // enabling REQUIRES creating a PIN
-  };
-
-  const onPinCreated = async (pin: string, confirmation: string) => {
-    if (pin !== confirmation || !/^\d{4,6}$/.test(pin))
-      return {
-        error: t(
-          "The two PINs do not match, or the PIN is not 4-6 digits",
-          "الرمزان غير متطابقين أو الرمز ليس بين 4 و 6 أرقام"
-        ),
-      };
-    const { hash, salt } = await hashPin(pin);
-    const verificationHash = await createVerificationHash(hash);
-    save({ ...prefs, enabled: true, pinHash: verificationHash, pinSalt: salt });
-    setStage("idle");
-    return { error: null };
-  };
+  // The screen lock unlocks with the account PIN, so enabling it no longer asks for a second PIN.
+  const onToggle = (on: boolean) =>
+    save({ enabled: on, autoLockMinutes: prefs.autoLockMinutes });
 
   return (
     <section dir={isEn ? "ltr" : "rtl"} className="card p-6">
@@ -183,8 +203,8 @@ export function SecuritySettings() {
           <h3 className="font-bold">{t("Screen lock with a PIN", "قفل الشاشة برمز PIN")}</h3>
           <p className="text-sm text-muted-foreground">
             {t(
-              "Optional, off by default. When enabled the app locks itself after a period of inactivity.",
-              "ميزة اختيارية: معطّلة افتراضياً. عند تفعيلها يُقفل التطبيق تلقائياً بعد فترة خمول."
+              "Optional, off by default. When enabled the app locks itself after a period of inactivity. Unlock it with your account PIN.",
+              "ميزة اختيارية: معطّلة افتراضياً. عند تفعيلها يُقفل التطبيق تلقائياً بعد فترة خمول. افتحه بالرمز السري لحسابك."
             )}
           </p>
         </div>
@@ -211,13 +231,17 @@ export function SecuritySettings() {
           </select>
         </label>
       )}
-      {stage === "create" && (
-        <PinSetupModal
-          onDone={onPinCreated}
-          onCancel={() => setStage("idle")}
-          t={t}
-        />
+      {prefs.enabled && (
+        <button
+          type="button"
+          className="btn btn-secondary mt-3"
+          onClick={lockNow}
+        >
+          {t("Lock now", "اقفل الآن")}
+        </button>
       )}
+
+      <ChangePinForm currentUser={currentUser} t={t} addToast={addToast} />
 
       <div className="mt-6 border-t pt-4" style={{ borderColor: "var(--border)" }}>
         <h3 className="font-bold">{t("This device", "هذا الجهاز")}</h3>

@@ -432,7 +432,12 @@ async function handlePinChange(request, session, users, creds, { name, id, newPi
   creds[normKey(target.name)] = newHash;
   if (target.id) creds[target.id] = newHash;
   await saveCredentials(creds);
-  return NextResponse.json({ success: true }, { headers: PRIVATE_HEADERS });
+  // The owner just proved the account (current PIN or e-mailed code): return the new KDF salt so the
+  // browser can re-derive its vault key. An admin changing someone else's PIN gets no salt.
+  return NextResponse.json(
+    { success: true, ...(ownsTarget ? { keySalt: saltOf(newHash) } : {}) },
+    { headers: PRIVATE_HEADERS }
+  );
 }
 
 /**

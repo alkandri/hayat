@@ -298,7 +298,17 @@ export const verifyPin = async (rawPin, _storedHash, name, id = '') => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name, pin: normalizedPin, ...(id ? { id } : {}) })
     });
-    if (!res.ok) return { matches: false, needsUpgrade: false };
+    if (!res.ok) {
+      // Say why it failed, so a lock screen can tell a wrong PIN from a lockout or an outage.
+      let code = null;
+      let message = null;
+      try {
+        const body = await res.json();
+        code = body?.code || null;
+        message = body?.error || null;
+      } catch (e) {}
+      return { matches: false, needsUpgrade: false, error: res.status === 429 ? 'locked' : 'invalid', code, message };
+    }
     const data = await res.json();
     if (sessionSalt(data)) {
       const vaultKey = await hashPin(normalizedPin, sessionSalt(data));
@@ -311,7 +321,7 @@ export const verifyPin = async (rawPin, _storedHash, name, id = '') => {
     }
     return { matches: true, needsUpgrade: false };
   } catch (e) {
-    return { matches: false, needsUpgrade: false };
+    return { matches: false, needsUpgrade: false, error: 'network' };
   }
 };
 
@@ -903,18 +913,30 @@ export const api = {
     
     if (!res.ok) {
       let message = 'Failed to update PIN';
+      let code = null;
       try {
         const errData = await res.json();
         if (errData?.error) message = errData.error;
+        code = errData?.code || null;
       } catch (e) {}
-      throw new Error(message);
+      const error = new Error(message);
+      // @ts-ignore - server code (currentPinRequired, pinTooWeak, tooManyAttempts, demoPinFixed, ...)
+      error.code = code;
+      throw error;
     }
     
     const data = await res.json();
     
     if (newPin && sessionSalt(data)) {
+      // Re-derive the vault key from the new PIN and the new salt for every handle of this identity,
+      // so local copies written after the change use the new key (not a stale per-identity key).
       const pinHash = await hashPin(normalizedPin, sessionSalt(data));
       setVaultSessionKey(pinHash);
+      if (name) {
+        setIdentitySessionKey(name, pinHash);
+        if (userIdForPin) setIdentitySessionKey(userIdForPin, pinHash);
+        setActiveIdentity(name);
+      }
     }
     
 
