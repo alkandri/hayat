@@ -7,6 +7,7 @@ import { useAppStore } from "@/shared/store/useAppStore";
 import { useStockStore } from "@/features/advanced-valuation/store/useStockStore";
 
 import { purgeLegacyStorage } from "@/bootstrap/purgeLegacyKeys";
+import { dropLegacyLockPin } from "@/shared/hooks/useScreenLock";
 
 interface User {
   id?: string;
@@ -258,6 +259,11 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     } catch (e) {}
 
     set({ currentUser: user });
+    // B-04: the old local screen-lock hash is no longer used (the lock unlocks with the account PIN);
+    // drop it at sign-in too, not only on the next unlock. Same key as useScreenLock.
+    try {
+      dropLegacyLockPin(user?.email || user?.id || user?.name || null);
+    } catch (e) {}
 
     // Rehydrate dynamically scoped stores
     try {

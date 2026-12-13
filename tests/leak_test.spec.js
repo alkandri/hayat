@@ -1,79 +1,55 @@
 import { test, expect } from '@playwright/test';
 
-test('reproduce data leak', async ({ page }) => {
-  // Go to app
-  await page.goto('http://localhost:3000');
-  
-  // Wait for login or onboarding
-  await page.waitForLoadState('networkidle');
+// Data isolation: a debt one new account enters must not appear for the next new account on the same
+// browser. Uses the real registration form (first name, last name, e-mail, PIN and its confirmation);
+// there is no keypad on that form.
+const BASE_URL = process.env.PLAYWRIGHT_BASE_URL || 'http://localhost:3000';
+// Test-only PIN for the two throwaway accounts this spec creates (accepted by the weak-PIN policy).
+const PIN = '4829';
+const BALANCE = /^(Balance|المتبقي)$/;
 
-  // Let's create a profile
-  // Wait, if we are on lock screen, click "Switch User" if it exists, or if it's the login screen, fill it out.
-  const nameInput = page.locator('input[placeholder*="Name"], input[placeholder*="الاسم"]');
-  if (await nameInput.count() === 0) {
-    // Maybe we are on Lock Screen?
-    const logoutBtn = page.locator('button:has-text("Logout"), button:has-text("تسجيل الخروج")');
-    if (await logoutBtn.count() > 0) {
-      await logoutBtn.click();
-    }
-  }
+async function register(page, first, last, email) {
+  const signUp = page.getByRole('button', { name: /^(SIGN UP|إنشاء حساب)$/ });
+  if (await signUp.isVisible().catch(() => false)) await signUp.click();
+  await page.locator('input[name="firstName"]').fill(first);
+  await page.locator('input[name="lastName"]').fill(last);
+  await page.locator('input[name="email"]').fill(email);
+  await page.locator('input[name="pin"]').fill(PIN);
+  await page.locator('input[name="pinConfirm"]').fill(PIN);
+  await page.getByTestId('save-profile-btn').click();
+  await expect(page.locator('#main-content')).toBeVisible({ timeout: 15_000 });
+}
 
-  // Now we should be on Login/Onboarding
-  await page.fill('input[placeholder*="الاسم الأول"], input[name="firstName"]', 'Brand');
-  await page.fill('input[placeholder*="اسم العائلة"], input[name="lastName"]', 'NewUser');
-  await page.fill('input[type="email"]', 'brandnew@test.com');
-  // Need to use the PinPad for PIN. Pin is 1234
-  await page.click('button:has-text("1")');
-  await page.click('button:has-text("2")');
-  await page.click('button:has-text("3")');
-  await page.click('button:has-text("4")');
-  await page.click('button[type="submit"], button:has-text("Create Profile"), button:has-text("إنشاء حساب")');
-  
-  // Wait for dashboard
-  await page.waitForSelector('text=Dashboard', { timeout: 5000 }).catch(() => {});
+const balances = async (page) => {
+  const inputs = page.getByLabel(BALANCE);
+  const out = [];
+  for (let i = 0; i < (await inputs.count()); i++) out.push(await inputs.nth(i).inputValue());
+  return out;
+};
 
-  // Go to Debt Destroyer
-  await page.goto('http://localhost:3000/debt-destroyer');
-  
-  // Add a debt
-  await page.click('button:has-text("Add Debt"), button:has-text("إضافة دين")');
-  await page.fill('input[name="balance"]', '38000');
-  
-  // Save or let it auto-save
-  await page.waitForTimeout(1000);
-  
-  // Logout
-  await page.goto('http://localhost:3000/settings');
-  await page.click('button:has-text("Logout"), button:has-text("خروج")');
-  // Confirm logout if alert pops up
-  page.on('dialog', dialog => dialog.accept());
-  await page.waitForTimeout(1000);
+test('a debt entered by one new account does not leak to the next new account', async ({ page }) => {
+  const run = Date.now().toString().slice(-6);
+  page.on('dialog', (dialog) => dialog.accept());
+  await page.goto(BASE_URL, { waitUntil: 'networkidle' });
 
-  // Register BrandNewUser
-  await page.fill('input[placeholder*="الاسم الأول"], input[name="firstName"]', 'Brand');
-  await page.fill('input[placeholder*="اسم العائلة"], input[name="lastName"]', 'NewUser2');
-  await page.fill('input[type="email"]', 'brandnew2@test.com');
-  // Need to use the PinPad for PIN. Pin is 1234
-  await page.click('button:has-text("1")');
-  await page.click('button:has-text("2")');
-  await page.click('button:has-text("3")');
-  await page.click('button:has-text("4")');
-  await page.click('button[type="submit"], button:has-text("Create Profile"), button:has-text("إنشاء حساب")');
+  // Account A adds a 38,000 debt.
+  await register(page, 'Brand', `NewUser${run}`, `brandnew.${run}@example.com`);
+  await page.goto(`${BASE_URL}/debt-destroyer`, { waitUntil: 'networkidle' });
+  await page.getByRole('button', { name: /Add Debt|إضافة التزام آخر/ }).click();
+  const balanceA = page.getByLabel(BALANCE).last();
+  await balanceA.fill('38000');
+  await balanceA.press('Tab');
+  await page.waitForTimeout(1500); // let the save land
+  expect((await balances(page)).map((v) => v.replace(/\D/g, '')), 'account A sees its own debt').toContain('38000');
 
+  // Sign out, then account B registers on the same browser.
+  await page.getByRole('button', { name: /^(Logout|تسجيل الخروج)$/ }).first().click();
+  await expect(page.locator('input[name="firstName"], [data-testid="manual-login-btn"]').first()).toBeVisible({ timeout: 15_000 });
+  await register(page, 'Brand', `NewUserB${run}`, `brandnew2.${run}@example.com`);
+  await page.goto(`${BASE_URL}/debt-destroyer`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(1000);
 
-  // Go to Debt Destroyer
-  await page.goto('http://localhost:5173/debt-destroyer');
-  await page.waitForTimeout(1000);
-
-  // Check if 38000 exists
-  const debtInput = page.locator('input[name="balance"]');
-  const count = await debtInput.count();
-  const values = [];
-  for (let i = 0; i < count; i++) {
-    values.push(await debtInput.nth(i).inputValue());
-  }
-
-  console.log('Debts found for BrandNewUser:', values);
-  expect(values).not.toContain('38,000');
+  const seenByB = (await balances(page)).map((v) => v.replace(/\D/g, ''));
+  console.log('Debt balances shown to account B:', seenByB);
+  expect(seenByB).not.toContain('38000');
 });
