@@ -8,6 +8,7 @@ import {
   type LockPrefs,
 } from "@/shared/hooks/useScreenLock";
 import { api } from "@/shared/api/api";
+import { pinWeakness, pinWeaknessMessage } from "@/shared/lib/pinPolicy";
 import { forgetDeviceData } from "@/shared/lib/utils/deviceData";
 import { useLanguage } from "@/shared/lib/context/LanguageContext";
 import { useToast } from "@/shared/lib/context/ToastContext";
@@ -37,7 +38,7 @@ const normalizePinDigits = (raw: string) =>
 const PIN_FORMAT = /^[0-9]{4,6}$/;
 
 /** Changes the ACCOUNT PIN on the server (the same PIN used to sign in and to unlock the screen lock). */
-const ChangePinForm = ({ currentUser, t, addToast }: any) => {
+const ChangePinForm = ({ currentUser, t, addToast, lang }: any) => {
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -91,6 +92,11 @@ const ChangePinForm = ({ currentUser, t, addToast }: any) => {
           "يجب أن يختلف الرمز الجديد عن الحالي",
         ),
       );
+      return;
+    }
+    const weak = pinWeakness(next); // same rule and wording as the server
+    if (weak) {
+      setError(pinWeaknessMessage(weak, lang));
       return;
     }
     setBusy(true);
@@ -241,7 +247,12 @@ export function SecuritySettings() {
         </button>
       )}
 
-      <ChangePinForm currentUser={currentUser} t={t} addToast={addToast} />
+      <ChangePinForm
+        currentUser={currentUser}
+        t={t}
+        addToast={addToast}
+        lang={lang}
+      />
 
       <div className="mt-6 border-t pt-4" style={{ borderColor: "var(--border)" }}>
         <h3 className="font-bold">{t("This device", "هذا الجهاز")}</h3>

@@ -102,6 +102,11 @@ test.describe("Hayat Live End-to-End QA Audit (TC-1.1 through TC-6.3)", () => {
     const pinInput = page.locator('input[name="pin"]');
     if (await pinInput.isVisible().catch(() => false)) {
       await pinInput.fill("4829");
+      // Registration now asks for the PIN twice (Batch 2 / M-04).
+      const confirmInput = page.locator('input[name="pinConfirm"]');
+      if (await confirmInput.isVisible().catch(() => false)) {
+        await confirmInput.fill("4829");
+      }
     }
     await page.getByTestId("save-profile-btn").click();
 

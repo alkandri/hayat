@@ -6,6 +6,8 @@ import { useToast } from '@/shared/lib/context/ToastContext';
 import { api } from '@/shared/api/api';
 import { getDemoData } from '@/shared/lib/context/FinanceContext';
 import { useIsTestEnv } from '@/shared/lib/utils/useIsTestEnv';
+import { pinWeakness, pinWeaknessMessage } from '@/shared/lib/pinPolicy';
+import RetryCountdown from '@/shared/ui/RetryCountdown';
 import { Sun, Moon, User, PlusCircle, Sparkles, Banknote, ShieldAlert, TrendingUp, MessageSquare, Mail, Phone, X, ShieldCheck, Lock, KeyRound, Trash2, ArrowRight, CheckCircle } from 'lucide-react';
 
 const normalizePinDigits = (raw) =>
@@ -41,6 +43,10 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
   const [pin, setPin] = useState('');
+  const [pinConfirm, setPinConfirm] = useState('');
+  // Seconds to wait after "too many attempts" (from the server's Retry-After), for the sign-in countdowns.
+  const [loginRetry, setLoginRetry] = useState(null); // { seconds, key }
+  const [profileRetry, setProfileRetry] = useState(null); // { seconds, key }
   const [errors, setErrors] = useState({ name: '', firstName: '', lastName: '', email: '', pin: '' });
   const [mode, setMode] = useState(() => (activeProfiles.length > 0 ? 'login' : 'register'));
   const userInteractedRef = useRef(false);
@@ -174,6 +180,8 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
     setLastName('');
     setEmail('');
     setPin('');
+    setPinConfirm('');
+    setLoginRetry(null);
     setSubmitError('');
     setErrors({ name: '', firstName: '', lastName: '', email: '', pin: '' });
   };
@@ -185,7 +193,7 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
     if (isSubmitting) return;
 
     const nameRegex = /^[\p{L}\p{N}\s'\-._]+$/u;
-    let newErrors = { firstName: '', lastName: '', email: '', pin: '' };
+    let newErrors = { firstName: '', lastName: '', email: '', pin: '', pinConfirm: '' };
     let hasError = false;
     
     const formData =
@@ -196,6 +204,7 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
     let lName = (lastName || String(formData?.get('lastName') || '')).trim();
     const eMail = (email || String(formData?.get('email') || '')).trim();
     const pIn = normalizePinDigits((pin || String(formData?.get('pin') || '')).trim());
+    const pConfirm = normalizePinDigits((pinConfirm || String(formData?.get('pinConfirm') || '')).trim());
 
     // Fallback: If fName is empty but name was provided (e.g. from an alternate layout variant or test script)
     if (!fName && name && typeof name === 'string' && name.trim()) {
@@ -232,18 +241,26 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
       hasError = true;
     }
 
-    if (!/^[0-9]{4,6}$/.test(pIn)) {
+    if (pIn.length > 6) {
+      // Never register a shortened PIN (M-04): the user must correct it first.
+      newErrors.pin = isEn ? 'Your PIN cannot be longer than 6 digits' : 'لا يمكن أن يتجاوز الرمز السري 6 أرقام';
+      hasError = true;
+    } else if (!/^[0-9]{4,6}$/.test(pIn)) {
       newErrors.pin = isEn ? 'Choose a PIN of 4 to 6 digits to protect your account.' : 'اختر رمزاً سرياً من 4 إلى 6 أرقام لحماية حسابك.';
       hasError = true;
-    } else if (pIn === '0000') {
-      newErrors.pin = isEn ? 'Choose a PIN other than 0000.' : 'اختر رمزاً سرياً غير 0000.';
+    } else if (pinWeakness(pIn)) {
+      // Same rule and wording as the server (src/shared/lib/pinPolicy.js).
+      newErrors.pin = pinWeaknessMessage(pinWeakness(pIn), lang);
+      hasError = true;
+    } else if (pConfirm !== pIn) {
+      newErrors.pinConfirm = isEn ? 'The PINs do not match. Type the same PIN in both fields.' : 'الرمزان غير متطابقين. اكتب الرمز نفسه في الحقلين.';
       hasError = true;
     }
     
     setErrors(newErrors);
     
     if (hasError) {
-      const firstError = newErrors.firstName || newErrors.lastName || newErrors.email || newErrors.pin;
+      const firstError = newErrors.firstName || newErrors.lastName || newErrors.email || newErrors.pin || newErrors.pinConfirm;
       if (firstError) {
         addToast(firstError, 'error');
       }
@@ -297,10 +314,12 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
 
     setIsSubmitting(true);
     setSubmitError('');
+    setLoginRetry(null);
     try {
       await onComplete({ name: identifier, email: identifier.includes('@') ? identifier : '', pin: pIn, isNew: false });
     } catch (err) {
       const errMsg = err?.message || (isEn ? 'Invalid username or PIN' : 'اسم المستخدم أو الرمز السري غير صحيح');
+      if (err?.retryAfter) setLoginRetry({ seconds: err.retryAfter, key: Date.now() });
       // @ts-ignore - legacyPin metadata is attached by the API layer
       if (err?.migratable) {
         setPinMigration({
@@ -336,6 +355,7 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
       onDemoSelect?.();
       return;
     }
+    setProfileRetry(null);
     setSelectedUserForPin(userObj);
     setPinVerificationInput('');
     setPinVerificationError('');
@@ -677,11 +697,13 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
                   setPinVerificationError(isEn ? 'Enter your 4 to 6 digit PIN.' : 'أدخل رمزك السري المكون من 4 إلى 6 أرقام.');
                   return;
                 }
+                if (profileRetry) return;
                 try {
                   await onComplete({ name: selectedUserForPin.name, email: selectedUserForPin.email || '', pin: normalizedInput, isNew: false });
                   setSelectedUserForPin(null);
                 } catch (loginErr) {
                   setPinVerificationError(loginErr?.message || (isEn ? 'Invalid username or PIN' : 'اسم المستخدم أو الرمز السري غير صحيح'));
+                  if (loginErr?.retryAfter) setProfileRetry({ seconds: loginErr.retryAfter, key: Date.now() });
                 }
               }}>
                 <input
@@ -734,6 +756,15 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
                   <p style={{ color: 'var(--accent-red)', fontSize: '0.825rem', margin: '-0.5rem 0 1rem 0' }}>
                     {pinVerificationError}
                   </p>
+                )}
+                {profileRetry && (
+                  <RetryCountdown
+                    key={profileRetry.key}
+                    seconds={profileRetry.seconds}
+                    isEn={isEn}
+                    onDone={() => setProfileRetry(null)}
+                    style={{ color: 'var(--text-secondary)', fontSize: '0.825rem', margin: '-0.5rem 0 1rem 0' }}
+                  />
                 )}
 
                 <div style={{ display: 'flex', gap: '0.75rem' }}>
@@ -1595,35 +1626,48 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
                 placeholder={isEn ? "Account PIN (4-6 digits)" : "الرمز السري للحساب (4-6 أرقام)"}
                 className="soft-input"
                 value={pin}
-                maxLength={6}
                 onKeyDown={(e) => {
                   if (e.key === 'Backspace' || e.key === 'Delete') {
                     if (errors.pin) setErrors({ ...errors, pin: '' });
                     return;
                   }
-                  if (/^[0-9٠-٩۰-۹]$/.test(e.key)) {
-                    const hasSelection = e.target.selectionStart !== e.target.selectionEnd;
-                    if ((pin || '').length >= 6 && !hasSelection) {
-                      setErrors({ ...errors, pin: isEn ? 'Maximum PIN length is 6 digits' : 'الحد الأقصى للرمز السري هو 6 أرقام' });
-                    }
-                  }
                 }}
                 onChange={(e) => {
+                  // No maxLength and no slicing (M-04): a pasted or over-long PIN is kept as typed, the
+                  // error stays visible and Save is refused until the user shortens it.
                   const val = normalizePinDigits(e.target.value);
+                  const tooLongMsg = isEn ? 'Your PIN cannot be longer than 6 digits' : 'لا يمكن أن يتجاوز الرمز السري 6 أرقام';
                   if (val.length > 6) {
-                    setErrors({ ...errors, pin: isEn ? 'Maximum PIN length is 6 digits' : 'الحد الأقصى للرمز السري هو 6 أرقام' });
-                  } else {
-                    if (errors.pin && errors.pin.includes(isEn ? 'Maximum' : 'الحد الأقصى') && val.length < 6) {
-                      setErrors({ ...errors, pin: '' });
-                    }
+                    setErrors({ ...errors, pin: tooLongMsg });
+                  } else if (errors.pin === tooLongMsg) {
+                    setErrors({ ...errors, pin: '' });
                   }
-                  setPin(val.slice(0, 6));
+                  setPin(val);
                   if (submitError) setSubmitError('');
                 }}
                 dir="ltr"
                 autoComplete="new-password"
               />
               {errors.pin && <p role="alert" style={{ color: 'var(--accent-red)', fontSize: '0.75rem', marginTop: '-0.75rem', marginBottom: '0.5rem', textAlign: isEn ? 'left' : 'right' }}>{errors.pin}</p>}
+
+              <input
+                type="password"
+                name="pinConfirm"
+                inputMode="numeric"
+                aria-label={isEn ? "Confirm PIN" : "تأكيد الرمز السري"}
+                aria-invalid={Boolean(errors.pinConfirm)}
+                placeholder={isEn ? "Confirm PIN" : "تأكيد الرمز السري"}
+                className="soft-input"
+                value={pinConfirm}
+                onChange={(e) => {
+                  setPinConfirm(normalizePinDigits(e.target.value));
+                  if (errors.pinConfirm) setErrors({ ...errors, pinConfirm: '' });
+                  if (submitError) setSubmitError('');
+                }}
+                dir="ltr"
+                autoComplete="new-password"
+              />
+              {errors.pinConfirm && <p role="alert" style={{ color: 'var(--accent-red)', fontSize: '0.75rem', marginTop: '-0.75rem', marginBottom: '0.5rem', textAlign: isEn ? 'left' : 'right' }}>{errors.pinConfirm}</p>}
 
               {submitError && (
                 <div 
@@ -1738,6 +1782,15 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
                   {submitError}
                 </div>
               )}
+              {loginRetry && (
+                <RetryCountdown
+                  key={loginRetry.key}
+                  seconds={loginRetry.seconds}
+                  isEn={isEn}
+                  onDone={() => setLoginRetry(null)}
+                  style={{ color: 'var(--text-secondary)', fontSize: '0.8rem', marginBottom: '0.75rem', textAlign: isEn ? 'left' : 'right' }}
+                />
+              )}
 
               {pinMigration && (
                 <div
@@ -1837,8 +1890,8 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
                           setPinMigration({ ...pinMigration, error: isEn ? 'Choose a PIN of 4 to 6 digits.' : 'اختر رمزاً من 4 إلى 6 أرقام.' });
                           return;
                         }
-                        if (pinMigration.pin === '0000') {
-                          setPinMigration({ ...pinMigration, error: isEn ? 'Choose a PIN other than 0000.' : 'اختر رمزاً غير 0000.' });
+                        if (pinWeakness(pinMigration.pin)) {
+                          setPinMigration({ ...pinMigration, error: pinWeaknessMessage(pinWeakness(pinMigration.pin), lang) });
                           return;
                         }
                         setPinMigration({ ...pinMigration, busy: true, error: '' });
@@ -1895,7 +1948,7 @@ export default function Onboarding({ onComplete, onDemoSelect }) {
                 id="manual-login-btn"
                 data-testid="manual-login-btn"
                 className="soft-btn"
-                disabled={isSubmitting}
+                disabled={isSubmitting || Boolean(loginRetry)}
                 style={{ maxWidth: '200px', margin: '0 auto', display: 'block', opacity: isSubmitting ? 0.7 : 1 }}
               >
                 {isEn ? "LOG IN" : "تسجيل الدخول"}

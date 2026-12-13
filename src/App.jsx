@@ -19,6 +19,7 @@ import { useAuth } from '@/shared/lib/context/AuthContext';
 import { useToast } from '@/shared/lib/context/ToastContext';
 import { Globe, Rocket, Sunrise, Coffee, MoonStar, KeyRound, Loader2, MessageSquare, BookOpen } from 'lucide-react';
 import { purgeLegacyGeminiKeys } from '@/bootstrap/purgeLegacyKeys';
+import { pinWeakness, pinWeaknessMessage } from '@/shared/lib/pinPolicy';
 import './index.css';
 
 const GlobalLoader = ({ isEn }) => (
@@ -51,9 +52,10 @@ const ForcePinSetup = ({ userName, role, updateUserPin, isEn }) => {
       setError(isEn ? 'PIN must be 4 to 6 digits' : 'الرمز السري يجب أن يتكون من 4 إلى 6 أرقام');
       return;
     }
-    const isStaff = ['superadmin', 'admin', 'employee'].includes(role);
-    if ((pin === '1234' || pin === '0000') && !isStaff) {
-      setError(isEn ? 'Please choose a more secure PIN' : 'الرجاء اختيار رمز سري أكثر أماناً (لا تستخدم 1234 أو 0000)');
+    // Same weak-PIN rule as the server (src/shared/lib/pinPolicy.js), which applies it to every role.
+    const weak = pinWeakness(pin);
+    if (weak) {
+      setError(pinWeaknessMessage(weak, isEn ? 'en' : 'ar'));
       return;
     }
     updateUserPin(userName, pin);

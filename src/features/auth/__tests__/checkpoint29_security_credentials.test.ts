@@ -153,7 +153,7 @@ describe("Defect 6: Security - Seeded Admin/Employee Credentials & Storage Purge
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: "HackerAdmin",
-          pin: "1234",
+          pin: "4827",
           role: "superadmin",
           isRegister: true,
         }),

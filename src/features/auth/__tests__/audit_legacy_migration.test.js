@@ -41,7 +41,7 @@ describe('Legacy (PIN-less) accounts can self-migrate', () => {
   it('seeds a legacy account whose PIN is 0000, then refuses a normal sign-in but offers migration', async () => {
     // Simulate a pre-PIN account: register normally, then delete its credential record, exactly as
     // the old PIN-less signup left it.
-    const reg = await authPOST(post({ name, email, pin: '1234', isRegister: true }));
+    const reg = await authPOST(post({ name, email, pin: '4826', isRegister: true }));
     expect(reg.status).toBe(200);
     const credsPath = path.join(process.env.HAYAT_DATA_DIR, 'credentials.json');
     const creds = JSON.parse(await fs.readFile(credsPath, 'utf8'));

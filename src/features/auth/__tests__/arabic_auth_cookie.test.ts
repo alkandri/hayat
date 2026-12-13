@@ -7,7 +7,7 @@ describe("Arabic Auth Cookie and Registration Integrity", () => {
     const req = {
       json: async () => ({
         name: arabicName,
-        pin: "54321",
+        pin: "54821",
         id: "test-uuid-arabic-1",
         isRegister: true,
       }),

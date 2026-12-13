@@ -3,7 +3,9 @@ import { NextResponse } from 'next/server';
 import { getCredentials, saveCredentials, getUsers, saveUsers } from '../../../backend/db';
 import { hashPin, verifyPinHash } from './authUtils';
 import { readSession, setSessionCookies, clearSessionCookies } from '../_lib/session';
-import { checkRateLimit, isAccountLocked, recordAuthFailure, clearAuthFailures } from '../../../src/shared/lib/ratelimit';
+import { checkRateLimit, accountLockRemaining, recordAuthFailure, clearAuthFailures } from '../../../src/shared/lib/ratelimit';
+import { pinWeakness, pinWeaknessMessage } from '../../../src/shared/lib/pinPolicy';
+import { tooManyAttemptsMessage } from '../../../src/shared/lib/retryWait';
 import { issueRecoveryCode, consumeRecoveryCode, recoveryDeliveryConfigured, recoverySubject } from '../_lib/recovery';
 
 const PRIVATE_HEADERS = {
@@ -17,7 +19,6 @@ const DEMO_NAMES = ['hamad (demo)', 'حمد (تجريبي)', 'demo user', 'user'
 const MESSAGES = {
   nameRequired: { en: 'Name is required', ar: 'الاسم مطلوب لتسجيل الدخول' },
   pinRequired: { en: 'A 4 to 6 digit PIN is required', ar: 'الرمز السري مطلوب ويجب أن يتكون من 4 إلى 6 أرقام' },
-  pinTooWeak: { en: 'Choose a PIN other than 0000', ar: 'اختر رمزاً سرياً غير 0000' },
   invalidCredentials: { en: 'Invalid username or PIN', ar: 'اسم المستخدم أو الرمز السري غير صحيح' },
   legacyPin: {
     en: 'This account was created without a PIN. We can e-mail a code to its registered address so you can set one.',
@@ -40,7 +41,6 @@ const MESSAGES = {
   adminDenied: { en: 'Not authorised to create an administrative account', ar: 'غير مصرح بإنشاء حساب إداري بدون صلاحيات معتمدة' },
   unauthorized: { en: 'Sign in required', ar: 'يجب تسجيل الدخول' },
   currentPinRequired: { en: 'Enter your current PIN to set a new one', ar: 'أدخل رمزك السري الحالي لتعيين رمز جديد' },
-  tooManyAttempts: { en: 'Too many attempts. Try again in a moment.', ar: 'محاولات كثيرة. يرجى المحاولة بعد قليل.' },
   forbidden: { en: 'Forbidden', ar: 'غير مصرح' },
   demoPinFixed: {
     en: 'The demo account PIN is fixed and cannot be changed',
@@ -63,6 +63,28 @@ function fail(request, key, status, extra = {}) {
     { error: MESSAGES[key][lang], code: key, ...extra },
     { status, headers: PRIVATE_HEADERS }
   );
+}
+
+// Weak PIN (see src/shared/lib/pinPolicy.js, shared with the client forms): the reason travels with it.
+function failWeakPin(request, reason) {
+  return NextResponse.json(
+    { error: pinWeaknessMessage(reason, pickLang(request)), code: 'pinTooWeak', reason },
+    { status: 400, headers: PRIVATE_HEADERS }
+  );
+}
+
+// "Too many attempts" says how long: in the message (both languages) and as Retry-After, in seconds.
+function failTooMany(request, seconds) {
+  const wait = Math.max(1, Math.ceil(Number(seconds) || 0));
+  return NextResponse.json(
+    { error: tooManyAttemptsMessage(wait, pickLang(request)), code: 'tooManyAttempts', retryAfter: wait },
+    { status: 429, headers: { ...PRIVATE_HEADERS, 'Retry-After': String(wait) } }
+  );
+}
+
+// Seconds until an address-limiter window (checkRateLimit) lets the next request through.
+function limiterWait(limit) {
+  return Math.ceil(((Number(limit?.reset) || 0) - Date.now()) / 1000);
 }
 
 function clientIp(request) {
@@ -134,7 +156,8 @@ async function handleDemoLogin(request, name) {
 
 async function handleRegister(request, { name, email, pin, id, role, adminKey, createdByAdmin }) {
   if (!PIN_RE.test(pin)) return fail(request, 'pinRequired', 400);
-  if (pin === '0000') return fail(request, 'pinTooWeak', 400);
+  const weak = pinWeakness(pin);
+  if (weak) return failWeakPin(request, weak);
 
   const creds = await getCredentials();
   const users = await getUsers();
@@ -213,7 +236,8 @@ async function handleLogin(request, { name, pin }) {
   if (record.status === 'suspended') return fail(request, 'forbidden', 403);
 
   const lockKey = recoverySubject(record);
-  if (await isAccountLocked(lockKey)) return fail(request, 'tooManyAttempts', 429);
+  const lockWait = await accountLockRemaining(lockKey);
+  if (lockWait > 0) return failTooMany(request, lockWait);
 
   const valid = await verifyPinHash(pin, storedHash);
   if (!valid) {
@@ -297,7 +321,7 @@ export async function POST(request) {
     if (isDemoAccountName(name) && !body.isRegister) {
       // AUTH-01: demo accounts also need their PIN (the documented DEMO_PIN seeded by backend/db.js); no PIN-free bypass.
       const demoLimit = await checkRateLimit(`auth:demo:${clientIp(request)}`);
-      if (!demoLimit.success) return fail(request, 'tooManyAttempts', 429);
+      if (!demoLimit.success) return failTooMany(request, limiterWait(demoLimit));
       const demoUsers = await getUsers();
       const demoRecord = findUserRecord(demoUsers, name) || demoUsers.user;
       const demoHash = findCredential(await getCredentials(), demoRecord, name);
@@ -324,7 +348,7 @@ export async function POST(request) {
       });
     }
     const limit = await checkRateLimit(`auth:login:${clientIp(request)}`);
-    if (!limit.success) return fail(request, 'tooManyAttempts', 429);
+    if (!limit.success) return failTooMany(request, limiterWait(limit));
     return handleLogin(request, { name, pin });
   } catch (err) {
     console.error('Auth Error:', err?.message);
@@ -399,7 +423,6 @@ async function handleRename(request, session, users, creds, { oldName, newName }
 
 async function handlePinChange(request, session, users, creds, { name, id, newPin, currentPin, recoveryCode }) {
   if (!PIN_RE.test(newPin)) return fail(request, 'pinRequired', 400);
-  if (newPin === '0000') return fail(request, 'pinTooWeak', 400);
 
   const sessionRecord = (session.id && users[session.id]) || findUserRecord(users, session.name);
   const target = (id && users[id]) || findUserRecord(users, name) || sessionRecord;
@@ -409,6 +432,8 @@ async function handlePinChange(request, session, users, creds, { name, id, newPi
   if (!ownsTarget && !isAdmin) return fail(request, 'forbidden', 403);
   // The demo PIN is a published product constant shared by every visitor; nobody may change it.
   if (target.id === 'demo-user' || isDemoAccountName(target.name)) return fail(request, 'demoPinFixed', 403);
+  const weak = pinWeakness(newPin);
+  if (weak) return failWeakPin(request, weak);
 
   const existing = findCredential(creds, target, target.name);
   if (ownsTarget) {
@@ -416,7 +441,8 @@ async function handlePinChange(request, session, users, creds, { name, id, newPi
     if (!currentPin && !recoveryCode) return fail(request, 'currentPinRequired', 401);
     const lockKey = recoverySubject(target);
     if (currentPin) {
-      if (await isAccountLocked(lockKey)) return fail(request, 'tooManyAttempts', 429);
+      const lockWait = await accountLockRemaining(lockKey);
+      if (lockWait > 0) return failTooMany(request, lockWait);
       const ok = existing ? await verifyPinHash(normalize(currentPin), existing) : false;
       if (!ok) {
         await recordAuthFailure(lockKey);
@@ -446,7 +472,7 @@ async function handlePinChange(request, session, users, creds, { name, id, newPi
  */
 async function handleRecoveryStart(request, { name, email }) {
   const ipLimit = await checkRateLimit(`auth:recover-start:${clientIp(request)}`);
-  if (!ipLimit.success) return fail(request, 'tooManyAttempts', 429);
+  if (!ipLimit.success) return failTooMany(request, limiterWait(ipLimit));
   if (!recoveryDeliveryConfigured()) return fail(request, 'recoveryUnavailable', 503);
 
   const users = await getUsers();
@@ -473,10 +499,11 @@ async function handleRecoveryStart(request, { name, email }) {
  */
 async function handleLegacyMigration(request, users, creds, { name, newPin, recoveryCode }) {
   if (!PIN_RE.test(newPin)) return fail(request, 'pinRequired', 400);
-  if (newPin === '0000') return fail(request, 'pinTooWeak', 400);
+  const weak = pinWeakness(newPin);
+  if (weak) return failWeakPin(request, weak);
 
   const limit = await checkRateLimit(`auth:migrate:${clientIp(request)}`);
-  if (!limit.success) return fail(request, 'tooManyAttempts', 429);
+  if (!limit.success) return failTooMany(request, limiterWait(limit));
   if (!recoveryCode) return fail(request, 'codeRequired', 401);
 
   const target = findUserRecord(users, name);
@@ -509,9 +536,10 @@ async function handleLegacyMigration(request, users, creds, { name, newPin, reco
 
 async function handleSelfServiceRecovery(request, users, creds, { name, newPin, recoveryCode }) {
   if (!PIN_RE.test(newPin)) return fail(request, 'pinRequired', 400);
-  if (newPin === '0000') return fail(request, 'pinTooWeak', 400);
+  const weak = pinWeakness(newPin);
+  if (weak) return failWeakPin(request, weak);
   const limit = await checkRateLimit(`auth:recover:${clientIp(request)}`);
-  if (!limit.success) return fail(request, 'tooManyAttempts', 429);
+  if (!limit.success) return failTooMany(request, limiterWait(limit));
   const target = findUserRecord(users, name);
   // Do the same work on every branch so "no such account" and "wrong code" look identical.
   const newHash = await hashPin(newPin);

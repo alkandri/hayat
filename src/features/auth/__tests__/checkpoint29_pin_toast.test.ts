@@ -109,7 +109,7 @@ describe("AUTH-01 / AUTH-03: every account needs a secret PIN", () => {
 
       const takeover = await post({
         name: username,
-        pin: "11111",
+        pin: "36912",
         isRegister: true,
       });
       expect(takeover.status).toBe(409);
@@ -141,7 +141,7 @@ describe("AUTH-01 / AUTH-03: every account needs a secret PIN", () => {
       const { id } = await reg.json();
 
       const anonymous: any = await PUT({
-        json: async () => ({ name: username, newPin: "4321" }),
+        json: async () => ({ name: username, newPin: "4381" }),
       } as any);
       expect(anonymous.status).toBe(401);
 
@@ -157,7 +157,7 @@ describe("AUTH-01 / AUTH-03: every account needs a secret PIN", () => {
           {
             name: username,
             id,
-            newPin: "4321",
+            newPin: "4381",
           },
         ),
       );
@@ -167,12 +167,12 @@ describe("AUTH-01 / AUTH-03: every account needs a secret PIN", () => {
         cookieRequest(buildSessionCookieHeader({ name: username, id }), {
           name: username,
           id,
-          newPin: "4321",
+          newPin: "4381",
           currentPin: "24680",
         }),
       );
       expect(own.status).toBe(200);
-      expect((await post({ name: username, pin: "4321" })).status).toBe(200);
+      expect((await post({ name: username, pin: "4381" })).status).toBe(200);
 
       const noCurrentPin: any = await PUT(
         cookieRequest(buildSessionCookieHeader({ name: username, id }), {

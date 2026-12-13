@@ -3,6 +3,7 @@ import { useLanguage } from '@/shared/lib/context/LanguageContext';
 import { useAuth } from '@/shared/lib/context/AuthContext';
 import { Lock, AlertCircle, RefreshCw, Mail, CheckCircle2 } from 'lucide-react';
 import { verifyPin, getStoredPinHash, api } from '@/shared/api/api';
+import { clockText } from '@/shared/lib/retryWait';
 
 const normalizePinDigits = (raw) =>
   String(raw || '')
@@ -154,6 +155,12 @@ export default function PinScreen({ onUnlock }) {
   const isMatch = useCallback(async (entered) => {
     const normalizedPin = entered.trim().normalize('NFC');
     const result = await verifyPin(normalizedPin, CORRECT_PIN, currentUser?.name, currentUser?.id);
+
+    if (result.error === 'locked') {
+      // The server locked the account: wait as long as it says (Retry-After), not the local 60 s.
+      if (result.retryAfter) setCooldownTime((c) => Math.max(c, result.retryAfter));
+      return false;
+    }
     
     if (result.matches) {
       if (result.needsUpgrade && currentUser?.name) {
@@ -215,7 +222,7 @@ export default function PinScreen({ onUnlock }) {
     if (candidatePin.length >= maxLen) {
       setFailedAttempts(prev => {
         const newAttempts = prev + 1;
-        if (newAttempts >= 5) setCooldownTime(60);
+        if (newAttempts >= 5) setCooldownTime((c) => Math.max(c, 60));
         return newAttempts;
       });
       setTimeout(() => {
@@ -271,7 +278,7 @@ export default function PinScreen({ onUnlock }) {
     } else {
       setFailedAttempts(prev => {
         const newAttempts = prev + 1;
-        if (newAttempts >= 5) setCooldownTime(60);
+        if (newAttempts >= 5) setCooldownTime((c) => Math.max(c, 60));
         return newAttempts;
       });
       setError(true);
@@ -607,7 +614,9 @@ export default function PinScreen({ onUnlock }) {
         </h2>
         <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '2rem' }}>
           {cooldownTime > 0 
-            ? (isEn ? `Too many attempts. Try again in ${cooldownTime}s.` : `محاولات كثيرة خاطئة. حاول مجدداً بعد ${cooldownTime} ثانية.`)
+            ? (cooldownTime > 60
+              ? (isEn ? `Too many attempts. Try again in ${clockText(cooldownTime)}.` : `محاولات كثيرة خاطئة. حاول مجدداً بعد ${clockText(cooldownTime)}.`)
+              : (isEn ? `Too many attempts. Try again in ${cooldownTime}s.` : `محاولات كثيرة خاطئة. حاول مجدداً بعد ${cooldownTime} ثانية.`))
             : isDemo 
               ? (isEn ? 'Enter your PIN or check demo account instructions.' : 'أدخل الرمز السري أو راجع تعليمات الحساب التجريبي.')
               : (isEn ? 'Enter your PIN to resume.' : 'أدخل الرمز السري للمتابعة.')

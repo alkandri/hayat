@@ -13,6 +13,7 @@
 import CryptoJS from 'crypto-js';
 import glossaryV2 from './glossary_v2.json';
 import { forgetDeviceData as purgeDeviceData } from '@/shared/lib/utils/deviceData';
+import { readRetryAfter } from '@/shared/lib/retryWait';
 
 const NETWORK_DELAY_MS = 300;
 const SECRET_KEY = "hayat_finance_local_secret_key";
@@ -302,12 +303,20 @@ export const verifyPin = async (rawPin, _storedHash, name, id = '') => {
       // Say why it failed, so a lock screen can tell a wrong PIN from a lockout or an outage.
       let code = null;
       let message = null;
+      let body = null;
       try {
-        const body = await res.json();
+        body = await res.json();
         code = body?.code || null;
         message = body?.error || null;
       } catch (e) {}
-      return { matches: false, needsUpgrade: false, error: res.status === 429 ? 'locked' : 'invalid', code, message };
+      return {
+        matches: false,
+        needsUpgrade: false,
+        error: res.status === 429 ? 'locked' : 'invalid',
+        code,
+        message,
+        retryAfter: res.status === 429 ? readRetryAfter(res, body) : null,
+      };
     }
     const data = await res.json();
     if (sessionSalt(data)) {
@@ -545,8 +554,9 @@ export const api = {
 
     if (!res.ok) {
       let message = 'Login failed';
+      let errData = null;
       try {
-        const errData = await res.json();
+        errData = await res.json();
         if (errData?.error) message = errData.error;
         if (errData?.migratable) {
           // Legacy account without a PIN: let the UI offer first-time PIN setup.
@@ -562,7 +572,12 @@ export const api = {
       } catch (e) {
         if (e && e.code === 'legacyPin') throw e;
       }
-      throw new Error(message);
+      const loginError = new Error(message);
+      // @ts-ignore - server code, and how long to wait after too many attempts (sign-in countdown)
+      loginError.code = errData?.code || null;
+      // @ts-ignore
+      loginError.retryAfter = res.status === 429 ? readRetryAfter(res, errData) : null;
+      throw loginError;
     }
     
     const data = await res.json();
@@ -914,14 +929,17 @@ export const api = {
     if (!res.ok) {
       let message = 'Failed to update PIN';
       let code = null;
+      let errData = null;
       try {
-        const errData = await res.json();
+        errData = await res.json();
         if (errData?.error) message = errData.error;
         code = errData?.code || null;
       } catch (e) {}
       const error = new Error(message);
       // @ts-ignore - server code (currentPinRequired, pinTooWeak, tooManyAttempts, demoPinFixed, ...)
       error.code = code;
+      // @ts-ignore
+      error.retryAfter = res.status === 429 ? readRetryAfter(res, errData) : null;
       throw error;
     }
     

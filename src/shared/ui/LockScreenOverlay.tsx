@@ -1,9 +1,10 @@
 // @ts-nocheck
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useScreenLock, dropLegacyLockPin } from "@/shared/hooks/useScreenLock";
 import { useAuth } from "@/shared/lib/context/AuthContext";
 import { useLanguage } from "@/shared/lib/context/LanguageContext";
 import { verifyPin } from "@/shared/api/api";
+import RetryCountdown from "@/shared/ui/RetryCountdown";
 
 const MAX_ATTEMPTS = 5;
 
@@ -49,6 +50,11 @@ export function LockScreenOverlay() {
   const [attempts, setAttempts] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Account locked out by the server: count down from its Retry-After before accepting another try.
+  const [retry, setRetry] = useState<{ seconds: number; key: number } | null>(
+    null,
+  );
+  const retrySeq = useRef(0);
 
   // ✅ THE FIX: unmounts entirely unless every guard passes: no overlay, no pointer trap
   if (!shouldShowLockScreen) return null;
@@ -61,7 +67,7 @@ export function LockScreenOverlay() {
   // The screen lock unlocks with the ACCOUNT PIN, checked by the server (which also counts failures
   // toward the account lockout). There is no second, local PIN hash any more.
   const submit = async (candidate: string) => {
-    if (busy || candidate.length < 4) return;
+    if (busy || retry || candidate.length < 4) return;
     setBusy(true);
     const res = await verifyPin(
       candidate,
@@ -89,6 +95,8 @@ export function LockScreenOverlay() {
       return;
     }
     if (res.error === "locked") {
+      if (res.retryAfter)
+        setRetry({ seconds: res.retryAfter, key: ++retrySeq.current });
       setError(
         res.message ||
           t(
@@ -113,7 +121,7 @@ export function LockScreenOverlay() {
   };
 
   const press = (d: string) => {
-    if (busy) return;
+    if (busy || retry) return;
     const next = (pin + d).slice(0, 6);
     setPin(next);
     setError(null);
@@ -166,6 +174,15 @@ export function LockScreenOverlay() {
           {error}
         </p>
       )}
+      {retry && (
+        <RetryCountdown
+          key={retry.key}
+          seconds={retry.seconds}
+          isEn={isEn}
+          onDone={() => setRetry(null)}
+          style={{ marginBottom: "0.75rem", fontSize: "0.875rem" }}
+        />
+      )}
       <div className="grid grid-cols-3 gap-3" style={KEYPAD_STYLE}>
         {["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "⌫"].map(
           (k, i) =>
@@ -192,7 +209,7 @@ export function LockScreenOverlay() {
       <button
         type="button"
         className="mt-4 rounded-full border px-6 py-2 text-sm font-semibold"
-        disabled={busy || pin.length < 4}
+        disabled={busy || Boolean(retry) || pin.length < 4}
         onClick={() => submit(pin)}
       >
         {busy ? t("Checking…", "جارٍ التحقق…") : t("Unlock", "فتح القفل")}

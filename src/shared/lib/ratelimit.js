@@ -119,19 +119,36 @@ function memoryFailures(key) {
   return recent;
 }
 
-export async function isAccountLocked(account) {
-  if (!account) return false;
+/**
+ * Seconds until this account's PIN sign-in unlocks again; 0 when it is not locked.
+ * Memory: a sliding window, so the lock lifts when enough failures age out of it.
+ * Store: INCR with an expiry set on the first failure, so the lock lifts when the key expires.
+ */
+export async function accountLockRemaining(account) {
+  if (!account) return 0;
   const key = await accountKey(account);
   const redis = getCounterRedis();
-  const local = memoryFailures(key).length;
+  const recent = memoryFailures(key);
+  let remainingMs = 0;
+  if (recent.length >= ACCOUNT_FAIL_MAX) {
+    // Locked until the failure that keeps the count at the limit leaves the window.
+    remainingMs = recent[recent.length - ACCOUNT_FAIL_MAX] + ACCOUNT_FAIL_WINDOW_S * 1000 - Date.now();
+  }
   if (redis) {
     try {
-      return Math.max(Number(await redis.get(key)) || 0, local) >= ACCOUNT_FAIL_MAX;
+      if ((Number(await redis.get(key)) || 0) >= ACCOUNT_FAIL_MAX) {
+        const ttl = Number(await redis.ttl(key));
+        remainingMs = Math.max(remainingMs, (ttl > 0 ? ttl : ACCOUNT_FAIL_WINDOW_S) * 1000);
+      }
     } catch (error) {
       console.warn('Account lockout store failed, checking process memory:', error?.message);
     }
   }
-  return local >= ACCOUNT_FAIL_MAX;
+  return remainingMs > 0 ? Math.ceil(remainingMs / 1000) : 0;
+}
+
+export async function isAccountLocked(account) {
+  return (await accountLockRemaining(account)) > 0;
 }
 
 export async function recordAuthFailure(account) {
