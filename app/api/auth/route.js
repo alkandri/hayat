@@ -86,6 +86,18 @@ function failTooMany(request, seconds) {
   );
 }
 
+// The one place a handler error becomes a response, for every method of this route: a failed read or
+// write of the account store (StorageUnavailableError from backend/db) is a temporary outage, 503
+// storageUnavailable; anything else is a 500.
+function errorResponse(request, err, label) {
+  if (err?.code === 'storageUnavailable') {
+    console.error(`${label}: storage unavailable:`, err?.cause?.message || err?.message);
+    return fail(request, 'storageUnavailable', 503);
+  }
+  console.error(`${label}:`, err?.message);
+  return NextResponse.json({ error: 'Internal Server Error' }, { status: 500, headers: PRIVATE_HEADERS });
+}
+
 // Seconds until an address-limiter window (checkRateLimit) lets the next request through.
 function limiterWait(limit) {
   return Math.ceil(((Number(limit?.reset) || 0) - Date.now()) / 1000);
@@ -355,13 +367,7 @@ export async function POST(request) {
     if (!limit.success) return failTooMany(request, limiterWait(limit));
     return await handleLogin(request, { name, pin });
   } catch (err) {
-    // The account store could not be read or written: a temporary outage, not a server bug.
-    if (err?.code === 'storageUnavailable') {
-      console.error('Auth storage unavailable:', err?.cause?.message || err?.message);
-      return fail(request, 'storageUnavailable', 503);
-    }
-    console.error('Auth Error:', err?.message);
-    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500, headers: PRIVATE_HEADERS });
+    return errorResponse(request, err, 'Auth Error');
   }
 }
 
@@ -395,8 +401,7 @@ export async function GET(request) {
       { headers: PRIVATE_HEADERS }
     );
   } catch (err) {
-    console.error('Auth Session Error:', err?.message);
-    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500, headers: PRIVATE_HEADERS });
+    return errorResponse(request, err, 'Auth Session Error');
   }
 }
 
@@ -571,7 +576,7 @@ export async function PUT(request) {
     if (!session) {
       // Logged-out recovery: allowed only with a one-time code from the account's inbox.
       if (body.name && body.newPin && body.recoveryCode) {
-        return handleSelfServiceRecovery(request, users, creds, {
+        return await handleSelfServiceRecovery(request, users, creds, {
           name: normalize(body.name),
           newPin: normalize(body.newPin),
           recoveryCode: body.recoveryCode,
@@ -582,9 +587,9 @@ export async function PUT(request) {
     if (body.oldName && body.newName) {
       const newName = normalize(body.newName);
       if (!newName || newName.length > 80) return fail(request, 'nameRequired', 400);
-      return handleRename(request, session, users, creds, { oldName: normalize(body.oldName), newName });
+      return await handleRename(request, session, users, creds, { oldName: normalize(body.oldName), newName });
     }
-    return handlePinChange(request, session, users, creds, {
+    return await handlePinChange(request, session, users, creds, {
       name: normalize(body.name),
       id: normalize(body.id),
       newPin: normalize(body.newPin),
@@ -592,7 +597,6 @@ export async function PUT(request) {
       recoveryCode: body.recoveryCode,
     });
   } catch (err) {
-    console.error('Auth Update Error:', err?.message);
-    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500, headers: PRIVATE_HEADERS });
+    return errorResponse(request, err, 'Auth Update Error');
   }
 }
