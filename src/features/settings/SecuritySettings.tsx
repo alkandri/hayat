@@ -206,11 +206,13 @@ export function SecuritySettings() {
     <section dir={isEn ? "ltr" : "rtl"} className="card p-6">
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="font-bold">{t("Screen lock with a PIN", "قفل الشاشة برمز PIN")}</h3>
+          <h3 className="font-bold">
+            {t("Screen lock with a PIN", "قفل الشاشة برمز PIN")}
+          </h3>
           <p className="text-sm text-muted-foreground">
             {t(
               "Optional, off by default. When enabled the app locks itself after a period of inactivity. Unlock it with your account PIN.",
-              "ميزة اختيارية: معطّلة افتراضياً. عند تفعيلها يُقفل التطبيق تلقائياً بعد فترة خمول. افتحه بالرمز السري لحسابك."
+              "ميزة اختيارية: معطّلة افتراضياً. عند تفعيلها يُقفل التطبيق تلقائياً بعد فترة خمول. افتحه بالرمز السري لحسابك.",
             )}
           </p>
         </div>
@@ -254,12 +256,15 @@ export function SecuritySettings() {
         lang={lang}
       />
 
-      <div className="mt-6 border-t pt-4" style={{ borderColor: "var(--border)" }}>
+      <div
+        className="mt-6 border-t pt-4"
+        style={{ borderColor: "var(--border)" }}
+      >
         <h3 className="font-bold">{t("This device", "هذا الجهاز")}</h3>
         <p className="text-sm text-muted-foreground">
           {t(
             "Your financial data stays encrypted on this device so it is available offline. If this is a shared or public computer, remove it before you leave.",
-            "تبقى بياناتك المالية مشفّرة على هذا الجهاز حتى تتوفر دون اتصال. إن كان جهازاً مشتركاً أو عاماً، احذفها قبل أن تنصرف."
+            "تبقى بياناتك المالية مشفّرة على هذا الجهاز حتى تتوفر دون اتصال. إن كان جهازاً مشتركاً أو عاماً، احذفها قبل أن تنصرف.",
           )}
         </p>
         {!confirmForget ? (
@@ -271,11 +276,14 @@ export function SecuritySettings() {
             {t("Remove my data from this device", "حذف بياناتي من هذا الجهاز")}
           </button>
         ) : (
-          <div className="mt-3 rounded-lg p-3" style={{ background: "rgba(239,68,68,0.08)" }}>
+          <div
+            className="mt-3 rounded-lg p-3"
+            style={{ background: "rgba(239,68,68,0.08)" }}
+          >
             <p className="text-sm" style={{ color: "var(--danger)" }}>
               {t(
                 "This deletes the copy stored on this device only. Your account and anything already synced to the server are not affected, so you can sign in again on another device.",
-                "سيُحذف النسخة المحفوظة على هذا الجهاز فقط. حسابك وأي بيانات مزامنة مع السيرفر لن تتأثر، ويمكنك تسجيل الدخول من جهاز آخر."
+                "سيُحذف النسخة المحفوظة على هذا الجهاز فقط. حسابك وأي بيانات مزامنة مع السيرفر لن تتأثر، ويمكنك تسجيل الدخول من جهاز آخر.",
               )}
             </p>
             <div className="mt-3 flex gap-2">
@@ -292,9 +300,9 @@ export function SecuritySettings() {
                   addToast(
                     t(
                       `Removed ${removed} local item(s) from this device.`,
-                      `تم حذف ${removed} عنصر محلي من هذا الجهاز.`
+                      `تم حذف ${removed} عنصر محلي من هذا الجهاز.`,
                     ),
-                    "success"
+                    "success",
                   );
                 }}
               >
