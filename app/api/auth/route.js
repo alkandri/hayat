@@ -47,6 +47,10 @@ const MESSAGES = {
     ar: 'الرمز السري للحساب التجريبي ثابت ولا يمكن تغييره',
   },
   notFound: { en: 'User not found', ar: 'المستخدم غير موجود' },
+  storageUnavailable: {
+    en: 'Sign-in is temporarily unavailable. Please try again in a few minutes.',
+    ar: 'تسجيل الدخول غير متاح مؤقتاً. يرجى المحاولة بعد بضع دقائق.',
+  },
 };
 
 function pickLang(request) {
@@ -305,13 +309,13 @@ export async function POST(request) {
     if (name.length > 80) return fail(request, 'invalidCredentials', 400);
 
     if (body.action === 'recovery-start') {
-      return handleRecoveryStart(request, { name, email });
+      return await handleRecoveryStart(request, { name, email });
     }
 
     if (body.action === 'migrate') {
       const users = await getUsers();
       const creds = await getCredentials();
-      return handleLegacyMigration(request, users, creds, {
+      return await handleLegacyMigration(request, users, creds, {
         name,
         newPin: pin,
         recoveryCode: body.recoveryCode,
@@ -337,7 +341,7 @@ export async function POST(request) {
       return fail(request, 'invalidCredentials', 401);
     }
     if (body.isRegister) {
-      return handleRegister(request, {
+      return await handleRegister(request, {
         name,
         email,
         pin,
@@ -349,8 +353,13 @@ export async function POST(request) {
     }
     const limit = await checkRateLimit(`auth:login:${clientIp(request)}`);
     if (!limit.success) return failTooMany(request, limiterWait(limit));
-    return handleLogin(request, { name, pin });
+    return await handleLogin(request, { name, pin });
   } catch (err) {
+    // The account store could not be read or written: a temporary outage, not a server bug.
+    if (err?.code === 'storageUnavailable') {
+      console.error('Auth storage unavailable:', err?.cause?.message || err?.message);
+      return fail(request, 'storageUnavailable', 503);
+    }
     console.error('Auth Error:', err?.message);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500, headers: PRIVATE_HEADERS });
   }

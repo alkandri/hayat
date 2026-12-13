@@ -77,6 +77,53 @@ function isPersistent() {
   return Boolean(getRedis()) || !isVercel;
 }
 
+// The account store could not be read or written. API routes answer 503 for it, not 500.
+class StorageUnavailableError extends Error {
+  constructor(cause) {
+    super('Storage unavailable');
+    this.name = 'StorageUnavailableError';
+    this.code = 'storageUnavailable';
+    this.cause = cause;
+  }
+}
+
+async function accountStore(fn) {
+  try {
+    return await fn();
+  } catch (err) {
+    throw err instanceof StorageUnavailableError ? err : new StorageUnavailableError(err);
+  }
+}
+
+/**
+ * Health check: a real read of the credentials key, bounded by a short timeout (the store client
+ * retries for several seconds on its own). Resolves 'ok' or 'unreachable'; never throws.
+ */
+async function checkStorage(timeoutMs = 1500) {
+  const read = (async () => {
+    const redis = getRedis();
+    if (redis) {
+      await redis.get(KEY_CREDS);
+      return;
+    }
+    await ensureDB();
+    await fs.readFile(CREDS_FILE, 'utf-8');
+  })();
+  read.catch(() => {}); // a read that outlives the timeout must not become an unhandled rejection
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error('storage check timed out')), timeoutMs);
+  });
+  try {
+    await Promise.race([read, timeout]);
+    return 'ok';
+  } catch {
+    return 'unreachable';
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function ensureDB() {
   try {
     await fs.access(DB_DIR);
@@ -144,36 +191,44 @@ async function saveUserData(username, userData) {
 }
 
 async function getCredentials() {
-  const redis = getRedis();
-  if (redis) return withDemoCredential((await redis.get(KEY_CREDS)) || {});
-  return withDemoCredential(await readFileJSON(CREDS_FILE, {}));
+  return accountStore(async () => {
+    const redis = getRedis();
+    if (redis) return withDemoCredential((await redis.get(KEY_CREDS)) || {});
+    return withDemoCredential(await readFileJSON(CREDS_FILE, {}));
+  });
 }
 
 async function saveCredentials(creds) {
-  const redis = getRedis();
-  if (redis) {
-    await redis.set(KEY_CREDS, creds);
-    return;
-  }
-  await writeFileJSON(CREDS_FILE, creds);
+  return accountStore(async () => {
+    const redis = getRedis();
+    if (redis) {
+      await redis.set(KEY_CREDS, creds);
+      return;
+    }
+    await writeFileJSON(CREDS_FILE, creds);
+  });
 }
 
 async function getUsers() {
-  const redis = getRedis();
-  if (redis) {
-    const users = await redis.get(KEY_USERS);
-    return users && typeof users === 'object' ? { ...DEFAULT_DEMO_USERS, ...users } : { ...DEFAULT_DEMO_USERS };
-  }
-  return readFileJSON(USERS_FILE, { ...DEFAULT_DEMO_USERS });
+  return accountStore(async () => {
+    const redis = getRedis();
+    if (redis) {
+      const users = await redis.get(KEY_USERS);
+      return users && typeof users === 'object' ? { ...DEFAULT_DEMO_USERS, ...users } : { ...DEFAULT_DEMO_USERS };
+    }
+    return readFileJSON(USERS_FILE, { ...DEFAULT_DEMO_USERS });
+  });
 }
 
 async function saveUsers(users) {
-  const redis = getRedis();
-  if (redis) {
-    await redis.set(KEY_USERS, users);
-    return;
-  }
-  await writeFileJSON(USERS_FILE, users);
+  return accountStore(async () => {
+    const redis = getRedis();
+    if (redis) {
+      await redis.set(KEY_USERS, users);
+      return;
+    }
+    await writeFileJSON(USERS_FILE, users);
+  });
 }
 
 async function addSupportTicket(ticket) {
@@ -235,6 +290,8 @@ module.exports = {
   getSupportTickets,
   saveSupportTickets,
   isPersistent,
+  checkStorage,
+  StorageUnavailableError,
   DEMO_PIN,
   DEMO_PIN_HASH,
 };

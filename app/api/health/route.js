@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { isPersistent } from '../../../backend/db';
+import { isPersistent, checkStorage } from '../../../backend/db';
 import { recoveryDeliveryConfigured } from '../_lib/recovery';
 
 // A health endpoint that only says "ok" hides the two failure modes that actually bite in
@@ -13,7 +13,9 @@ export async function GET() {
   const sessionSecret =
     (has('SESSION_SECRET') && String(process.env.SESSION_SECRET).length >= 16) ||
     (has('AUTH_SECRET') && String(process.env.AUTH_SECRET).length >= 16);
-  const storage = isPersistent();
+  // Configured is not the same as working: 'ok' only after a real, time-bounded read of the
+  // credentials key. Without a persistent store on Vercel the data is ephemeral.
+  const storage = isPersistent() ? await checkStorage() : 'ephemeral';
   const support = has('SUPPORT_WEBHOOK_URL') || (has('RESEND_API_KEY') && has('SUPPORT_EMAIL_TO'));
   // PIN recovery and legacy migration e-mail a one-time code: they need the Resend key AND a sender
   // on a verified domain (RECOVERY_EMAIL_FROM, or SUPPORT_EMAIL_FROM). The env can show the sender is
@@ -27,7 +29,7 @@ export async function GET() {
   const checks = {
     sessionSecret: sessionSecret ? 'ok' : 'missing',
     sessionSecretSource: has('SESSION_SECRET') || has('AUTH_SECRET') ? 'env' : 'derived-or-ephemeral',
-    storage: storage ? 'ok' : 'ephemeral',
+    storage,
     supportDelivery: support ? 'ok' : 'not-configured',
     pinRecovery,
     adminActivation: has('ADMIN_ACTIVATION_KEY') ? 'ok' : 'missing',
