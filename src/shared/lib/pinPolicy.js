@@ -1,5 +1,11 @@
 // One weak-PIN rule for every place a PIN is chosen: the registration and PIN forms (client) and every
 // set-PIN path of /api/auth (server). The format rule (4 to 6 digits) is checked separately.
+//
+// Intentional exemption: the public "Try Demo" PIN (DEMO_ACCOUNT_PIN in src/shared/lib/demoAccount.js,
+// DEMO_PIN in backend/db.js) is '1234', which pinWeakness() calls a 'sequence'. It is published and
+// documented, and this rule is applied only where a PIN is chosen (register, PIN change, recovery,
+// legacy migration), never on sign-in, so the demo keeps working. Do not "fix" the demo PIN here:
+// changing it breaks the shipped demo. b03_demo_pin_exemption.test.jsx asserts both facts.
 
 // Frequently chosen PINs that the repeat/sequence rules below do not already catch.
 export const COMMON_PINS = new Set([
