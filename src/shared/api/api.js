@@ -197,6 +197,56 @@ export const writeLocalFinancialCopy = (userName, jsonString) => {
   return true;
 };
 
+/**
+ * B-01: after a PIN change, moves this identity's local copy from the old vault key to the new one.
+ * A slot that no old key opens is replaced by the server copy written under the new key; when there is
+ * no server copy either, the slot is left untouched and counted in `kept`. Never logs the contents.
+ */
+const reencryptLocalCopies = async ({ identities, oldKeys, newKey, serverIdentity }) => {
+  if (typeof window === 'undefined' || !window.localStorage) return { kept: 0 };
+  const local = window.localStorage;
+  const slots = [...new Set(identities.filter(Boolean).map((i) => `finance_app_data_${i}`))];
+  let serverJson; // undefined: not fetched yet; null: no server copy
+  const serverCopy = async () => {
+    if (serverJson !== undefined) return serverJson;
+    serverJson = null;
+    try {
+      const res = await fetch('/api/user/data', { cache: 'no-store', headers: { 'x-user-id': serverIdentity } });
+      if (res.ok) {
+        const body = await res.json();
+        if (body && typeof body === 'object') serverJson = JSON.stringify(body);
+      }
+    } catch (e) {}
+    return serverJson;
+  };
+  let kept = 0;
+  for (const slot of slots) {
+    const blob = local.getItem(slot);
+    if (!blob || !blob.startsWith('U2FsdGVkX1')) continue; // empty, or not an encrypted copy
+    let plain = '';
+    for (const k of oldKeys) {
+      try {
+        const out = CryptoJS.AES.decrypt(blob, k).toString(CryptoJS.enc.Utf8);
+        if (out && out.trim().startsWith('{')) {
+          plain = out;
+          break;
+        }
+      } catch (e) {}
+    }
+    if (!plain) plain = (await serverCopy()) || '';
+    let rewritten = false;
+    if (plain) {
+      try {
+        // Overwrites the old (or unreadable) blob only once the new ciphertext is in hand.
+        local.setItem(slot, CryptoJS.AES.encrypt(plain, newKey).toString());
+        rewritten = true;
+      } catch (e) {}
+    }
+    if (!rewritten) kept += 1;
+  }
+  return { kept };
+};
+
 /** @param {string} name @param {string|null} [id] */
 export const getStoredPinHash = (name, id = '') => {
   if (typeof window !== 'undefined' && window.localStorage) {
@@ -913,6 +963,24 @@ export const api = {
       } catch (e) {}
     }
 
+    // B-01: the existing local copy is encrypted with the key from the current PIN and the account's
+    // current salt. Read that salt (and this tab's vault key) now, before the change replaces them.
+    const normTargetForCopy = (name || '').trim().normalize('NFC').toLowerCase();
+    const storedForCopy = readStoredCurrentUser();
+    const ownsStoredUser = Boolean(
+      storedForCopy &&
+        ((userIdForPin && storedForCopy.id === userIdForPin) ||
+          (storedForCopy.name || '').trim().normalize('NFC').toLowerCase() === normTargetForCopy)
+    );
+    const listForCopy = parseStoredArray(
+      (typeof window !== 'undefined' ? window.localStorage : { getItem: () => null }).getItem('finance_app_users_list')
+    );
+    const listedForCopy = listForCopy.find(
+      (u) => u && ((userIdForPin && u.id === userIdForPin) || (u.name || '').trim().normalize('NFC').toLowerCase() === normTargetForCopy)
+    );
+    const oldSaltForCopy = (ownsStoredUser && storedForCopy.salt) || listedForCopy?.salt || null;
+    const oldTabKeyForCopy = getLocalVaultKey(name, userIdForPin);
+
     // Call backend to update PIN
     const res = await fetch('/api/auth', {
       method: 'PUT',
@@ -944,11 +1012,25 @@ export const api = {
     }
     
     const data = await res.json();
+    let localCopyKept = false;
     
     if (newPin && sessionSalt(data)) {
       // Re-derive the vault key from the new PIN and the new salt for every handle of this identity,
       // so local copies written after the change use the new key (not a stale per-identity key).
       const pinHash = await hashPin(normalizedPin, sessionSalt(data));
+      // B-01: before the new key replaces the old one, re-encrypt the copy already on this device.
+      const oldKeys = [];
+      if (currentPin && oldSaltForCopy) {
+        oldKeys.push(await hashPin(String(currentPin).trim().normalize('NFC'), oldSaltForCopy));
+      }
+      if (oldTabKeyForCopy) oldKeys.push(oldTabKeyForCopy);
+      const { kept } = await reencryptLocalCopies({
+        identities: [userIdForPin, name, ownsStoredUser ? storedForCopy.id : null, ownsStoredUser ? storedForCopy.name : null],
+        oldKeys,
+        newKey: pinHash,
+        serverIdentity: userIdForPin || name,
+      });
+      localCopyKept = kept > 0;
       setVaultSessionKey(pinHash);
       if (name) {
         setIdentitySessionKey(name, pinHash);
@@ -984,7 +1066,8 @@ export const api = {
       }
     }
     this.addAuditLog(name, 'update_pin', 'User updated security PIN');
-    return true;
+    // true, or (B-01) an object when a local copy could not be re-encrypted and was left in place.
+    return localCopyKept ? { success: true, localCopyKept: true } : true;
   },
 
   async getAllUsers() {

@@ -44,6 +44,7 @@ const ChangePinForm = ({ currentUser, t, addToast, lang }: any) => {
   const [confirm, setConfirm] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
+  const [doneWarning, setDoneWarning] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const field = (label: string, value: string, set: (v: string) => void) => (
@@ -101,13 +102,23 @@ const ChangePinForm = ({ currentUser, t, addToast, lang }: any) => {
     }
     setBusy(true);
     try {
-      await api.updatePin(currentUser?.name, next, current);
-      const msg = t(
-        "PIN changed. Use the new PIN next time you sign in.",
-        "تم تغيير الرمز السري. استخدم الرمز الجديد عند تسجيل الدخول القادم.",
+      const result = await api.updatePin(currentUser?.name, next, current);
+      // B-01: the PIN changed, but a local copy that could not be re-encrypted was left in place.
+      const kept = Boolean(
+        result && typeof result === "object" && result.localCopyKept,
       );
+      const msg = kept
+        ? t(
+            "PIN changed, but a local copy could not be re-encrypted; it was left in place.",
+            "تم تغيير الرمز السري، لكن تعذّرت إعادة تشفير نسخة محلية؛ تُركت كما هي.",
+          )
+        : t(
+            "PIN changed. Use the new PIN next time you sign in.",
+            "تم تغيير الرمز السري. استخدم الرمز الجديد عند تسجيل الدخول القادم.",
+          );
       setDone(msg);
-      addToast?.(msg, "success");
+      setDoneWarning(kept);
+      addToast?.(msg, kept ? "warning" : "success");
       setCurrent("");
       setNext("");
       setConfirm("");
@@ -161,7 +172,11 @@ const ChangePinForm = ({ currentUser, t, addToast, lang }: any) => {
         <p
           role="status"
           className="text-sm m-0"
-          style={{ color: "var(--accent-green)" }}
+          style={{
+            color: doneWarning
+              ? "var(--accent-orange, #b45309)"
+              : "var(--accent-green)",
+          }}
         >
           {done}
         </p>
